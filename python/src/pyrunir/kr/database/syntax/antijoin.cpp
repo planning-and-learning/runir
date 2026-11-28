@@ -4,12 +4,6 @@
 
 namespace runir::kr::database
 {
-void bind_query_antijoin(nb::module_& m, QueryRepositoryBinding& repository)
-{
-    urd::python::bind_index<Query<QueryAntijoinTag>>(m);
-    urd::python::bind_data<Query<QueryAntijoinTag>>(m);
-    urd::python::bind_builder<Query<QueryAntijoinTag>, QueryRepository>(m);
-    bind_query_operation<QueryAntijoinTag>(m, repository);
-}
+void bind_query_antijoin(nb::module_& m, QueryRepositoryBinding& repository) { bind_query_operation<QueryAntijoinTag>(m, repository); }
 
 }  // namespace runir::kr::database

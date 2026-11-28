@@ -722,7 +722,7 @@ def test_initial_goal_classifier_and_zero_time_results(
         assert result.plan.empty()
         start = result.plan.start_node()
         initial = initial_node(context)
-        if isinstance(start, ground.NodeRecordView):
+        if isinstance(start, ground.Node):
             assert isinstance(initial, ground.OwnedNodeBuilderView)
             assert start.state() == initial.state().pack()
         else:

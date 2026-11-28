@@ -2,6 +2,7 @@
 #include "pyrunir/kr/dl/conversions.hpp"
 #include "pyrunir/module.hpp"
 
+#include <boost/mp11/algorithm.hpp>
 #include <runir/kr/dl/argument_data.hpp>
 #include <runir/kr/dl/argument_view.hpp>
 #include <runir/kr/dl/repository.hpp>
@@ -17,22 +18,10 @@ void bind_argument(nb::module_& m)
     urd::python::bind_index<ArgumentSlot<RoleTag>>(m);
     urd::python::bind_index<ArgumentSlot<BooleanTag>>(m);
     urd::python::bind_index<ArgumentSlot<NumericalTag>>(m);
-    urd::python::bind_index<Argument<ConceptTag>>(m);
-    urd::python::bind_data<Argument<ConceptTag>>(m);
-    urd::python::bind_index<Argument<RoleTag>>(m);
-    urd::python::bind_data<Argument<RoleTag>>(m);
-    urd::python::bind_index<Argument<BooleanTag>>(m);
-    urd::python::bind_data<Argument<BooleanTag>>(m);
-    urd::python::bind_index<Argument<NumericalTag>>(m);
-    urd::python::bind_data<Argument<NumericalTag>>(m);
-    urd::python::bind_view<urd::index_view<Argument<ConceptTag>, ConstructorRepository>>(m);
-    urd::python::bind_builder<Argument<ConceptTag>, ConstructorRepository>(m);
-    urd::python::bind_view<urd::index_view<Argument<RoleTag>, ConstructorRepository>>(m);
-    urd::python::bind_builder<Argument<RoleTag>, ConstructorRepository>(m);
-    urd::python::bind_view<urd::index_view<Argument<BooleanTag>, ConstructorRepository>>(m);
-    urd::python::bind_builder<Argument<BooleanTag>, ConstructorRepository>(m);
-    urd::python::bind_view<urd::index_view<Argument<NumericalTag>, ConstructorRepository>>(m);
-    urd::python::bind_builder<Argument<NumericalTag>, ConstructorRepository>(m);
+    boost::mp11::mp_for_each<
+        boost::mp11::mp_transform<boost::mp11::mp_identity,
+                                  boost::mp11::mp_list<Argument<ConceptTag>, Argument<RoleTag>, Argument<BooleanTag>, Argument<NumericalTag>>>>(
+        [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/) { urd::python::bind_record<T, ConstructorRepository>(m); });
 }
 
 }  // namespace runir::kr::dl

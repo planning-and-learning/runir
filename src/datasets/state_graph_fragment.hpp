@@ -61,8 +61,8 @@ public:
                 tyr::planning::ActionBindingView<Kind> binding,
                 const tyr::planning::NodeBuilderView<Kind>& target)
     {
-        m_transitions.push_back(StateGraphTransition<Kind> { source.state().pack(),
-                                                             target.state().pack(),
+        m_transitions.push_back(StateGraphTransition<Kind> { source.state().unpack().pack(),
+                                                             target.state().unpack().pack(),
                                                              interned_binding<Kind>(target.context(), m_builder, binding),
                                                              target.metric() - source.metric() });
     }
@@ -97,7 +97,7 @@ public:
     explicit StateGraphEventHandler(const tyr::planning::StateBuilderView<Kind>& start) : m_workers(1), m_start(start.pack()) {}
 
     void on_start_search([[maybe_unused]] const tyr::planning::NodeBuilderView<Kind>& node, ygg::float_t /*f_value*/) override
-    { assert(m_start == node.state().pack()); }
+    { assert(m_start == node.state().unpack().pack()); }
 
     void on_end_search(tyr::planning::SearchStatus, const tyr::planning::Statistics&) override {}
 

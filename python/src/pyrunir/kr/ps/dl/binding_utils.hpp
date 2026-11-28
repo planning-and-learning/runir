@@ -52,19 +52,15 @@ void bind_feature_evaluate(nb::module_& m)
             nb::keep_alive<0, 2>());
 }
 
-/// The views of the feature of Family and FeatureTag and of its concrete (DL) feature, whose records are bound first
-/// (bind_data), their insertion, the feature's expression, and optimize and the query
+/// The feature of Family and FeatureTag and its concrete (DL) feature (bind_record), their insertion, the feature's expression, and optimize and the query
 /// statistics of a feature.
 template<runir::kr::FamilyTag Family, runir::kr::ps::dl::FeatureTag FeatureTag, typename Repository>
 void bind_feature_views(nb::module_& m, nb::class_<Repository>& repository)
 {
     using FeatureView = urd::index_view<runir::kr::ps::Feature<Family, FeatureTag>, Repository>;
-    using ConcreteView = urd::index_view<runir::kr::ps::ConcreteFeature<Family, FeatureTag>, Repository>;
 
-    urd::python::bind_view<FeatureView>(m);
-    urd::python::bind_builder<runir::kr::ps::Feature<Family, FeatureTag>, Repository>(m);
-    urd::python::bind_view<ConcreteView>(m);
-    urd::python::bind_builder<runir::kr::ps::ConcreteFeature<Family, FeatureTag>, Repository>(m);
+    urd::python::bind_record<runir::kr::ps::Feature<Family, FeatureTag>, Repository>(m);
+    urd::python::bind_record<runir::kr::ps::ConcreteFeature<Family, FeatureTag>, Repository>(m);
     bind_ps_optimize<Family, Repository, FeatureView>(m);
     ygg::bind_insert<runir::kr::ps::Feature<Family, FeatureTag>>(repository);
     ygg::bind_insert<runir::kr::ps::ConcreteFeature<Family, FeatureTag>>(repository);

@@ -205,8 +205,8 @@ struct DenotationWords
 template<ConceptOrRoleTag Category>
 class DenotationPool;
 
-/// What a lookup of a stored denotation hands out (urd::stored_ref_of): its pool and its key there, by value; its
-/// fields read in place from its row (urd::stored_field).
+/// What a lookup of a stored denotation hands out (urd::compressed_form): its pool and its key there, by value; its
+/// fields read in place from its row.
 template<ConceptOrRoleTag Category, typename Pool>
 class StoredDenotation
 {
@@ -294,18 +294,16 @@ inline constexpr bool std::ranges::enable_borrowed_range<runir::kr::dl::semantic
 namespace urd
 {
 
-/// A lookup of a stored concept or role denotation hands out its reader (StoredDenotation).
+/// A concept's or role's denotation is stored compressed, packed as one row of its pool: a lookup of it hands out its
+/// reader (StoredDenotation), its fields read in place from that row (its num_objects, and its values); its key is
+/// numbered (the row's handle).
 template<runir::kr::dl::ConceptOrRoleTag Category>
-struct stored_ref_of<runir::kr::dl::semantics::Denotation<Category>>
+struct compressed_form<runir::kr::dl::semantics::Denotation<Category>>
 {
-    using type = runir::kr::dl::semantics::StoredDenotation<Category, runir::kr::dl::semantics::DenotationPool<Category>>;
-};
+    using ref = runir::kr::dl::semantics::StoredDenotation<Category, runir::kr::dl::semantics::DenotationPool<Category>>;
 
-/// A stored denotation's fields are read from its pool's row: its num_objects, and its values in place.
-template<auto Member, runir::kr::dl::ConceptOrRoleTag Category, typename Pool>
-struct stored_field<Member, runir::kr::dl::semantics::StoredDenotation<Category, Pool>>
-{
-    [[nodiscard]] static auto read(const runir::kr::dl::semantics::StoredDenotation<Category, Pool>& stored)
+    template<auto Member>
+    [[nodiscard]] static auto read(const ref& stored)
     {
         const auto bits = stored.pool().bits(stored.key());
         if constexpr (std::same_as<member_type_t<Member>, ygg::uint_t>)

@@ -1,24 +1,19 @@
-#include "../non_terminal_bindings.hpp"
 #include "bindings.hpp"
+#include "pyrunir/kr/dl/conversions.hpp"
 
+#include <boost/mp11/algorithm.hpp>
 #include <runir/kr/dl/cnf_grammar/constructor_repository.hpp>
 #include <runir/kr/dl/cnf_grammar/formatter.hpp>
 #include <runir/kr/dl/cnf_grammar/non_terminal_view.hpp>
+#include <urd/python/bindings.hpp>
 
 namespace runir::kr::dl
 {
 
 void bind_cnf_grammar_non_terminal(nb::module_& m)
 {
-    urd::python::bind_index<cnf_grammar::NonTerminal<ConceptTag>>(m);
-    urd::python::bind_data<cnf_grammar::NonTerminal<ConceptTag>>(m);
-    urd::python::bind_index<cnf_grammar::NonTerminal<RoleTag>>(m);
-    urd::python::bind_data<cnf_grammar::NonTerminal<RoleTag>>(m);
-    urd::python::bind_index<cnf_grammar::NonTerminal<BooleanTag>>(m);
-    urd::python::bind_data<cnf_grammar::NonTerminal<BooleanTag>>(m);
-    urd::python::bind_index<cnf_grammar::NonTerminal<NumericalTag>>(m);
-    urd::python::bind_data<cnf_grammar::NonTerminal<NumericalTag>>(m);
-    python::bind_non_terminal_views<cnf_grammar::NonTerminal, cnf_grammar::ConstructorRepository>(m);
+    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, cnf_grammar::NonTerminalTypes>>(
+        [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/) { urd::python::bind_record<T, cnf_grammar::ConstructorRepository>(m); });
 }
 
 }  // namespace runir::kr::dl

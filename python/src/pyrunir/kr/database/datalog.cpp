@@ -5,6 +5,7 @@
 #include "runir/kr/database/datalog/evaluator.hpp"
 #include "yggdrasil/python/bindings.hpp"
 
+#include <boost/mp11/algorithm.hpp>
 #include <nanobind/stl/pair.h>
 #include <urd/python/sequences/sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -28,17 +29,6 @@ void bind_inputs(nb::class_<datalog::Evaluator>& cls)
         .def("update", &datalog::Evaluator::template update<Changes>, nb::arg("changes"), "One exact (added, removed) pair per input slot.");
 }
 
-/// A Datalog record: its index, its record (Python builds it through its empty __init__ and its fields), its builder,
-/// its view and DatalogRepository.insert of the record, prepared first (prepare_for_insert).
-template<typename T>
-void bind_record(nb::module_& m, nb::class_<datalog::DatalogRepository>& repository)
-{
-    urd::python::bind_index<T>(m);
-    urd::python::bind_data<T>(m);
-    urd::python::bind_builder<T, datalog::DatalogRepository>(m);
-    urd::python::bind_view<urd::index_view<T, datalog::DatalogRepository>>(m);
-    ygg::bind_insert<T>(repository);
-}
 }  // namespace
 
 void bind_datalog(nb::module_& m)
@@ -102,11 +92,13 @@ void bind_datalog(nb::module_& m)
     auto repository =
         nb::class_<datalog::DatalogRepository>(m, "DatalogRepository", "Interns validated Datalog relations, atoms, aggregates, rules and programs.");
     repository.def(nb::init<>());
-    bind_record<datalog::Relation>(m, repository);
-    bind_record<datalog::Atom>(m, repository);
-    bind_record<datalog::Aggregate>(m, repository);
-    bind_record<datalog::Rule>(m, repository);
-    bind_record<datalog::Program>(m, repository);
+    // Each Datalog record: bind_record, and DatalogRepository.insert of the record, prepared first (prepare_for_insert).
+    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, datalog::DatalogSymbolTypes>>(
+        [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/)
+        {
+            urd::python::bind_record<T, datalog::DatalogRepository>(m);
+            ygg::bind_insert<T>(repository);
+        });
 
     {
         using E = datalog::Evaluator;

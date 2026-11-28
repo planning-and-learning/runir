@@ -97,9 +97,13 @@ void bind_sketch_executor(nb::module_& m)
                 return self.for_each_successor(
                     runir::datasets::shared_state<Kind>(state),
                     statistics,
-                    // A successor is handed to Python as its record through the state repository (its state is registered).
+                    // A successor is handed to Python as its record through the state repository (its state is registered,
+                    // its node stored there).
                     [&](const runir::datasets::LabeledPlanningNode<Kind>& node, RuleView rule)
-                    { return nb::cast<bool>(emit(nb::cast(node.pack(), nb::rv_policy::move, owner), rule)); },
+                    {
+                        auto& repository = *self.get_task_context().search_context->state_repository;
+                        return nb::cast<bool>(emit(nb::cast(node.pack(repository), nb::rv_policy::move, owner), rule));
+                    },
                     stop);
             },
             "state"_a,

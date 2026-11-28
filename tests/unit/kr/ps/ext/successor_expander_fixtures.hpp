@@ -660,7 +660,7 @@ void expect_transient_program_states_retain_values_and_intern_callers()
 
     // Reusing a released slot must replace its values without replacing its buffers.
     auto planning_values = urd::clone(expected);
-    planning_values.numeric_storage->values = { 3.0 };
+    planning_values.numeric_storage.values = { 3.0 };
     const auto planning = urd::resolve(planning_values, *search.state_repository);
     auto register_values = urd::data<kr::dl::semantics::RegisterValues>();
     register_values.concept_values.emplace_back(urd::index<tyr::formalism::Object>(0));
@@ -668,27 +668,27 @@ void expect_transient_program_states_retain_values_and_intern_callers()
     const auto registers = storage.registers(register_values);
     auto recycled = storage.store(planning, module_, inner_return, registers, initial_module.arguments(), std::optional(inner_caller));
     const auto* slot = recycled.get();
-    const auto numeric_buffer = std::ranges::data(built_state(*recycled).numeric_storage->values);
-    const auto numeric_capacity = built_state(*recycled).numeric_storage->values.capacity();
+    const auto numeric_buffer = std::ranges::data(built_state(*recycled).numeric_storage.values);
+    const auto numeric_capacity = built_state(*recycled).numeric_storage.values.capacity();
     const auto concept_buffer = built_registers(*recycled).concept_values.data();
     const auto concept_capacity = built_registers(*recycled).concept_values.capacity();
     const auto role_buffer = built_registers(*recycled).role_values.data();
     const auto role_capacity = built_registers(*recycled).role_values.capacity();
     recycled = {};
     planning_values.assign(initial_node.state());
-    planning_values.numeric_storage->values = { 4.0 };
+    planning_values.numeric_storage.values = { 4.0 };
     register_values.concept_values.front() = urd::index<tyr::formalism::Object>(1);
     register_values.role_values.front().value().first = urd::index<tyr::formalism::Object>(1);
     register_values.role_values.front().value().second = urd::index<tyr::formalism::Object>(0);
     const auto reused = storage.store(planning, module_, entry, registers, initial_module.arguments(), std::optional<kr::ps::ext::CallStackView>());
     EXPECT_EQ(reused.get(), slot);
-    EXPECT_EQ(std::ranges::data(built_state(*reused).numeric_storage->values), numeric_buffer);
-    EXPECT_EQ(built_state(*reused).numeric_storage->values.capacity(), numeric_capacity);
+    EXPECT_EQ(std::ranges::data(built_state(*reused).numeric_storage.values), numeric_buffer);
+    EXPECT_EQ(built_state(*reused).numeric_storage.values.capacity(), numeric_capacity);
     EXPECT_EQ(built_registers(*reused).concept_values.data(), concept_buffer);
     EXPECT_EQ(built_registers(*reused).concept_values.capacity(), concept_capacity);
     EXPECT_EQ(built_registers(*reused).role_values.data(), role_buffer);
     EXPECT_EQ(built_registers(*reused).role_values.capacity(), role_capacity);
-    EXPECT_EQ(built_state(*reused).numeric_storage->values.front(), 4.0);
+    EXPECT_EQ(built_state(*reused).numeric_storage.values.front(), 4.0);
     auto reused_registers = urd::data<kr::dl::semantics::RegisterValues>();
     urd::visit_view(storage.view(reused).module_state(),
                     [&](const auto& activation)

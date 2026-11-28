@@ -2,6 +2,7 @@
 #include "pyrunir/kr/dl/conversions.hpp"
 #include "pyrunir/module.hpp"
 
+#include <boost/mp11/algorithm.hpp>
 #include <nanobind/stl/variant.h>
 #include <pyrunir/kr/dl/evaluation_bindings.hpp>
 #include <pyrunir/kr/dl/optimization_bindings.hpp>
@@ -19,13 +20,12 @@ namespace runir::kr::dl
 namespace
 {
 
-/// The constructor of Category: bind_data, bind_view, and evaluate and optimize of it.
+/// The constructor of Category: bind_record, and evaluate and optimize of its view.
 template<CategoryTag Category>
-void bind_constructor_view(nb::module_& m)
+void bind_constructor(nb::module_& m)
 {
     using View = urd::index_view<Constructor<Category>, ConstructorRepository>;
-    urd::python::bind_view<View>(m);
-    urd::python::bind_builder<Constructor<Category>, ConstructorRepository>(m);
+    urd::python::bind_record<Constructor<Category>, ConstructorRepository>(m);
     runir::kr::python::bind_evaluate<View>(m);
     runir::kr::python::bind_optimize<View>(m);
 }
@@ -34,19 +34,8 @@ void bind_constructor_view(nb::module_& m)
 
 void bind_semantics_constructor(nb::module_& m)
 {
-    urd::python::bind_index<Constructor<ConceptTag>>(m);
-    urd::python::bind_data<Constructor<ConceptTag>>(m);
-    urd::python::bind_index<Constructor<RoleTag>>(m);
-    urd::python::bind_data<Constructor<RoleTag>>(m);
-    urd::python::bind_index<Constructor<BooleanTag>>(m);
-    urd::python::bind_data<Constructor<BooleanTag>>(m);
-    urd::python::bind_index<Constructor<NumericalTag>>(m);
-    urd::python::bind_data<Constructor<NumericalTag>>(m);
-
-    bind_constructor_view<ConceptTag>(m);
-    bind_constructor_view<RoleTag>(m);
-    bind_constructor_view<BooleanTag>(m);
-    bind_constructor_view<NumericalTag>(m);
+    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, CategoryTags>>(
+        [&]<typename Category>(boost::mp11::mp_identity<Category> /*category*/) { bind_constructor<Category>(m); });
 }
 
 }  // namespace runir::kr::dl

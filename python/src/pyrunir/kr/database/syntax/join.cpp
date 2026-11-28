@@ -4,12 +4,6 @@
 
 namespace runir::kr::database
 {
-void bind_query_join(nb::module_& m, QueryRepositoryBinding& repository)
-{
-    urd::python::bind_index<Query<QueryJoinTag>>(m);
-    urd::python::bind_data<Query<QueryJoinTag>>(m);
-    urd::python::bind_builder<Query<QueryJoinTag>, QueryRepository>(m);
-    bind_query_operation<QueryJoinTag>(m, repository);
-}
+void bind_query_join(nb::module_& m, QueryRepositoryBinding& repository) { bind_query_operation<QueryJoinTag>(m, repository); }
 
 }  // namespace runir::kr::database

@@ -8,12 +8,6 @@
 
 namespace runir::kr::database
 {
-void bind_query_project(nb::module_& m, QueryRepositoryBinding& repository)
-{
-    urd::python::bind_index<Query<QueryProjectTag>>(m);
-    urd::python::bind_data<Query<QueryProjectTag>>(m);
-    urd::python::bind_builder<Query<QueryProjectTag>, QueryRepository>(m);
-    bind_query_operation<QueryProjectTag>(m, repository);
-}
+void bind_query_project(nb::module_& m, QueryRepositoryBinding& repository) { bind_query_operation<QueryProjectTag>(m, repository); }
 
 }  // namespace runir::kr::database

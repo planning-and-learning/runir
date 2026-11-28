@@ -1,6 +1,7 @@
 #include "bindings.hpp"
 #include "pyrunir/module.hpp"
 
+#include <boost/mp11/algorithm.hpp>
 #include <nanobind/stl/list.h>
 #include <nanobind/stl/vector.h>
 #include <runir/kr/ps/icp/formatter.hpp>
@@ -19,18 +20,12 @@ namespace runir::kr::ps::icp
 
 void bind_rule(nb::module_& m, RepositoryBinding& repository)
 {
-    urd::python::bind_index<Rule<LoadTag<runir::kr::dl::ConceptTag>>>(m);
-    urd::python::bind_data<Rule<LoadTag<runir::kr::dl::ConceptTag>>>(m);
-    urd::python::bind_index<Rule<LoadTag<runir::kr::dl::RoleTag>>>(m);
-    urd::python::bind_data<Rule<LoadTag<runir::kr::dl::RoleTag>>>(m);
-    urd::python::bind_index<Rule<CruleTag>>(m);
-    urd::python::bind_data<Rule<CruleTag>>(m);
-    urd::python::bind_view<RuleView<LoadTag<runir::kr::dl::ConceptTag>>>(m);
-    urd::python::bind_view<RuleView<LoadTag<runir::kr::dl::RoleTag>>>(m);
-    urd::python::bind_view<RuleView<CruleTag>>(m);
-    ygg::bind_insert<Rule<LoadTag<runir::kr::dl::ConceptTag>>>(repository);
-    ygg::bind_insert<Rule<LoadTag<runir::kr::dl::RoleTag>>>(repository);
-    ygg::bind_insert<Rule<CruleTag>>(repository);
+    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, ConcreteRuleTypes>>(
+        [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/)
+        {
+            urd::python::bind_record<T, Repository>(m);
+            ygg::bind_insert<T>(repository);
+        });
 }
 
 }  // namespace runir::kr::ps::icp

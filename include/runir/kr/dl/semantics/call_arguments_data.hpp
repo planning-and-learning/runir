@@ -2,6 +2,7 @@
 #define RUNIR_KR_DL_SEMANTICS_CALL_ARGUMENTS_DATA_HPP_
 
 #include "runir/kr/dl/semantics/declarations.hpp"
+#include "runir/kr/dl/semantics/denotation_storage.hpp"
 
 #include <tuple>
 #include <urd/elements/flat.hpp>

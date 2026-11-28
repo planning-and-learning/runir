@@ -1,77 +1,42 @@
-#include "../query_bindings.hpp"
 #include "bindings.hpp"
 #include "pyrunir/kr/dl/conversions.hpp"
 #include "pyrunir/module.hpp"
 
+#include <boost/mp11/algorithm.hpp>
+#include <nanobind/stl/variant.h>
+#include <nanobind/stl/vector.h>
+#include <pyrunir/kr/dl/evaluation_bindings.hpp>
+#include <pyrunir/kr/dl/optimization_bindings.hpp>
 #include <runir/kr/database/syntax/formatter.hpp>
 #include <runir/kr/database/syntax/query_repository.hpp>
+#include <runir/kr/dl/query_view.hpp>
 #include <runir/kr/dl/repository.hpp>
 #include <runir/kr/dl/semantics/denotation_repository.hpp>
+#include <runir/kr/dl/semantics/formatter.hpp>
+#include <runir/kr/dl/semantics/syntactic_complexity.hpp>
 #include <runir/kr/ps/ext/repository.hpp>
 #include <urd/python/bindings.hpp>
+#include <urd/python/sequences/sequence.hpp>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
+#include <yggdrasil/python/bindings.hpp>
 
 namespace runir::kr::dl
 {
 
 void bind_semantics_query(nb::module_& m)
 {
-    using tyr::formalism::DerivedTag;
-    using tyr::formalism::FluentTag;
-    using tyr::formalism::StaticTag;
-
-    urd::python::bind_index<QueryColumn>(m);
-    urd::python::bind_data<QueryColumn>(m);
-    urd::python::bind_index<QueryProjection<ConceptTag>>(m);
-    urd::python::bind_data<QueryProjection<ConceptTag>>(m);
-    urd::python::bind_index<QueryProjection<RoleTag>>(m);
-    urd::python::bind_data<QueryProjection<RoleTag>>(m);
-    urd::python::bind_index<Query<>>(m);
-    urd::python::bind_data<Query<>>(m);
-    urd::python::bind_index<Query<AtomicStateTag<StaticTag>>>(m);
-    urd::python::bind_data<Query<AtomicStateTag<StaticTag>>>(m);
-    urd::python::bind_index<Query<AtomicStateTag<FluentTag>>>(m);
-    urd::python::bind_data<Query<AtomicStateTag<FluentTag>>>(m);
-    urd::python::bind_index<Query<AtomicStateTag<DerivedTag>>>(m);
-    urd::python::bind_data<Query<AtomicStateTag<DerivedTag>>>(m);
-    urd::python::bind_index<Query<AtomicGoalTag<StaticTag>>>(m);
-    urd::python::bind_data<Query<AtomicGoalTag<StaticTag>>>(m);
-    urd::python::bind_index<Query<AtomicGoalTag<FluentTag>>>(m);
-    urd::python::bind_data<Query<AtomicGoalTag<FluentTag>>>(m);
-    urd::python::bind_index<Query<AtomicGoalTag<DerivedTag>>>(m);
-    urd::python::bind_data<Query<AtomicGoalTag<DerivedTag>>>(m);
-    urd::python::bind_index<Query<QueryConceptTag>>(m);
-    urd::python::bind_data<Query<QueryConceptTag>>(m);
-    urd::python::bind_index<Query<QueryRoleTag>>(m);
-    urd::python::bind_data<Query<QueryRoleTag>>(m);
-    urd::python::bind_index<Query<QueryJoinTag>>(m);
-    urd::python::bind_data<Query<QueryJoinTag>>(m);
-    urd::python::bind_index<Query<QueryProjectTag>>(m);
-    urd::python::bind_data<Query<QueryProjectTag>>(m);
-    urd::python::bind_index<Query<QueryRenameTag>>(m);
-    urd::python::bind_data<Query<QueryRenameTag>>(m);
-    urd::python::bind_index<Query<QuerySelectEqualTag>>(m);
-    urd::python::bind_data<Query<QuerySelectEqualTag>>(m);
-    urd::python::bind_index<Query<QuerySelectValueTag>>(m);
-    urd::python::bind_data<Query<QuerySelectValueTag>>(m);
-    urd::python::bind_index<Query<QueryUnionTag>>(m);
-    urd::python::bind_data<Query<QueryUnionTag>>(m);
-    urd::python::bind_index<Query<QueryDifferenceTag>>(m);
-    urd::python::bind_data<Query<QueryDifferenceTag>>(m);
-    urd::python::bind_index<Query<QueryGenericJoinTag>>(m);
-    urd::python::bind_data<Query<QueryGenericJoinTag>>(m);
-    urd::python::bind_index<Query<QueryEmptyTag>>(m);
-    urd::python::bind_data<Query<QueryEmptyTag>>(m);
-    urd::python::bind_index<Query<QueryBooleanTag>>(m);
-    urd::python::bind_data<Query<QueryBooleanTag>>(m);
-    urd::python::bind_index<Query<QueryNumericalTag>>(m);
-    urd::python::bind_data<Query<QueryNumericalTag>>(m);
-    urd::python::bind_index<DatalogProgram>(m);
-    urd::python::bind_data<DatalogProgram>(m);
-    urd::python::bind_view<urd::index_view<DatalogProgram, ConstructorRepository>>(m);
-    urd::python::bind_builder<DatalogProgram, ConstructorRepository>(m);
-    urd::python::bind_index<Query<QueryHeadTag>>(m);
-    urd::python::bind_data<Query<QueryHeadTag>>(m);
-    python::bind_query_views(m, QueryConstructorTags {});
+    using AnyQueryView = urd::index_view<Query<>, ConstructorRepository>;
+    boost::mp11::mp_for_each<
+        boost::mp11::mp_transform<boost::mp11::mp_identity,
+                                  boost::mp11::mp_append<boost::mp11::mp_list<QueryColumn, QueryProjection<ConceptTag>, QueryProjection<RoleTag>, Query<>>,
+                                                         QueryTypes,
+                                                         boost::mp11::mp_list<DatalogProgram>>>>([&]<typename T>(boost::mp11::mp_identity<T> /*kind*/)
+                                                                                                 { urd::python::bind_record<T, ConstructorRepository>(m); });
+    runir::kr::python::bind_query_statistics(m);
+    // The query of any operation is also evaluated and optimized.
+    runir::kr::python::bind_evaluate<AnyQueryView>(m);
+    runir::kr::python::bind_optimize<AnyQueryView>(m);
 }
 
 }  // namespace runir::kr::dl

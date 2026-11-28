@@ -2,6 +2,7 @@
 #include "pyrunir/kr/dl/conversions.hpp"
 #include "pyrunir/module.hpp"
 
+#include <boost/mp11/algorithm.hpp>
 #include <memory>
 #include <nanobind/stl/optional.h>
 #include <nanobind/stl/pair.h>
@@ -43,14 +44,8 @@ void bind_constructors(nb::class_<ConstructorRepository>& repository, boost::mp1
 void bind_semantics_repositories(nb::module_& m)
 {
     using DenotationRepository = semantics::DenotationRepository;
-    urd::python::bind_index<semantics::CallArguments>(m);
-    urd::python::bind_data<semantics::CallArguments>(m);
-    urd::python::bind_index<semantics::RegisterValues>(m);
-    urd::python::bind_data<semantics::RegisterValues>(m);
-    urd::python::bind_view<semantics::RegisterValuesView>(m);
-    urd::python::bind_builder<semantics::RegisterValues, semantics::DenotationRepository>(m);
-    urd::python::bind_view<semantics::CallArgumentsView>(m);
-    urd::python::bind_builder<semantics::CallArguments, semantics::DenotationRepository>(m);
+    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, boost::mp11::mp_list<semantics::CallArguments, semantics::RegisterValues>>>(
+        [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/) { urd::python::bind_record<T, semantics::DenotationRepository>(m); });
 
     nb::class_<runir::kr::dl::semantics::Builder>(m, "Builder").def(nb::init<>());
 

@@ -4,10 +4,12 @@
 #include "pyrunir/kr/ps/ext/conversions.hpp"
 #include "pyrunir/module.hpp"
 
+#include <boost/mp11/algorithm.hpp>
 #include <runir/kr/database/syntax/query_repository.hpp>
 #include <runir/kr/dl/repository.hpp>
 #include <runir/kr/dl/semantics/denotation_repository.hpp>
 #include <runir/kr/ps/ext/repository.hpp>
+#include <runir/kr/ps/family_traits.hpp>
 #include <urd/python/bindings.hpp>
 
 namespace runir::kr::ps::ext::dl
@@ -16,29 +18,12 @@ namespace runir::kr::ps::ext::dl
 // One translation unit per kind: the three instantiations together need about 6 GB to compile.
 void bind_conditions(nb::module_& m, RepositoryBinding& repository)
 {
-    using runir::kr::dl::BooleanTag;
-    using runir::kr::dl::NumericalTag;
-    using namespace runir::kr::ps::dl;
-    urd::python::bind_index<runir::kr::ps::ConcreteCondition<ExtFamilyTag, BooleanTag, Positive>>(m);
-    urd::python::bind_data<runir::kr::ps::ConcreteCondition<ExtFamilyTag, BooleanTag, Positive>>(m);
-    urd::python::bind_index<runir::kr::ps::ConcreteCondition<ExtFamilyTag, BooleanTag, Negative>>(m);
-    urd::python::bind_data<runir::kr::ps::ConcreteCondition<ExtFamilyTag, BooleanTag, Negative>>(m);
-    urd::python::bind_index<runir::kr::ps::ConcreteCondition<ExtFamilyTag, NumericalTag, EqualZero>>(m);
-    urd::python::bind_data<runir::kr::ps::ConcreteCondition<ExtFamilyTag, NumericalTag, EqualZero>>(m);
-    urd::python::bind_index<runir::kr::ps::ConcreteCondition<ExtFamilyTag, NumericalTag, GreaterZero>>(m);
-    urd::python::bind_data<runir::kr::ps::ConcreteCondition<ExtFamilyTag, NumericalTag, GreaterZero>>(m);
-    urd::python::bind_view<urd::index_view<runir::kr::ps::ConcreteCondition<ExtFamilyTag, BooleanTag, Positive>, Repository>>(m);
-    urd::python::bind_builder<runir::kr::ps::ConcreteCondition<ExtFamilyTag, BooleanTag, Positive>, Repository>(m);
-    ygg::bind_insert<runir::kr::ps::ConcreteCondition<ExtFamilyTag, BooleanTag, Positive>>(repository);
-    urd::python::bind_view<urd::index_view<runir::kr::ps::ConcreteCondition<ExtFamilyTag, BooleanTag, Negative>, Repository>>(m);
-    urd::python::bind_builder<runir::kr::ps::ConcreteCondition<ExtFamilyTag, BooleanTag, Negative>, Repository>(m);
-    ygg::bind_insert<runir::kr::ps::ConcreteCondition<ExtFamilyTag, BooleanTag, Negative>>(repository);
-    urd::python::bind_view<urd::index_view<runir::kr::ps::ConcreteCondition<ExtFamilyTag, NumericalTag, EqualZero>, Repository>>(m);
-    urd::python::bind_builder<runir::kr::ps::ConcreteCondition<ExtFamilyTag, NumericalTag, EqualZero>, Repository>(m);
-    ygg::bind_insert<runir::kr::ps::ConcreteCondition<ExtFamilyTag, NumericalTag, EqualZero>>(repository);
-    urd::python::bind_view<urd::index_view<runir::kr::ps::ConcreteCondition<ExtFamilyTag, NumericalTag, GreaterZero>, Repository>>(m);
-    urd::python::bind_builder<runir::kr::ps::ConcreteCondition<ExtFamilyTag, NumericalTag, GreaterZero>, Repository>(m);
-    ygg::bind_insert<runir::kr::ps::ConcreteCondition<ExtFamilyTag, NumericalTag, GreaterZero>>(repository);
+    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, runir::kr::ps::PsConditionTypes<ExtFamilyTag>>>(
+        [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/)
+        {
+            urd::python::bind_record<T, Repository>(m);
+            ygg::bind_insert<T>(repository);
+        });
 }
 
 }  // namespace runir::kr::ps::ext::dl

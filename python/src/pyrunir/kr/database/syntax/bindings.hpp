@@ -16,14 +16,14 @@ namespace runir::kr::database
 {
 using QueryRepositoryBinding = nb::class_<QueryRepository>;
 
-/// A query of operation Tag, whose record is bound first (bind_data; Python builds it through its empty __init__ and
-/// its fields): its view (bind_view, and its columns), and QueryRepository.insert of the record, prepared first: its plan
-/// derived from its children (prepare_for_insert).
+/// A query of operation Tag: bind_record (Python builds its record through its empty __init__ and its fields; its view
+/// gives its columns), and QueryRepository.insert of the record, prepared first: its plan derived from its children
+/// (prepare_for_insert).
 template<typename Tag>
 void bind_query_operation(nb::module_& m, QueryRepositoryBinding& repository)
 {
+    urd::python::bind_record<Query<Tag>, QueryRepository>(m);
     repository.def("insert", [](QueryRepository& self, urd::data<Query<Tag>>& data) { return self.insert(data); }, nb::arg("data"));
-    urd::python::bind_view<QueryView<Tag>>(m);
 }
 
 void bind_query(nb::module_& m, QueryRepositoryBinding& repository);

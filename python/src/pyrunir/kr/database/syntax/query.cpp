@@ -7,10 +7,7 @@ namespace runir::kr::database
 void bind_query(nb::module_& m, QueryRepositoryBinding& repository)
 {
     using AnyQuery = Query<>;
-    urd::python::bind_index<AnyQuery>(m);
-    urd::python::bind_data<AnyQuery>(m);
-    urd::python::bind_builder<AnyQuery, QueryRepository>(m);
-    urd::python::bind_view<QueryView<>>(m);
+    urd::python::bind_record<AnyQuery, QueryRepository>(m);
     ygg::bind_insert<AnyQuery>(repository);
 }
 

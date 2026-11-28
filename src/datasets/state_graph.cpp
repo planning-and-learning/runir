@@ -89,7 +89,7 @@ auto generate_state_graph_result(TaskSearchContext<Kind>& context, const StateGr
 {
     auto heuristic = tyr::planning::BlindHeuristic<Kind> {};
     const auto initial_node = tyr::planning::get_initial_node(*context.state_repository, *context.axiom_evaluator);
-    auto event_handler = std::make_shared<detail::StateGraphEventHandler<Kind>>(initial_node.state());
+    auto event_handler = std::make_shared<detail::StateGraphEventHandler<Kind>>(initial_node.state().unpack());
     auto options = create_astar_options<Kind>(generation_options);
     options.event_handler = event_handler;
     options.goal_strategy = tyr::planning::ExhaustiveGoalStrategy<Kind>::create();
@@ -115,7 +115,7 @@ auto annotate_state_graph(TaskSearchContext<Kind>& context, const StateGraph<Kin
     auto goal_strategy = tyr::planning::ConjunctiveGoalStrategy<Kind>(*context.task);
     const auto static_goal_satisfied = goal_strategy.is_static_goal_satisfied(*context.task);
     const auto initial_node = tyr::planning::get_initial_node(*context.state_repository, *context.axiom_evaluator);
-    const auto initial_state = initial_node.state();
+    const auto initial_state = initial_node.state().unpack();
     const auto packed_initial_state = initial_state.pack();
 
     auto is_goal = urd::Store<urd::set<VertexIndex>, urd::dense> {};

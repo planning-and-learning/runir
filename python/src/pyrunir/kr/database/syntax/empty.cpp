@@ -4,12 +4,6 @@
 
 namespace runir::kr::database
 {
-void bind_query_empty(nb::module_& m, QueryRepositoryBinding& repository)
-{
-    urd::python::bind_index<Query<QueryEmptyTag>>(m);
-    urd::python::bind_data<Query<QueryEmptyTag>>(m);
-    urd::python::bind_builder<Query<QueryEmptyTag>, QueryRepository>(m);
-    bind_query_operation<QueryEmptyTag>(m, repository);
-}
+void bind_query_empty(nb::module_& m, QueryRepositoryBinding& repository) { bind_query_operation<QueryEmptyTag>(m, repository); }
 
 }  // namespace runir::kr::database

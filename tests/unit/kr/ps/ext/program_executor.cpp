@@ -31,6 +31,7 @@
 #include <stdexcept>
 #include <tyr/planning/successors/ground/successor_generator.hpp>
 #include <tyr/planning/successors/lifted/successor_generator.hpp>
+#include <urd/elements/content.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/repr/slots/slots.hpp>
 #include <urd/repr/values/unordered_flat_set.hpp>
@@ -600,11 +601,11 @@ void check_choice_execution()
     EXPECT_EQ(plan_steps[1].label().template resolve<tyr::formalism::Object>()[0].name(), "good");
     EXPECT_EQ(plan_steps[1].label().template resolve<tyr::formalism::Object>()[1].name(), "goal");
     auto expected_node = planning_node;
-    EXPECT_EQ(plan.start_node(), expected_node.pack());
+    EXPECT_TRUE(urd::equal_content(plan.start_node(), expected_node.pack()));
     for (const auto& step : plan_steps)
     {
         expected_node = runir::datasets::successor_node(*search_context, expected_node, step.label());
-        EXPECT_EQ(step.node(), expected_node.pack());
+        EXPECT_TRUE(urd::equal_content(step.node(), expected_node.pack()));
     }
     EXPECT_EQ(plan.cost(), expected_node.metric());
     EXPECT_TRUE(is_planning_goal(expander, plan_steps.back().node().state().unpack()));
@@ -1503,7 +1504,7 @@ void check_transient_builder_values_and_reuse()
     EXPECT_TRUE(urd::is_interned_as(module_state.memory_state(), module_.entry_memory_state()));
     const auto planning_state = urd::built_view(program_state.state());
     EXPECT_EQ(&*planning_state.context().get_task(), search->task.get());
-    EXPECT_EQ(&planning_state.numeric_storage().values(), &first_state.numeric_storage->values);
+    EXPECT_EQ(&planning_state.numeric_storage().values(), &first_state.numeric_storage.values);
     EXPECT_TRUE(urd::is_interned_as(module_state.arguments(), argument_view));
     EXPECT_FALSE(program_state.call_stack());
     first_registers.concept_values.emplace_back(std::in_place, object(0));
@@ -1519,14 +1520,14 @@ void check_transient_builder_values_and_reuse()
     EXPECT_EQ(&built_registers.at(concept_id).value().context(), &registered_registers.at(concept_id).value().context());
     EXPECT_EQ(built_registers.at(role_id).value().first.index(), registered_registers.at(role_id).value().first.index());
     EXPECT_EQ(built_registers.at(role_id).value().second.index(), registered_registers.at(role_id).value().second.index());
-    auto& facts = *first_state.fact_storage;
+    auto& facts = first_state.fact_storage;
     if constexpr (std::same_as<Kind, tyr::GroundTag>)
         facts.values = { 1, 0 };
     else
     {
         facts.indices.insert(ygg::uint_t { 0 });
     }
-    first_state.numeric_storage->values = { 3.0 };
+    first_state.numeric_storage.values = { 3.0 };
 
     // Transient program states use the same interned frames as registered ones: an activation and its caller.
     const auto activation_of = [&](kr::dl::semantics::RegisterValuesView values)
@@ -1591,22 +1592,22 @@ void check_transient_builder_values_and_reuse()
     kr::dl::semantics::assign(separate_registers, registers_of(module_state));
     urd::store(separate_module.arguments, argument_view);
     urd::store(separate->call_stack, head);
-    EXPECT_NE(std::ranges::data(separate_state.numeric_storage->values), std::ranges::data(first_state.numeric_storage->values));
+    EXPECT_NE(std::ranges::data(separate_state.numeric_storage.values), std::ranges::data(first_state.numeric_storage.values));
     EXPECT_NE(separate_registers.concept_values.data(), first_registers.concept_values.data());
     EXPECT_EQ(std::get<0>(separate->call_stack.value()), std::get<0>(first->call_stack.value()));
     EXPECT_TRUE(same(*first, *separate));
     EXPECT_EQ(urd::Hash<decltype(first->state)> {}(first->state), urd::Hash<decltype(separate->state)> {}(separate->state));
-    separate_state.atom_storage->set(urd::index<tyr::formalism::Atom<tyr::GroundTag, tyr::formalism::DerivedTag>>(0));
+    separate_state.atom_storage.set(urd::index<tyr::formalism::Atom<tyr::GroundTag, tyr::formalism::DerivedTag>>(0));
     EXPECT_TRUE(same(*first, *separate));
     EXPECT_EQ(urd::Hash<decltype(first->state)> {}(first->state), urd::Hash<decltype(separate->state)> {}(separate->state));
     if constexpr (std::same_as<Kind, tyr::GroundTag>)
-        separate_state.fact_storage->values.front() = 0;
+        separate_state.fact_storage.values.front() = 0;
     else
-        separate_state.fact_storage->indices.erase(0);
+        separate_state.fact_storage.indices.erase(0);
     EXPECT_FALSE(same(*first, *separate));
     separate_state.assign(urd::resolve(first_state, *search->state_repository));
-    separate_state.numeric_storage->values.front() = 4.0;
-    EXPECT_EQ(first_state.numeric_storage->values.front(), 3.0);
+    separate_state.numeric_storage.values.front() = 4.0;
+    EXPECT_EQ(first_state.numeric_storage.values.front(), 3.0);
     EXPECT_FALSE(same(*first, *separate));
     separate_state.assign(urd::resolve(first_state, *search->state_repository));
     separate_registers.concept_values.front().emplace(object(1));
@@ -1621,8 +1622,8 @@ void check_transient_builder_values_and_reuse()
 
     // Releasing a program retains its mutable builders and their buffers for reuse.
     const auto slot = separate.get();
-    const auto buffer = std::ranges::data(separate_state.numeric_storage->values);
-    const auto capacity = separate_state.numeric_storage->values.capacity();
+    const auto buffer = std::ranges::data(separate_state.numeric_storage.values);
+    const auto capacity = separate_state.numeric_storage.values.capacity();
     const auto concept_buffer = separate_registers.concept_values.data();
     const auto role_buffer = separate_registers.role_values.data();
     separate = {};
@@ -1631,8 +1632,8 @@ void check_transient_builder_values_and_reuse()
     auto& reused_state = urd::builder_of(reused->state, state_pool);
     auto& reused_module = urd::builder_of(reused->module_state, module_pool);
     auto& reused_registers = urd::builder_of(reused_module.registers, register_pool);
-    EXPECT_EQ(std::ranges::data(reused_state.numeric_storage->values), buffer);
-    EXPECT_EQ(reused_state.numeric_storage->values.capacity(), capacity);
+    EXPECT_EQ(std::ranges::data(reused_state.numeric_storage.values), buffer);
+    EXPECT_EQ(reused_state.numeric_storage.values.capacity(), capacity);
     EXPECT_EQ(reused_registers.concept_values.data(), concept_buffer);
     EXPECT_EQ(reused_registers.role_values.data(), role_buffer);
     EXPECT_EQ(caller.value().module_state().registers().at(concept_id).value().index(), urd::index<tyr::formalism::Object>(0));

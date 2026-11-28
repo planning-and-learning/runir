@@ -2,6 +2,7 @@
 #define RUNIR_KR_PS_ICP_EXECUTION_DATA_HPP_
 
 #include "runir/kr/dl/semantics/declarations.hpp"
+#include "runir/kr/dl/semantics/denotation_storage.hpp"
 #include "runir/kr/ps/declarations.hpp"
 #include "runir/kr/ps/icp/declarations.hpp"
 #include "runir/kr/ps/icp/execution_declarations.hpp"

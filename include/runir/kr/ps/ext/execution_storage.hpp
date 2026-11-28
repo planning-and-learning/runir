@@ -309,7 +309,7 @@ public:
     {
         auto& search = *m_context->search_context;
         runir::datasets::write_unregistered_successor<Kind>(search, source, binding, m_successor);
-        return runir::datasets::PlanningNode<Kind, tyr::planning::StateBuilderView<Kind>>(urd::resolve(*m_successor.state, *search.state_repository),
+        return runir::datasets::PlanningNode<Kind, tyr::planning::StateBuilderView<Kind>>(urd::resolve(urd::built(m_successor.state), *search.state_repository),
                                                                                           m_successor.metric);
     }
 

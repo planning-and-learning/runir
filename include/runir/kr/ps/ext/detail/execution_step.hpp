@@ -10,6 +10,7 @@
 #include "runir/kr/ps/ext/program_executor_data.hpp"
 #include "runir/kr/ps/program_step.hpp"
 #include "runir/kr/ps/rule_variant_view.hpp"
+#include "runir/kr/task_context.hpp"
 
 #include <concepts>
 #include <cstddef>
@@ -52,8 +53,8 @@ auto planning_step(Storage& storage,
         [&](const auto& module_)
         { return storage.store(successor.node().state(), module_.mod(), memory_state, module_.registers(), module_.arguments(), call_stack(state)); });
     auto step = applied<Kind, Storage>(std::move(target), rule, task_context);
-    if constexpr (PackableSuccessor<runir::datasets::LabeledPlanningNode<Kind, PS>>)
-        step.planning_successor = successor.pack();
+    if constexpr (PackableSuccessor<runir::datasets::LabeledPlanningNode<Kind, PS>, tyr::planning::StateRepository<Kind>>)
+        step.planning_successor = successor.pack(*task_context->search_context->state_repository);
     step.state_transition = urd::data<datasets::StateGraphEdgeLabel> { successor.label(), static_cast<ygg::float_t>(1) };
     return step;
 }

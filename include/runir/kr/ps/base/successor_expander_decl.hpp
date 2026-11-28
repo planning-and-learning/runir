@@ -30,6 +30,9 @@ public:
 
     auto& get_environment() noexcept { return m_rules.get_environment(); }
 
+    /// The task context it expands in: its state repository stores the successors' nodes (LabeledPlanningNode::pack).
+    [[nodiscard]] runir::kr::TaskContext<Kind>& get_task_context() const noexcept { return *m_task_context; }
+
     /// Call emit(successor, rule) for each successor permitted by its first matching rule.
     /// emit returning false or stop returning true ends enumeration; stop is also checked for rejected candidates.
     /// Increment statistics.num_generated for every generated successor, including rejected and duplicate targets.

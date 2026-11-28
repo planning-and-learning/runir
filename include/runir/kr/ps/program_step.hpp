@@ -49,12 +49,13 @@ constexpr std::string_view to_string(ProgramOutcome outcome)
 /// One rule application or caller return, including local failures whose target remains the source state.
 /// Search completion and resource limits are reported separately from these steps.
 /// `Target` is how the expander stores program states: interned views by default.
-/// A planning successor with a packed form, which a step keeps (ProgramStep::planning_successor): one whose state lies in
-/// the state repository. A successor that a storage only borrows (urd::borrowed_view) has none.
-template<typename Successor>
-concept PackableSuccessor = requires(const Successor& successor) { successor.pack(); };
-static_assert(PackableSuccessor<runir::datasets::LabeledPlanningNode<tyr::GroundTag>>
-              && PackableSuccessor<runir::datasets::LabeledPlanningNode<tyr::LiftedTag>>);
+/// A planning successor with a packed form in a state repository, which a step keeps (ProgramStep::planning_successor):
+/// one whose state lies in the repository, which stores its node. A successor that a storage only borrows
+/// (urd::borrowed_view) has none.
+template<typename Successor, typename Repository>
+concept PackableSuccessor = requires(const Successor& successor, Repository& repository) { successor.pack(repository); };
+static_assert(PackableSuccessor<runir::datasets::LabeledPlanningNode<tyr::GroundTag>, tyr::planning::StateRepository<tyr::GroundTag>>
+              && PackableSuccessor<runir::datasets::LabeledPlanningNode<tyr::LiftedTag>, tyr::planning::StateRepository<tyr::LiftedTag>>);
 
 template<ProgramFamilyTag Family, tyr::TaskKind Kind, typename Target = ProgramStateView<Family, Kind>>
 struct ProgramStep

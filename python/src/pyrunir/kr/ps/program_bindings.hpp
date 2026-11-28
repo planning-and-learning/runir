@@ -7,6 +7,7 @@
 #include "pyrunir/kr/ps/icp/conversions.hpp"
 #include "pyrunir/module.hpp"
 
+#include <boost/mp11/algorithm.hpp>
 #include <memory>
 #include <nanobind/stl/shared_ptr.h>
 #include <nanobind/stl/variant.h>
@@ -44,21 +45,20 @@ void bind_repository(nb::module_& /*m*/, nb::class_<Repository>& repository)
             nb::rv_policy::reference_internal);
 }
 
-/// The views of the memory states, module symbols and rule variants of a program family (ext, icp), whose records are
-/// bound first (bind_data), and their insertion into the family's repository.
+/// The memory states, module symbols and rule variants of a program family (ext, icp): bind_record of each, and its
+/// insertion into the family's repository.
 template<runir::kr::ps::ProgramFamilyTag Family>
-void bind_program_record_views(nb::module_& m, nb::class_<runir::kr::ps::Repository<Family>>& repository)
+void bind_program_records(nb::module_& m, nb::class_<runir::kr::ps::Repository<Family>>& repository)
 {
     using Repository = runir::kr::ps::Repository<Family>;
-    urd::python::bind_view<urd::index_view<runir::kr::ps::MemoryState<Family>, Repository>>(m);
-    urd::python::bind_builder<runir::kr::ps::MemoryState<Family>, Repository>(m);
-    urd::python::bind_view<urd::index_view<runir::kr::ps::ModuleSymbol<Family>, Repository>>(m);
-    urd::python::bind_builder<runir::kr::ps::ModuleSymbol<Family>, Repository>(m);
-    urd::python::bind_view<urd::index_view<runir::kr::ps::Rule<Family>, Repository>>(m);
-    urd::python::bind_builder<runir::kr::ps::Rule<Family>, Repository>(m);
-    ygg::bind_insert<runir::kr::ps::MemoryState<Family>>(repository);
-    ygg::bind_insert<runir::kr::ps::ModuleSymbol<Family>>(repository);
-    ygg::bind_insert<runir::kr::ps::Rule<Family>>(repository);
+    boost::mp11::mp_for_each<
+        boost::mp11::mp_transform<boost::mp11::mp_identity,
+                                  boost::mp11::mp_list<runir::kr::ps::MemoryState<Family>, runir::kr::ps::ModuleSymbol<Family>, runir::kr::ps::Rule<Family>>>>(
+        [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/)
+        {
+            urd::python::bind_record<T, Repository>(m);
+            ygg::bind_insert<T>(repository);
+        });
 }
 
 }  // namespace runir::kr::python

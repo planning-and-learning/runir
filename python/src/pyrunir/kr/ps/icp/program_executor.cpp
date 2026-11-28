@@ -97,11 +97,9 @@ void bind_execution_types(nb::module_& m, const char* prefix)
     bind_feature_evaluation<Kind, runir::kr::dl::NumericalTag>(m);
     bind_feature_evaluation<Kind, runir::kr::ps::dl::QueryFeature>(m);
 
-    // The records are bound first (bind_data, bind_program_executor), and the histories' view (no task kind) once,
-    // before the kinds.
+    // The histories (no task kind) are bound once, before the kinds (bind_program_executor).
     // The planning state of a program state: the registered state, not the index its record holds.
-    urd::python::bind_view<StateView>(m);
-    urd::python::bind_builder<ProgramState<Kind>, ExecutionRepository<IcpFamilyTag, Kind>>(m);
+    urd::python::bind_record<ProgramState<Kind>, ExecutionRepository<IcpFamilyTag, Kind>>(m);
 
     urd::python::bind_data<ProgramProofVertexLabel<IcpFamilyTag, Kind>>(m);
 
@@ -173,17 +171,10 @@ void bind_program_executor(nb::module_& m)
 
     urd::python::bind_data<ProgramProofEdgeLabel<IcpFamilyTag>>(m);
 
-    urd::python::bind_index<Histories>(m);
-    urd::python::bind_data<Histories>(m);
-    urd::python::bind_index<ProgramState<tyr::GroundTag>>(m);
-    urd::python::bind_data<ProgramState<tyr::GroundTag>>(m);
-    urd::python::bind_index<ProgramState<tyr::LiftedTag>>(m);
-    urd::python::bind_data<ProgramState<tyr::LiftedTag>>(m);
     // Registered without methods so Python can hold and pass these handles.
     static_cast<void>(nb::class_<ControlRepository>(m, "ControlRepository"));
     static_cast<void>(nb::class_<ControlBuilder>(m, "ControlBuilder"));
-    urd::python::bind_view<HistoriesView>(m);
-    urd::python::bind_builder<Histories, ControlRepository>(m);
+    urd::python::bind_record<Histories, ControlRepository>(m);
     bind_execution_types<tyr::GroundTag>(m, "Ground");
     bind_execution_types<tyr::LiftedTag>(m, "Lifted");
 

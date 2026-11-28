@@ -14,7 +14,7 @@ from pypddl.formalism import ParserOptions
 from pypddl_datasets import data_root
 from pytyr.formalism import LiftedPlanningTask, Parser, PlanningDomain, RowActionLifted
 from pytyr.planning.ground import Task as GroundTask
-from pytyr.planning.ground.deterministic import OwnedPlanRecordView as GroundPackedPlan
+from pytyr.planning.ground.deterministic import Plan as GroundPackedPlan
 from pytyr.planning.lifted import GroundTaskInstantiationOptions, Task
 from pyyggdrasil.execution import ExecutionContext
 

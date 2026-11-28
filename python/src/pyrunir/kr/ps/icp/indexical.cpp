@@ -3,6 +3,7 @@
 #include "pyrunir/kr/ps/icp/conversions.hpp"
 #include "pyrunir/module.hpp"
 
+#include <boost/mp11/algorithm.hpp>
 #include <runir/kr/ps/icp/formatter.hpp>
 #include <runir/kr/ps/icp/repository.hpp>
 #include <runir/kr/ps/icp/reset_pair_builder.hpp>
@@ -23,14 +24,8 @@ void bind_indexical(nb::module_& m, RepositoryBinding& repository)
     urd::python::bind_data<ResetPair>(m);
     urd::python::bind_builder<ResetPair, Repository>(m);
     urd::python::bind_view<ResetPairView>(m);
-    urd::python::bind_index<XCondition>(m);
-    urd::python::bind_data<XCondition>(m);
-    urd::python::bind_index<XEffect>(m);
-    urd::python::bind_data<XEffect>(m);
-    urd::python::bind_view<urd::index_view<XCondition, Repository>>(m);
-    urd::python::bind_builder<XCondition, Repository>(m);
-    urd::python::bind_view<urd::index_view<XEffect, Repository>>(m);
-    urd::python::bind_builder<XEffect, Repository>(m);
+    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, boost::mp11::mp_list<XCondition, XEffect>>>(
+        [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/) { urd::python::bind_record<T, Repository>(m); });
     ygg::bind_insert<XCondition>(repository);
     ygg::bind_insert<XEffect>(repository);
 }

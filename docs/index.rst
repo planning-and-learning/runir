@@ -11,6 +11,12 @@ The rules the planning-and-learning libraries share are documented in
 
 .. toctree::
    :maxdepth: 2
+   :caption: Source
+
+   layout
+
+.. toctree::
+   :maxdepth: 2
    :caption: Policies
 
    action-rules

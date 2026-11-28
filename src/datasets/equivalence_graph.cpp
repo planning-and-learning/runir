@@ -330,7 +330,7 @@ auto generate_equivalence_graph(TaskSearchContextList<Kind>& contexts, Policy& p
         auto heuristic = tyr::planning::BlindHeuristic<Kind> {};
         const auto initial_node = tyr::planning::get_initial_node(*context.state_repository, *context.axiom_evaluator);
         auto coordinator = std::make_shared<EquivalenceCoordinator<Kind, Policy>>(state_graph_index, policy);
-        auto event_handler = std::make_shared<EquivalenceGraphEventHandler<Kind, Policy>>(coordinator, initial_node.state());
+        auto event_handler = std::make_shared<EquivalenceGraphEventHandler<Kind, Policy>>(coordinator, initial_node.state().unpack());
         auto pruning_strategy = std::make_shared<EquivalenceGraphPruningStrategy<Kind, Policy>>(coordinator);
         auto options = create_astar_options<Kind>(state_graph_options);
         options.event_handler = event_handler;
