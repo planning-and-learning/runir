@@ -34,7 +34,6 @@
 #include <type_traits>
 #include <tyr/planning/successors/ground/successor_generator.hpp>
 #include <tyr/planning/successors/lifted/successor_generator.hpp>
-#include <tyr/planning/successors/successors.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>

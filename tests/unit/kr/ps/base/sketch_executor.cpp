@@ -22,7 +22,6 @@
 #include <tyr/planning/states/state_repository.hpp>
 #include <tyr/planning/successors/ground/successor_generator.hpp>
 #include <tyr/planning/successors/lifted/successor_generator.hpp>
-#include <tyr/planning/successors/successors.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <vector>
@@ -99,7 +98,6 @@ TEST(RunirTests, FranceEtAlAaai2021SketchFactoriesExecuteOnExampleTasks)
         ASSERT_TRUE(fragment.plan) << test_case.domain;
         const auto& plan = *fragment.plan;
         EXPECT_EQ(plan.length(), fragment.graph->num_edges()) << test_case.domain;
-        auto& generator = *context->successor_generator;
         auto replay = runir::datasets::initial_node(*context);
         EXPECT_EQ(plan.start_node().state().index(), replay.state().pack().index());
         EXPECT_EQ(plan.start_node().metric(), replay.metric());
@@ -140,7 +138,6 @@ TEST(RunirTests, BaseMatchingDistinguishesCollidingStateIdsAcrossStorage)
                                                        task->get_domain().get_domain(),
                                                        *task_context->domain_context->base_repository);
     auto expander = kr::ps::base::SuccessorExpander<tyr::GroundTag>(*task_context, sketch);
-    auto& generator = *search_context->successor_generator;
     const auto initial = runir::datasets::initial_node(*search_context);
     const auto successors = runir::datasets::labeled_successor_nodes(*search_context, initial);
     const auto successor = std::ranges::find_if(successors, [&](const auto& candidate) { return candidate.node().state() != initial.state(); });
@@ -166,7 +163,6 @@ TEST(RunirTests, BaseFindSolutionUsesOnlyImmediateOutcomesAndUniversalUsesAll)
     const auto sketch = kr::ps::base::dl::parse_sketch(read_fixture("kr/ps/base/executor/any_transition.sketch"), task->get_domain().get_domain(), *repository);
 
     auto expander = kr::ps::base::SuccessorExpander<tyr::GroundTag>(*task_context, sketch);
-    auto& generator = *search_context->successor_generator;
     const auto initial = runir::datasets::initial_node(*search_context);
     const auto& state = initial.state();
     const auto immediate = runir::datasets::labeled_successor_nodes(*search_context, initial);
@@ -424,7 +420,6 @@ TEST(RunirTests, BaseSketchTransitionsRefreshDynamicQueriesAndReuseStaticQueries
             EXPECT_EQ(incremental.matching_rule(source, target), full);
             return full;
         };
-        auto& generator = *search->successor_generator;
         const auto initial = runir::datasets::initial_node(*search);
         const auto& source = initial.state();
         const auto successors = runir::datasets::labeled_successor_nodes(*search, initial);

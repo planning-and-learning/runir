@@ -31,7 +31,6 @@
 #include <stdexcept>
 #include <tyr/planning/successors/ground/successor_generator.hpp>
 #include <tyr/planning/successors/lifted/successor_generator.hpp>
-#include <tyr/planning/successors/successors.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/repr/slots/slots.hpp>
 #include <urd/repr/values/unordered_flat_set.hpp>
@@ -604,7 +603,6 @@ void check_choice_execution()
     EXPECT_EQ(plan.start_node(), expected_node.pack());
     for (const auto& step : plan_steps)
     {
-        auto& generator = *search_context->successor_generator;
         expected_node = runir::datasets::successor_node(*search_context, expected_node, step.label());
         EXPECT_EQ(step.node(), expected_node.pack());
     }

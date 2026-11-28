@@ -16,7 +16,7 @@
 #include <memory>
 #include <optional>
 #include <tyr/planning/declarations.hpp>
-#include <tyr/planning/plans/plan_view.hpp>
+#include <tyr/planning/environments/deterministic/plans/plan_view.hpp>
 
 namespace runir::kr::ps::ext
 {

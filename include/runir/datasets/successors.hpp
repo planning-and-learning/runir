@@ -29,20 +29,25 @@
 #include <tyr/formalism/repository.hpp>
 #include <tyr/planning/axioms/axiom_evaluator.hpp>
 #include <tyr/planning/declarations.hpp>
-#include <tyr/planning/nodes/labeled_node_view.hpp>
+#include <tyr/planning/environments/deterministic/nodes/labeled_node_view.hpp>
+#include <tyr/planning/environments/deterministic/plans/plan_view.hpp>
+#include <tyr/planning/environments/deterministic/plans/plans.hpp>
+#include <tyr/planning/environments/deterministic/successors/successors.hpp>
+#include <tyr/planning/environments/successors/successors.hpp>
 #include <tyr/planning/nodes/node_view.hpp>
-#include <tyr/planning/plans/plan_view.hpp>
+#include <tyr/planning/nodes/nodes.hpp>
 #include <tyr/planning/states/state_builder.hpp>
 #include <tyr/planning/states/state_repository.hpp>
 #include <tyr/planning/successors/successor_generator.hpp>
-#include <tyr/planning/successors/successors.hpp>
+#include <tyr/planning/successors/transition_label.hpp>
 #include <urd/elements/children.hpp>
 #include <utility>
 #include <vector>
 #include <yggdrasil/formalism/row_data.hpp>
 
 // What a task's search context gives of a node, composed from tyr's successor functions
-// (tyr/planning/successors/successors.hpp): a node of a state, a successor registered or not, an applicable binding.
+// (tyr/planning/environments/{,deterministic/}successors/successors.hpp): a node of a state, a successor registered or
+// not, an applicable binding.
 
 namespace runir::datasets
 {

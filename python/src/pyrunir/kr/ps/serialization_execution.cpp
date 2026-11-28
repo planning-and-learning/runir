@@ -11,9 +11,9 @@
 #include <tyr/formalism/planning/planning_domain.hpp>
 #include <tyr/formalism/planning/planning_task.hpp>
 #include <tyr/formalism/repository.hpp>
-#include <tyr/planning/nodes/labeled_node_view.hpp>
+#include <tyr/planning/environments/deterministic/nodes/labeled_node_view.hpp>
+#include <tyr/planning/environments/deterministic/plans/plan_view.hpp>
 #include <tyr/planning/nodes/node_view.hpp>
-#include <tyr/planning/plans/plan_view.hpp>
 #include <tyr/planning/states/state_view.hpp>
 #include <tyr/planning/tasks/ground/task.hpp>
 #include <tyr/planning/tasks/lifted/task.hpp>

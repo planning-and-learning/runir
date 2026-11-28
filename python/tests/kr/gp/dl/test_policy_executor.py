@@ -9,10 +9,10 @@ from fixture_utils import read_fixture
 from planning_utils import planning_module
 from pytyr.formalism import PlanningDomain, RowActionLifted
 from pytyr.planning.ground import (
-    OwnedLabeledNodeRecordView as PackedLabeledNode,
     OwnedNodeBuilderView as Node,
     State,
 )
+from pytyr.planning.ground.deterministic import OwnedLabeledNodeRecordView as PackedLabeledNode
 
 from pyrunir.datasets import GroundTaskSearchContext
 from pyrunir.kr import DomainContext, GroundTaskContext

@@ -31,7 +31,6 @@
 #include <set>
 #include <string>
 #include <tyr/planning/successors/lifted/successor_generator.hpp>
-#include <tyr/planning/successors/successors.hpp>
 #include <vector>
 #include <yggdrasil/serialization/json.hpp>
 

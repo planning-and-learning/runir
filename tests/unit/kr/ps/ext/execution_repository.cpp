@@ -14,7 +14,6 @@
 #include <runir/kr/task_context.hpp>
 #include <string>
 #include <tyr/planning/successors/ground/successor_generator.hpp>
-#include <tyr/planning/successors/successors.hpp>
 #include <tyr/planning/tasks/ground/task.hpp>
 #include <urd/elements/flat.hpp>
 

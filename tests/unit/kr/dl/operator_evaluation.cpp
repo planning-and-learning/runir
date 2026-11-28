@@ -14,7 +14,6 @@
 #include <runir/kr/dl/semantics/syntactic_complexity.hpp>
 #include <string>
 #include <tyr/planning/states/state_repository.hpp>
-#include <tyr/planning/successors/successors.hpp>
 
 namespace runir::tests
 {

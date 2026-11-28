@@ -21,7 +21,7 @@
 #include <type_traits>
 #include <tyr/formalism/planning/action_view.hpp>
 #include <tyr/planning/declarations.hpp>
-#include <tyr/planning/nodes/labeled_node_view.hpp>
+#include <tyr/planning/environments/deterministic/nodes/labeled_node_view.hpp>
 #include <tyr/planning/nodes/node_view.hpp>
 #include <tyr/planning/states/state_repository.hpp>
 #include <utility>

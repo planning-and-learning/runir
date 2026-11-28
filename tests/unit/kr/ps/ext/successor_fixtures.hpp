@@ -5,8 +5,7 @@
 #include <functional>
 #include <runir/datasets/successors.hpp>
 #include <runir/kr/ps/ext/detail/successor_expander_impl.hpp>
-#include <tyr/planning/algorithms/strategies/goal.hpp>
-#include <tyr/planning/successors/successors.hpp>
+#include <tyr/planning/strategies/goal.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>

@@ -18,7 +18,7 @@
 #include <concepts>
 #include <optional>
 #include <tyr/formalism/declarations.hpp>
-#include <tyr/planning/nodes/labeled_node_view.hpp>
+#include <tyr/planning/environments/deterministic/nodes/labeled_node_view.hpp>
 #include <tyr/planning/nodes/node_view.hpp>
 #include <tyr/planning/successors/ground/successor_generator.hpp>
 #include <tyr/planning/successors/lifted/successor_generator.hpp>

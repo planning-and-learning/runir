@@ -12,7 +12,6 @@
 #include <runir/kr/uns/repository.hpp>
 #include <tyr/planning/successors/ground/successor_generator.hpp>
 #include <tyr/planning/successors/lifted/successor_generator.hpp>
-#include <tyr/planning/successors/successors.hpp>
 
 namespace runir::tests
 {

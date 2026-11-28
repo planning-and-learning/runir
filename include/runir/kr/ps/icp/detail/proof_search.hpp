@@ -10,7 +10,7 @@
 
 #include <cstddef>
 #include <optional>
-#include <tyr/planning/algorithms/strategies/goal.hpp>
+#include <tyr/planning/strategies/goal.hpp>
 #include <tyr/planning/successors/ground/successor_generator.hpp>
 #include <tyr/planning/successors/lifted/successor_generator.hpp>
 #include <unordered_map>

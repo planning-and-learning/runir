@@ -25,12 +25,12 @@
 #include <memory>
 #include <stdexcept>
 #include <tuple>
-#include <tyr/planning/algorithms/astar_eager.hpp>
-#include <tyr/planning/algorithms/strategies/goal.hpp>
+#include <tyr/planning/environments/deterministic/algorithms/astar_eager.hpp>
 #include <tyr/planning/heuristics/blind.hpp>
+#include <tyr/planning/nodes/nodes.hpp>
+#include <tyr/planning/strategies/goal.hpp>
 #include <tyr/planning/successors/ground/successor_generator.hpp>
 #include <tyr/planning/successors/lifted/successor_generator.hpp>
-#include <tyr/planning/successors/successors.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/repr/values/dense_set.hpp>
 #include <urd/store.hpp>

@@ -40,10 +40,10 @@ from pyrunir.kr.ps.ext import dl
 
 # A planning successor: a successor's labeled node, or a step's packed one.
 Successor: TypeAlias = (
-    ground.OwnedLabeledNodeBuilderView
-    | lifted.OwnedLabeledNodeBuilderView
-    | ground.OwnedLabeledNodeRecordView
-    | lifted.OwnedLabeledNodeRecordView
+    ground.deterministic.OwnedLabeledNodeBuilderView
+    | lifted.deterministic.OwnedLabeledNodeBuilderView
+    | ground.deterministic.OwnedLabeledNodeRecordView
+    | lifted.deterministic.OwnedLabeledNodeRecordView
 )
 T = TypeVar("T")
 
@@ -86,26 +86,36 @@ def _context(kind: str) -> tuple[TaskContext, PlanningDomain]:
 def _matching_rule(expander: Expander, state: ProgramState, successor: Successor) -> ext.RuleExt | None:
     if isinstance(expander, ext.GroundSuccessorExpander):
         assert isinstance(state, ext.ProgramStateGround)
-        assert isinstance(successor, ground.OwnedLabeledNodeBuilderView | ground.OwnedLabeledNodeRecordView)
+        assert isinstance(
+            successor,
+            ground.deterministic.OwnedLabeledNodeBuilderView | ground.deterministic.OwnedLabeledNodeRecordView,
+        )
         return expander.matching_rule(state, successor)
     assert isinstance(state, ext.ProgramStateLifted)
-    assert isinstance(successor, lifted.OwnedLabeledNodeBuilderView | lifted.OwnedLabeledNodeRecordView)
+    assert isinstance(
+        successor, lifted.deterministic.OwnedLabeledNodeBuilderView | lifted.deterministic.OwnedLabeledNodeRecordView
+    )
     return expander.matching_rule(state, successor)
 
 
 def _apply(expander: Expander, state: ProgramState, rule: ext.RuleExt, successor: Successor) -> ExecutionStep | None:
     if isinstance(expander, ext.GroundSuccessorExpander):
         assert isinstance(state, ext.ProgramStateGround)
-        assert isinstance(successor, ground.OwnedLabeledNodeBuilderView | ground.OwnedLabeledNodeRecordView)
+        assert isinstance(
+            successor,
+            ground.deterministic.OwnedLabeledNodeBuilderView | ground.deterministic.OwnedLabeledNodeRecordView,
+        )
         return expander.apply(state, rule, successor)
     assert isinstance(state, ext.ProgramStateLifted)
-    assert isinstance(successor, lifted.OwnedLabeledNodeBuilderView | lifted.OwnedLabeledNodeRecordView)
+    assert isinstance(
+        successor, lifted.deterministic.OwnedLabeledNodeBuilderView | lifted.deterministic.OwnedLabeledNodeRecordView
+    )
     return expander.apply(state, rule, successor)
 
 
 def _labeled_successors(
     task_context: TaskContext,
-) -> list[ground.OwnedLabeledNodeBuilderView] | list[lifted.OwnedLabeledNodeBuilderView]:
+) -> list[ground.deterministic.OwnedLabeledNodeBuilderView] | list[lifted.deterministic.OwnedLabeledNodeBuilderView]:
     """Return the planning successors of the task's initial node."""
     search = task_context.search_context
     if isinstance(search, GroundTaskSearchContext):

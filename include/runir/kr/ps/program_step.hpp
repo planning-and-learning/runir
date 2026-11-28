@@ -10,7 +10,7 @@
 #include <optional>
 #include <stdexcept>
 #include <string_view>
-#include <tyr/planning/nodes/labeled_node_view.hpp>
+#include <tyr/planning/environments/deterministic/nodes/labeled_node_view.hpp>
 #include <tyr/planning/nodes/node_view.hpp>
 #include <utility>
 

@@ -6,7 +6,7 @@
 
 #include <functional>
 #include <optional>
-#include <tyr/planning/nodes/labeled_node_view.hpp>
+#include <tyr/planning/environments/deterministic/nodes/labeled_node_view.hpp>
 #include <tyr/planning/nodes/node_view.hpp>
 #include <tyr/planning/states/state_repository.hpp>
 #include <tyr/planning/successors/ground/successor_generator.hpp>

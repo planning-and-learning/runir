@@ -33,7 +33,7 @@
 #include <tyr/formalism/declarations.hpp>
 #include <tyr/formalism/planning/declarations.hpp>
 #include <tyr/formalism/repository.hpp>
-#include <tyr/planning/algorithms/declarations.hpp>
+#include <tyr/planning/environments/deterministic/algorithms/declarations.hpp>
 #include <urd/elements/concepts.hpp>
 #include <urd/repr/graphs/csr_graph.hpp>
 #include <utility>

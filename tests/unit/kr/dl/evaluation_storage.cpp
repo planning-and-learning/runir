@@ -28,7 +28,6 @@
 #include <tuple>
 #include <tyr/formalism/object_data.hpp>
 #include <tyr/planning/successors/ground/successor_generator.hpp>
-#include <tyr/planning/successors/successors.hpp>
 #include <urd/bits.hpp>
 #include <urd/elements/copy.hpp>
 #include <urd/repr/sequences/sequence.hpp>

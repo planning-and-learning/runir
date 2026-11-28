@@ -10,7 +10,6 @@
 #include <tyr/planning/states/state_builder.hpp>
 #include <tyr/planning/states/state_repository.hpp>
 #include <tyr/planning/successors/ground/successor_generator.hpp>
-#include <tyr/planning/successors/successors.hpp>
 #include <vector>
 
 namespace runir::tests

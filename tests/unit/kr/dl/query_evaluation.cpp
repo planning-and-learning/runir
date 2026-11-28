@@ -32,7 +32,6 @@
 #include <tyr/formalism/planning/parser.hpp>
 #include <tyr/planning/successors/ground/successor_generator.hpp>
 #include <tyr/planning/successors/lifted/successor_generator.hpp>
-#include <tyr/planning/successors/successors.hpp>
 #include <urd/elements/copy.hpp>
 #include <urd/elements/hash.hpp>
 #include <urd/repr/sequences/sequence.hpp>

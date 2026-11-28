@@ -12,7 +12,7 @@
 #include "runir/kr/task_context.hpp"
 
 #include <optional>
-#include <tyr/planning/algorithms/strategies/goal.hpp>
+#include <tyr/planning/strategies/goal.hpp>
 #include <tyr/planning/successors/ground/successor_generator.hpp>
 #include <tyr/planning/successors/lifted/successor_generator.hpp>
 #include <urd/repr/queues/queue.hpp>

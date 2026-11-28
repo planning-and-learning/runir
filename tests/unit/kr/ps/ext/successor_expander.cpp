@@ -1,5 +1,4 @@
 #include "successor_expander_fixtures.hpp"
-#include "tyr/planning/successors/successors.hpp"
 
 #include <gtest/gtest.h>
 #include <ranges>

@@ -33,7 +33,7 @@ from typing import TypeVar
 from pypddl.formalism import ParserOptions
 from pytyr.formalism import Parser
 from pytyr.planning import SearchBudget, lifted
-from pytyr.planning.algorithms import gbfs_lazy
+from pytyr.planning.lifted.deterministic import gbfs_lazy
 from pyyggdrasil.execution import ExecutionContext
 
 from pyrunir.datasets import LiftedTaskSearchContext
@@ -730,14 +730,14 @@ class Session:
             self._search(ref.task, prove=ref.proof).graph.vertex_value(ref.vertex).program_state.module_state()
         )
         state = self._search(ref.task, prove=ref.proof).graph.vertex_value(ref.vertex).program_state.state().unpack()
-        options = gbfs_lazy.lifted.Options()
+        options = gbfs_lazy.Options()
         options.start_node = lifted.packed_node(lifted.get_node(search.state_repository, state.pack().index()))
         options.search_budget = SearchBudget(
             max_num_states=budget.max_states, max_time=timedelta(seconds=budget.max_seconds)
         )
         self._check_budget()
         started = time.monotonic()
-        found = gbfs_lazy.lifted.find_solution(
+        found = gbfs_lazy.find_solution(
             search.task,
             search.state_repository,
             search.axiom_evaluator,

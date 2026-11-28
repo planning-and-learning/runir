@@ -26,7 +26,7 @@
 #include <optional>
 #include <stdexcept>
 #include <tuple>
-#include <tyr/planning/algorithms/astar_eager/event_handler.hpp>
+#include <tyr/planning/environments/deterministic/algorithms/astar_eager/event_handler.hpp>
 #include <tyr/planning/states/state_repository.hpp>
 #include <urd/repr/maps/std_map.hpp>
 #include <urd/repr/maps/unordered_flat_map.hpp>

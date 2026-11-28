@@ -5,7 +5,7 @@
 
 #include <algorithm>
 #include <runir/datasets/successors.hpp>
-#include <tyr/planning/plans/plan_view.hpp>
+#include <tyr/planning/environments/deterministic/plans/plan_view.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 
