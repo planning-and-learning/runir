@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #ifndef RUNIR_KR_DL_SEMANTICS_DETAIL_EVALUATION_HELPERS_HPP_
 #define RUNIR_KR_DL_SEMANTICS_DETAIL_EVALUATION_HELPERS_HPP_
 
@@ -43,7 +46,7 @@ namespace runir::kr::dl::semantics::detail
 template<tyr::TaskKind Kind, StateEvaluationContextConcept<Kind> Context>
 auto num_objects(const Context& context) noexcept -> ygg::uint_t
 {
-    const auto task = context.get_state().context().get_task()->get_task();
+    const auto task = context.get_state().context().task()->task();
     return static_cast<ygg::uint_t>(task.num_objects());
 }
 
@@ -85,7 +88,7 @@ void evaluate_atomic_goal_concept(urd::index_view<Concept<SemanticFamily, Atomic
     auto bitset = result.get();
 
     const auto predicate = constructor.predicate();
-    for (const auto atom : context.get_state().context().get_task()->get_task().goal().template atoms<T>(constructor.polarity(), predicate))
+    for (const auto atom : context.get_state().context().task()->task().goal().template atoms<T>(constructor.polarity(), predicate))
     {
         const auto object = detail::object_index(atom, 0);
         assert(ygg::uint_t(object.value) < num_objects);
@@ -119,7 +122,7 @@ void evaluate_atomic_goal_role(urd::index_view<Role<SemanticFamily, AtomicGoalTa
     [[maybe_unused]] const auto num_objects = detail::num_objects<Kind>(context);
 
     const auto predicate = constructor.predicate();
-    for (const auto atom : context.get_state().context().get_task()->get_task().goal().template atoms<T>(constructor.polarity(), predicate))
+    for (const auto atom : context.get_state().context().task()->task().goal().template atoms<T>(constructor.polarity(), predicate))
     {
         const auto lhs = detail::object_index(atom, 0);
         const auto rhs = detail::object_index(atom, 1);
@@ -140,7 +143,7 @@ bool evaluate_atomic_state_boolean(urd::index_view<Boolean<SemanticFamily, Atomi
 template<tyr::TaskKind Kind, tyr::formalism::FactKind T, StateEvaluationContextConcept<Kind> Context, typename C>
 bool evaluate_atomic_goal_boolean(urd::index_view<Boolean<SemanticFamily, AtomicGoalTag<T>>, C> constructor, Context& context)
 {
-    auto atoms = context.get_state().context().get_task()->get_task().goal().template atoms<T>(constructor.polarity(), constructor.predicate());
+    auto atoms = context.get_state().context().task()->task().goal().template atoms<T>(constructor.polarity(), constructor.predicate());
     return atoms.begin() != atoms.end();
 }
 

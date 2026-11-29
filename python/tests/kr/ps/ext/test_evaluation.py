@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 
 import gc
 import sys
@@ -167,13 +167,13 @@ def _task_context(
     parser = Parser(directory / "domain.pddl", ParserOptions())
     task = lifted.Task(parser.parse_task(directory / "test-1.pddl", ParserOptions()))
     execution = ExecutionContext(1)
-    domain = DomainContext(parser.get_domain())
+    domain = DomainContext(parser.domain())
     if kind == "ground":
         return GroundTaskContext(
             domain,
             GroundTaskSearchContext(task.instantiate_ground_task(execution).task, execution),
-        ), parser.get_domain()
-    return LiftedTaskContext(domain, LiftedTaskSearchContext(task, execution)), parser.get_domain()
+        ), parser.domain()
+    return LiftedTaskContext(domain, LiftedTaskSearchContext(task, execution)), parser.domain()
 
 
 def _loaded_frame(
@@ -186,7 +186,7 @@ def _loaded_frame(
         task_context.domain_context.ext_repository,
     )
     expander = make_expander(task_context, program)
-    initial = initial_program_state(expander, initial_node(task_context).state())
+    initial = initial_program_state(expander, initial_node(task_context).state().unpack())
     child = collect_steps(expander, initial)[0].target
     with_concept = collect_steps(expander, child)[0].target
     loaded = collect_steps(expander, with_concept)[0].target
@@ -322,7 +322,9 @@ def test_evaluation_restores_arguments_registers_and_owns_dependencies(
     assert role == frame.arguments().role_arguments()[0]
     assert boolean == frame.arguments().boolean_arguments()[0]
     assert numerical == frame.arguments().numerical_arguments()[0]
-    child = collect_steps(expander, initial_program_state(expander, initial_node(task_context).state()))[0].target
+    child = collect_steps(expander, initial_program_state(expander, initial_node(task_context).state().unpack()))[
+        0
+    ].target
     other_concept = collect_steps(expander, child)[1].target
     other_frame = collect_steps(expander, other_concept)[0].target
     assert _same_state(other_frame.state().unpack(), loaded.state().unpack())
@@ -390,7 +392,7 @@ def test_state_evaluation_contexts_borrow_distinct_call_arguments(
     kind: Literal["ground", "lifted"],
 ) -> None:
     task_context, program, expander, loaded = _loaded_frame(kind)
-    initial = initial_program_state(expander, initial_node(task_context).state())
+    initial = initial_program_state(expander, initial_node(task_context).state().unpack())
     environment = make_environment(task_context, program)
     contexts = [
         make_dl_context(environment, loaded),
@@ -492,7 +494,9 @@ def test_choice_callbacks_filter_effects_and_keep_independent_cursors(kind: Lite
     )
     program = parse_program(source, domain, task_context.domain_context.ext_repository)
     expander = make_expander(task_context, program)
-    child = collect_steps(expander, initial_program_state(expander, initial_node(task_context).state()))[0].target
+    child = collect_steps(expander, initial_program_state(expander, initial_node(task_context).state().unpack()))[
+        0
+    ].target
     statistics = ext.ProgramSearchStatistics()
 
     def bindings(state: ProgramState, choice_type: type[ext.ConceptChoice | ext.RoleChoice]) -> list[ExecutionStep]:
@@ -548,7 +552,9 @@ def test_choice_bindings_keep_pool_and_repositories_alive(kind: Literal["ground"
     task_context, domain = _task_context(kind)
     program = parse_program(PROGRAM.replace("(:load", "(:choose"), domain, task_context.domain_context.ext_repository)
     expander = make_expander(task_context, program)
-    child = collect_steps(expander, initial_program_state(expander, initial_node(task_context).state()))[0].target
+    child = collect_steps(expander, initial_program_state(expander, initial_node(task_context).state().unpack()))[
+        0
+    ].target
     statistics = ext.ProgramSearchStatistics()
     choices: list[Outcome] = []
 
@@ -611,7 +617,7 @@ def test_state_memorization_preserves_axiom_closure(
     parser = Parser(domain_path, ParserOptions())
     task = lifted.Task(parser.parse_task(task_path, ParserOptions()))
     execution = ExecutionContext(1)
-    domain = DomainContext(parser.get_domain())
+    domain = DomainContext(parser.domain())
     if kind == "ground":
         context = GroundTaskContext(
             domain, GroundTaskSearchContext(task.instantiate_ground_task(execution).task, execution)
@@ -634,7 +640,7 @@ def test_state_memorization_preserves_axiom_closure(
             (:do (:conditions) (:action "move") (:arguments here target) (:effects))))
           (:rule (:symbol finish) (:expression (:source-memory m2) (:target-memory m3)
             (:do (:conditions) (:action "move") (:arguments here goal) (:effects)))))))""",
-        parser.get_domain(),
+        parser.domain(),
         domain.ext_repository,
     )
     options = _options(kind)
@@ -644,7 +650,7 @@ def test_state_memorization_preserves_axiom_closure(
       (:features (:boolean (:symbol bad) (:expression
         (b_nonempty (c_and (c_atomic_state "reached") (c_atomic_state "bad"))))))
       (:expression (or (and bad))))""",
-        parser.get_domain(),
+        parser.domain(),
         domain.uns_repository,
     )
     result = _find_solution(context, program, options)
@@ -694,7 +700,7 @@ def test_initial_goal_classifier_and_zero_time_results(
     parser = Parser(directory / "domain.pddl", ParserOptions())
     task = lifted.Task(parser.parse_task(task_path, ParserOptions()))
     execution = ExecutionContext(1)
-    domain = DomainContext(parser.get_domain())
+    domain = DomainContext(parser.domain())
     if kind == "ground":
         context = GroundTaskContext(
             domain,
@@ -704,14 +710,14 @@ def test_initial_goal_classifier_and_zero_time_results(
         context = LiftedTaskContext(domain, LiftedTaskSearchContext(task, execution))
     program = parse_program(
         read_fixture("kr/ps/ext/execution/empty.program"),
-        parser.get_domain(),
+        parser.domain(),
         domain.ext_repository,
     )
     options = _options(kind)
     options.universal = universal
     options.classifier = parse_classifier(
         read_fixture("kr/uns/always.classifier"),
-        parser.get_domain(),
+        parser.domain(),
         domain.uns_repository,
     )
     result = _find_solution(context, program, options)
@@ -724,10 +730,10 @@ def test_initial_goal_classifier_and_zero_time_results(
         initial = initial_node(context)
         if isinstance(start, ground.Node):
             assert isinstance(initial, ground.OwnedNodeBuilderView)
-            assert start.state() == initial.state().pack()
+            assert start.state() == initial.state().unpack().pack()
         else:
             assert isinstance(initial, lifted.OwnedNodeBuilderView)
-            assert start.state() == initial.state().pack()
+            assert start.state() == initial.state().unpack().pack()
         assert start.metric() == initial.metric()
     else:
         assert result.plan is None
@@ -764,7 +770,7 @@ def test_choose_search_statistics_count_choice_depth_and_width(
     parser = Parser(directory / "domain.pddl", ParserOptions())
     task = lifted.Task(parser.parse_task(directory / "task.pddl", ParserOptions()))
     execution = ExecutionContext(1)
-    domain = DomainContext(parser.get_domain())
+    domain = DomainContext(parser.domain())
     if kind == "ground":
         context = GroundTaskContext(
             domain,
@@ -789,7 +795,7 @@ def test_choose_search_statistics_count_choice_depth_and_width(
                 (:do (:conditions) (:action "move") (:arguments here target) (:effects))))
               (:rule (:symbol finish) (:expression (:source-memory m2) (:target-memory m3)
                 (:do (:conditions) (:action "move") (:arguments here goal) (:effects)))))))""",
-        parser.get_domain(),
+        parser.domain(),
         context.domain_context.ext_repository,
     )
     options.universal = universal
@@ -827,7 +833,7 @@ def test_choose_order_scores_bound_candidates(
     parser = Parser(directory / "domain.pddl", ParserOptions())
     task = lifted.Task(parser.parse_task(directory / "task.pddl", ParserOptions()))
     execution = ExecutionContext(1)
-    domain = DomainContext(parser.get_domain())
+    domain = DomainContext(parser.domain())
     if kind == "ground":
         context = GroundTaskContext(
             domain,
@@ -863,7 +869,7 @@ def test_choose_order_scores_bound_candidates(
                 (:do (:conditions) (:action "move") (:arguments here target) (:effects))))
               (:rule (:symbol finish) (:expression (:source-memory m2) (:target-memory m3)
                 (:do (:conditions) (:action "move") (:arguments here goal) (:effects)))))))""",
-        parser.get_domain(),
+        parser.domain(),
         context.domain_context.ext_repository,
     )
     options.universal = universal
@@ -901,7 +907,7 @@ def test_ext_arithmetic_values_and_round_trip(kind: Literal["ground", "lifted"])
     program = parse_program(source, domain, repository)
     assert str(parse_program(str(program), domain, repository)) == str(program)
     expander = make_expander(task_context, program)
-    state = initial_program_state(expander, initial_node(task_context).state())
+    state = initial_program_state(expander, initial_node(task_context).state().unpack())
     context = make_dl_context(make_environment(task_context, program), state)
     values = {f.variant().symbol(): ext.evaluate(f, context).value() for f in program.entry_mod().numerical_features()}
     assert values == {f"f{i}": expected for i, (_, expected) in enumerate(cases)}

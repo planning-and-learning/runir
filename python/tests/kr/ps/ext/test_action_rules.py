@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 
 import gc
 from collections.abc import Callable, Iterable
@@ -72,7 +72,7 @@ def _context(kind: str) -> tuple[TaskContext, PlanningDomain]:
     parser = Parser(directory / "domain.pddl", ParserOptions())
     task = lifted.Task(parser.parse_task(directory / "task.pddl", ParserOptions()))
     execution = ExecutionContext(1)
-    domain = DomainContext(parser.get_domain())
+    domain = DomainContext(parser.domain())
     context: TaskContext
     if kind == "ground":
         context = GroundTaskContext(
@@ -80,7 +80,7 @@ def _context(kind: str) -> tuple[TaskContext, PlanningDomain]:
         )
     else:
         context = LiftedTaskContext(domain, LiftedTaskSearchContext(task, execution))
-    return context, parser.get_domain()
+    return context, parser.domain()
 
 
 def _matching_rule(expander: Expander, state: ProgramState, successor: Successor) -> ext.RuleExt | None:
@@ -119,13 +119,17 @@ def _labeled_successors(
     """Return the planning successors of the task's initial node."""
     search = task_context.search_context
     if isinstance(search, GroundTaskSearchContext):
-        node = planning_module(search).get_initial_node(search.state_repository, search.axiom_evaluator)
-        return planning_module(search).deterministic.get_successors(
-            search.successor_generator, search.state_repository, search.axiom_evaluator, node
+        node = search.state_repository.initial_node(search.axiom_evaluator)
+        return (
+            planning_module(search)
+            .deterministic.Environment(search.successor_generator, search.state_repository, search.axiom_evaluator)
+            .successors(node)
         )
-    node = planning_module(search).get_initial_node(search.state_repository, search.axiom_evaluator)
-    return planning_module(search).deterministic.get_successors(
-        search.successor_generator, search.state_repository, search.axiom_evaluator, node
+    node = search.state_repository.initial_node(search.axiom_evaluator)
+    return (
+        planning_module(search)
+        .deterministic.Environment(search.successor_generator, search.state_repository, search.axiom_evaluator)
+        .successors(node)
     )
 
 
@@ -189,7 +193,7 @@ def _runtime(
     task_context, domain = _context(kind)
     program = dl.parse_program(source or _program(), domain, task_context.domain_context.ext_repository)
     expander = make_expander(task_context, program)
-    state = initial_program_state(expander, initial_node(task_context).state())
+    state = initial_program_state(expander, initial_node(task_context).state().unpack())
     environment = make_environment(task_context, program)
     return task_context, program, expander, state, environment
 
@@ -200,7 +204,7 @@ def test_expander_rejects_foreign_states_programs_and_candidates(kind: str) -> N
     repository = task_context.domain_context.ext_repository
     program = dl.parse_program(_program(), domain, repository)
     expander = make_expander(task_context, program)
-    planning_state = initial_node(task_context).state()
+    planning_state = initial_node(task_context).state().unpack()
     state = initial_program_state(expander, planning_state)
     step = collect_steps(expander, state)[0]
     successor = _successor(step)
@@ -304,8 +308,8 @@ def test_query_relation_preserves_rows_column_order_nullary_truth_and_lifetimes(
     assert all(isinstance(row, formalism.RowSchema) and len(row.values()) == 2 for row in relation.rows())
     rows = {_ints(values(row)) for row in relation.rows()}
     objects = task_context.dl_denotation_repository
-    assert all(isinstance(objects.get_object(ObjectIndex(value)), Object) for row in rows for value in row)
-    assert {tuple(objects.get_object(ObjectIndex(value)).name() for value in row) for row in rows} == {
+    assert all(isinstance(objects.object(ObjectIndex(value)), Object) for row in rows for value in row)
+    assert {tuple(objects.object(ObjectIndex(value)).name() for value in row) for row in rows} == {
         ("start", "bad"),
         ("start", "good"),
     }
@@ -581,7 +585,7 @@ def test_action_query_preserves_correlated_parameter_tuples(kind: str, tmp_path:
     parser = Parser(domain_file, ParserOptions())
     task = lifted.Task(parser.parse_task(task_file, ParserOptions()))
     execution = ExecutionContext(1)
-    domain = DomainContext(parser.get_domain())
+    domain = DomainContext(parser.domain())
     task_context: TaskContext
     if kind == "ground":
         task_context = GroundTaskContext(
@@ -597,15 +601,15 @@ def test_action_query_preserves_correlated_parameter_tuples(kind: str, tmp_path:
         (:rules (:rule (:symbol connect-pair) (:expression
           (:source-memory m0) (:target-memory m1)
           (:action (:conditions) (:action "connect") (:query pairs) (:effects)))))))""",
-        parser.get_domain(),
+        parser.domain(),
         domain.ext_repository,
     )
     expander = make_expander(task_context, program)
-    state = initial_program_state(expander, initial_node(task_context).state())
+    state = initial_program_state(expander, initial_node(task_context).state().unpack())
 
     def label(successor: Successor) -> RowActionLifted:
-        action = successor.label()
-        assert isinstance(action, RowActionLifted)  # a successor's label is interned
+        action = successor.label().binding()
+        assert isinstance(action, RowActionLifted)  # a successor's label is a stored transition: its binding interned
         return action
 
     def arguments(action: RowActionLifted) -> tuple[str, ...]:

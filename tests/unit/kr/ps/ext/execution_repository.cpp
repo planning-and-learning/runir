@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "module_fixtures.hpp"
 #include "planning_fixtures.hpp"
 #include "record_copy.hpp"
@@ -77,7 +80,7 @@ TEST(RunirTests, ExtExecutionRepositoryPersistsRecordsAndSharesCallers)
 {
     auto search_context = make_gripper_ground_context();
     auto task = search_context->task;
-    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->get_domain()), search_context);
+    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
 
     auto dl_repository = task_context->domain_context->ext_repository->get_ptr<runir::kr::dl::ConstructorRepository>();
     auto repository = task_context->domain_context->ext_repository;

@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #ifndef RUNIR_KR_PS_EXT_DETAIL_RULE_EVALUATORS_HPP_
 #define RUNIR_KR_PS_EXT_DETAIL_RULE_EVALUATORS_HPP_
 
@@ -70,7 +73,7 @@ class RuleEvaluators
     {
         if constexpr (std::same_as<Tag, ActionTag> || std::same_as<Tag, DoTag>)
         {
-            for (const auto action : m_task_context->search_context->task->get_task().domain().actions())
+            for (const auto action : m_task_context->search_context->task->task().domain().actions())
                 if (action.name().str() == rule.action_name())
                 {
                     if constexpr (std::same_as<Tag, ActionTag>)

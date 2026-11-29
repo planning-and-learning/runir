@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "planning_fixtures.hpp"
 #include "record_copy.hpp"
 
@@ -114,7 +117,7 @@ void check_state_delta(tyr::planning::SharedStateBuilderView<Kind> source, tyr::
     delta.template assign<Kind>(target, source);
     expect_atoms(target, source);
     EXPECT_EQ(capacities(), reserved);
-    const auto other_repository = tyr::planning::StateRepository<Kind>::create(std::make_shared<tyr::planning::Task<Kind>>(*source.context().get_task()));
+    const auto other_repository = tyr::planning::StateRepository<Kind>::create(std::make_shared<tyr::planning::Task<Kind>>(*source.context().task()));
     EXPECT_THROW(delta.template assign<Kind>(source, urd::resolve(source_builder, *other_repository)), std::invalid_argument);
     expect_atoms(target, source);
     delta.template assign<Kind>(source, source);
@@ -147,7 +150,7 @@ void check_delta()
     check_state_delta<Kind>(source, target);
     check_state_delta<Kind>(source, target);
 
-    auto denotations = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto source_registers = urd::data<kr::dl::semantics::RegisterValues> {};
     source_registers.concept_values.resize(3);
     source_registers.concept_values[0] = Object(0);
@@ -186,7 +189,7 @@ void check_delta()
     EXPECT_TRUE(std::ranges::is_permutation(delta.added.fluent_atoms, difference(target_fluent, source_fluent)));
     EXPECT_TRUE(std::ranges::is_permutation(delta.removed.derived_atoms, difference(source_derived, target_derived)));
     EXPECT_TRUE(std::ranges::is_permutation(delta.added.derived_atoms, difference(target_derived, source_derived)));
-    const auto object = [&](ygg::uint_t index) { return urd::resolve(Object(index), *search->task->get_repository()); };
+    const auto object = [&](ygg::uint_t index) { return urd::resolve(Object(index), *search->task->repository()); };
     const auto removed_concepts = std::vector { std::pair(ConceptRegister(0), object(0)), std::pair(ConceptRegister(1), object(1)) };
     const auto added_concepts =
         std::vector { std::pair(ConceptRegister(0), object(1)), std::pair(ConceptRegister(2), object(2)), std::pair(ConceptRegister(3), object(0)) };

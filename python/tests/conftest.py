@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 
 from pathlib import Path
 
@@ -25,7 +25,7 @@ def gripper_parser(gripper_data_dir: Path) -> Parser:
 
 @pytest.fixture
 def gripper_planning_domain(gripper_parser: Parser) -> PlanningDomain:
-    return gripper_parser.get_domain()
+    return gripper_parser.domain()
 
 
 @pytest.fixture

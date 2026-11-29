@@ -1,19 +1,5 @@
-/*
- * Copyright (C) 2026 Dominik Drexler
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
- */
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
 
 #ifndef RUNIR_SRC_DATASETS_STATE_GRAPH_FRAGMENT_HPP_
 #define RUNIR_SRC_DATASETS_STATE_GRAPH_FRAGMENT_HPP_
@@ -81,10 +67,10 @@ public:
     explicit StateGraphWorkerEventHandler(StateGraphFragment<Kind>& fragment) : m_fragment(&fragment) {}
 
     void on_generate_transition(const tyr::planning::NodeBuilderView<Kind>& source,
-                                tyr::planning::ActionBindingView<Kind> binding,
+                                const tyr::planning::TransitionLabel<Kind>& transition,
                                 const tyr::planning::NodeBuilderView<Kind>& target,
                                 tyr::planning::TransitionOutcome /*outcome*/) override
-    { m_fragment->record(source, binding, target); }
+    { m_fragment->record(source, tyr::planning::binding_of(transition), target); }
 
 private:
     StateGraphFragment<Kind>* m_fragment;
@@ -140,7 +126,7 @@ std::unique_ptr<StateGraph<Kind>> build_state_graph(const StateGraphEventHandler
             return it->second;
 
         // The state, which holds its axiom closure, registered in the target repository.
-        auto state = urd::resolve(*tyr::planning::register_extended_state(target_repository, packed.unpack()), target_repository).pack();
+        auto state = urd::resolve(*tyr::planning::intern(target_repository, packed.unpack()), target_repository).pack();
         const auto [it, inserted] = states.insert(state);
         const auto vertex = static_cast<VertexIndex>(states.position(it));
         if (inserted)

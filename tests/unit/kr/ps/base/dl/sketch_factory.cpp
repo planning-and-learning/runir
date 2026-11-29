@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "fixtures.hpp"
 
 #include <fmt/format.h>
@@ -35,15 +38,15 @@ TEST(RunirTests, FranceEtAlAaai2021SketchFactoriesParse)
 
     for (const auto& test_case : cases)
     {
-        const auto planning_domain = tyr::formalism::Parser(benchmark_path(test_case.domain)).get_domain();
-        auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository());
+        const auto planning_domain = tyr::formalism::Parser(benchmark_path(test_case.domain)).domain();
+        auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
         auto repository = std::make_shared<kr::ps::base::Repository>(dl_repository);
-        const auto sketch = kr::ps::base::dl::SketchFactory::create(test_case.specification, planning_domain.get_domain(), *repository);
+        const auto sketch = kr::ps::base::dl::SketchFactory::create(test_case.specification, planning_domain.domain(), *repository);
 
         EXPECT_EQ(sketch.index(), urd::index<kr::ps::base::Sketch>(0));
         EXPECT_EQ(repository->template size<kr::ps::base::Sketch>(), 1);
         const auto formatted = fmt::format("{}", sketch);
-        EXPECT_EQ(fmt::format("{}", kr::ps::base::dl::parse_sketch(formatted, planning_domain.get_domain(), *repository)), formatted);
+        EXPECT_EQ(fmt::format("{}", kr::ps::base::dl::parse_sketch(formatted, planning_domain.domain(), *repository)), formatted);
     }
 }
 
@@ -61,11 +64,11 @@ TEST(RunirTests, RejectsUnknownSketchFactorySpecification)
 
 TEST(RunirTests, PolicySketchParserParsesConditionsAndEffects)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository());
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
     auto repository = std::make_shared<kr::ps::base::Repository>(dl_repository);
 
-    const auto sketch = kr::ps::base::dl::parse_sketch(read_fixture("kr/dl/grammar/policy_parser.sketch"), planning_domain.get_domain(), *repository);
+    const auto sketch = kr::ps::base::dl::parse_sketch(read_fixture("kr/dl/grammar/policy_parser.sketch"), planning_domain.domain(), *repository);
 
     EXPECT_EQ(sketch.index(), urd::index<kr::ps::base::Sketch>(0));
     EXPECT_EQ(repository->template size<kr::ps::base::Sketch>(), 1);
@@ -79,7 +82,7 @@ TEST(RunirTests, PolicySketchParserParsesConditionsAndEffects)
     EXPECT_EQ(fmt::format("{}", first_rule.effects().front()), "(negative r)");
 
     const auto formatted = fmt::format("{}", sketch);
-    EXPECT_EQ(fmt::format("{}", kr::ps::base::dl::parse_sketch(formatted, planning_domain.get_domain(), *repository)), formatted);
+    EXPECT_EQ(fmt::format("{}", kr::ps::base::dl::parse_sketch(formatted, planning_domain.domain(), *repository)), formatted);
     const auto feature = sketch.template features<kr::dl::BooleanTag>().front();
     const auto concrete_complexity = std::visit([](auto concrete) { return kr::dl::semantics::syntactic_complexity(concrete.feature()); }, feature.variant());
     EXPECT_EQ(kr::ps::syntactic_complexity(feature), concrete_complexity);

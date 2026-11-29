@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 
 import json
 import subprocess
@@ -193,7 +193,7 @@ def test_rule_text_requires_an_explicit_projection(gripper_planning_domain: form
 
 def test_runir_and_tyr_share_dictionary_references(ground_gripper_search_context: GroundTaskSearchContext) -> None:
     search = ground_gripper_search_context
-    domain = search.task.get_formalism_task().get_domain()
+    domain = search.task.formalism_task().domain()
     domain_context = DomainContext(domain)
     context = GroundTaskContext(domain_context, search)
     program = parse_program(

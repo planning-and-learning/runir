@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "runir/kr/task_context.hpp"
 
 #include "runir/kr/dl/repository.hpp"
@@ -31,7 +34,7 @@ TaskContextPtr<Kind> TaskContext<Kind>::create(DomainContextPtr domain_context, 
         || !search_context->successor_generator)
         throw std::invalid_argument("TaskContext requires a fully initialized search context.");
     if (domain_context->base_repository->get<runir::kr::dl::ConstructorRepository>().get_ptr<tyr::formalism::Repository>()
-        != search_context->task->get_domain().get_repository())
+        != search_context->task->domain().repository())
         throw std::invalid_argument("TaskContext search and domain contexts must belong to the same planning domain.");
     return TaskContextPtr<Kind>(new TaskContext(std::move(domain_context), std::move(search_context)));
 }
@@ -41,7 +44,7 @@ TaskContext<Kind>::TaskContext(DomainContextPtr domain_context_, runir::datasets
     domain_context(std::move(domain_context_)),
     search_context(std::move(search_context_)),
     dl_builder(),
-    dl_denotation_repository(std::make_shared<runir::kr::dl::semantics::DenotationRepository>(search_context->task->get_repository())),
+    dl_denotation_repository(std::make_shared<runir::kr::dl::semantics::DenotationRepository>(search_context->task->repository())),
     control_builder(),
     control_repository(std::make_shared<runir::kr::ps::ControlRepository<runir::kr::ExtFamilyTag>>(dl_denotation_repository, domain_context->ext_repository)),
     execution_builder(),

@@ -1,19 +1,5 @@
-/*
- * Copyright (C) 2025-2026 Dominik Drexler
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
- */
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
 
 #include "runir/datasets/equivalence_graph.hpp"
 
@@ -31,7 +17,6 @@
 #include <tuple>
 #include <tyr/planning/environments/deterministic/algorithms/astar_eager.hpp>
 #include <tyr/planning/heuristics/blind.hpp>
-#include <tyr/planning/nodes/nodes.hpp>
 #include <tyr/planning/strategies/goal.hpp>
 #include <tyr/planning/strategies/pruning.hpp>
 #include <tyr/planning/successors/ground/successor_generator.hpp>
@@ -265,8 +250,7 @@ std::unique_ptr<StateGraph<Kind>> build_state_graph(TaskSearchContext<Kind>& con
         if (concrete_state == concrete_states.end())
             throw std::logic_error("Equivalence graph construction left a hole in the state vertex indices.");
         // The state, which holds its axiom closure, registered in the context's repository.
-        auto state =
-            urd::resolve(*tyr::planning::register_extended_state(*context.state_repository, concrete_state->second.unpack()), *context.state_repository).pack();
+        auto state = urd::resolve(*tyr::planning::intern(*context.state_repository, concrete_state->second.unpack()), *context.state_repository).pack();
         assert(state_vertices.size() == vertex);
         state_vertices.push_back(urd::data<StateGraphVertexLabel<Kind>> { std::move(state) });
         state_to_equivalence.push_back(get_or_create_equivalence_vertex(get_assignment(concrete_state->second).representative));
@@ -328,7 +312,8 @@ auto generate_equivalence_graph(TaskSearchContextList<Kind>& contexts, Policy& p
     {
         auto& context = *contexts[state_graph_index];
         auto heuristic = tyr::planning::BlindHeuristic<Kind> {};
-        const auto initial_node = tyr::planning::get_initial_node(*context.state_repository, *context.axiom_evaluator);
+        auto environment = deterministic_environment(context);
+        const auto initial_node = context.state_repository->initial_node(*context.axiom_evaluator);
         auto coordinator = std::make_shared<EquivalenceCoordinator<Kind, Policy>>(state_graph_index, policy);
         auto event_handler = std::make_shared<EquivalenceGraphEventHandler<Kind, Policy>>(coordinator, initial_node.state().unpack());
         auto pruning_strategy = std::make_shared<EquivalenceGraphPruningStrategy<Kind, Policy>>(coordinator);
@@ -337,12 +322,7 @@ auto generate_equivalence_graph(TaskSearchContextList<Kind>& contexts, Policy& p
         options.goal_strategy = tyr::planning::ExhaustiveGoalStrategy<Kind>::create();
         options.pruning_strategy = std::move(pruning_strategy);
 
-        const auto result = tyr::planning::astar_eager::find_solution(*context.task,
-                                                                      *context.state_repository,
-                                                                      *context.axiom_evaluator,
-                                                                      *context.successor_generator,
-                                                                      heuristic,
-                                                                      options);
+        const auto result = tyr::planning::astar_eager::find_solution(environment, heuristic, options);
         auto state_graph =
             build_state_graph(context, state_graph_index, *coordinator, event_handler->get_events(), equivalence, representatives, equivalence_edges);
         state_graph_results.push_back(StateGraphGenerationResult<Kind> { std::move(state_graph), result.status });

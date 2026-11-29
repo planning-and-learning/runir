@@ -1,12 +1,11 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 
 """Collect callback results for tests that inspect every immediate outcome."""
 
 from collections.abc import Callable
 from typing import TypeAlias
 
-from planning_utils import planning_module
 from pytyr.planning import ground, lifted
 
 from pyrunir.datasets import GroundTaskSearchContext
@@ -28,8 +27,8 @@ def initial_node(task_context: TaskContext) -> ground.OwnedNodeBuilderView | lif
     """Return the planning search node of the task's initial state."""
     search = task_context.search_context
     if isinstance(search, GroundTaskSearchContext):
-        return planning_module(search).get_initial_node(search.state_repository, search.axiom_evaluator)
-    return planning_module(search).get_initial_node(search.state_repository, search.axiom_evaluator)
+        return search.state_repository.initial_node(search.axiom_evaluator)
+    return search.state_repository.initial_node(search.axiom_evaluator)
 
 
 def make_expander(task_context: TaskContext, program: ext.Program) -> Expander:

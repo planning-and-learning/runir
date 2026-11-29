@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #ifndef RUNIR_KR_DL_SEMANTICS_QUERY_EVALUATION_HPP_
 #define RUNIR_KR_DL_SEMANTICS_QUERY_EVALUATION_HPP_
 
@@ -41,7 +44,7 @@ void evaluate_query(urd::index_view<Query<Tag>, C> constructor, Context& context
     {
         auto& row = context.get_workspace().get_values();
         const auto predicate = constructor.predicate();
-        for (const auto atom : context.get_state().context().get_task()->get_task().goal().template atoms<TagFactKind<Tag>>(constructor.polarity(), predicate))
+        for (const auto atom : context.get_state().context().task()->task().goal().template atoms<TagFactKind<Tag>>(constructor.polarity(), predicate))
             result.insert(encode_object_row(atom.row().values(), row));
     }
     else if constexpr (std::same_as<Tag, QueryConceptTag>)

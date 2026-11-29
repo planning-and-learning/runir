@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "bindings.hpp"
 #include "pyrunir/module.hpp"
 
@@ -23,7 +26,7 @@ void bind_sketch_factory(nb::module_& m)
         .def_static(
             "create",
             [](SketchSpecification specification, const tyr::formalism::PlanningDomain& domain, runir::kr::ps::base::Repository& repository)
-            { return SketchFactory::create(specification, domain.get_domain(), repository); },
+            { return SketchFactory::create(specification, domain.domain(), repository); },
             nb::arg("specification"),
             nb::arg("domain"),
             nb::arg("repository"),
@@ -32,28 +35,28 @@ void bind_sketch_factory(nb::module_& m)
         .def_static(
             "create_gripper_france_et_al_aaai2021",
             [](const tyr::formalism::PlanningDomain& domain, runir::kr::ps::base::Repository& repository)
-            { return SketchFactory::create_gripper_france_et_al_aaai2021(domain.get_domain(), repository); },
+            { return SketchFactory::create_gripper_france_et_al_aaai2021(domain.domain(), repository); },
             nb::arg("domain"),
             nb::arg("repository"),
             nb::keep_alive<0, 2>())
         .def_static(
             "create_blocks3ops_france_et_al_aaai2021",
             [](const tyr::formalism::PlanningDomain& domain, runir::kr::ps::base::Repository& repository)
-            { return SketchFactory::create_blocks3ops_france_et_al_aaai2021(domain.get_domain(), repository); },
+            { return SketchFactory::create_blocks3ops_france_et_al_aaai2021(domain.domain(), repository); },
             nb::arg("domain"),
             nb::arg("repository"),
             nb::keep_alive<0, 2>())
         .def_static(
             "create_spanner_france_et_al_aaai2021",
             [](const tyr::formalism::PlanningDomain& domain, runir::kr::ps::base::Repository& repository)
-            { return SketchFactory::create_spanner_france_et_al_aaai2021(domain.get_domain(), repository); },
+            { return SketchFactory::create_spanner_france_et_al_aaai2021(domain.domain(), repository); },
             nb::arg("domain"),
             nb::arg("repository"),
             nb::keep_alive<0, 2>())
         .def_static(
             "create_delivery_france_et_al_aaai2021",
             [](const tyr::formalism::PlanningDomain& domain, runir::kr::ps::base::Repository& repository)
-            { return SketchFactory::create_delivery_france_et_al_aaai2021(domain.get_domain(), repository); },
+            { return SketchFactory::create_delivery_france_et_al_aaai2021(domain.domain(), repository); },
             nb::arg("domain"),
             nb::arg("repository"),
             nb::keep_alive<0, 2>())

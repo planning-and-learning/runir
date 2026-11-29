@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "fixtures.hpp"
 #include "record_copy.hpp"
 
@@ -33,7 +36,7 @@ TEST(RunirTests, ExtStructuralTerminationEmptyModuleIsTerminating)
     const auto domain = benchmark_path("classical/tests/gripper/domain.pddl");
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
     const auto module_ = kr::ps::ext::dl::ModuleFactory::create_empty(*repository);
 
@@ -50,8 +53,8 @@ TEST(RunirTests, ExtStructuralTerminationEmptyModuleIsTerminating)
 
 TEST(RunirTests, ExtStructuralTerminationBacktrackHasNoEdgesAndDoesNotPruneOtherRules)
 {
-    const auto domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(domain.get_repository());
+    const auto domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(domain.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
     for (const auto cycle : { false, true })
     {
@@ -67,7 +70,7 @@ TEST(RunirTests, ExtStructuralTerminationBacktrackHasNoEdgesAndDoesNotPruneOther
                                         cycle ? R"((:rule (:symbol loop)
       (:expression (:source-memory m0) (:target-memory m0) (:sketch (:conditions) (:effects)))))" :
                                                 "");
-        const auto module_ = kr::ps::ext::dl::parse_module(source, domain.get_domain(), *repository);
+        const auto module_ = kr::ps::ext::dl::parse_module(source, domain.domain(), *repository);
         const auto incomplete = kr::ps::ext::dl::incomplete_structural_termination(module_);
         EXPECT_EQ(incomplete.is_terminating(), !cycle);
         ASSERT_EQ(incomplete.surviving_rules.size(), cycle ? 1 : 0);
@@ -107,11 +110,11 @@ TEST(RunirTests, ExtStructuralTerminationDecreaseWithUnchangedReturnIsTerminatin
     const auto domain = benchmark_path("classical/tests/gripper/domain.pddl");
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
     // m0 -> m1 decreases fn; m1 -> m0 keeps fn unchanged: every memory cycle
     // strictly decreases fn, so the module terminates.
-    const auto module_ = kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/dl/terminating.module"), planning_task.get_domain().get_domain(), *repository);
+    const auto module_ = kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/dl/terminating.module"), planning_task.domain().domain(), *repository);
 
     const auto incomplete_result = kr::ps::ext::dl::incomplete_structural_termination(module_);
     const auto result = kr::ps::ext::dl::structural_termination(module_);
@@ -138,12 +141,11 @@ TEST(RunirTests, ExtStructuralTerminationUsesDoRuleEffects)
     const auto domain = benchmark_path("classical/tests/gripper/domain.pddl");
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
     // The do edge declares fn unchanged, and the return edge decreases fn.
     // This is structurally terminating even though a do edge is in the memory cycle.
-    const auto module_ =
-        kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/dl/do_rule_effects.module"), planning_task.get_domain().get_domain(), *repository);
+    const auto module_ = kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/dl/do_rule_effects.module"), planning_task.domain().domain(), *repository);
 
     const auto result = kr::ps::ext::dl::structural_termination(module_);
 
@@ -152,8 +154,8 @@ TEST(RunirTests, ExtStructuralTerminationUsesDoRuleEffects)
 
 TEST(RunirTests, ExtStructuralTerminationActionRulesUseEffectOverapproximation)
 {
-    const auto domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(domain.get_repository());
+    const auto domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(domain.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
 
     for (const auto& [effect, terminating] : urd::Store<urd::sequence<std::pair<std::string, bool>>> { { "(unchanged n)", true },
@@ -189,8 +191,8 @@ TEST(RunirTests, ExtStructuralTerminationActionRulesUseEffectOverapproximation)
                                action_rule ? "(:query Moves)" : "(:arguments All All)",
                                effect);
         };
-        const auto action = kr::ps::ext::dl::parse_module(module_source(true), domain.get_domain(), *repository);
-        const auto do_rule = kr::ps::ext::dl::parse_module(module_source(false), domain.get_domain(), *repository);
+        const auto action = kr::ps::ext::dl::parse_module(module_source(true), domain.domain(), *repository);
+        const auto do_rule = kr::ps::ext::dl::parse_module(module_source(false), domain.domain(), *repository);
         for (const auto preprocessing : { false, true })
         {
             const auto action_result = kr::ps::ext::dl::structural_termination(action, kr::ps::dl::default_max_features, preprocessing);
@@ -218,7 +220,7 @@ TEST(RunirTests, ExtStructuralTerminationActionRulesUseEffectOverapproximation)
   {0}
 ))",
                                                 module_source(true));
-        const auto program = kr::ps::ext::dl::parse_program(program_source, domain.get_domain(), *repository);
+        const auto program = kr::ps::ext::dl::parse_program(program_source, domain.domain(), *repository);
         EXPECT_EQ(kr::ps::ext::dl::structural_termination(program).is_terminating(), terminating);
         EXPECT_EQ(kr::ps::ext::dl::incomplete_structural_termination(program).is_terminating(), terminating);
     }
@@ -229,13 +231,12 @@ TEST(RunirTests, ExtStructuralTerminationLoadPreservesRegisterIndependentFeature
     const auto domain = benchmark_path("classical/tests/gripper/domain.pddl");
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
     // Loading r0 does not change the planning state and fn does not mention r0.
     // The load edge should therefore preserve fn, allowing the following
     // decreasing sketch edge to prove the memory cycle terminating.
-    const auto module_ =
-        kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/dl/load_independent.module"), planning_task.get_domain().get_domain(), *repository);
+    const auto module_ = kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/dl/load_independent.module"), planning_task.domain().domain(), *repository);
 
     const auto result = kr::ps::ext::dl::structural_termination(module_);
 
@@ -247,13 +248,12 @@ TEST(RunirTests, ExtStructuralTerminationLoadUnconstrainsRegisterDependentFeatur
     const auto domain = benchmark_path("classical/tests/gripper/domain.pddl");
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
     // Here fn is the cardinality of the concept stored in r0. The load edge
     // writes r0, so fn is unconstrained and can restore the ranking after the
     // decreasing edge; SIEVE must leave a counterexample cycle.
-    const auto module_ =
-        kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/dl/load_dependent.module"), planning_task.get_domain().get_domain(), *repository);
+    const auto module_ = kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/dl/load_dependent.module"), planning_task.domain().domain(), *repository);
 
     const auto result = kr::ps::ext::dl::structural_termination(module_);
 
@@ -264,8 +264,8 @@ TEST(RunirTests, ExtStructuralTerminationLoadUnconstrainsRegisterDependentFeatur
 
 TEST(RunirTests, ExtStructuralTerminationFindsRegistersInsideQueries)
 {
-    const auto domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(domain.get_repository());
+    const auto domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(domain.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
     for (const auto* expression : { "c_top", "c_register r0" })
     {
@@ -275,7 +275,7 @@ TEST(RunirTests, ExtStructuralTerminationFindsRegistersInsideQueries)
         source.replace(position,
                        std::string("(c_register r0)").size(),
                        std::string("(c_project x (q_project (x) (q_join (q_concept x (c_top)) (q_concept x (") + expression + ")))))");
-        const auto module_ = kr::ps::ext::dl::parse_module(source, domain.get_domain(), *repository);
+        const auto module_ = kr::ps::ext::dl::parse_module(source, domain.domain(), *repository);
         for (const auto preprocessing : { false, true })
             EXPECT_EQ(kr::ps::ext::dl::structural_termination(module_, kr::ps::dl::default_max_features, preprocessing).is_terminating(),
                       std::string(expression) == "c_top");
@@ -287,13 +287,12 @@ TEST(RunirTests, ExtStructuralTerminationLoadUnconstrainsRoleRegisterDependentFe
     const auto domain = benchmark_path("classical/tests/gripper/domain.pddl");
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
     // Here fn counts objects reached through the role stored in r0. The load edge
     // writes r0, so fn is unconstrained and can restore the ranking after the
     // decreasing edge; SIEVE must leave a counterexample cycle.
-    const auto module_ =
-        kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/dl/role_load_dependent.module"), planning_task.get_domain().get_domain(), *repository);
+    const auto module_ = kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/dl/role_load_dependent.module"), planning_task.domain().domain(), *repository);
 
     const auto result = kr::ps::ext::dl::structural_termination(module_);
 
@@ -304,14 +303,14 @@ TEST(RunirTests, ExtStructuralTerminationLoadUnconstrainsRoleRegisterDependentFe
 
 TEST(RunirTests, ExtStructuralTerminationChoosePreservesBindingSemantics)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository());
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
     for (const auto& fixture : { "load_independent", "load_dependent", "role_load_dependent" })
     {
         auto source = read_fixture(std::string("kr/ps/ext/dl/") + fixture + ".module");
         source.replace(source.find("(:load"), 6, "(:choose");
-        const auto module_ = kr::ps::ext::dl::parse_module(source, planning_domain.get_domain(), *repository);
+        const auto module_ = kr::ps::ext::dl::parse_module(source, planning_domain.domain(), *repository);
         for (const auto preprocessing : { false, true })
             EXPECT_EQ(kr::ps::ext::dl::structural_termination(module_, kr::ps::dl::default_max_features, preprocessing).is_terminating(),
                       std::string(fixture) == "load_independent");
@@ -320,8 +319,8 @@ TEST(RunirTests, ExtStructuralTerminationChoosePreservesBindingSemantics)
 
 TEST(RunirTests, ExtStructuralTerminationBindingEffectsOverrideImplicitPreservation)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository());
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
     for (const auto* kind : { "load", "choose" })
         for (const auto* expression : { "c_top", "c_register selected" })
@@ -334,7 +333,7 @@ TEST(RunirTests, ExtStructuralTerminationBindingEffectsOverrideImplicitPreservat
                                     + expression + "))))) " + "(:rules (:rule (:symbol bind) (:expression (:source-memory m0) (:target-memory m0) (:" + kind
                                     + " (:conditions (greater_zero n)) (:concept all) (:register (:concept selected)) " + "(:effects (positive b) (" + effect
                                     + " n)))))))";
-                const auto module_ = kr::ps::ext::dl::parse_module(source, planning_domain.get_domain(), *repository);
+                const auto module_ = kr::ps::ext::dl::parse_module(source, planning_domain.domain(), *repository);
                 // Counts are bounded on each finite instance, so either unopposed
                 // strict direction terminates; unchanged admits a self-loop.
                 for (const auto preprocessing : { false, true })
@@ -348,12 +347,11 @@ TEST(RunirTests, ExtStructuralTerminationUnconstrainedReturnIsNotTerminating)
     const auto domain = benchmark_path("classical/tests/gripper/domain.pddl");
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
     // As above, but the return rule m1 -> m0 leaves fn unconstrained: the
     // memory cycle can restore fn, so termination cannot be proven.
-    const auto module_ =
-        kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/dl/non_terminating.module"), planning_task.get_domain().get_domain(), *repository);
+    const auto module_ = kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/dl/non_terminating.module"), planning_task.domain().domain(), *repository);
 
     const auto result = kr::ps::ext::dl::structural_termination(module_);
 
@@ -379,15 +377,14 @@ TEST(RunirTests, ExtStructuralTerminationPreservesSparseMemoryStateIdentities)
     const auto domain = benchmark_path("classical/tests/gripper/domain.pddl");
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
     for (const auto* name : { "unused_before", "m1", "unused_between", "m0" })
     {
         auto data = urd::data<kr::ps::MemoryState<kr::ExtFamilyTag>>(std::string(name));
         repository->insert(data);
     }
-    const auto module_ =
-        kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/dl/non_terminating.module"), planning_task.get_domain().get_domain(), *repository);
+    const auto module_ = kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/dl/non_terminating.module"), planning_task.domain().domain(), *repository);
     const auto memory_states = module_.memory_states();
     ASSERT_EQ(memory_states.size(), 2);
     EXPECT_EQ(memory_states[0].index(), urd::index<kr::ps::MemoryState<kr::ExtFamilyTag>>(1));
@@ -423,12 +420,11 @@ TEST(RunirTests, ExtStructuralTerminationIgnoresOneWayBridgeBetweenMemoryCycles)
     const auto domain = benchmark_path("classical/tests/gripper/domain.pddl");
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
     // m0 <-> m1 terminates on fa, m2 <-> m3 does not terminate on fb, and
     // the one-way bridge m1 -> m2 cannot participate in a cycle.
-    const auto module_ =
-        kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/dl/one_way_bridge.module"), planning_task.get_domain().get_domain(), *repository);
+    const auto module_ = kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/dl/one_way_bridge.module"), planning_task.domain().domain(), *repository);
 
     const auto result = kr::ps::ext::dl::structural_termination(module_);
 
@@ -453,7 +449,7 @@ TEST(RunirTests, ExtSurvivingRulesRetainOnlyResidualLabelsAcrossRuleVariants)
     const auto domain = benchmark_path("classical/tests/gripper/domain.pddl");
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
     const std::pair<const char*, std::set<std::string>> cases[] = {
         { "kr/ps/ext/dl/one_way_bridge.module", { "auto31", "auto33" } },
@@ -464,7 +460,7 @@ TEST(RunirTests, ExtSurvivingRulesRetainOnlyResidualLabelsAcrossRuleVariants)
     for (const auto& [fixture, expected] : cases)
     {
         SCOPED_TRACE(fixture);
-        const auto module_ = kr::ps::ext::dl::parse_module(read_fixture(fixture), planning_task.get_domain().get_domain(), *repository);
+        const auto module_ = kr::ps::ext::dl::parse_module(read_fixture(fixture), planning_task.domain().domain(), *repository);
         for (const auto preprocessing : { false, true })
         {
             SCOPED_TRACE(preprocessing);
@@ -491,10 +487,9 @@ TEST(RunirTests, ExtStructuralTerminationLiftsProjectedComponentsToGlobalAxes)
     const auto domain = benchmark_path("classical/tests/gripper/domain.pddl");
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
-    const auto module_ =
-        kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/dl/projected_components.module"), planning_task.get_domain().get_domain(), *repository);
+    const auto module_ = kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/dl/projected_components.module"), planning_task.domain().domain(), *repository);
 
     const auto result = kr::ps::ext::dl::structural_termination(module_);
     const auto booleans = module_.features<kr::dl::BooleanTag>();
@@ -568,11 +563,10 @@ TEST(RunirTests, ExtStructuralTerminationAppliesFeatureLimitPerResidualComponent
     const auto domain = benchmark_path("classical/tests/gripper/domain.pddl");
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
 
-    const auto module_ =
-        kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/dl/split_features.module"), planning_task.get_domain().get_domain(), *repository);
+    const auto module_ = kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/dl/split_features.module"), planning_task.domain().domain(), *repository);
 
     const auto result = kr::ps::ext::dl::structural_termination(module_);
     const auto numericals = module_.features<kr::dl::NumericalTag>();
@@ -591,10 +585,9 @@ TEST(RunirTests, ExtStructuralTerminationAcyclicProgramCallsAreTerminating)
     const auto domain = benchmark_path("classical/tests/gripper/domain.pddl");
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
-    const auto program =
-        kr::ps::ext::dl::parse_program(read_fixture("kr/ps/ext/dl/acyclic_calls.program"), planning_task.get_domain().get_domain(), *repository);
+    const auto program = kr::ps::ext::dl::parse_program(read_fixture("kr/ps/ext/dl/acyclic_calls.program"), planning_task.domain().domain(), *repository);
 
     const auto result = kr::ps::ext::dl::structural_termination(program);
 
@@ -608,13 +601,12 @@ TEST(RunirTests, ExtStructuralTerminationRecursiveProgramCallsAreNotTerminating)
     const auto domain = benchmark_path("classical/tests/gripper/domain.pddl");
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
     // Each module is locally acyclic, so per-module structural termination is
     // insufficient. The program-level call graph root -> leaf -> root is a
     // recursive module cycle and is conservatively rejected.
-    const auto program =
-        kr::ps::ext::dl::parse_program(read_fixture("kr/ps/ext/dl/recursive_calls.program"), planning_task.get_domain().get_domain(), *repository);
+    const auto program = kr::ps::ext::dl::parse_program(read_fixture("kr/ps/ext/dl/recursive_calls.program"), planning_task.domain().domain(), *repository);
 
     const auto result = kr::ps::ext::dl::structural_termination(program);
 
@@ -627,10 +619,10 @@ TEST(RunirTests, ExtStructuralTerminationRecursiveProgramCallsAreNotTerminating)
 
 TEST(RunirTests, ExtStructuralTerminationPreservesCallLabelsAndOrder)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository());
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
-    const auto original = kr::ps::ext::dl::parse_program(read_fixture("kr/ps/ext/dl/ordered_calls.program"), planning_domain.get_domain(), *repository);
+    const auto original = kr::ps::ext::dl::parse_program(read_fixture("kr/ps/ext/dl/ordered_calls.program"), planning_domain.domain(), *repository);
 
     for (const auto omit_target : { false, true })
     {

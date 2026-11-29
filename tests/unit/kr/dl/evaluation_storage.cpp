@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "planning_fixtures.hpp"
 #include "record_copy.hpp"
 #include "runir/datasets/successors.hpp"
@@ -74,7 +77,7 @@ auto query_search()
 TEST(RunirEvaluationStorage, DenotationBuildersInternValuesAndUpdateTheirIndices)
 {
     const auto search = query_search();
-    auto repository = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto repository = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto builder = kr::dl::semantics::Builder();
     const auto check = [&]<kr::dl::CategoryTag Category>()
     {
@@ -233,8 +236,8 @@ TEST(RunirEvaluationStorage, DenotationBuildersExposeReadOnlyValuesAndMatchIndex
 TEST(RunirEvaluationStorage, RegisterInterningUsesRepositoryOwnershipAndPreservesRecordValues)
 {
     const auto search = query_search();
-    const auto formalism = search->task->get_repository();
-    const auto objects = search->task->get_domain().get_domain().constants();
+    const auto formalism = search->task->repository();
+    const auto objects = search->task->domain().domain().constants();
     auto repository = kr::dl::semantics::DenotationRepository(formalism);
     auto other_repository = kr::dl::semantics::DenotationRepository(formalism);
     auto builder = kr::dl::semantics::Builder();
@@ -268,7 +271,7 @@ TEST(RunirEvaluationStorage, RegisterInterningUsesRepositoryOwnershipAndPreserve
     EXPECT_EQ(other_repository.size<kr::dl::semantics::RegisterValues>(), 2);
 
     const auto foreign_search = query_search();
-    auto foreign_repository = kr::dl::semantics::DenotationRepository(foreign_search->task->get_repository());
+    auto foreign_repository = kr::dl::semantics::DenotationRepository(foreign_search->task->repository());
     EXPECT_THROW((void) urd::copy(borrowed, foreign_repository, builder.records()), std::invalid_argument);
     EXPECT_EQ(foreign_repository.size<kr::dl::semantics::RegisterValues>(), 0);
     auto foreign_values = runir::tests::copy_fields(expected);
@@ -280,8 +283,8 @@ TEST(RunirEvaluationStorage, RegisterInterningUsesRepositoryOwnershipAndPreserve
 TEST(RunirEvaluationStorage, RegisterExtractionClearsIdentityAndRetainsBuffers)
 {
     const auto search = query_search();
-    const auto formalism = search->task->get_repository();
-    const auto objects = search->task->get_domain().get_domain().constants();
+    const auto formalism = search->task->repository();
+    const auto objects = search->task->domain().domain().constants();
     auto repository = kr::dl::semantics::DenotationRepository(formalism);
     auto values = urd::data<kr::dl::semantics::RegisterValues>();
     values.concept_values.resize(2);
@@ -323,8 +326,8 @@ TEST(RunirEvaluationStorage, RegisterExtractionClearsIdentityAndRetainsBuffers)
 TEST(RunirEvaluationStorage, DenotationConversionsResolvePayloadsAndReuseDestinationBuffers)
 {
     const auto search = query_search();
-    auto source_repository = kr::dl::semantics::DenotationRepository(search->task->get_repository());
-    auto target_repository = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto source_repository = kr::dl::semantics::DenotationRepository(search->task->repository());
+    auto target_repository = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto scratch = kr::dl::semantics::Builder();
     const auto check = [&]<kr::dl::CategoryTag Category>()
     {
@@ -378,7 +381,7 @@ TEST(RunirEvaluationStorage, DenotationConversionsResolvePayloadsAndReuseDestina
 TEST(RunirEvaluationStorage, TypedRegisterAssignmentPreservesBuffersAndClearsIdentity)
 {
     const auto search = query_search();
-    const auto objects = search->task->get_domain().get_domain().constants();
+    const auto objects = search->task->domain().domain().constants();
     auto values = urd::data<kr::dl::semantics::RegisterValues>();
     values.concept_values.resize(2);
     values.role_values.resize(2);
@@ -415,22 +418,21 @@ TEST(RunirEvaluationStorage, DurableRootsDoNotReuseTransientRootEntries)
 {
     const auto search = query_search();
     const auto initial = runir::datasets::initial_node(*search);
-    auto repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->get_repository());
+    auto repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
     auto builder = kr::dl::semantics::Builder();
-    auto persistent = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto persistent = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(persistent);
     auto root_caches = kr::dl::semantics::DenotationCaches();
     auto arguments_data = urd::data<kr::dl::semantics::CallArguments>();
     auto registers_data = urd::data<kr::dl::semantics::RegisterValues>();
     registers_data.concept_values.resize(1);
-    registers_data.concept_values[0] = search->task->get_domain().get_domain().constants()[0].index();
+    registers_data.concept_values[0] = search->task->domain().domain().constants()[0].index();
     const auto arguments = persistent.insert(arguments_data).first;
     const auto registers = urd::resolve(registers_data, persistent);
     using Context = kr::dl::semantics::StateEvaluationContext<tyr::GroundTag, tyr::planning::SharedStateBuilderView<tyr::GroundTag>>;
     auto transient = Context(initial.state(), builder, storage, arguments, registers);
     auto durable = Context(initial.state(), builder, root_caches, persistent, storage, arguments, registers);
-    const auto expression =
-        kr::ps::ext::dl::parse_role(R"((r_project x z (q_atomic_state "triple" (x y z))))", search->task->get_domain().get_domain(), *repository);
+    const auto expression = kr::ps::ext::dl::parse_role(R"((r_project x z (q_atomic_state "triple" (x y z))))", search->task->domain().domain(), *repository);
 
     static_assert(std::same_as<decltype(durable.for_result(false)), Context>);
     static_assert(std::same_as<decltype(durable.child_context()), Context>);
@@ -487,10 +489,10 @@ TEST(RunirEvaluationStorage, DynamicResetPreservesStaticRowsAndJoinIndexes)
 {
     const auto search = query_search();
     const auto initial = runir::datasets::initial_node(*search);
-    const auto domain = search->task->get_domain().get_domain();
-    auto constructors = std::make_shared<kr::dl::ConstructorRepository>(search->task->get_repository());
+    const auto domain = search->task->domain().domain();
+    auto constructors = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
     auto builder = kr::dl::semantics::Builder();
-    auto prototype = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto prototype = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(prototype);
     auto arguments = urd::data<kr::dl::semantics::CallArguments>();
     auto registers = urd::data<kr::dl::semantics::RegisterValues>();
@@ -536,8 +538,8 @@ TEST(RunirEvaluationStorage, PreparedContextsRejectForeignTaskRepositories)
     const auto foreign_search = query_search();
     const auto initial = runir::datasets::initial_node(*search);
     auto builder = kr::dl::semantics::Builder();
-    auto prototype = kr::dl::semantics::DenotationRepository(search->task->get_repository());
-    auto foreign_prototype = kr::dl::semantics::DenotationRepository(foreign_search->task->get_repository());
+    auto prototype = kr::dl::semantics::DenotationRepository(search->task->repository());
+    auto foreign_prototype = kr::dl::semantics::DenotationRepository(foreign_search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(prototype);
     auto foreign_storage = kr::dl::semantics::EvaluationStorage(foreign_prototype);
     using Context = kr::dl::semantics::StateEvaluationContext<tyr::GroundTag>;
@@ -555,9 +557,9 @@ TEST(RunirEvaluationStorage, ExtContextsValidateInputTasksForBuiltAndIndexedRegi
     const auto foreign_search = query_search();
     const auto initial = runir::datasets::initial_node(*search);
     auto builder = kr::dl::semantics::Builder();
-    auto repository = kr::dl::semantics::DenotationRepository(search->task->get_repository());
-    auto input_repository = kr::dl::semantics::DenotationRepository(search->task->get_repository());
-    auto foreign_repository = kr::dl::semantics::DenotationRepository(foreign_search->task->get_repository());
+    auto repository = kr::dl::semantics::DenotationRepository(search->task->repository());
+    auto input_repository = kr::dl::semantics::DenotationRepository(search->task->repository());
+    auto foreign_repository = kr::dl::semantics::DenotationRepository(foreign_search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(repository);
     auto caches = kr::dl::semantics::DenotationCaches();
     auto arguments_data = urd::data<kr::dl::semantics::CallArguments>();
@@ -582,10 +584,10 @@ TEST(RunirEvaluationStorage, QueryResultsInternByOrderedNumericSchemaAndRows)
 {
     const auto search = query_search();
     const auto initial = runir::datasets::initial_node(*search);
-    auto first_repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->get_repository());
-    auto second_repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->get_repository());
+    auto first_repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
+    auto second_repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
     auto builder = kr::dl::semantics::Builder();
-    auto persistent = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto persistent = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(persistent);
     auto caches = kr::dl::semantics::DenotationCaches();
     auto arguments_data = urd::data<kr::dl::semantics::CallArguments>();
@@ -599,7 +601,7 @@ TEST(RunirEvaluationStorage, QueryResultsInternByOrderedNumericSchemaAndRows)
                                                                              persistent.insert(registers_data).first);
     const auto query = [&](const std::string& expression, auto& repository)
     {
-        const auto count = kr::ps::ext::dl::parse_numerical("(n_count " + expression + ")", search->task->get_domain().get_domain(), repository);
+        const auto count = kr::ps::ext::dl::parse_numerical("(n_count " + expression + ")", search->task->domain().domain(), repository);
         return std::get<urd::index_view<kr::dl::Query<>, runir::kr::dl::ConstructorRepository>>(
             std::get<urd::index_view<kr::dl::Numerical<kr::dl::SemanticFamily, kr::dl::CountTag>, runir::kr::dl::ConstructorRepository>>(count.variant())
                 .operand());
@@ -657,7 +659,7 @@ TEST(RunirEvaluationStorage, QueryResultsInternByOrderedNumericSchemaAndRows)
     EXPECT_TRUE(
         left_result.contains(std::array<ygg::Value, 2> { ygg::encode_value<ygg::uint_t>(ygg::uint_t(0)), ygg::encode_value<ygg::uint_t>(ygg::uint_t(2)) }));
     EXPECT_TRUE(std::ranges::equal(renamed_left.columns(), reversed_columns, {}, &urd::data<ygg::ColumnLayout>::label));
-    auto fresh_repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->get_repository());
+    auto fresh_repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
     const auto fresh = query("(q_role (fresh_source fresh_target) (r_universal))", *fresh_repository);
     EXPECT_EQ(kr::dl::semantics::evaluate<tyr::GroundTag>(fresh, context), left_result);
     const auto fresh_alias = query("(q_rename (fresh_target fresh_source) (q_role (fresh_source fresh_target) (r_universal)))", *fresh_repository);

@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "fixtures.hpp"
 #include "module_fixtures.hpp"
 #include "record_copy.hpp"
@@ -44,14 +47,14 @@ auto create_feature(kr::ps::ext::Repository& repository, urd::index<kr::dl::Cons
 TEST(RunirTests, ExtSyntacticComplexityAggregatesDeclaredFeatures)
 {
     const auto domain = benchmark_path("classical/tests/gripper/domain.pddl");
-    const auto planning_domain = tyr::formalism::Parser(domain).get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository());
+    const auto planning_domain = tyr::formalism::Parser(domain).domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
 
     const auto concept_expression = create_top_concept(*dl_repository);
-    const auto role = kr::ps::ext::dl::parse_role("(r_universal)", planning_domain.get_domain(), *dl_repository);
-    const auto boolean = kr::ps::ext::dl::parse_boolean("(b_nonempty (c_top))", planning_domain.get_domain(), *dl_repository);
-    const auto numerical = kr::ps::ext::dl::parse_numerical("(n_count (c_top))", planning_domain.get_domain(), *dl_repository);
+    const auto role = kr::ps::ext::dl::parse_role("(r_universal)", planning_domain.domain(), *dl_repository);
+    const auto boolean = kr::ps::ext::dl::parse_boolean("(b_nonempty (c_top))", planning_domain.domain(), *dl_repository);
+    const auto numerical = kr::ps::ext::dl::parse_numerical("(n_count (c_top))", planning_domain.domain(), *dl_repository);
     const auto concept_feature = create_feature<kr::dl::ConceptTag>(*repository, concept_expression.index(), "concept");
     const auto role_feature = create_feature<kr::dl::RoleTag>(*repository, role.index(), "role");
     const auto boolean_feature = create_feature<kr::dl::BooleanTag>(*repository, boolean.index(), "boolean");
@@ -106,12 +109,12 @@ TEST(RunirTests, ExtModuleParserLowersArgumentRegisterMemorySections)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
 
     const auto description = read_fixture("kr/ps/ext/executor/ext_module_parser_lowers_argument_register_memory_sections/description.module");
 
-    const auto module_ = kr::ps::ext::dl::parse_module(description, planning_task.get_domain().get_domain(), *repository);
+    const auto module_ = kr::ps::ext::dl::parse_module(description, planning_task.domain().domain(), *repository);
     EXPECT_EQ(module_.symbol().name(), "entry");
     EXPECT_EQ(module_.arguments<kr::dl::ConceptTag>().size(), 1);
     EXPECT_EQ(module_.arguments<kr::dl::RoleTag>().size(), 1);
@@ -130,7 +133,7 @@ TEST(RunirTests, ExtModuleParserLowersNamedCalleesWithoutPreexistingModules)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
 
     const auto caller_description =
@@ -138,7 +141,7 @@ TEST(RunirTests, ExtModuleParserLowersNamedCalleesWithoutPreexistingModules)
     const auto callee_description =
         read_fixture("kr/ps/ext/executor/ext_module_parser_lowers_named_callees_without_preexisting_modules/callee_description.module");
 
-    const auto modules = kr::ps::ext::dl::parse_modules({ caller_description, callee_description }, planning_task.get_domain().get_domain(), *repository);
+    const auto modules = kr::ps::ext::dl::parse_modules({ caller_description, callee_description }, planning_task.domain().domain(), *repository);
     ASSERT_EQ(modules.size(), 2);
     EXPECT_EQ(modules[0].symbol().name(), "caller");
     EXPECT_EQ(modules[1].symbol().name(), "callee");
@@ -167,18 +170,18 @@ TEST(RunirTests, ExtModuleParserRejectsInvalidModuleSets)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
 
     const auto caller_with_argument = read_fixture("kr/ps/ext/executor/ext_module_parser_rejects_invalid_module_sets/caller_with_argument.module");
     const auto callee_without_arguments =
         read_fixture("kr/ps/ext/executor/ext_module_parser_lowers_named_callees_without_preexisting_modules/callee_description.module");
-    EXPECT_THROW(kr::ps::ext::dl::parse_modules({ caller_with_argument, callee_without_arguments }, planning_task.get_domain().get_domain(), *repository),
+    EXPECT_THROW(kr::ps::ext::dl::parse_modules({ caller_with_argument, callee_without_arguments }, planning_task.domain().domain(), *repository),
                  std::runtime_error);
 
     const auto duplicate_callee =
         read_fixture("kr/ps/ext/executor/ext_module_parser_lowers_named_callees_without_preexisting_modules/callee_description.module");
-    EXPECT_THROW(kr::ps::ext::dl::parse_modules({ callee_without_arguments, duplicate_callee }, planning_task.get_domain().get_domain(), *repository),
+    EXPECT_THROW(kr::ps::ext::dl::parse_modules({ callee_without_arguments, duplicate_callee }, planning_task.domain().domain(), *repository),
                  std::runtime_error);
 }
 
@@ -188,25 +191,25 @@ TEST(RunirTests, ExtModuleParserRejectsInvalidDoActions)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
 
     const auto unknown_action = read_fixture("kr/ps/ext/executor/ext_module_parser_rejects_invalid_do_actions/unknown_action.module");
     try
     {
-        kr::ps::ext::dl::parse_module(unknown_action, planning_task.get_domain().get_domain(), *repository);
+        kr::ps::ext::dl::parse_module(unknown_action, planning_task.domain().domain(), *repository);
         FAIL() << "Expected a do-action missing from the domain to be rejected.";
     }
     catch (const kr::UndefinedSymbolError& error)
     {
-        EXPECT_EQ(error.message(), fmt::format("Undefined action in domain '{}': missing-action", planning_task.get_domain().get_domain().name().str()));
+        EXPECT_EQ(error.message(), fmt::format("Undefined action in domain '{}': missing-action", planning_task.domain().domain().name().str()));
         EXPECT_TRUE(error.diagnostic().location.has_value()) << error.what();
     }
 
     const auto wrong_arity = std::string(read_fixture("kr/ps/ext/executor/ext_module_parser_rejects_invalid_do_actions/wrong_arity.module"));
     try
     {
-        [[maybe_unused]] const auto module_ = kr::ps::ext::dl::parse_module(wrong_arity, planning_task.get_domain().get_domain(), *repository);
+        [[maybe_unused]] const auto module_ = kr::ps::ext::dl::parse_module(wrong_arity, planning_task.domain().domain(), *repository);
         FAIL() << "Expected wrong do-action arity to be rejected.";
     }
     catch (const std::runtime_error& err)
@@ -217,7 +220,7 @@ TEST(RunirTests, ExtModuleParserRejectsInvalidDoActions)
     const auto undeclared_argument_feature = read_fixture("kr/ps/ext/executor/ext_module_parser_rejects_invalid_do_actions/undeclared_argument_feature.module");
     try
     {
-        [[maybe_unused]] const auto module_ = kr::ps::ext::dl::parse_module(undeclared_argument_feature, planning_task.get_domain().get_domain(), *repository);
+        [[maybe_unused]] const auto module_ = kr::ps::ext::dl::parse_module(undeclared_argument_feature, planning_task.domain().domain(), *repository);
         FAIL() << "Expected undeclared do-argument concept feature to be rejected.";
     }
     catch (const std::runtime_error& err)
@@ -226,7 +229,7 @@ TEST(RunirTests, ExtModuleParserRejectsInvalidDoActions)
     }
 
     const auto inline_argument_expression = read_fixture("kr/ps/ext/executor/ext_module_parser_rejects_invalid_do_actions/inline_argument_expression.module");
-    EXPECT_THROW(kr::ps::ext::dl::parse_module(inline_argument_expression, planning_task.get_domain().get_domain(), *repository), ygg::diagnostics::ParseError);
+    EXPECT_THROW(kr::ps::ext::dl::parse_module(inline_argument_expression, planning_task.domain().domain(), *repository), ygg::diagnostics::ParseError);
 }
 
 TEST(RunirTests, ExtModuleParserRejectsInvalidSections)
@@ -235,14 +238,14 @@ TEST(RunirTests, ExtModuleParserRejectsInvalidSections)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
 
     const auto expect_parse_error_containing = [&](const auto& module_text, const std::string& expected_fragment)
     {
         try
         {
-            [[maybe_unused]] const auto module_ = kr::ps::ext::dl::parse_module(module_text, planning_task.get_domain().get_domain(), *repository);
+            [[maybe_unused]] const auto module_ = kr::ps::ext::dl::parse_module(module_text, planning_task.domain().domain(), *repository);
             FAIL() << "Expected module parser error containing: " << expected_fragment;
         }
         catch (const std::runtime_error& err)
@@ -252,13 +255,13 @@ TEST(RunirTests, ExtModuleParserRejectsInvalidSections)
     };
 
     const auto missing_transitions = read_fixture("kr/ps/ext/executor/ext_module_parser_rejects_invalid_sections/missing_transitions.module");
-    EXPECT_THROW(kr::ps::ext::dl::parse_module(missing_transitions, planning_task.get_domain().get_domain(), *repository), std::runtime_error);
+    EXPECT_THROW(kr::ps::ext::dl::parse_module(missing_transitions, planning_task.domain().domain(), *repository), std::runtime_error);
 
     const auto duplicate_memory = read_fixture("kr/ps/ext/executor/ext_module_parser_rejects_invalid_sections/duplicate_memory.module");
-    EXPECT_THROW(kr::ps::ext::dl::parse_module(duplicate_memory, planning_task.get_domain().get_domain(), *repository), std::runtime_error);
+    EXPECT_THROW(kr::ps::ext::dl::parse_module(duplicate_memory, planning_task.domain().domain(), *repository), std::runtime_error);
 
     const auto empty_memory = read_fixture("kr/ps/ext/executor/ext_module_parser_rejects_invalid_sections/empty_memory.module");
-    EXPECT_THROW(kr::ps::ext::dl::parse_module(empty_memory, planning_task.get_domain().get_domain(), *repository), std::runtime_error);
+    EXPECT_THROW(kr::ps::ext::dl::parse_module(empty_memory, planning_task.domain().domain(), *repository), std::runtime_error);
 
     const auto duplicate_register_identifier =
         read_fixture("kr/ps/ext/executor/ext_module_parser_rejects_invalid_sections/duplicate_register_identifier.module");
@@ -275,8 +278,7 @@ TEST(RunirTests, ExtModuleParserRejectsInvalidSections)
         std::string(read_fixture("kr/ps/ext/executor/ext_module_parser_rejects_invalid_sections/out_of_range_expression_argument.module"));
     try
     {
-        [[maybe_unused]] const auto module_ =
-            kr::ps::ext::dl::parse_module(out_of_range_expression_argument, planning_task.get_domain().get_domain(), *repository);
+        [[maybe_unused]] const auto module_ = kr::ps::ext::dl::parse_module(out_of_range_expression_argument, planning_task.domain().domain(), *repository);
         FAIL() << "Expected unknown expression argument to be rejected.";
     }
     catch (const std::runtime_error& err)
@@ -286,22 +288,22 @@ TEST(RunirTests, ExtModuleParserRejectsInvalidSections)
 
     const auto undeclared_expression_register =
         read_fixture("kr/ps/ext/executor/ext_module_parser_rejects_invalid_sections/undeclared_expression_register.module");
-    EXPECT_THROW(kr::ps::ext::dl::parse_module(undeclared_expression_register, planning_task.get_domain().get_domain(), *repository), std::runtime_error);
+    EXPECT_THROW(kr::ps::ext::dl::parse_module(undeclared_expression_register, planning_task.domain().domain(), *repository), std::runtime_error);
 
     const auto duplicate_rule_section = read_fixture("kr/ps/ext/executor/ext_module_parser_rejects_invalid_sections/duplicate_rule_section.module");
-    EXPECT_THROW(kr::ps::ext::dl::parse_module(duplicate_rule_section, planning_task.get_domain().get_domain(), *repository), std::runtime_error);
+    EXPECT_THROW(kr::ps::ext::dl::parse_module(duplicate_rule_section, planning_task.domain().domain(), *repository), std::runtime_error);
 
     const auto invalid_rule_section = read_fixture("kr/ps/ext/executor/ext_module_parser_rejects_invalid_sections/invalid_rule_section.module");
-    EXPECT_THROW(kr::ps::ext::dl::parse_module(invalid_rule_section, planning_task.get_domain().get_domain(), *repository), std::runtime_error);
+    EXPECT_THROW(kr::ps::ext::dl::parse_module(invalid_rule_section, planning_task.domain().domain(), *repository), std::runtime_error);
 
     const auto flat_load_register = read_fixture("kr/ps/ext/executor/ext_module_parser_rejects_invalid_sections/flat_load_register.module");
-    EXPECT_THROW(kr::ps::ext::dl::parse_module(flat_load_register, planning_task.get_domain().get_domain(), *repository), std::runtime_error);
+    EXPECT_THROW(kr::ps::ext::dl::parse_module(flat_load_register, planning_task.domain().domain(), *repository), std::runtime_error);
 
     const auto mismatched_load_register = read_fixture("kr/ps/ext/executor/ext_module_parser_rejects_invalid_sections/mismatched_load_register.module");
-    EXPECT_THROW(kr::ps::ext::dl::parse_module(mismatched_load_register, planning_task.get_domain().get_domain(), *repository), std::runtime_error);
+    EXPECT_THROW(kr::ps::ext::dl::parse_module(mismatched_load_register, planning_task.domain().domain(), *repository), std::runtime_error);
 
     EXPECT_THROW(kr::ps::ext::dl::parse_program(read_fixture("kr/ps/ext/executor/ext_module_parser_rejects_invalid_sections/case_14.program"),
-                                                planning_task.get_domain().get_domain(),
+                                                planning_task.domain().domain(),
                                                 *repository),
                  std::runtime_error);
 }
@@ -312,19 +314,19 @@ TEST(RunirTests, ExtProgramParserRejectsInvalidProgramWiring)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
 
     EXPECT_THROW(kr::ps::ext::dl::parse_program(read_fixture("kr/ps/ext/executor/ext_program_parser_rejects_invalid_program_wiring/case_2.program"),
-                                                planning_task.get_domain().get_domain(),
+                                                planning_task.domain().domain(),
                                                 *repository),
                  std::runtime_error);
     EXPECT_THROW(kr::ps::ext::dl::parse_program(read_fixture("kr/ps/ext/executor/ext_program_parser_rejects_invalid_program_wiring/case_3.program"),
-                                                planning_task.get_domain().get_domain(),
+                                                planning_task.domain().domain(),
                                                 *repository),
                  std::runtime_error);
     EXPECT_THROW(kr::ps::ext::dl::parse_program(read_fixture("kr/ps/ext/executor/ext_program_parser_rejects_invalid_program_wiring/auto11.program"),
-                                                planning_task.get_domain().get_domain(),
+                                                planning_task.domain().domain(),
                                                 *repository),
                  std::runtime_error);
 }
@@ -402,11 +404,11 @@ TEST(RunirTests, ExtModuleParserLowersPaperFactoryDescriptionsAgainstBlocksworld
     const auto task_file = benchmark_path("classical/profiling/blocksworld-large-simple/p-300-4.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
 
     const auto modules = kr::ps::ext::dl::parse_modules(kr::ps::ext::dl::ModuleFactory::create_bonet_et_al_icaps2024_descriptions(),
-                                                        planning_task.get_domain().get_domain(),
+                                                        planning_task.domain().domain(),
                                                         *repository);
     const auto suite = load_fixture_json("kr/ps/ext/dl/module_factory.json");
     const auto& suite_object = ygg::common::as_object(suite, "suite");
@@ -425,7 +427,7 @@ TEST(RunirTests, ExtModuleParserLowersPaperFactoryDescriptionsAgainstBlocksworld
         EXPECT_EQ(kr::ps::ext::syntactic_complexity(module_), ygg::common::as_size(expected, "syntactic_complexity", "module"));
     }
 
-    const auto program = kr::ps::ext::dl::ModuleFactory::create_bonet_et_al_icaps2024_program(planning_task.get_domain().get_domain(), *repository);
+    const auto program = kr::ps::ext::dl::ModuleFactory::create_bonet_et_al_icaps2024_program(planning_task.domain().domain(), *repository);
     const auto& expected_program = ygg::common::as_object(ygg::common::require_member(suite_object, "program", "suite"), "suite.program");
     EXPECT_EQ(program.entry_mod().symbol().name(), ygg::common::as_string(expected_program, "entry", "program"));
     const auto& expected_modules = ygg::common::as_array(ygg::common::require_member(expected_program, "modules", "program"), "program.modules");
@@ -441,11 +443,11 @@ TEST(RunirTests, ExtModuleFormatterRoundTripsPaperFactoryDescriptions)
     const auto task_file = benchmark_path("classical/profiling/blocksworld-large-simple/p-300-4.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
 
     const auto modules = kr::ps::ext::dl::parse_modules(kr::ps::ext::dl::ModuleFactory::create_bonet_et_al_icaps2024_descriptions(),
-                                                        planning_task.get_domain().get_domain(),
+                                                        planning_task.domain().domain(),
                                                         *repository);
     ASSERT_EQ(modules.size(), 4);
 
@@ -454,7 +456,7 @@ TEST(RunirTests, ExtModuleFormatterRoundTripsPaperFactoryDescriptions)
         const auto formatted = fmt::format("{}", module_);
         try
         {
-            const auto reparsed = kr::ps::ext::dl::parse_module(formatted, planning_task.get_domain().get_domain(), *repository);
+            const auto reparsed = kr::ps::ext::dl::parse_module(formatted, planning_task.domain().domain(), *repository);
             EXPECT_EQ(reparsed.symbol().name(), module_.symbol().name());
             EXPECT_EQ(reparsed.memory_states().size(), module_.memory_states().size());
             EXPECT_EQ(reparsed.memory_transitions().size(), module_.memory_transitions().size());
@@ -469,10 +471,10 @@ TEST(RunirTests, ExtModuleFormatterRoundTripsPaperFactoryDescriptions)
         }
     }
 
-    const auto program = kr::ps::ext::dl::ModuleFactory::create_bonet_et_al_icaps2024_program(planning_task.get_domain().get_domain(), *repository);
+    const auto program = kr::ps::ext::dl::ModuleFactory::create_bonet_et_al_icaps2024_program(planning_task.domain().domain(), *repository);
     const auto formatted_program = fmt::format("{}", program);
     EXPECT_NE(formatted_program.find(formatter_fragment("module_factory_sketch")), std::string::npos) << formatted_program;
-    const auto reparsed_program = kr::ps::ext::dl::parse_program(formatted_program, planning_task.get_domain().get_domain(), *repository);
+    const auto reparsed_program = kr::ps::ext::dl::parse_program(formatted_program, planning_task.domain().domain(), *repository);
     EXPECT_EQ(reparsed_program.entry_mod().symbol().name(), program.entry_mod().symbol().name());
     EXPECT_EQ(reparsed_program.modules().size(), program.modules().size());
 }
@@ -483,14 +485,14 @@ TEST(RunirTests, ExtModuleFormatterPreservesOrderedDeclarations)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
 
     const auto seed = read_fixture("kr/ps/ext/executor/ext_module_formatter_preserves_ordered_declarations/seed.module");
     const auto target = read_fixture("kr/ps/ext/executor/ext_module_formatter_preserves_ordered_declarations/target.module");
 
-    kr::ps::ext::dl::parse_module(seed, planning_task.get_domain().get_domain(), *repository);
-    const auto module_ = kr::ps::ext::dl::parse_module(target, planning_task.get_domain().get_domain(), *repository);
+    kr::ps::ext::dl::parse_module(seed, planning_task.domain().domain(), *repository);
+    const auto module_ = kr::ps::ext::dl::parse_module(target, planning_task.domain().domain(), *repository);
 
     const auto arguments = module_.arguments<kr::dl::ConceptTag>();
     ASSERT_EQ(arguments.size(), 2);
@@ -503,9 +505,9 @@ TEST(RunirTests, ExtModuleFormatterPreservesOrderedDeclarations)
     EXPECT_EQ(registers[1].name(), "RX");
 
     const auto formatted = fmt::format("{}", module_);
-    auto reparsed_dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto reparsed_dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto reparsed_repository = std::make_shared<kr::ps::ext::Repository>(reparsed_dl_repository);
-    const auto reparsed = kr::ps::ext::dl::parse_module(formatted, planning_task.get_domain().get_domain(), *reparsed_repository);
+    const auto reparsed = kr::ps::ext::dl::parse_module(formatted, planning_task.domain().domain(), *reparsed_repository);
     EXPECT_EQ(fmt::format("{}", reparsed), formatted);
     EXPECT_EQ(reparsed.arguments<kr::dl::ConceptTag>()[0].name(), "Y");
     EXPECT_EQ(reparsed.registers<kr::dl::ConceptTag>()[0].name(), "RY");
@@ -517,17 +519,17 @@ TEST(RunirTests, ExtModuleFormatterEscapesQuotedStringContents)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
 
     const auto description = read_fixture("kr/ps/ext/executor/ext_module_formatter_escapes_quoted_string_contents/description.module");
 
-    const auto module_ = kr::ps::ext::dl::parse_module(description, planning_task.get_domain().get_domain(), *repository);
+    const auto module_ = kr::ps::ext::dl::parse_module(description, planning_task.domain().domain(), *repository);
     const auto formatted = fmt::format("{}", module_);
     EXPECT_NE(formatted.find("(:symbol entry)"), std::string::npos) << formatted;
     EXPECT_EQ(formatted.find(std::string(":") + "description"), std::string::npos) << formatted;
 
-    const auto reparsed = kr::ps::ext::dl::parse_module(formatted, planning_task.get_domain().get_domain(), *repository);
+    const auto reparsed = kr::ps::ext::dl::parse_module(formatted, planning_task.domain().domain(), *repository);
     EXPECT_EQ(reparsed.symbol().name(), module_.symbol().name());
     EXPECT_EQ(fmt::format("{}", reparsed), formatted);
 }
@@ -538,12 +540,12 @@ TEST(RunirTests, ExtModuleFormatterOmitsEmptyNestedRuleMetadata)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
 
     const auto description = read_fixture("kr/ps/ext/executor/ext_module_formatter_omits_empty_nested_rule_metadata/description.module");
 
-    const auto module_ = kr::ps::ext::dl::parse_module(description, planning_task.get_domain().get_domain(), *repository);
+    const auto module_ = kr::ps::ext::dl::parse_module(description, planning_task.domain().domain(), *repository);
     const auto formatted = fmt::format("{}", module_);
 
     EXPECT_EQ(formatted.find("(:symbol )"), std::string::npos) << formatted;
@@ -553,7 +555,7 @@ TEST(RunirTests, ExtModuleFormatterOmitsEmptyNestedRuleMetadata)
     EXPECT_NE(formatted.find(formatter_fragment("rule_declaration")), std::string::npos) << formatted;
     EXPECT_NE(formatted.find("(:arguments Any Any)"), std::string::npos) << formatted;
 
-    const auto reparsed = kr::ps::ext::dl::parse_module(formatted, planning_task.get_domain().get_domain(), *repository);
+    const auto reparsed = kr::ps::ext::dl::parse_module(formatted, planning_task.domain().domain(), *repository);
     EXPECT_EQ(fmt::format("{}", reparsed), formatted);
 }
 
@@ -563,12 +565,12 @@ TEST(RunirTests, ExtModuleParserLowersSupportedTransitions)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
 
     const auto description = read_fixture("kr/ps/ext/executor/ext_module_parser_lowers_supported_transitions/description.module");
 
-    const auto module_ = kr::ps::ext::dl::parse_module(description, planning_task.get_domain().get_domain(), *repository);
+    const auto module_ = kr::ps::ext::dl::parse_module(description, planning_task.domain().domain(), *repository);
     ASSERT_EQ(module_.memory_transitions().size(), 3);
 
     const auto load_rules = module_.memory_transitions()[0];
@@ -606,8 +608,8 @@ TEST(RunirTests, ExtModuleParserLowersSupportedTransitions)
 
 TEST(RunirTests, ExtBindingRulesParseEffectsAndRoundTrip)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository());
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
 
     for (const auto* keyword : { "load", "choose" })
@@ -630,7 +632,7 @@ TEST(RunirTests, ExtBindingRulesParseEffectsAndRoundTrip)
                                    reg_category,
                                    effects);
             };
-            const auto parse = [&](const std::string& text) { return kr::ps::ext::dl::parse_module(text, planning_domain.get_domain(), *repository); };
+            const auto parse = [&](const std::string& text) { return kr::ps::ext::dl::parse_module(text, planning_domain.domain(), *repository); };
 
             for (const auto* effects : { "", "(:effects)", "(:effects (unchanged n) (positive b) (unchanged n))" })
             {
@@ -677,11 +679,11 @@ TEST(RunirTests, ExtModuleParserLowersExtDlConceptAndRoleExpressions)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
 
     const auto concept_argument =
         kr::ps::ext::dl::parse_concept(read_fixture("kr/ps/ext/executor/ext_module_parser_lowers_ext_dl_concept_and_role_expressions/case_1.dsl"),
-                                       planning_task.get_domain().get_domain(),
+                                       planning_task.domain().domain(),
                                        *dl_repository);
     EXPECT_TRUE(std::visit(
         [](auto child)
@@ -697,7 +699,7 @@ TEST(RunirTests, ExtModuleParserLowersExtDlConceptAndRoleExpressions)
 
     const auto concept_register =
         kr::ps::ext::dl::parse_concept(read_fixture("kr/ps/ext/executor/ext_module_parser_lowers_ext_dl_concept_and_role_expressions/case_2.dsl"),
-                                       planning_task.get_domain().get_domain(),
+                                       planning_task.domain().domain(),
                                        *dl_repository);
     EXPECT_TRUE(std::visit(
         [](auto child)
@@ -713,7 +715,7 @@ TEST(RunirTests, ExtModuleParserLowersExtDlConceptAndRoleExpressions)
 
     const auto role_argument =
         kr::ps::ext::dl::parse_role(read_fixture("kr/ps/ext/executor/ext_module_parser_lowers_ext_dl_concept_and_role_expressions/case_3.dsl"),
-                                    planning_task.get_domain().get_domain(),
+                                    planning_task.domain().domain(),
                                     *dl_repository);
     EXPECT_TRUE(std::visit(
         [](auto child)
@@ -728,16 +730,16 @@ TEST(RunirTests, ExtModuleParserLowersExtDlConceptAndRoleExpressions)
         role_argument.variant()));
 
     EXPECT_NO_THROW(kr::ps::ext::dl::parse_concept(read_fixture("kr/ps/ext/executor/ext_module_parser_lowers_ext_dl_concept_and_role_expressions/case_4.dsl"),
-                                                   planning_task.get_domain().get_domain(),
+                                                   planning_task.domain().domain(),
                                                    *dl_repository));
     EXPECT_NO_THROW(kr::ps::ext::dl::parse_role(read_fixture("kr/ps/ext/executor/ext_module_parser_lowers_ext_dl_concept_and_role_expressions/case_5.dsl"),
-                                                planning_task.get_domain().get_domain(),
+                                                planning_task.domain().domain(),
                                                 *dl_repository));
     EXPECT_NO_THROW(kr::ps::ext::dl::parse_boolean(read_fixture("kr/ps/ext/executor/ext_module_parser_lowers_ext_dl_concept_and_role_expressions/case_6.dsl"),
-                                                   planning_task.get_domain().get_domain(),
+                                                   planning_task.domain().domain(),
                                                    *dl_repository));
     EXPECT_NO_THROW(kr::ps::ext::dl::parse_numerical(read_fixture("kr/ps/ext/executor/ext_module_parser_lowers_ext_dl_concept_and_role_expressions/case_7.dsl"),
-                                                     planning_task.get_domain().get_domain(),
+                                                     planning_task.domain().domain(),
                                                      *dl_repository));
 }
 
@@ -755,9 +757,9 @@ TEST(RunirTests, RejectsUnknownModuleFactorySpecification)
 
 TEST(RunirTests, ExtModuleFactoryCreatesEmptyModule)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/profiling/blocksworld-large-simple/domain.pddl")).get_domain();
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/profiling/blocksworld-large-simple/domain.pddl")).domain();
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
 
     const auto empty = kr::ps::ext::dl::ModuleFactory::create_empty(*repository);
@@ -767,7 +769,7 @@ TEST(RunirTests, ExtModuleFactoryCreatesEmptyModule)
     EXPECT_EQ(kr::ps::ext::syntactic_complexity(empty), 0);
 
     const auto description = kr::ps::ext::dl::ModuleFactory::create_empty_description();
-    const auto reparsed = kr::ps::ext::dl::parse_module(description, planning_domain.get_domain(), *repository);
+    const auto reparsed = kr::ps::ext::dl::parse_module(description, planning_domain.domain(), *repository);
     EXPECT_EQ(reparsed.symbol().name(), empty.symbol().name());
     EXPECT_EQ(reparsed.entry_memory_state().name(), empty.entry_memory_state().name());
     EXPECT_EQ(reparsed.memory_states().size(), empty.memory_states().size());
@@ -776,8 +778,8 @@ TEST(RunirTests, ExtModuleFactoryCreatesEmptyModule)
 
 TEST(RunirTests, ExtChooseOrderRoundTrip)
 {
-    const auto domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(domain.get_repository());
+    const auto domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(domain.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
     for (const auto* category : { "concept", "role" })
     {
@@ -797,7 +799,7 @@ TEST(RunirTests, ExtChooseOrderRoundTrip)
                                category,
                                order);
         };
-        const auto parse = [&](const std::string& text) { return kr::ps::ext::dl::parse_module(text, domain.get_domain(), *repository); };
+        const auto parse = [&](const std::string& text) { return kr::ps::ext::dl::parse_module(text, domain.domain(), *repository); };
         const auto module_ = parse(source("(:order (max flag) (min score) (max flag))"));
         EXPECT_EQ(parse(fmt::format("{}", module_)), module_);
         std::visit(

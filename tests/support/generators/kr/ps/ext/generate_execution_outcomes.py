@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 
 """Regenerate execution outcome fields while preserving program inputs."""
 
@@ -43,7 +43,7 @@ def main() -> None:
     benchmark = Path(data_root()) / "classical/profiling/blocksworld-large-simple"
     parser = Parser(benchmark / "domain.pddl", ParserOptions())
     planning_task = parser.parse_task(benchmark / "p-100-2.pddl", ParserOptions())
-    planning_domain = parser.get_domain()
+    planning_domain = parser.domain()
     execution_context = ExecutionContext(1)
     task = Task(planning_task).instantiate_ground_task(execution_context, GroundTaskInstantiationOptions()).task
     task_context = GroundTaskContext(DomainContext(planning_domain), GroundTaskSearchContext(task, execution_context))

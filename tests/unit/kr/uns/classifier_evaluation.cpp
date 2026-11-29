@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "fixtures.hpp"
 #include "planning_fixtures.hpp"
 
@@ -19,13 +22,13 @@ namespace runir::tests
 TEST(RunirTests, UnsClassifierClassifies)
 {
     auto search = make_gripper_ground_context();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->get_repository());
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
     auto repository = std::make_shared<kr::uns::Repository>(dl_repository);
-    const auto classifier = kr::uns::dl::parse_classifier(read_fixture("kr/uns/positive.classifier"), search->task->get_domain().get_domain(), *repository);
+    const auto classifier = kr::uns::dl::parse_classifier(read_fixture("kr/uns/positive.classifier"), search->task->domain().domain(), *repository);
 
     const auto state = runir::datasets::initial_node(*search).state();
     auto builder = kr::dl::semantics::Builder();
-    auto denotation_repository = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto denotation_repository = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotation_repository);
     auto context = kr::dl::semantics::StateEvaluationContext<tyr::GroundTag>(state, builder, storage);
 
@@ -39,14 +42,14 @@ namespace
 template<tyr::TaskKind Kind>
 void check_classifier_evaluation_policies(datasets::TaskSearchContextPtr<Kind> search)
 {
-    auto task_context = kr::TaskContext<Kind>::create(kr::DomainContext::create(search->task->get_domain()), search);
+    auto task_context = kr::TaskContext<Kind>::create(kr::DomainContext::create(search->task->domain()), search);
     const auto classifier = kr::uns::dl::parse_classifier(
         R"((:classifier
             (:symbol carrying)
             (:features
                 (:boolean (:symbol carry) (:expression (b_nonempty (c_some (r_atomic_state "carry") (c_top))))))
             (:expression (or (and carry)))))",
-        search->task->get_domain().get_domain(),
+        search->task->domain().domain(),
         *task_context->domain_context->uns_repository);
     auto full = kr::ps::ClassifierUnsolvability<Kind, kr::dl::semantics::FullEvaluationPolicy<Kind>>(*task_context, classifier);
     auto delta = kr::ps::ClassifierUnsolvability<Kind, kr::dl::semantics::DeltaEvaluationPolicy<Kind>>(*task_context, classifier);

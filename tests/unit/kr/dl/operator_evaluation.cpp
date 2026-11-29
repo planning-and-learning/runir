@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "planning_fixtures.hpp"
 
 #include <fmt/format.h>
@@ -84,9 +87,9 @@ TEST(RunirTests, ComparisonsAndConstantsEvaluateAndFormat)
 {
     auto search = make_gripper_ground_context();
     const auto& task = search->task;
-    const auto state = tyr::planning::share(*search->state_repository, tyr::planning::get_initial_state(*search->state_repository, *search->axiom_evaluator));
+    const auto state = tyr::planning::share(*search->state_repository, tyr::planning::initial_state(*search->state_repository, *search->axiom_evaluator));
 
-    auto repository = std::make_shared<runir::kr::dl::ConstructorRepository>(task->get_repository());
+    auto repository = std::make_shared<runir::kr::dl::ConstructorRepository>(task->repository());
     auto& repo = *repository;
 
     // c_top -> n_count(c_top)
@@ -101,7 +104,7 @@ TEST(RunirTests, ComparisonsAndConstantsEvaluateAndFormat)
 
     // Evaluation context over the initial state.
     auto builder = runir::kr::dl::semantics::Builder();
-    auto denotation_repository = runir::kr::dl::semantics::DenotationRepository(task->get_repository());
+    auto denotation_repository = runir::kr::dl::semantics::DenotationRepository(task->repository());
     auto storage = runir::kr::dl::semantics::EvaluationStorage(denotation_repository);
     auto context = runir::kr::dl::semantics::StateEvaluationContext<tyr::GroundTag>(state, builder, storage);
 
@@ -173,13 +176,13 @@ TEST(RunirTests, ArithmeticAndLogicalOperatorsEvaluateAndFormat)
 {
     auto search = make_gripper_ground_context();
     const auto& task = search->task;
-    const auto state = tyr::planning::share(*search->state_repository, tyr::planning::get_initial_state(*search->state_repository, *search->axiom_evaluator));
+    const auto state = tyr::planning::share(*search->state_repository, tyr::planning::initial_state(*search->state_repository, *search->axiom_evaluator));
 
-    auto repository = std::make_shared<runir::kr::dl::ConstructorRepository>(task->get_repository());
+    auto repository = std::make_shared<runir::kr::dl::ConstructorRepository>(task->repository());
     auto& repo = *repository;
 
     auto builder = runir::kr::dl::semantics::Builder();
-    auto denotation_repository = runir::kr::dl::semantics::DenotationRepository(task->get_repository());
+    auto denotation_repository = runir::kr::dl::semantics::DenotationRepository(task->repository());
     auto storage = runir::kr::dl::semantics::EvaluationStorage(denotation_repository);
     auto context = runir::kr::dl::semantics::StateEvaluationContext<tyr::GroundTag>(state, builder, storage);
 

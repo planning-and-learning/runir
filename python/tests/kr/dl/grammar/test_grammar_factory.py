@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 
 from pathlib import Path
 from typing import TypedDict, cast
@@ -27,8 +27,8 @@ CASES = cast("list[GrammarFactoryFixture]", _SUITE["cases"])
 
 @pytest.mark.parametrize("case", CASES, ids=[case["name"] for case in CASES])
 def test_grammar_factory_fixture(case: GrammarFactoryFixture) -> None:
-    planning_domain = Parser(Path(data_root()) / case["domain_file"], ParserOptions()).get_domain()
-    domain = planning_domain.get_domain()
+    planning_domain = Parser(Path(data_root()) / case["domain_file"], ParserOptions()).domain()
+    domain = planning_domain.domain()
     repository = ConstructorRepository(planning_domain)
 
     grammar = GrammarFactory.create(GrammarSpecification.FRANCE_ET_AL_AAAI2021, domain, repository)

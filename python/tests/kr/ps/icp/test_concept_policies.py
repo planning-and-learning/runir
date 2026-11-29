@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 
 import gc
 from collections.abc import Callable, Sequence
@@ -7,7 +7,6 @@ from datetime import timedelta
 from typing import Protocol, TypeVar
 
 import pytest
-from planning_utils import planning_module
 from pypddl.formalism import ParserOptions
 from pypddl_datasets import data_root
 from pytyr.formalism import Parser
@@ -79,7 +78,7 @@ def _gripper() -> tuple[Parser, lifted.Task, ExecutionContext, DomainContext]:
     directory = data_root() / "classical" / "tests" / "gripper"
     parser = Parser(directory / "domain.pddl", ParserOptions())
     task = lifted.Task(parser.parse_task(directory / "test-1.pddl", ParserOptions()))
-    return parser, task, ExecutionContext(1), DomainContext(parser.get_domain())
+    return parser, task, ExecutionContext(1), DomainContext(parser.domain())
 
 
 def ground_context_and_program(source: str = PROGRAM) -> tuple[GroundTaskContext, icp.Program]:
@@ -88,14 +87,14 @@ def ground_context_and_program(source: str = PROGRAM) -> tuple[GroundTaskContext
     context = GroundTaskContext(
         domain, GroundTaskSearchContext(task.instantiate_ground_task(execution).task, execution)
     )
-    return context, icp.dl.parse_program(source, parser.get_domain(), domain.icp_repository)
+    return context, icp.dl.parse_program(source, parser.domain(), domain.icp_repository)
 
 
 def lifted_context_and_program(source: str = PROGRAM) -> tuple[LiftedTaskContext, icp.Program]:
     """Build a lifted gripper task context and parse ``source`` as an ICP program for it."""
     parser, task, execution, domain = _gripper()
     context = LiftedTaskContext(domain, LiftedTaskSearchContext(task, execution))
-    return context, icp.dl.parse_program(source, parser.get_domain(), domain.icp_repository)
+    return context, icp.dl.parse_program(source, parser.domain(), domain.icp_repository)
 
 
 def context_and_program(kind: str, source: str = PROGRAM) -> tuple[TaskContext, icp.Program]:
@@ -147,7 +146,7 @@ def collect_steps(expander: _SuccessorExpander[StateT_contra, StepT_co], state: 
 @pytest.mark.parametrize("universal", [False, True])
 def test_search_and_round_trip(kind: str, *, universal: bool) -> None:
     context, program = context_and_program(kind)
-    domain = context.search_context.task.get_formalism_task().get_domain()
+    domain = context.search_context.task.formalism_task().domain()
     assert icp.dl.parse_program(str(program), domain, context.domain_context.icp_repository) == program
     options = search_options(context)
     options.universal = universal
@@ -199,7 +198,7 @@ def test_feature_complexity_uses_the_shared_dl_language() -> None:
     total = sum(feature.syntactic_complexity() for features, _, _ in cases for feature in features)
     assert module.syntactic_complexity() == total
     assert program.syntactic_complexity() == total
-    domain = context.search_context.task.get_formalism_task().get_domain()
+    domain = context.search_context.task.formalism_task().domain()
     assert icp.dl.parse_program(str(program), domain, context.domain_context.icp_repository) == program
 
 
@@ -250,8 +249,8 @@ def check_histories_ground() -> None:
     context, program = ground_context_and_program()
     expander = icp.GroundSuccessorExpander(context, program)
     search = context.search_context
-    node = planning_module(search).get_initial_node(search.state_repository, search.axiom_evaluator)
-    initial = expander.initial_state(node.state())
+    node = search.state_repository.initial_node(search.axiom_evaluator)
+    initial = expander.initial_state(node.state().unpack())
     assert all(len(history.views()) == 0 for history in initial.histories().concepts())
     (step,) = collect_steps(expander, initial)
     loaded = step.target
@@ -276,8 +275,8 @@ def check_histories_lifted() -> None:
     context, program = lifted_context_and_program()
     expander = icp.LiftedSuccessorExpander(context, program)
     search = context.search_context
-    node = planning_module(search).get_initial_node(search.state_repository, search.axiom_evaluator)
-    initial = expander.initial_state(node.state())
+    node = search.state_repository.initial_node(search.axiom_evaluator)
+    initial = expander.initial_state(node.state().unpack())
     assert all(len(history.views()) == 0 for history in initial.histories().concepts())
     (step,) = collect_steps(expander, initial)
     loaded = step.target

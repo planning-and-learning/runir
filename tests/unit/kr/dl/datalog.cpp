@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "fixtures.hpp"
 #include "planning_fixtures.hpp"
 
@@ -87,12 +90,12 @@ std::vector<int64_t> values(Module module_, Context& context)
 TEST(RunirTests, DatalogHeadsAreFeatures)
 {
     const auto search = query_search_context();
-    const auto domain_context = kr::DomainContext::create(search->task->get_domain());
-    const auto module_ = kr::ps::ext::dl::parse_module(heads_text, search->task->get_domain().get_domain(), *domain_context->ext_repository);
+    const auto domain_context = kr::DomainContext::create(search->task->domain());
+    const auto module_ = kr::ps::ext::dl::parse_module(heads_text, search->task->domain().domain(), *domain_context->ext_repository);
 
     const auto initial = runir::datasets::initial_node(*search);
     auto builder = kr::dl::semantics::Builder();
-    auto denotations = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
     auto context = kr::dl::semantics::StateEvaluationContext<tyr::LiftedTag>(initial.state(), builder, storage);
     // reach = {a, b, c}; degree has a row per reached object; unmarked = {b}; total = 3 + 1; (triple b c a) holds.
@@ -161,11 +164,11 @@ TEST(RunirTests, DatalogRulesReadFeaturesInModules)
   (:rules))
 )");
     const auto search = query_search_context();
-    const auto domain_context = kr::DomainContext::create(search->task->get_domain());
-    const auto module_ = kr::ps::ext::dl::parse_module(module_text, search->task->get_domain().get_domain(), *domain_context->ext_repository);
+    const auto domain_context = kr::DomainContext::create(search->task->domain());
+    const auto module_ = kr::ps::ext::dl::parse_module(module_text, search->task->domain().domain(), *domain_context->ext_repository);
     const auto initial = runir::datasets::initial_node(*search);
     auto builder = kr::dl::semantics::Builder();
-    auto denotations = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
     auto context = kr::dl::semantics::StateEvaluationContext<tyr::LiftedTag>(initial.state(), builder, storage);
     auto result = std::vector<int64_t>();
@@ -177,7 +180,7 @@ TEST(RunirTests, DatalogRulesReadFeaturesInModules)
     // A rule cannot read a feature that reads the program's heads (one program per module).
     auto layered = module_text;
     layered.replace(layered.find("(start ?x) (edge"), 10, "(reachable ?x)");
-    EXPECT_THROW(kr::ps::ext::dl::parse_module(layered, search->task->get_domain().get_domain(), *domain_context->ext_repository), kr::InvalidExpressionError);
+    EXPECT_THROW(kr::ps::ext::dl::parse_module(layered, search->task->domain().domain(), *domain_context->ext_repository), kr::InvalidExpressionError);
 }
 
 TEST(RunirTests, DatalogRulesNegateGoalAtoms)
@@ -196,11 +199,11 @@ TEST(RunirTests, DatalogRulesNegateGoalAtoms)
   (:rules))
 )");
     const auto search = query_search_context();
-    const auto domain_context = kr::DomainContext::create(search->task->get_domain());
-    const auto module_ = kr::ps::ext::dl::parse_module(module_text, search->task->get_domain().get_domain(), *domain_context->ext_repository);
+    const auto domain_context = kr::DomainContext::create(search->task->domain());
+    const auto module_ = kr::ps::ext::dl::parse_module(module_text, search->task->domain().domain(), *domain_context->ext_repository);
     const auto initial = runir::datasets::initial_node(*search);
     auto builder = kr::dl::semantics::Builder();
-    auto denotations = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
     auto context = kr::dl::semantics::StateEvaluationContext<tyr::LiftedTag>(initial.state(), builder, storage);
     EXPECT_EQ(values(module_, context), (std::vector<int64_t> { 3, 3, 2 }));
@@ -226,8 +229,8 @@ TEST(RunirTests, DatalogHeadFeaturesPrintAsTheyAreWritten)
   (:rules))
 )");
     const auto search = query_search_context();
-    const auto domain_context = kr::DomainContext::create(search->task->get_domain());
-    const auto domain = search->task->get_domain().get_domain();
+    const auto domain_context = kr::DomainContext::create(search->task->domain());
+    const auto domain = search->task->domain().domain();
     const auto module_ = kr::ps::ext::dl::parse_module(module_text, domain, *domain_context->ext_repository);
     const auto printed = fmt::format("{}", module_);
     for (const auto* head : { "(:head next)", "(:head pair)", "(:head any-next)", "(:head next-count)" })
@@ -258,11 +261,11 @@ TEST(RunirTests, DatalogRulesComputeWithNumbers)
   (:rules))
 )");
     const auto search = query_search_context();
-    const auto domain_context = kr::DomainContext::create(search->task->get_domain());
-    const auto module_ = kr::ps::ext::dl::parse_module(module_text, search->task->get_domain().get_domain(), *domain_context->ext_repository);
+    const auto domain_context = kr::DomainContext::create(search->task->domain());
+    const auto module_ = kr::ps::ext::dl::parse_module(module_text, search->task->domain().domain(), *domain_context->ext_repository);
     const auto initial = runir::datasets::initial_node(*search);
     auto builder = kr::dl::semantics::Builder();
-    auto denotations = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
     auto context = kr::dl::semantics::StateEvaluationContext<tyr::LiftedTag>(initial.state(), builder, storage);
     // markers a, c; edges a -> b, b -> c: degree a = 1, c = 0; busy = {a}, idle = {c}, twice = {(a, 2), (c, 0)},
@@ -285,11 +288,11 @@ TEST(RunirTests, DatalogWeightedHeadsKeepLeastWeights)
   (:rules))
 )");
     const auto search = query_search_context();
-    const auto domain_context = kr::DomainContext::create(search->task->get_domain());
-    const auto module_ = kr::ps::ext::dl::parse_module(module_text, search->task->get_domain().get_domain(), *domain_context->ext_repository);
+    const auto domain_context = kr::DomainContext::create(search->task->domain());
+    const auto module_ = kr::ps::ext::dl::parse_module(module_text, search->task->domain().domain(), *domain_context->ext_repository);
     const auto initial = runir::datasets::initial_node(*search);
     auto builder = kr::dl::semantics::Builder();
-    auto denotations = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
     auto context = kr::dl::semantics::StateEvaluationContext<tyr::LiftedTag>(initial.state(), builder, storage);
     // markers a, c (distance 0); a -> b: b at 1, and c stays 0 although b -> c; one row per object.
@@ -298,10 +301,10 @@ TEST(RunirTests, DatalogWeightedHeadsKeepLeastWeights)
     // A filter on a weight inside the minimizing rule is rejected, and so are rules of dist that disagree on min.
     auto filtered = module_text;
     filtered.replace(filtered.find("(edge ?x ?y) (= ?v"), 13, "(edge ?x ?y) (< ?w 3)");
-    EXPECT_THROW(kr::ps::ext::dl::parse_module(filtered, search->task->get_domain().get_domain(), *domain_context->ext_repository), kr::InvalidExpressionError);
+    EXPECT_THROW(kr::ps::ext::dl::parse_module(filtered, search->task->domain().domain(), *domain_context->ext_repository), kr::InvalidExpressionError);
     auto mixed = module_text;
     mixed.replace(mixed.find("(dist ?x (min 0))"), 17, "(dist ?x 0)");
-    EXPECT_THROW(kr::ps::ext::dl::parse_module(mixed, search->task->get_domain().get_domain(), *domain_context->ext_repository), kr::InvalidExpressionError);
+    EXPECT_THROW(kr::ps::ext::dl::parse_module(mixed, search->task->domain().domain(), *domain_context->ext_repository), kr::InvalidExpressionError);
 }
 
 TEST(RunirTests, DatalogRulesReadRegistersByName)
@@ -321,9 +324,9 @@ TEST(RunirTests, DatalogRulesReadRegistersByName)
   (:rules))
 )");
     const auto search = query_search_context();
-    const auto domain_context = kr::DomainContext::create(search->task->get_domain());
-    const auto module_ = kr::ps::ext::dl::parse_module(module_text, search->task->get_domain().get_domain(), *domain_context->ext_repository);
-    const auto domain = search->task->get_domain().get_domain();
+    const auto domain_context = kr::DomainContext::create(search->task->domain());
+    const auto module_ = kr::ps::ext::dl::parse_module(module_text, search->task->domain().domain(), *domain_context->ext_repository);
+    const auto domain = search->task->domain().domain();
     const auto a = domain.constants()[0].index(), b = domain.constants()[1].index(), c = domain.constants()[2].index();
     auto register_data = std::array<urd::data<kr::dl::semantics::RegisterValues>, 2> {};
     for (auto& data : register_data)
@@ -339,7 +342,7 @@ TEST(RunirTests, DatalogRulesReadRegistersByName)
 
     const auto initial = runir::datasets::initial_node(*search);
     auto builder = kr::dl::semantics::Builder();
-    auto denotations = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
     const auto registers = [&](size_t i) { return denotations.insert(register_data[i]).first; };
     // from = {a, b}: one marker. A static concept, interned in the persistent repository.
@@ -409,11 +412,11 @@ TEST(RunirTests, DatalogRulesReadBooleanAndNumericalArgumentsAndFeatures)
   (:rules))
 )");
     const auto search = query_search_context();
-    const auto domain_context = kr::DomainContext::create(search->task->get_domain());
-    const auto module_ = kr::ps::ext::dl::parse_module(module_text, search->task->get_domain().get_domain(), *domain_context->ext_repository);
+    const auto domain_context = kr::DomainContext::create(search->task->domain());
+    const auto module_ = kr::ps::ext::dl::parse_module(module_text, search->task->domain().domain(), *domain_context->ext_repository);
     const auto initial = runir::datasets::initial_node(*search);
     auto builder = kr::dl::semantics::Builder();
-    auto denotations = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
     const auto arguments = [&](bool on, ygg::uint_t bound)
     {
@@ -493,10 +496,10 @@ TEST(RunirTests, DatalogRulesReadBooleanAndNumericalArgumentsAndFeatures)
 TEST(RunirTests, DatalogRejectsInvalidPrograms)
 {
     const auto search = query_search_context();
-    const auto domain = search->task->get_domain().get_domain();
+    const auto domain = search->task->domain().domain();
     const auto parse = [&](const std::string& datalog, const std::string& features)
     {
-        const auto domain_context = kr::DomainContext::create(search->task->get_domain());
+        const auto domain_context = kr::DomainContext::create(search->task->domain());
         return kr::ps::ext::dl::parse_module("(:module (:symbol m) (:arguments) (:registers) (:entry m0) (:memory m0) (:datalog " + datalog + ") (:features "
                                                  + features + ") (:rules))",
                                              domain,
@@ -528,7 +531,7 @@ TEST(RunirTests, DatalogRejectsInvalidPrograms)
     EXPECT_THROW(parse("(:rule (r ?x ?y) (edge ?x ?y))", "(:concept (:symbol f) (:head r))"), kr::InvalidExpressionError);
     EXPECT_NO_THROW(parse("(:rule (r) (marker ?x)) (:rule (n (min 1)) (r))", "(:boolean (:symbol f) (:head r)) (:numerical (:symbol g) (:head n))"));
     // Sketches have no :datalog section, so q_head and feature names are not supported there.
-    const auto domain_context = kr::DomainContext::create(search->task->get_domain());
+    const auto domain_context = kr::DomainContext::create(search->task->domain());
     EXPECT_THROW(kr::ps::base::dl::parse_sketch("(:sketch (:features " + read + ") (:rules))", domain, *domain_context->base_repository),
                  kr::InvalidExpressionError);
 }
@@ -581,8 +584,8 @@ TEST(RunirTests, DatalogExpressesTheDlConstructors)
 {
     const auto directory = std::filesystem::path(__FILE__).parent_path() / "../../../support/data/kr/dl/expressivity";
     const auto search = make_lifted_context(directory / "domain.pddl", directory / "task.pddl");
-    const auto domain_context = kr::DomainContext::create(search->task->get_domain());
-    const auto domain = search->task->get_domain().get_domain();
+    const auto domain_context = kr::DomainContext::create(search->task->domain());
+    const auto domain = search->task->domain().domain();
     const auto fixture = load_fixture_json("kr/dl/expressivity/cases.json");
     const auto parse = [&](const std::string& text) { return kr::ps::ext::dl::parse_module(text, domain, *domain_context->ext_repository); };
 
@@ -655,7 +658,7 @@ TEST(RunirTests, DatalogExpressesTheDlConstructors)
               });
     auto evaluation = kr::dl::semantics::incremental::IncrementalEvaluation<tyr::LiftedTag>(*search->task, roots);
     auto builder = kr::dl::semantics::Builder();
-    auto denotations = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
     auto& workspace = builder.get_workspace().get_database_workspace();
 
@@ -715,7 +718,7 @@ TEST(RunirTests, DatalogDistanceAgreesInFullAndIncrementalEvaluationOnTermes)
 {
     const auto directory = benchmark_path("classical/autoscale-benchmarks-main/21.11-agile-strips/termes");
     const auto search = make_lifted_context(directory / "domain.pddl", directory / "p16.pddl");
-    const auto domain_context = kr::DomainContext::create(search->task->get_domain());
+    const auto domain_context = kr::DomainContext::create(search->task->domain());
     const auto module_ = kr::ps::ext::dl::parse_module(R"(
 (:module (:symbol entry) (:arguments) (:registers) (:entry m0) (:memory m0)
   (:datalog
@@ -728,12 +731,12 @@ TEST(RunirTests, DatalogDistanceAgreesInFullAndIncrementalEvaluationOnTermes)
     (:boolean (:symbol reachable) (:head reached)))
   (:rules))
 )",
-                                                       search->task->get_domain().get_domain(),
+                                                       search->task->domain().domain(),
                                                        *domain_context->ext_repository);
     const auto best = expression_of(module_.features<kr::dl::NumericalTag>()[0]);
     const auto reachable = expression_of(module_.features<kr::dl::BooleanTag>()[0]);
     auto builder = kr::dl::semantics::Builder();
-    auto denotations = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
     auto evaluation = kr::dl::semantics::incremental::IncrementalEvaluation<tyr::LiftedTag>(*search->task, { best, reachable });
     auto& workspace = builder.get_workspace().get_database_workspace();
@@ -769,7 +772,7 @@ TEST(RunirTests, DatalogTermesTiming)
 {
     const auto directory = benchmark_path("classical/autoscale-benchmarks-main/21.11-agile-strips/termes");
     const auto search = make_lifted_context(directory / "domain.pddl", directory / "p16.pddl");
-    const auto domain_context = kr::DomainContext::create(search->task->get_domain());
+    const auto domain_context = kr::DomainContext::create(search->task->domain());
     const auto module_ = kr::ps::ext::dl::parse_module(R"(
 (:module (:symbol entry) (:arguments) (:registers) (:entry m0) (:memory m0)
   (:datalog
@@ -780,11 +783,11 @@ TEST(RunirTests, DatalogTermesTiming)
   (:features (:numerical (:symbol needed) (:expression (n_count (q_head need (p h))))))
   (:rules))
 )",
-                                                       search->task->get_domain().get_domain(),
+                                                       search->task->domain().domain(),
                                                        *domain_context->ext_repository);
     const auto feature = expression_of(module_.features<kr::dl::NumericalTag>()[0]);
     auto builder = kr::dl::semantics::Builder();
-    auto denotations = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
     auto evaluation = kr::dl::semantics::incremental::IncrementalEvaluation<tyr::LiftedTag>(*search->task, { feature });
     const auto index = evaluation.graph().get_index(feature);

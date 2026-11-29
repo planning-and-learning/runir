@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 
 """Exploration of Choose rules: outcomes of bindings, contrasts, feature separation, and Choose-to-Load trials."""
 
@@ -131,8 +131,8 @@ def test_vertex_shows_registers_features_and_atoms(session: Session) -> None:
 
 
 def _carry_program(parser: Parser) -> tuple[DomainContext, ext.Program]:
-    domain = DomainContext(parser.get_domain())
-    return domain, ext.dl.parse_program(PROGRAM, parser.get_domain(), domain.ext_repository)
+    domain = DomainContext(parser.domain())
+    return domain, ext.dl.parse_program(PROGRAM, parser.domain(), domain.ext_repository)
 
 
 def test_search_from_a_start_state_continues_from_a_proof_graph_vertex(
@@ -158,10 +158,10 @@ def test_search_from_a_start_state_continues_from_a_proof_graph_vertex(
 def test_standalone_expressions_reference_registers_by_name(gripper_parser: Parser) -> None:
     domain, program = _carry_program(gripper_parser)
     module = program.entry_mod()
-    concept = ext.dl.parse_concept("(c_register selected)", gripper_parser.get_domain(), module, domain.ext_repository)
+    concept = ext.dl.parse_concept("(c_register selected)", gripper_parser.domain(), module, domain.ext_repository)
     assert "selected" in str(concept)
     with pytest.raises(UndefinedSymbolError, match="missing"):
-        ext.dl.parse_concept("(c_register missing)", gripper_parser.get_domain(), module, domain.ext_repository)
+        ext.dl.parse_concept("(c_register missing)", gripper_parser.domain(), module, domain.ext_repository)
 
 
 def test_validate_executes_and_proves_every_task(session: Session) -> None:

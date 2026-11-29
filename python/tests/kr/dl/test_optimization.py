@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 
 import pytest
 from pytyr.formalism import PlanningDomain
@@ -41,7 +41,7 @@ def test_optimized_features_evaluate_like_originals(
     domain = DomainContext(gripper_planning_domain)
     search = ground_gripper_search_context
     task = GroundTaskContext(domain, search)
-    state = search.state_repository.get_initial_state(search.axiom_evaluator)
+    state = search.state_repository.initial_state(search.axiom_evaluator)
     storage = semantics.EvaluationStorage(task.dl_denotation_repository)
     context = semantics.GroundStateEvaluationContext(state, task.dl_builder, storage)
 

@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #ifndef RUNIR_KR_DL_SEMANTICS_EVALUATION_POLICY_HPP_
 #define RUNIR_KR_DL_SEMANTICS_EVALUATION_POLICY_HPP_
 
@@ -51,7 +54,7 @@ auto evaluate(runir::kr::dl::ConstructorView<Category> expression, incremental::
 
 template<tyr::TaskKind Kind, StateEvaluationContextConcept<Kind> Context>
 auto evaluate(runir::kr::dl::QueryView<> expression, incremental::StateEvaluation<Kind, Context>& context)
-{ return urd::resolve(context.evaluate(context.graph().get_index(expression)), *context.context().get_state().context().get_task()->get_repository()); }
+{ return urd::resolve(context.evaluate(context.graph().get_index(expression)), *context.context().get_state().context().task()->repository()); }
 
 /// Independent source and target evaluations retain their input snapshots and result buffers.
 /// Differences are computed between evaluations, including backward search moves;
@@ -81,7 +84,7 @@ class DeltaEvaluationPolicy
         incremental::StateEvaluation<Kind, Context> prepare(Context& context)
         {
             const auto& task = *m_task;
-            if (&*context.get_state().context().get_task() != &task)
+            if (&*context.get_state().context().task() != &task)
                 throw std::invalid_argument("Delta evaluation requires states from its planning task.");
             if (m_entered)
                 return m_evaluation.resume(context, m_delta, detail::get_database_workspace(context.get_workspace()));

@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 
 import pytest
 from pypddl.formalism import ParserOptions
@@ -36,9 +36,7 @@ def _ground(
     """Return the gripper domain context, ground task context, and initial state."""
     domain = DomainContext(gripper_planning_domain)
     task = GroundTaskContext(domain, ground_gripper_search_context)
-    state = ground_gripper_search_context.state_repository.get_initial_state(
-        ground_gripper_search_context.axiom_evaluator
-    )
+    state = ground_gripper_search_context.state_repository.initial_state(ground_gripper_search_context.axiom_evaluator)
     return domain, task, state
 
 
@@ -176,11 +174,11 @@ def test_icp_program(kind: str) -> None:
     parser = Parser(directory / "domain.pddl", ParserOptions())
     task = lifted.Task(parser.parse_task(directory / "test-1.pddl", ParserOptions()))
     execution = ExecutionContext(1)
-    domain = DomainContext(parser.get_domain())
-    program = icp.dl.parse_program(_ICP_PROGRAM, parser.get_domain(), domain.icp_repository)
+    domain = DomainContext(parser.domain())
+    program = icp.dl.parse_program(_ICP_PROGRAM, parser.domain(), domain.icp_repository)
     optimized = icp.optimize(program, domain.icp_repository)
     assert optimized != program
-    assert icp.dl.parse_program(str(optimized), parser.get_domain(), domain.icp_repository) == optimized
+    assert icp.dl.parse_program(str(optimized), parser.domain(), domain.icp_repository) == optimized
     if kind == "Ground":
         ground_context = GroundTaskContext(
             domain, GroundTaskSearchContext(task.instantiate_ground_task(execution).task, execution)

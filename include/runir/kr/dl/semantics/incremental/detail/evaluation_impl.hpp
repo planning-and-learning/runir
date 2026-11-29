@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #ifndef RUNIR_KR_DL_SEMANTICS_INCREMENTAL_DETAIL_EVALUATION_IMPL_HPP_
 #define RUNIR_KR_DL_SEMANTICS_INCREMENTAL_DETAIL_EVALUATION_IMPL_HPP_
 
@@ -91,10 +94,10 @@ template<BooleanOrNumericalTag Category>
 
 template<tyr::TaskKind Kind>
 EvaluationGraph<Kind>::EvaluationGraph(const tyr::planning::Task<Kind>& task, std::span<const EvaluationRoot> roots) :
-    m_denotations(std::make_unique<DenotationRepository>(task.get_repository())),
+    m_denotations(std::make_unique<DenotationRepository>(task.repository())),
     m_task(&task)
 {
-    m_set_workspace.initialize(ygg::to_uint_t(task.get_task().num_objects()), *m_records, *m_denotations);
+    m_set_workspace.initialize(ygg::to_uint_t(task.task().num_objects()), *m_records, *m_denotations);
     for (const auto& root : roots)
         std::visit([&](auto expression) { prepare(expression); }, root);
 }

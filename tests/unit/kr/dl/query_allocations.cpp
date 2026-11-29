@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "incremental_root_evaluators.hpp"
 #include "planning_fixtures.hpp"
 #include "runir/datasets/successors.hpp"
@@ -68,21 +71,21 @@ TEST(RunirQueries, WarmedExtFeatureEvaluationAllocatesAndFreesNothing)
     const auto directory = std::filesystem::path(__FILE__).parent_path() / "../../../support/data/kr/dl/query";
     const auto search = make_ground_context(directory / "domain.pddl", directory / "task.pddl");
     const auto initial = runir::datasets::initial_node(*search);
-    auto repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->get_repository());
+    auto repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
     auto builder = kr::dl::semantics::Builder();
-    auto denotations = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
     auto arguments = urd::data<kr::dl::semantics::CallArguments>();
     auto registers = urd::data<kr::dl::semantics::RegisterValues>();
     registers.concept_values.resize(8);
     registers.role_values.resize(8);
-    const auto object = search->task->get_domain().get_domain().constants()[0];
+    const auto object = search->task->domain().domain().constants()[0];
     registers.concept_values[5] = object.index();
     registers.role_values[7] = ::cista::pair(object.index(), object.index());
     const auto empty_arguments = denotations.insert(arguments).first;
     const auto register_values = denotations.insert(registers).first;
     auto context = kr::dl::semantics::StateEvaluationContext<tyr::GroundTag>(initial.state(), builder, storage, empty_arguments, register_values);
-    const auto nominal = kr::ps::ext::dl::parse_concept(R"((c_nominal "a"))", search->task->get_domain().get_domain(), *repository);
+    const auto nominal = kr::ps::ext::dl::parse_concept(R"((c_nominal "a"))", search->task->domain().domain(), *repository);
     auto persistent_memo = kr::dl::semantics::DenotationCaches {};
     auto persistent = kr::dl::semantics::StateEvaluationContext<tyr::GroundTag>(initial.state(),
                                                                                 builder,
@@ -97,7 +100,7 @@ TEST(RunirQueries, WarmedExtFeatureEvaluationAllocatesAndFreesNothing)
         R"((n_count (q_rename (source target)
                 (q_project (x z)
                     (q_join (q_atomic_state "triple" (x y z)) (q_atomic_state "edge" (x y)))))))",
-        search->task->get_domain().get_domain(),
+        search->task->domain().domain(),
         *repository);
 
     // Clearing dynamic results measures query recomputation and pooled returns.
@@ -138,10 +141,9 @@ TEST(RunirQueries, WarmedIncrementalQueryEvaluationAllocatesAndFreesNothing)
     const auto directory = std::filesystem::path(__FILE__).parent_path() / "../../../support/data/kr/dl/query";
     const auto search = make_ground_context(directory / "domain.pddl", directory / "task.pddl");
     const auto initial = runir::datasets::initial_node(*search);
-    auto repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->get_repository());
-    const auto count = kr::ps::ext::dl::parse_numerical(R"((n_count (q_project (x) (q_atomic_state "triple" (x y z)))))",
-                                                        search->task->get_domain().get_domain(),
-                                                        *repository);
+    auto repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
+    const auto count =
+        kr::ps::ext::dl::parse_numerical(R"((n_count (q_project (x) (q_atomic_state "triple" (x y z)))))", search->task->domain().domain(), *repository);
     const auto query = std::get<urd::index_view<kr::dl::Query<>, runir::kr::dl::ConstructorRepository>>(
         std::get<urd::index_view<kr::dl::Numerical<kr::dl::SemanticFamily, kr::dl::CountTag>, runir::kr::dl::ConstructorRepository>>(count.variant())
             .operand());
@@ -158,20 +160,20 @@ TEST(RunirQueries, WarmedIncrementalQueryEvaluationAllocatesAndFreesNothing)
     ASSERT_EQ(projection.get_result().rows().size(), 2);
 
     auto registers = urd::data<kr::dl::semantics::RegisterValues> {};
-    auto register_denotations = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto register_denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     const auto register_view = urd::resolve(registers, register_denotations);
     const auto graph_count = kr::ps::ext::dl::parse_numerical(
         R"((n_count (q_project (x)
             (q_join
                 (q_join (q_atomic_state "triple" (x y z)) (q_atomic_state "copied" (x y z)))
                 (q_join (q_atomic_state "triple" (x y z)) (q_project () (q_atomic_state "fixed" (x y z))))))))",
-        search->task->get_domain().get_domain(),
+        search->task->domain().domain(),
         *repository);
     const auto graph_query = std::get<urd::index_view<kr::dl::Query<>, runir::kr::dl::ConstructorRepository>>(
         std::get<urd::index_view<kr::dl::Numerical<kr::dl::SemanticFamily, kr::dl::CountTag>, runir::kr::dl::ConstructorRepository>>(graph_count.variant())
             .operand());
     auto graph = QueryRootEvaluator<tyr::GroundTag>(*search->task, graph_query);
-    auto denotations = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
     auto builder = kr::dl::semantics::Builder {};
     auto argument_data = urd::data<kr::dl::semantics::CallArguments> {};
@@ -259,8 +261,8 @@ TEST(RunirQueries, WarmedIncrementalDlEvaluationAllocatesAndFreesNothing)
     const auto directory = std::filesystem::path(__FILE__).parent_path() / "../../../support/data/kr/dl/incremental";
     const auto search = make_ground_context(directory / "domain.pddl", directory / "task.pddl");
     const auto initial = runir::datasets::initial_node(*search);
-    const auto domain = search->task->get_domain().get_domain();
-    auto repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->get_repository());
+    const auto domain = search->task->domain().domain();
+    auto repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
     auto concepts = urd::Store<urd::sequence<RootEvaluator<tyr::GroundTag, kr::dl::ConceptTag>>> {};
     auto roles = urd::Store<urd::sequence<RootEvaluator<tyr::GroundTag, kr::dl::RoleTag>>> {};
     auto numericals = urd::Store<urd::sequence<RootEvaluator<tyr::GroundTag, kr::dl::NumericalTag>>> {};
@@ -337,7 +339,7 @@ TEST(RunirQueries, WarmedIncrementalDlEvaluationAllocatesAndFreesNothing)
             registers[i].role_values[0] = std::pair(object(i), object(i + 1));
         }
     }
-    auto denotations = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto changes = std::array<kr::dl::semantics::incremental::Delta, 2> {};
     auto current = initial;
     auto states = std::vector { initial.state() };
@@ -467,7 +469,7 @@ TEST(RunirQueries, QueryResultResetReusesCistaSchemaAndRowCapacity)
     using ColumnIndex = urd::index<ygg::Column>;
     const auto directory = std::filesystem::path(__FILE__).parent_path() / "../../../support/data/kr/dl/query";
     const auto search = make_ground_context(directory / "domain.pddl", directory / "task.pddl");
-    auto denotations = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto& repository = denotations.get_relation_repository();
     auto dl_builder = kr::dl::semantics::Builder();
     const auto columns = std::array { urd::data<ygg::ColumnLayout> { ColumnIndex(0), ygg::type_id<urd::index<tyr::formalism::Object>> },
@@ -512,7 +514,7 @@ TEST(RunirQueries, LargeWarmedQueryResultTablesResetWithoutAllocations)
     using ColumnIndex = urd::index<ygg::Column>;
     const auto directory = std::filesystem::path(__FILE__).parent_path() / "../../../support/data/kr/dl/query";
     const auto search = make_ground_context(directory / "domain.pddl", directory / "task.pddl");
-    auto denotations = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto& repository = denotations.get_relation_repository();
     auto dl_builder = kr::dl::semantics::Builder();
     const auto columns = std::array { urd::data<ygg::ColumnLayout> { ColumnIndex(0), ygg::type_id<urd::index<tyr::formalism::Object>> },
@@ -566,7 +568,7 @@ TEST(RunirSearch, WarmedProgramSearchAllocationsGrowWithContainerCapacity)
     using Path = kr::ps::ext::detail::SearchPath<tyr::GroundTag, kr::ps::ext::InternedExecutionStorage<tyr::GroundTag>>;
     const auto directory = std::filesystem::path(__FILE__).parent_path() / "../../../support/data/kr/ps/ext/choose";
     const auto search = make_ground_context(directory / "domain.pddl", directory / "task.pddl");
-    auto context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(search->task->get_domain()), search);
+    auto context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(search->task->domain()), search);
 
     for (const auto choose : { false, true })
         for (const auto universal : { false, true })
@@ -601,7 +603,7 @@ TEST(RunirSearch, WarmedProgramSearchAllocationsGrowWithContainerCapacity)
                     text += "))";
                 }
                 text += ")))";
-                const auto program = kr::ps::ext::dl::parse_program(text, search->task->get_domain().get_domain(), *context->domain_context->ext_repository);
+                const auto program = kr::ps::ext::dl::parse_program(text, search->task->domain().domain(), *context->domain_context->ext_repository);
                 auto options = kr::ps::ext::ProgramSearchOptions<tyr::GroundTag> {};
                 options.universal = universal;
                 auto expander = kr::ps::ext::SuccessorExpander<tyr::GroundTag>(context, program);
@@ -724,7 +726,7 @@ void expect_warmed_action_storage()
         else
             return make_lifted_context(directory / "domain.pddl", directory / "task.pddl");
     }();
-    const auto context = kr::TaskContext<Kind>::create(kr::DomainContext::create(search->task->get_domain()), search);
+    const auto context = kr::TaskContext<Kind>::create(kr::DomainContext::create(search->task->domain()), search);
     // Lifted Datalog cost buckets allocate during existing indexed enumeration. Policy expansion must add nothing to
     // that measured baseline.
     const auto baseline = measure_warmed_binding_enumeration(context);
@@ -747,7 +749,7 @@ void expect_warmed_action_storage()
     (:rules (:rule (:symbol move) (:expression
       (:source-memory source) (:target-memory target)
 )") + rule + ")))))";
-        const auto program = kr::ps::ext::dl::parse_program(source, search->task->get_domain().get_domain(), *context->domain_context->ext_repository);
+        const auto program = kr::ps::ext::dl::parse_program(source, search->task->domain().domain(), *context->domain_context->ext_repository);
         const auto expected = enumerates ? baseline : urd::testing::Counts {};
         expect_warmed_action_expansions<Kind, kr::ps::ext::InternedExecutionStorage<Kind>>(context, program, expected);
         expect_warmed_action_expansions<Kind, kr::ps::ext::TransientExecutionStorage<Kind>>(context, program, expected);

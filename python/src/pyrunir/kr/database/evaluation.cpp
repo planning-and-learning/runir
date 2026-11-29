@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "bindings.hpp"
 #include "pyrunir/module.hpp"
 #include "runir/kr/database/optimization/optimization.hpp"

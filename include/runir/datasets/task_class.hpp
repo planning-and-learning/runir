@@ -1,19 +1,5 @@
-/*
- * Copyright (C) 2025-2026 Dominik Drexler
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
- */
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
 
 #ifndef RUNIR_DATASETS_TASK_CLASS_HPP_
 #define RUNIR_DATASETS_TASK_CLASS_HPP_
@@ -80,9 +66,9 @@ private:
     TaskSearchContext(tyr::planning::TaskPtr<Kind> task_, ygg::ExecutionContextPtr execution_context_) :
         task(std::move(task_)),
         execution_context(std::move(execution_context_)),
-        axiom_evaluator(std::make_shared<tyr::planning::AxiomEvaluator<Kind>>(task, execution_context)),
+        axiom_evaluator(tyr::planning::AxiomEvaluator<Kind>::create(task, execution_context)),
         state_repository(tyr::planning::StateRepository<Kind>::create(task)),
-        successor_generator(std::make_shared<tyr::planning::SuccessorGenerator<Kind>>(task, execution_context))
+        successor_generator(tyr::planning::SuccessorGenerator<Kind>::create(task, execution_context))
     {
     }
 };

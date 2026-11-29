@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #ifndef RUNIR_KR_DL_SEMANTICS_INCREMENTAL_DELTA_HPP_
 #define RUNIR_KR_DL_SEMANTICS_INCREMENTAL_DELTA_HPP_
 
@@ -33,7 +36,7 @@ void append_only_in(const Lhs& lhs, const Rhs& rhs, urd::Store<urd::sequence<tyr
 template<tyr::TaskKind Kind, tyr::planning::StateBuilderViewConcept<Kind> Source, tyr::planning::StateBuilderViewConcept<Kind> Target, typename DeltaType>
 void assign_atom_delta(const Source& source, const Target& target, DeltaType& delta)
 {
-    if (&*source.context().get_task() != &*target.context().get_task())
+    if (&*source.context().task() != &*target.context().task())
         throw std::invalid_argument("Feature delta requires states from the same task.");
     delta.clear();
     append_only_in<Kind, tyr::formalism::FluentTag>(source, target, delta.removed.fluent_atoms);

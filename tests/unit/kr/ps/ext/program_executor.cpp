@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "fixtures.hpp"
 #include "module_fixtures.hpp"
 #include "planning_fixtures.hpp"
@@ -57,19 +60,19 @@ TEST(RunirTests, ExtFindSolutionTreatsClassifierMatchesAsTerminalFailures)
 {
     auto search_context = make_gripper_ground_context();
     auto task = search_context->task;
-    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->get_domain()), search_context);
+    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
 
     auto dl_repository = task_context->domain_context->ext_repository->get_ptr<runir::kr::dl::ConstructorRepository>();
     auto repository = task_context->domain_context->ext_repository;
     const auto module_ =
         kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/executor/ext_find_solution_treats_classifier_matches_as_terminal_failures/module.module"),
-                                      task->get_domain().get_domain(),
+                                      task->domain().domain(),
                                       *repository);
     const auto program = create_program(*repository, module_, { module_ });
 
     auto classifier_dl_repository = task_context->domain_context->uns_repository->get_ptr<runir::kr::dl::ConstructorRepository>();
     auto classifier_repository = task_context->domain_context->uns_repository;
-    const auto classifier = kr::uns::dl::parse_classifier(read_fixture("kr/uns/always.classifier"), task->get_domain().get_domain(), *classifier_repository);
+    const auto classifier = kr::uns::dl::parse_classifier(read_fixture("kr/uns/always.classifier"), task->domain().domain(), *classifier_repository);
 
     auto options = kr::ps::ext::ProgramSearchOptions<tyr::GroundTag> {};
     EXPECT_THROW((void) kr::ps::ext::find_solution(kr::TaskContextPtr<tyr::GroundTag> {}, program, options), std::invalid_argument);
@@ -99,12 +102,12 @@ TEST(RunirTests, ExtFindSolutionRejectsNonterminatingPaperModules)
     const auto task_file = benchmark_path("classical/profiling/blocksworld-large-simple/p-100-2.pddl");
     auto search_context = make_ground_context(domain, task_file);
     auto task = search_context->task;
-    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->get_domain()), search_context);
+    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
 
     auto dl_repository = task_context->domain_context->ext_repository->get_ptr<runir::kr::dl::ConstructorRepository>();
     auto repository = task_context->domain_context->ext_repository;
 
-    const auto program = kr::ps::ext::dl::ModuleFactory::create_bonet_et_al_icaps2024_program(task->get_domain().get_domain(), *repository);
+    const auto program = kr::ps::ext::dl::ModuleFactory::create_bonet_et_al_icaps2024_program(task->domain().domain(), *repository);
     ASSERT_EQ(program.modules().size(), 5);
 
     ASSERT_FALSE(kr::ps::ext::dl::structural_termination(program).is_terminating());
@@ -120,13 +123,13 @@ TEST(RunirTests, ExtSketchUsesOnlyImmediateOutcomesAndUniversalPreservesParallel
 {
     auto search_context = make_gripper_ground_context();
     auto task = search_context->task;
-    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->get_domain()), search_context);
+    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
 
     auto dl_repository = task_context->domain_context->ext_repository->get_ptr<runir::kr::dl::ConstructorRepository>();
     auto repository = task_context->domain_context->ext_repository;
     const auto module_ = kr::ps::ext::dl::parse_module(
         read_fixture("kr/ps/ext/executor/ext_sketch_uses_only_immediate_outcomes_and_universal_preserves_parallel_edges/module.module"),
-        task->get_domain().get_domain(),
+        task->domain().domain(),
         *repository);
     const auto program = create_program(*repository, module_, { module_ });
     auto expander = kr::ps::ext::SuccessorExpander<tyr::GroundTag>(task_context, program);
@@ -156,7 +159,7 @@ TEST(RunirTests, ExtSketchUsesOnlyImmediateOutcomesAndUniversalPreservesParallel
 
     const auto two_step_module = kr::ps::ext::dl::parse_module(
         read_fixture("kr/ps/ext/executor/ext_sketch_uses_only_immediate_outcomes_and_universal_preserves_parallel_edges/two_step_module.module"),
-        task->get_domain().get_domain(),
+        task->domain().domain(),
         *repository);
     const auto two_step_program = create_program(*repository, two_step_module, { two_step_module });
     auto two_step_expander = kr::ps::ext::SuccessorExpander<tyr::GroundTag>(task_context, two_step_program);
@@ -177,13 +180,13 @@ TEST(RunirTests, ExtFindSolutionRejectsCyclesBeforeInterningStates)
 {
     auto search_context = make_gripper_ground_context();
     auto task = search_context->task;
-    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->get_domain()), search_context);
+    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
 
     auto dl_repository = task_context->domain_context->ext_repository->get_ptr<runir::kr::dl::ConstructorRepository>();
     auto repository = task_context->domain_context->ext_repository;
     const auto module_ =
         kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/executor/ext_find_solution_reports_the_complete_three_state_cycle/module.module"),
-                                      task->get_domain().get_domain(),
+                                      task->domain().domain(),
                                       *repository);
     const auto program = create_program(*repository, module_, { module_ });
 
@@ -211,7 +214,7 @@ TEST(RunirTests, ExtExecutorFixtureOutcomesMatch)
     const auto task_file = benchmark_path("classical/profiling/blocksworld-large-simple/p-100-2.pddl");
     auto search_context = make_ground_context(domain, task_file);
     auto task = search_context->task;
-    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->get_domain()), search_context);
+    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
     const auto suite = load_fixture_json("kr/ps/ext/execution.json");
     const auto& cases = ygg::common::as_array(ygg::common::require_member(ygg::common::as_object(suite, "suite"), "cases", "suite"), "suite.cases");
 
@@ -219,7 +222,7 @@ TEST(RunirTests, ExtExecutorFixtureOutcomesMatch)
     {
         const auto& test_case = ygg::common::as_object(value, "case");
         const auto program = kr::ps::ext::dl::parse_program(read_fixture(ygg::common::as_string(test_case, "program_file", "case")),
-                                                            task->get_domain().get_domain(),
+                                                            task->domain().domain(),
                                                             *task_context->domain_context->ext_repository);
         auto options = kr::ps::ext::ProgramSearchOptions<tyr::GroundTag>();
         options.universal = ygg::common::as_bool(test_case, "universal", "case");
@@ -293,9 +296,9 @@ void check_backtrack_execution()
         else
             return make_lifted_context(directory / "domain.pddl", directory / "task.pddl");
     }();
-    auto context = kr::TaskContext<Kind>::create(kr::DomainContext::create(search->task->get_domain()), search);
+    auto context = kr::TaskContext<Kind>::create(kr::DomainContext::create(search->task->domain()), search);
     auto& repository = *context->domain_context->ext_repository;
-    const auto parse = [&](const std::string& text) { return kr::ps::ext::dl::parse_module(text, search->task->get_domain().get_domain(), repository); };
+    const auto parse = [&](const std::string& text) { return kr::ps::ext::dl::parse_module(text, search->task->domain().domain(), repository); };
     const auto wrap = [&](kr::ps::ext::ModuleView module_) { return create_program(repository, module_, { module_ }); };
     const auto ordinary = choice_rule("advance", "m0", "m1", "(:sketch (:conditions) (:effects))");
     const auto priority_module = parse(choice_module("priority", ordinary + backtrack_rule("reject", "m0")));
@@ -387,7 +390,9 @@ void check_backtrack_execution()
             {
                 ASSERT_TRUE(selected.plan);
                 ASSERT_EQ(selected.plan->length(), 2);
-                EXPECT_EQ(selected.plan->labeled_succ_nodes().front().label().template resolve<tyr::formalism::Object>()[1].name(), "good");
+                EXPECT_EQ(
+                    runir::datasets::label_binding(selected.plan->labeled_succ_nodes().front().label()).template resolve<tyr::formalism::Object>()[1].name(),
+                    "good");
             }
 
             const auto blocked = kr::ps::ext::find_solution(context, called, options);
@@ -418,11 +423,11 @@ void check_and_backtracking()
         else
             return make_lifted_context(directory / "domain.pddl", directory / "task.pddl");
     }();
-    auto context = kr::TaskContext<Kind>::create(kr::DomainContext::create(search->task->get_domain()), search);
+    auto context = kr::TaskContext<Kind>::create(kr::DomainContext::create(search->task->domain()), search);
     auto& repository = *context->domain_context->ext_repository;
     const auto run = [&](const std::string& name, const std::string& rules, const kr::ps::ext::ProgramSearchOptions<Kind>& options)
     {
-        const auto module_ = kr::ps::ext::dl::parse_module(choice_module(name, rules), search->task->get_domain().get_domain(), repository);
+        const auto module_ = kr::ps::ext::dl::parse_module(choice_module(name, rules), search->task->domain().domain(), repository);
         return kr::ps::ext::find_solution(context, create_program(repository, module_, { module_ }), options);
     };
     const auto skip = std::string("(:sketch (:conditions) (:effects))");
@@ -550,9 +555,9 @@ void check_choice_execution()
             return make_lifted_context(directory / "domain.pddl", directory / "task.pddl");
     }();
     const auto task = search_context->task;
-    auto context = kr::TaskContext<Kind>::create(kr::DomainContext::create(task->get_domain()), search_context);
+    auto context = kr::TaskContext<Kind>::create(kr::DomainContext::create(task->domain()), search_context);
     auto& repository = *context->domain_context->ext_repository;
-    const auto parse = [&](const std::string& text) { return kr::ps::ext::dl::parse_module(text, task->get_domain().get_domain(), repository); };
+    const auto parse = [&](const std::string& text) { return kr::ps::ext::dl::parse_module(text, task->domain().domain(), repository); };
     const auto make_program = [&](const std::string& text)
     {
         const auto module_ = parse(text);
@@ -596,15 +601,15 @@ void check_choice_execution()
     EXPECT_EQ(plan.start_node().metric(), 0);
     EXPECT_EQ(plan_steps[0].node().metric(), 1);
     EXPECT_EQ(plan_steps[1].node().metric(), 2);
-    EXPECT_EQ(plan_steps[0].label().template resolve<tyr::formalism::Object>()[0].name(), "start");
-    EXPECT_EQ(plan_steps[0].label().template resolve<tyr::formalism::Object>()[1].name(), "good");
-    EXPECT_EQ(plan_steps[1].label().template resolve<tyr::formalism::Object>()[0].name(), "good");
-    EXPECT_EQ(plan_steps[1].label().template resolve<tyr::formalism::Object>()[1].name(), "goal");
+    EXPECT_EQ(runir::datasets::label_binding(plan_steps[0].label()).template resolve<tyr::formalism::Object>()[0].name(), "start");
+    EXPECT_EQ(runir::datasets::label_binding(plan_steps[0].label()).template resolve<tyr::formalism::Object>()[1].name(), "good");
+    EXPECT_EQ(runir::datasets::label_binding(plan_steps[1].label()).template resolve<tyr::formalism::Object>()[0].name(), "good");
+    EXPECT_EQ(runir::datasets::label_binding(plan_steps[1].label()).template resolve<tyr::formalism::Object>()[1].name(), "goal");
     auto expected_node = planning_node;
     EXPECT_TRUE(urd::equal_content(plan.start_node(), expected_node.pack()));
     for (const auto& step : plan_steps)
     {
-        expected_node = runir::datasets::successor_node(*search_context, expected_node, step.label());
+        expected_node = runir::datasets::successor_node(*search_context, expected_node, runir::datasets::label_binding(step.label()));
         EXPECT_TRUE(urd::equal_content(step.node(), expected_node.pack()));
     }
     EXPECT_EQ(plan.cost(), expected_node.metric());
@@ -626,8 +631,9 @@ void check_choice_execution()
         {
             ASSERT_TRUE(result.plan);
             EXPECT_EQ(result.plan->length(), 2);
-            EXPECT_TRUE(is_planning_goal(expander, result.plan->labeled_succ_nodes().back().node().state().unpack()));
-            EXPECT_EQ(result.plan->labeled_succ_nodes().front().label().template resolve<tyr::formalism::Object>()[1].name(), "good");
+            EXPECT_TRUE(is_planning_goal(expander, result.plan->goal_node().state().unpack()));
+            EXPECT_EQ(runir::datasets::label_binding(result.plan->labeled_succ_nodes().front().label()).template resolve<tyr::formalism::Object>()[1].name(),
+                      "good");
         }
 
         const auto cyclic = make_program(choice_module(
@@ -751,7 +757,9 @@ void check_choice_execution()
         {
             ASSERT_TRUE(call_result.plan);
             EXPECT_EQ(call_result.plan->length(), 2);
-            EXPECT_EQ(call_result.plan->labeled_succ_nodes().front().label().template resolve<tyr::formalism::Object>()[1].name(), "good");
+            EXPECT_EQ(
+                runir::datasets::label_binding(call_result.plan->labeled_succ_nodes().front().label()).template resolve<tyr::formalism::Object>()[1].name(),
+                "good");
         }
 
         // A normal return here would let the caller reach the goal: the empty choose must prevent it.
@@ -876,7 +884,7 @@ void check_choice_execution()
     auto shared_rules = std::set<std::string> {};
     for (const auto edge : shared_choice_result.graph->out_edges(0))
     {
-        shared_targets.insert(shared_choice_result.graph->target(edge));
+        shared_targets.insert(static_cast<VertexIndex>(shared_choice_result.graph->target(edge)));
         const auto& rule = shared_choice_result.graph->edge_value(edge).rule;
         ASSERT_TRUE(rule);
         shared_rules.insert(std::string(rule->symbol()));
@@ -961,12 +969,12 @@ TEST(RunirTests, ExtBacktrackRulesUseFullAndDeltaEvaluation)
     using Kind = tyr::GroundTag;
     const auto directory = std::filesystem::path(__FILE__).parent_path() / "../../../../support/data/kr/ps/ext/choose";
     const auto search = make_ground_context(directory / "domain.pddl", directory / "task.pddl");
-    auto context = kr::TaskContext<Kind>::create(kr::DomainContext::create(search->task->get_domain()), search);
+    auto context = kr::TaskContext<Kind>::create(kr::DomainContext::create(search->task->domain()), search);
     auto& repository = *context->domain_context->ext_repository;
     const auto module_ = kr::ps::ext::dl::parse_module(
         choice_module("incremental",
                       choice_rule("select", "m0", "m1", choose_candidates()) + move_rules() + backtrack_rule("bad-binding", "m1", "(positive Bad)")),
-        search->task->get_domain().get_domain(),
+        search->task->domain().domain(),
         repository);
     const auto program = create_program(repository, module_, { module_ });
     auto expander = kr::ps::ext::SuccessorExpander<Kind>(context, program);
@@ -996,13 +1004,13 @@ void check_ordinary_execution_keeps_complete_graph()
             return make_lifted_context(directory / "domain.pddl", directory / "task.pddl");
     }();
     const auto task = search_context->task;
-    auto context = kr::TaskContext<Kind>::create(kr::DomainContext::create(task->get_domain()), search_context);
+    auto context = kr::TaskContext<Kind>::create(kr::DomainContext::create(task->domain()), search_context);
     auto& repository = *context->domain_context->ext_repository;
     const auto classifier = kr::uns::dl::parse_classifier(
         R"((:classifier (:symbol bad-location)
             (:features (:boolean (:symbol bad) (:expression (b_nonempty (c_and (c_atomic_state "at") (c_atomic_state "bad"))))))
             (:expression (or (and bad)))))",
-        task->get_domain().get_domain(),
+        task->domain().domain(),
         *context->domain_context->uns_repository);
     const auto skip = std::string("(:sketch (:conditions) (:effects))");
     const auto load = std::string("(:load (:conditions) (:concept Candidates) (:register (:concept r0)))");
@@ -1015,7 +1023,7 @@ void check_ordinary_execution_keeps_complete_graph()
                                          + choice_rule("move", "m4", "m5", move_to_register()) + choice_rule("finish", "m5", "m6", move_to_goal()) :
                                      choice_rule("first", "m0", "m1", skip) + choice_rule("parallel", "m0", "m1", skip) + choice_rule("load", "m1", "m2", load)
                                          + choice_rule("move", "m2", "m3", move_to_register()) + choice_rule("finish", "m3", "m4", move_to_goal());
-        const auto module_ = kr::ps::ext::dl::parse_module(choice_module("ordinary", rules), task->get_domain().get_domain(), repository);
+        const auto module_ = kr::ps::ext::dl::parse_module(choice_module("ordinary", rules), task->domain().domain(), repository);
         const auto program = create_program(repository, module_, { module_ });
 
         auto options = kr::ps::ext::ProgramSearchOptions<Kind> {};
@@ -1102,9 +1110,9 @@ void check_state_memorization()
             else
                 return make_lifted_context(directory / "domain.pddl", directory / "task.pddl");
         }();
-        auto context = kr::TaskContext<Kind>::create(kr::DomainContext::create(search->task->get_domain()), search);
+        auto context = kr::TaskContext<Kind>::create(kr::DomainContext::create(search->task->domain()), search);
         const auto program = kr::ps::ext::dl::parse_program("(:program (:entry main) " + modules + ")",
-                                                            search->task->get_domain().get_domain(),
+                                                            search->task->domain().domain(),
                                                             *context->domain_context->ext_repository);
         return kr::ps::ext::find_solution(context, program, options);
     };
@@ -1221,7 +1229,9 @@ void check_state_memorization()
             if (result.plan)
             {
                 EXPECT_EQ(result.plan->length(), 2);
-                EXPECT_EQ(result.plan->labeled_succ_nodes().front().label().template resolve<tyr::formalism::Object>()[1].name(), "good");
+                EXPECT_EQ(
+                    runir::datasets::label_binding(result.plan->labeled_succ_nodes().front().label()).template resolve<tyr::formalism::Object>()[1].name(),
+                    "good");
             }
 
             const auto filtered = run(choice_module("main", choice_rule("select", "m0", "m1", singleton) + move_rules()), options);
@@ -1468,11 +1478,11 @@ void check_transient_builder_values_and_reuse()
         else
             return make_lifted_context(directory / "domain.pddl", directory / "test-1.pddl");
     }();
-    auto context = kr::TaskContext<Kind>::create(kr::DomainContext::create(search->task->get_domain()), search);
+    auto context = kr::TaskContext<Kind>::create(kr::DomainContext::create(search->task->domain()), search);
     auto& repository = *context->domain_context->ext_repository;
     const auto module_ =
         kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/executor/ext_find_solution_treats_classifier_matches_as_terminal_failures/module.module"),
-                                      search->task->get_domain().get_domain(),
+                                      search->task->domain().domain(),
                                       repository);
     using ProgramStateBuilder = urd::builder<kr::ps::ext::ProgramState<Kind>, kr::ps::ExecutionRepository<kr::ExtFamilyTag, Kind>>;
     using ModuleStateBuilder = urd::builder<kr::ps::ext::ModuleState, kr::ps::ext::ControlRepository>;
@@ -1503,7 +1513,7 @@ void check_transient_builder_values_and_reuse()
     EXPECT_TRUE(urd::is_interned_as(module_state.mod(), module_));
     EXPECT_TRUE(urd::is_interned_as(module_state.memory_state(), module_.entry_memory_state()));
     const auto planning_state = urd::built_view(program_state.state());
-    EXPECT_EQ(&*planning_state.context().get_task(), search->task.get());
+    EXPECT_EQ(&*planning_state.context().task(), search->task.get());
     EXPECT_EQ(&planning_state.numeric_storage().values(), &first_state.numeric_storage.values);
     EXPECT_TRUE(urd::is_interned_as(module_state.arguments(), argument_view));
     EXPECT_FALSE(program_state.call_stack());
@@ -1651,11 +1661,11 @@ TEST(RunirTests, ExtPooledSearchPathReleasesLongChainsIteratively)
     using Path = kr::ps::ext::detail::SearchPath<Kind, kr::ps::ext::InternedExecutionStorage<Kind>>;
     using PathPtr = std::shared_ptr<Path>;
     auto search = make_gripper_ground_context();
-    auto context = kr::TaskContext<Kind>::create(kr::DomainContext::create(search->task->get_domain()), search);
+    auto context = kr::TaskContext<Kind>::create(kr::DomainContext::create(search->task->domain()), search);
     auto& repository = *context->domain_context->ext_repository;
     const auto module_ =
         kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/executor/ext_find_solution_treats_classifier_matches_as_terminal_failures/module.module"),
-                                      search->task->get_domain().get_domain(),
+                                      search->task->domain().domain(),
                                       repository);
     const auto program = create_program(repository, module_, { module_ });
     auto expander = kr::ps::ext::SuccessorExpander<Kind>(context, program);

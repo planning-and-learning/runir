@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "incremental_root_evaluators.hpp"
 #include "planning_fixtures.hpp"
 #include "runir/datasets/successors.hpp"
@@ -100,7 +103,7 @@ void check_atomic_projection()
             return make_lifted_context(directory / "domain.pddl", directory / "task.pddl");
     }();
     const auto initial = runir::datasets::initial_node(*search);
-    const auto domain = search->task->get_domain().get_domain();
+    const auto domain = search->task->domain().domain();
     const auto a = domain.constants()[0].index();
     const auto first_candidates = runir::datasets::labeled_successor_nodes(*search, initial);
     const auto first =
@@ -113,7 +116,7 @@ void check_atomic_projection()
                              [&](const auto& candidate) { return candidate.label().template resolve<tyr::formalism::Object>()[0].index() == a; });
     ASSERT_NE(second, second_candidates.end());
 
-    auto constructors = std::make_shared<kr::dl::ConstructorRepository>(search->task->get_repository());
+    auto constructors = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
     const auto triple = parse_query(R"((q_atomic_state "triple" (x y z)))", domain, *constructors);
     const auto copied = parse_query(R"((q_atomic_state "copied" (x y z)))", domain, *constructors);
     const auto ready = parse_query(R"((q_atomic_state "ready" ()))", domain, *constructors);
@@ -136,7 +139,7 @@ void check_atomic_projection()
         layer,
         std::get<urd::index_view<kr::dl::Query<kr::dl::QueryProjectTag>, runir::kr::dl::ConstructorRepository>>(projected_copied.variant()).plan());
     auto workspace = runir::kr::database::Workspace {};
-    auto denotations = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
     auto builder = kr::dl::semantics::Builder {};
     auto register_data = urd::data<kr::dl::semantics::RegisterValues> {};
@@ -258,9 +261,9 @@ void check_query_graph()
         nodes.push_back(successors.front().node());
     }
 
-    auto constructors = std::make_shared<kr::dl::ConstructorRepository>(search->task->get_repository());
-    const auto domain = search->task->get_domain().get_domain();
-    auto denotations = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto constructors = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
+    const auto domain = search->task->domain().domain();
+    auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
     auto builder = kr::dl::semantics::Builder {};
     auto register_data = urd::data<kr::dl::semantics::RegisterValues> {};
@@ -391,7 +394,7 @@ void check_query_graph()
     evaluator.initialize(initial_context);
     const auto other = make_search();
     const auto other_initial = runir::datasets::initial_node(*other);
-    auto other_denotations = kr::dl::semantics::DenotationRepository(other->task->get_repository());
+    auto other_denotations = kr::dl::semantics::DenotationRepository(other->task->repository());
     auto other_storage = kr::dl::semantics::EvaluationStorage(other_denotations);
     const auto other_registers = urd::resolve(register_data, other_denotations);
     auto other_argument_data = urd::data<kr::dl::semantics::CallArguments> {};

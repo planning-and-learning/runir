@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "fixtures.hpp"
 
 #include <boost/variant/get.hpp>
@@ -184,10 +187,10 @@ TEST(RunirTests, ParserDiagnosticsCoverSketchModuleAndClassifier)
 
 TEST(RunirTests, LookupErrorsPreserveIdentifierSpansAcrossLanguages)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    const auto domain = planning_domain.get_domain();
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    const auto domain = planning_domain.domain();
     const auto context = kr::DomainContext::create(planning_domain);
-    const auto grammar_repository = std::make_shared<kr::dl::grammar::ConstructorRepository>(planning_domain.get_repository());
+    const auto grammar_repository = std::make_shared<kr::dl::grammar::ConstructorRepository>(planning_domain.repository());
     const auto prefix = std::string("; UTF-8 é\n");
     for (const auto& [expression, name, message] : {
              std::tuple { "(c_atomic_state \"missing\")", "missing", "Undefined predicate: missing" },

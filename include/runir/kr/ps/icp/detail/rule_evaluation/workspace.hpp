@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #ifndef RUNIR_KR_PS_ICP_DETAIL_RULE_EVALUATION_WORKSPACE_HPP_
 #define RUNIR_KR_PS_ICP_DETAIL_RULE_EVALUATION_WORKSPACE_HPP_
 
@@ -45,7 +48,7 @@ public:
     {
         if (&program.context() != m_task->domain_context->icp_repository.get())
             throw std::invalid_argument("ICP requires a program from the domain context repository.");
-        const auto planning_task = m_task->search_context->task->get_task();
+        const auto planning_task = m_task->search_context->task->task();
         auto empty = m_task->dl_builder.template get_builder<Denotation>(static_cast<ygg::uint_t>(planning_task.num_objects()));
         m_empty = m_task->dl_denotation_repository->insert(*empty, m_task->dl_builder.records()).first.index();
         const auto module = program.entry_mod();

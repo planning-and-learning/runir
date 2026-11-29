@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "fixtures.hpp"
 #include "runir/kr/uns/declarations.hpp"
 
@@ -69,13 +72,13 @@ struct Fixture
     kr::uns::RepositoryPtr repository;
 
     Fixture() :
-        planning_domain(tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain()),
-        dl_repository(std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository())),
+        planning_domain(tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain()),
+        dl_repository(std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository())),
         repository(std::make_shared<kr::uns::Repository>(dl_repository))
     {
     }
 
-    [[nodiscard]] tyr::formalism::DomainView domain() const { return planning_domain.get_domain(); }
+    [[nodiscard]] tyr::formalism::DomainView domain() const { return planning_domain.domain(); }
 };
 
 }  // namespace

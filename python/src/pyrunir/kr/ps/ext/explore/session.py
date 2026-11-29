@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 
 """Explore how an Ext module program behaves on lifted tasks, centred on its Choose rules.
 
@@ -210,7 +210,7 @@ class Session:
     ) -> None:
         """Parse the domain and `program`, and name the tasks (by file stem when given as a sequence of paths)."""
         self._parser = Parser(Path(domain), ParserOptions())
-        self._domain = DomainContext(self._parser.get_domain())
+        self._domain = DomainContext(self._parser.domain())
         self._task_paths = (
             dict(tasks) if isinstance(tasks, Mapping) else {Path(path).stem: Path(path) for path in tasks}
         )
@@ -225,13 +225,13 @@ class Session:
             tuple[int, VertexRef], tuple[RuleExt, list[tuple[str | None, ProgramStateLifted]]]
         ] = {}
         self._parse_cache: dict[tuple[int, Feature], _DeclaredFeature | _Expression] = {}
-        self._initial = parse_program(program, self._parser.get_domain(), self._domain.ext_repository)
+        self._initial = parse_program(program, self._parser.domain(), self._domain.ext_repository)
         self._initial_text = program
         self._initial_depths: dict[str, int | None] = {}
         self._searches: dict[str, _Search] = {}
         self._proofs: dict[str, _Search] = {}
         self._text = program
-        self._program = parse_program(program, self._parser.get_domain(), self._domain.ext_repository)
+        self._program = parse_program(program, self._parser.domain(), self._domain.ext_repository)
         self._module = self._program.entry_mod()
         self._rules = _choose_rules(self._module)
 
@@ -256,7 +256,7 @@ class Session:
             ValueError: If `text` does not parse.
         """
         try:
-            program = parse_program(text, self._parser.get_domain(), self._domain.ext_repository)
+            program = parse_program(text, self._parser.domain(), self._domain.ext_repository)
         except Exception as error:
             msg = f"the program was not changed: {error}"
             raise ValueError(msg) from error
@@ -631,7 +631,7 @@ class Session:
         """
         tasks = list(tasks) if tasks is not None else list(self.tasks)
         text = rewrite_choose_as_load(str(self._program), rule.name)
-        program = parse_program(text, self._parser.get_domain(), self._domain.ext_repository)
+        program = parse_program(text, self._parser.domain(), self._domain.ext_repository)
         if not structural_termination(program).is_terminating():
             return LoadTrial(rule, terminating=False, passed=(), failed=(), unavailable=(), choice_depth=(0, 0))
         self._prefetch(tasks)
@@ -708,14 +708,17 @@ class Session:
         module_state = program_state.module_state()
         expander = LiftedSuccessorExpander(task_context, self._program)
         before = self._state_values(task_context, program_state.state().unpack(), module_state)
-        node = lifted.get_node(search.state_repository, program_state.state().index())
+        node = lifted.NodeData(program_state.state().index(), 0).view(search.state_repository)
+        environment = lifted.deterministic.Environment(
+            search.successor_generator, search.state_repository, search.axiom_evaluator
+        )
         steps: list[Step] = []
-        for successor in lifted.deterministic.get_successors(
-            search.successor_generator, search.state_repository, search.axiom_evaluator, node
-        ):
+        for successor in environment.successors(node):
             rule = expander.matching_rule(program_state, successor)
-            after = self._state_values(task_context, successor.node().state(), module_state)
-            steps.append(Step(str(successor.label()), None if rule is None else rule.symbol(), deltas(before, after)))
+            after = self._state_values(task_context, successor.node().state().unpack(), module_state)
+            steps.append(
+                Step(str(successor.label().binding()), None if rule is None else rule.symbol(), deltas(before, after))
+            )
         return steps
 
     def plan(self, ref: VertexRef, /, budget: Budget | None = None) -> Plan:
@@ -731,28 +734,27 @@ class Session:
         )
         state = self._search(ref.task, prove=ref.proof).graph.vertex_value(ref.vertex).program_state.state().unpack()
         options = gbfs_lazy.Options()
-        options.start_node = lifted.packed_node(lifted.get_node(search.state_repository, state.pack().index()))
+        options.start_node = lifted.NodeData(state.pack().index(), 0).view(search.state_repository)
         options.search_budget = SearchBudget(
             max_num_states=budget.max_states, max_time=timedelta(seconds=budget.max_seconds)
         )
         self._check_budget()
         started = time.monotonic()
         found = gbfs_lazy.find_solution(
-            search.task,
-            search.state_repository,
-            search.axiom_evaluator,
-            search.successor_generator,
+            lifted.deterministic.Environment(
+                search.successor_generator, search.state_repository, search.axiom_evaluator
+            ),
             lifted.FFRPGHeuristic(search.task, search.execution_context),
             options,
         )
         self._spent += time.monotonic() - started
         steps: list[Step] = []
         if found.plan is not None:
-            source = found.plan.start_node().state()
+            source = found.plan.start_node().state().unpack()
             before = self._state_values(task_context, source, module_state)
             for successor in found.plan.labeled_succ_nodes():
-                after = self._state_values(task_context, successor.node().state(), module_state)
-                steps.append(Step(str(successor.label()), "", deltas(before, after)))
+                after = self._state_values(task_context, successor.node().state().unpack(), module_state)
+                steps.append(Step(str(successor.label().binding()), "", deltas(before, after)))
                 before = after
         return Plan(ref, found.status.name.lower(), tuple(steps))
 
@@ -1016,7 +1018,7 @@ class Session:
     def _parse(self, feature: Feature) -> _DeclaredFeature | _Expression:
         key = (id(self._program), feature)
         if key not in self._parse_cache:
-            domain, repository = self._parser.get_domain(), self._domain.ext_repository
+            domain, repository = self._parser.domain(), self._domain.ext_repository
             parsed: _DeclaredFeature | _Expression
             if feature.name is not None:
                 declared: Sequence[_DeclaredFeature] = (

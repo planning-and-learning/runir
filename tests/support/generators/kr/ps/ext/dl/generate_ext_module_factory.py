@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 
 """Regenerate expected module-factory metadata."""
 
@@ -42,7 +42,7 @@ class Suite(TypedDict):
 
 def main() -> None:
     suite = cast("Suite", json.loads(SUITE.read_text(encoding="utf-8")))
-    planning_domain = Parser(Path(data_root()) / suite["domain_file"], ParserOptions()).get_domain()
+    planning_domain = Parser(Path(data_root()) / suite["domain_file"], ParserOptions()).domain()
     dl_repository = DlRepository(planning_domain)
     repository = ext.Repository(dl_repository)
     modules = dl.ModuleFactory.create_bonet_et_al_icaps2024_modules(planning_domain, repository)

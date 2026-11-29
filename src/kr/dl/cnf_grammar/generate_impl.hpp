@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #ifndef RUNIR_KR_DL_CNF_GRAMMAR_GENERATE_IMPL_HPP_
 #define RUNIR_KR_DL_CNF_GRAMMAR_GENERATE_IMPL_HPP_
 
@@ -39,10 +42,10 @@ GenerateResultsFor generate(GrammarView grammar,
 
     for (const auto& state : states)
     {
-        const auto& task = state.context().get_task();
-        if (task->get_repository() != planning_repository && task->get_domain().get_repository() != planning_repository)
+        const auto& task = state.context().task();
+        if (task->repository() != planning_repository && task->domain().repository() != planning_repository)
             throw std::invalid_argument("generate requires states and output repository for the same planning domain");
-        if (task->get_repository().get() != &denotation_repository.get<tyr::formalism::Repository>())
+        if (task->repository().get() != &denotation_repository.get<tyr::formalism::Repository>())
             throw std::invalid_argument("generate requires states and denotation repository for the same planning task");
     }
 

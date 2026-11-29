@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "pyrunir/kr/ps/icp/dl/bindings.hpp"
 #include "pyrunir/module.hpp"
 
@@ -16,7 +19,7 @@ void bind_parser(nb::module_& m)
     m.def(
         "parse_module",
         [](const std::string& description, const tyr::formalism::PlanningDomain& domain, runir::kr::ps::icp::Repository& repository)
-        { return runir::kr::ps::icp::dl::parse_module(description, domain.get_domain(), repository); },
+        { return runir::kr::ps::icp::dl::parse_module(description, domain.domain(), repository); },
         "description"_a,
         "domain"_a,
         "repository"_a,
@@ -25,7 +28,7 @@ void bind_parser(nb::module_& m)
     m.def(
         "parse_program",
         [](const std::string& description, const tyr::formalism::PlanningDomain& domain, runir::kr::ps::icp::Repository& repository)
-        { return runir::kr::ps::icp::dl::parse_program(description, domain.get_domain(), repository); },
+        { return runir::kr::ps::icp::dl::parse_program(description, domain.domain(), repository); },
         "description"_a,
         "domain"_a,
         "repository"_a,

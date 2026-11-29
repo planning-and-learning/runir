@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "fixtures.hpp"
 
 #include <gtest/gtest.h>
@@ -15,7 +18,7 @@ namespace runir::tests
 namespace
 {
 
-auto parse_gripper_domain() { return tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain(); }
+auto parse_gripper_domain() { return tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain(); }
 
 template<typename Parse>
 void expect_error_containing(Parse parse, const std::string& expected)
@@ -36,8 +39,8 @@ void expect_error_containing(Parse parse, const std::string& expected)
 TEST(RunirTests, PolicyBaseParserNegativeFixtures)
 {
     const auto planning_domain = parse_gripper_domain();
-    const auto domain = planning_domain.get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository());
+    const auto domain = planning_domain.domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
     auto repository = std::make_shared<kr::ps::base::Repository>(dl_repository);
     const auto suite = load_fixture_json("kr/ps/parser_negative.json");
     const auto& cases = ygg::common::as_array(ygg::common::require_member(ygg::common::as_object(suite, "suite"), "cases", "suite"), "suite.cases");
@@ -57,8 +60,8 @@ TEST(RunirTests, PolicyBaseParserNegativeFixtures)
 TEST(RunirTests, PolicyParserSemanticErrorPointsAtExactIdentifier)
 {
     const auto planning_domain = parse_gripper_domain();
-    const auto domain = planning_domain.get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository());
+    const auto domain = planning_domain.domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
     auto repository = std::make_shared<kr::ps::base::Repository>(dl_repository);
     const auto description = read_fixture("kr/ps/parser/base_duplicate_feature.sketch");
     const auto first_same = description.find("same");
@@ -89,8 +92,8 @@ TEST(RunirTests, PolicyParserSemanticErrorPointsAtExactIdentifier)
 TEST(RunirTests, PolicyBaseParserRejectsRegistersAndArguments)
 {
     const auto planning_domain = parse_gripper_domain();
-    const auto domain = planning_domain.get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository());
+    const auto domain = planning_domain.domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
     auto repository = std::make_shared<kr::ps::base::Repository>(dl_repository);
 
     for (const auto* expression : { "(b_nonempty (c_register 0))", "(b_argument 0)" })

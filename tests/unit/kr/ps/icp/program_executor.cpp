@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "fixtures.hpp"
 #include "planning_fixtures.hpp"
 #include "record_copy.hpp"
@@ -74,14 +77,14 @@ auto make_context(const std::string& fixture)
         else
             return make_lifted_context(directory / "domain.pddl", directory / "task.pddl");
     }();
-    return kr::TaskContext<Kind>::create(kr::DomainContext::create(search->task->get_domain()), search);
+    return kr::TaskContext<Kind>::create(kr::DomainContext::create(search->task->domain()), search);
 }
 
 template<tyr::TaskKind Kind>
 auto program(const kr::TaskContextPtr<Kind>& context, const std::string& text)
 {
     return kr::ps::icp::dl::parse_program("(:program (:entry policy) " + text + ")",
-                                          context->search_context->task->get_domain().get_domain(),
+                                          context->search_context->task->domain().domain(),
                                           *context->domain_context->icp_repository);
 }
 
@@ -409,8 +412,8 @@ void check_rejected_bindings_stay_unpublished()
         const auto count_bindings = [&]
         {
             size_t count = 0;
-            for (const auto action : context->search_context->task->get_task().domain().actions())
-                count += context->search_context->task->get_repository()->template size<ygg::Row<tyr::formalism::Action<tyr::LiftedTag>>>(action.index());
+            for (const auto action : context->search_context->task->task().domain().actions())
+                count += context->search_context->task->repository()->template size<ygg::Row<tyr::formalism::Action<tyr::LiftedTag>>>(action.index());
             return count;
         };
         const auto before = count_bindings();
@@ -454,7 +457,8 @@ void check_rejected_bindings_stay_unpublished()
         {
             ASSERT_TRUE(accepted_steps[i].planning_successor);
             EXPECT_EQ(accepted_steps[i].planning_successor.value().label(), repeated[i].planning_successor.value().label());
-            EXPECT_EQ(accepted_steps[i].planning_successor.value().label().template resolve<tyr::formalism::Object>().size(), 2);
+            EXPECT_EQ(runir::datasets::label_binding(accepted_steps[i].planning_successor.value().label()).template resolve<tyr::formalism::Object>().size(),
+                      2);
         }
     }
 }

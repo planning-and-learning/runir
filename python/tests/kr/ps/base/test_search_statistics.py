@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 
 from datetime import timedelta
 from pathlib import Path
@@ -52,7 +52,7 @@ def _context(
     parser = Parser(domain_path, ParserOptions())
     task = lifted.Task(parser.parse_task(task_path, ParserOptions()))
     execution = ExecutionContext(1)
-    domain = DomainContext(parser.get_domain())
+    domain = DomainContext(parser.domain())
     if kind == "ground":
         search = GroundTaskSearchContext(task.instantiate_ground_task(execution).task, execution)
         context = GroundTaskContext(domain, search)
@@ -60,7 +60,7 @@ def _context(
         context = LiftedTaskContext(domain, LiftedTaskSearchContext(task, execution))
     sketch = base.dl.parse_sketch(
         read_fixture("kr/ps/base/executor/any_transition.sketch"),
-        parser.get_domain(),
+        parser.domain(),
         domain.base_repository,
     )
     return context, sketch
@@ -107,7 +107,7 @@ def test_search_statistics_count_generation_before_filtering_and_deduplication(t
     target = greedy.graph.vertex_value(greedy.graph.target(edge))
     assert _same_state(greedy.plan.start_node().state(), source.state)
     assert _same_state(step.node().state(), target.state)
-    assert step.label() == greedy.graph.edge_value(edge).action
+    assert step.label().binding() == greedy.graph.edge_value(edge).action
     assert target.is_goal
     assert greedy.plan.cost() == step.node().metric()
 

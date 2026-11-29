@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 
 """Regenerate base structural-termination status fields."""
 
@@ -31,7 +31,7 @@ class Suite(TypedDict):
 
 def main() -> None:
     suite = cast("Suite", json.loads(SUITE.read_text(encoding="utf-8")))
-    planning_domain = Parser(Path(data_root()) / "classical/tests/gripper/domain.pddl", ParserOptions()).get_domain()
+    planning_domain = Parser(Path(data_root()) / "classical/tests/gripper/domain.pddl", ParserOptions()).domain()
 
     base_dl_repository = DlRepository(planning_domain)
     base_repository = BaseRepository(base_dl_repository)

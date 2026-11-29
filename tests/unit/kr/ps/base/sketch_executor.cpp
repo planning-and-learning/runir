@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "fixtures.hpp"
 #include "planning_fixtures.hpp"
 
@@ -68,13 +71,13 @@ TEST(RunirTests, FranceEtAlAaai2021SketchFactoriesExecuteOnExampleTasks)
     {
         auto context = make_ground_context(test_case.domain, test_case.task);
         auto task = context->task;
-        auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->get_domain()), context);
+        auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), context);
         EXPECT_THROW(kr::TaskContext<tyr::GroundTag>::create(task_context->domain_context, datasets::TaskSearchContextPtr<tyr::GroundTag> {}),
                      std::invalid_argument);
         EXPECT_THROW(kr::TaskContext<tyr::GroundTag>::create(kr::DomainContextPtr {}, context), std::invalid_argument);
         auto dl_repository = task_context->domain_context->base_repository->get_ptr<runir::kr::dl::ConstructorRepository>();
         auto repository = task_context->domain_context->base_repository;
-        const auto sketch = kr::ps::base::dl::SketchFactory::create(test_case.specification, task->get_domain().get_domain(), *repository);
+        const auto sketch = kr::ps::base::dl::SketchFactory::create(test_case.specification, task->domain().domain(), *repository);
         const auto* dl_builder = &task_context->dl_builder;
         const auto* dl_denotation_repository = task_context->dl_denotation_repository.get();
         auto proof_options = kr::ps::base::SketchSearchOptions<tyr::GroundTag> {};
@@ -103,7 +106,7 @@ TEST(RunirTests, FranceEtAlAaai2021SketchFactoriesExecuteOnExampleTasks)
         EXPECT_EQ(plan.start_node().metric(), replay.metric());
         for (const auto& step : plan.labeled_succ_nodes())
         {
-            replay = runir::datasets::successor_node(*context, replay, step.label());
+            replay = runir::datasets::successor_node(*context, replay, runir::datasets::label_binding(step.label()));
             EXPECT_EQ(step.node().state().index(), replay.state().pack().index());
             EXPECT_EQ(step.node().metric(), replay.metric());
         }
@@ -133,9 +136,9 @@ TEST(RunirTests, BaseMatchingDistinguishesCollidingStateIdsAcrossStorage)
 {
     const auto search_context = make_gripper_ground_context();
     const auto task = search_context->task;
-    const auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->get_domain()), search_context);
+    const auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
     const auto sketch = kr::ps::base::dl::parse_sketch(read_fixture("kr/ps/base/executor/any_transition.sketch"),
-                                                       task->get_domain().get_domain(),
+                                                       task->domain().domain(),
                                                        *task_context->domain_context->base_repository);
     auto expander = kr::ps::base::SuccessorExpander<tyr::GroundTag>(*task_context, sketch);
     const auto initial = runir::datasets::initial_node(*search_context);
@@ -145,7 +148,7 @@ TEST(RunirTests, BaseMatchingDistinguishesCollidingStateIdsAcrossStorage)
 
     const auto target_repository = tyr::planning::StateRepository<tyr::GroundTag>::create(task);
     const auto source = initial.state().pack().unpack();
-    const auto target = tyr::planning::share(*target_repository, tyr::planning::register_extended_state(*target_repository, successor->node().state()));
+    const auto target = tyr::planning::share(*target_repository, tyr::planning::intern(*target_repository, successor->node().state()));
     ASSERT_EQ(source.pack().index(), target.pack().index());
     ASSERT_NE(source, target);
     EXPECT_TRUE(expander.matching_rule(source, target));
@@ -156,11 +159,11 @@ TEST(RunirTests, BaseFindSolutionUsesOnlyImmediateOutcomesAndUniversalUsesAll)
 {
     auto search_context = make_gripper_ground_context();
     auto task = search_context->task;
-    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->get_domain()), search_context);
+    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
 
     auto dl_repository = task_context->domain_context->base_repository->get_ptr<runir::kr::dl::ConstructorRepository>();
     auto repository = task_context->domain_context->base_repository;
-    const auto sketch = kr::ps::base::dl::parse_sketch(read_fixture("kr/ps/base/executor/any_transition.sketch"), task->get_domain().get_domain(), *repository);
+    const auto sketch = kr::ps::base::dl::parse_sketch(read_fixture("kr/ps/base/executor/any_transition.sketch"), task->domain().domain(), *repository);
 
     auto expander = kr::ps::base::SuccessorExpander<tyr::GroundTag>(*task_context, sketch);
     const auto initial = runir::datasets::initial_node(*search_context);
@@ -220,7 +223,7 @@ TEST(RunirTests, BaseFindSolutionUsesOnlyImmediateOutcomesAndUniversalUsesAll)
 
     const auto two_step_only = kr::ps::base::dl::parse_sketch(
         read_fixture("kr/ps/base/executor/base_find_solution_uses_only_immediate_outcomes_and_universal_uses_all/two_step_only.sketch"),
-        task->get_domain().get_domain(),
+        task->domain().domain(),
         *repository);
     auto two_step_expander = kr::ps::base::SuccessorExpander<tyr::GroundTag>(*task_context, two_step_only);
     auto rejected_statistics = kr::ps::base::SketchSearchStatistics {};
@@ -262,13 +265,12 @@ template<tyr::TaskKind Kind>
 void check_base_successor_early_stop(const datasets::TaskSearchContextPtr<Kind>& prototype)
 {
     const auto task = prototype->task;
-    const auto domain_context = kr::DomainContext::create(task->get_domain());
-    const auto sketch = kr::ps::base::dl::parse_sketch(read_fixture("kr/ps/base/executor/any_transition.sketch"),
-                                                       task->get_domain().get_domain(),
-                                                       *domain_context->base_repository);
+    const auto domain_context = kr::DomainContext::create(task->domain());
+    const auto sketch =
+        kr::ps::base::dl::parse_sketch(read_fixture("kr/ps/base/executor/any_transition.sketch"), task->domain().domain(), *domain_context->base_repository);
     const auto rejecting_sketch = kr::ps::base::dl::parse_sketch(
         read_fixture("kr/ps/base/executor/base_find_solution_uses_only_immediate_outcomes_and_universal_uses_all/two_step_only.sketch"),
-        task->get_domain().get_domain(),
+        task->domain().domain(),
         *domain_context->base_repository);
 
     auto search = datasets::TaskSearchContext<Kind>::create(task, ygg::ExecutionContext::create(1));
@@ -279,8 +281,8 @@ void check_base_successor_early_stop(const datasets::TaskSearchContextPtr<Kind>&
     const auto count_bindings = [&]
     {
         size_t count = 0;
-        for (const auto action : task->get_task().domain().actions())
-            count += task->get_repository()->template size<ygg::Row<tyr::formalism::Action<tyr::LiftedTag>>>(action.index());
+        for (const auto action : task->task().domain().actions())
+            count += task->repository()->template size<ygg::Row<tyr::formalism::Action<tyr::LiftedTag>>>(action.index());
         return count;
     };
     const auto initial_binding_count = count_bindings();
@@ -393,7 +395,7 @@ TEST(RunirTests, BaseSketchTransitionsRefreshDynamicQueriesAndReuseStaticQueries
             search = make_ground_context(directory / "domain.pddl", directory / "task.pddl");
         else
             search = make_lifted_context(directory / "domain.pddl", directory / "task.pddl");
-        auto task_context = kr::TaskContext<Kind>::create(kr::DomainContext::create(search->task->get_domain()), search);
+        auto task_context = kr::TaskContext<Kind>::create(kr::DomainContext::create(search->task->domain()), search);
         const auto sketch = kr::ps::base::dl::parse_sketch(
             R"((:sketch
                 (:features
@@ -409,7 +411,7 @@ TEST(RunirTests, BaseSketchTransitionsRefreshDynamicQueriesAndReuseStaticQueries
                         (:expression
                             (:conditions (negative ready) (greater_zero remaining))
                             (:effects (unchanged ready) (decreases remaining)))))))",
-            search->task->get_domain().get_domain(),
+            search->task->domain().domain(),
             *task_context->domain_context->base_repository);
 
         auto expander = kr::ps::base::SuccessorExpander<Kind, kr::dl::semantics::FullEvaluationPolicy<Kind>>(*task_context, sketch);

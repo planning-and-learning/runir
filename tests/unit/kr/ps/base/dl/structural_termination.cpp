@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "fixtures.hpp"
 
 #include <gtest/gtest.h>
@@ -45,8 +48,8 @@ auto sketch_rules(kr::ps::base::SketchView sketch) -> std::set<urd::index<kr::ps
 
 TEST(RunirTests, BaseStructuralTerminationFixturesMatch)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository());
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
     auto repository = std::make_shared<kr::ps::base::Repository>(dl_repository);
     const auto suite = load_fixture_json("kr/ps/structural_termination.json");
     const auto& cases = ygg::common::as_array(ygg::common::require_member(ygg::common::as_object(suite, "suite"), "base", "suite"), "suite.base");
@@ -55,7 +58,7 @@ TEST(RunirTests, BaseStructuralTerminationFixturesMatch)
     {
         const auto& test_case = ygg::common::as_object(value, "case");
         const auto sketch =
-            kr::ps::base::dl::parse_sketch(read_fixture(ygg::common::as_string(test_case, "file", "case")), planning_domain.get_domain(), *repository);
+            kr::ps::base::dl::parse_sketch(read_fixture(ygg::common::as_string(test_case, "file", "case")), planning_domain.domain(), *repository);
         EXPECT_EQ(kr::ps::base::dl::structural_termination(sketch).is_terminating(), ygg::common::as_bool(test_case, "terminating", "case"))
             << ygg::common::as_string(test_case, "name", "case");
     }
@@ -63,8 +66,8 @@ TEST(RunirTests, BaseStructuralTerminationFixturesMatch)
 
 TEST(RunirTests, StructuralTerminationEmptySketchIsTerminating)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository());
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
     auto repository = std::make_shared<kr::ps::base::Repository>(dl_repository);
     const auto sketch = kr::ps::base::dl::SketchFactory::create_empty(*repository);
 
@@ -84,10 +87,10 @@ TEST(RunirTests, StructuralTerminationEmptySketchIsTerminating)
 
 TEST(RunirTests, StructuralTerminationBooleanOscillatorCounterexample)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository());
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
     auto repository = std::make_shared<kr::ps::base::Repository>(dl_repository);
-    const auto sketch = kr::ps::base::dl::parse_sketch(read_fixture("kr/ps/base/dl/oscillator.sketch"), planning_domain.get_domain(), *repository);
+    const auto sketch = kr::ps::base::dl::parse_sketch(read_fixture("kr/ps/base/dl/oscillator.sketch"), planning_domain.domain(), *repository);
 
     const auto result = kr::ps::base::dl::structural_termination(sketch);
     const auto booleans = sketch.features<kr::dl::BooleanTag>();
@@ -107,10 +110,10 @@ TEST(RunirTests, StructuralTerminationBooleanOscillatorCounterexample)
 
 TEST(RunirTests, StructuralTerminationNumericalCycleCounterexample)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository());
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
     auto repository = std::make_shared<kr::ps::base::Repository>(dl_repository);
-    const auto sketch = kr::ps::base::dl::parse_sketch(read_fixture("kr/ps/base/dl/numerical_cycle.sketch"), planning_domain.get_domain(), *repository);
+    const auto sketch = kr::ps::base::dl::parse_sketch(read_fixture("kr/ps/base/dl/numerical_cycle.sketch"), planning_domain.domain(), *repository);
 
     const auto result = kr::ps::base::dl::structural_termination(sketch);
     const auto numericals = sketch.features<kr::dl::NumericalTag>();
@@ -127,8 +130,8 @@ TEST(RunirTests, StructuralTerminationNumericalCycleCounterexample)
 
 TEST(RunirTests, StructuralTerminationSurvivingRulesIncludeDisjointCycles)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository());
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
     auto repository = std::make_shared<kr::ps::base::Repository>(dl_repository);
     const auto sketch = kr::ps::base::dl::parse_sketch(R"((:sketch
         (:features (:boolean (:symbol b) (:expression (b_nonempty (c_atomic_state "at-robby")))))
@@ -137,7 +140,7 @@ TEST(RunirTests, StructuralTerminationSurvivingRulesIncludeDisjointCycles)
             (:rule (:symbol false_loop) (:expression (:conditions (negative b)) (:effects (unchanged b))))
             (:rule (:symbol true_loop) (:expression (:conditions (positive b)) (:effects (unchanged b))))
         )))",
-                                                       planning_domain.get_domain(),
+                                                       planning_domain.domain(),
                                                        *repository);
 
     for (const auto preprocessing : { false, true })
@@ -158,10 +161,10 @@ TEST(RunirTests, StructuralTerminationSurvivingRulesIncludeDisjointCycles)
 
 TEST(RunirTests, StructuralTerminationTppDetails)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository());
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
     auto repository = std::make_shared<kr::ps::base::Repository>(dl_repository);
-    const auto sketch = kr::ps::base::dl::parse_sketch(read_fixture("kr/ps/base/dl/tpp.sketch"), planning_domain.get_domain(), *repository);
+    const auto sketch = kr::ps::base::dl::parse_sketch(read_fixture("kr/ps/base/dl/tpp.sketch"), planning_domain.domain(), *repository);
 
     const auto result = kr::ps::base::dl::structural_termination(sketch);
     const auto without_incomplete = kr::ps::base::dl::structural_termination(sketch, 3, false);
@@ -179,12 +182,11 @@ TEST(RunirTests, StructuralTerminationTppDetails)
 
 TEST(RunirTests, StructuralTerminationGripperFactorySketchIsTerminating)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository());
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
     auto repository = std::make_shared<kr::ps::base::Repository>(dl_repository);
-    const auto sketch = kr::ps::base::dl::SketchFactory::create(kr::ps::base::dl::SketchSpecification::GRIPPER_FRANCE_ET_AL_AAAI2021,
-                                                                planning_domain.get_domain(),
-                                                                *repository);
+    const auto sketch =
+        kr::ps::base::dl::SketchFactory::create(kr::ps::base::dl::SketchSpecification::GRIPPER_FRANCE_ET_AL_AAAI2021, planning_domain.domain(), *repository);
     EXPECT_TRUE(kr::ps::base::dl::structural_termination(sketch).is_terminating());
 }
 

@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "fixtures.hpp"
 #include "planning_fixtures.hpp"
 
@@ -25,15 +28,15 @@ template<tyr::TaskKind Kind>
 void check_classifier_failures(const datasets::TaskSearchContextPtr<Kind>& search_context)
 {
     auto task = search_context->task;
-    auto task_context = kr::TaskContext<Kind>::create(kr::DomainContext::create(task->get_domain()), search_context);
+    auto task_context = kr::TaskContext<Kind>::create(kr::DomainContext::create(task->domain()), search_context);
 
     auto dl_repository = task_context->domain_context->base_repository->template get_ptr<runir::kr::dl::ConstructorRepository>();
     auto repository = task_context->domain_context->base_repository;
-    const auto sketch = kr::ps::base::dl::parse_sketch(read_fixture("kr/ps/base/executor/any_transition.sketch"), task->get_domain().get_domain(), *repository);
+    const auto sketch = kr::ps::base::dl::parse_sketch(read_fixture("kr/ps/base/executor/any_transition.sketch"), task->domain().domain(), *repository);
 
     auto classifier_dl_repository = task_context->domain_context->uns_repository->template get_ptr<runir::kr::dl::ConstructorRepository>();
     auto classifier_repository = task_context->domain_context->uns_repository;
-    const auto classifier = kr::uns::dl::parse_classifier(read_fixture("kr/uns/always.classifier"), task->get_domain().get_domain(), *classifier_repository);
+    const auto classifier = kr::uns::dl::parse_classifier(read_fixture("kr/uns/always.classifier"), task->domain().domain(), *classifier_repository);
 
     auto options = kr::ps::base::SketchSearchOptions<Kind> {};
     options.classifier = classifier;
@@ -65,7 +68,7 @@ void check_classifier_failures(const datasets::TaskSearchContextPtr<Kind>& searc
 
     const auto goal_classifier = kr::uns::dl::parse_classifier(
         read_fixture("kr/ps/base/executor/base_find_solution_treats_classifier_matches_as_terminal_failures/goal_classifier.classifier"),
-        task->get_domain().get_domain(),
+        task->domain().domain(),
         *classifier_repository);
     options.universal = true;
     options.classifier = goal_classifier;

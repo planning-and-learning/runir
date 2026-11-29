@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #ifndef RUNIR_KR_DL_SEMANTICS_INCREMENTAL_EVALUATION_DECL_HPP_
 #define RUNIR_KR_DL_SEMANTICS_INCREMENTAL_EVALUATION_DECL_HPP_
 
@@ -186,7 +189,7 @@ public:
 
     [[nodiscard]] bool nonempty(QueryEvaluationIndex index) const { return !result(index).rows().empty(); }
 
-    [[nodiscard]] const tyr::formalism::Repository& repository() const { return *m_task->get_repository(); }
+    [[nodiscard]] const tyr::formalism::Repository& repository() const { return *m_task->repository(); }
 
     [[nodiscard]] ygg::FreeScratchRelations& scratch() noexcept { return *m_scratch; }
 
@@ -274,7 +277,7 @@ class IncrementalEvaluation
     template<StateEvaluationContextConcept<Kind> Context>
     void require_task(const Context& context) const
     {
-        if (&*context.get_state().context().get_task() != m_graph.m_task)
+        if (&*context.get_state().context().task() != m_graph.m_task)
             throw std::invalid_argument("Incremental evaluation: graph belongs to a different task.");
     }
 

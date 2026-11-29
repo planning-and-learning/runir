@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "denotation_builders.hpp"
 #include "incremental_root_evaluators.hpp"
 #include "planning_fixtures.hpp"
@@ -91,9 +94,9 @@ auto difference(const auto& lhs, const auto& rhs)
 template<tyr::TaskKind Kind>
 void check_planning_graph(tyr::planning::SharedStateBuilderView<Kind> source, tyr::planning::SharedStateBuilderView<Kind> target)
 {
-    const auto& task = *source.context().get_task();
-    auto constructors = std::make_shared<kr::dl::ConstructorRepository>(task.get_repository());
-    auto denotations = kr::dl::semantics::DenotationRepository(task.get_repository());
+    const auto& task = *source.context().task();
+    auto constructors = std::make_shared<kr::dl::ConstructorRepository>(task.repository());
+    auto denotations = kr::dl::semantics::DenotationRepository(task.repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
     auto builder = kr::dl::semantics::Builder {};
     auto delta = kr::dl::semantics::incremental::Delta {};
@@ -103,7 +106,7 @@ void check_planning_graph(tyr::planning::SharedStateBuilderView<Kind> source, ty
     const auto x = constructors->insert(column).first.index();
     const auto check = [&]<tyr::formalism::FactKind Fact>()
     {
-        for (const auto predicate : task.get_domain().get_domain().template predicates<Fact>())
+        for (const auto predicate : task.domain().domain().template predicates<Fact>())
         {
             if (predicate.arity() != 1)
                 continue;
@@ -173,12 +176,12 @@ void check_incremental_evaluation()
         nodes.push_back(successors.front().node());
     }
     check_planning_graph<Kind>(nodes.front().state(), nodes.back().state());
-    const auto domain = search->task->get_domain().get_domain();
+    const auto domain = search->task->domain().domain();
     const auto a = domain.constants()[0].index();
     const auto b = domain.constants()[1].index();
     const auto c = domain.constants()[2].index();
-    auto constructors = std::make_shared<kr::dl::ConstructorRepository>(search->task->get_repository());
-    auto denotations = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto constructors = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
+    auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
     auto builder = kr::dl::semantics::Builder {};
     auto workspace = runir::kr::database::Workspace {};
@@ -706,7 +709,7 @@ void check_incremental_evaluation()
     // initialize it on its next demand. A node not evaluated in the previous state is initialized rather than
     // updated, so its delta throws in the next one.
     auto invalid_delta = kr::dl::semantics::incremental::Delta {};
-    invalid_delta.removed.concept_registers.emplace_back(kr::dl::RegisterIdentifier<kr::dl::ConceptTag>(0), urd::resolve(a, *search->task->get_repository()));
+    invalid_delta.removed.concept_registers.emplace_back(kr::dl::RegisterIdentifier<kr::dl::ConceptTag>(0), urd::resolve(a, *search->task->repository()));
     auto failed = evaluation.enter(invocation_context, invalid_delta, workspace);
     EXPECT_THROW(failed.evaluate(source_id), std::invalid_argument);
     auto after_failure = evaluation.enter(invocation_context, empty_delta, workspace);
@@ -764,12 +767,12 @@ void check_incremental_evaluation()
         auto invalid = kr::dl::semantics::incremental::Delta {};
         for (const auto index : { a, b })
         {
-            const auto object_view = search->task->get_repository()->view(index);
+            const auto object_view = search->task->repository()->view(index);
             if constexpr (std::same_as<Category, kr::dl::ConceptTag>)
                 invalid.added.concept_registers.emplace_back(kr::dl::RegisterIdentifier<Category>(0), object_view);
             else
                 invalid.added.role_registers.emplace_back(kr::dl::RegisterIdentifier<Category>(0),
-                                                          std::pair(object_view, urd::resolve(c, *search->task->get_repository())));
+                                                          std::pair(object_view, urd::resolve(c, *search->task->repository())));
         }
         EXPECT_THROW(evaluator.update(invocation_context, invalid, workspace), std::invalid_argument);
         // The failed root is initialized, not updated, in the next state.

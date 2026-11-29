@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "fixtures.hpp"
 
 #include <gtest/gtest.h>
@@ -14,30 +17,30 @@ namespace runir::tests
 
 TEST(RunirTests, IncompleteStructuralTerminationBarmanSketchIsTerminating)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository());
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
     auto repository = std::make_shared<kr::ps::base::Repository>(dl_repository);
-    const auto sketch = kr::ps::base::dl::parse_sketch(read_fixture("kr/ps/base/dl/barman.sketch"), planning_domain.get_domain(), *repository);
+    const auto sketch = kr::ps::base::dl::parse_sketch(read_fixture("kr/ps/base/dl/barman.sketch"), planning_domain.domain(), *repository);
 
     EXPECT_TRUE(kr::ps::base::dl::incomplete_structural_termination(sketch).is_terminating());
 }
 
 TEST(RunirTests, IncompleteStructuralTerminationRequiresR3MarkedComplementaryConditions)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository());
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
     auto repository = std::make_shared<kr::ps::base::Repository>(dl_repository);
-    const auto sketch = kr::ps::base::dl::parse_sketch(read_fixture("kr/ps/base/dl/r3_complementary.sketch"), planning_domain.get_domain(), *repository);
+    const auto sketch = kr::ps::base::dl::parse_sketch(read_fixture("kr/ps/base/dl/r3_complementary.sketch"), planning_domain.domain(), *repository);
 
     EXPECT_TRUE(kr::ps::base::dl::incomplete_structural_termination(sketch).is_terminating());
 }
 
 TEST(RunirTests, IncompleteStructuralTerminationBooleanOscillatorReportsBlockingReasons)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository());
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
     auto repository = std::make_shared<kr::ps::base::Repository>(dl_repository);
-    const auto sketch = kr::ps::base::dl::parse_sketch(read_fixture("kr/ps/base/dl/oscillator.sketch"), planning_domain.get_domain(), *repository);
+    const auto sketch = kr::ps::base::dl::parse_sketch(read_fixture("kr/ps/base/dl/oscillator.sketch"), planning_domain.domain(), *repository);
 
     const auto result = kr::ps::base::dl::incomplete_structural_termination(sketch);
     const auto booleans = sketch.features<kr::dl::BooleanTag>();
@@ -57,8 +60,8 @@ TEST(RunirTests, IncompleteStructuralTerminationBooleanOscillatorReportsBlocking
 
 TEST(RunirTests, IncompleteStructuralTerminationEmptySketchIsTerminating)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.get_repository());
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
     auto repository = std::make_shared<kr::ps::base::Repository>(dl_repository);
     const auto sketch = kr::ps::base::dl::SketchFactory::create_empty(*repository);
 

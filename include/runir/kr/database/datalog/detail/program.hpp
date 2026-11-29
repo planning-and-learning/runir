@@ -1,7 +1,6 @@
-/*
- * Copyright (C) 2026 Dominik Drexler
- * SPDX-License-Identifier: GPL-3.0-or-later
- */
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #ifndef RUNIR_KR_DATABASE_DATALOG_DETAIL_PROGRAM_HPP_
 #define RUNIR_KR_DATABASE_DATALOG_DETAIL_PROGRAM_HPP_
 

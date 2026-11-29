@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "pyrunir/kr/ps/ext/dl/bindings.hpp"
 #include "pyrunir/module.hpp"
 
@@ -30,7 +33,7 @@ void bind_module_factory(nb::module_& m)
             [](runir::kr::ps::ext::dl::ModuleSpecification specification,
                const tyr::formalism::PlanningDomain& domain,
                runir::kr::ps::ext::Repository& repository)
-            { return runir::kr::ps::ext::dl::ModuleFactory::create(specification, domain.get_domain(), repository); },
+            { return runir::kr::ps::ext::dl::ModuleFactory::create(specification, domain.domain(), repository); },
             "specification"_a,
             "domain"_a,
             "repository"_a)
@@ -39,7 +42,7 @@ void bind_module_factory(nb::module_& m)
         .def_static(
             "create_bonet_et_al_icaps2024_modules",
             [](const tyr::formalism::PlanningDomain& domain, runir::kr::ps::ext::Repository& repository)
-            { return runir::kr::ps::ext::dl::ModuleFactory::create_bonet_et_al_icaps2024_modules(domain.get_domain(), repository); },
+            { return runir::kr::ps::ext::dl::ModuleFactory::create_bonet_et_al_icaps2024_modules(domain.domain(), repository); },
             "domain"_a,
             "repository"_a)
         .def_static("create_bonet_et_al_icaps2024_descriptions", &runir::kr::ps::ext::dl::ModuleFactory::create_bonet_et_al_icaps2024_descriptions)
@@ -48,31 +51,31 @@ void bind_module_factory(nb::module_& m)
         .def_static(
             "create_bonet_et_al_icaps2024_program",
             [](const tyr::formalism::PlanningDomain& domain, runir::kr::ps::ext::Repository& repository)
-            { return runir::kr::ps::ext::dl::ModuleFactory::create_bonet_et_al_icaps2024_program(domain.get_domain(), repository); },
+            { return runir::kr::ps::ext::dl::ModuleFactory::create_bonet_et_al_icaps2024_program(domain.domain(), repository); },
             "domain"_a,
             "repository"_a)
         .def_static(
             "create_on_bonet_et_al_icaps2024",
             [](const tyr::formalism::PlanningDomain& domain, runir::kr::ps::ext::Repository& repository)
-            { return runir::kr::ps::ext::dl::ModuleFactory::create_on_bonet_et_al_icaps2024(domain.get_domain(), repository); },
+            { return runir::kr::ps::ext::dl::ModuleFactory::create_on_bonet_et_al_icaps2024(domain.domain(), repository); },
             "domain"_a,
             "repository"_a)
         .def_static(
             "create_on_table_bonet_et_al_icaps2024",
             [](const tyr::formalism::PlanningDomain& domain, runir::kr::ps::ext::Repository& repository)
-            { return runir::kr::ps::ext::dl::ModuleFactory::create_on_table_bonet_et_al_icaps2024(domain.get_domain(), repository); },
+            { return runir::kr::ps::ext::dl::ModuleFactory::create_on_table_bonet_et_al_icaps2024(domain.domain(), repository); },
             "domain"_a,
             "repository"_a)
         .def_static(
             "create_tower_bonet_et_al_icaps2024",
             [](const tyr::formalism::PlanningDomain& domain, runir::kr::ps::ext::Repository& repository)
-            { return runir::kr::ps::ext::dl::ModuleFactory::create_tower_bonet_et_al_icaps2024(domain.get_domain(), repository); },
+            { return runir::kr::ps::ext::dl::ModuleFactory::create_tower_bonet_et_al_icaps2024(domain.domain(), repository); },
             "domain"_a,
             "repository"_a)
         .def_static(
             "create_blocks_bonet_et_al_icaps2024",
             [](const tyr::formalism::PlanningDomain& domain, runir::kr::ps::ext::Repository& repository)
-            { return runir::kr::ps::ext::dl::ModuleFactory::create_blocks_bonet_et_al_icaps2024(domain.get_domain(), repository); },
+            { return runir::kr::ps::ext::dl::ModuleFactory::create_blocks_bonet_et_al_icaps2024(domain.domain(), repository); },
             "domain"_a,
             "repository"_a)
         .def_static("create_on_bonet_et_al_icaps2024_description", &runir::kr::ps::ext::dl::ModuleFactory::create_on_bonet_et_al_icaps2024_description)

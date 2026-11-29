@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "planning_fixtures.hpp"
 #include "runir/datasets/successors.hpp"
 #include "runir/kr/dl/datas.hpp"
@@ -40,8 +43,8 @@ void check_optimized_queries()
         else
             return make_lifted_context(directory / "domain.pddl", directory / "task.pddl");
     }();
-    const auto domain = search->task->get_domain().get_domain();
-    auto repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->get_repository());
+    const auto domain = search->task->domain().domain();
+    auto repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
 
     // Sample states: the initial state and its successors (removing triples).
     const auto initial = runir::datasets::initial_node(*search);
@@ -51,7 +54,7 @@ void check_optimized_queries()
 
     using Context = kr::dl::semantics::StateEvaluationContext<Kind>;
     auto builder = kr::dl::semantics::Builder();
-    auto denotations = kr::dl::semantics::DenotationRepository(search->task->get_repository());
+    auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto empty_arguments = urd::data<kr::dl::semantics::CallArguments>();
     auto register_data = urd::data<kr::dl::semantics::RegisterValues>();
     register_data.concept_values.resize(1);

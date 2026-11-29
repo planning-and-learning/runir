@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "fixtures.hpp"
 #include "planning_fixtures.hpp"
 
@@ -38,9 +41,9 @@ TEST(RunirTests, DatalogPoliciesSolveTasksWithTheRecordedExpansions)
             auto task_file = directory;
             task_file.append("/").append(name).append(".pddl");
             auto search_context = make_lifted_context(benchmark_path(domain_file), benchmark_path(task_file));
-            auto task_context = kr::TaskContext<tyr::LiftedTag>::create(kr::DomainContext::create(search_context->task->get_domain()), search_context);
+            auto task_context = kr::TaskContext<tyr::LiftedTag>::create(kr::DomainContext::create(search_context->task->domain()), search_context);
             const auto program = kr::ps::ext::dl::parse_program(read_fixture(program_file),
-                                                                search_context->task->get_domain().get_domain(),
+                                                                search_context->task->domain().domain(),
                                                                 *task_context->domain_context->ext_repository);
             auto options = kr::ps::ext::ProgramSearchOptions<tyr::LiftedTag>();
             options.universal = false;

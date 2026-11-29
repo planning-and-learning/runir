@@ -1,7 +1,5 @@
-/*
- * Copyright (C) 2026 Dominik Drexler
- * SPDX-License-Identifier: GPL-3.0-or-later
- */
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
 
 #ifndef RUNIR_KR_DATABASE_SEMANTICS_BOUND_CONJUNCTIVE_PLAN_HPP_
 #define RUNIR_KR_DATABASE_SEMANTICS_BOUND_CONJUNCTIVE_PLAN_HPP_

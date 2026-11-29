@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #ifndef RUNIR_KR_UNS_DL_PARSER_PARSER_DEF_HPP_
 #define RUNIR_KR_UNS_DL_PARSER_PARSER_DEF_HPP_
 

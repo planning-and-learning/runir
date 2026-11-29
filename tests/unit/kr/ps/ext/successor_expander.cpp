@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "successor_expander_fixtures.hpp"
 
 #include <gtest/gtest.h>
@@ -99,13 +102,13 @@ TEST(RunirTests, ExtDistanceFeatureEvaluationDoesNotRetainTaskDenotations)
 {
     auto search_context = make_gripper_ground_context();
     auto task = search_context->task;
-    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->get_domain()), search_context);
+    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
 
     auto dl_repository = task_context->domain_context->ext_repository->get_ptr<runir::kr::dl::ConstructorRepository>();
     auto repository = task_context->domain_context->ext_repository;
     const auto module_ =
         kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/executor/ext_distance_feature_evaluation_reuses_task_context_cache/distance.module"),
-                                      task->get_domain().get_domain(),
+                                      task->domain().domain(),
                                       *repository);
     const auto program = create_program(*repository, module_, { module_ });
     auto expander = kr::ps::ext::SuccessorExpander<tyr::GroundTag>(task_context, program);
@@ -132,7 +135,7 @@ TEST(RunirTests, ExtChooseUsesNaturalBindingOrder)
 {
     using Expander = kr::ps::ext::SuccessorExpander<tyr::GroundTag>;
     auto search = make_gripper_ground_context();
-    auto context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(search->task->get_domain()), search);
+    auto context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(search->task->domain()), search);
     auto& repository = *context->domain_context->ext_repository;
     const auto module_ = kr::ps::ext::dl::parse_module(R"(
 (:module (:symbol bindings) (:arguments) (:registers (:concept c) (:role r))
@@ -152,7 +155,7 @@ TEST(RunirTests, ExtChooseUsesNaturalBindingOrder)
     (:rule (:symbol no-pairs) (:expression (:source-memory source) (:target-memory target) (:choose (:conditions) (:role NoPairs) (:register (:role r)))))
     (:rule (:symbol one-pair) (:expression (:source-memory source) (:target-memory target) (:choose (:conditions) (:role OnePair) (:register (:role r)))))))
 )",
-                                                       search->task->get_domain().get_domain(),
+                                                       search->task->domain().domain(),
                                                        repository);
     const auto program = create_program(repository, module_, { module_ });
     auto expander = Expander(context, program);
@@ -208,7 +211,7 @@ TEST(RunirTests, ExtChoicesRetainBindingsAcrossChildEvaluationAndPoolReuse)
     (:rule (:symbol parent) (:expression (:source-memory source) (:target-memory child) (:choose (:conditions) (:concept Candidates) (:register (:concept selected)))))
     (:rule (:symbol child) (:expression (:source-memory child) (:target-memory done) (:choose (:conditions) (:concept Here) (:register (:concept selected)))))))
 )",
-                                                       search.task->get_domain().get_domain(),
+                                                       search.task->domain().domain(),
                                                        repository);
     const auto program = create_program(repository, module_, { module_ });
     const auto check = [&]<typename Storage>()
@@ -289,7 +292,7 @@ TEST(RunirTests, ExtLoadRuleEnumeratesAllObjectsAndAdvancesMemory)
 {
     auto search_context = make_gripper_ground_context();
     auto task = search_context->task;
-    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->get_domain()), search_context);
+    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
 
     auto dl_repository = task_context->domain_context->ext_repository->get_ptr<runir::kr::dl::ConstructorRepository>();
     auto repository = task_context->domain_context->ext_repository;
@@ -382,14 +385,14 @@ TEST(RunirTests, ExtRoleLoadRuleEnumeratesAllPairsAndAdvancesMemory)
 {
     auto search_context = make_gripper_ground_context();
     auto task = search_context->task;
-    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->get_domain()), search_context);
+    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
 
     auto dl_repository = task_context->domain_context->ext_repository->get_ptr<runir::kr::dl::ConstructorRepository>();
     auto repository = task_context->domain_context->ext_repository;
 
     const auto module_ =
         kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/executor/ext_role_load_rule_enumerates_all_pairs_and_advances_memory/module.module"),
-                                      task->get_domain().get_domain(),
+                                      task->domain().domain(),
                                       *repository);
 
     ASSERT_EQ(module_.registers<kr::dl::RoleTag>().size(), 1);
@@ -427,12 +430,12 @@ TEST(RunirTests, ExtSuccessorEnumerationCombinesAllApplicableRuleKinds)
 {
     auto search_context = make_gripper_ground_context();
     auto task = search_context->task;
-    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->get_domain()), search_context);
+    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
 
     auto repository = task_context->domain_context->ext_repository;
     const auto module_ =
         kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/executor/ext_successor_enumeration_combines_all_applicable_rule_kinds/module.module"),
-                                      task->get_domain().get_domain(),
+                                      task->domain().domain(),
                                       *repository);
     const auto program = create_program(*repository, module_, { module_ });
     auto expander = kr::ps::ext::SuccessorExpander<tyr::GroundTag>(task_context, program);
@@ -485,7 +488,7 @@ TEST(RunirTests, ExtCallRulePassesArgumentDenotationsToCallee)
 {
     auto search_context = make_gripper_ground_context();
     auto task = search_context->task;
-    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->get_domain()), search_context);
+    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
 
     auto dl_repository = task_context->domain_context->ext_repository->get_ptr<runir::kr::dl::ConstructorRepository>();
     auto repository = task_context->domain_context->ext_repository;
@@ -513,14 +516,14 @@ TEST(RunirTests, ExtCallRulePassesArgumentDenotationsToCallee)
     const auto callee = repository->insert(callee_data).first;
 
     const auto top_concept = create_top_concept(*dl_repository);
-    const auto universal_role = kr::ps::ext::dl::parse_role("(r_universal)", task->get_domain().get_domain(), *dl_repository);
+    const auto universal_role = kr::ps::ext::dl::parse_role("(r_universal)", task->domain().domain(), *dl_repository);
     const auto true_boolean =
         kr::ps::ext::dl::parse_boolean(read_fixture("kr/ps/ext/executor/ext_module_parser_lowers_ext_dl_concept_and_role_expressions/case_6.dsl"),
-                                       task->get_domain().get_domain(),
+                                       task->domain().domain(),
                                        *dl_repository);
     const auto object_count =
         kr::ps::ext::dl::parse_numerical(read_fixture("kr/ps/ext/executor/ext_module_parser_lowers_ext_dl_concept_and_role_expressions/case_7.dsl"),
-                                         task->get_domain().get_domain(),
+                                         task->domain().domain(),
                                          *dl_repository);
     auto call_data = urd::data<kr::ps::ext::Rule<kr::ps::ext::CallTag>>();
     call_data.source = caller_entry.index();
@@ -626,7 +629,7 @@ TEST(RunirTests, ExtCallRuleResolvesNamedCalleeFromModuleRegistry)
 {
     auto search_context = make_gripper_ground_context();
     auto task = search_context->task;
-    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->get_domain()), search_context);
+    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
 
     auto dl_repository = task_context->domain_context->ext_repository->get_ptr<runir::kr::dl::ConstructorRepository>();
     auto repository = task_context->domain_context->ext_repository;
@@ -670,7 +673,7 @@ TEST(RunirTests, ExtDoRuleAppliesMatchingActionAndAdvancesMemory)
 {
     auto search_context = make_gripper_ground_context();
     auto task = search_context->task;
-    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->get_domain()), search_context);
+    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
 
     auto dl_repository = task_context->domain_context->ext_repository->get_ptr<runir::kr::dl::ConstructorRepository>();
     auto repository = task_context->domain_context->ext_repository;
@@ -679,15 +682,15 @@ TEST(RunirTests, ExtDoRuleAppliesMatchingActionAndAdvancesMemory)
     const auto target = create_memory_state(*repository, "target");
     const auto ball_feature =
         create_concept_feature(*repository,
-                               kr::ps::ext::dl::parse_concept("(c_atomic_state \"ball\")", task->get_domain().get_domain(), *dl_repository).index(),
+                               kr::ps::ext::dl::parse_concept("(c_atomic_state \"ball\")", task->domain().domain(), *dl_repository).index(),
                                "ball");
     const auto room_feature =
         create_concept_feature(*repository,
-                               kr::ps::ext::dl::parse_concept("(c_atomic_state \"room\")", task->get_domain().get_domain(), *dl_repository).index(),
+                               kr::ps::ext::dl::parse_concept("(c_atomic_state \"room\")", task->domain().domain(), *dl_repository).index(),
                                "room");
     const auto gripper_feature =
         create_concept_feature(*repository,
-                               kr::ps::ext::dl::parse_concept("(c_atomic_state \"gripper\")", task->get_domain().get_domain(), *dl_repository).index(),
+                               kr::ps::ext::dl::parse_concept("(c_atomic_state \"gripper\")", task->domain().domain(), *dl_repository).index(),
                                "gripper");
 
     auto do_data = urd::data<kr::ps::ext::Rule<kr::ps::ext::DoTag>>();
@@ -726,7 +729,7 @@ TEST(RunirTests, ExtDoRuleAppliesMatchingActionAndAdvancesMemory)
     {
         EXPECT_EQ(step.status, kr::ps::ProgramOutcome::APPLIED);
         ASSERT_TRUE(step.planning_successor.has_value());
-        EXPECT_EQ(step.planning_successor.value().label().relation().name(), "pick");
+        EXPECT_EQ(runir::datasets::label_binding(step.planning_successor.value().label()).relation().name(), "pick");
         EXPECT_EQ(step.get_target().module_state().memory_state().index(), target.index());
         EXPECT_NE(step.get_target().state().index(), initial_state.state().index());
     }
@@ -751,14 +754,14 @@ TEST(RunirTests, ExtDoRuleRejectsActionWithIncompatibleDeclaredEffects)
 {
     auto search_context = make_gripper_ground_context();
     auto task = search_context->task;
-    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->get_domain()), search_context);
+    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
 
     auto dl_repository = task_context->domain_context->ext_repository->get_ptr<runir::kr::dl::ConstructorRepository>();
     auto repository = task_context->domain_context->ext_repository;
 
     const auto module_ =
         kr::ps::ext::dl::parse_module(read_fixture("kr/ps/ext/executor/ext_do_rule_rejects_action_with_incompatible_declared_effects/module.module"),
-                                      task->get_domain().get_domain(),
+                                      task->domain().domain(),
                                       *repository);
     const auto program = create_program(*repository, module_, { module_ });
     auto expander = kr::ps::ext::SuccessorExpander<tyr::GroundTag>(task_context, program);
@@ -784,7 +787,7 @@ TEST(RunirTests, ExtImmediateExternalRulesUseCanonicalFirstApplicableRule)
 {
     auto search_context = make_gripper_ground_context();
     auto task = search_context->task;
-    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->get_domain()), search_context);
+    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
 
     auto dl_repository = task_context->domain_context->ext_repository->get_ptr<runir::kr::dl::ConstructorRepository>();
     auto repository = task_context->domain_context->ext_repository;
@@ -794,15 +797,15 @@ TEST(RunirTests, ExtImmediateExternalRulesUseCanonicalFirstApplicableRule)
     const auto pick_target = create_memory_state(*repository, "pick_target");
     const auto ball_feature =
         create_concept_feature(*repository,
-                               kr::ps::ext::dl::parse_concept("(c_atomic_state \"ball\")", task->get_domain().get_domain(), *dl_repository).index(),
+                               kr::ps::ext::dl::parse_concept("(c_atomic_state \"ball\")", task->domain().domain(), *dl_repository).index(),
                                "ball");
     const auto room_feature =
         create_concept_feature(*repository,
-                               kr::ps::ext::dl::parse_concept("(c_atomic_state \"room\")", task->get_domain().get_domain(), *dl_repository).index(),
+                               kr::ps::ext::dl::parse_concept("(c_atomic_state \"room\")", task->domain().domain(), *dl_repository).index(),
                                "room");
     const auto gripper_feature =
         create_concept_feature(*repository,
-                               kr::ps::ext::dl::parse_concept("(c_atomic_state \"gripper\")", task->get_domain().get_domain(), *dl_repository).index(),
+                               kr::ps::ext::dl::parse_concept("(c_atomic_state \"gripper\")", task->domain().domain(), *dl_repository).index(),
                                "gripper");
 
     auto move_data = urd::data<kr::ps::ext::Rule<kr::ps::ext::DoTag>>();
@@ -906,7 +909,7 @@ TEST(RunirTests, ExtExplicitApplicationDistinguishesCollidingRuleIdsAcrossReposi
                     (:source-memory source) (:target-memory {})
                     (:sketch (:conditions) (:effects)))))))",
                                                          target),
-                                             context->search_context->task->get_domain().get_domain(),
+                                             context->search_context->task->domain().domain(),
                                              repository);
     };
     auto& repository = *context->domain_context->ext_repository;

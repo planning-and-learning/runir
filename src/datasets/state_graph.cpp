@@ -1,19 +1,5 @@
-/*
- * Copyright (C) 2025-2026 Dominik Drexler
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
- */
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
 
 #include "runir/datasets/state_graph.hpp"
 
@@ -27,7 +13,6 @@
 #include <tuple>
 #include <tyr/planning/environments/deterministic/algorithms/astar_eager.hpp>
 #include <tyr/planning/heuristics/blind.hpp>
-#include <tyr/planning/nodes/nodes.hpp>
 #include <tyr/planning/strategies/goal.hpp>
 #include <tyr/planning/successors/ground/successor_generator.hpp>
 #include <tyr/planning/successors/lifted/successor_generator.hpp>
@@ -88,18 +73,14 @@ template<tyr::TaskKind Kind>
 auto generate_state_graph_result(TaskSearchContext<Kind>& context, const StateGraphGenerationOptions& generation_options) -> StateGraphGenerationResult<Kind>
 {
     auto heuristic = tyr::planning::BlindHeuristic<Kind> {};
-    const auto initial_node = tyr::planning::get_initial_node(*context.state_repository, *context.axiom_evaluator);
+    auto environment = deterministic_environment(context);
+    const auto initial_node = context.state_repository->initial_node(*context.axiom_evaluator);
     auto event_handler = std::make_shared<detail::StateGraphEventHandler<Kind>>(initial_node.state().unpack());
     auto options = create_astar_options<Kind>(generation_options);
     options.event_handler = event_handler;
     options.goal_strategy = tyr::planning::ExhaustiveGoalStrategy<Kind>::create();
 
-    const auto result = tyr::planning::astar_eager::find_solution(*context.task,
-                                                                  *context.state_repository,
-                                                                  *context.axiom_evaluator,
-                                                                  *context.successor_generator,
-                                                                  heuristic,
-                                                                  options);
+    const auto result = tyr::planning::astar_eager::find_solution(environment, heuristic, options);
 
     return { detail::build_state_graph(*event_handler, *context.state_repository), result.status };
 }
@@ -114,7 +95,7 @@ auto annotate_state_graph(TaskSearchContext<Kind>& context, const StateGraph<Kin
 {
     auto goal_strategy = tyr::planning::ConjunctiveGoalStrategy<Kind>(*context.task);
     const auto static_goal_satisfied = goal_strategy.is_static_goal_satisfied(*context.task);
-    const auto initial_node = tyr::planning::get_initial_node(*context.state_repository, *context.axiom_evaluator);
+    const auto initial_node = context.state_repository->initial_node(*context.axiom_evaluator);
     const auto initial_state = initial_node.state().unpack();
     const auto packed_initial_state = initial_state.pack();
 

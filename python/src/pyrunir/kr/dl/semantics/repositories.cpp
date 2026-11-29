@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "bindings.hpp"
 #include "pyrunir/kr/dl/conversions.hpp"
 #include "pyrunir/module.hpp"
@@ -51,7 +54,7 @@ void bind_semantics_repositories(nb::module_& m)
 
     auto denotations = nb::class_<DenotationRepository>(m, "DenotationRepository")
                            .def(nb::new_([](const tyr::formalism::PlanningDomain& planning_domain)
-                                         { return std::make_shared<DenotationRepository>(planning_domain.get_repository()); }),
+                                         { return std::make_shared<DenotationRepository>(planning_domain.repository()); }),
                                 nb::arg("planning_domain"))
                            .def("layer", &DenotationRepository::layer)
                            .def(
@@ -59,7 +62,7 @@ void bind_semantics_repositories(nb::module_& m)
                                [](DenotationRepository& self) -> auto& { return self.get_relation_repository(); },
                                nb::rv_policy::reference_internal)
                            .def(
-                               "get_object",
+                               "object",
                                [](const DenotationRepository& self, urd::index<tyr::formalism::Object> index) -> tyr::formalism::ObjectView
                                { return self.get<tyr::formalism::Repository>().view(index); },
                                nb::arg("index"));
@@ -76,11 +79,11 @@ void bind_semantics_repositories(nb::module_& m)
 
     repository
         .def(nb::new_([](const tyr::formalism::PlanningDomain& planning_domain)
-                      { return std::make_shared<ConstructorRepository>(planning_domain.get_repository()); }),
+                      { return std::make_shared<ConstructorRepository>(planning_domain.repository()); }),
              nb::arg("planning_domain"))
-        .def(nb::new_([](const tyr::planning::Task<tyr::GroundTag>& task) { return std::make_shared<ConstructorRepository>(task.get_repository()); }),
+        .def(nb::new_([](const tyr::planning::Task<tyr::GroundTag>& task) { return std::make_shared<ConstructorRepository>(task.repository()); }),
              nb::arg("ground_task"))
-        .def(nb::new_([](const tyr::planning::Task<tyr::LiftedTag>& task) { return std::make_shared<ConstructorRepository>(task.get_repository()); }),
+        .def(nb::new_([](const tyr::planning::Task<tyr::LiftedTag>& task) { return std::make_shared<ConstructorRepository>(task.repository()); }),
              nb::arg("lifted_task"));
 }
 

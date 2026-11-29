@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "fixtures.hpp"
 
 #include <gtest/gtest.h>
@@ -28,8 +31,8 @@ auto wrap_role(runir::kr::dl::ConstructorRepository& repository, auto role)
 
 TEST(RunirTests, SyntacticComplexityRecursesIntoConceptChildren)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    auto repository = std::make_shared<runir::kr::dl::ConstructorRepository>(planning_domain.get_repository());
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto repository = std::make_shared<runir::kr::dl::ConstructorRepository>(planning_domain.repository());
     auto& repo = *repository;
 
     auto universal_data = urd::data<runir::kr::dl::Role<runir::kr::dl::SemanticFamily, runir::kr::dl::UniversalTag>>();
@@ -42,7 +45,7 @@ TEST(RunirTests, SyntacticComplexityRecursesIntoConceptChildren)
     EXPECT_EQ(runir::kr::dl::semantics::syntactic_complexity(at_least), 3);
 
     auto objects = urd::flat_vector<urd::index<tyr::formalism::Object>> {};
-    objects.push_back(planning_domain.get_domain().constants().front().index());
+    objects.push_back(planning_domain.domain().constants().front().index());
     auto fillers_data = urd::data<runir::kr::dl::Concept<runir::kr::dl::SemanticFamily, runir::kr::dl::RoleFillersTag>>(inverse.index(), objects);
     const auto fillers = repo.insert(fillers_data).first;
     EXPECT_EQ(runir::kr::dl::semantics::syntactic_complexity(fillers), 3);

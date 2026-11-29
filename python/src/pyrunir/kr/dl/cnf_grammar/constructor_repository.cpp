@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "bindings.hpp"
 #include "pyrunir/module.hpp"
 
@@ -15,7 +18,7 @@ void bind_cnf_grammar_constructor_repository(nb::module_& m)
     repository.def("clear", &runir::kr::dl::cnf_grammar::ConstructorRepository::clear).def("layer", &runir::kr::dl::cnf_grammar::ConstructorRepository::layer);
 
     repository.def(nb::new_([](const tyr::formalism::PlanningDomain& planning_domain)
-                            { return std::make_shared<runir::kr::dl::cnf_grammar::ConstructorRepository>(planning_domain.get_repository()); }),
+                            { return std::make_shared<runir::kr::dl::cnf_grammar::ConstructorRepository>(planning_domain.repository()); }),
                    nb::arg("planning_domain"));
 }
 

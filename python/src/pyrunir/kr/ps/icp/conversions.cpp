@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 // The conversions from Python of the builders of the icp family's programs and of its execution control's records (conversions.hpp), with what their builders
 // hold complete (the program executors' bindings bind them).
 

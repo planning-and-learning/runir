@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #ifndef RUNIR_KR_PS_ICP_DETAIL_RULE_EVALUATION_CRULE_HPP_
 #define RUNIR_KR_PS_ICP_DETAIL_RULE_EVALUATION_CRULE_HPP_
 
@@ -21,7 +24,7 @@ class RuleEvaluator<Kind, CruleTag>
 
     static Action resolve_action(TaskContext<Kind>& task, RuleView<CruleTag> rule)
     {
-        for (const auto action : task.search_context->task->get_task().domain().actions())
+        for (const auto action : task.search_context->task->task().domain().actions())
             if (action.name().str() == rule.action_name())
                 return action;
         throw std::invalid_argument("Unknown ICP action schema.");

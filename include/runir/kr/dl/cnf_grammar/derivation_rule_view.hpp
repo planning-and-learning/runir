@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #ifndef RUNIR_CNF_GRAMMAR_DERIVATION_RULE_VIEW_HPP_
 #define RUNIR_CNF_GRAMMAR_DERIVATION_RULE_VIEW_HPP_
 

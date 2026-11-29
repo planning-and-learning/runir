@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 
 import gc
 import sys
@@ -94,9 +94,11 @@ def _check_successor_callbacks(
     search: GroundTaskSearchContext, expander: SuccessorExpander, rejecting_expander: SuccessorExpander, node: Node
 ) -> None:
     """Check that successor callbacks of both expanders filter, count, and stop generation from ``node``."""
-    state = node.state()
-    expected = planning_module(search).deterministic.get_successors(
-        search.successor_generator, search.state_repository, search.axiom_evaluator, node
+    state = node.state().unpack()
+    expected = (
+        planning_module(search)
+        .deterministic.Environment(search.successor_generator, search.state_repository, search.axiom_evaluator)
+        .successors(node)
     )
     accepted = [step for step in expected if step.node().state().pack().index() != state.pack().index()]
     assert accepted
@@ -154,9 +156,11 @@ def test_base_successor_callbacks_filter_and_stop_generation(
     )
     expander = SuccessorExpander(task_context, sketch)
     rejecting_expander = SuccessorExpander(task_context, SketchFactory.create_empty(sketch_repository))
-    initial = planning_module(search).get_initial_node(search.state_repository, search.axiom_evaluator)
-    initial_successors = planning_module(search).deterministic.get_successors(
-        search.successor_generator, search.state_repository, search.axiom_evaluator, initial
+    initial = search.state_repository.initial_node(search.axiom_evaluator)
+    initial_successors = (
+        planning_module(search)
+        .deterministic.Environment(search.successor_generator, search.state_repository, search.axiom_evaluator)
+        .successors(initial)
     )
     assert len(initial_successors) > 1
 
@@ -189,17 +193,16 @@ def test_france_et_al_aaai2021_policy_executor_for_gripper_task(
     assert str(reparsed_sketch) == sketch_description
     assert sketch.syntactic_complexity() == 13
 
-    initial_node = planning_module(search_context).get_initial_node(
-        search_context.state_repository, search_context.axiom_evaluator
+    initial_node = search_context.state_repository.initial_node(search_context.axiom_evaluator)
+    labeled_successor = (
+        planning_module(search_context)
+        .deterministic.Environment(
+            search_context.successor_generator, search_context.state_repository, search_context.axiom_evaluator
+        )
+        .successors(initial_node)[0]
     )
-    labeled_successor = planning_module(search_context).deterministic.get_successors(
-        search_context.successor_generator,
-        search_context.state_repository,
-        search_context.axiom_evaluator,
-        initial_node,
-    )[0]
-    source_state = initial_node.state()
-    target_state = labeled_successor.node().state()
+    source_state = initial_node.state().unpack()
+    target_state = labeled_successor.node().state().unpack()
     dl_builder = task_context.dl_builder
     dl_denotation_repository = task_context.dl_denotation_repository
     assert dl_builder is task_context.dl_builder

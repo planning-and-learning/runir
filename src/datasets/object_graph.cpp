@@ -1,19 +1,5 @@
-/*
- * Copyright (C) 2025-2026 Dominik Drexler
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
- */
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
 
 #include "runir/datasets/object_graph.hpp"
 
@@ -124,7 +110,7 @@ public:
 template<tyr::TaskKind Kind>
 void add_objects(tyr::planning::StateBuilderView<Kind> state, ObjectGraphConstructionContext& context)
 {
-    const auto task = state.context().get_task()->get_task();
+    const auto task = state.context().task()->task();
 
     for (auto object : task.domain().constants())
         context.add_object(object);
@@ -147,7 +133,7 @@ void add_atoms(tyr::planning::StateBuilderView<Kind> state, ObjectGraphConstruct
 template<tyr::TaskKind Kind>
 void add_goal_atoms(tyr::planning::StateBuilderView<Kind> state, ObjectGraphConstructionContext& context)
 {
-    const auto goal = state.context().get_task()->get_task().goal();
+    const auto goal = state.context().task()->task().goal();
 
     for (auto literal : goal.template literals<tyr::formalism::StaticTag>())
         context.template add_atom<PredicateContext::GOAL>(literal.atom());

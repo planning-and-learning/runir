@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "planning_fixtures.hpp"
 
 #include <algorithm>
@@ -17,7 +20,7 @@ namespace runir::tests
 TEST(ObjectGraphTest, InitialStateObjectGraphIsSimpleAndCanonicalizesVertexColors)
 {
     auto context = make_gripper_ground_context();
-    auto color_repository = std::make_shared<datasets::ColorRepository>(context->task->get_domain().get_repository());
+    auto color_repository = std::make_shared<datasets::ColorRepository>(context->task->domain().repository());
 
     const auto initial = runir::datasets::initial_node(*context);
     const tyr::planning::StateBuilderView<tyr::GroundTag>& initial_state = initial.state();  // read as the borrowed view

@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "fixtures.hpp"
 
 #include <fmt/format.h>
@@ -19,8 +22,8 @@ namespace runir::tests
 
 TEST(RunirTests, RejectsUnknownGrammarFactorySpecification)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    const auto domain = planning_domain.get_domain();
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    const auto domain = planning_domain.domain();
 
     EXPECT_THROW(
         try {
@@ -41,9 +44,9 @@ TEST(RunirTests, GrammarFactoryFixturesMatch)
     for (const auto& value : cases)
     {
         const auto& test_case = ygg::common::as_object(value, "case");
-        const auto planning_domain = tyr::formalism::Parser(benchmark_path(ygg::common::as_string(test_case, "domain_file", "case"))).get_domain();
-        const auto domain = planning_domain.get_domain();
-        auto repository = std::make_shared<kr::dl::grammar::ConstructorRepository>(planning_domain.get_repository());
+        const auto planning_domain = tyr::formalism::Parser(benchmark_path(ygg::common::as_string(test_case, "domain_file", "case"))).domain();
+        const auto domain = planning_domain.domain();
+        auto repository = std::make_shared<kr::dl::grammar::ConstructorRepository>(planning_domain.repository());
         const auto grammar = kr::dl::grammar::GrammarFactory::create(kr::dl::grammar::GrammarSpecification::FRANCE_ET_AL_AAAI2021, domain, *repository);
         const auto formatted = fmt::format("{}", grammar);
         EXPECT_EQ(formatted, read_fixture(ygg::common::as_string(test_case, "grammar_file", "case")));
@@ -53,7 +56,7 @@ TEST(RunirTests, GrammarFactoryFixturesMatch)
         EXPECT_EQ(reparsed_grammar.index(), grammar.index());
         EXPECT_EQ(grammar.context().template size<GrammarTag>(), 1);
 
-        auto cnf_repository = std::make_shared<kr::dl::cnf_grammar::ConstructorRepository>(planning_domain.get_repository());
+        auto cnf_repository = std::make_shared<kr::dl::cnf_grammar::ConstructorRepository>(planning_domain.repository());
         const auto cnf = kr::dl::cnf_grammar::translate(grammar, *cnf_repository);
         const auto cnf_formatted = fmt::format("{}", cnf);
         EXPECT_EQ(cnf_formatted, read_fixture(ygg::common::as_string(test_case, "cnf_file", "case")));
@@ -66,9 +69,9 @@ TEST(RunirTests, GrammarFactoryFixturesMatch)
 
 TEST(RunirTests, GrammarFactoryHandlesBooleanPrimitivePredicates)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/ferry/domain.pddl")).get_domain();
-    const auto domain = planning_domain.get_domain();
-    auto repository = std::make_shared<kr::dl::grammar::ConstructorRepository>(planning_domain.get_repository());
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/ferry/domain.pddl")).domain();
+    const auto domain = planning_domain.domain();
+    auto repository = std::make_shared<kr::dl::grammar::ConstructorRepository>(planning_domain.repository());
     const auto grammar = kr::dl::grammar::GrammarFactory::create(kr::dl::grammar::GrammarSpecification::FRANCE_ET_AL_AAAI2021, domain, *repository);
     const auto formatted = fmt::format("{}", grammar);
 
@@ -76,7 +79,7 @@ TEST(RunirTests, GrammarFactoryHandlesBooleanPrimitivePredicates)
     EXPECT_NE(formatted.find("(b_atomic_state \"empty-ferry\" false)"), std::string::npos);
     EXPECT_EQ(grammar, kr::dl::grammar::parse_grammar(formatted, domain, *repository));
 
-    auto cnf_repository = std::make_shared<kr::dl::cnf_grammar::ConstructorRepository>(planning_domain.get_repository());
+    auto cnf_repository = std::make_shared<kr::dl::cnf_grammar::ConstructorRepository>(planning_domain.repository());
     const auto cnf = kr::dl::cnf_grammar::translate(grammar, *cnf_repository);
     const auto cnf_formatted = fmt::format("{}", cnf);
     const auto reparsed = kr::dl::grammar::parse_grammar(cnf_formatted, domain, *repository);

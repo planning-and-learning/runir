@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 
 import re
 from typing import NotRequired, TypedDict, cast
@@ -65,9 +65,7 @@ def test_classifier_and_features_use_the_context_cache(
 ) -> None:
     domain = DomainContext(gripper_planning_domain)
     task = GroundTaskContext(domain, ground_gripper_search_context)
-    state = ground_gripper_search_context.state_repository.get_initial_state(
-        ground_gripper_search_context.axiom_evaluator
-    )
+    state = ground_gripper_search_context.state_repository.initial_state(ground_gripper_search_context.axiom_evaluator)
     storage = semantics.EvaluationStorage(task.dl_denotation_repository)
     context = semantics.GroundStateEvaluationContext(state, task.dl_builder, storage)
     classifier = parse_classifier(

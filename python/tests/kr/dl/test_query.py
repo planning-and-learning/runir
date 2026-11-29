@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 
 import gc
 
@@ -99,9 +99,7 @@ def test_nested_query_owner_round_trip_bindings_complexity_and_serialization(
         expression = owner.features()[0].variant().feature()
 
     task = GroundTaskContext(context, ground_gripper_search_context)
-    state = ground_gripper_search_context.state_repository.get_initial_state(
-        ground_gripper_search_context.axiom_evaluator
-    )
+    state = ground_gripper_search_context.state_repository.initial_state(ground_gripper_search_context.axiom_evaluator)
     storage = semantics.EvaluationStorage(task.dl_denotation_repository)
     bindings = (
         (
@@ -127,9 +125,7 @@ def test_nested_query_owner_round_trip_bindings_complexity_and_serialization(
     assert isinstance(retained_query, formalism.RelationSchema)
     assert isinstance(retained_query.index(), formalism.RelationSchemaIndex)
     assert all(isinstance(row, formalism.RowSchema) for row in retained_query.rows())
-    assert all(
-        isinstance(repository.get_object(ObjectIndex(object_)), Object) for object_ in _row_values(retained_query)
-    )
+    assert all(isinstance(repository.object(ObjectIndex(object_)), Object) for object_ in _row_values(retained_query))
     assert rename(relations, retained_query, [column.label for column in retained_query.columns()]) == retained_query
     retained_rows = {values(row) for row in retained_query.rows()}
     storage.reset_dynamic()
@@ -281,7 +277,7 @@ def test_query_count_evaluation(
     domain = DomainContext(gripper_planning_domain)
     search = ground_gripper_search_context
     task = GroundTaskContext(domain, search)
-    state = search.state_repository.get_initial_state(search.axiom_evaluator)
+    state = search.state_repository.initial_state(search.axiom_evaluator)
     storage = semantics.EvaluationStorage(task.dl_denotation_repository)
     context = semantics.GroundStateEvaluationContext(state, task.dl_builder, storage)
     owner = _sketch(f"(n_count {query})", "numerical", gripper_planning_domain, domain)
@@ -315,7 +311,7 @@ def test_query_distance_evaluation(
     domain = DomainContext(gripper_planning_domain)
     search = ground_gripper_search_context
     task = GroundTaskContext(domain, search)
-    state = search.state_repository.get_initial_state(search.axiom_evaluator)
+    state = search.state_repository.initial_state(search.axiom_evaluator)
     storage = semantics.EvaluationStorage(task.dl_denotation_repository)
     context = semantics.GroundStateEvaluationContext(state, task.dl_builder, storage)
     owner = _sketch(expression, "numerical", gripper_planning_domain, domain)
@@ -330,7 +326,7 @@ def test_concept_and_role_projection_bindings(
     domain = DomainContext(gripper_planning_domain)
     search = ground_gripper_search_context
     task = GroundTaskContext(domain, search)
-    state = search.state_repository.get_initial_state(search.axiom_evaluator)
+    state = search.state_repository.initial_state(search.axiom_evaluator)
     storage = semantics.EvaluationStorage(task.dl_denotation_repository)
     context = semantics.GroundStateEvaluationContext(state, task.dl_builder, storage)
     atom = '(q_atomic_state "at" (ball room))'
@@ -472,7 +468,7 @@ def test_native_ext_query_construction_derives_schema_and_evaluates(
 
     search = ground_gripper_search_context
     task = GroundTaskContext(domain, search)
-    state = search.state_repository.get_initial_state(search.axiom_evaluator)
+    state = search.state_repository.initial_state(search.axiom_evaluator)
     storage = semantics.EvaluationStorage(task.dl_denotation_repository)
     arguments = task.dl_denotation_repository.insert(semantics.CallArgumentsData())[0]
     registers = task.dl_denotation_repository.insert(semantics.RegisterValuesData())[0]

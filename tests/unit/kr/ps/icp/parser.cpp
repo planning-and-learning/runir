@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "fixtures.hpp"
 
 #include <fmt/format.h>
@@ -61,10 +64,10 @@ std::string replaced(std::string value, const std::string& from, const std::stri
 
 TEST(RunirTests, IcpParserRoundTripAndValidation)
 {
-    const auto planning = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).get_domain();
-    auto constructors = std::make_shared<kr::dl::ConstructorRepository>(planning.get_repository());
+    const auto planning = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto constructors = std::make_shared<kr::dl::ConstructorRepository>(planning.repository());
     auto repository = std::make_shared<kr::ps::icp::Repository>(constructors);
-    const auto parse = [&](const std::string& text) { return kr::ps::icp::dl::parse_module(text, planning.get_domain(), *repository); };
+    const auto parse = [&](const std::string& text) { return kr::ps::icp::dl::parse_module(text, planning.domain(), *repository); };
     const auto module = parse(policy());
     ASSERT_EQ(module.memory_transitions().size(), 2);
     EXPECT_EQ(module.memory_transitions().front().size(), 2);
@@ -74,7 +77,7 @@ TEST(RunirTests, IcpParserRoundTripAndValidation)
     const auto rendered = fmt::format("{}", module);
     EXPECT_EQ(parse(rendered), module);
     EXPECT_NE(rendered.find(":effects"), std::string::npos);
-    const auto program = kr::ps::icp::dl::parse_program("(:program (:entry visit) " + rendered + ")", planning.get_domain(), *repository);
+    const auto program = kr::ps::icp::dl::parse_program("(:program (:entry visit) " + rendered + ")", planning.domain(), *repository);
     EXPECT_EQ(program.entry_mod(), module);
 
     for (const auto& invalid :
@@ -102,9 +105,9 @@ TEST(RunirTests, IcpParserRoundTripAndValidation)
         }
     }
 
-    EXPECT_THROW(kr::ps::icp::dl::parse_program("(:program (:entry visit) " + rendered + rendered + ")", planning.get_domain(), *repository),
+    EXPECT_THROW(kr::ps::icp::dl::parse_program("(:program (:entry visit) " + rendered + rendered + ")", planning.domain(), *repository),
                  ygg::diagnostics::ParseError);
-    EXPECT_THROW(kr::ps::icp::dl::parse_program("(:program (:entry absent) " + rendered + ")", planning.get_domain(), *repository), kr::UndefinedSymbolError);
+    EXPECT_THROW(kr::ps::icp::dl::parse_program("(:program (:entry absent) " + rendered + ")", planning.domain(), *repository), kr::UndefinedSymbolError);
 }
 
 }  // namespace runir::tests

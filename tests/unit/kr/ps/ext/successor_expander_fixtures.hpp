@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #ifndef RUNIR_TESTS_EXT_SUCCESSOR_EXPANDER_FIXTURES_HPP_
 #define RUNIR_TESTS_EXT_SUCCESSOR_EXPANDER_FIXTURES_HPP_
 
@@ -94,7 +97,7 @@ auto create_task_context(const std::filesystem::path& domain, const std::filesys
         search_context = make_ground_context(domain, task_file);
     else
         search_context = make_lifted_context(domain, task_file);
-    return kr::TaskContext<Kind>::create(kr::DomainContext::create(search_context->task->get_domain()), search_context);
+    return kr::TaskContext<Kind>::create(kr::DomainContext::create(search_context->task->domain()), search_context);
 }
 
 template<tyr::TaskKind Kind>
@@ -148,7 +151,7 @@ void expect_module_return_preserves_callee_planning_state()
     (:rules (:rule (:symbol move) (:expression (:source-memory move) (:target-memory done)
       (:do (:conditions) (:action "move") (:arguments Here Candidates) (:effects)))))))
 )",
-                                                        context->search_context->task->get_domain().get_domain(),
+                                                        context->search_context->task->domain().domain(),
                                                         *context->domain_context->ext_repository);
     auto expander = kr::ps::ext::SuccessorExpander<Kind>(context, program);
     const auto planning_node = initial_planning_node(expander);
@@ -216,7 +219,7 @@ void expect_borrowed_query_evaluation()
             (:entry source) (:memory source)
             (:features (:query (:symbol At) (:expression (q_rename (location) (q_atomic_state "at" (x))))))
             (:rules)))",
-        search.task->get_domain().get_domain(),
+        search.task->domain().domain(),
         repository);
     const auto program = create_program(repository, module_, { module_ });
     const auto initial = runir::datasets::initial_node(search);
@@ -299,7 +302,7 @@ void expect_binding_effects_and_empty_choices()
     const auto task_context =
         create_task_context<Kind>(benchmark_path("classical/tests/gripper/domain.pddl"), benchmark_path("classical/tests/gripper/test-1.pddl"));
     auto& repository = *task_context->domain_context->ext_repository;
-    const auto domain = task_context->search_context->task->get_domain().get_domain();
+    const auto domain = task_context->search_context->task->domain().domain();
     for (const auto role : { false, true })
         for (const auto choose : { false, true })
             for (const auto scenario : { 0, 1, 2, 3, 4 })
@@ -404,7 +407,7 @@ void expect_lazy_do_successors()
             create_task_context<Kind>(benchmark_path("classical/tests/gripper/domain.pddl"), benchmark_path("classical/tests/gripper/test-1.pddl"));
         auto& repository = *task_context->domain_context->ext_repository;
         auto& states = *task_context->search_context->state_repository;
-        const auto domain = task_context->search_context->task->get_domain().get_domain();
+        const auto domain = task_context->search_context->task->domain().domain();
         const auto selected_ball = scenario == 2 ? "(c_bot)" : scenario == 5 ? "(c_atomic_state \"room\")" : "(c_some (r_atomic_goal \"at\" true) (c_top))";
         const auto sketch = scenario == 4 ? R"(
     (:rule (:symbol move) (:expression
@@ -440,8 +443,8 @@ void expect_lazy_do_successors()
         const auto count_bindings = [&]
         {
             size_t count = 0;
-            for (const auto action : task_context->search_context->task->get_task().domain().actions())
-                count += task_context->search_context->task->get_repository()->template size<ygg::Row<tyr::formalism::Action<tyr::LiftedTag>>>(action.index());
+            for (const auto action : task_context->search_context->task->task().domain().actions())
+                count += task_context->search_context->task->repository()->template size<ygg::Row<tyr::formalism::Action<tyr::LiftedTag>>>(action.index());
             return count;
         };
         const auto initial_binding_count = count_bindings();
@@ -472,7 +475,7 @@ void expect_lazy_do_successors()
             {
                 EXPECT_EQ(step.status, kr::ps::ProgramOutcome::APPLIED);
                 ASSERT_TRUE(step.planning_successor.has_value());
-                const auto action = step.planning_successor->label();
+                const auto action = runir::datasets::label_binding(step.planning_successor->label());
                 if (action.relation().name() == "pick")
                 {
                     EXPECT_EQ(action.template resolve<tyr::formalism::Object>()[0].name(), "ball2");
@@ -539,7 +542,7 @@ void expect_control_only_steps_do_not_generate_planning_successors()
   (:module (:symbol leaf) (:arguments) (:registers)
     (:entry source) (:memory source) (:features) (:rules)))
 )",
-                                                        task_context->search_context->task->get_domain().get_domain(),
+                                                        task_context->search_context->task->domain().domain(),
                                                         repository);
     auto expander = kr::ps::ext::SuccessorExpander<Kind>(task_context, program);
     const auto planning_node = initial_planning_node(expander);
@@ -712,7 +715,7 @@ void expect_unknown_action_rejected_during_preparation()
   (:features (:query (:symbol Moves) (:expression (q_atomic_state "edge" (from to)))))
   (:rules))
 )",
-                                                      task_context->search_context->task->get_domain().get_domain(),
+                                                      task_context->search_context->task->domain().domain(),
                                                       repository);
     // Programmatic rules can bypass the parser's schema lookup. Even an
     // unreachable rule must have its action resolved when preparing the program.
@@ -774,7 +777,7 @@ void expect_query_action_contracts()
 )",
                                         query,
                                         scenario == 2 ? "decreases" : "unchanged");
-        const auto module_ = kr::ps::ext::dl::parse_module(source, task_context->search_context->task->get_domain().get_domain(), repository);
+        const auto module_ = kr::ps::ext::dl::parse_module(source, task_context->search_context->task->domain().domain(), repository);
         const auto program = create_program(repository, module_, { module_ });
         auto expander = kr::ps::ext::SuccessorExpander<Kind>(task_context, program);
         const auto planning_node = initial_planning_node(expander);
@@ -824,12 +827,12 @@ void expect_query_action_contracts()
                 [&]<kr::ps::ext::RuleKind Tag>(kr::ps::ext::RuleView<Tag> concrete)
                 {
                     if constexpr (std::same_as<Tag, kr::ps::ext::ActionTag>)
-                        for (const auto action : task_context->search_context->task->get_task().domain().actions())
+                        for (const auto action : task_context->search_context->task->task().domain().actions())
                             if (action.name().str() == concrete.action_name())
                             {
                                 const auto evaluator = kr::ps::ext::detail::ActionRuleEvaluator<Kind>(concrete, rule, action);
                                 const auto count =
-                                    task_context->search_context->task->get_repository()->template size<ygg::Row<tyr::formalism::Action<tyr::LiftedTag>>>(
+                                    task_context->search_context->task->repository()->template size<ygg::Row<tyr::formalism::Action<tyr::LiftedTag>>>(
                                         action.index());
                                 auto matched = static_cast<size_t>(0);
                                 const auto source_node = runir::datasets::node_of<Kind>(planning_node.state());
@@ -851,7 +854,7 @@ void expect_query_action_contracts()
                                         return true;
                                     }));
                                 EXPECT_EQ(matched, 2);
-                                EXPECT_EQ(task_context->search_context->task->get_repository()->template size<ygg::Row<tyr::formalism::Action<tyr::LiftedTag>>>(
+                                EXPECT_EQ(task_context->search_context->task->repository()->template size<ygg::Row<tyr::formalism::Action<tyr::LiftedTag>>>(
                                               action.index()),
                                           count);
                             }
@@ -905,7 +908,7 @@ void expect_callback_selection_stops_after_selected_rule()
       (:action (:conditions) (:action "move") (:query Invalid) (:effects))))))
 )",
                                         choose ? "choose" : "load");
-        const auto module_ = kr::ps::ext::dl::parse_module(source, task_context->search_context->task->get_domain().get_domain(), repository);
+        const auto module_ = kr::ps::ext::dl::parse_module(source, task_context->search_context->task->domain().domain(), repository);
         const auto program = create_program(repository, module_, { module_ });
         auto expander = kr::ps::ext::SuccessorExpander<Kind>(task_context, program);
         const auto planning_node = initial_planning_node(expander);
@@ -925,7 +928,7 @@ void expect_rule_occurrence_order()
     const auto directory = std::filesystem::path(__FILE__).parent_path() / "../../../../support/data/kr/ps/ext/choose";
     const auto task_context = create_task_context<Kind>(directory / "domain.pddl", directory / "task.pddl");
     auto& repository = *task_context->domain_context->ext_repository;
-    const auto domain = task_context->search_context->task->get_domain().get_domain();
+    const auto domain = task_context->search_context->task->domain().domain();
     const auto parsed = kr::ps::ext::dl::parse_module(R"(
 (:module (:symbol ordered) (:arguments) (:registers)
   (:entry source) (:memory source other first second)
@@ -993,7 +996,7 @@ void expect_callback_sketch_order_and_cancellation()
             create_task_context<Kind>(benchmark_path("classical/tests/gripper/domain.pddl"), benchmark_path("classical/tests/gripper/test-1.pddl"));
         auto& repository = *task_context->domain_context->ext_repository;
         auto& states = *task_context->search_context->state_repository;
-        const auto module_ = kr::ps::ext::dl::parse_module(source, task_context->search_context->task->get_domain().get_domain(), repository);
+        const auto module_ = kr::ps::ext::dl::parse_module(source, task_context->search_context->task->domain().domain(), repository);
         const auto program = create_program(repository, module_, { module_ });
         auto expander = kr::ps::ext::SuccessorExpander<Kind>(task_context, program);
         const auto planning_node = initial_planning_node(expander);
@@ -1001,8 +1004,8 @@ void expect_callback_sketch_order_and_cancellation()
         const auto count_bindings = [&]
         {
             size_t count = 0;
-            for (const auto action : task_context->search_context->task->get_task().domain().actions())
-                count += task_context->search_context->task->get_repository()->template size<ygg::Row<tyr::formalism::Action<tyr::LiftedTag>>>(action.index());
+            for (const auto action : task_context->search_context->task->task().domain().actions())
+                count += task_context->search_context->task->repository()->template size<ygg::Row<tyr::formalism::Action<tyr::LiftedTag>>>(action.index());
             return count;
         };
         const auto initial_binding_count = count_bindings();
@@ -1060,7 +1063,7 @@ void expect_query_action_existential_binding()
     const auto directory = std::filesystem::path(__FILE__).parent_path() / "../../../../support/data/kr/ps/ext/action_existential";
     const auto task_context = create_task_context<Kind>(directory / "domain.pddl", directory / "task.pddl");
     auto& repository = *task_context->domain_context->ext_repository;
-    const auto domain = task_context->search_context->task->get_domain().get_domain();
+    const auto domain = task_context->search_context->task->domain().domain();
     ASSERT_EQ(domain.actions().size(), 1);
     const auto action = domain.actions()[0];
     ASSERT_EQ(action.arity(), 2);
@@ -1080,7 +1083,7 @@ void expect_query_action_existential_binding()
     const auto steps = collect_steps(expander, expander.initial_state(planning_node.state()));
     ASSERT_EQ(steps.size(), 1);
     ASSERT_TRUE(steps.front().planning_successor.has_value());
-    const auto objects = steps.front().planning_successor.value().label().template resolve<tyr::formalism::Object>();
+    const auto objects = runir::datasets::label_binding(steps.front().planning_successor.value().label()).template resolve<tyr::formalism::Object>();
     ASSERT_EQ(objects.size(), 2);
     EXPECT_EQ(objects[0].name(), "start");
     EXPECT_EQ(objects[1].name(), "proof");
@@ -1107,7 +1110,7 @@ void expect_query_action_nullary_binding()
     (:action (:conditions) (:action "finish") (:query Bindings) (:effects))))))
 )",
                                         query);
-        const auto module_ = kr::ps::ext::dl::parse_module(source, task_context->search_context->task->get_domain().get_domain(), repository);
+        const auto module_ = kr::ps::ext::dl::parse_module(source, task_context->search_context->task->domain().domain(), repository);
         const auto program = create_program(repository, module_, { module_ });
         auto expander = kr::ps::ext::SuccessorExpander<Kind>(task_context, program);
         const auto planning_node = initial_planning_node(expander);
@@ -1123,7 +1126,7 @@ void expect_query_action_nullary_binding()
         {
             EXPECT_EQ(steps.front().status, kr::ps::ProgramOutcome::APPLIED);
             ASSERT_TRUE(steps.front().planning_successor.has_value());
-            EXPECT_TRUE(steps.front().planning_successor.value().label().template resolve<tyr::formalism::Object>().empty());
+            EXPECT_TRUE(runir::datasets::label_binding(steps.front().planning_successor.value().label()).template resolve<tyr::formalism::Object>().empty());
             EXPECT_TRUE(is_planning_goal(expander, kr::ps::ext::planning_state(steps.front().get_target())));
             EXPECT_THROW(collect_steps(expander, steps.front().get_target()), std::logic_error);
             EXPECT_THROW(kr::ps::ext::find_solution(task_context, program, kr::ps::ext::ProgramSearchOptions<Kind> {}), std::invalid_argument);
@@ -1162,7 +1165,7 @@ void expect_callback_expansion_counts()
             const auto task_context =
                 create_task_context<Kind>(benchmark_path("classical/tests/gripper/domain.pddl"), benchmark_path("classical/tests/gripper/test-1.pddl"));
             auto& repository = *task_context->domain_context->ext_repository;
-            const auto module_ = kr::ps::ext::dl::parse_module(source, task_context->search_context->task->get_domain().get_domain(), repository);
+            const auto module_ = kr::ps::ext::dl::parse_module(source, task_context->search_context->task->domain().domain(), repository);
             const auto program = create_program(repository, module_, { module_ });
             auto expander = kr::ps::ext::SuccessorExpander<Kind>(task_context, program);
             const auto planning_node = initial_planning_node(expander);
@@ -1174,8 +1177,8 @@ void expect_callback_expansion_counts()
             {
                 const auto& task = task_context->search_context->task;
                 size_t count = 0;
-                for (const auto action : task->get_domain().get_domain().actions())
-                    count += task->get_repository()->template size<ygg::Row<tyr::formalism::Action<tyr::LiftedTag>>>(action.index());
+                for (const auto action : task->domain().domain().actions())
+                    count += task->repository()->template size<ygg::Row<tyr::formalism::Action<tyr::LiftedTag>>>(action.index());
                 binding_counts.push_back(count);
             }
             ASSERT_FALSE(steps.empty());
@@ -1185,7 +1188,7 @@ void expect_callback_expansion_counts()
                 first.push_back(
                     std::string(steps.front().get_target().module_state().registers().template values<kr::dl::ConceptTag>()[0].value().name().str()));
             else
-                for (const auto object : steps.front().planning_successor->label().template resolve<tyr::formalism::Object>())
+                for (const auto object : runir::datasets::label_binding(steps.front().planning_successor->label()).template resolve<tyr::formalism::Object>())
                     first.push_back(std::string(object.name().str()));
             first_bindings.push_back(std::move(first));
         }

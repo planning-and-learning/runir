@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #ifndef RUNIR_TESTS_INCREMENTAL_ROOT_EVALUATORS_HPP_
 #define RUNIR_TESTS_INCREMENTAL_ROOT_EVALUATORS_HPP_
 

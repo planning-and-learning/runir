@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 
 """Regenerate grammar and CNF golden files from the factory manifest."""
 
@@ -32,8 +32,8 @@ class Suite(TypedDict):
 def main() -> None:
     suite = cast("Suite", json.loads(SUITE.read_text(encoding="utf-8")))
     for case in suite["cases"]:
-        planning_domain = Parser(Path(data_root()) / case["domain_file"], ParserOptions()).get_domain()
-        domain = planning_domain.get_domain()
+        planning_domain = Parser(Path(data_root()) / case["domain_file"], ParserOptions()).domain()
+        domain = planning_domain.domain()
         repository = ConstructorRepository(planning_domain)
         grammar = GrammarFactory.create(GrammarSpecification.FRANCE_ET_AL_AAAI2021, domain, repository)
         grammar_text = str(grammar)

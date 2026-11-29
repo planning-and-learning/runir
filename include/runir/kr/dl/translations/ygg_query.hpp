@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #ifndef RUNIR_KR_DL_TRANSLATIONS_YGG_QUERY_HPP_
 #define RUNIR_KR_DL_TRANSLATIONS_YGG_QUERY_HPP_
 

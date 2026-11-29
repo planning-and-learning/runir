@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "bindings.hpp"
 #include "pyrunir/module.hpp"
 
@@ -14,7 +17,7 @@ void bind_parser(nb::module_& m)
     m.def(
         "parse_classifier",
         [](const std::string& description, const tyr::formalism::PlanningDomain& domain, runir::kr::uns::Repository& repository)
-        { return runir::kr::uns::dl::parse_classifier(description, domain.get_domain(), repository); },
+        { return runir::kr::uns::dl::parse_classifier(description, domain.domain(), repository); },
         nb::arg("description"),
         nb::arg("domain"),
         nb::arg("repository"),

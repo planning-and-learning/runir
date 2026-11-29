@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "runir/kr/ps/base/formatter.hpp"
 
 #include "runir/kr/dl/semantics/formatter.hpp"

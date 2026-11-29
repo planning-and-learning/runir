@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 
 import gc
 from collections import Counter
@@ -82,7 +82,7 @@ def _planning_task_and_domain() -> tuple[LiftedPlanningTask, PlanningDomain]:
     data_dir = _blocksworld_data_dir()
     parser = Parser(data_dir / "domain.pddl", ParserOptions())
     planning_task = parser.parse_task(data_dir / "p-100-2.pddl", ParserOptions())
-    return planning_task, parser.get_domain()
+    return planning_task, parser.domain()
 
 
 def _ground_context_and_domain() -> tuple[GroundTaskContext, PlanningDomain, GroundTask]:
@@ -101,7 +101,7 @@ def _terminating_context_and_program() -> tuple[GroundTaskContext, PlanningDomai
     execution = ExecutionContext(1)
     ground_task = task.instantiate_ground_task(execution, GroundTaskInstantiationOptions()).task
     context = GroundTaskContext(
-        DomainContext(parser.get_domain()),
+        DomainContext(parser.domain()),
         GroundTaskSearchContext(ground_task, execution),
     )
     program = dl.parse_program(
@@ -117,14 +117,14 @@ def _terminating_context_and_program() -> tuple[GroundTaskContext, PlanningDomai
             (:do (:conditions) (:action "move") (:arguments here good) (:effects))))
           (:rule (:symbol second) (:expression (:source-memory m1) (:target-memory m2)
             (:do (:conditions) (:action "move") (:arguments here goal) (:effects)))))))""",
-        parser.get_domain(),
+        parser.domain(),
         context.domain_context.ext_repository,
     )
-    return context, parser.get_domain(), program
+    return context, parser.domain(), program
 
 
 def _repositories() -> tuple[PlanningDomain, ext.Repository]:
-    planning_domain = Parser(_blocksworld_data_dir() / "domain.pddl", ParserOptions()).get_domain()
+    planning_domain = Parser(_blocksworld_data_dir() / "domain.pddl", ParserOptions()).domain()
     dl_repository = DlRepository(planning_domain)
     repository = ext.Repository(dl_repository)
     return planning_domain, repository
@@ -502,7 +502,7 @@ def test_program_parser_rejects_missing_action() -> None:
     task_context, planning_domain, _ground_task = _ground_context_and_domain()
     with pytest.raises(
         UndefinedSymbolError,
-        match=rf"Undefined action in domain '{planning_domain.get_domain().name()}': missing-action",
+        match=rf"Undefined action in domain '{planning_domain.domain().name()}': missing-action",
     ):
         dl.parse_program(
             read_fixture("kr/ps/ext/execution/missing_action.program"),
@@ -549,7 +549,7 @@ def _check_ground_successor_callbacks() -> None:
     directory = data_root() / "classical" / "tests" / "gripper"
     parser = Parser(directory / "domain.pddl", ParserOptions())
     planning_task = parser.parse_task(directory / "test-1.pddl", ParserOptions())
-    planning_domain = parser.get_domain()
+    planning_domain = parser.domain()
     execution_context = ExecutionContext(1)
     lifted_task = Task(planning_task)
     task = lifted_task.instantiate_ground_task(execution_context, GroundTaskInstantiationOptions()).task
@@ -558,8 +558,8 @@ def _check_ground_successor_callbacks() -> None:
     context = GroundTaskContext(DomainContext(planning_domain), search)
     program = dl.parse_program(_SUCCESSOR_CALLBACK_PROGRAM, planning_domain, context.domain_context.ext_repository)
     expander = ext.GroundSuccessorExpander(context, program)
-    node = planning_module(search).get_initial_node(search.state_repository, search.axiom_evaluator)
-    initial = expander.initial_state(node.state())
+    node = search.state_repository.initial_node(search.axiom_evaluator)
+    initial = expander.initial_state(node.state().unpack())
     statistics = ext.ProgramSearchStatistics()
     actual: list[ext.GroundProgramExecutionStep] = []
 
@@ -584,11 +584,13 @@ def _check_ground_successor_callbacks() -> None:
     assert len(actual) > 1
     assert statistics.num_generated == len(actual) + 1
     assert statistics.num_expanded == 0
-    expected = planning_module(search).deterministic.get_successors(
-        search.successor_generator, search.state_repository, search.axiom_evaluator, node
+    expected = (
+        planning_module(search)
+        .deterministic.Environment(search.successor_generator, search.state_repository, search.axiom_evaluator)
+        .successors(node)
     )
     assert Counter((_transition(step).action, step.target.state().index()) for step in actual) == Counter(
-        (step.label(), step.node().state().pack().index())
+        (step.label().binding(), step.node().state().pack().index())
         for step in expected
         if expander.matching_rule(initial, step) is not None
     )
@@ -612,7 +614,7 @@ def _check_lifted_successor_callbacks() -> None:
     directory = data_root() / "classical" / "tests" / "gripper"
     parser = Parser(directory / "domain.pddl", ParserOptions())
     planning_task = parser.parse_task(directory / "test-1.pddl", ParserOptions())
-    planning_domain = parser.get_domain()
+    planning_domain = parser.domain()
     execution_context = ExecutionContext(1)
     lifted_task = Task(planning_task)
     task = lifted_task
@@ -620,8 +622,8 @@ def _check_lifted_successor_callbacks() -> None:
     context = LiftedTaskContext(DomainContext(planning_domain), search)
     program = dl.parse_program(_SUCCESSOR_CALLBACK_PROGRAM, planning_domain, context.domain_context.ext_repository)
     expander = ext.LiftedSuccessorExpander(context, program)
-    node = planning_module(search).get_initial_node(search.state_repository, search.axiom_evaluator)
-    initial = expander.initial_state(node.state())
+    node = search.state_repository.initial_node(search.axiom_evaluator)
+    initial = expander.initial_state(node.state().unpack())
     statistics = ext.ProgramSearchStatistics()
     actual: list[ext.LiftedProgramExecutionStep] = []
 
@@ -646,11 +648,13 @@ def _check_lifted_successor_callbacks() -> None:
     assert len(actual) > 1
     assert statistics.num_generated == len(actual) + 1
     assert statistics.num_expanded == 0
-    expected = planning_module(search).deterministic.get_successors(
-        search.successor_generator, search.state_repository, search.axiom_evaluator, node
+    expected = (
+        planning_module(search)
+        .deterministic.Environment(search.successor_generator, search.state_repository, search.axiom_evaluator)
+        .successors(node)
     )
     assert Counter((_transition(step).action, step.target.state().index()) for step in actual) == Counter(
-        (step.label(), step.node().state().pack().index())
+        (step.label().binding(), step.node().state().pack().index())
         for step in expected
         if expander.matching_rule(initial, step) is not None
     )
@@ -686,11 +690,9 @@ def test_ground_execution_views_own_their_task_and_program_contexts() -> None:
 
     expander = ext.GroundSuccessorExpander(task_context, program)
     search = task_context.search_context
-    initial = expander.initial_state(
-        planning_module(search).get_initial_node(search.state_repository, search.axiom_evaluator).state()
-    )
+    initial = expander.initial_state(search.state_repository.initial_node(search.axiom_evaluator).state().unpack())
     duplicate_initial = expander.initial_state(
-        planning_module(search).get_initial_node(search.state_repository, search.axiom_evaluator).state()
+        search.state_repository.initial_node(search.axiom_evaluator).state().unpack()
     )
     assert isinstance(initial, ext.ProgramStateGround)
     assert initial.call_stack() is None
@@ -731,9 +733,7 @@ def test_lifted_execution_views_and_proof_labels_survive_owner_destruction(mode:
 
     expander = ext.LiftedSuccessorExpander(task_context, program)
     initial = expander.initial_state(
-        planning_module(search_context)
-        .get_initial_node(search_context.state_repository, search_context.axiom_evaluator)
-        .state()
+        search_context.state_repository.initial_node(search_context.axiom_evaluator).state().unpack()
     )
     assert isinstance(initial, ext.ProgramStateLifted)
     assert initial.call_stack() is None

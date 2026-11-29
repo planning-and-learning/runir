@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "runir/kr/domain_context.hpp"
 
 #include "runir/kr/dl/repository.hpp"
@@ -16,7 +19,7 @@ namespace runir::kr
 DomainContextPtr DomainContext::create(const tyr::formalism::PlanningDomain& domain) { return DomainContextPtr(new DomainContext(domain)); }
 
 DomainContext::DomainContext(const tyr::formalism::PlanningDomain& domain) :
-    ext_repository(std::make_shared<runir::kr::ps::ext::Repository>(std::make_shared<runir::kr::dl::ConstructorRepository>(domain.get_repository()))),
+    ext_repository(std::make_shared<runir::kr::ps::ext::Repository>(std::make_shared<runir::kr::dl::ConstructorRepository>(domain.repository()))),
     base_repository(std::make_shared<runir::kr::ps::base::Repository>(ext_repository->get_ptr<runir::kr::dl::ConstructorRepository>())),
     icp_repository(std::make_shared<runir::kr::ps::icp::Repository>(ext_repository->get_ptr<runir::kr::dl::ConstructorRepository>())),
     uns_repository(std::make_shared<runir::kr::uns::Repository>(ext_repository->get_ptr<runir::kr::dl::ConstructorRepository>()))
