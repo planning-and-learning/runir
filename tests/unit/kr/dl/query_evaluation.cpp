@@ -530,7 +530,7 @@ void check_distance_queries()
 void check_cached_queries()
 {
     const auto search = query_search_context<tyr::GroundTag>();
-    const auto state = tyr::planning::share(*search->state_repository, tyr::planning::initial_state(*search->state_repository, *search->axiom_evaluator));
+    const auto state = search->state_repository->share(search->state_repository->initial_state(*search->axiom_evaluator));
     auto repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
     auto other_repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
     auto& repo = *repository;
@@ -972,7 +972,7 @@ template<tyr::TaskKind Kind>
 void check_query_cache_across_bindings()
 {
     const auto search = query_search_context<Kind>();
-    const auto state = tyr::planning::share(*search->state_repository, tyr::planning::initial_state(*search->state_repository, *search->axiom_evaluator));
+    const auto state = search->state_repository->share(search->state_repository->initial_state(*search->axiom_evaluator));
     const auto domain = search->task->domain().domain();
     auto repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
     auto builder = kr::dl::semantics::Builder();
@@ -1183,7 +1183,7 @@ void check_query_object_views()
     }();
     ASSERT_TRUE(task);
     const auto search = datasets::TaskSearchContext<Kind>::create(task, execution);
-    const auto state = tyr::planning::share(*search->state_repository, tyr::planning::initial_state(*search->state_repository, *search->axiom_evaluator));
+    const auto state = search->state_repository->share(search->state_repository->initial_state(*search->axiom_evaluator));
     auto constructors = std::make_shared<kr::dl::ConstructorRepository>(task->repository());
     auto denotations = kr::dl::semantics::DenotationRepository(task->repository());
     auto builder = kr::dl::semantics::Builder {};
@@ -1505,7 +1505,7 @@ TEST(RunirQueries, StaticnessIsInferredAndSerializedWithoutChangingIdentity)
 TEST(RunirQueries, CachedRenameSharesRowsWithoutChangingSchemasAndHandlesNullaryJoins)
 {
     const auto search = query_search_context<tyr::GroundTag>();
-    const auto state = tyr::planning::share(*search->state_repository, tyr::planning::initial_state(*search->state_repository, *search->axiom_evaluator));
+    const auto state = search->state_repository->share(search->state_repository->initial_state(*search->axiom_evaluator));
     const auto domain = search->task->domain().domain();
     auto repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
     auto builder = kr::dl::semantics::Builder();
@@ -1631,7 +1631,7 @@ TEST(RunirQueries, QueryResultIdentityIncludesOrderedSchemaAndUnorderedRows)
 TEST(RunirQueries, PersistentRenameSurvivesIntermediateResetAndConstructorRelease)
 {
     const auto search = query_search_context<tyr::GroundTag>();
-    const auto state = tyr::planning::share(*search->state_repository, tyr::planning::initial_state(*search->state_repository, *search->axiom_evaluator));
+    const auto state = search->state_repository->share(search->state_repository->initial_state(*search->axiom_evaluator));
     const auto domain = search->task->domain().domain();
     auto constructors = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
     auto builder = kr::dl::semantics::Builder {};

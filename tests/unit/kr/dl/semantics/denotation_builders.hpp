@@ -65,7 +65,7 @@ struct Words
 
     /// The builder interned.
     template<typename T>
-    auto insert(const urd::builder<T, runir::kr::dl::semantics::DenotationRepository>& builder)
+    auto insert(urd::builder<T, runir::kr::dl::semantics::DenotationRepository>& builder)
     { return repository.insert(builder, storage.records()).first; }
 };
 

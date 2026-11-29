@@ -148,7 +148,7 @@ TEST(RunirTests, BaseMatchingDistinguishesCollidingStateIdsAcrossStorage)
 
     const auto target_repository = tyr::planning::StateRepository<tyr::GroundTag>::create(task);
     const auto source = initial.state().pack().unpack();
-    const auto target = tyr::planning::share(*target_repository, tyr::planning::intern(*target_repository, successor->node().state()));
+    const auto target = target_repository->share(target_repository->insert(successor->node().state()));
     ASSERT_EQ(source.pack().index(), target.pack().index());
     ASSERT_NE(source, target);
     EXPECT_TRUE(expander.matching_rule(source, target));
@@ -213,7 +213,7 @@ TEST(RunirTests, BaseFindSolutionUsesOnlyImmediateOutcomesAndUniversalUsesAll)
     EXPECT_FALSE(bounded.plan);
     ASSERT_TRUE(bounded.graph);
     EXPECT_EQ(bounded.graph->num_vertices(), 1);
-    EXPECT_EQ(tyr::planning::num_states(*bounded_search->state_repository), 2);
+    EXPECT_EQ(bounded_search->state_repository->size<::tyr::planning::State<tyr::GroundTag>>(), 2);
     EXPECT_EQ(bounded.statistics.num_expanded, 1);
     // The first move stays in the current room: it is generated but rejected by sketch matching.
     EXPECT_EQ(bounded.statistics.num_generated, 2);
@@ -310,14 +310,14 @@ void check_base_successor_early_stop(const datasets::TaskSearchContextPtr<Kind>&
     EXPECT_FALSE(expander.for_each_successor(initial.state(), statistics, emit_one, [] { return true; }));
     EXPECT_EQ(statistics.num_generated, 0);
     EXPECT_EQ(num_emitted, 0);
-    EXPECT_EQ(tyr::planning::num_states(*search->state_repository), 1);
+    EXPECT_EQ(search->state_repository->template size<::tyr::planning::State<Kind>>(), 1);
     EXPECT_EQ(count_bindings(), initial_binding_count);
 
     auto stop_polls = 0;
     EXPECT_FALSE(expander.for_each_successor(initial.state(), statistics, emit_one, [&] { return ++stop_polls >= 2; }));
     EXPECT_EQ(statistics.num_generated, 0);
     EXPECT_EQ(num_emitted, 0);
-    EXPECT_EQ(tyr::planning::num_states(*search->state_repository), 1);
+    EXPECT_EQ(search->state_repository->template size<::tyr::planning::State<Kind>>(), 1);
     EXPECT_EQ(count_bindings(), initial_binding_count);
 
     auto rejected_search = datasets::TaskSearchContext<Kind>::create(task, ygg::ExecutionContext::create(1));
@@ -333,10 +333,10 @@ void check_base_successor_early_stop(const datasets::TaskSearchContextPtr<Kind>&
             ADD_FAILURE() << "Unexpected accepted successor";
             return false;
         },
-        [&] { return tyr::planning::num_states(*rejected_search->state_repository) > 1; }));
+        [&] { return rejected_search->state_repository->template size<::tyr::planning::State<Kind>>() > 1; }));
     EXPECT_GE(rejected_statistics.num_generated, 1);
     EXPECT_LT(rejected_statistics.num_generated, num_bindings);
-    EXPECT_EQ(tyr::planning::num_states(*rejected_search->state_repository), 2);
+    EXPECT_EQ(rejected_search->state_repository->template size<::tyr::planning::State<Kind>>(), 2);
     EXPECT_EQ(count_bindings(), initial_binding_count);
     rejected_statistics = {};
     EXPECT_TRUE(rejecting_expander.for_each_successor(
@@ -356,7 +356,7 @@ void check_base_successor_early_stop(const datasets::TaskSearchContextPtr<Kind>&
     EXPECT_EQ(num_emitted, 1);
     EXPECT_GE(generated, 1);
     EXPECT_LT(generated, num_bindings);
-    EXPECT_EQ(tyr::planning::num_states(*search->state_repository), 2);
+    EXPECT_EQ(search->state_repository->template size<::tyr::planning::State<Kind>>(), 2);
     EXPECT_EQ(count_bindings(), initial_binding_count + (std::same_as<Kind, tyr::LiftedTag> ? 1 : 0));
 
     num_emitted = 0;

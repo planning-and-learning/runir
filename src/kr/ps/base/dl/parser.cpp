@@ -47,7 +47,7 @@ inline constexpr auto sketch_capabilities = LanguageCapabilities { "sketches", f
 
 /// A builder interned through the repository, with scratch records from `builder`.
 template<typename T>
-auto intern(runir::kr::ps::base::Repository& repository, runir::kr::ps::base::Builder& builder, const urd::builder<T, runir::kr::ps::base::Repository>& built)
+auto intern(runir::kr::ps::base::Repository& repository, runir::kr::ps::base::Builder& builder, urd::builder<T, runir::kr::ps::base::Repository>& built)
 { return repository.insert(built, builder).first; }
 
 auto parse_feature(

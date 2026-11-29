@@ -126,7 +126,7 @@ std::unique_ptr<StateGraph<Kind>> build_state_graph(const StateGraphEventHandler
             return it->second;
 
         // The state, which holds its axiom closure, registered in the target repository.
-        auto state = urd::resolve(*tyr::planning::intern(target_repository, packed.unpack()), target_repository).pack();
+        auto state = urd::resolve(*target_repository.insert(packed.unpack()), target_repository).pack();
         const auto [it, inserted] = states.insert(state);
         const auto vertex = static_cast<VertexIndex>(states.position(it));
         if (inserted)

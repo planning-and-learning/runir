@@ -87,7 +87,7 @@ TEST(RunirTests, ComparisonsAndConstantsEvaluateAndFormat)
 {
     auto search = make_gripper_ground_context();
     const auto& task = search->task;
-    const auto state = tyr::planning::share(*search->state_repository, tyr::planning::initial_state(*search->state_repository, *search->axiom_evaluator));
+    const auto state = search->state_repository->share(search->state_repository->initial_state(*search->axiom_evaluator));
 
     auto repository = std::make_shared<runir::kr::dl::ConstructorRepository>(task->repository());
     auto& repo = *repository;
@@ -176,7 +176,7 @@ TEST(RunirTests, ArithmeticAndLogicalOperatorsEvaluateAndFormat)
 {
     auto search = make_gripper_ground_context();
     const auto& task = search->task;
-    const auto state = tyr::planning::share(*search->state_repository, tyr::planning::initial_state(*search->state_repository, *search->axiom_evaluator));
+    const auto state = search->state_repository->share(search->state_repository->initial_state(*search->axiom_evaluator));
 
     auto repository = std::make_shared<runir::kr::dl::ConstructorRepository>(task->repository());
     auto& repo = *repository;

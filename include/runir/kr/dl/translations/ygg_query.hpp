@@ -111,7 +111,7 @@ public:
 
 private:
     template<typename Tag>
-    YggQuery insert(const urd::builder<runir::kr::database::Query<Tag>, runir::kr::database::QueryRepository>& built)
+    YggQuery insert(urd::builder<runir::kr::database::Query<Tag>, runir::kr::database::QueryRepository>& built)
     { return runir::kr::database::insert_query(m_repository, m_builder, built); }
 
     template<typename Tag>

@@ -140,7 +140,7 @@ auto parse_head_feature(const ast::HeadFeature<Category>& feature, tyr::formalis
 }
 
 template<typename T>
-auto intern(Repository& repository, runir::kr::ps::ext::Builder& builder, const urd::builder<T, Repository>& built)
+auto intern(Repository& repository, runir::kr::ps::ext::Builder& builder, urd::builder<T, Repository>& built)
 { return repository.insert(built, builder).first; }
 
 template<typename T>
@@ -565,10 +565,7 @@ call_argument_signature_counts(const ast::CallRule& rule, const FeatureSymbolSet
 }
 
 template<RuleKind Kind>
-auto intern_rule_variant(Repository& repository,
-                         runir::kr::ps::ext::Builder& builder,
-                         const urd::builder<Rule<Kind>, Repository>& built,
-                         const std::string& symbol)
+auto intern_rule_variant(Repository& repository, runir::kr::ps::ext::Builder& builder, urd::builder<Rule<Kind>, Repository>& built, const std::string& symbol)
 {
     const auto rule = intern(repository, builder, built);
     auto variant_data = runir::kr::ps::ext::checkout<ps::Rule<ExtFamilyTag>>(builder);

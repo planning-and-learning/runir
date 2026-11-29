@@ -439,7 +439,7 @@ void expect_lazy_do_successors()
         auto expander = kr::ps::ext::SuccessorExpander<Kind>(task_context, program);
         const auto planning_node = initial_planning_node(expander);
         const auto initial = expander.initial_state(planning_node.state());
-        ASSERT_EQ(tyr::planning::num_states(states), 1);
+        ASSERT_EQ(states.template size<::tyr::planning::State<Kind>>(), 1);
         const auto count_bindings = [&]
         {
             size_t count = 0;
@@ -449,7 +449,7 @@ void expect_lazy_do_successors()
         };
         const auto initial_binding_count = count_bindings();
         EXPECT_TRUE(collect_steps(expander, initial, false, [] { return true; }).empty());
-        EXPECT_EQ(tyr::planning::num_states(states), 1);
+        EXPECT_EQ(states.template size<::tyr::planning::State<Kind>>(), 1);
 
         const auto steps = collect_steps(expander, initial);
         if constexpr (std::same_as<Kind, tyr::LiftedTag>)
@@ -460,12 +460,12 @@ void expect_lazy_do_successors()
         {
             // Only ball2's two pick bindings construct states. Other balls and
             // the unrelated move schema must not be expanded before filtering.
-            EXPECT_EQ(tyr::planning::num_states(states), 3);
+            EXPECT_EQ(states.template size<::tyr::planning::State<Kind>>(), 3);
         }
         else if (scenario < 4 || scenario == 5)
         {
             // A nonempty argument denotation can still reject every candidate.
-            EXPECT_EQ(tyr::planning::num_states(states), 1);
+            EXPECT_EQ(states.template size<::tyr::planning::State<Kind>>(), 1);
         }
         if (scenario == 0 || scenario == 4)
         {
@@ -547,7 +547,7 @@ void expect_control_only_steps_do_not_generate_planning_successors()
     auto expander = kr::ps::ext::SuccessorExpander<Kind>(task_context, program);
     const auto planning_node = initial_planning_node(expander);
     const auto initial = expander.initial_state(planning_node.state());
-    ASSERT_EQ(tyr::planning::num_states(states), 1);
+    ASSERT_EQ(states.template size<::tyr::planning::State<Kind>>(), 1);
     const auto steps = collect_steps(expander, initial);
     ASSERT_EQ(steps.size(), 4);
     for (const auto& step : steps)
@@ -564,13 +564,13 @@ void expect_control_only_steps_do_not_generate_planning_successors()
             EXPECT_FALSE(expander.apply(step.get_target(), step.rule.value()));
         }
     }
-    EXPECT_EQ(tyr::planning::num_states(states), 1);
+    EXPECT_EQ(states.template size<::tyr::planning::State<Kind>>(), 1);
     for (const auto universal : { false, true })
     {
         auto options = kr::ps::ext::ProgramSearchOptions<Kind> {};
         options.universal = universal;
         EXPECT_EQ(kr::ps::ext::find_solution(task_context, program, options).status, kr::ps::ProofStatus::FAILURE);
-        EXPECT_EQ(tyr::planning::num_states(states), 1);
+        EXPECT_EQ(states.template size<::tyr::planning::State<Kind>>(), 1);
     }
     auto& search = *task_context->search_context;
     const auto successors = runir::datasets::labeled_successor_nodes(search, planning_node);
@@ -735,7 +735,7 @@ void expect_unknown_action_rejected_during_preparation()
     kr::ps::ext::canonicalize(module_data);
     const auto module_ = repository.insert(module_data).first;
     const auto program = create_program(repository, module_, { module_ });
-    const auto num_states = tyr::planning::num_states(*task_context->search_context->state_repository);
+    const auto num_states = task_context->search_context->state_repository->template size<::tyr::planning::State<Kind>>();
     try
     {
         auto expander = kr::ps::ext::SuccessorExpander<Kind>(task_context, program);
@@ -748,7 +748,7 @@ void expect_unknown_action_rejected_during_preparation()
         else
             EXPECT_EQ(std::string(error.what()), "Do rule: action schema does not exist in the domain.");
     }
-    EXPECT_EQ(tyr::planning::num_states(*task_context->search_context->state_repository), num_states);
+    EXPECT_EQ(task_context->search_context->state_repository->template size<::tyr::planning::State<Kind>>(), num_states);
 }
 
 template<tyr::TaskKind Kind>
@@ -866,7 +866,7 @@ void expect_query_action_contracts()
         {
             ASSERT_EQ(steps.size(), 1);
             EXPECT_EQ(steps.front().status, kr::ps::ProgramOutcome::NO_APPLICABLE_ACTION);
-            EXPECT_EQ(tyr::planning::num_states(*task_context->search_context->state_repository), 1);
+            EXPECT_EQ(task_context->search_context->state_repository->template size<::tyr::planning::State<Kind>>(), 1);
             continue;
         }
         ASSERT_EQ(steps.size(), 2);
@@ -917,7 +917,7 @@ void expect_callback_selection_stops_after_selected_rule()
         ASSERT_EQ(steps.size(), choose ? 2 : 1);
         for (const auto& step : steps)
             EXPECT_EQ(step.get_target().module_state().memory_state().name(), "selected");
-        EXPECT_EQ(tyr::planning::num_states(*task_context->search_context->state_repository), 1);
+        EXPECT_EQ(task_context->search_context->state_repository->template size<::tyr::planning::State<Kind>>(), 1);
         EXPECT_THROW(collect_steps(expander, initial), std::logic_error);
     }
 }
@@ -1024,14 +1024,14 @@ void expect_callback_sketch_order_and_cancellation()
         EXPECT_FALSE(expander.for_each_successor(initial, statistics, emit, [] { return true; }));
         EXPECT_TRUE(selected.empty());
         EXPECT_EQ(statistics.num_generated, 0);
-        EXPECT_EQ(tyr::planning::num_states(states), 1);
+        EXPECT_EQ(states.template size<::tyr::planning::State<Kind>>(), 1);
         EXPECT_EQ(count_bindings(), initial_binding_count);
-        const auto stop = [&] { return cancelled && tyr::planning::num_states(states) > 1; };
+        const auto stop = [&] { return cancelled && states.template size<::tyr::planning::State<Kind>>() > 1; };
         EXPECT_FALSE(expander.for_each_successor(initial, statistics, emit, stop));
         if (cancelled)
         {
             EXPECT_TRUE(selected.empty());
-            EXPECT_EQ(tyr::planning::num_states(states), 2);
+            EXPECT_EQ(states.template size<::tyr::planning::State<Kind>>(), 2);
             EXPECT_EQ(count_bindings(), initial_binding_count);
             continue;
         }
@@ -1120,7 +1120,7 @@ void expect_query_action_nullary_binding()
         if (empty)
         {
             EXPECT_EQ(steps.front().status, kr::ps::ProgramOutcome::NO_APPLICABLE_ACTION);
-            EXPECT_EQ(tyr::planning::num_states(*task_context->search_context->state_repository), 1);
+            EXPECT_EQ(task_context->search_context->state_repository->template size<::tyr::planning::State<Kind>>(), 1);
         }
         else
         {
@@ -1172,7 +1172,7 @@ void expect_callback_expansion_counts()
             const auto initial = expander.initial_state(planning_node.state());
             const auto steps = collect_steps(expander, initial, !complete);
             counts.push_back(steps.size());
-            state_counts.push_back(tyr::planning::num_states(*task_context->search_context->state_repository) - 1);
+            state_counts.push_back(task_context->search_context->state_repository->template size<::tyr::planning::State<Kind>>() - 1);
             if constexpr (std::same_as<Kind, tyr::LiftedTag>)
             {
                 const auto& task = task_context->search_context->task;

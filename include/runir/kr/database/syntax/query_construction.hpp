@@ -77,7 +77,7 @@ void prepare_for_insert(const QueryRepository& repository, urd::data<Query<>>& d
 
 /// Interns a built query (prepared: prepare_for_insert), then its heterogeneous root.
 template<typename Tag>
-QueryView<> insert_query(QueryRepository& repository, QueryBuilder& builder, const urd::builder<Query<Tag>, QueryRepository>& built)
+QueryView<> insert_query(QueryRepository& repository, QueryBuilder& builder, urd::builder<Query<Tag>, QueryRepository>& built)
 {
     auto root = checkout<Query<>>(builder);
     urd::store(root->variant, repository.insert(built, builder).first);

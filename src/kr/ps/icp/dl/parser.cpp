@@ -34,7 +34,7 @@ using runir::kr::parser::ext_constructors::ModuleReferences;
 using runir::kr::parser::ext_constructors::parse;
 
 template<typename T>
-auto intern(Repository& repository, Builder& builder, const urd::builder<T, Repository>& built)
+auto intern(Repository& repository, Builder& builder, urd::builder<T, Repository>& built)
 { return repository.insert(built, builder).first; }
 
 using runir::kr::parser::observations::append_conditions;

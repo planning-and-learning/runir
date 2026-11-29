@@ -250,7 +250,7 @@ std::unique_ptr<StateGraph<Kind>> build_state_graph(TaskSearchContext<Kind>& con
         if (concrete_state == concrete_states.end())
             throw std::logic_error("Equivalence graph construction left a hole in the state vertex indices.");
         // The state, which holds its axiom closure, registered in the context's repository.
-        auto state = urd::resolve(*tyr::planning::intern(*context.state_repository, concrete_state->second.unpack()), *context.state_repository).pack();
+        auto state = urd::resolve(*context.state_repository->insert(concrete_state->second.unpack()), *context.state_repository).pack();
         assert(state_vertices.size() == vertex);
         state_vertices.push_back(urd::data<StateGraphVertexLabel<Kind>> { std::move(state) });
         state_to_equivalence.push_back(get_or_create_equivalence_vertex(get_assignment(concrete_state->second).representative));

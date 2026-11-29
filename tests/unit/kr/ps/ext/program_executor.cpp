@@ -1224,7 +1224,7 @@ void check_state_memorization()
             EXPECT_EQ(result.graph->num_edges(), mode == Mode::ALL ? 5 : 3);
             EXPECT_EQ(result.open_states.empty(), mode != Mode::ALL);
             EXPECT_EQ(result.task_context_owner->execution_repository->template size<kr::ps::ext::ProgramState<Kind>>(), result.graph->num_vertices());
-            EXPECT_EQ(tyr::planning::num_states(*result.task_context_owner->search_context->state_repository), mode == Mode::ALL ? 4 : 3);
+            EXPECT_EQ(result.task_context_owner->search_context->state_repository->template size<::tyr::planning::State<Kind>>(), mode == Mode::ALL ? 4 : 3);
             EXPECT_EQ(result.plan.has_value(), !universal);
             if (result.plan)
             {
@@ -1441,7 +1441,7 @@ void check_state_memorization()
         EXPECT_EQ(result.graph->num_vertices(), mode == Mode::ALL ? 8 : 5);
         EXPECT_EQ(result.task_context_owner->execution_repository->template size<kr::ps::ext::ProgramState<Kind>>(),
                   result.graph->num_vertices() + (mode == Mode::CHOICE ? 1 : 0));
-        EXPECT_EQ(tyr::planning::num_states(*result.task_context_owner->search_context->state_repository), mode == Mode::ALL ? 4 : 3);
+        EXPECT_EQ(result.task_context_owner->search_context->state_repository->template size<::tyr::planning::State<Kind>>(), mode == Mode::ALL ? 4 : 3);
     }
 }
 

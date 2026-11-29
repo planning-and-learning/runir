@@ -124,7 +124,7 @@ TEST(StateGraphTest, LabelsDoNotRetainUnpackedBuilders)
             return single_state_graph(node.state().pack());
         }();
         {
-            const auto recycled_builder = tyr::planning::state_builder(*context->state_repository);
+            const auto recycled_builder = context->state_repository->state_builder();
             EXPECT_EQ(&recycled_builder->numeric_storage.values, released_storage);
         }
         const auto annotated = datasets::annotate_state_graph(*context, graph, datasets::StateGraphCostMode::UNIT_COST);

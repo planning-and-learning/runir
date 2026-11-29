@@ -35,7 +35,7 @@ using runir::kr::parser::ext_constructors::LanguageCapabilities;
 
 /// A builder interned through the repository, with scratch records from `builder`.
 template<typename T>
-auto intern(runir::kr::uns::Repository& repository, runir::kr::uns::Builder& builder, const urd::builder<T, runir::kr::uns::Repository>& built)
+auto intern(runir::kr::uns::Repository& repository, runir::kr::uns::Builder& builder, urd::builder<T, runir::kr::uns::Repository>& built)
 { return repository.insert(built, builder).first; }
 
 auto parse_feature(const runir::kr::uns::dl::ast::BooleanFeature& node,
