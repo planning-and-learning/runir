@@ -603,7 +603,7 @@ auto find_module(const urd::Store<urd::map<std::string, urd::index<ModuleSymbol<
 auto find_action(tyr::formalism::DomainView domain, const std::string& name)
 {
     for (const auto action : domain.actions())
-        if (tyr::formalism::name_of(action) == name)
+        if (action.name() == name)
             return std::optional(action);
     return std::optional<tyr::formalism::ActionVariantView<tyr::LiftedTag>> {};
 }

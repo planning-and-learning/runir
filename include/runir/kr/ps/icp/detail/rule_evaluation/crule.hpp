@@ -26,7 +26,7 @@ class RuleEvaluator<Kind, CruleTag>
     static Action resolve_action(TaskContext<Kind>& task, RuleView<CruleTag> rule)
     {
         for (const auto action : task.search_context->task->task().domain().actions())
-            if (tyr::formalism::name_of(action).str() == rule.action_name())
+            if (action.name().str() == rule.action_name())
                 return action;
         throw std::invalid_argument("Unknown ICP action schema.");
     }

@@ -221,7 +221,7 @@ lower_module(const ast::Module& module, tyr::formalism::DomainView domain, Repos
                         initialize_rule(*rule, concrete, entry);
                         auto action = std::optional<tyr::formalism::ActionVariantView<tyr::LiftedTag>> {};
                         for (const auto candidate : domain.actions())
-                            if (tyr::formalism::name_of(candidate) == concrete.action.text)
+                            if (candidate.name() == concrete.action.text)
                             {
                                 action = candidate;
                                 break;

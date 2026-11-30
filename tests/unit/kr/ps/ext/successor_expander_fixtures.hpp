@@ -831,7 +831,7 @@ void expect_query_action_contracts()
                 {
                     if constexpr (std::same_as<Tag, kr::ps::ext::ActionTag>)
                         for (const auto action : task_context->search_context->task->task().domain().actions())
-                            if (tyr::formalism::name_of(action).str() == concrete.action_name())
+                            if (action.name().str() == concrete.action_name())
                             {
                                 const auto evaluator = kr::ps::ext::detail::ActionRuleEvaluator<Kind>(concrete, rule, action);
                                 const auto count =
