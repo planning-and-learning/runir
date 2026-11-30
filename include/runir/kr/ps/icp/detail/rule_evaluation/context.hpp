@@ -25,7 +25,7 @@ struct RuleEvaluationContext<IcpFamilyTag, Kind, void, tyr::planning::SharedStat
 
     auto make_dl_context(icp::ProgramStateView<Kind> source) { return workspace->get_environment().make_dl_context(planning_state, source.registers()); }
 
-    template<ygg::RowViewConcept<tyr::formalism::Action<tyr::LiftedTag>> Binding>
+    template<ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
     auto make_dl_transition_context(icp::ProgramStateView<Kind> source,
                                     const runir::datasets::LabeledPlanningNode<Kind, tyr::planning::SharedStateBuilderView<Kind>, Binding>& candidate)
     { return workspace->get_environment().make_dl_transition_context(planning_state, candidate.node().state(), source.registers(), source.registers()); }

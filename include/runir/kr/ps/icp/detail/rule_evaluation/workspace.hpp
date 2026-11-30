@@ -80,7 +80,7 @@ public:
         const auto stored_registers = m_task->dl_denotation_repository->insert(*registers).first;
         auto histories = checkout<Histories>(m_task->icp_control_builder);
         for (std::size_t i = 0; i < module.template features<Concept>().size(); ++i)
-            urd::append(histories->concepts, m_task->dl_denotation_repository->view(m_empty));
+            histories->concepts.push_back(m_task->dl_denotation_repository->view(m_empty));
         auto data = urd::data<ProgramState<Kind>> {};
         data.program = m_program.index();
         data.state = state.pack().index();
@@ -98,7 +98,7 @@ public:
         const auto previous = state.histories().concepts();
         histories->concepts.clear();
         for (const auto concept_ : previous)
-            urd::append(histories->concepts, concept_);
+            histories->concepts.push_back(concept_);
         const auto features = m_program.entry_mod().template features<Concept>();
         m_changed.clear();
         bool progress = !binding;
@@ -125,7 +125,7 @@ public:
                             break;
                         }
                 entered->get() |= previous[i].value();
-                urd::store(histories->concepts[i], m_task->dl_denotation_repository->insert(*entered, m_task->dl_builder.records()).first);
+                histories->concepts[i] = m_task->dl_denotation_repository->insert(*entered, m_task->dl_builder.records()).first;
             }
         }
         if (!progress)
@@ -133,7 +133,7 @@ public:
         // Reset after admission and accumulation, including predecessors entering in this step.
         for (const auto i : m_changed)
             for (const auto predecessor : m_reset_predecessors[i])
-                urd::store(histories->concepts[predecessor], m_task->dl_denotation_repository->view(m_empty));
+                histories->concepts[predecessor] = m_task->dl_denotation_repository->view(m_empty);
         return m_task->icp_control_repository->insert(*histories, m_task->icp_control_builder).first;
     }
 };

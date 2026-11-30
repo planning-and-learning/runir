@@ -143,7 +143,7 @@ auto parse(const ast::DerivationRule<Category>& node, tyr::formalism::DomainView
                                             {
                                                 for (const auto& symbol : node.rhs)
                                                     data.rhs.push_back(parse(symbol, domain, context));
-                                                urd::store(data.lhs, parse(node.lhs, domain, context));
+                                                data.lhs = parse(node.lhs, domain, context);
                                             });
 }
 
@@ -152,7 +152,7 @@ void append_derivation_rule(std::vector<urd::child<DerivationRule<Category>, Con
                             const ast::DerivationRule<Category>& node,
                             tyr::formalism::DomainView domain,
                             const ConstructorContext& context)
-{ urd::append(rules, parse(node, domain, context)); }
+{ rules.push_back(parse(node, domain, context)); }
 
 void append_derivation_rule(urd::builder<GrammarTag, ConstructorRepository>& data,
                             const ast::DerivationRuleVariant& node,
@@ -210,15 +210,15 @@ auto parse_grammar_impl(const std::string& description, tyr::formalism::DomainVi
 
     auto data = runir::kr::dl::grammar::checkout<GrammarTag>(builder);
 
-    urd::store(data->concept_start, parse_fixed_start<ConceptTag>(domain, context));
-    urd::store(data->role_start, parse_fixed_start<RoleTag>(domain, context));
-    urd::store(data->boolean_start, parse_fixed_start<BooleanTag>(domain, context));
-    urd::store(data->numerical_start, parse_fixed_start<NumericalTag>(domain, context));
+    data->concept_start = parse_fixed_start<ConceptTag>(domain, context);
+    data->role_start = parse_fixed_start<RoleTag>(domain, context);
+    data->boolean_start = parse_fixed_start<BooleanTag>(domain, context);
+    data->numerical_start = parse_fixed_start<NumericalTag>(domain, context);
 
     for (const auto& rule : ast.rules)
         append_derivation_rule(*data, rule, domain, context);
 
-    urd::store(data->domain, domain);
+    data->domain = domain;
     return repository.insert(*data, builder).first;
 }
 

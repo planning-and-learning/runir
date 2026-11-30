@@ -49,7 +49,7 @@ struct ProgramProofResults
     ProofStatus status = ProofStatus::SUCCESS;
     runir::kr::TaskContextPtr<Kind> task_context_owner;
     std::shared_ptr<ProgramProofGraph<IcpFamilyTag, Kind>> graph;
-    std::optional<tyr::planning::PlanView<tyr::planning::DeterministicTag, Kind>> plan = std::nullopt;
+    std::optional<tyr::planning::PlanView<tyr::DeterministicTag, Kind>> plan = std::nullopt;
     runir::VertexIndexList deadend_states;
     runir::VertexIndexList open_states;
     runir::VertexIndexList cycle;

@@ -67,7 +67,7 @@ public:
              urd::ViewOf<ProgramState<Kind>> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
              tyr::planning::StateBuilderViewConcept<Kind> Candidate,
-             ygg::RowViewConcept<tyr::formalism::Action<tyr::LiftedTag>> Binding>
+             ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
     bool matches(RuleEvaluationContext<ExtFamilyTag, Kind, Storage, PlanningState, EvaluationPolicy>& context,
                  State state,
                  const runir::datasets::LabeledPlanningNode<Kind, Candidate, Binding>& candidate) const

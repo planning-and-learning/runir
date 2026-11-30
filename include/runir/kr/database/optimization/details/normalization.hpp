@@ -225,8 +225,8 @@ class Normalizer
         return m_build.template make<Tag>(
             [&](auto& filtered)
             {
-                urd::build_member(filtered, condition(data), m_build.repository());
-                urd::store(filtered.operand, arg);
+                filtered = condition(data);
+                filtered.operand = arg;
             });
     }
 

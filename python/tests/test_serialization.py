@@ -58,26 +58,26 @@ def test_runir_preserves_tyr_field_enum_identity() -> None:
             "-c",
             """
 from pytyr import formalism
-fields = formalism.RowActionLifted.Fields
+fields = formalism.RowActionVariantLifted.Fields
 import pyrunir
-assert formalism.RowActionLifted.Fields is fields
+assert formalism.RowActionVariantLifted.Fields is fields
 """,
         ],
         check=True,
     )
 
 
-@pytest.mark.parametrize("native_type", ["Rule", "RowActionLifted", "RowPredicateFluent"])
+@pytest.mark.parametrize("native_type", ["Rule", "RowActionVariantLifted", "RowPredicateFluent"])
 def test_matching_field_enums_are_accepted_by_their_library(native_type: str) -> None:
     dictionaries = Dictionaries()
     if native_type == "Rule":
         dictionaries.register_table(base.RuleBase, "selected", "s", fields=[base.RuleBase.Fields.symbol])
         assert dictionaries.table(base.RuleBase) == []
-    elif native_type == "RowActionLifted":
+    elif native_type == "RowActionVariantLifted":
         dictionaries.register_table(
-            formalism.RowActionLifted, "selected", "s", fields=[formalism.RowActionLifted.Fields.values]
+            formalism.RowActionVariantLifted, "selected", "s", fields=[formalism.RowActionVariantLifted.Fields.values]
         )
-        assert dictionaries.table(formalism.RowActionLifted) == []
+        assert dictionaries.table(formalism.RowActionVariantLifted) == []
     else:
         dictionaries.register_table(
             formalism.RowPredicateFluent,

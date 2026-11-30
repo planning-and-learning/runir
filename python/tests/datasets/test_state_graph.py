@@ -10,7 +10,7 @@ import pytest
 from fixture_utils import load_fixture
 from pypddl.formalism import ParserOptions
 from pypddl_datasets import data_root
-from pytyr.formalism import Parser, RowActionLifted
+from pytyr.formalism import Parser, RowActionVariantLifted
 from pytyr.planning.ground import State as GroundPackedState
 from pytyr.planning.lifted import GroundTaskInstantiationOptions, State as LiftedPackedState, Task
 from pyyggdrasil.execution import ExecutionContext
@@ -104,7 +104,7 @@ def test_ground_state_graph_labels_own_packed_states_and_action_bindings(gripper
     edge_label = graph.edge_value(graph.edges()[0])
 
     assert isinstance(edge_label, StateGraphEdgeLabelData)
-    assert isinstance(edge_label.action, RowActionLifted)
+    assert isinstance(edge_label.action, RowActionVariantLifted)
     states = [graph.vertex_value(vertex).state for vertex in graph.vertices()]
     for state in states:
         assert isinstance(state, GroundPackedState)
@@ -128,7 +128,7 @@ def test_lifted_state_graph_labels_own_packed_states_and_action_bindings(gripper
     edge_label = graph.edge_value(graph.edges()[0])
 
     assert isinstance(edge_label, StateGraphEdgeLabelData)
-    assert isinstance(edge_label.action, RowActionLifted)
+    assert isinstance(edge_label.action, RowActionVariantLifted)
     states = [graph.vertex_value(vertex).state for vertex in graph.vertices()]
     for state in states:
         assert isinstance(state, LiftedPackedState)

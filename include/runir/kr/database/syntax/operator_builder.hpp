@@ -48,8 +48,8 @@ public:
         return make<Tag>(
             [&](auto& data)
             {
-                urd::store(data.left_operand, left_operand);
-                urd::store(data.right_operand, right_operand);
+                data.left_operand = left_operand;
+                data.right_operand = right_operand;
             });
     }
 
@@ -59,7 +59,7 @@ public:
         return make<Tag>(
             [&](auto& data)
             {
-                urd::store(data.operand, arg);
+                data.operand = arg;
                 data.labels.assign(labels.begin(), labels.end());
             });
     }

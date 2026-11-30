@@ -201,8 +201,8 @@ template<typename Tag>
 kr::database::QueryView<> binary(kr::database::QueryRepository& repository, kr::database::QueryView<> left_operand, kr::database::QueryView<> right_operand)
 {
     auto data = kr::database::checkout<kr::database::Query<Tag>>(builder());
-    urd::store(data->left_operand, require(repository, left_operand));
-    urd::store(data->right_operand, require(repository, right_operand));
+    data->left_operand = require(repository, left_operand);
+    data->right_operand = require(repository, right_operand);
     return kr::database::insert_query(repository, builder(), *data);
 }
 
@@ -230,7 +230,7 @@ template<typename Tag>
 kr::database::QueryView<> relabel(kr::database::QueryRepository& repository, kr::database::QueryView<> arg, std::span<const urd::index<ygg::Column>> labels)
 {
     auto data = kr::database::checkout<kr::database::Query<Tag>>(builder());
-    urd::store(data->operand, require(repository, arg));
+    data->operand = require(repository, arg);
     data->labels.assign(labels.begin(), labels.end());
     return kr::database::insert_query(repository, builder(), *data);
 }
@@ -255,7 +255,7 @@ inline kr::database::QueryView<>
 select_equal(kr::database::QueryRepository& repository, kr::database::QueryView<> arg, urd::index<ygg::Column> left, urd::index<ygg::Column> right)
 {
     auto data = kr::database::checkout<kr::database::Query<kr::database::QuerySelectEqualTag>>(builder());
-    urd::store(data->operand, require(repository, arg));
+    data->operand = require(repository, arg);
     data->left_column = left;
     data->right_column = right;
     return kr::database::insert_query(repository, builder(), *data);
@@ -265,7 +265,7 @@ inline kr::database::QueryView<>
 select_encoded(kr::database::QueryRepository& repository, kr::database::QueryView<> arg, urd::index<ygg::Column> column, ygg::Value value, ygg::TypeId type)
 {
     auto data = kr::database::checkout<kr::database::Query<kr::database::QuerySelectValueTag>>(builder());
-    urd::store(data->operand, require(repository, arg));
+    data->operand = require(repository, arg);
     data->column = column;
     data->constant = value;
     data->constant_type = type;
@@ -291,7 +291,7 @@ inline kr::database::QueryView<> generic_join(kr::database::QueryRepository& rep
 {
     auto data = kr::database::checkout<kr::database::Query<kr::database::QueryGenericJoinTag>>(builder());
     for (const auto input : inputs)
-        urd::append(data->inputs, require(repository, input));
+        data->inputs.push_back(require(repository, input));
     data->variable_order.assign(variable_order.begin(), variable_order.end());
     data->output_order.assign(output_order.begin(), output_order.end());
     return kr::database::insert_query(repository, builder(), *data);

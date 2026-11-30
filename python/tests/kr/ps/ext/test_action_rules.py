@@ -24,7 +24,7 @@ from ext_execution_utils import (
 from fixture_utils import FIXTURE_ROOT
 from planning_utils import planning_module
 from pypddl.formalism import ParserOptions
-from pytyr.formalism import Object, Parser, PlanningDomain, RowActionLifted
+from pytyr.formalism import Object, Parser, PlanningDomain, RowActionVariantLifted
 from pytyr.planning import ground, lifted
 from pyyggdrasil import formalism
 from pyyggdrasil.execution import ExecutionContext
@@ -167,7 +167,7 @@ def _rule(step: ExecutionStep) -> ext.RuleExt:
     return rule
 
 
-def _action(step: ExecutionStep) -> RowActionLifted:
+def _action(step: ExecutionStep) -> RowActionVariantLifted:
     transition = step.state_transition
     assert transition is not None
     return transition.action
@@ -607,12 +607,12 @@ def test_action_query_preserves_correlated_parameter_tuples(kind: str, tmp_path:
     expander = make_expander(task_context, program)
     state = initial_program_state(expander, initial_node(task_context).state().unpack())
 
-    def label(successor: Successor) -> RowActionLifted:
+    def label(successor: Successor) -> RowActionVariantLifted:
         action = successor.label().binding()
-        assert isinstance(action, RowActionLifted)  # a successor's label is a stored transition: its binding interned
+        assert isinstance(action, RowActionVariantLifted)  # a successor's label is a stored transition: its binding interned
         return action
 
-    def arguments(action: RowActionLifted) -> tuple[str, ...]:
+    def arguments(action: RowActionVariantLifted) -> tuple[str, ...]:
         return tuple(object_.name() for object_ in action.resolve_objects())
 
     broad = _labeled_successors(task_context)

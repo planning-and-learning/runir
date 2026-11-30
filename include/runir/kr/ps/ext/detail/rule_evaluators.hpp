@@ -20,6 +20,7 @@
 #include "runir/kr/ps/ext/program_view.hpp"
 #include "runir/kr/ps/rule_evaluator_concepts.hpp"
 #include "runir/kr/task_context.hpp"
+#include "tyr/formalism/planning/environment_actions.hpp"
 
 #include <algorithm>
 #include <boost/mp11.hpp>
@@ -74,7 +75,7 @@ class RuleEvaluators
         if constexpr (std::same_as<Tag, ActionTag> || std::same_as<Tag, DoTag>)
         {
             for (const auto action : m_task_context->search_context->task->task().domain().actions())
-                if (action.name().str() == rule.action_name())
+                if (tyr::formalism::name_of(action).str() == rule.action_name())
                 {
                     if constexpr (std::same_as<Tag, ActionTag>)
                         return ActionRuleEvaluator<Kind>(rule, variant, action);
@@ -147,7 +148,7 @@ class RuleEvaluators
              urd::ViewOf<ProgramState<Kind>> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
              tyr::planning::StateBuilderViewConcept<Kind> Candidate,
-             ygg::RowViewConcept<tyr::formalism::Action<tyr::LiftedTag>> Binding>
+             ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
     bool matches(const Evaluator& evaluator,
                  RuleEvaluationContext<ExtFamilyTag, Kind, Storage, PlanningState, EvaluationPolicy>& context,
                  State state,

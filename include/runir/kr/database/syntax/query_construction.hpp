@@ -80,7 +80,7 @@ template<typename Tag>
 QueryView<> insert_query(QueryRepository& repository, QueryBuilder& builder, urd::builder<Query<Tag>, QueryRepository>& built)
 {
     auto root = checkout<Query<>>(builder);
-    urd::store(root->variant, repository.insert(built, builder).first);
+    root->variant = repository.insert(built, builder).first;
     return repository.insert(*root, builder).first;
 }
 }  // namespace runir::kr::database

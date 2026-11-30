@@ -41,11 +41,11 @@ class ActionRuleEvaluator
 {
     RuleView<ActionTag> m_rule;
     RuleVariantView m_variant;
-    tyr::formalism::ActionView<tyr::LiftedTag> m_action;
+    tyr::formalism::ActionVariantView<tyr::LiftedTag> m_action;
     // Retained scratch for decoding query rows; each use completes before any callback.
     /// The offered binding (the action and the row's objects), read through the planning repository when checked.
     /// The binding offered for the action, being filled: a row's builder.
-    mutable urd::builder<ygg::Row<tyr::formalism::Action<tyr::LiftedTag>>, tyr::formalism::Repository> m_offer;
+    mutable urd::builder<ygg::Row<tyr::formalism::ActionVariant<tyr::LiftedTag>>, tyr::formalism::Repository> m_offer;
     mutable urd::Store<urd::sequence<ygg::Value>> m_row;
 
     static void require_applicable(tyr::planning::ActionBindingStatus status)
@@ -59,11 +59,11 @@ class ActionRuleEvaluator
 public:
     using RuleTag = ActionTag;
 
-    ActionRuleEvaluator(RuleView<ActionTag> rule, RuleVariantView variant, tyr::formalism::ActionView<tyr::LiftedTag> action) :
+    ActionRuleEvaluator(RuleView<ActionTag> rule, RuleVariantView variant, tyr::formalism::ActionVariantView<tyr::LiftedTag> action) :
         m_rule(rule),
         m_variant(variant),
         m_action(action)
-    { urd::store(m_offer.relation, action); }
+    { m_offer.relation = action; }
 
     auto get_rule() const noexcept { return m_rule; }
 
@@ -144,7 +144,7 @@ public:
              urd::ViewOf<ProgramState<Kind>> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
              tyr::planning::StateBuilderViewConcept<Kind> Candidate,
-             ygg::RowViewConcept<tyr::formalism::Action<tyr::LiftedTag>> Binding>
+             ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
     bool matches(RuleEvaluationContext<ExtFamilyTag, Kind, Storage, PlanningState, EvaluationPolicy>& context,
                  State state,
                  const runir::datasets::LabeledPlanningNode<Kind, Candidate, Binding>& candidate) const

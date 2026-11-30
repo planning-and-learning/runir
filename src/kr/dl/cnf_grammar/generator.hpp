@@ -59,7 +59,7 @@ private:
         const auto concrete = m_output_repository->insert(*data, m_builder).first;
 
         auto wrapper = runir::kr::dl::checkout<runir::kr::dl::Constructor<Category>>(m_builder);
-        urd::store(wrapper->variant, concrete);
+        wrapper->variant = concrete;
         return m_output_repository->insert(*wrapper, m_builder).first;
     }
 
@@ -72,7 +72,7 @@ private:
     template<runir::kr::dl::CategoryTag Category, typename T, typename Operand>
     auto intern_unary(Operand operand)
     {
-        return intern_wrapped<Category, T>([&](auto& data) { urd::store(data.operand, m_output_repository->view(operand)); });
+        return intern_wrapped<Category, T>([&](auto& data) { data.operand = m_output_repository->view(operand); });
     }
 
     template<runir::kr::dl::CategoryTag Category, typename T, typename Left, typename Right>
@@ -81,8 +81,8 @@ private:
         return intern_wrapped<Category, T>(
             [&](auto& data)
             {
-                urd::store(data.left_operand, m_output_repository->view(left));
-                urd::store(data.right_operand, m_output_repository->view(right));
+                data.left_operand = m_output_repository->view(left);
+                data.right_operand = m_output_repository->view(right);
             });
     }
 
@@ -92,15 +92,15 @@ private:
         return intern_wrapped<Category, T>(
             [&](auto& data)
             {
-                urd::store(data.role, m_output_repository->view(role));
-                urd::store(data.qualifier, m_output_repository->view(qualifier));
+                data.role = m_output_repository->view(role);
+                data.qualifier = m_output_repository->view(qualifier);
             });
     }
 
     template<runir::kr::dl::CategoryTag Category, typename T, typename Predicate>
     auto intern_predicate(Predicate predicate)
     {
-        return intern_wrapped<Category, T>([&](auto& data) { urd::store(data.predicate, predicate); });
+        return intern_wrapped<Category, T>([&](auto& data) { data.predicate = predicate; });
     }
 
     template<runir::kr::dl::CategoryTag Category, typename T, typename Predicate>
@@ -109,7 +109,7 @@ private:
         return intern_wrapped<Category, T>(
             [&](auto& data)
             {
-                urd::store(data.predicate, predicate);
+                data.predicate = predicate;
                 data.polarity = polarity;
             });
     }
@@ -304,7 +304,7 @@ private:
             [&]
             {
                 return intern_wrapped<runir::kr::dl::ConceptTag, runir::kr::dl::Concept<runir::kr::dl::SemanticFamily, runir::kr::dl::NominalTag>>(
-                    [&](auto& data) { urd::store(data.object, constructor.object()); });
+                    [&](auto& data) { data.object = constructor.object(); });
             });
     }
 
@@ -386,7 +386,7 @@ private:
                                       [&](auto& data)
                                       {
                                           data.n = constructor.n();
-                                          urd::store(data.role, m_output_repository->view(role));
+                                          data.role = m_output_repository->view(role);
                                       });
                               });
     }
@@ -413,8 +413,8 @@ private:
                                        [&](auto& data)
                                        {
                                            data.n = constructor.n();
-                                           urd::store(data.role, m_output_repository->view(role));
-                                           urd::store(data.qualifier, m_output_repository->view(qualifier));
+                                           data.role = m_output_repository->view(role);
+                                           data.qualifier = m_output_repository->view(qualifier);
                                        });
                                });
     }
@@ -467,9 +467,9 @@ private:
                 return intern_wrapped<runir::kr::dl::ConceptTag, runir::kr::dl::Concept<runir::kr::dl::SemanticFamily, runir::kr::dl::RoleFillersTag>>(
                     [&](auto& data)
                     {
-                        urd::store(data.role, m_output_repository->view(role));
+                        data.role = m_output_repository->view(role);
                         for (const auto object : constructor.objects())
-                            urd::append(data.objects, object);
+                            data.objects.push_back(object);
                     });
             });
     }
@@ -484,7 +484,7 @@ private:
                     [&](auto& data)
                     {
                         for (const auto object : constructor.objects())
-                            urd::append(data.objects, object);
+                            data.objects.push_back(object);
                     });
             });
     }
@@ -695,9 +695,9 @@ private:
                 return intern_wrapped<runir::kr::dl::NumericalTag, runir::kr::dl::Numerical<runir::kr::dl::SemanticFamily, runir::kr::dl::DistanceTag>>(
                     [&](auto& data)
                     {
-                        urd::store(data.sources, m_output_repository->view(sources));
-                        urd::store(data.edges, m_output_repository->view(edges));
-                        urd::store(data.targets, m_output_repository->view(targets));
+                        data.sources = m_output_repository->view(sources);
+                        data.edges = m_output_repository->view(edges);
+                        data.targets = m_output_repository->view(targets);
                     });
             });
     }

@@ -102,14 +102,14 @@ urd::data<RegisterValues>& assign(urd::data<RegisterValues>& data, R source)
     {
         data.concept_values.clear();
         for (const auto& value : concept_values)
-            urd::append(data.concept_values, value);
+            data.concept_values.push_back(value);
     }
     const auto role_values = source.template values<RoleTag>();
     if (!detail::reads(data.role_values, role_values))
     {
         data.role_values.clear();
         for (const auto& value : role_values)
-            urd::append(data.role_values, value);
+            data.role_values.push_back(value);
     }
     data.index = {};
     return data;

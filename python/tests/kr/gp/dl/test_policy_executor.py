@@ -7,7 +7,7 @@ from collections import Counter
 
 from fixture_utils import read_fixture
 from planning_utils import planning_module
-from pytyr.formalism import PlanningDomain, RowActionLifted
+from pytyr.formalism import PlanningDomain, RowActionVariantLifted
 from pytyr.planning.ground import (
     OwnedNodeBuilderView as Node,
     State,
@@ -271,7 +271,7 @@ def test_france_et_al_aaai2021_policy_executor_for_gripper_task(
         assert edge in list(proof_result.graph.out_edges(proof_result.graph.source(edge)))
         edge_label = proof_result.graph.edge_value(edge)
         assert isinstance(edge_label, SketchProofEdgeLabelData)
-        assert isinstance(edge_label.action, RowActionLifted)
+        assert isinstance(edge_label.action, RowActionVariantLifted)
 
     search_options = GroundSketchSearchOptions()
     search_result = find_ground_solution(task_context, sketch, search_options)

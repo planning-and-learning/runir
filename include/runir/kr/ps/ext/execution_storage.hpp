@@ -128,9 +128,9 @@ public:
         auto& builder = m_context->execution_builder;
         auto program_state = builder.template checkout<ProgramState<Kind>>();
         program_state->state = planning_state.pack().index();
-        urd::store(program_state->module_state, module_state);
+        program_state->module_state = module_state;
         if (caller.has_value())
-            urd::store(program_state->call_stack, *caller);
+            program_state->call_stack = *caller;
         return m_context->execution_repository->insert(*program_state, builder).first;
     }
 
@@ -169,14 +169,14 @@ public:
         const auto current = state.module_state();
         auto& builder = m_context->control_builder;
         auto frame = builder.template checkout<CallStack>();
-        urd::store(frame->module_state, activation(current.mod(), return_state, current.registers(), current.arguments()));
+        frame->module_state = activation(current.mod(), return_state, current.registers(), current.arguments());
         if (const auto caller = state.call_stack(); caller.has_value())
-            urd::store(frame->caller, *caller);
+            frame->caller = *caller;
         return m_context->control_repository->insert(*frame, builder).first;
     }
 
     /// The successor of a planning node (runir::datasets::node_of a state of either kind), registered.
-    template<ygg::RowViewConcept<tyr::formalism::Action<tyr::LiftedTag>> Binding>
+    template<ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
     runir::datasets::PlanningNode<Kind> successor(const tyr::planning::NodeBuilderView<Kind>& source, Binding binding)
     { return runir::datasets::registered_successor_node<Kind>(*m_context->search_context, source, binding); }
 
@@ -189,10 +189,10 @@ private:
     {
         auto& builder = m_context->control_builder;
         auto activation = builder.template checkout<ModuleState>();
-        urd::store(activation->mod, module_);
-        urd::store(activation->memory_state, memory_state);
-        urd::store(activation->registers, registers);
-        urd::store(activation->arguments, arguments);
+        activation->mod = module_;
+        activation->memory_state = memory_state;
+        activation->registers = registers;
+        activation->arguments = arguments;
         return m_context->control_repository->insert(*activation, builder).first;
     }
 };
@@ -246,7 +246,7 @@ public:
             [&](const auto& activation)
             {
                 if constexpr (std::same_as<std::remove_cvref_t<decltype(activation)>, ModuleStateView>)
-                    urd::store(result->module_state, activation);
+                    result->module_state = activation;
                 else
                     write_activation(result->module_state, activation.mod(), activation.memory_state(), activation.registers(), activation.arguments());
             });
@@ -300,14 +300,14 @@ public:
                         { write_activation(frame->module_state, activation.mod(), return_state, activation.registers(), activation.arguments()); });
         frame->caller.reset();
         if (const auto caller = call_stack(state); caller.has_value())
-            urd::store(frame->caller, *caller);
+            frame->caller = *caller;
         return m_context->control_repository->insert(*frame, m_context->control_builder).first;
     }
 
     /// The returned state borrows scratch storage until the next successor() call.
     /// Consume or copy it before then; the source must not borrow this same scratch storage.
     /// Of a planning node (runir::datasets::node_of a state of either kind): closed under the axioms, registered nowhere.
-    template<ygg::RowViewConcept<tyr::formalism::Action<tyr::LiftedTag>> Binding>
+    template<ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
     runir::datasets::PlanningNode<Kind, tyr::planning::StateBuilderView<Kind>> successor(const tyr::planning::NodeBuilderView<Kind>& source, Binding binding)
     {
         auto& search = *m_context->search_context;
@@ -328,7 +328,7 @@ private:
         urd::builder_of(result->state, m_planning_states).assign(planning_state);
         result->call_stack.reset();
         if (caller.has_value())
-            urd::store(result->call_stack, *caller);
+            result->call_stack = *caller;
         return result;
     }
 

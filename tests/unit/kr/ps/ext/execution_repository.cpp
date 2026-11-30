@@ -39,17 +39,17 @@ void expect_control_records_round_trip()
     auto builder = kr::ps::ext::ControlBuilder();
     {
         auto data = builder.template scratch<kr::ps::ext::ModuleState>();
-        data->mod = urd::index<kr::ps::ext::Module>(1);
-        data->memory_state = urd::index<kr::ps::MemoryState<kr::ExtFamilyTag>>(2);
-        data->registers = urd::index<kr::dl::semantics::RegisterValues>(3);
-        data->arguments = urd::index<kr::dl::semantics::CallArguments>(4);
+        urd::store(data->mod, urd::index<kr::ps::ext::Module>(1));
+        urd::store(data->memory_state, urd::index<kr::ps::MemoryState<kr::ExtFamilyTag>>(2));
+        urd::store(data->registers, urd::index<kr::dl::semantics::RegisterValues>(3));
+        urd::store(data->arguments, urd::index<kr::dl::semantics::CallArguments>(4));
         expect_cista_round_trip(*data);
     }
     {
         auto data = builder.template scratch<kr::ps::ext::CallStack>();
-        data->module_state = urd::index<kr::ps::ext::ModuleState>(6);
+        urd::store(data->module_state, urd::index<kr::ps::ext::ModuleState>(6));
         expect_cista_round_trip(*data);
-        data->caller = urd::index<kr::ps::ext::CallStack>(7);
+        urd::store(data->caller, urd::index<kr::ps::ext::CallStack>(7));
         expect_cista_round_trip(*data);
     }
 }
@@ -60,10 +60,10 @@ void expect_execution_records_round_trip()
     auto builder = kr::ps::ext::ExecutionBuilder<Kind>();
     {
         auto data = builder.template scratch<kr::ps::ext::ProgramState<Kind>>();
-        data->state = urd::index<tyr::planning::State<Kind>>(5);
-        data->module_state = urd::index<kr::ps::ext::ModuleState>(6);
+        urd::store(data->state, urd::index<tyr::planning::State<Kind>>(5));
+        urd::store(data->module_state, urd::index<kr::ps::ext::ModuleState>(6));
         expect_cista_round_trip(*data);
-        data->call_stack = urd::index<kr::ps::ext::CallStack>(9);
+        urd::store(data->call_stack, urd::index<kr::ps::ext::CallStack>(9));
         expect_cista_round_trip(*data);
     }
     {
@@ -159,12 +159,12 @@ TEST(RunirTests, ExtExecutionRepositoryPersistsRecordsAndSharesCallers)
         auto data = dl_builder.scratch<kr::dl::semantics::CallArguments>();
         auto boolean = urd::data<kr::dl::semantics::Denotation<kr::dl::BooleanTag>>();
         boolean.value = true;
-        data->boolean_arguments.push_back(denotations.insert(boolean).first.index());
+        urd::append(data->boolean_arguments, denotations.insert(boolean).first.index());
         return denotations.insert(*data).first;
     }();
     {
         auto data = dl_builder.scratch<kr::dl::semantics::CallArguments>();
-        data->boolean_arguments = denotations[arguments.index()]->boolean_arguments;
+        urd::store(data->boolean_arguments, denotations[arguments.index()]->boolean_arguments);
         const auto found = denotations.find(*data);
         ASSERT_TRUE(found);
         EXPECT_EQ(found.value().index(), arguments.index());
@@ -206,7 +206,7 @@ TEST(RunirTests, ExtExecutionRepositoryPersistsRecordsAndSharesCallers)
                                    std::optional<CallStackView> caller_)
     {
         auto data = execution_builder.checkout<kr::ps::ext::ProgramState<tyr::GroundTag>>();
-        data->state = planning_state.pack().index();
+        urd::store(data->state, planning_state.pack().index());
         urd::store(data->module_state, activation_);
         if (caller_.has_value())
             urd::store(data->call_stack, *caller_);
@@ -284,10 +284,10 @@ TEST(RunirTests, ExtExecutionRecordsAreCistaCompatible)
     }
     {
         auto data = dl_builder.scratch<kr::dl::semantics::CallArguments>();
-        data->concept_arguments.push_back(urd::index<kr::dl::semantics::Denotation<kr::dl::ConceptTag>>(1));
-        data->role_arguments.push_back(urd::index<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(2));
-        data->boolean_arguments.push_back(urd::index<kr::dl::semantics::Denotation<kr::dl::BooleanTag>>(3));
-        data->numerical_arguments.push_back(urd::index<kr::dl::semantics::Denotation<kr::dl::NumericalTag>>(4));
+        urd::append(data->concept_arguments, urd::index<kr::dl::semantics::Denotation<kr::dl::ConceptTag>>(1));
+        urd::append(data->role_arguments, urd::index<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(2));
+        urd::append(data->boolean_arguments, urd::index<kr::dl::semantics::Denotation<kr::dl::BooleanTag>>(3));
+        urd::append(data->numerical_arguments, urd::index<kr::dl::semantics::Denotation<kr::dl::NumericalTag>>(4));
         expect_cista_round_trip(*data);
     }
     expect_control_records_round_trip();

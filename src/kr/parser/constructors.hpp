@@ -97,7 +97,7 @@ void take(M& member, P&& parsed)
     if constexpr (std::is_assignable_v<M&, P&&>)
         member = std::forward<P>(parsed);
     else
-        urd::store(member, parsed);
+        member = parsed;
 }
 
 template<typename Context, typename T>

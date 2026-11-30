@@ -87,7 +87,7 @@ public:
 
     void on_end_search(tyr::planning::SearchStatus, const tyr::planning::Statistics&) override {}
 
-    void on_solved(const tyr::planning::PlanBuilderView<tyr::planning::DeterministicTag, Kind>& /*plan*/) override {}
+    void on_solved(const tyr::planning::PlanBuilderView<tyr::DeterministicTag, Kind>& /*plan*/) override {}
 
     auto make_worker(urd::index<tyr::planning::Worker> index) -> tyr::planning::astar_eager::WorkerEventHandlerPtr<Kind> override
     {

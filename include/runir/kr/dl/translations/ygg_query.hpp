@@ -118,8 +118,8 @@ private:
     YggQuery binary(YggQuery lhs, YggQuery rhs)
     {
         auto out = runir::kr::database::checkout<runir::kr::database::Query<Tag>>(m_builder);
-        urd::store(out->left_operand, lhs);
-        urd::store(out->right_operand, rhs);
+        out->left_operand = lhs;
+        out->right_operand = rhs;
         return insert(*out);
     }
 
@@ -127,7 +127,7 @@ private:
     YggQuery unary(YggQuery arg, std::span<const Label> labels)
     {
         auto out = runir::kr::database::checkout<runir::kr::database::Query<Tag>>(m_builder);
-        urd::store(out->operand, arg);
+        out->operand = arg;
         out->labels.assign(labels.begin(), labels.end());
         return insert(*out);
     }

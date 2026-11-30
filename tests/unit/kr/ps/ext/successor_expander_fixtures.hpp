@@ -9,6 +9,7 @@
 #include "planning_fixtures.hpp"
 #include "record_copy.hpp"
 #include "successor_fixtures.hpp"
+#include "tyr/formalism/planning/environment_actions.hpp"
 
 #include <algorithm>
 #include <array>
@@ -446,7 +447,7 @@ void expect_lazy_do_successors()
         {
             size_t count = 0;
             for (const auto action : task_context->search_context->task->task().domain().actions())
-                count += task_context->search_context->task->repository()->template size<ygg::Row<tyr::formalism::Action<tyr::LiftedTag>>>(action.index());
+                count += task_context->search_context->task->repository()->template size<ygg::Row<tyr::formalism::ActionVariant<tyr::LiftedTag>>>(action.index());
             return count;
         };
         const auto initial_binding_count = count_bindings();
@@ -830,11 +831,11 @@ void expect_query_action_contracts()
                 {
                     if constexpr (std::same_as<Tag, kr::ps::ext::ActionTag>)
                         for (const auto action : task_context->search_context->task->task().domain().actions())
-                            if (action.name().str() == concrete.action_name())
+                            if (tyr::formalism::name_of(action).str() == concrete.action_name())
                             {
                                 const auto evaluator = kr::ps::ext::detail::ActionRuleEvaluator<Kind>(concrete, rule, action);
                                 const auto count =
-                                    task_context->search_context->task->repository()->template size<ygg::Row<tyr::formalism::Action<tyr::LiftedTag>>>(
+                                    task_context->search_context->task->repository()->template size<ygg::Row<tyr::formalism::ActionVariant<tyr::LiftedTag>>>(
                                         action.index());
                                 auto matched = static_cast<size_t>(0);
                                 const auto source_node = runir::datasets::node_of<Kind>(planning_node.state());
@@ -856,7 +857,7 @@ void expect_query_action_contracts()
                                         return true;
                                     }));
                                 EXPECT_EQ(matched, 2);
-                                EXPECT_EQ(task_context->search_context->task->repository()->template size<ygg::Row<tyr::formalism::Action<tyr::LiftedTag>>>(
+                                EXPECT_EQ(task_context->search_context->task->repository()->template size<ygg::Row<tyr::formalism::ActionVariant<tyr::LiftedTag>>>(
                                               action.index()),
                                           count);
                             }
@@ -1007,7 +1008,7 @@ void expect_callback_sketch_order_and_cancellation()
         {
             size_t count = 0;
             for (const auto action : task_context->search_context->task->task().domain().actions())
-                count += task_context->search_context->task->repository()->template size<ygg::Row<tyr::formalism::Action<tyr::LiftedTag>>>(action.index());
+                count += task_context->search_context->task->repository()->template size<ygg::Row<tyr::formalism::ActionVariant<tyr::LiftedTag>>>(action.index());
             return count;
         };
         const auto initial_binding_count = count_bindings();
@@ -1180,7 +1181,7 @@ void expect_callback_expansion_counts()
                 const auto& task = task_context->search_context->task;
                 size_t count = 0;
                 for (const auto action : task->domain().domain().actions())
-                    count += task->repository()->template size<ygg::Row<tyr::formalism::Action<tyr::LiftedTag>>>(action.index());
+                    count += task->repository()->template size<ygg::Row<tyr::formalism::ActionVariant<tyr::LiftedTag>>>(action.index());
                 binding_counts.push_back(count);
             }
             ASSERT_FALSE(steps.empty());

@@ -62,7 +62,7 @@ struct Programs
     dl::AtomView atom(dl::RelationView relation, std::initializer_list<dl::Term> terms)
     {
         auto data = dl::checkout<dl::Atom>(builder);
-        urd::store(data->relation, relation);
+        data->relation = relation;
         for (const auto term : terms)
             data->terms.push_back(term);
         return repository.insert(*data, builder).first;
@@ -80,9 +80,9 @@ struct Programs
         data->result = result;
         data->value = value;
         for (const auto atom : atoms)
-            urd::append(data->atoms, atom);
+            data->atoms.push_back(atom);
         for (const auto atom : negated)
-            urd::append(data->negated, atom);
+            data->negated.push_back(atom);
         for (const auto& operation : arithmetic)
             data->arithmetic.push_back(operation);
         return repository.insert(*data, builder).first;
@@ -96,15 +96,15 @@ struct Programs
                       std::initializer_list<dl::Arithmetic> arithmetic = {})
     {
         auto data = dl::checkout<dl::Rule>(builder);
-        urd::store(data->head, head);
+        data->head = head;
         for (const auto atom : atoms)
-            urd::append(data->atoms, atom);
+            data->atoms.push_back(atom);
         for (const auto atom : negated)
-            urd::append(data->negated, atom);
+            data->negated.push_back(atom);
         for (const auto& comparison : comparisons)
             data->comparisons.push_back(comparison);
         for (const auto aggregate : aggregates)
-            urd::append(data->aggregates, aggregate);
+            data->aggregates.push_back(aggregate);
         for (const auto& operation : arithmetic)
             data->arithmetic.push_back(operation);
         return repository.insert(*data, builder).first;
@@ -114,7 +114,7 @@ struct Programs
     {
         auto data = dl::checkout<dl::Program>(builder);
         for (const auto rule : rules)
-            urd::append(data->rules, rule);
+            data->rules.push_back(rule);
         return repository.insert(*data, builder).first;
     }
 };

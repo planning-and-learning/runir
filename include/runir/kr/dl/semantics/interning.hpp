@@ -44,7 +44,7 @@ rename(DenotationRepository& repository, QueryDenotationView source, std::span<c
         urd::append(relation->rows, row);
     auto columns = storage.template scratch<ygg::Columns>();
     columns->values.set(labels.begin(), labels.end());
-    relation->layout = relations.insert(*columns).first.index();
+    urd::store(relation->layout, relations.insert(*columns).first.index());
     return relations.insert(*relation).first;
 }
 

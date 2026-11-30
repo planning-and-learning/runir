@@ -66,14 +66,14 @@ auto parse_feature(
         domain,
         ConstructorContext { repository.get<runir::kr::dl::ConstructorRepository>(), *builders.dl, diagnostics, nullptr, sketch_capabilities });
     auto concrete_data = runir::kr::ps::base::checkout<runir::kr::ps::ConcreteFeature<runir::kr::BaseFamilyTag, runir::kr::dl::BooleanTag>>(*builders.ps);
-    urd::store(concrete_data->feature, constructor);
+    concrete_data->feature = constructor;
     concrete_data->symbol = node.symbol.text;
     const auto concrete = intern(repository, *builders.ps, *concrete_data);
     auto data = runir::kr::ps::base::checkout<runir::kr::ps::Feature<runir::kr::BaseFamilyTag, runir::kr::dl::BooleanTag>>(*builders.ps);
-    urd::store(data->variant, concrete);
+    data->variant = concrete;
     const auto feature = intern(repository, *builders.ps, *data);
     boolean_features.emplace(node.symbol.text, feature.index());
-    urd::append(sketch_data.boolean_features, feature);
+    sketch_data.boolean_features.push_back(feature);
 }
 
 auto parse_feature(
@@ -92,14 +92,14 @@ auto parse_feature(
         domain,
         ConstructorContext { repository.get<runir::kr::dl::ConstructorRepository>(), *builders.dl, diagnostics, nullptr, sketch_capabilities });
     auto concrete_data = runir::kr::ps::base::checkout<runir::kr::ps::ConcreteFeature<runir::kr::BaseFamilyTag, runir::kr::dl::NumericalTag>>(*builders.ps);
-    urd::store(concrete_data->feature, constructor);
+    concrete_data->feature = constructor;
     concrete_data->symbol = node.symbol.text;
     const auto concrete = intern(repository, *builders.ps, *concrete_data);
     auto data = runir::kr::ps::base::checkout<runir::kr::ps::Feature<runir::kr::BaseFamilyTag, runir::kr::dl::NumericalTag>>(*builders.ps);
-    urd::store(data->variant, concrete);
+    data->variant = concrete;
     const auto feature = intern(repository, *builders.ps, *data);
     numerical_features.emplace(node.symbol.text, feature.index());
-    urd::append(sketch_data.numerical_features, feature);
+    sketch_data.numerical_features.push_back(feature);
 }
 
 using runir::kr::parser::observations::parse_condition;
@@ -168,7 +168,7 @@ SketchView parse_sketch(const std::string& description, tyr::formalism::DomainVi
     {
         if (!rule_symbols.emplace(rule.symbol.text).second)
             diagnostics.throw_at(rule.symbol, runir::kr::DuplicateDefinitionError("rule", rule.symbol.text));
-        urd::append(data->rules, parse_rule(rule, repository, ps_builder, boolean_features, numerical_features, diagnostics));
+        data->rules.push_back(parse_rule(rule, repository, ps_builder, boolean_features, numerical_features, diagnostics));
     }
 
     return intern(repository, ps_builder, *data);

@@ -282,7 +282,7 @@ void check_base_successor_early_stop(const datasets::TaskSearchContextPtr<Kind>&
     {
         size_t count = 0;
         for (const auto action : task->task().domain().actions())
-            count += task->repository()->template size<ygg::Row<tyr::formalism::Action<tyr::LiftedTag>>>(action.index());
+            count += task->repository()->template size<ygg::Row<tyr::formalism::ActionVariant<tyr::LiftedTag>>>(action.index());
         return count;
     };
     const auto initial_binding_count = count_bindings();

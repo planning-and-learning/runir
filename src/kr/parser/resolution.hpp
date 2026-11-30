@@ -74,7 +74,7 @@ void append_objects(tyr::formalism::DomainView domain,
 {
     result.reserve(result.size() + names.size());
     for (const auto& name : names)
-        urd::append(result, require_object(domain, name, diagnostics));
+        result.push_back(require_object(domain, name, diagnostics));
 }
 
 }  // namespace runir::kr::parser

@@ -5,6 +5,7 @@
 #define RUNIR_DATASETS_SUCCESSORS_HPP_
 
 #include "runir/datasets/task_class.hpp"
+#include "tyr/formalism/planning/environment_actions.hpp"
 
 #include <optional>
 #include <span>
@@ -40,8 +41,8 @@ namespace runir::datasets
 
 /// The deterministic environment over the context's services.
 template<tyr::TaskKind Kind>
-tyr::planning::Environment<tyr::planning::DeterministicTag, Kind> deterministic_environment(const TaskSearchContext<Kind>& search)
-{ return tyr::planning::Environment<tyr::planning::DeterministicTag, Kind>(search.successor_generator, search.state_repository, search.axiom_evaluator); }
+tyr::planning::Environment<tyr::DeterministicTag, Kind> deterministic_environment(const TaskSearchContext<Kind>& search)
+{ return tyr::planning::Environment<tyr::DeterministicTag, Kind>(search.successor_generator, search.state_repository, search.axiom_evaluator); }
 
 /// The action binding of a stored transition (an action applied or started), interned in the task's repository.
 template<tyr::TaskKind Kind>
@@ -59,7 +60,7 @@ template<tyr::TaskKind Kind>
 urd::index<tyr::planning::Transition> binding_transition(tyr::planning::StateRepository<Kind>& repository, tyr::formalism::ActionRowView binding)
 {
     auto transition = urd::data<tyr::planning::Transition> {};
-    transition.kind = binding.relation().temporal_part().has_value() ? tyr::planning::TransitionKind::START : tyr::planning::TransitionKind::APPLY;
+    transition.kind = tyr::formalism::is_durative(binding.relation()) ? tyr::planning::TransitionKind::START : tyr::planning::TransitionKind::APPLY;
     transition.binding = binding.index();
     return repository.insert(transition).first.index();
 }
@@ -193,7 +194,7 @@ tyr::planning::OwnedNodeRecordView<Kind> packed_initial_node(const TaskSearchCon
 /// The plan of `actions` from `initial`, replayed in the context's state repository and stored there (urd's generic
 /// intern: its nodes and labeled nodes first): the view of its index.
 template<tyr::TaskKind Kind>
-tyr::planning::PlanView<tyr::planning::DeterministicTag, Kind> replayed_plan(const TaskSearchContext<Kind>& search,
+tyr::planning::PlanView<tyr::DeterministicTag, Kind> replayed_plan(const TaskSearchContext<Kind>& search,
                                                                              const std::type_identity_t<tyr::planning::OwnedNodeRecordView<Kind>>& initial,
                                                                              std::span<const tyr::formalism::ActionRowView> actions)
 {
@@ -212,7 +213,7 @@ registered_successor(const TaskSearchContext<Kind>& search, const std::type_iden
 {
     auto& repository = *search.state_repository;
     auto& generator = *search.successor_generator;
-    auto successor = tyr::planning::SuccessorBuilder<tyr::planning::DeterministicTag, Kind> {};
+    auto successor = tyr::planning::SuccessorBuilder<tyr::DeterministicTag, Kind> {};
     std::swap(successor.delta, generator.scratch_delta());
     successor.state = repository.state_builder();
     successor.state_repository = &repository;
@@ -244,7 +245,7 @@ void write_unregistered_successor(const TaskSearchContext<Kind>& search,
                                   std::type_identity_t<tyr::planning::NodeBuilder<Kind>>& out)
 {
     auto& generator = *search.successor_generator;
-    auto successor = tyr::planning::SuccessorBuilder<tyr::planning::DeterministicTag, Kind> {};
+    auto successor = tyr::planning::SuccessorBuilder<tyr::DeterministicTag, Kind> {};
     std::swap(successor.delta, generator.scratch_delta());
     urd::builder_of(out.state, [&search]() -> tyr::planning::StateBuilderHandle<Kind> { return search.state_repository->state_builder(); });
     successor.state = std::move(std::get<tyr::planning::StateBuilderHandle<Kind>>(out.state));
@@ -297,7 +298,7 @@ std::vector<LabeledPlanningNode<Kind>> labeled_successor_nodes(const TaskSearchC
     const auto source = node_of<Kind>(node.state(), node.metric(), node.accumulators());
     deterministic_environment(search).for_each_successor(
         source,
-        [&](tyr::planning::SuccessorBuilder<tyr::planning::DeterministicTag, Kind>& successor)
+        [&](tyr::planning::SuccessorBuilder<tyr::DeterministicTag, Kind>& successor)
         {
             repository.find(successor);
             search.axiom_evaluator->extend(successor);

@@ -12,7 +12,7 @@ from fixture_utils import FIXTURE_ROOT, load_fixture, read_fixture
 from planning_utils import planning_module
 from pypddl.formalism import ParserOptions
 from pypddl_datasets import data_root
-from pytyr.formalism import LiftedPlanningTask, Parser, PlanningDomain, RowActionLifted
+from pytyr.formalism import LiftedPlanningTask, Parser, PlanningDomain, RowActionVariantLifted
 from pytyr.planning.ground import Task as GroundTask
 from pytyr.planning.ground.deterministic import Plan as GroundPackedPlan
 from pytyr.planning.lifted import GroundTaskInstantiationOptions, Task
@@ -436,7 +436,7 @@ def test_terminating_program_executes_and_proves_from_python() -> None:
     assert ext.ProgramProofEdgeLabelExtData is ext.ProgramProofEdgeLabelExtData
     assert isinstance(edge_label, ext.ProgramProofEdgeLabelExtData)
     if edge_label.action is not None:
-        assert isinstance(edge_label.action, RowActionLifted)
+        assert isinstance(edge_label.action, RowActionVariantLifted)
     vertex_label = proof.graph.vertex_value(vertex)
     assert vertex_label.program_state.module_state().memory_state() is not None
     frame = vertex_label.program_state.module_state()

@@ -413,7 +413,7 @@ void check_rejected_bindings_stay_unpublished()
         {
             size_t count = 0;
             for (const auto action : context->search_context->task->task().domain().actions())
-                count += context->search_context->task->repository()->template size<ygg::Row<tyr::formalism::Action<tyr::LiftedTag>>>(action.index());
+                count += context->search_context->task->repository()->template size<ygg::Row<tyr::formalism::ActionVariant<tyr::LiftedTag>>>(action.index());
             return count;
         };
         const auto before = count_bindings();

@@ -51,12 +51,12 @@ urd::builder<RegisterValues, DenotationRepository>& assign(urd::builder<Register
     built.concept_values.resize(std::ranges::size(concept_values));
     auto concept_at = std::size_t { 0 };
     for (const auto& value : concept_values)
-        urd::store(built.concept_values[concept_at++], value);
+        built.concept_values[concept_at++] = value;
     const auto role_values = source.template values<RoleTag>();
     built.role_values.resize(std::ranges::size(role_values));
     auto role_at = std::size_t { 0 };
     for (const auto& value : role_values)
-        urd::store(built.role_values[role_at++], value);
+        built.role_values[role_at++] = value;
     built.index = {};
     return built;
 }

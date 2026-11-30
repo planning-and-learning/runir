@@ -67,7 +67,7 @@ QueryTranslator::YggQuery QueryTranslator::translate(DlQuery query)
 QueryTranslator::YggQuery QueryTranslator::project(YggQuery query, std::span<const Label> labels)
 {
     auto out = runir::kr::database::checkout<runir::kr::database::Query<runir::kr::database::QueryProjectTag>>(m_builder);
-    urd::store(out->operand, query);
+    out->operand = query;
     out->labels.assign(labels.begin(), labels.end());
     return insert(*out);
 }
@@ -196,7 +196,7 @@ QueryTranslator::YggQuery QueryTranslator::translate_concrete(DlQuery query, Que
     else if constexpr (std::same_as<Tag, QuerySelectEqualTag>)
     {
         auto out = runir::kr::database::checkout<runir::kr::database::Query<runir::kr::database::QuerySelectEqualTag>>(m_builder);
-        urd::store(out->operand, translate(concrete.operand()));
+        out->operand = translate(concrete.operand());
         out->left_column = Label(concrete.left_column().index().value);
         out->right_column = Label(concrete.right_column().index().value);
         return insert(*out);
@@ -205,7 +205,7 @@ QueryTranslator::YggQuery QueryTranslator::translate_concrete(DlQuery query, Que
     {
         using Object = urd::index<ygg::formalism::Object>;
         auto out = runir::kr::database::checkout<runir::kr::database::Query<runir::kr::database::QuerySelectValueTag>>(m_builder);
-        urd::store(out->operand, translate(concrete.operand()));
+        out->operand = translate(concrete.operand());
         out->column = Label(concrete.column().index().value);
         out->constant = ygg::encode_value(Object(concrete.object().index().value));
         out->constant_type = ygg::type_id<Object>;
@@ -215,7 +215,7 @@ QueryTranslator::YggQuery QueryTranslator::translate_concrete(DlQuery query, Que
     {
         auto out = runir::kr::database::checkout<runir::kr::database::Query<runir::kr::database::QueryGenericJoinTag>>(m_builder);
         for (const auto arg : concrete.args())
-            urd::append(out->inputs, translate(arg));
+            out->inputs.push_back(translate(arg));
         const auto variable_order = query_labels(concrete.variable_order());
         const auto output_order = query_labels(concrete.output_order());
         out->variable_order.assign(variable_order.begin(), variable_order.end());

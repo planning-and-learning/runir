@@ -11,7 +11,7 @@ QueryView<> OperatorBuilder::generic_join(std::span<const QueryView<>> atoms, st
         [&](auto& data)
         {
             for (const auto atom : atoms)
-                urd::append(data.inputs, atom);
+                data.inputs.push_back(atom);
             data.variable_order.assign(order.begin(), order.end());
             data.output_order.assign(order.begin(), order.end());
         });

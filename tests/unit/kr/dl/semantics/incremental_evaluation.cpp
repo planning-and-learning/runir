@@ -79,7 +79,7 @@ auto elements(const auto& denotation)
 {
     auto result = kr::dl::semantics::DenotationElementViewList<Category> {};
     for (const auto value : denotation.views())
-        urd::append(result, value);
+        result.push_back(value);
     std::ranges::sort(result);
     return result;
 }

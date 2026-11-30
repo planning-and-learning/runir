@@ -29,7 +29,7 @@ class RuleEvaluators
     using CruleEvaluator = RuleEvaluator<Kind, CruleTag>;
     using Evaluator =
         std::variant<RuleEvaluator<Kind, LoadTag<runir::kr::dl::ConceptTag>>, RuleEvaluator<Kind, LoadTag<runir::kr::dl::RoleTag>>, CruleEvaluator>;
-    using Action = tyr::formalism::ActionView<tyr::LiftedTag>;
+    using Action = tyr::formalism::ActionVariantView<tyr::LiftedTag>;
 
     struct ActionRules
     {

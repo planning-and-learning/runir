@@ -1501,11 +1501,11 @@ void check_transient_builder_values_and_reuse()
     auto& first_state = urd::builder_of(first->state, state_pool);
     auto& first_module = urd::builder_of(first->module_state, module_pool);
     auto& first_registers = urd::builder_of(first_module.registers, register_pool);
-    urd::store(first_module.mod, module_);
-    urd::store(first_module.memory_state, module_.entry_memory_state());
+    first_module.mod = module_;
+    first_module.memory_state = module_.entry_memory_state();
     auto arguments = context->dl_builder.template scratch<kr::dl::semantics::CallArguments>();
     const auto argument_view = denotations.insert(*arguments).first;
-    urd::store(first_module.arguments, argument_view);
+    first_module.arguments = argument_view;
     const auto program_state = urd::resolve(*first, executions);
     // A transient state holds its planning state, its activation and its registers built.
     const auto module_state = urd::built_view(program_state.module_state());
@@ -1543,18 +1543,18 @@ void check_transient_builder_values_and_reuse()
     const auto activation_of = [&](kr::dl::semantics::RegisterValuesView values)
     {
         auto data = context->control_builder.template scratch<kr::ps::ext::ModuleState>();
-        data->mod = module_.index();
-        data->memory_state = module_.entry_memory_state().index();
-        data->registers = values.index();
-        data->arguments = argument_view.index();
+        urd::store(data->mod, module_.index());
+        urd::store(data->memory_state, module_.entry_memory_state().index());
+        urd::store(data->registers, values.index());
+        urd::store(data->arguments, argument_view.index());
         return controls.insert(*data).first;
     };
     const auto frame_of = [&](kr::ps::ext::ModuleStateView activation, std::optional<CallStackView> caller_)
     {
         auto data = context->control_builder.template scratch<kr::ps::ext::CallStack>();
-        data->module_state = activation.index();
+        urd::store(data->module_state, activation.index());
         if (caller_.has_value())
-            data->caller = caller_->index();
+            urd::store(data->caller, caller_->index());
         return controls.insert(*data).first;
     };
     const auto tail = frame_of(activation_of(registered_registers), std::nullopt);
@@ -1563,7 +1563,7 @@ void check_transient_builder_values_and_reuse()
     head_registers.concept_values.front() = urd::index<tyr::formalism::Object>(1);
     const auto head_register_values = denotations.insert(head_registers).first;
     const auto head = frame_of(activation_of(head_register_values), tail);
-    urd::store(first->call_stack, head);
+    first->call_stack = head;
     EXPECT_EQ(frame_of(activation_of(head_register_values), tail).index(), head.index());
     const auto stack = program_state.call_stack();
     ASSERT_TRUE(stack);
@@ -1597,11 +1597,11 @@ void check_transient_builder_values_and_reuse()
     auto& separate_module = urd::builder_of(separate->module_state, module_pool);
     auto& separate_registers = urd::builder_of(separate_module.registers, register_pool);
     separate_state.assign(urd::resolve(first_state, *search->state_repository));
-    urd::store(separate_module.mod, module_);
-    urd::store(separate_module.memory_state, module_.entry_memory_state());
+    separate_module.mod = module_;
+    separate_module.memory_state = module_.entry_memory_state();
     kr::dl::semantics::assign(separate_registers, registers_of(module_state));
-    urd::store(separate_module.arguments, argument_view);
-    urd::store(separate->call_stack, head);
+    separate_module.arguments = argument_view;
+    separate->call_stack = head;
     EXPECT_NE(std::ranges::data(separate_state.numeric_storage.values), std::ranges::data(first_state.numeric_storage.values));
     EXPECT_NE(separate_registers.concept_values.data(), first_registers.concept_values.data());
     EXPECT_EQ(std::get<0>(separate->call_stack.value()), std::get<0>(first->call_stack.value()));
@@ -1626,7 +1626,7 @@ void check_transient_builder_values_and_reuse()
     EXPECT_EQ(first_concept.has_value() ? std::get<0>(*first_concept) : urd::index<tyr::formalism::Object>(), urd::index<tyr::formalism::Object>(0));
     EXPECT_FALSE(same(*first, *separate));
     kr::dl::semantics::assign(separate_registers, registers_of(module_state));
-    urd::store(separate->call_stack, tail);
+    separate->call_stack = tail;
     EXPECT_EQ(urd::interned_view(program_state.call_stack().value()).index(), head.index());
     EXPECT_FALSE(same(*first, *separate));
 

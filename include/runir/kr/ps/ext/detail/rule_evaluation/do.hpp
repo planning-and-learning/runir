@@ -38,12 +38,12 @@ class DoRuleEvaluator
 {
     RuleView<DoTag> m_rule;
     RuleVariantView m_variant;
-    tyr::formalism::ActionView<tyr::LiftedTag> m_action;
+    tyr::formalism::ActionVariantView<tyr::LiftedTag> m_action;
 
 public:
     using RuleTag = DoTag;
 
-    DoRuleEvaluator(RuleView<DoTag> rule, RuleVariantView variant, tyr::formalism::ActionView<tyr::LiftedTag> action) :
+    DoRuleEvaluator(RuleView<DoTag> rule, RuleVariantView variant, tyr::formalism::ActionVariantView<tyr::LiftedTag> action) :
         m_rule(rule),
         m_variant(variant),
         m_action(action)
@@ -73,7 +73,7 @@ private:
         return denotations;
     }
 
-    template<ygg::RowViewConcept<tyr::formalism::Action<tyr::LiftedTag>> Binding, typename ConceptDenotations>
+    template<ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding, typename ConceptDenotations>
     static bool action_matches_do_arguments(RuleView<DoTag> rule, Binding action, const ConceptDenotations& denotations)
     {
         if (urd::visit_view(action.relation(), [](const auto& relation) { return relation.name(); }) != rule.action_name())
@@ -116,7 +116,7 @@ private:
              urd::ViewOf<ProgramState<Kind>> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
              tyr::planning::StateBuilderViewConcept<Kind> Candidate,
-             ygg::RowViewConcept<tyr::formalism::Action<tyr::LiftedTag>> Binding>
+             ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
     bool do_rule_matches(RuleEvaluationContext<ExtFamilyTag, Kind, Storage, PlanningState, EvaluationPolicy>& context,
                          DoRuleWorkspace& workspace,
                          RuleView<DoTag> rule,
@@ -181,7 +181,7 @@ public:
              urd::ViewOf<ProgramState<Kind>> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
              tyr::planning::StateBuilderViewConcept<Kind> Candidate,
-             ygg::RowViewConcept<tyr::formalism::Action<tyr::LiftedTag>> Binding>
+             ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
     bool matches(RuleEvaluationContext<ExtFamilyTag, Kind, Storage, PlanningState, EvaluationPolicy>& context,
                  State state,
                  const runir::datasets::LabeledPlanningNode<Kind, Candidate, Binding>& candidate) const

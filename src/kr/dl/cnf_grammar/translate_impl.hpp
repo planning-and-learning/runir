@@ -42,7 +42,7 @@ struct TranslationContext
     {
         // Compare raw pointers: operator== on the shared_ptrs would complete the planning repository type.
         assert(repository.template get_ptr<tyr::formalism::Repository>().get() == source.context().template get_ptr<tyr::formalism::Repository>().get());
-        urd::store(data->domain, source.domain());
+        data->domain = source.domain();
     }
 };
 
@@ -97,7 +97,7 @@ private:
     template<typename T, typename Operand>
     auto intern_unary(Operand operand)
     {
-        return intern_concrete<T>([&](auto& data) { urd::store(data.operand, operand); });
+        return intern_concrete<T>([&](auto& data) { data.operand = operand; });
     }
 
     template<typename T, typename Left, typename Right>
@@ -106,8 +106,8 @@ private:
         return intern_concrete<T>(
             [&](auto& data)
             {
-                urd::store(data.left_operand, left);
-                urd::store(data.right_operand, right);
+                data.left_operand = left;
+                data.right_operand = right;
             });
     }
 
@@ -117,15 +117,15 @@ private:
         return intern_concrete<T>(
             [&](auto& data)
             {
-                urd::store(data.role, role);
-                urd::store(data.qualifier, qualifier);
+                data.role = role;
+                data.qualifier = qualifier;
             });
     }
 
     template<typename T, typename Predicate>
     auto intern_predicate(Predicate predicate)
     {
-        return intern_concrete<T>([&](auto& data) { urd::store(data.predicate, predicate); });
+        return intern_concrete<T>([&](auto& data) { data.predicate = predicate; });
     }
 
     template<typename T, typename Predicate>
@@ -134,7 +134,7 @@ private:
         return intern_concrete<T>(
             [&](auto& data)
             {
-                urd::store(data.predicate, predicate);
+                data.predicate = predicate;
                 data.polarity = polarity;
             });
     }
@@ -146,7 +146,7 @@ private:
             [&](auto& data)
             {
                 data.n = n;
-                urd::store(data.role, role);
+                data.role = role;
             });
     }
 
@@ -157,8 +157,8 @@ private:
             [&](auto& data)
             {
                 data.n = n;
-                urd::store(data.role, role);
-                urd::store(data.qualifier, qualifier);
+                data.role = role;
+                data.qualifier = qualifier;
             });
     }
 
@@ -184,7 +184,7 @@ private:
         const auto rule = intern<DerivationRule<Category>>(
             [&](auto& data)
             {
-                urd::store(data.lhs, lhs);
+                data.lhs = lhs;
                 data.rhs = std::move(rhs);
             });
         urd::append(this->data().*derivation_rules_member<Category, TranslationContext::GrammarBuilder>(), rule);
@@ -195,8 +195,8 @@ private:
         const auto rule = intern<SubstitutionRule<Category>>(
             [&](auto& data)
             {
-                urd::store(data.lhs, lhs);
-                urd::store(data.rhs, rhs);
+                data.lhs = lhs;
+                data.rhs = rhs;
             });
         urd::append(this->data().*substitution_rules_member<Category, TranslationContext::GrammarBuilder>(), rule);
     }
@@ -385,9 +385,9 @@ public:
         return intern_concrete<Concept<CnfGrammarFamily, runir::kr::dl::RoleFillersTag>>(
             [&](auto& data)
             {
-                urd::store(data.role, role);
+                data.role = role;
                 for (const auto object : source.objects())
-                    urd::append(data.objects, object);
+                    data.objects.push_back(object);
             });
     }
 
@@ -398,14 +398,14 @@ public:
             [&](auto& data)
             {
                 for (const auto object : source.objects())
-                    urd::append(data.objects, object);
+                    data.objects.push_back(object);
             });
     }
 
     auto translate_concrete_constructor(runir::kr::dl::grammar::ConceptView<runir::kr::dl::NominalTag> source)
         requires std::same_as<Category, runir::kr::dl::ConceptTag>
     {
-        return intern_concrete<Concept<CnfGrammarFamily, runir::kr::dl::NominalTag>>([&](auto& data) { urd::store(data.object, source.object()); });
+        return intern_concrete<Concept<CnfGrammarFamily, runir::kr::dl::NominalTag>>([&](auto& data) { data.object = source.object(); });
     }
 
     auto translate_concrete_constructor(runir::kr::dl::grammar::RoleView<runir::kr::dl::UniversalTag>)
@@ -540,9 +540,9 @@ public:
         return intern_concrete<Numerical<CnfGrammarFamily, runir::kr::dl::DistanceTag>>(
             [&](auto& data)
             {
-                urd::store(data.sources, sources);
-                urd::store(data.edges, edges);
-                urd::store(data.targets, targets);
+                data.sources = sources;
+                data.edges = edges;
+                data.targets = targets;
             });
     }
 
