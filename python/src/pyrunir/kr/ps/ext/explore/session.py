@@ -708,7 +708,7 @@ class Session:
         module_state = program_state.module_state()
         expander = LiftedSuccessorExpander(task_context, self._program)
         before = self._state_values(task_context, program_state.state().unpack(), module_state)
-        node = lifted.NodeData(program_state.state().index(), 0).view(search.state_repository)
+        node = lifted.NodeData(program_state.state().index(), 0, 0, 0, metric_fixed=True).view(search.state_repository)
         environment = lifted.deterministic.Environment(
             search.successor_generator, search.state_repository, search.axiom_evaluator
         )
@@ -734,7 +734,9 @@ class Session:
         )
         state = self._search(ref.task, prove=ref.proof).graph.vertex_value(ref.vertex).program_state.state().unpack()
         options = gbfs_lazy.Options()
-        options.start_node = lifted.NodeData(state.pack().index(), 0).view(search.state_repository)
+        options.start_node = lifted.NodeData(state.pack().index(), 0, 0, 0, metric_fixed=True).view(
+            search.state_repository
+        )
         options.search_budget = SearchBudget(
             max_num_states=budget.max_states, max_time=timedelta(seconds=budget.max_seconds)
         )

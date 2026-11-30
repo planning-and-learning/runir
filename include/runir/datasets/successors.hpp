@@ -65,28 +65,40 @@ urd::index<tyr::planning::Transition> binding_transition(tyr::planning::StateRep
 }
 
 /// A planning state as a search reaches it: a view of the state (S: registered and shared, or one being built and
-/// borrowed) and its metric. What the code over tyr's states passes around; tyr's successor generator reads a node of its
-/// own records instead (node_of).
+/// borrowed), its metric and the accumulators its successors continue (total-cost, total-time). What the code over tyr's
+/// states passes around; tyr's successor generator reads a node of its own records instead (node_of).
 template<tyr::TaskKind Kind, tyr::planning::StateBuilderViewConcept<Kind> S = tyr::planning::SharedStateBuilderView<Kind>>
 class PlanningNode
 {
 public:
-    PlanningNode(S state, ygg::float_t metric) : m_state(std::move(state)), m_metric(metric) {}
+    PlanningNode(S state, ygg::float_t metric, tyr::planning::Accumulators accumulators) :
+        m_state(std::move(state)),
+        m_metric(metric),
+        m_accumulators(accumulators)
+    {
+    }
 
     [[nodiscard]] const S& state() const noexcept { return m_state; }
 
     [[nodiscard]] ygg::float_t metric() const noexcept { return m_metric; }
 
+    [[nodiscard]] const tyr::planning::Accumulators& accumulators() const noexcept { return m_accumulators; }
+
     /// Its record through its state's repository: of a node whose state is registered.
     [[nodiscard]] tyr::planning::OwnedNodeRecordView<Kind> pack() const
         requires std::same_as<S, tyr::planning::SharedStateBuilderView<Kind>>
-    { return tyr::planning::OwnedNodeRecordView<Kind>(urd::data<tyr::planning::Node<Kind>>(m_state.pack().index(), m_metric), &m_state.context()); }
+    {
+        return tyr::planning::OwnedNodeRecordView<Kind>(urd::data<tyr::planning::Node<Kind>>(m_state.pack().index(), m_metric, m_accumulators),
+                                                        &m_state.context());
+    }
 
-    friend bool operator==(const PlanningNode& lhs, const PlanningNode& rhs) { return lhs.m_state == rhs.m_state && lhs.m_metric == rhs.m_metric; }
+    friend bool operator==(const PlanningNode& lhs, const PlanningNode& rhs)
+    { return lhs.m_state == rhs.m_state && lhs.m_metric == rhs.m_metric && lhs.m_accumulators == rhs.m_accumulators; }
 
 private:
     S m_state;
     ygg::float_t m_metric;
+    tyr::planning::Accumulators m_accumulators;
 };
 
 /// A planning node and the action binding that led to it (Binding: interned, or borrowed from the successor generator
@@ -111,7 +123,7 @@ public:
         const auto& state = m_node.state();
         if (&state.context() != &repository)
             throw std::invalid_argument("LabeledPlanningNode::pack: its node is stored in the repository of its state.");
-        auto node = urd::data<tyr::planning::Node<Kind>>(state.pack().index(), m_node.metric());
+        auto node = urd::data<tyr::planning::Node<Kind>>(state.pack().index(), m_node.metric(), m_node.accumulators());
         const auto stored = repository.insert(node).first;
         return tyr::planning::OwnedLabeledNodeRecordView<Kind>(
             urd::data<tyr::planning::LabeledNode<Kind>>(binding_transition(repository, m_label), stored.index()),
@@ -128,7 +140,7 @@ template<tyr::TaskKind Kind>
 LabeledPlanningNode<Kind> unpacked(const tyr::planning::OwnedLabeledNodeRecordView<Kind>& packed)
 {
     const auto node = packed.node();
-    return LabeledPlanningNode<Kind>(label_binding<Kind>(packed.label()), PlanningNode<Kind>(node.state().unpack(), node.metric()));
+    return LabeledPlanningNode<Kind>(label_binding<Kind>(packed.label()), PlanningNode<Kind>(node.state().unpack(), node.metric(), node.accumulators()));
 }
 
 /// A labeled node of tyr's records whose label is interned and whose node is built (as tyr's successor functions make
@@ -138,7 +150,7 @@ LabeledPlanningNode<Kind> labeled_planning_node(const std::type_identity_t<tyr::
 {
     const auto node = urd::built_view(labeled.node());
     return LabeledPlanningNode<Kind>(label_binding<Kind>(urd::interned_view(labeled.label())),
-                                     PlanningNode<Kind>(urd::built_view(node.state()).pack().unpack(), node.metric()));
+                                     PlanningNode<Kind>(urd::built_view(node.state()).pack().unpack(), node.metric(), node.accumulators()));
 }
 
 /// A registered state, read through any view of it, shared: unpacked from its repository, so that it outlives the view
@@ -152,15 +164,21 @@ tyr::planning::SharedStateBuilderView<Kind> shared_state(const std::type_identit
     return packed.unpack();
 }
 
-/// A node of `state` (a view of it: registered, or being built) with metric `metric`: the state copied into a builder of
-/// its repository's pool, its index as it is. What tyr's successor generator reads a source from.
+/// A node of `state` (a view of it: registered, or being built) with metric `metric` and accumulators `accumulators` (a
+/// start: none): the state copied into a builder of its repository's pool, its index as it is. What tyr's successor
+/// generator reads a source from.
 // ponytail: one state copy per call. Hold the node across the calls on one state if a profile shows it.
 template<tyr::TaskKind Kind>
-tyr::planning::OwnedNodeBuilderView<Kind> node_of(const std::type_identity_t<tyr::planning::StateBuilderView<Kind>>& state, ygg::float_t metric = 0)
+tyr::planning::OwnedNodeBuilderView<Kind>
+node_of(const std::type_identity_t<tyr::planning::StateBuilderView<Kind>>& state, ygg::float_t metric = 0, tyr::planning::Accumulators accumulators = {})
 {
     auto builder = state.context().state_builder();
     builder->assign(state);
-    return tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::NodeBuilder<Kind> { .index = {}, .state = std::move(builder), .metric = metric },
+    return tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::NodeBuilder<Kind> { .index = {},
+                                                                                        .state = std::move(builder),
+                                                                                        .metric = metric,
+                                                                                        .total_cost = accumulators.total_cost,
+                                                                                        .total_time = accumulators.total_time },
                                                      &state.context());
 }
 
@@ -250,7 +268,10 @@ registered_successor_node(const TaskSearchContext<Kind>& search, const std::type
 {
     auto successor = registered_successor<Kind>(search, node, binding);
     const auto metric = successor.metric;
-    return PlanningNode<Kind>(search.state_repository->share(std::move(std::get<tyr::planning::StateBuilderHandle<Kind>>(successor.state))), metric);
+    const auto accumulators = tyr::planning::Accumulators { successor.total_cost, successor.total_time };
+    return PlanningNode<Kind>(search.state_repository->share(std::move(std::get<tyr::planning::StateBuilderHandle<Kind>>(successor.state))),
+                              metric,
+                              accumulators);
 }
 
 /// The context's initial node as a planning node: its state registered and shared, its metric.
@@ -258,13 +279,13 @@ template<tyr::TaskKind Kind>
 PlanningNode<Kind> initial_node(const TaskSearchContext<Kind>& search)
 {
     const auto initial = search.state_repository->initial_node(*search.axiom_evaluator);
-    return PlanningNode<Kind>(urd::built_view(initial.state()).pack().unpack(), initial.metric());
+    return PlanningNode<Kind>(urd::built_view(initial.state()).pack().unpack(), initial.metric(), initial.accumulators());
 }
 
 /// The successor of a planning node by `binding`, registered in the context's state repository.
 template<tyr::TaskKind Kind, tyr::planning::StateBuilderViewConcept<Kind> S, tyr::formalism::ActionRowViewConcept Binding>
 PlanningNode<Kind> successor_node(const TaskSearchContext<Kind>& search, const PlanningNode<Kind, S>& node, Binding binding)
-{ return registered_successor_node<Kind>(search, node_of<Kind>(node.state(), node.metric()), binding); }
+{ return registered_successor_node<Kind>(search, node_of<Kind>(node.state(), node.metric(), node.accumulators()), binding); }
 
 /// The successors of a planning node, registered in the context's state repository, each labeled by its binding,
 /// interned.
@@ -273,7 +294,7 @@ std::vector<LabeledPlanningNode<Kind>> labeled_successor_nodes(const TaskSearchC
 {
     auto result = std::vector<LabeledPlanningNode<Kind>> {};
     auto& repository = *search.state_repository;
-    const auto source = node_of<Kind>(node.state(), node.metric());
+    const auto source = node_of<Kind>(node.state(), node.metric(), node.accumulators());
     deterministic_environment(search).for_each_successor(
         source,
         [&](tyr::planning::SuccessorBuilder<tyr::planning::DeterministicTag, Kind>& successor)
@@ -285,8 +306,10 @@ std::vector<LabeledPlanningNode<Kind>> labeled_successor_nodes(const TaskSearchC
             auto labeled = repository.insert(successor);
             auto& reached = urd::built(labeled.node);
             const auto metric = reached.metric;
-            result.emplace_back(label_binding<Kind>(urd::resolve(std::get<urd::key_t<tyr::planning::Transition>>(labeled.label), std::as_const(repository))),
-                                PlanningNode<Kind>(repository.share(std::move(std::get<tyr::planning::StateBuilderHandle<Kind>>(reached.state))), metric));
+            const auto accumulators = tyr::planning::Accumulators { reached.total_cost, reached.total_time };
+            result.emplace_back(
+                label_binding<Kind>(urd::resolve(std::get<urd::key_t<tyr::planning::Transition>>(labeled.label), std::as_const(repository))),
+                PlanningNode<Kind>(repository.share(std::move(std::get<tyr::planning::StateBuilderHandle<Kind>>(reached.state))), metric, accumulators));
         });
     return result;
 }
@@ -330,7 +353,7 @@ std::vector<tyr::formalism::ActionRowView> applicable_action_bindings(const Task
     auto result = std::vector<tyr::formalism::ActionRowView> {};
     auto& generator = *search.successor_generator;
     generator.for_each_applicable_action_binding(
-        node_of<Kind>(node.state(), node.metric()),
+        node_of<Kind>(node.state(), node.metric(), node.accumulators()),
         {},
         [&](tyr::planning::ActionBindingView<Kind> binding)
         {

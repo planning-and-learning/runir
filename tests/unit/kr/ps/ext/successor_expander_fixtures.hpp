@@ -272,7 +272,9 @@ void expect_borrowed_query_evaluation()
                       urd::index<tyr::formalism::Object>(ygg::decode_value<ygg::uint_t>(rows.row(0).value(0))));
             const auto candidate = runir::datasets::LabeledPlanningNode<Kind, tyr::planning::StateBuilderView<Kind>> {
                 successors.front().label(),
-                runir::datasets::PlanningNode<Kind, tyr::planning::StateBuilderView<Kind>>(prepared_target, successors.front().node().metric())
+                runir::datasets::PlanningNode<Kind, tyr::planning::StateBuilderView<Kind>>(prepared_target,
+                                                                                           successors.front().node().metric(),
+                                                                                           successors.front().node().accumulators())
             };
             auto prepared_transition = context.make_dl_transition_context(state, candidate);
             const auto prepared_target_rows = kr::ps::evaluate<Kind>(feature, prepared_transition.get_target_context());
