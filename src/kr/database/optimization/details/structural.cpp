@@ -94,7 +94,7 @@ QueryView<> yannakakis(const JoinBlock& block, std::span<const std::optional<siz
         {
             const auto shared = variables(block.atoms[*above]);
             keep.insert(keep.end(), shared.begin(), shared.end());
-            keep = ygg::canonicalized(std::move(keep));
+            keep = urd::canonicalized(std::move(keep));
         }
         results[*atom] = build.restrict(joined, keep);
     }

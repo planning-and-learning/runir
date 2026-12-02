@@ -15,7 +15,7 @@
 #include "runir/kr/ps/rule_variant_data.hpp"
 
 #include <algorithm>
-#include <yggdrasil/semantics/canonicalization.hpp>
+#include <urd/elements/canonical.hpp>
 
 namespace runir::kr::ps::ext
 {
@@ -24,15 +24,15 @@ template<RuleKind Kind>
 bool is_canonical(const urd::data<Rule<Kind>>& data) noexcept
 {
     if constexpr (BindingRuleKind<Kind> || std::same_as<Kind, SketchTag> || std::same_as<Kind, DoTag> || std::same_as<Kind, ActionTag>)
-        return ygg::is_canonical(data.conditions) && ygg::is_canonical(data.effects);
+        return urd::is_canonical(data.conditions) && urd::is_canonical(data.effects);
     else if constexpr (std::same_as<Kind, CallTag> || std::same_as<Kind, BacktrackTag>)
-        return ygg::is_canonical(data.conditions);
+        return urd::is_canonical(data.conditions);
 }
 
 inline bool is_canonical(const urd::data<Module>& data) noexcept
 {
-    return ygg::is_canonical(data.concept_features) && ygg::is_canonical(data.role_features) && ygg::is_canonical(data.boolean_features)
-           && ygg::is_canonical(data.numerical_features) && ygg::is_canonical(data.query_features) && ygg::is_canonical(data.memory_states);
+    return urd::is_canonical(data.concept_features) && urd::is_canonical(data.role_features) && urd::is_canonical(data.boolean_features)
+           && urd::is_canonical(data.numerical_features) && urd::is_canonical(data.query_features) && urd::is_canonical(data.memory_states);
 }
 
 template<RuleKind Kind>
@@ -40,25 +40,25 @@ void canonicalize(urd::data<Rule<Kind>>& data)
 {
     if constexpr (BindingRuleKind<Kind> || std::same_as<Kind, SketchTag> || std::same_as<Kind, DoTag> || std::same_as<Kind, ActionTag>)
     {
-        ygg::canonicalize(data.conditions);
-        ygg::canonicalize(data.effects);
+        urd::canonicalize(data.conditions);
+        urd::canonicalize(data.effects);
     }
     else if constexpr (std::same_as<Kind, CallTag> || std::same_as<Kind, BacktrackTag>)
     {
-        ygg::canonicalize(data.conditions);
+        urd::canonicalize(data.conditions);
     }
 }
 
 inline void canonicalize(urd::data<Module>& data)
 {
-    ygg::canonicalize(data.concept_features);
-    ygg::canonicalize(data.role_features);
-    ygg::canonicalize(data.boolean_features);
-    ygg::canonicalize(data.numerical_features);
-    ygg::canonicalize(data.query_features);
-    ygg::canonicalize(data.memory_states);
+    urd::canonicalize(data.concept_features);
+    urd::canonicalize(data.role_features);
+    urd::canonicalize(data.boolean_features);
+    urd::canonicalize(data.numerical_features);
+    urd::canonicalize(data.query_features);
+    urd::canonicalize(data.memory_states);
     for (auto& transitions : data.memory_transitions)
-        ygg::canonicalize(transitions);
+        urd::canonicalize(transitions);
 }
 
 }  // namespace runir::kr::ps::ext

@@ -13,7 +13,7 @@ urd::Store<urd::sequence<urd::index<ygg::Column>>> variables(QueryView<> query)
     auto labels = urd::Store<urd::sequence<urd::index<ygg::Column>>>();
     for (const auto& column : columns_of(query))
         labels.push_back(column.label);
-    return ygg::canonicalized(std::move(labels));
+    return urd::canonicalized(std::move(labels));
 }
 }
 
@@ -31,7 +31,7 @@ urd::Store<urd::sequence<urd::index<ygg::Column>>> variable_order(std::span<cons
     for (const auto atom : atoms)
         for (const auto label : variables(atom))
             result.push_back(label);
-    ygg::canonicalize(result);
+    urd::canonicalize(result);
     return result;
 }
 }

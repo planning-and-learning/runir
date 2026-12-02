@@ -6,7 +6,7 @@
 
 #include "runir/kr/database/syntax/operator_builder.hpp"
 #include "runir/kr/database/syntax/query.hpp"
-#include "yggdrasil/semantics/canonicalization.hpp"
+#include <urd/elements/canonical.hpp>
 
 #include <algorithm>
 #include <concepts>

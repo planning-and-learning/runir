@@ -49,7 +49,7 @@ class CostBasedPlanner
     {
         urd::Store<urd::sequence<urd::index<ygg::Column>>> result;
         urd::bits::for_each_set_bit(subset, [&](size_t atom) { result.insert(result.end(), m_variables[atom].begin(), m_variables[atom].end()); });
-        return ygg::canonicalized(std::move(result));
+        return urd::canonicalized(std::move(result));
     }
 
     /// The subset's estimate; returned by value since recursion grows the memo.
@@ -76,7 +76,7 @@ class CostBasedPlanner
         for (size_t atom = 0; atom < m_variables.size(); ++atom)
             if (!(subset >> atom & 1))
                 result.insert(result.end(), m_variables[atom].begin(), m_variables[atom].end());
-        return ygg::canonicalized(std::move(result));
+        return urd::canonicalized(std::move(result));
     }
 
     /// A node of the chosen operator tree: a join of its two children, or a leaf (a single operand).

@@ -21,7 +21,7 @@
 #include <urd/store.hpp>
 #include <utility>
 #include <vefr/algorithms.hpp>
-#include <yggdrasil/semantics/canonicalization.hpp>
+#include <urd/elements/canonical.hpp>
 
 namespace runir::kr::ps::detail
 {
@@ -170,7 +170,7 @@ urd::Store<urd::sequence<CounterexampleComponent>> materialize_counterexamples(c
 
         for (auto result_position = first_result; result_position < result.size(); ++result_position)
         {
-            ygg::canonicalize(result[result_position].memory_positions);
+            urd::canonicalize(result[result_position].memory_positions);
             std::ranges::sort(result[result_position].edges,
                               {},
                               [](const auto& edge) { return std::tuple(edge.source_vertex_position, edge.target_vertex_position, edge.rule_position); });

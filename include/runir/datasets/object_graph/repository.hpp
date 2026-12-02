@@ -65,7 +65,7 @@ public:
     template<typename T>
     std::optional<urd::index_view<T, ColorRepository>> find(const urd::data<T>& data) const noexcept
     {
-        using ygg::formalism::is_canonical;  // the default, for a kind without a canonical form of its own
+        using urd::is_canonical;  // the default, for a kind without a canonical form of its own
         assert(is_canonical(data));
         return Base::find(data);
     }
@@ -73,8 +73,8 @@ public:
     template<typename T>
     std::pair<urd::index_view<T, ColorRepository>, bool> insert(urd::data<T>& data)
     {
-        using ygg::formalism::canonicalize;  // the default, for a kind without a canonical form of its own
-        using ygg::formalism::is_canonical;
+        using urd::canonicalize;  // the default, for a kind without a canonical form of its own
+        using urd::is_canonical;
         canonicalize(data);
         assert(is_canonical(data));
         return Base::insert(data);

@@ -8,18 +8,18 @@
 #include "runir/kr/ps/base/rule_data.hpp"
 #include "runir/kr/ps/base/sketch_data.hpp"
 
-#include <yggdrasil/semantics/canonicalization.hpp>
+#include <urd/elements/canonical.hpp>
 
 namespace runir::kr::ps
 {
 
 inline bool is_canonical(const urd::data<Rule<runir::kr::BaseFamilyTag>>& data) noexcept
-{ return ygg::is_canonical(data.conditions) && ygg::is_canonical(data.effects); }
+{ return urd::is_canonical(data.conditions) && urd::is_canonical(data.effects); }
 
 inline void canonicalize(urd::data<Rule<runir::kr::BaseFamilyTag>>& data)
 {
-    ygg::canonicalize(data.conditions);
-    ygg::canonicalize(data.effects);
+    urd::canonicalize(data.conditions);
+    urd::canonicalize(data.effects);
 }
 
 }  // namespace runir::kr::ps
@@ -27,9 +27,9 @@ inline void canonicalize(urd::data<Rule<runir::kr::BaseFamilyTag>>& data)
 namespace runir::kr::ps::base
 {
 
-inline bool is_canonical(const urd::data<Sketch>& data) noexcept { return ygg::is_canonical(data.rules); }
+inline bool is_canonical(const urd::data<Sketch>& data) noexcept { return urd::is_canonical(data.rules); }
 
-inline void canonicalize(urd::data<Sketch>& data) { ygg::canonicalize(data.rules); }
+inline void canonicalize(urd::data<Sketch>& data) { urd::canonicalize(data.rules); }
 
 }  // namespace runir::kr::ps::base
 

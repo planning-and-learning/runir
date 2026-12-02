@@ -80,7 +80,7 @@ QueryView<> Planner::plan_block(QueryView<> join, std::span<const urd::data<ygg:
     auto labels = urd::Store<urd::sequence<urd::index<ygg::Column>>>();
     for (const auto& column : output)
         labels.push_back(column.label);
-    JoinBlock block { {}, ygg::canonicalized(labels) };
+    JoinBlock block { {}, urd::canonicalized(labels) };
     urd::Store<urd::set<QueryIndex>> seen;
     collect(join, block.atoms, seen);
     if (block.atoms.empty())  // The empty join is the nullary relation with one row.

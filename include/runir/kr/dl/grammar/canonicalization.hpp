@@ -12,31 +12,31 @@
 #include "runir/kr/dl/numerical_data.hpp"
 
 #include <algorithm>
-#include <yggdrasil/semantics/canonicalization.hpp>
+#include <urd/elements/canonical.hpp>
 
 namespace runir::kr::dl::grammar
 {
 
 template<runir::kr::dl::CategoryTag Category>
 inline bool is_canonical(const urd::data<DerivationRule<Category>>& data)
-{ return ygg::is_canonical(data.rhs); }
+{ return urd::is_canonical(data.rhs); }
 
 template<runir::kr::dl::CategoryTag Category>
 inline void canonicalize(urd::data<DerivationRule<Category>>& data)
-{ ygg::canonicalize(data.rhs); }
+{ urd::canonicalize(data.rhs); }
 
 inline bool is_canonical(const urd::data<GrammarTag>& data)
 {
-    return ygg::is_canonical(data.concept_derivation_rules) && ygg::is_canonical(data.role_derivation_rules) && ygg::is_canonical(data.boolean_derivation_rules)
-           && ygg::is_canonical(data.numerical_derivation_rules);
+    return urd::is_canonical(data.concept_derivation_rules) && urd::is_canonical(data.role_derivation_rules) && urd::is_canonical(data.boolean_derivation_rules)
+           && urd::is_canonical(data.numerical_derivation_rules);
 }
 
 inline void canonicalize(urd::data<GrammarTag>& data)
 {
-    ygg::canonicalize(data.concept_derivation_rules);
-    ygg::canonicalize(data.role_derivation_rules);
-    ygg::canonicalize(data.boolean_derivation_rules);
-    ygg::canonicalize(data.numerical_derivation_rules);
+    urd::canonicalize(data.concept_derivation_rules);
+    urd::canonicalize(data.role_derivation_rules);
+    urd::canonicalize(data.boolean_derivation_rules);
+    urd::canonicalize(data.numerical_derivation_rules);
 }
 
 }  // namespace runir::kr::dl::grammar

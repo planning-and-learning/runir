@@ -6,14 +6,14 @@
 
 #include "runir/datasets/object_graph/color_data.hpp"
 
-#include <yggdrasil/semantics/canonicalization.hpp>
+#include <urd/elements/canonical.hpp>
 
 namespace runir::datasets
 {
 
-inline bool is_canonical(const urd::data<Color>& data) noexcept { return ygg::is_canonical(data.values); }
+inline bool is_canonical(const urd::data<Color>& data) noexcept { return urd::is_canonical(data.values); }
 
-inline void canonicalize(urd::data<Color>& data) { ygg::canonicalize(data.values); }
+inline void canonicalize(urd::data<Color>& data) { urd::canonicalize(data.values); }
 }  // namespace runir::datasets
 
 #endif

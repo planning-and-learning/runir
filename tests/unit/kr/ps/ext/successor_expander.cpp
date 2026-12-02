@@ -322,7 +322,7 @@ TEST(RunirTests, ExtLoadRuleEnumeratesAllObjectsAndAdvancesMemory)
     module_data.concept_features.push_back(top_feature.index());
     auto transition = urd::flat_vector<urd::index<kr::ps::Rule<kr::ExtFamilyTag>>>();
     transition.push_back(variant.index());
-    ygg::canonicalize(transition);
+    urd::canonicalize(transition);
     module_data.memory_transitions.push_back(std::move(transition));
     kr::ps::ext::canonicalize(module_data);
     const auto module_ = repository->insert(module_data).first;
@@ -552,7 +552,7 @@ TEST(RunirTests, ExtCallRulePassesArgumentDenotationsToCallee)
     caller_data.numerical_features.push_back(count_feature.index());
     auto transition = urd::flat_vector<urd::index<kr::ps::Rule<kr::ExtFamilyTag>>> {};
     transition.push_back(variant.index());
-    ygg::canonicalize(transition);
+    urd::canonicalize(transition);
     caller_data.memory_transitions.push_back(std::move(transition));
     kr::ps::ext::canonicalize(caller_data);
     const auto caller = repository->insert(caller_data).first;
@@ -654,7 +654,7 @@ TEST(RunirTests, ExtCallRuleResolvesNamedCalleeFromModuleRegistry)
     caller_data.memory_states.push_back(caller_return.index());
     auto transition = urd::flat_vector<urd::index<kr::ps::Rule<kr::ExtFamilyTag>>> {};
     transition.push_back(variant.index());
-    ygg::canonicalize(transition);
+    urd::canonicalize(transition);
     caller_data.memory_transitions.push_back(std::move(transition));
     kr::ps::ext::canonicalize(caller_data);
     const auto caller = repository->insert(caller_data).first;
@@ -714,7 +714,7 @@ TEST(RunirTests, ExtDoRuleAppliesMatchingActionAndAdvancesMemory)
     module_data.concept_features.push_back(gripper_feature.index());
     auto transition = urd::flat_vector<urd::index<kr::ps::Rule<kr::ExtFamilyTag>>> {};
     transition.push_back(variant.index());
-    ygg::canonicalize(transition);
+    urd::canonicalize(transition);
     module_data.memory_transitions.push_back(std::move(transition));
     kr::ps::ext::canonicalize(module_data);
     const auto module_ = repository->insert(module_data).first;
@@ -843,12 +843,12 @@ TEST(RunirTests, ExtImmediateExternalRulesUseCanonicalFirstApplicableRule)
 
     auto move_transition = urd::flat_vector<urd::index<kr::ps::Rule<kr::ExtFamilyTag>>>();
     move_transition.push_back(move_variant.index());
-    ygg::canonicalize(move_transition);
+    urd::canonicalize(move_transition);
     module_data.memory_transitions.push_back(std::move(move_transition));
 
     auto pick_transition = urd::flat_vector<urd::index<kr::ps::Rule<kr::ExtFamilyTag>>>();
     pick_transition.push_back(pick_variant.index());
-    ygg::canonicalize(pick_transition);
+    urd::canonicalize(pick_transition);
     module_data.memory_transitions.push_back(std::move(pick_transition));
 
     kr::ps::ext::canonicalize(module_data);
