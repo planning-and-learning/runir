@@ -11,7 +11,7 @@
 #include <boost/mp11.hpp>
 #include <memory>
 #include <string_view>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 
 namespace runir::kr::ps::base
 {
@@ -20,6 +20,7 @@ namespace runir::kr::ps::base
 
 struct Sketch
 {
+    using storage = urd::interned;
     static constexpr auto name = "Sketch";
 };
 
@@ -40,11 +41,13 @@ template<tyr::TaskKind Kind>
 struct SketchProofVertexLabel
 {
     static constexpr std::string_view name = urd::joined_name<"SketchProofVertexLabel", Kind::name>;
+    using storage = urd::interned;
 };
 
 struct SketchProofEdgeLabel
 {
     static constexpr std::string_view name = "SketchProofEdgeLabel";
+    using storage = urd::interned;
 };
 }  // namespace runir::kr::ps::base
 

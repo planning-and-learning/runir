@@ -13,7 +13,7 @@
 #include <optional>
 #include <stdexcept>
 #include <string_view>
-#include <tyr/planning/environments/deterministic/nodes/labeled_node_view.hpp>
+#include <tyr/planning/environments/deterministic/successors/successor_view.hpp>
 #include <tyr/planning/nodes/node_view.hpp>
 #include <utility>
 
@@ -70,7 +70,7 @@ struct ProgramStep
     std::optional<urd::data<datasets::StateGraphEdgeLabel>> state_transition = std::nullopt;
     std::optional<RuleView<Family>> rule = std::nullopt;
     /// The planning successor, packed; none where the storage only borrows its successors (PackableSuccessor).
-    std::optional<tyr::planning::OwnedLabeledNodeRecordView<Kind>> planning_successor = std::nullopt;
+    std::optional<tyr::planning::OwnedSuccessorBuilderView<tyr::DeterministicTag, Kind>> planning_successor = std::nullopt;
 
     ProgramStep(ProgramOutcome status_, Target target_, runir::kr::TaskContextPtr<Kind> task_context_) :
         task_context(std::move(task_context_)),

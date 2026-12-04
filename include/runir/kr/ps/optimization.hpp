@@ -58,7 +58,7 @@ private:
         else
         {
             auto data = urd::data<T>();
-            urd::map_children<RepositoryTypes, T>(view, data, [&]<typename U>(View<U> child) { return optimize<U>(child).index(); });
+            urd::map_children<T>(view, data, [&]<typename U>(View<U> child) { return optimize<U>(child).index(); });
             return m_repository->insert(data).first;
         }
     }
@@ -87,7 +87,7 @@ public:
         if constexpr (requires { m_leaves.add(view); })
             m_leaves.add(view);
         else
-            urd::for_each_child<RepositoryTypes, T>(view, [&]<typename U>(View<U> child) { add<U>(child); });
+            urd::for_each_child<T>(view, [&]<typename U>(View<U> child) { add<U>(child); });
     }
 
     [[nodiscard]] const Leaves& get_leaves() const noexcept { return m_leaves; }

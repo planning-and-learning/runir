@@ -11,7 +11,7 @@
 #include <boost/mp11.hpp>
 #include <tyr/planning/declarations.hpp>
 #include <urd/elements/concepts.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/repr/slots/slots.hpp>
 #include <urd/store.hpp>
 
@@ -22,12 +22,14 @@ namespace runir::kr::ps::ext
 /// program states that run in it.
 struct ModuleState
 {
+    using storage = urd::interned;
     static constexpr auto name = "ModuleState";
 };
 
 /// A frame of the call stack: the suspended activation (its memory state the one to return to) and its own caller.
 struct CallStack
 {
+    using storage = urd::interned;
     static constexpr auto name = "CallStack";
 };
 
@@ -36,6 +38,7 @@ template<tyr::TaskKind Kind>
 struct ProgramState
 {
     static constexpr std::string_view name = urd::joined_name<"ProgramState", Kind::name>;
+    using storage = urd::interned;
 };
 
 /// The records of a program's control, whatever the task's kind: activations and frames.

@@ -42,14 +42,12 @@ template<tyr::TaskKind Kind>
 class StateGraphFragment
 {
 public:
-    /// A transition a search generated: its binding, borrowed during the event, is interned.
-    void record(const tyr::planning::NodeBuilderView<Kind>& source,
-                tyr::planning::ActionBindingView<Kind> binding,
-                const tyr::planning::NodeBuilderView<Kind>& target)
+    /// A transition a search generated, by its binding (interned).
+    void record(const tyr::planning::NodeBuilderView<Kind>& source, tyr::formalism::ActionRowView binding, const tyr::planning::NodeBuilderView<Kind>& target)
     {
         m_transitions.push_back(StateGraphTransition<Kind> { source.state().unpack().pack(),
                                                              target.state().unpack().pack(),
-                                                             interned_binding<Kind>(target.context(), m_builder, binding),
+                                                             binding,
                                                              target.metric() - source.metric() });
     }
 
@@ -57,7 +55,6 @@ public:
 
 private:
     urd::Store<urd::sequence<StateGraphTransition<Kind>>> m_transitions;
-    tyr::formalism::Builder m_builder;
 };
 
 template<tyr::TaskKind Kind>
@@ -70,7 +67,7 @@ public:
                                 const tyr::planning::TransitionLabel<Kind>& transition,
                                 const tyr::planning::NodeBuilderView<Kind>& target,
                                 tyr::planning::TransitionOutcome /*outcome*/) override
-    { m_fragment->record(source, tyr::planning::binding_of(transition), target); }
+    { m_fragment->record(source, label_binding(transition), target); }
 
 private:
     StateGraphFragment<Kind>* m_fragment;

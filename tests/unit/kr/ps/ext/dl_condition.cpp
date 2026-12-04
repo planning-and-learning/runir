@@ -8,7 +8,7 @@
 #include <runir/kr/ps/dl/condition_data.hpp>
 #include <runir/kr/ps/dl/condition_view.hpp>
 #include <runir/kr/ps/ext/repository.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/core/config.hpp>
 
 namespace runir::tests::ps_ext_dl_condition

@@ -151,7 +151,7 @@ TEST(DatabaseQuery, RecordConstructorsMatchFieldsAndValidateConstantTypes)
               runir::tests::qb::select_value(repository, a, x, ygg::uint_t(7)).index());
     const auto generic = insert(
         urd::data<runir::kr::database::Query<runir::kr::database::QueryGenericJoinTag>>(std::array { a.index(), b.index() }, std::array { y, x, z }, {}, {}));
-    EXPECT_TRUE(std::ranges::equal(columns_of(generic) | std::views::transform(&urd::data<ygg::ColumnLayout>::label), std::array { x, y, z }));
+    EXPECT_TRUE(std::ranges::equal(columns_of(generic) | std::views::transform(&ygg::ColumnLayout::label), std::array { x, y, z }));
 
     auto mismatched = urd::data<runir::kr::database::Query<runir::kr::database::QuerySelectValueTag>>(a.index(),
                                                                                                       x,
@@ -289,7 +289,7 @@ TEST(DatabaseQuery, IncrementalDagMatchesFullAndExactDeltasForwardBackward)
 TEST(DatabaseQuery, MixedTypesAndConstants)
 {
     using TypedRelation = Relation;
-    const std::vector<urd::data<ygg::ColumnLayout>> schema { { x, ygg::type_id<std::uint32_t> }, { y, ygg::type_id<double> } };
+    const std::vector<ygg::ColumnLayout> schema { { x, ygg::type_id<std::uint32_t> }, { y, ygg::type_id<double> } };
     auto mixed = runir::tests::qb::repository();
     auto input = runir::tests::qb::input(mixed, 0, schema);
     EXPECT_THROW(runir::tests::qb::select_equal(mixed, input, x, y), std::invalid_argument);
@@ -554,7 +554,7 @@ TEST(DatabaseQuery, FactoriesRejectMalformedQueriesBeforePublishingPlans)
     EXPECT_THROW(runir::tests::qb::generic_join(repository, { input }, { x }, { y }), std::invalid_argument);
     EXPECT_THROW(runir::tests::qb::select_encoded(repository, input, x, 0, ygg::type_id<double>), std::invalid_argument);
     const auto schema = runir::tests::qb::columns_of({ x });
-    urd::Store<urd::sequence<urd::data<ygg::ColumnLayout>>> malformed(schema.begin(), schema.end());
+    urd::Store<urd::sequence<ygg::ColumnLayout>> malformed(schema.begin(), schema.end());
     malformed[0].type = static_cast<ygg::TypeId>(std::variant_size_v<ygg::ColumnValue>);
     EXPECT_THROW(runir::tests::qb::input(repository, 1, malformed), std::invalid_argument);
     EXPECT_THROW(runir::tests::qb::input(repository, 0, malformed), std::invalid_argument);

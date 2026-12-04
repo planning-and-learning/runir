@@ -18,7 +18,7 @@
 #include <runir/kr/uns/syntactic_complexity.hpp>
 #include <string>
 #include <tyr/formalism/planning/parser.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/core/config.hpp>
 
 namespace runir::tests

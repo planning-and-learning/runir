@@ -29,7 +29,7 @@ struct QueryValue
     urd::handle<ygg::FreeScratchRelation> result;
     Delta delta;
 
-    QueryValue(ygg::FreeScratchRelations& scratch, std::span<const urd::data<ygg::ColumnLayout>> columns) :
+    QueryValue(ygg::FreeScratchRelations& scratch, std::span<const ygg::ColumnLayout> columns) :
         result(scratch.draw(columns)),
         delta(scratch, columns)
     {

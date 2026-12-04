@@ -10,7 +10,7 @@
 
 #include <runir/kr/database/declarations.hpp>
 #include <tyr/planning/declarations.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/core/config.hpp>
 
 namespace runir::kr::dl::semantics

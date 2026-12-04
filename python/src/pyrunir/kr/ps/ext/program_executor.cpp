@@ -243,13 +243,13 @@ void bind_execution_types(nb::module_& m, const char* prefix)
         // registered), or a step's packed one.
         .def(
             "matching_rule",
-            [](Expander& self, ProgramStateView<Kind> state, const tyr::planning::LabeledNodeBuilderView<Kind>& successor)
+            [](Expander& self, ProgramStateView<Kind> state, const tyr::planning::SuccessorBuilderView<tyr::DeterministicTag, Kind>& successor)
             { return self.matching_rule(state, runir::datasets::labeled_planning_node<Kind>(successor)); },
             "state"_a,
             "successor"_a)
         .def(
             "matching_rule",
-            [](Expander& self, ProgramStateView<Kind> state, const tyr::planning::OwnedLabeledNodeRecordView<Kind>& successor)
+            [](Expander& self, ProgramStateView<Kind> state, const tyr::planning::OwnedSuccessorBuilderView<tyr::DeterministicTag, Kind>& successor)
             { return self.matching_rule(state, runir::datasets::unpacked(successor)); },
             "state"_a,
             "successor"_a)
@@ -260,14 +260,14 @@ void bind_execution_types(nb::module_& m, const char* prefix)
             "rule"_a)
         .def(
             "apply",
-            [](Expander& self, StateView state, RuleVariantView rule, const tyr::planning::LabeledNodeBuilderView<Kind>& successor)
+            [](Expander& self, StateView state, RuleVariantView rule, const tyr::planning::SuccessorBuilderView<tyr::DeterministicTag, Kind>& successor)
             { return self.apply(state, rule, runir::datasets::labeled_planning_node<Kind>(successor)); },
             "state"_a,
             "rule"_a,
             "successor"_a)
         .def(
             "apply",
-            [](Expander& self, StateView state, RuleVariantView rule, const tyr::planning::OwnedLabeledNodeRecordView<Kind>& successor)
+            [](Expander& self, StateView state, RuleVariantView rule, const tyr::planning::OwnedSuccessorBuilderView<tyr::DeterministicTag, Kind>& successor)
             { return self.apply(state, rule, runir::datasets::unpacked(successor)); },
             "state"_a,
             "rule"_a,

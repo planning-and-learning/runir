@@ -14,7 +14,7 @@
 #include <runir/kr/ps/feature_view.hpp>
 #include <runir/kr/uns/repository.hpp>
 #include <tyr/planning/states/state_repository.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <yggdrasil/core/config.hpp>
 
@@ -37,7 +37,7 @@ static_assert(requires(Data& data) {
     data.index;
     data.variant;
     { ::cista::to_tuple(std::as_const(data)) } -> std::same_as<std::tuple<const Index&, const decltype(Data::variant)&>>;
-    requires std::same_as<std::remove_cvref_t<std::tuple_element_t<0, urd::detail::identity_t<Data>>>, decltype(Data::variant)>;
+    requires std::same_as<std::remove_cvref_t<std::tuple_element_t<0, urd::identity_t<Data>>>, decltype(Data::variant)>;
 });
 static_assert(requires(const View& view) {
     view.index();

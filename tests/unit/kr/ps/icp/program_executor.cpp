@@ -18,8 +18,7 @@
 #include <runir/kr/ps/icp/program_executor.hpp>
 #include <runir/kr/ps/icp/successor_expander.hpp>
 #include <runir/kr/task_context.hpp>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
-#include <tyr/planning/successors/lifted/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 

@@ -7,7 +7,7 @@
 #include <runir/kr/ps/ext/repository.hpp>
 #include <runir/kr/ps/memory_state_data.hpp>
 #include <runir/kr/ps/memory_state_view.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/core/config.hpp>
 
 namespace runir::tests::ps_ext_memory_state

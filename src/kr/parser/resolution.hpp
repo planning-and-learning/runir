@@ -12,7 +12,7 @@
 #include <optional>
 #include <tyr/formalism/planning/declarations.hpp>
 #include <tyr/formalism/repository.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <vector>
@@ -74,7 +74,7 @@ void append_objects(tyr::formalism::DomainView domain,
 {
     result.reserve(result.size() + names.size());
     for (const auto& name : names)
-        result.push_back(require_object(domain, name, diagnostics));
+        urd::append(result, require_object(domain, name, diagnostics));
 }
 
 }  // namespace runir::kr::parser

@@ -13,6 +13,7 @@
 #include <string_view>
 #include <tuple>
 #include <urd/elements/concepts.hpp>
+#include <urd/elements/index.hpp>
 
 /// Stratified Datalog over relations of object columns, with aggregates, evaluated by evaluator.hpp.
 namespace runir::kr::database::datalog
@@ -21,29 +22,34 @@ namespace runir::kr::database::datalog
 struct Relation
 {
     static constexpr std::string_view name = "DatalogRelation";
+    using storage = urd::interned;
 };
 
 /// A relation applied to terms.
 struct Atom
 {
     static constexpr std::string_view name = "DatalogAtom";
+    using storage = urd::interned;
 };
 
 /// `result = function value : body`, grouped by the body's variables that the enclosing rule's atoms bind.
 struct Aggregate
 {
     static constexpr std::string_view name = "DatalogAggregate";
+    using storage = urd::interned;
 };
 
 /// head ← atoms, not negated, comparisons, aggregates.
 struct Rule
 {
     static constexpr std::string_view name = "DatalogRule";
+    using storage = urd::interned;
 };
 
 struct Program
 {
     static constexpr std::string_view name = "DatalogProgram";
+    using storage = urd::interned;
 };
 
 using DatalogSymbolTypes = boost::mp11::mp_list<Relation, Atom, Aggregate, Rule, Program>;

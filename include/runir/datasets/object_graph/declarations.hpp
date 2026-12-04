@@ -17,10 +17,12 @@ template<::tyr::formalism::FactKind T>
 struct PredicateColor
 {
     static constexpr std::string_view name = urd::joined_name<"PredicateColor", T::name>;
+    using storage = urd::interned;
 };
 
 struct Color
 {
+    using storage = urd::interned;
     static constexpr auto name = "Color";
 };
 

@@ -12,8 +12,7 @@
 #include <tyr/formalism/repository.hpp>
 #include <tyr/planning/axioms/axiom_evaluator.hpp>
 #include <tyr/planning/states/state_repository.hpp>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
-#include <tyr/planning/successors/lifted/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>

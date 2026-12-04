@@ -92,7 +92,7 @@ void bind_sketch_executor(nb::module_& m)
             [](Expander& self,
                const tyr::planning::StateBuilderView<Kind>& state,
                SketchSearchStatistics& statistics,
-               const nb::typed<nb::callable, bool(tyr::planning::OwnedLabeledNodeRecordView<Kind>, RuleView)>& emit,
+               const nb::typed<nb::callable, bool(tyr::planning::OwnedSuccessorBuilderView<tyr::DeterministicTag, Kind>, RuleView)>& emit,
                const std::function<bool()>& stop)
             {
                 // The successors borrow the expander's state repository: each keeps the expander alive.

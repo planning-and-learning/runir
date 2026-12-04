@@ -31,7 +31,7 @@ ModuleView ModuleFactory::create_empty(Repository& repository)
     auto data = runir::kr::ps::ext::checkout<Module>(builder);
     data->symbol = symbol;
     data->entry_memory_state = entry;
-    data->memory_states.push_back(entry);
+    urd::append(data->memory_states, entry);
     return repository.insert(*data, builder).first;
 }
 

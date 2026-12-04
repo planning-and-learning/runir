@@ -8,7 +8,7 @@
 #include "runir/kr/ps/base/rule_view.hpp"
 
 #include <optional>
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 #include <utility>
 #include <variant>
@@ -17,14 +17,14 @@
 namespace urd
 {
 
-/// The builder of Rule: its record's members, each in its built form (urd::built_t).
+/// The builder of Rule: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<runir::kr::ps::Rule<runir::kr::BaseFamilyTag>, C>
 {
     urd::key<runir::kr::ps::Rule<runir::kr::BaseFamilyTag>> index;
-    urd::built_t<urd::flat_string, C> symbol;
-    urd::built_t<runir::kr::ps::ConditionList<runir::kr::BaseFamilyTag>, C> conditions;
-    urd::built_t<runir::kr::ps::EffectList<runir::kr::BaseFamilyTag>, C> effects;
+    urd::flat_string symbol;
+    std::vector<urd::child_variant<runir::kr::ps::detail::PsConcreteConditionTypes<runir::kr::BaseFamilyTag>, C>> conditions;
+    std::vector<urd::child_variant<runir::kr::ps::detail::PsConcreteEffectTypes<runir::kr::BaseFamilyTag>, C>> effects;
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"symbol", &builder::symbol>, urd::field<"conditions", &builder::conditions>, urd::field<"effects", &builder::effects>> {}; }

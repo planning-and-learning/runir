@@ -17,7 +17,7 @@
 #include <type_traits>
 #include <unordered_map>
 #include <urd/elements/children.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/repr/maps/std_map.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
@@ -42,7 +42,7 @@ auto make_condition(Repository& repository, Builder& builder, urd::index<runir::
 {
     auto concrete_data = builder.template checkout<runir::kr::ps::ConcreteCondition<Family, FeatureTag, ObservationTag>>();
     concrete_data->feature = feature;
-    return urd::as_member<urd::built_t<runir::kr::ps::ConditionVariant<Family>, Repository>>(repository.insert(*concrete_data, builder).first);
+    return urd::detail::as_member<urd::child_variant<runir::kr::ps::detail::PsConcreteConditionTypes<Family>, Repository>>(repository.insert(*concrete_data, builder).first);
 }
 
 template<typename FeatureTag, typename ObservationTag, runir::kr::FamilyTag Family, typename Repository, typename Builder>
@@ -50,7 +50,7 @@ auto make_effect(Repository& repository, Builder& builder, urd::index<runir::kr:
 {
     auto concrete_data = builder.template checkout<runir::kr::ps::ConcreteEffect<Family, FeatureTag, ObservationTag>>();
     concrete_data->feature = feature;
-    return urd::as_member<urd::built_t<runir::kr::ps::EffectVariant<Family>, Repository>>(repository.insert(*concrete_data, builder).first);
+    return urd::detail::as_member<urd::child_variant<runir::kr::ps::detail::PsConcreteEffectTypes<Family>, Repository>>(repository.insert(*concrete_data, builder).first);
 }
 
 template<runir::kr::FamilyTag Family, typename Repository, typename Builder>
@@ -157,7 +157,7 @@ void append_conditions(
     const urd::Store<urd::map<std::string, urd::index<runir::kr::ps::Feature<Family, runir::kr::dl::BooleanTag>>>, urd::stable_refs>& boolean_features,
     const urd::Store<urd::map<std::string, urd::index<runir::kr::ps::Feature<Family, runir::kr::dl::NumericalTag>>>, urd::stable_refs>& numerical_features,
     const runir::kr::parser::DiagnosticContext& diagnostics,
-    urd::built_t<runir::kr::ps::ConditionList<Family>, Repository>& result)
+    std::vector<urd::child_variant<runir::kr::ps::detail::PsConcreteConditionTypes<Family>, Repository>>& result)
 {
     result.reserve(result.size() + observations.size());
     for (const auto& observation : observations)
@@ -172,7 +172,7 @@ void append_effects(
     const urd::Store<urd::map<std::string, urd::index<runir::kr::ps::Feature<Family, runir::kr::dl::BooleanTag>>>, urd::stable_refs>& boolean_features,
     const urd::Store<urd::map<std::string, urd::index<runir::kr::ps::Feature<Family, runir::kr::dl::NumericalTag>>>, urd::stable_refs>& numerical_features,
     const runir::kr::parser::DiagnosticContext& diagnostics,
-    urd::built_t<runir::kr::ps::EffectList<Family>, Repository>& result)
+    std::vector<urd::child_variant<runir::kr::ps::detail::PsConcreteEffectTypes<Family>, Repository>>& result)
 {
     result.reserve(result.size() + observations.size());
     for (const auto& observation : observations)

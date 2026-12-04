@@ -8,7 +8,7 @@
 #include "runir/kr/dl/cnf_grammar/substitution_rule_data.hpp"
 
 #include <tuple>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/formalism/declarations.hpp>
 
 namespace urd

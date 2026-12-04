@@ -9,7 +9,7 @@
 #include "runir/kr/ps/ext/execution_storage.hpp"
 #include "runir/kr/ps/rule_evaluator_concepts.hpp"
 
-#include <tyr/planning/environments/deterministic/nodes/labeled_node_view.hpp>
+#include <tyr/planning/environments/deterministic/successors/successor_view.hpp>
 #include <tyr/planning/nodes/node_view.hpp>
 
 namespace runir::kr::ps::ext::detail

@@ -7,7 +7,7 @@
 #include "runir/kr/dl/query_data.hpp"
 #include "runir/kr/dl/role_data.hpp"
 
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <utility>
 
 namespace urd

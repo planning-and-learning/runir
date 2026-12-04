@@ -19,7 +19,7 @@
 #include <cstddef>
 #include <optional>
 #include <ranges>
-#include <tyr/planning/environments/deterministic/nodes/labeled_node_view.hpp>
+#include <tyr/planning/environments/deterministic/successors/successor_view.hpp>
 #include <tyr/planning/nodes/node_view.hpp>
 #include <urd/repr/slots/slots.hpp>
 #include <urd/store.hpp>

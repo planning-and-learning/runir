@@ -14,8 +14,7 @@
 #include <tyr/planning/environments/deterministic/algorithms/astar_eager.hpp>
 #include <tyr/planning/heuristics/blind.hpp>
 #include <tyr/planning/strategies/goal.hpp>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
-#include <tyr/planning/successors/lifted/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/repr/values/dense_set.hpp>
 #include <urd/store.hpp>
@@ -93,7 +92,7 @@ template<tyr::TaskKind Kind>
 auto annotate_state_graph(TaskSearchContext<Kind>& context, const StateGraph<Kind>& graph, StateGraphCostMode cost_mode)
     -> std::unique_ptr<AnnotatedStateGraph<Kind>>
 {
-    auto goal_strategy = tyr::planning::ConjunctiveGoalStrategy<Kind>(*context.task);
+    auto goal_strategy = tyr::planning::ConjunctiveGoalStrategy<Kind>(context.task);
     const auto static_goal_satisfied = goal_strategy.is_static_goal_satisfied(*context.task);
     const auto initial_node = context.state_repository->initial_node(*context.axiom_evaluator);
     const auto initial_state = initial_node.state().unpack();

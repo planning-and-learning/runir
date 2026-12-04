@@ -40,7 +40,7 @@ def relation(
 ) -> db.ScratchRelation:
     result = db.ScratchRelation(
         [
-            formalism.ColumnLayoutData(
+            formalism.ColumnLayout(
                 formalism.ColumnIndex(label), types[index] if types else formalism.ColumnType.UINT32
             )
             for index, label in enumerate(labels)

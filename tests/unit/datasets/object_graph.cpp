@@ -9,7 +9,7 @@
 #include <runir/datasets/formatter.hpp>
 #include <runir/datasets/object_graph.hpp>
 #include <runir/datasets/successors.hpp>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 #include <tyr/planning/tasks/ground/task.hpp>
 #include <urd/dot.hpp>
 #include <vefr/properties.hpp>

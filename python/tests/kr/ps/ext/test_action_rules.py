@@ -24,7 +24,7 @@ from ext_execution_utils import (
 from fixture_utils import FIXTURE_ROOT
 from planning_utils import planning_module
 from pypddl.formalism import ParserOptions
-from pytyr.formalism import Object, Parser, PlanningDomain, RowActionVariantLifted
+from pytyr.formalism import Object, Parser, PlanningDomain, RowActionVariantLifted, RowActionVariantLiftedBuilderView
 from pytyr.planning import ground, lifted
 from pyyggdrasil import formalism
 from pyyggdrasil.execution import ExecutionContext
@@ -40,10 +40,10 @@ from pyrunir.kr.ps.ext import dl
 
 # A planning successor: a successor's labeled node, or a step's packed one.
 Successor: TypeAlias = (
-    ground.deterministic.OwnedLabeledNodeBuilderView
-    | lifted.deterministic.OwnedLabeledNodeBuilderView
-    | ground.deterministic.OwnedLabeledNodeRecordView
-    | lifted.deterministic.OwnedLabeledNodeRecordView
+    ground.deterministic.OwnedSuccessorBuilderView
+    | lifted.deterministic.OwnedSuccessorBuilderView
+    | ground.deterministic.SuccessorBuilderView
+    | lifted.deterministic.SuccessorBuilderView
 )
 T = TypeVar("T")
 
@@ -88,12 +88,12 @@ def _matching_rule(expander: Expander, state: ProgramState, successor: Successor
         assert isinstance(state, ext.ProgramStateGround)
         assert isinstance(
             successor,
-            ground.deterministic.OwnedLabeledNodeBuilderView | ground.deterministic.OwnedLabeledNodeRecordView,
+            ground.deterministic.OwnedSuccessorBuilderView | ground.deterministic.SuccessorBuilderView,
         )
         return expander.matching_rule(state, successor)
     assert isinstance(state, ext.ProgramStateLifted)
     assert isinstance(
-        successor, lifted.deterministic.OwnedLabeledNodeBuilderView | lifted.deterministic.OwnedLabeledNodeRecordView
+        successor, lifted.deterministic.OwnedSuccessorBuilderView | lifted.deterministic.SuccessorBuilderView
     )
     return expander.matching_rule(state, successor)
 
@@ -103,19 +103,19 @@ def _apply(expander: Expander, state: ProgramState, rule: ext.RuleExt, successor
         assert isinstance(state, ext.ProgramStateGround)
         assert isinstance(
             successor,
-            ground.deterministic.OwnedLabeledNodeBuilderView | ground.deterministic.OwnedLabeledNodeRecordView,
+            ground.deterministic.OwnedSuccessorBuilderView | ground.deterministic.SuccessorBuilderView,
         )
         return expander.apply(state, rule, successor)
     assert isinstance(state, ext.ProgramStateLifted)
     assert isinstance(
-        successor, lifted.deterministic.OwnedLabeledNodeBuilderView | lifted.deterministic.OwnedLabeledNodeRecordView
+        successor, lifted.deterministic.OwnedSuccessorBuilderView | lifted.deterministic.SuccessorBuilderView
     )
     return expander.apply(state, rule, successor)
 
 
 def _labeled_successors(
     task_context: TaskContext,
-) -> list[ground.deterministic.OwnedLabeledNodeBuilderView] | list[lifted.deterministic.OwnedLabeledNodeBuilderView]:
+) -> list[ground.deterministic.OwnedSuccessorBuilderView] | list[lifted.deterministic.OwnedSuccessorBuilderView]:
     """Return the planning successors of the task's initial node."""
     search = task_context.search_context
     if isinstance(search, GroundTaskSearchContext):
@@ -607,12 +607,13 @@ def test_action_query_preserves_correlated_parameter_tuples(kind: str, tmp_path:
     expander = make_expander(task_context, program)
     state = initial_program_state(expander, initial_node(task_context).state().unpack())
 
-    def label(successor: Successor) -> RowActionVariantLifted:
-        action = successor.label().binding()
-        assert isinstance(action, RowActionVariantLifted)  # a successor's label is a stored transition: its binding interned
+    def label(successor: Successor) -> RowActionVariantLifted | RowActionVariantLiftedBuilderView:
+        action = successor.label().variant().binding()
+        # A successor's binding: interned (ground), or a builder of the lifted action binding.
+        assert isinstance(action, RowActionVariantLifted | RowActionVariantLiftedBuilderView)
         return action
 
-    def arguments(action: RowActionVariantLifted) -> tuple[str, ...]:
+    def arguments(action: RowActionVariantLifted | RowActionVariantLiftedBuilderView) -> tuple[str, ...]:
         return tuple(object_.name() for object_ in action.resolve_objects())
 
     broad = _labeled_successors(task_context)

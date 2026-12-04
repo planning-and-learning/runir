@@ -3,6 +3,7 @@
 
 #include "planning_fixtures.hpp"
 #include "record_copy.hpp"
+#include "state_builders.hpp"
 
 #include <algorithm>
 #include <array>
@@ -16,8 +17,7 @@
 #include <runir/kr/dl/semantics/denotation_repository.hpp>
 #include <runir/kr/dl/semantics/incremental/delta.hpp>
 #include <tyr/planning/states/state_repository.hpp>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
-#include <tyr/planning/successors/lifted/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 #include <tyr/planning/tasks/ground/task.hpp>
 #include <tyr/planning/tasks/lifted/task.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -81,9 +81,9 @@ template<tyr::TaskKind Kind>
 void check_state_delta(tyr::planning::SharedStateBuilderView<Kind> source, tyr::planning::SharedStateBuilderView<Kind> target)
 {
     auto delta = kr::dl::semantics::incremental::Delta {};
-    auto source_builder = urd::builder<tyr::planning::State<Kind>, tyr::planning::StateRepository<Kind>>();
+    auto source_builder = runir::tests::heap_state_builder<Kind>();
     source_builder.assign(source);
-    auto target_builder = urd::builder<tyr::planning::State<Kind>, tyr::planning::StateRepository<Kind>>();
+    auto target_builder = runir::tests::heap_state_builder<Kind>();
     target_builder.assign(target);
     const auto borrowed_source = urd::resolve(source_builder, source.context());
     const auto borrowed_target = urd::resolve(target_builder, target.context());
@@ -176,9 +176,9 @@ void check_delta()
     EXPECT_TRUE(delta.empty());
 
     // Copied builders exercise the borrowed state path used by NONE and CHOICE search.
-    auto source_builder = urd::builder<tyr::planning::State<Kind>, tyr::planning::StateRepository<Kind>>();
+    auto source_builder = runir::tests::heap_state_builder<Kind>();
     source_builder.assign(source);
-    auto target_builder = urd::builder<tyr::planning::State<Kind>, tyr::planning::StateRepository<Kind>>();
+    auto target_builder = runir::tests::heap_state_builder<Kind>();
     target_builder.assign(target);
     const auto borrowed_source = urd::resolve(source_builder, *search->state_repository);
     const auto borrowed_target = urd::resolve(target_builder, *search->state_repository);

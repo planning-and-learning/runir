@@ -19,8 +19,7 @@
 #include <tyr/planning/heuristics/blind.hpp>
 #include <tyr/planning/strategies/goal.hpp>
 #include <tyr/planning/strategies/pruning.hpp>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
-#include <tyr/planning/successors/lifted/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 #include <urd/config.hpp>
 #include <urd/repr/maps/index_map.hpp>
 #include <urd/repr/maps/unordered_flat_map.hpp>

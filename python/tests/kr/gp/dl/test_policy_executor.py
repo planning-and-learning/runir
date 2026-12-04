@@ -12,7 +12,7 @@ from pytyr.planning.ground import (
     OwnedNodeBuilderView as Node,
     State,
 )
-from pytyr.planning.ground.deterministic import OwnedLabeledNodeRecordView as PackedLabeledNode
+from pytyr.planning.ground.deterministic import SuccessorBuilderView as PackedLabeledNode
 
 from pyrunir.datasets import GroundTaskSearchContext
 from pyrunir.kr import DomainContext, GroundTaskContext

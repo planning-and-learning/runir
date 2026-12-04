@@ -80,9 +80,9 @@ struct Programs
         data->result = result;
         data->value = value;
         for (const auto atom : atoms)
-            data->atoms.push_back(atom);
+            urd::append(data->atoms, atom);
         for (const auto atom : negated)
-            data->negated.push_back(atom);
+            urd::append(data->negated, atom);
         for (const auto& operation : arithmetic)
             data->arithmetic.push_back(operation);
         return repository.insert(*data, builder).first;
@@ -98,13 +98,13 @@ struct Programs
         auto data = dl::checkout<dl::Rule>(builder);
         data->head = head;
         for (const auto atom : atoms)
-            data->atoms.push_back(atom);
+            urd::append(data->atoms, atom);
         for (const auto atom : negated)
-            data->negated.push_back(atom);
+            urd::append(data->negated, atom);
         for (const auto& comparison : comparisons)
             data->comparisons.push_back(comparison);
         for (const auto aggregate : aggregates)
-            data->aggregates.push_back(aggregate);
+            urd::append(data->aggregates, aggregate);
         for (const auto& operation : arithmetic)
             data->arithmetic.push_back(operation);
         return repository.insert(*data, builder).first;
@@ -114,7 +114,7 @@ struct Programs
     {
         auto data = dl::checkout<dl::Program>(builder);
         for (const auto rule : rules)
-            data->rules.push_back(rule);
+            urd::append(data->rules, rule);
         return repository.insert(*data, builder).first;
     }
 };
@@ -346,7 +346,7 @@ ygg::FreeRelationBuilderView borrow(const Relation& relation) { return relation-
 
 Relation relation_of(const Tuples& tuples, size_t arity)
 {
-    auto columns = std::vector<urd::data<ygg::ColumnLayout>>();
+    auto columns = std::vector<ygg::ColumnLayout>();
     for (size_t i = 0; i < arity; ++i)
         columns.emplace_back(urd::index<ygg::Column>(ygg::to_uint_t(i)), ygg::type_id<uint_t>);
     auto result = scratch().draw(columns);
@@ -1255,8 +1255,8 @@ TEST(DatabaseDatalog, ReadsObjectColumnsAsTheirIndex)
     dl::Evaluator evaluator(scratch(), program, std::array { copy });
 
     using Object = urd::index<ygg::formalism::Object>;
-    const auto columns = std::array { urd::data<ygg::ColumnLayout> { urd::index<ygg::Column>(0), ygg::type_id<Object> },
-                                      urd::data<ygg::ColumnLayout> { urd::index<ygg::Column>(1), ygg::type_id<Object> } };
+    const auto columns = std::array { ygg::ColumnLayout { urd::index<ygg::Column>(0), ygg::type_id<Object> },
+                                      ygg::ColumnLayout { urd::index<ygg::Column>(1), ygg::type_id<Object> } };
     auto objects = scratch().draw(columns);
     for (const auto& [from, to] : std::array<std::pair<uint_t, uint_t>, 2> { { { 3, 5 }, { 5, 8 } } })
     {
@@ -1266,8 +1266,8 @@ TEST(DatabaseDatalog, ReadsObjectColumnsAsTheirIndex)
     evaluator.evaluate(std::array { borrow(objects) });
     EXPECT_EQ(tuples_of(evaluator.get_result()), (Tuples { { 3, 5 }, { 5, 8 } }));
 
-    const auto doubles = std::array { urd::data<ygg::ColumnLayout> { urd::index<ygg::Column>(0), ygg::type_id<double> },
-                                      urd::data<ygg::ColumnLayout> { urd::index<ygg::Column>(1), ygg::type_id<double> } };
+    const auto doubles = std::array { ygg::ColumnLayout { urd::index<ygg::Column>(0), ygg::type_id<double> },
+                                      ygg::ColumnLayout { urd::index<ygg::Column>(1), ygg::type_id<double> } };
     const auto other = scratch().draw(doubles);
     EXPECT_THROW(evaluator.evaluate(std::array { borrow(other) }), std::invalid_argument);
 }

@@ -16,8 +16,8 @@ namespace runir::kr::dl::semantics::heuristics
 
 std::optional<EdgeAbstraction> abstract_edges(dl::detail::QueryTranslator& translator,
                                               runir::kr::database::QueryView<> edges,
-                                              std::span<const urd::data<ygg::ColumnLayout>> from,
-                                              std::span<const urd::data<ygg::ColumnLayout>> to)
+                                              std::span<const ygg::ColumnLayout> from,
+                                              std::span<const ygg::ColumnLayout> to)
 {
     const auto k = from.size();
     auto projections = urd::Store<urd::sequence<runir::kr::database::QueryView<>>>();
@@ -42,7 +42,7 @@ std::optional<EdgeAbstraction> abstract_edges(dl::detail::QueryTranslator& trans
 std::optional<EdgeAbstraction>
 abstract_edges(dl::detail::QueryTranslator& translator, runir::kr::database::QueryView<> edges, const urd::data<runir::kr::database::DistancePlan>& plan)
 {
-    const auto columns = std::span<const urd::data<ygg::ColumnLayout>>(plan.edge_columns);
+    const auto columns = std::span<const ygg::ColumnLayout>(plan.edge_columns);
     return abstract_edges(translator, edges, columns.first(arity(plan)), columns.subspan(arity(plan)));
 }
 

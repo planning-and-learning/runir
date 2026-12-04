@@ -12,7 +12,7 @@
 #include <ranges>
 #include <tyr/formalism/declarations.hpp>
 #include <tyr/formalism/object_builder.hpp>
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 #include <utility>
 #include <variant>
@@ -21,14 +21,13 @@
 namespace urd
 {
 
-/// The builder of RegisterValues: its record's members, each in its built form (urd::built_t).
+/// The builder of RegisterValues: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<runir::kr::dl::semantics::RegisterValues, C>
 {
     urd::key<runir::kr::dl::semantics::RegisterValues> index;
-    urd::built_t<urd::flat_vector<urd::flat_optional<urd::index<tyr::formalism::Object>>>, ::tyr::formalism::Repository> concept_values;
-    urd::built_t<urd::flat_vector<urd::flat_optional<urd::flat_pair<urd::index<tyr::formalism::Object>, urd::index<tyr::formalism::Object>>>>,
-                 ::tyr::formalism::Repository>
+    std::vector<std::optional<urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>>> concept_values;
+    std::vector<std::optional<std::pair<urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>, urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>>>>
         role_values;
 
     static constexpr auto fields() noexcept
@@ -51,12 +50,12 @@ urd::builder<RegisterValues, DenotationRepository>& assign(urd::builder<Register
     built.concept_values.resize(std::ranges::size(concept_values));
     auto concept_at = std::size_t { 0 };
     for (const auto& value : concept_values)
-        built.concept_values[concept_at++] = value;
+        urd::assign(built.concept_values[concept_at++], value);
     const auto role_values = source.template values<RoleTag>();
     built.role_values.resize(std::ranges::size(role_values));
     auto role_at = std::size_t { 0 };
     for (const auto& value : role_values)
-        built.role_values[role_at++] = value;
+        urd::assign(built.role_values[role_at++], value);
     built.index = {};
     return built;
 }

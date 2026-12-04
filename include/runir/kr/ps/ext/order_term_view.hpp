@@ -7,7 +7,7 @@
 #include "runir/kr/ps/ext/order_term_data.hpp"
 #include "runir/kr/ps/feature_view.hpp"
 
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 
 namespace urd
 {

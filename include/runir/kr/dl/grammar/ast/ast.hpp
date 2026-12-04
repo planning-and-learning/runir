@@ -178,6 +178,7 @@ struct Constructor<Category, void> : ConstructorVariantBase<Category>
 template<runir::kr::dl::CategoryTag Category>
 struct NonTerminal : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     Identifier name;
 };
 
@@ -303,6 +304,7 @@ struct Query :
                       QueryEmpty,
                       QueryHead>
 {
+    using storage = urd::interned;
     using Base = PositionedVariant<QueryAtomicState,
                                    QueryAtomicGoal,
                                    boost::spirit::x3::forward_ast<QueryConcept>,
@@ -730,6 +732,7 @@ using NumericalArgument = Constructor<runir::kr::dl::NumericalTag, runir::kr::dl
 template<runir::kr::dl::CategoryTag Category>
 struct DerivationRule : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     using CategoryTag = Category;
 
     NonTerminal<Category> lhs;
@@ -752,6 +755,7 @@ struct DerivationRuleVariant :
 
 struct Grammar : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     urd::Store<urd::sequence<DerivationRuleVariant>> rules;
 };
 

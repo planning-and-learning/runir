@@ -9,7 +9,7 @@
 #include "runir/kr/ps/feature_view.hpp"
 
 #include <tuple>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/formalism/declarations.hpp>
 
 namespace urd

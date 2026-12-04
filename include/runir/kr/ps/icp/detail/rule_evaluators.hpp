@@ -12,8 +12,7 @@
 #include <algorithm>
 #include <functional>
 #include <span>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
-#include <tyr/planning/successors/lifted/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <variant>
@@ -56,6 +55,10 @@ class RuleEvaluators
         auto source_context = context.make_dl_context(source);
         // Tyr reads a source from a node: one for every binding of this state.
         const auto source_node = runir::datasets::node_of<Kind>(context.planning_state);
+        auto filter = tyr::planning::ActionBindingFilter<Kind> {};
+        filter.action = action;
+        // Each successor is generated from the enumeration's evaluation (a generator holds one at a time).
+        const auto actions = search.successor_generator->applicable_actions(source_node, filter);
         const auto visit = [&](tyr::planning::ActionBindingView<Kind> binding)
         {
             if (stop())
@@ -66,7 +69,7 @@ class RuleEvaluators
                     m_matching.push_back(evaluator);
             if (m_matching.empty())
                 return true;
-            const auto node = runir::datasets::registered_successor_node<Kind>(search, source_node, binding);
+            const auto node = runir::datasets::registered_successor_node<Kind>(search, actions, binding);
             const auto candidate =
                 runir::datasets::LabeledPlanningNode<Kind, tyr::planning::SharedStateBuilderView<Kind>, tyr::planning::ActionBindingView<Kind>> { binding,
                                                                                                                                                   node };
@@ -96,9 +99,7 @@ class RuleEvaluators
             }
             return true;
         };
-        auto filter = tyr::planning::ActionBindingFilter<Kind> {};
-        filter.action = action;
-        return search.successor_generator->for_each_applicable_action_binding(source_node, filter, std::ref(visit));
+        return search.successor_generator->for_each_applicable_action_binding(actions, std::ref(visit));
     }
 
 public:

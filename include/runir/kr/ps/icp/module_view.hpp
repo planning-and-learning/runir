@@ -15,7 +15,7 @@
 
 #include <concepts>
 #include <cstddef>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/formalism/declarations.hpp>
 
 namespace runir::kr::ps::icp

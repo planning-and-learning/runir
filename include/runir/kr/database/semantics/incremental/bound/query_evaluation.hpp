@@ -56,7 +56,7 @@ public:
     {
         for (size_t slot = 0; slot < input_count(); ++slot)
         {
-            const auto columns = std::span<const urd::data<ygg::ColumnLayout>>(m_base.query().input_columns[slot]);
+            const auto columns = std::span<const ygg::ColumnLayout>(m_base.query().input_columns[slot]);
             m_changes.push_back(InputChange { slot, scratch.draw(columns), scratch.draw(columns), make_set_plan(columns, columns) });
         }
         m_changed.reserve(input_count());
@@ -74,7 +74,7 @@ public:
 
     [[nodiscard]] size_t input_count() const noexcept { return m_base.input_count(); }
 
-    [[nodiscard]] std::span<const urd::data<ygg::ColumnLayout>> columns() const noexcept { return m_base.columns(); }
+    [[nodiscard]] std::span<const ygg::ColumnLayout> columns() const noexcept { return m_base.columns(); }
 
     [[nodiscard]] ygg::FreeRelationBuilderView input(size_t slot) const { return m_base.input(slot); }
 

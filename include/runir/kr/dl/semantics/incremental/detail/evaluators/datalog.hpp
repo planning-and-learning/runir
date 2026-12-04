@@ -28,7 +28,7 @@ struct QueryProgramEvaluator : QueryValue
     DatalogFeature feature;
 
     QueryProgramEvaluator(DatalogProgramView program_, GraphBuilder<Kind>& graph, urd::Store<urd::sequence<ygg::uint_t>>& dependencies) :
-        QueryValue(graph.scratch(), std::span<const urd::data<ygg::ColumnLayout>>()),
+        QueryValue(graph.scratch(), std::span<const ygg::ColumnLayout>()),
         program(program_),
         feature(make_datalog_feature(graph.scratch(), program_))
     {

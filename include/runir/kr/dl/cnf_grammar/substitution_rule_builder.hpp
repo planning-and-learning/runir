@@ -8,7 +8,7 @@
 #include "runir/kr/dl/cnf_grammar/substitution_rule_view.hpp"
 
 #include <optional>
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 #include <utility>
 #include <variant>
@@ -17,13 +17,13 @@
 namespace urd
 {
 
-/// The builder of SubstitutionRule: its record's members, each in its built form (urd::built_t).
+/// The builder of SubstitutionRule: its record's members, each the counterpart of its record's.
 template<runir::kr::dl::CategoryTag Category, typename C>
 struct builder<runir::kr::dl::cnf_grammar::SubstitutionRule<Category>, C>
 {
     urd::key<runir::kr::dl::cnf_grammar::SubstitutionRule<Category>> index;
-    urd::built_t<urd::index<runir::kr::dl::cnf_grammar::NonTerminal<Category>>, C> lhs;
-    urd::built_t<urd::index<runir::kr::dl::cnf_grammar::NonTerminal<Category>>, C> rhs;
+    urd::child<runir::kr::dl::cnf_grammar::NonTerminal<Category>, C> lhs;
+    urd::child<runir::kr::dl::cnf_grammar::NonTerminal<Category>, C> rhs;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"lhs", &builder::lhs>, urd::field<"rhs", &builder::rhs>> {}; }
 

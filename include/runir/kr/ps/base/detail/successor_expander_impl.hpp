@@ -9,10 +9,10 @@
 
 #include <functional>
 #include <optional>
-#include <tyr/planning/environments/deterministic/nodes/labeled_node_view.hpp>
+#include <tyr/planning/environments/deterministic/successors/successor_view.hpp>
 #include <tyr/planning/nodes/node_view.hpp>
 #include <tyr/planning/states/state_repository.hpp>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 #include <tyr/planning/successors/successor_generator_concepts.hpp>
 
 namespace runir::kr::ps::base
@@ -34,12 +34,14 @@ bool SuccessorExpander<Kind, EvaluationPolicy>::for_each_successor(const tyr::pl
     auto& generator = *search_context.successor_generator;
     // Tyr reads a source from a node; policy expansion carries no path metric.
     const auto node = runir::datasets::node_of<Kind>(state);
+    // Each successor is generated from the enumeration's evaluation (a generator holds one at a time).
+    const auto actions = generator.applicable_actions(node);
 
     const auto visit_binding = [&](tyr::planning::ActionBindingView<Kind> binding)
     {
         if (stop())
             return false;
-        const auto successor = runir::datasets::registered_successor_node<Kind>(search_context, node, binding);
+        const auto successor = runir::datasets::registered_successor_node<Kind>(search_context, actions, binding);
         ++statistics.num_generated;
 
         const auto rule = m_rules.matching_rule(state, successor.state(), stop);
@@ -50,7 +52,7 @@ bool SuccessorExpander<Kind, EvaluationPolicy>::for_each_successor(const tyr::pl
         return emit(LabeledNode { runir::datasets::interned_binding(search_context, binding), successor }, *rule);
     };
 
-    return generator.for_each_applicable_action_binding(node, {}, std::ref(visit_binding));
+    return generator.for_each_applicable_action_binding(actions, std::ref(visit_binding));
 }
 
 template<tyr::TaskKind Kind, runir::kr::dl::semantics::EvaluationPolicyConcept<Kind> EvaluationPolicy>

@@ -7,7 +7,7 @@
 #include <runir/kr/ps/ext/repository.hpp>
 #include <runir/kr/ps/module_symbol_data.hpp>
 #include <runir/kr/ps/module_symbol_view.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/core/config.hpp>
 
 namespace runir::tests::ps_ext_module_symbol

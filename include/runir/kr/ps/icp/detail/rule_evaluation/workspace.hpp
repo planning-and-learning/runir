@@ -23,9 +23,23 @@
 #include <urd/repr/values/dense_set.hpp>
 #include <urd/store.hpp>
 #include <vector>
+#include <variant>
 
 namespace runir::kr::ps::icp::detail
 {
+
+/// The original arity of an action variant, in whichever form a binding holds it (a stored action or one built).
+template<typename Relation>
+std::size_t original_arity(const Relation& relation)
+{
+    return urd::visit_view(relation,
+                           [](const auto& variant)
+                           {
+                               return std::visit([](const auto& action)
+                                                 { return tyr::formalism::visit_instantaneous(action, [](const auto& instantaneous) { return instantaneous.original_arity(); }); },
+                                                 variant.variant());
+                           });
+}
 
 /// Shared evaluation and history scratch; individual rule records own no buffers.
 template<tyr::TaskKind Kind, runir::kr::dl::semantics::EvaluationPolicyConcept<Kind> EvaluationPolicy = runir::kr::dl::semantics::DefaultEvaluationPolicy<Kind>>
@@ -80,7 +94,7 @@ public:
         const auto stored_registers = m_task->dl_denotation_repository->insert(*registers).first;
         auto histories = checkout<Histories>(m_task->icp_control_builder);
         for (std::size_t i = 0; i < module.template features<Concept>().size(); ++i)
-            histories->concepts.push_back(m_task->dl_denotation_repository->view(m_empty));
+            histories->concepts.emplace_back() = m_empty;
         auto data = urd::data<ProgramState<Kind>> {};
         data.program = m_program.index();
         data.state = state.pack().index();
@@ -98,7 +112,7 @@ public:
         const auto previous = state.histories().concepts();
         histories->concepts.clear();
         for (const auto concept_ : previous)
-            histories->concepts.push_back(concept_);
+            histories->concepts.emplace_back() = concept_.index();
         const auto features = m_program.entry_mod().template features<Concept>();
         m_changed.clear();
         bool progress = !binding;
@@ -118,7 +132,7 @@ public:
             if (entered->get().any())
             {
                 if (binding && !progress)
-                    for (std::size_t j = 0; j < urd::visit_view(binding->relation(), [](const auto& action) { return action.original_arity(); }); ++j)
+                    for (std::size_t j = 0; j < original_arity(binding->relation()); ++j)
                         if (entered->get().test(static_cast<ygg::uint_t>(binding->value(j))))  // object columns: the objects' indices
                         {
                             progress = true;

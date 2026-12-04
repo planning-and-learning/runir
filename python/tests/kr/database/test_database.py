@@ -20,11 +20,11 @@ def columns(*labels: int) -> list[formalism.ColumnIndex]:
 
 def typed(
     labels: Iterable[formalism.ColumnIndex], types: Iterable[formalism.ColumnType]
-) -> list[formalism.ColumnLayoutData]:
-    return [formalism.ColumnLayoutData(label, column_type) for label, column_type in zip(labels, types, strict=True)]
+) -> list[formalism.ColumnLayout]:
+    return [formalism.ColumnLayout(label, column_type) for label, column_type in zip(labels, types, strict=True)]
 
 
-def layouts(*labels: int) -> list[formalism.ColumnLayoutData]:
+def layouts(*labels: int) -> list[formalism.ColumnLayout]:
     return typed(columns(*labels), [formalism.ColumnType.UINT32] * len(labels))
 
 
@@ -35,7 +35,7 @@ def test_relation_rows_and_validation() -> None:
     assert isinstance(schema, list)
     assert len(schema) == 2
     assert schema == layouts(10, 20)
-    assert all(type(column) is formalism.ColumnLayoutData for column in schema)
+    assert all(type(column) is formalism.ColumnLayout for column in schema)
     assert labels(schema) == columns(10, 20)
     assert relation.arity() == 2
     assert relation.empty()

@@ -11,8 +11,7 @@
 #include <tyr/planning/axioms/axiom_evaluator.hpp>
 #include <tyr/planning/states/state_builder.hpp>
 #include <tyr/planning/states/state_repository.hpp>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
-#include <tyr/planning/successors/lifted/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 #include <tyr/planning/tasks/ground/task.hpp>
 #include <tyr/planning/tasks/lifted/task.hpp>
 #include <utility>

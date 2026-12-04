@@ -15,7 +15,7 @@
 #include <tyr/formalism/repository.hpp>
 #include <tyr/planning/declarations.hpp>
 #include <urd/elements/concepts.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/repr/graphs/csr_graph.hpp>
 #include <utility>
 #include <yggdrasil/formalism/row_view.hpp>

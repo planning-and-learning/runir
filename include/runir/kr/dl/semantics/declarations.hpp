@@ -15,7 +15,7 @@
 #include <span>
 #include <tyr/formalism/declarations.hpp>
 #include <urd/elements/concepts.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <variant>
 #include <vector>
 #include <yggdrasil/formalism/relation_view.hpp>
@@ -25,11 +25,13 @@ namespace runir::kr::dl::semantics
 
 struct RegisterValues
 {
+    using storage = urd::interned;
     static constexpr auto name = "RegisterValues";
 };
 
 struct CallArguments
 {
+    using storage = urd::interned;
     static constexpr auto name = "CallArguments";
 };
 
@@ -37,6 +39,7 @@ template<CategoryTag Category>
 struct Denotation
 {
     static constexpr std::string_view name = urd::joined_name<"Denotation", Category::name>;
+    using storage = urd::interned;
 };
 
 /// A concept's or role's values as its record holds them: its words (denotation_storage.hpp).

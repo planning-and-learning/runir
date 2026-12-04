@@ -21,7 +21,7 @@
 #include <type_traits>
 #include <tyr/formalism/object_view.hpp>
 #include <tyr/planning/states/state_repository.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <variant>
 #include <yggdrasil/formalism/declarations.hpp>
 

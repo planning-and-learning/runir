@@ -8,7 +8,7 @@
 #include <runir/kr/ps/base/repository.hpp>
 #include <runir/kr/ps/dl/feature_data.hpp>
 #include <runir/kr/ps/dl/feature_view.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <yggdrasil/core/config.hpp>
 
@@ -33,7 +33,7 @@ concept FeatureContract = IndexedDataView<Entity> && std::same_as<decltype(urd::
                                  {
                                      ::cista::to_tuple(std::as_const(data))
                                  } -> std::same_as<std::tuple<const urd::index<Entity>&, const decltype(urd::data<Entity>::variant)&>>;
-                                 requires std::same_as<std::remove_cvref_t<std::tuple_element_t<0, urd::detail::identity_t<urd::data<Entity>>>>,
+                                 requires std::same_as<std::remove_cvref_t<std::tuple_element_t<0, urd::identity_t<urd::data<Entity>>>>,
                                                        decltype(urd::data<Entity>::variant)>;
                                  view.index();
                                  view.variant();
@@ -50,8 +50,8 @@ concept ConcreteFeatureContract =
            {
                ::cista::to_tuple(std::as_const(data))
            } -> std::same_as<std::tuple<const urd::index<Entity>&, const urd::index<Expression>&, const urd::flat_string&>>;
-           requires std::same_as<std::remove_cvref_t<std::tuple_element_t<0, urd::detail::identity_t<urd::data<Entity>>>>, urd::index<Expression>>;
-           requires std::same_as<std::remove_cvref_t<std::tuple_element_t<1, urd::detail::identity_t<urd::data<Entity>>>>, urd::flat_string>;
+           requires std::same_as<std::remove_cvref_t<std::tuple_element_t<0, urd::identity_t<urd::data<Entity>>>>, urd::index<Expression>>;
+           requires std::same_as<std::remove_cvref_t<std::tuple_element_t<1, urd::identity_t<urd::data<Entity>>>>, urd::flat_string>;
            view.index();
            view.feature();
            view.symbol();

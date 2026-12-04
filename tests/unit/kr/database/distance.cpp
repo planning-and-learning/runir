@@ -180,7 +180,7 @@ TEST(YggdrasilTests, DatabaseDistancePlansValidateSchemasAndOutputsMustNotAlias)
     EXPECT_THROW((kr::database::make_distance_plan(sources.columns(), sources.columns(), targets.columns(), ColumnIndex(3))), std::invalid_argument);
     EXPECT_THROW((kr::database::make_distance_plan(sources.columns(), edges.columns(), edges.columns(), ColumnIndex(3))), std::invalid_argument);
     EXPECT_THROW((kr::database::make_distance_plan(sources.columns(), edges.columns(), targets.columns(), ColumnIndex(2))), std::invalid_argument);
-    const std::vector<urd::data<ygg::ColumnLayout>> wrong_type { { ColumnIndex(20), ygg::type_id<double> } };
+    const std::vector<ygg::ColumnLayout> wrong_type { { ColumnIndex(20), ygg::type_id<double> } };
     EXPECT_THROW((kr::database::make_distance_plan(sources.columns(), edges.columns(), wrong_type, ColumnIndex(3))), std::invalid_argument);
 
     kr::database::DistanceWorkspace workspace(plan);
@@ -381,7 +381,7 @@ TEST(YggdrasilTests, DatabaseDistanceMixedTupleTypesShareCanonicalVertices)
 {
     const auto schema = [](ygg::uint_t label, size_t tuples)
     {
-        std::vector<urd::data<ygg::ColumnLayout>> result;
+        std::vector<ygg::ColumnLayout> result;
         for (size_t i = 0; i < tuples; ++i)
         {
             result.emplace_back(ColumnIndex(label++), ygg::type_id<ygg::uint_t>);

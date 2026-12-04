@@ -5,13 +5,17 @@
 #define RUNIR_KR_PS_ICP_EXECUTION_BUILDER_HPP_
 
 #include "runir/kr/dl/semantics/declarations.hpp"
+#include "runir/kr/dl/semantics/denotation_repository.hpp"
+#include "runir/kr/ps/control_repository.hpp"
 #include "runir/kr/ps/icp/control_view.hpp"
 #include "runir/kr/ps/icp/execution_data.hpp"
 #include "runir/kr/ps/icp/execution_view.hpp"
+#include "runir/kr/ps/icp/repository.hpp"
 
 #include <optional>
 #include <tyr/planning/declarations.hpp>
-#include <urd/elements/builder.hpp>
+#include <tyr/planning/states/state_repository.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 #include <utility>
 #include <variant>
@@ -20,13 +24,12 @@
 namespace urd
 {
 
-/// The builder of Histories: its record's members, each in its built form (urd::built_t).
+/// The builder of Histories: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<runir::kr::ps::icp::Histories, C>
 {
     urd::key<runir::kr::ps::icp::Histories> index;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>>>,
-                 ::runir::kr::dl::semantics::DenotationRepository>
+    std::vector<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>, ::runir::kr::dl::semantics::DenotationRepository>>
         concepts;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"concepts", &builder::concepts>> {}; }
@@ -34,16 +37,16 @@ struct builder<runir::kr::ps::icp::Histories, C>
     static constexpr auto identifying_members() noexcept { return urd::Members<&builder::concepts> {}; }
 };
 
-/// The builder of ProgramState: its record's members, each in its built form (urd::built_t).
+/// The builder of ProgramState: its record's members, each the counterpart of its record's.
 template<tyr::TaskKind Kind, typename C>
 struct builder<runir::kr::ps::icp::ProgramState<Kind>, C>
 {
     urd::key<runir::kr::ps::icp::ProgramState<Kind>> index;
-    urd::built_t<urd::index<runir::kr::ps::icp::Program>, ::runir::kr::ps::icp::Repository> program;
-    urd::built_t<urd::index<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>>, ::runir::kr::ps::icp::Repository> memory_state;
-    urd::built_t<urd::index<runir::kr::dl::semantics::RegisterValues>, ::runir::kr::dl::semantics::DenotationRepository> registers;
-    urd::built_t<urd::index<runir::kr::ps::icp::Histories>, ::runir::kr::ps::icp::ControlRepository> histories;
-    urd::built_t<urd::index<tyr::planning::State<Kind>>, ::tyr::planning::StateRepository<Kind>> state;
+    urd::child<runir::kr::ps::icp::Program, ::runir::kr::ps::icp::Repository> program;
+    urd::child<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>, ::runir::kr::ps::icp::Repository> memory_state;
+    urd::child<runir::kr::dl::semantics::RegisterValues, ::runir::kr::dl::semantics::DenotationRepository> registers;
+    urd::child<runir::kr::ps::icp::Histories, ::runir::kr::ps::icp::ControlRepository> histories;
+    urd::child<tyr::planning::State<Kind>, ::tyr::planning::StateRepository<Kind>> state;
 
     static constexpr auto fields() noexcept
     {

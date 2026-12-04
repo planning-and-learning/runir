@@ -40,9 +40,9 @@ inline ygg::FreeScratchRelations& scratch()
 class Relation
 {
 public:
-    Relation() : Relation(std::span<const urd::data<ygg::ColumnLayout>>()) {}
+    Relation() : Relation(std::span<const ygg::ColumnLayout>()) {}
 
-    explicit Relation(std::span<const urd::data<ygg::ColumnLayout>> columns) : m_scratch(scratch().draw(columns)) {}
+    explicit Relation(std::span<const ygg::ColumnLayout> columns) : m_scratch(scratch().draw(columns)) {}
 
     // NOLINTNEXTLINE(google-explicit-constructor): passed where an operation takes its output
     operator ygg::FreeScratchRelation&() noexcept { return *m_scratch; }
@@ -54,7 +54,7 @@ public:
 
     [[nodiscard]] ygg::FreeRelationBuilderView view() const { return m_scratch->view(); }
 
-    [[nodiscard]] std::span<const urd::data<ygg::ColumnLayout>> columns() const { return view().columns(); }
+    [[nodiscard]] std::span<const ygg::ColumnLayout> columns() const { return view().columns(); }
 
     [[nodiscard]] size_t size() const { return view().rows().size(); }
 
@@ -82,9 +82,9 @@ public:
 
     void clear() { m_scratch->clear(); }
 
-    void initialize(std::span<const urd::data<ygg::ColumnLayout>> columns) { m_scratch->initialize(columns); }
+    void initialize(std::span<const ygg::ColumnLayout> columns) { m_scratch->initialize(columns); }
 
-    void rename(std::span<const urd::data<ygg::ColumnLayout>> columns) { m_scratch->relation.rename(m_scratch->rows, columns); }
+    void rename(std::span<const ygg::ColumnLayout> columns) { m_scratch->relation.rename(m_scratch->rows, columns); }
 
     [[nodiscard]] size_t memory_usage() const { return urd::memory_usage(m_scratch->relation); }
 
@@ -100,7 +100,7 @@ struct Change
     Relation added;
     Relation removed;
 
-    explicit Change(std::span<const urd::data<ygg::ColumnLayout>> columns) : added(columns), removed(columns) {}
+    explicit Change(std::span<const ygg::ColumnLayout> columns) : added(columns), removed(columns) {}
 
     void clear()
     {
@@ -143,16 +143,16 @@ namespace runir::tests::qb
 {
 /// A schema whose columns all have type T (by default ygg::uint_t).
 template<ygg::ColumnValueType T = ygg::uint_t>
-std::vector<urd::data<ygg::ColumnLayout>> columns_of(std::span<const urd::index<ygg::Column>> labels)
+std::vector<ygg::ColumnLayout> columns_of(std::span<const urd::index<ygg::Column>> labels)
 {
-    std::vector<urd::data<ygg::ColumnLayout>> columns;
+    std::vector<ygg::ColumnLayout> columns;
     for (const auto label : labels)
         columns.push_back({ label, ygg::type_id<T> });
     return columns;
 }
 
 template<ygg::ColumnValueType T = ygg::uint_t>
-std::vector<urd::data<ygg::ColumnLayout>> columns_of(std::initializer_list<urd::index<ygg::Column>> labels)
+std::vector<ygg::ColumnLayout> columns_of(std::initializer_list<urd::index<ygg::Column>> labels)
 { return columns_of<T>(std::span<const urd::index<ygg::Column>>(labels)); }
 
 inline kr::database::QueryRepository repository() { return kr::database::QueryRepository(); }
@@ -170,7 +170,7 @@ inline kr::database::QueryView<> require(const kr::database::QueryRepository& re
     return query;
 }
 
-inline kr::database::QueryView<> input(kr::database::QueryRepository& repository, size_t slot, std::span<const urd::data<ygg::ColumnLayout>> columns)
+inline kr::database::QueryView<> input(kr::database::QueryRepository& repository, size_t slot, std::span<const ygg::ColumnLayout> columns)
 {
     auto data = kr::database::checkout<kr::database::Query<kr::database::QueryInputTag>>(builder());
     data->input_slot = slot;
@@ -184,7 +184,7 @@ inline kr::database::QueryView<> input(kr::database::QueryRepository& repository
 inline kr::database::QueryView<> input(kr::database::QueryRepository& repository, size_t slot, std::initializer_list<urd::index<ygg::Column>> columns)
 { return input(repository, slot, std::span<const urd::index<ygg::Column>>(columns)); }
 
-inline kr::database::QueryView<> empty(kr::database::QueryRepository& repository, std::span<const urd::data<ygg::ColumnLayout>> columns)
+inline kr::database::QueryView<> empty(kr::database::QueryRepository& repository, std::span<const ygg::ColumnLayout> columns)
 {
     auto data = kr::database::checkout<kr::database::Query<kr::database::QueryEmptyTag>>(builder());
     data->columns.assign(columns.begin(), columns.end());
@@ -276,7 +276,7 @@ template<ygg::ColumnValueType T>
 kr::database::QueryView<> select_value(kr::database::QueryRepository& repository, kr::database::QueryView<> arg, urd::index<ygg::Column> column, T value)
 {
     const auto columns = columns_of(arg);
-    const auto found = std::ranges::find(columns, column, &urd::data<ygg::ColumnLayout>::label);
+    const auto found = std::ranges::find(columns, column, &ygg::ColumnLayout::label);
     if (found == columns.end())
         throw std::out_of_range("Columns: unknown column label.");
     if (found->type != ygg::type_id<T>)
@@ -291,7 +291,7 @@ inline kr::database::QueryView<> generic_join(kr::database::QueryRepository& rep
 {
     auto data = kr::database::checkout<kr::database::Query<kr::database::QueryGenericJoinTag>>(builder());
     for (const auto input : inputs)
-        data->inputs.push_back(require(repository, input));
+        urd::append(data->inputs, require(repository, input));
     data->variable_order.assign(variable_order.begin(), variable_order.end());
     data->output_order.assign(output_order.begin(), output_order.end());
     return kr::database::insert_query(repository, builder(), *data);
@@ -314,11 +314,11 @@ inline kr::database::QueryView<> generic_join(kr::database::QueryRepository& rep
 namespace runir::tests::ops
 {
 /// uint_t columns labeled `labels`.
-inline std::vector<urd::data<ygg::ColumnLayout>> cols(std::initializer_list<urd::index<ygg::Column>> labels) { return qb::columns_of(labels); }
+inline std::vector<ygg::ColumnLayout> cols(std::initializer_list<urd::index<ygg::Column>> labels) { return qb::columns_of(labels); }
 
 /// Interns the columns and the relation of `relation` (its pool and rows set) in `repository`.
 inline std::pair<ygg::FreeRelationView, bool>
-intern_relation(ygg::FreeRelationRepository& repository, urd::data<ygg::Relation<ygg::Schema>>& relation, std::span<const urd::data<ygg::ColumnLayout>> labels)
+intern_relation(ygg::FreeRelationRepository& repository, urd::data<ygg::Relation<ygg::Schema>>& relation, std::span<const ygg::ColumnLayout> labels)
 {
     auto columns = urd::data<ygg::Columns>();
     columns.values.set(labels.begin(), labels.end());
@@ -333,7 +333,7 @@ std::pair<ygg::FreeRelationView, bool> intern(ygg::FreeRelationRepository& repos
 {
     auto relation = urd::data<ygg::Relation<ygg::Schema>>();
     auto schema = urd::data<ygg::Schema>();
-    const auto types = source.columns() | std::views::transform(&urd::data<ygg::ColumnLayout>::type);
+    const auto types = source.columns() | std::views::transform(&ygg::ColumnLayout::type);
     schema.column_types.set(types.begin(), types.end());
     relation.pool = repository.insert(schema).first.index();
     auto row = urd::data<ygg::Row<ygg::Schema>>();
@@ -343,7 +343,7 @@ std::pair<ygg::FreeRelationView, bool> intern(ygg::FreeRelationRepository& repos
                          [&](const auto& values)
                          {
                              row.values.set(std::ranges::begin(values), std::ranges::end(values));
-                             urd::append(relation.rows, repository.insert(row).first);
+                             relation.rows.push_back(repository.insert(row).first.index());
                          });
     return intern_relation(repository, relation, source.columns());
 }
@@ -352,11 +352,12 @@ inline std::pair<ygg::FreeRelationView, bool> intern(ygg::FreeRelationRepository
 { return intern(repository, source.view()); }
 
 /// `source` (of `repository`) under new columns: the same pool and rows.
-inline ygg::FreeRelationView rename(ygg::FreeRelationRepository& repository, ygg::FreeRelationView source, std::span<const urd::data<ygg::ColumnLayout>> labels)
+inline ygg::FreeRelationView rename(ygg::FreeRelationRepository& repository, ygg::FreeRelationView source, std::span<const ygg::ColumnLayout> labels)
 {
     auto relation = urd::data<ygg::Relation<ygg::Schema>>();
     relation.pool = repository.at(source.index())->pool;  // std::out_of_range where the repository holds no such relation
-    urd::store(relation.rows, source.rows());
+    for (const auto row : source.rows())
+        relation.rows.push_back(row.index());
     return intern_relation(repository, relation, labels).first;
 }
 
@@ -446,7 +447,7 @@ urd::Store<urd::sequence<ygg::uint_t>> decode(const R& row)
 struct HalfDistance
 {
     urd::Store<urd::map<urd::Store<urd::sequence<ygg::uint_t>>, ygg::uint_t>> distances;
-    std::span<const urd::data<ygg::ColumnLayout>> columns;
+    std::span<const ygg::ColumnLayout> columns;
 
     [[nodiscard]] ygg::uint_t estimate(std::span<const ygg::Value> vertex) const
     {

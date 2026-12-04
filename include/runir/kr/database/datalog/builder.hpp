@@ -7,22 +7,22 @@
 #include "runir/kr/database/datalog/data.hpp"
 #include "runir/kr/database/datalog/view.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
-/// The builder of Relation: its record's members, each in its built form (urd::built_t).
+/// The builder of Relation: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<runir::kr::database::datalog::Relation, C>
 {
     urd::key<runir::kr::database::datalog::Relation> index;
-    urd::built_t<size_t, C> id = 0;
-    urd::built_t<size_t, C> arity = 0;
-    urd::built_t<bool, C> input = false;
-    urd::built_t<size_t, C> input_slot = 0;
-    urd::built_t<urd::flat_string, C> name;
-    urd::built_t<bool, C> weighted = false;
+    size_t id = 0;
+    size_t arity = 0;
+    bool input = false;
+    size_t input_slot = 0;
+    urd::flat_string name;
+    bool weighted = false;
 
     static constexpr auto fields() noexcept
     {
@@ -37,31 +37,31 @@ struct builder<runir::kr::database::datalog::Relation, C>
     static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
-/// The builder of Atom: its record's members, each in its built form (urd::built_t).
+/// The builder of Atom: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<runir::kr::database::datalog::Atom, C>
 {
     urd::key<runir::kr::database::datalog::Atom> index;
-    urd::built_t<urd::index<runir::kr::database::datalog::Relation>, C> relation;
-    urd::built_t<urd::flat_vector<runir::kr::database::datalog::Term>, C> terms;
+    urd::child<runir::kr::database::datalog::Relation, C> relation;
+    std::vector<runir::kr::database::datalog::Term> terms;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"relation", &builder::relation>, urd::field<"terms", &builder::terms>> {}; }
 
     static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
-/// The builder of Aggregate: its record's members, each in its built form (urd::built_t).
+/// The builder of Aggregate: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<runir::kr::database::datalog::Aggregate, C>
 {
     urd::key<runir::kr::database::datalog::Aggregate> index;
-    urd::built_t<runir::kr::database::datalog::AggregateFunction, C> function = runir::kr::database::datalog::AggregateFunction::COUNT;
-    urd::built_t<ygg::uint_t, C> result = 0;
-    urd::built_t<ygg::uint_t, C> value = 0;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::database::datalog::Atom>>, C> atoms;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::database::datalog::Atom>>, C> negated;
-    urd::built_t<urd::flat_vector<runir::kr::database::datalog::Comparison>, C> comparisons;
-    urd::built_t<urd::flat_vector<runir::kr::database::datalog::Arithmetic>, C> arithmetic;
+    runir::kr::database::datalog::AggregateFunction function = runir::kr::database::datalog::AggregateFunction::COUNT;
+    ygg::uint_t result = 0;
+    ygg::uint_t value = 0;
+    std::vector<urd::child<runir::kr::database::datalog::Atom, C>> atoms;
+    std::vector<urd::child<runir::kr::database::datalog::Atom, C>> negated;
+    std::vector<runir::kr::database::datalog::Comparison> comparisons;
+    std::vector<runir::kr::database::datalog::Arithmetic> arithmetic;
 
     static constexpr auto fields() noexcept
     {
@@ -77,17 +77,17 @@ struct builder<runir::kr::database::datalog::Aggregate, C>
     static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
-/// The builder of Rule: its record's members, each in its built form (urd::built_t).
+/// The builder of Rule: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<runir::kr::database::datalog::Rule, C>
 {
     urd::key<runir::kr::database::datalog::Rule> index;
-    urd::built_t<urd::index<runir::kr::database::datalog::Atom>, C> head;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::database::datalog::Atom>>, C> atoms;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::database::datalog::Atom>>, C> negated;
-    urd::built_t<urd::flat_vector<runir::kr::database::datalog::Comparison>, C> comparisons;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::database::datalog::Aggregate>>, C> aggregates;
-    urd::built_t<urd::flat_vector<runir::kr::database::datalog::Arithmetic>, C> arithmetic;
+    urd::child<runir::kr::database::datalog::Atom, C> head;
+    std::vector<urd::child<runir::kr::database::datalog::Atom, C>> atoms;
+    std::vector<urd::child<runir::kr::database::datalog::Atom, C>> negated;
+    std::vector<runir::kr::database::datalog::Comparison> comparisons;
+    std::vector<urd::child<runir::kr::database::datalog::Aggregate, C>> aggregates;
+    std::vector<runir::kr::database::datalog::Arithmetic> arithmetic;
 
     static constexpr auto fields() noexcept
     {
@@ -102,12 +102,12 @@ struct builder<runir::kr::database::datalog::Rule, C>
     static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
-/// The builder of Program: its record's members, each in its built form (urd::built_t).
+/// The builder of Program: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<runir::kr::database::datalog::Program, C>
 {
     urd::key<runir::kr::database::datalog::Program> index;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::database::datalog::Rule>>, C> rules;
+    std::vector<urd::child<runir::kr::database::datalog::Rule, C>> rules;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"rules", &builder::rules>> {}; }
 

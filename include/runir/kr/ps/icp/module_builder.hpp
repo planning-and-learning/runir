@@ -10,7 +10,7 @@
 #include "runir/kr/ps/icp/reset_pair_builder.hpp"
 
 #include <optional>
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 #include <utility>
 #include <variant>
@@ -19,23 +19,23 @@
 namespace urd
 {
 
-/// The builder of Module: its record's members, each in its built form (urd::built_t).
+/// The builder of Module: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<runir::kr::ps::icp::Module, C>
 {
     urd::key<runir::kr::ps::icp::Module> index;
-    urd::built_t<urd::index<runir::kr::ps::ModuleSymbol<runir::kr::IcpFamilyTag>>, C> symbol;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::dl::Register<runir::kr::dl::ConceptTag>>>, ::runir::kr::dl::ConstructorRepository> concept_registers;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::dl::Register<runir::kr::dl::RoleTag>>>, ::runir::kr::dl::ConstructorRepository> role_registers;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::ConceptTag>>>, C> concept_features;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::RoleTag>>>, C> role_features;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::BooleanTag>>>, C> boolean_features;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::NumericalTag>>>, C> numerical_features;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::ps::dl::QueryFeature>>>, C> query_features;
-    urd::built_t<urd::index<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>>, C> entry_memory_state;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>>>, C> memory_states;
-    urd::built_t<urd::flat_vector<urd::flat_vector<urd::index<runir::kr::ps::Rule<runir::kr::IcpFamilyTag>>>>, C> memory_transitions;
-    urd::built_t<urd::flat_vector<urd::data<runir::kr::ps::icp::ResetPair>>, C> reset_pairs;
+    urd::child<runir::kr::ps::ModuleSymbol<runir::kr::IcpFamilyTag>, C> symbol;
+    std::vector<urd::child<runir::kr::dl::Register<runir::kr::dl::ConceptTag>, ::runir::kr::dl::ConstructorRepository>> concept_registers;
+    std::vector<urd::child<runir::kr::dl::Register<runir::kr::dl::RoleTag>, ::runir::kr::dl::ConstructorRepository>> role_registers;
+    std::vector<urd::child<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::ConceptTag>, C>> concept_features;
+    std::vector<urd::child<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::RoleTag>, C>> role_features;
+    std::vector<urd::child<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::BooleanTag>, C>> boolean_features;
+    std::vector<urd::child<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::NumericalTag>, C>> numerical_features;
+    std::vector<urd::child<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::ps::dl::QueryFeature>, C>> query_features;
+    urd::child<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>, C> entry_memory_state;
+    std::vector<urd::child<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>, C>> memory_states;
+    std::vector<std::vector<urd::child<runir::kr::ps::Rule<runir::kr::IcpFamilyTag>, C>>> memory_transitions;
+    std::vector<urd::builder<runir::kr::ps::icp::ResetPair, C>> reset_pairs;
 
     static constexpr auto fields() noexcept
     {

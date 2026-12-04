@@ -8,7 +8,7 @@
 #include "runir/kr/dl/semantics/denotation_repository.hpp"
 
 #include <span>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 
 namespace runir::kr::dl::semantics
 {
@@ -23,7 +23,7 @@ DenotationBuilder<Category>& assign(DenotationBuilder<Category>& destination, So
     {
         const auto bits = source.values().bits();
         destination.num_objects = bits.num_objects();
-        destination.values.assign(bits);
+        destination.values = bits;
     }
     else
         destination.value = source.value();
@@ -34,17 +34,17 @@ DenotationBuilder<Category>& assign(DenotationBuilder<Category>& destination, So
 /// `source` under new columns (the same pool and rows) in the denotation repository's relation repository, from
 /// `builder`.
 [[nodiscard]] inline QueryDenotationView
-rename(DenotationRepository& repository, QueryDenotationView source, std::span<const urd::data<ygg::ColumnLayout>> labels, Builder& builder)
+rename(DenotationRepository& repository, QueryDenotationView source, std::span<const ygg::ColumnLayout> labels, Builder& builder)
 {
     auto& relations = repository.get_relation_repository();
     auto& storage = builder.relations();
     auto relation = storage.template scratch<ygg::Relation<ygg::Schema>>();
-    urd::store(relation->pool, source.pool());
+    relation->pool = source.pool().index();
     for (const auto row : source.rows())
-        urd::append(relation->rows, row);
+        relation->rows.push_back(row.index());
     auto columns = storage.template scratch<ygg::Columns>();
     columns->values.set(labels.begin(), labels.end());
-    urd::store(relation->layout, relations.insert(*columns).first.index());
+    urd::assign(relation->layout, relations.insert(*columns).first.index());
     return relations.insert(*relation).first;
 }
 

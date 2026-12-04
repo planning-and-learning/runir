@@ -10,7 +10,7 @@
 #include "runir/kr/ps/rule_variant_view.hpp"
 
 #include <concepts>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 
 namespace runir::kr::ps::ext
 {

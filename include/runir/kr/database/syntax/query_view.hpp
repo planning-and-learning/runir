@@ -8,10 +8,11 @@
 
 #include <boost/mp11.hpp>
 #include <concepts>
+#include <type_traits>
 #include <span>
 #include <tuple>
 #include <urd/elements/children.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 
 namespace urd
 {
@@ -91,7 +92,7 @@ public:
         requires boost::mp11::mp_contains<runir::kr::database::QueryPlannedTags, Tag>::value
     { return self().template member<&urd::record_of<V>::plan>(); }
 
-    [[nodiscard]] std::span<const urd::data<ygg::ColumnLayout>> columns() const
+    [[nodiscard]] std::span<const ygg::ColumnLayout> columns() const
         requires(!std::same_as<Tag, void>)
     {
         if constexpr (std::same_as<Tag, runir::kr::database::QuerySemijoinTag> || std::same_as<Tag, runir::kr::database::QueryAntijoinTag>)
@@ -127,12 +128,18 @@ void for_each_child(QueryView<Tag> view, F f)
     if constexpr (std::same_as<Tag, void>)
         std::visit([&](auto concrete) { for_each_child(concrete, f); }, view.variant());
     else
-        urd::for_each_child<boost::mp11::mp_list<Query<>>, Query<Tag>>(view, f);
+        // The walk visits every child; a query's operands are its children that are queries.
+        urd::for_each_child<Query<Tag>>(view,
+                                        [&](const auto& child)
+                                        {
+                                            if constexpr (std::same_as<std::remove_cvref_t<decltype(child)>, QueryView<>>)
+                                                f(child);
+                                        });
 }
 
 /// The columns of a query, read through its variant for a query of any operation (its operation's).
 template<typename Tag>
-[[nodiscard]] std::span<const urd::data<ygg::ColumnLayout>> columns_of(QueryView<Tag> view)
+[[nodiscard]] std::span<const ygg::ColumnLayout> columns_of(QueryView<Tag> view)
 {
     if constexpr (std::same_as<Tag, void>)
         return std::visit([](auto concrete) { return concrete.columns(); }, view.variant());

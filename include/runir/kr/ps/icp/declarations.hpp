@@ -17,28 +17,32 @@
 #include <string_view>
 #include <tyr/planning/declarations.hpp>
 #include <urd/elements/concepts.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 
 namespace runir::kr::ps::icp
 {
 
 struct Module
 {
+    using storage = urd::interned;
     static constexpr auto name = "Module";
 };
 
 struct Program
 {
+    using storage = urd::interned;
     static constexpr auto name = "Program";
 };
 
 struct XCondition
 {
+    using storage = urd::interned;
     static constexpr auto name = "XCondition";
 };
 
 struct XEffect
 {
+    using storage = urd::interned;
     static constexpr auto name = "XEffect";
 };
 
@@ -46,6 +50,7 @@ struct XEffect
 /// module, its features children.
 struct ResetPair
 {
+    using storage = urd::interned;
     static constexpr auto name = "ResetPair";
 };
 
@@ -95,6 +100,7 @@ template<RuleKind Kind>
 struct Rule
 {
     static constexpr std::string_view name = urd::joined_name<"Rule", Kind::name>;
+    using storage = urd::interned;
 };
 
 using LoadRuleTypes = boost::mp11::mp_list<Rule<LoadTag<runir::kr::dl::ConceptTag>>, Rule<LoadTag<runir::kr::dl::RoleTag>>>;

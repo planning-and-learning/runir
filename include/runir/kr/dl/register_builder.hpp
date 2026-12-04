@@ -8,7 +8,7 @@
 #include "runir/kr/dl/register_view.hpp"
 
 #include <optional>
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 #include <utility>
 #include <variant>
@@ -17,13 +17,13 @@
 namespace urd
 {
 
-/// The builder of Register: its record's members, each in its built form (urd::built_t).
+/// The builder of Register: its record's members, each the counterpart of its record's.
 template<runir::kr::dl::ConceptOrRoleTag Category, typename C>
 struct builder<runir::kr::dl::Register<Category>, C>
 {
     urd::key<runir::kr::dl::Register<Category>> index;
-    urd::built_t<urd::flat_string, C> name;
-    urd::built_t<runir::kr::dl::RegisterIdentifier<Category>, C> identifier;
+    urd::flat_string name;
+    ::runir::kr::dl::RegisterIdentifier<Category> identifier;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>, urd::field<"identifier", &builder::identifier>> {}; }
 

@@ -15,7 +15,7 @@
 #include <string>
 #include <type_traits>
 #include <tyr/formalism/repository.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <utility>
 
 namespace runir::kr::dl::grammar
@@ -106,15 +106,15 @@ auto parse(const ast::Constructor<NumericalTag, Tag>& node, tyr::formalism::Doma
 { return reject<NumericalTag>(node, context, "Arithmetic expressions"); }
 
 template<runir::kr::dl::CategoryTag Category>
-urd::built_t<ConstructorOrNonTerminal<Category>, ConstructorRepository>
+runir::kr::dl::operand_child_t<runir::kr::dl::grammar::GrammarFamily, Category, ConstructorRepository>
 parse(const ast::ConstructorOrNonTerminal<Category>& node, tyr::formalism::DomainView domain, const ConstructorContext& context)
 {
     return boost::apply_visitor(
-        [&]<typename Arg>(const Arg& arg) -> urd::built_t<ConstructorOrNonTerminal<Category>, ConstructorRepository>
+        [&]<typename Arg>(const Arg& arg) -> runir::kr::dl::operand_child_t<runir::kr::dl::grammar::GrammarFamily, Category, ConstructorRepository>
         {
             const auto& unwrapped = unwrap(arg);
             if constexpr (std::same_as<Unwrapped<Arg>, ast::NonTerminal<Category>>)
-                return urd::as_member<urd::built_t<ConstructorOrNonTerminal<Category>, ConstructorRepository>>(parse(unwrapped, domain, context));
+                return urd::detail::as_member<runir::kr::dl::operand_child_t<runir::kr::dl::grammar::GrammarFamily, Category, ConstructorRepository>>(parse(unwrapped, domain, context));
             else if constexpr (std::same_as<Unwrapped<Arg>, ast::FeatureName>)
                 context.diagnostics().throw_at(unwrapped.name, runir::kr::InvalidExpressionError("Feature names are not supported in generation grammars."));
             else
@@ -152,7 +152,7 @@ void append_derivation_rule(std::vector<urd::child<DerivationRule<Category>, Con
                             const ast::DerivationRule<Category>& node,
                             tyr::formalism::DomainView domain,
                             const ConstructorContext& context)
-{ rules.push_back(parse(node, domain, context)); }
+{ urd::append(rules, parse(node, domain, context)); }
 
 void append_derivation_rule(urd::builder<GrammarTag, ConstructorRepository>& data,
                             const ast::DerivationRuleVariant& node,
@@ -210,10 +210,10 @@ auto parse_grammar_impl(const std::string& description, tyr::formalism::DomainVi
 
     auto data = runir::kr::dl::grammar::checkout<GrammarTag>(builder);
 
-    data->concept_start = parse_fixed_start<ConceptTag>(domain, context);
-    data->role_start = parse_fixed_start<RoleTag>(domain, context);
-    data->boolean_start = parse_fixed_start<BooleanTag>(domain, context);
-    data->numerical_start = parse_fixed_start<NumericalTag>(domain, context);
+    urd::assign(data->concept_start, parse_fixed_start<ConceptTag>(domain, context));
+    urd::assign(data->role_start, parse_fixed_start<RoleTag>(domain, context));
+    urd::assign(data->boolean_start, parse_fixed_start<BooleanTag>(domain, context));
+    urd::assign(data->numerical_start, parse_fixed_start<NumericalTag>(domain, context));
 
     for (const auto& rule : ast.rules)
         append_derivation_rule(*data, rule, domain, context);

@@ -13,8 +13,7 @@
 #include <runir/kr/uns/classify.hpp>
 #include <runir/kr/uns/dl/parser.hpp>
 #include <runir/kr/uns/repository.hpp>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
-#include <tyr/planning/successors/lifted/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 
 namespace runir::tests
 {
@@ -59,18 +58,16 @@ void check_classifier_evaluation_policies(datasets::TaskSearchContextPtr<Kind> s
     EXPECT_FALSE(delta.is_unsolvable(initial.state()));
 
     auto matches = 0;
-    EXPECT_TRUE(generator.for_each_applicable_action_binding(runir::datasets::node_of<Kind>(initial.state()),
-                                                             {},
-                                                             [&](auto binding)
-                                                             {
-                                                                 const auto successor = runir::datasets::successor_node(*search, initial, binding);
-                                                                 const auto expected = full.is_unsolvable(successor.state());
-                                                                 matches += expected;
-                                                                 EXPECT_EQ(delta.is_unsolvable(successor.state()), expected);
-                                                                 EXPECT_FALSE(delta.is_unsolvable(initial.state()));
-                                                                 EXPECT_EQ(delta.is_unsolvable(successor.state()), expected);
-                                                                 return true;
-                                                             }));
+    // Each successor is generated after the enumeration (a generator holds one evaluation at a time).
+    for (const auto binding : runir::datasets::applicable_action_bindings(*search, initial))
+    {
+        const auto successor = runir::datasets::successor_node(*search, initial, binding);
+        const auto expected = full.is_unsolvable(successor.state());
+        matches += expected;
+        EXPECT_EQ(delta.is_unsolvable(successor.state()), expected);
+        EXPECT_FALSE(delta.is_unsolvable(initial.state()));
+        EXPECT_EQ(delta.is_unsolvable(successor.state()), expected);
+    }
     EXPECT_GT(matches, 0);
 }
 

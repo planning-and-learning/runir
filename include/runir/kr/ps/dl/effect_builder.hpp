@@ -8,7 +8,7 @@
 #include "runir/kr/ps/dl/effect_view.hpp"
 
 #include <optional>
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 #include <utility>
 #include <variant>
@@ -17,12 +17,12 @@
 namespace urd
 {
 
-/// The builder of ConcreteEffect: its record's members, each in its built form (urd::built_t).
+/// The builder of ConcreteEffect: its record's members, each the counterpart of its record's.
 template<runir::kr::FamilyTag Family, runir::kr::ps::dl::FeatureTag FeatureTag, runir::kr::ps::dl::EffectObservationTag<FeatureTag> ObservationTag, typename C>
 struct builder<runir::kr::ps::ConcreteEffect<Family, FeatureTag, ObservationTag>, C>
 {
     urd::key<runir::kr::ps::ConcreteEffect<Family, FeatureTag, ObservationTag>> index;
-    urd::built_t<urd::index<runir::kr::ps::Feature<Family, FeatureTag>>, C> feature;
+    urd::child<runir::kr::ps::Feature<Family, FeatureTag>, C> feature;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &builder::feature>> {}; }
 

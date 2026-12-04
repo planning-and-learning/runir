@@ -25,7 +25,7 @@ def record(kind: type[RecordT], **fields: object) -> RecordT:
 
 def relation(arity: int, values: Iterable[tuple[int, ...]] = ()) -> db.ScratchRelation:
     result = db.ScratchRelation(
-        [formalism.ColumnLayoutData(formalism.ColumnIndex(i), formalism.ColumnType.UINT32) for i in range(arity)]
+        [formalism.ColumnLayout(formalism.ColumnIndex(i), formalism.ColumnType.UINT32) for i in range(arity)]
     )
     for value in values:
         insert(result, value)

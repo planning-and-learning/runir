@@ -18,11 +18,9 @@
 #include <cstddef>
 #include <stdexcept>
 #include <tyr/formalism/repository.hpp>
-#include <tyr/planning/environments/deterministic/nodes/labeled_node_view.hpp>
+#include <tyr/planning/environments/deterministic/successors/successor_view.hpp>
 #include <tyr/planning/nodes/node_view.hpp>
 #include <tyr/planning/states/state_repository.hpp>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
-#include <tyr/planning/successors/lifted/successor_generator.hpp>
 #include <tyr/planning/successors/successor_generator.hpp>
 #include <tyr/planning/tasks/ground/task.hpp>
 #include <tyr/planning/tasks/lifted/task.hpp>
@@ -128,7 +126,7 @@ public:
             require_applicable(offered.status);
             // An applicable offer carries its binding.
             URD_ASSUME(offered.binding.has_value());
-            const auto candidate = context.storage->successor(planning_node, *offered.binding);
+            const auto candidate = context.storage->successor(runir::datasets::actions_for<Kind>(search, planning_node, *offered.binding), *offered.binding);
             // Effects filter the offered transitions, as for Do rules.
             if (!effects_hold(context, state, candidate))
                 continue;
@@ -147,6 +145,7 @@ public:
              ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
     bool matches(RuleEvaluationContext<ExtFamilyTag, Kind, Storage, PlanningState, EvaluationPolicy>& context,
                  State state,
+                 const tyr::planning::ApplicableActions<Kind>& actions,
                  const runir::datasets::LabeledPlanningNode<Kind, Candidate, Binding>& candidate) const
     {
         const auto& planning_state = context.planning_state;
@@ -160,9 +159,8 @@ public:
         if (label.values().size() != query.columns().size()
             || !query.contains(runir::kr::dl::encode_object_row(label.values(), m_row)))  // object columns: canonical values
             return false;
-        auto& generator = *(*context.task_context)->search_context->successor_generator;
-        const auto node = runir::datasets::node_of<Kind>(planning_state);
-        const auto status = generator.check_action_binding(node, candidate.label());
+        const auto& search = *(*context.task_context)->search_context;
+        const auto status = search.successor_generator->check_action_binding(actions, candidate.label());
         require_applicable(status);
         return effects_hold(context, state, candidate.node());
     }

@@ -10,7 +10,7 @@
 #include "runir/kr/ps/icp/execution_data.hpp"
 #include "runir/kr/ps/icp/repository.hpp"
 
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/formalism/declarations.hpp>
 
 namespace urd

@@ -12,7 +12,7 @@
 #include <runir/kr/ps/icp/execution_view.hpp>
 #include <tyr/planning/states/state_builder.hpp>
 #include <tyr/planning/states/state_repository.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <yggdrasil/core/config.hpp>
 

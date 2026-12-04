@@ -10,7 +10,7 @@
 #include "runir/kr/ps/compatibility.hpp"
 #include "runir/kr/ps/dl/compatibility.hpp"
 
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 
 namespace runir::kr::ps::base
 {

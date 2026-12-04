@@ -31,8 +31,7 @@
 #include <runir/kr/task_context.hpp>
 #include <string>
 #include <tuple>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
-#include <tyr/planning/successors/lifted/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 #include <urd/elements/copy.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/repr/values/unordered_flat_set.hpp>
@@ -472,10 +471,10 @@ TEST(RunirQueries, QueryResultResetReusesCistaSchemaAndRowCapacity)
     auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto& repository = denotations.get_relation_repository();
     auto dl_builder = kr::dl::semantics::Builder();
-    const auto columns = std::array { urd::data<ygg::ColumnLayout> { ColumnIndex(0), ygg::type_id<urd::index<tyr::formalism::Object>> },
-                                      urd::data<ygg::ColumnLayout> { ColumnIndex(1), ygg::type_id<urd::index<tyr::formalism::Object>> } };
-    const auto renamed = std::array { urd::data<ygg::ColumnLayout> { ColumnIndex(2), ygg::type_id<urd::index<tyr::formalism::Object>> },
-                                      urd::data<ygg::ColumnLayout> { ColumnIndex(3), ygg::type_id<urd::index<tyr::formalism::Object>> } };
+    const auto columns = std::array { ygg::ColumnLayout { ColumnIndex(0), ygg::type_id<urd::index<tyr::formalism::Object>> },
+                                      ygg::ColumnLayout { ColumnIndex(1), ygg::type_id<urd::index<tyr::formalism::Object>> } };
+    const auto renamed = std::array { ygg::ColumnLayout { ColumnIndex(2), ygg::type_id<urd::index<tyr::formalism::Object>> },
+                                      ygg::ColumnLayout { ColumnIndex(3), ygg::type_id<urd::index<tyr::formalism::Object>> } };
     auto relations = ygg::FreeScratchRelations();
     auto result = relations.draw(columns);
     for (ygg::uint_t i = 0; i < 32; ++i)
@@ -517,10 +516,10 @@ TEST(RunirQueries, LargeWarmedQueryResultTablesResetWithoutAllocations)
     auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto& repository = denotations.get_relation_repository();
     auto dl_builder = kr::dl::semantics::Builder();
-    const auto columns = std::array { urd::data<ygg::ColumnLayout> { ColumnIndex(0), ygg::type_id<urd::index<tyr::formalism::Object>> },
-                                      urd::data<ygg::ColumnLayout> { ColumnIndex(1), ygg::type_id<urd::index<tyr::formalism::Object>> } };
-    const auto aliases = std::array { urd::data<ygg::ColumnLayout> { ColumnIndex(100), ygg::type_id<urd::index<tyr::formalism::Object>> },
-                                      urd::data<ygg::ColumnLayout> { ColumnIndex(101), ygg::type_id<urd::index<tyr::formalism::Object>> } };
+    const auto columns = std::array { ygg::ColumnLayout { ColumnIndex(0), ygg::type_id<urd::index<tyr::formalism::Object>> },
+                                      ygg::ColumnLayout { ColumnIndex(1), ygg::type_id<urd::index<tyr::formalism::Object>> } };
+    const auto aliases = std::array { ygg::ColumnLayout { ColumnIndex(100), ygg::type_id<urd::index<tyr::formalism::Object>> },
+                                      ygg::ColumnLayout { ColumnIndex(101), ygg::type_id<urd::index<tyr::formalism::Object>> } };
     auto relations = ygg::FreeScratchRelations();
     bool valid = true;
     const auto cycle = [&](size_t generation)
@@ -657,7 +656,7 @@ urd::testing::Counts measure_warmed_binding_enumeration(const kr::TaskContextPtr
             ++emitted;
             return true;
         };
-        valid &= generator.for_each_applicable_action_binding(node, {}, std::ref(visit));
+        valid &= generator.for_each_applicable_action_binding(generator.applicable_actions(node), std::ref(visit));
         valid &= emitted == 2;
     };
     for (size_t i = 0; i < 8; ++i)

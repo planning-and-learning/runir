@@ -9,7 +9,7 @@
 #include <runir/kr/dl/cnf_grammar/grammar_data.hpp>
 #include <runir/kr/dl/cnf_grammar/grammar_view.hpp>
 #include <tyr/formalism/repository.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <yggdrasil/core/config.hpp>
 

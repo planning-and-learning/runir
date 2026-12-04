@@ -8,7 +8,7 @@
 #include "runir/kr/ps/family_traits.hpp"
 #include "runir/kr/ps/feature_view.hpp"
 
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 
 namespace runir::kr::ps
 {

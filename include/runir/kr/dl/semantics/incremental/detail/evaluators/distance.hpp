@@ -32,7 +32,7 @@ namespace runir::kr::dl::semantics::incremental::detail
 /// The graph node of a distance argument (sources, edges or targets), lifted into `columns`.
 template<tyr::TaskKind Kind, typename Argument>
 QueryEvaluationIndex prepare_argument(Argument argument,
-                                      std::span<const urd::data<ygg::ColumnLayout>> columns,
+                                      std::span<const ygg::ColumnLayout> columns,
                                       GraphBuilder<Kind>& graph,
                                       urd::Store<urd::sequence<ygg::uint_t>>& dependencies)
 {

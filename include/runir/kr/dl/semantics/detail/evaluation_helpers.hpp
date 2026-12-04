@@ -33,7 +33,7 @@
 #include <tyr/planning/tasks/ground/task.hpp>
 #include <tyr/planning/tasks/lifted/task.hpp>
 #include <urd/elements/copy.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/repr/slots/slots.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -259,12 +259,12 @@ void insert_denotation_rows(const Denotation& denotation, ygg::FreeScratchRelati
 
 /// A distance argument as a relation over the plan's columns for it.
 template<tyr::TaskKind Kind, StateEvaluationContextConcept<Kind> Context, typename C>
-auto evaluate_relation(urd::index_view<Query<>, C> argument, std::span<const urd::data<ygg::ColumnLayout>>, Context& context) -> QueryDenotationView
+auto evaluate_relation(urd::index_view<Query<>, C> argument, std::span<const ygg::ColumnLayout>, Context& context) -> QueryDenotationView
 { return evaluate<Kind>(argument, context); }
 
 /// Concepts and roles are lifted, so all argument forms share one distance evaluation.
 template<tyr::TaskKind Kind, ConceptOrRoleTag Category, StateEvaluationContextConcept<Kind> Context, typename C>
-auto evaluate_relation(urd::index_view<Constructor<Category>, C> argument, std::span<const urd::data<ygg::ColumnLayout>> columns, Context& context)
+auto evaluate_relation(urd::index_view<Constructor<Category>, C> argument, std::span<const ygg::ColumnLayout> columns, Context& context)
     -> QueryDenotationView
 {
     const auto denotation = evaluate<Kind>(argument, context);

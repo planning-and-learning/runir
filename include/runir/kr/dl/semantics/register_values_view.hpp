@@ -15,8 +15,8 @@
 #include <tuple>
 #include <type_traits>
 #include <tyr/formalism/object_view.hpp>
-#include <urd/elements/builder.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/pack.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <variant>
 #include <yggdrasil/core/config.hpp>
@@ -29,7 +29,7 @@ struct object_of
 {
     tyr::formalism::ObjectView operator()(const tyr::formalism::Repository* repository, const auto& object) const
     {
-        if (const auto* interned = std::get_if<urd::interned_child<tyr::formalism::Object, tyr::formalism::Repository>>(&object))
+        if (const auto* interned = std::get_if<urd::key_t<tyr::formalism::Object>>(&object))
             return urd::resolve(*interned, *repository);
         throw std::logic_error("a register's object is one of the task's: interned");
     }

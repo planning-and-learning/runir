@@ -9,7 +9,7 @@
 #include <cstddef>
 #include <span>
 #include <urd/elements/data.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -21,8 +21,8 @@ template<>
 struct urd::data<runir::kr::database::GenericJoinPlan>
 {
     /// The columns of each input.
-    urd::flat_vector<urd::flat_vector<urd::data<ygg::ColumnLayout>>> input_columns;
-    urd::flat_vector<urd::data<ygg::ColumnLayout>> output_columns;
+    urd::flat_vector<urd::flat_vector<ygg::ColumnLayout>> input_columns;
+    urd::flat_vector<ygg::ColumnLayout> output_columns;
     urd::flat_vector<urd::index<ygg::Column>> variable_order;
     /// Of each input, the positions of its columns in variable order.
     urd::flat_vector<urd::flat_vector<runir::kr::database::ColumnSlice>> input_keys;
@@ -33,8 +33,8 @@ struct urd::data<runir::kr::database::GenericJoinPlan>
 
     data() = default;
 
-    data(urd::flat_vector<urd::flat_vector<urd::data<ygg::ColumnLayout>>> input_columns_,
-         urd::flat_vector<urd::data<ygg::ColumnLayout>> output_columns_,
+    data(urd::flat_vector<urd::flat_vector<ygg::ColumnLayout>> input_columns_,
+         urd::flat_vector<ygg::ColumnLayout> output_columns_,
          urd::flat_vector<urd::index<ygg::Column>> variable_order_,
          urd::flat_vector<urd::flat_vector<runir::kr::database::ColumnSlice>> input_keys_,
          urd::flat_vector<urd::flat_vector<size_t>> variable_inputs_,

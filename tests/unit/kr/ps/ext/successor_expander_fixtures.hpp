@@ -8,6 +8,7 @@
 #include "module_fixtures.hpp"
 #include "planning_fixtures.hpp"
 #include "record_copy.hpp"
+#include "state_builders.hpp"
 #include "successor_fixtures.hpp"
 #include "tyr/formalism/planning/environment_actions.hpp"
 
@@ -36,8 +37,7 @@
 #include <stdexcept>
 #include <string>
 #include <type_traits>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
-#include <tyr/planning/successors/lifted/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -52,8 +52,8 @@ using StateBuilder = urd::builder<tyr::planning::State<Kind>, tyr::planning::Sta
 /// A child's builder, where it holds one (a transient storage's states hold their planning state, activation and
 /// registers built).
 template<typename T, typename C, typename K>
-auto& built_of(urd::child<T, C, K>& child)
-{ return (*std::get<urd::built_child<T, C>>(child)); }
+auto& built_of(urd::basic_child<T, C, K>& child)
+{ return urd::built(child); }
 
 /// A program state's memory state (interned, as its activation holds it in either form).
 template<typename S>
@@ -256,9 +256,9 @@ void expect_borrowed_query_evaluation()
             EXPECT_NE(&target_rows.context(), &rows.context());  // independent caches: other layers
 
             // The indexed program state supplies bindings; its prepared planning view may use builder storage.
-            auto source_builder = urd::builder<tyr::planning::State<Kind>, tyr::planning::StateRepository<Kind>>();
+            auto source_builder = runir::tests::heap_state_builder<Kind>();
             source_builder.assign(planning_node.state());
-            auto target_builder = urd::builder<tyr::planning::State<Kind>, tyr::planning::StateRepository<Kind>>();
+            auto target_builder = runir::tests::heap_state_builder<Kind>();
             target_builder.assign(successors.front().node().state());
             const auto prepared_source = urd::resolve(source_builder, *search.state_repository);
             const auto prepared_target = urd::resolve(target_builder, *search.state_repository);
@@ -617,9 +617,9 @@ void expect_transient_program_states_retain_values_and_intern_callers()
     EXPECT_FALSE(outer_caller.caller());
 
     const auto source_node = runir::datasets::node_of<Kind>(source);
-    const auto first = storage.successor(source_node, bindings.front());
+    const auto first = storage.successor(runir::datasets::actions_for<Kind>(search, source_node, bindings.front()), bindings.front());
     const auto* scratch = &first.state().numeric_storage().values();
-    auto expected = urd::builder<tyr::planning::State<Kind>, tyr::planning::StateRepository<Kind>>();
+    auto expected = runir::tests::heap_state_builder<Kind>();
     expected.assign(first.state());
     const auto retained = storage.store(first.state(), module_, entry, initial_module.registers(), initial_module.arguments(), std::optional(inner_caller));
     const auto& retained_call_stack = retained->call_stack;
@@ -627,11 +627,11 @@ void expect_transient_program_states_retain_values_and_intern_callers()
     EXPECT_EQ(retained_call_stack.has_value() ? std::get<0>(*retained_call_stack) : urd::index<kr::ps::ext::CallStack>(), inner_caller.index());
 
     // Generating another candidate overwrites scratch, but not the accepted program state.
-    const auto second = storage.successor(source_node, bindings.back());
+    const auto second = storage.successor(runir::datasets::actions_for<Kind>(search, source_node, bindings.back()), bindings.back());
     EXPECT_EQ(&second.state().numeric_storage().values(), scratch);
-    auto second_values = urd::builder<tyr::planning::State<Kind>, tyr::planning::StateRepository<Kind>>();
+    auto second_values = runir::tests::heap_state_builder<Kind>();
     second_values.assign(second.state());
-    auto initial_values = urd::builder<tyr::planning::State<Kind>, tyr::planning::StateRepository<Kind>>();
+    auto initial_values = runir::tests::heap_state_builder<Kind>();
     initial_values.assign(initial_node.state());
     EXPECT_TRUE(urd::EqualTo<StateBuilder<Kind>> {}(built_state(*retained), expected));
     EXPECT_FALSE(urd::EqualTo<StateBuilder<Kind>> {}(built_state(*retained), second_values));
@@ -666,7 +666,7 @@ void expect_transient_program_states_retain_values_and_intern_callers()
 
     // Reusing a released slot must replace its values without replacing its buffers.
     auto planning_values = urd::clone(expected);
-    planning_values.numeric_storage.values = { 3.0 };
+    urd::built(planning_values.numeric_storage).values = { 3.0 };
     const auto planning = urd::resolve(planning_values, *search.state_repository);
     auto register_values = urd::data<kr::dl::semantics::RegisterValues>();
     register_values.concept_values.emplace_back(urd::index<tyr::formalism::Object>(0));
@@ -674,27 +674,27 @@ void expect_transient_program_states_retain_values_and_intern_callers()
     const auto registers = storage.registers(register_values);
     auto recycled = storage.store(planning, module_, inner_return, registers, initial_module.arguments(), std::optional(inner_caller));
     const auto* slot = recycled.get();
-    const auto numeric_buffer = std::ranges::data(built_state(*recycled).numeric_storage.values);
-    const auto numeric_capacity = built_state(*recycled).numeric_storage.values.capacity();
+    const auto numeric_buffer = std::ranges::data(urd::built(built_state(*recycled).numeric_storage).values);
+    const auto numeric_capacity = urd::built(built_state(*recycled).numeric_storage).values.capacity();
     const auto concept_buffer = built_registers(*recycled).concept_values.data();
     const auto concept_capacity = built_registers(*recycled).concept_values.capacity();
     const auto role_buffer = built_registers(*recycled).role_values.data();
     const auto role_capacity = built_registers(*recycled).role_values.capacity();
     recycled = {};
     planning_values.assign(initial_node.state());
-    planning_values.numeric_storage.values = { 4.0 };
+    urd::built(planning_values.numeric_storage).values = { 4.0 };
     register_values.concept_values.front() = urd::index<tyr::formalism::Object>(1);
     register_values.role_values.front().value().first = urd::index<tyr::formalism::Object>(1);
     register_values.role_values.front().value().second = urd::index<tyr::formalism::Object>(0);
     const auto reused = storage.store(planning, module_, entry, registers, initial_module.arguments(), std::optional<kr::ps::ext::CallStackView>());
     EXPECT_EQ(reused.get(), slot);
-    EXPECT_EQ(std::ranges::data(built_state(*reused).numeric_storage.values), numeric_buffer);
-    EXPECT_EQ(built_state(*reused).numeric_storage.values.capacity(), numeric_capacity);
+    EXPECT_EQ(std::ranges::data(urd::built(built_state(*reused).numeric_storage).values), numeric_buffer);
+    EXPECT_EQ(urd::built(built_state(*reused).numeric_storage).values.capacity(), numeric_capacity);
     EXPECT_EQ(built_registers(*reused).concept_values.data(), concept_buffer);
     EXPECT_EQ(built_registers(*reused).concept_values.capacity(), concept_capacity);
     EXPECT_EQ(built_registers(*reused).role_values.data(), role_buffer);
     EXPECT_EQ(built_registers(*reused).role_values.capacity(), role_capacity);
-    EXPECT_EQ(built_state(*reused).numeric_storage.values.front(), 4.0);
+    EXPECT_EQ(urd::built(built_state(*reused).numeric_storage).values.front(), 4.0);
     auto reused_registers = urd::data<kr::dl::semantics::RegisterValues>();
     urd::visit_view(storage.view(reused).module_state(),
                     [&](const auto& activation)
@@ -841,15 +841,16 @@ void expect_query_action_contracts()
                                 const auto source_node = runir::datasets::node_of<Kind>(planning_node.state());
                                 auto filter = tyr::planning::ActionBindingFilter<Kind> {};
                                 filter.action = action;
+                                const auto actions = generator.applicable_actions(source_node, filter);
                                 EXPECT_TRUE(generator.for_each_applicable_action_binding(
-                                    source_node,
-                                    filter,
+                                    actions,
                                     [&](tyr::planning::ActionBindingView<Kind> binding)
                                     {
-                                        const auto target = storage.successor(source_node, binding);
+                                        const auto target = storage.successor(actions, binding);
                                         EXPECT_TRUE(evaluator.matches(
                                             context,
                                             initial,
+                                            actions,
                                             runir::datasets::LabeledPlanningNode<Kind,
                                                                                  tyr::planning::SharedStateBuilderView<Kind>,
                                                                                  tyr::planning::ActionBindingView<Kind>> { binding, target }));

@@ -9,7 +9,7 @@
 #include <tyr/planning/states/state_repository.hpp>
 #include <tyr/planning/tasks/ground/task.hpp>
 #include <tyr/planning/tasks/lifted/task.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/repr/values/indexed.hpp>
 #include <urd/repr/values/unordered_flat_set.hpp>

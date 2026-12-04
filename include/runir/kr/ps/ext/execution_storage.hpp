@@ -21,10 +21,9 @@
 #include <concepts>
 #include <optional>
 #include <tyr/formalism/declarations.hpp>
-#include <tyr/planning/environments/deterministic/nodes/labeled_node_view.hpp>
+#include <tyr/planning/environments/deterministic/successors/successor_view.hpp>
 #include <tyr/planning/nodes/node_view.hpp>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
-#include <tyr/planning/successors/lifted/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 #include <urd/repr/slots/slots.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -77,7 +76,7 @@ concept ExecutionStorageConcept = requires(Storage& storage,
                                            runir::kr::dl::semantics::CallArgumentsView arguments,
                                            std::optional<CallStackView> caller,
                                            const typename Storage::PlanningState& planning_state,
-                                           const tyr::planning::NodeBuilderView<Kind>& planning_node,
+                                           const tyr::planning::ApplicableActions<Kind>& planning_actions,
                                            tyr::formalism::ActionRowView binding,
                                            tyr::planning::ActionBindingView<Kind> borrowed_binding) {
     requires tyr::TaskKind<Kind>;
@@ -93,8 +92,8 @@ concept ExecutionStorageConcept = requires(Storage& storage,
     { storage.store(initial, module_state, caller) } -> std::same_as<StorageStoredState<Storage>>;
     { storage.save_caller(state, memory) } -> std::same_as<CallStackView>;
     { storage.materialize(state) } -> std::same_as<ProgramStateView<Kind>>;
-    { storage.successor(planning_node, binding) } -> std::same_as<runir::datasets::PlanningNode<Kind, typename Storage::PlanningState>>;
-    { storage.successor(planning_node, borrowed_binding) } -> std::same_as<runir::datasets::PlanningNode<Kind, typename Storage::PlanningState>>;
+    { storage.successor(planning_actions, binding) } -> std::same_as<runir::datasets::PlanningNode<Kind, typename Storage::PlanningState>>;
+    { storage.successor(planning_actions, borrowed_binding) } -> std::same_as<runir::datasets::PlanningNode<Kind, typename Storage::PlanningState>>;
 };
 
 /// Emission consumes this storage's source view; matching may inspect other program-state views.
@@ -130,7 +129,7 @@ public:
         program_state->state = planning_state.pack().index();
         program_state->module_state = module_state;
         if (caller.has_value())
-            program_state->call_stack = *caller;
+            program_state->call_stack.emplace() = caller->index();
         return m_context->execution_repository->insert(*program_state, builder).first;
     }
 
@@ -171,14 +170,15 @@ public:
         auto frame = builder.template checkout<CallStack>();
         frame->module_state = activation(current.mod(), return_state, current.registers(), current.arguments());
         if (const auto caller = state.call_stack(); caller.has_value())
-            frame->caller = *caller;
+            frame->caller.emplace() = caller->index();
         return m_context->control_repository->insert(*frame, builder).first;
     }
 
-    /// The successor of a planning node (runir::datasets::node_of a state of either kind), registered.
+    /// The successor by `binding` of the planning node of `actions` (its applicable actions: runir::datasets::node_of a
+    /// state of either kind), registered.
     template<ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
-    runir::datasets::PlanningNode<Kind> successor(const tyr::planning::NodeBuilderView<Kind>& source, Binding binding)
-    { return runir::datasets::registered_successor_node<Kind>(*m_context->search_context, source, binding); }
+    runir::datasets::PlanningNode<Kind> successor(const tyr::planning::ApplicableActions<Kind>& actions, Binding binding)
+    { return runir::datasets::registered_successor_node<Kind>(*m_context->search_context, actions, binding); }
 
 private:
     /// The activation of these parts, interned.
@@ -209,9 +209,8 @@ class TransientExecutionStorage
     /// which is written into the same builder.
     tyr::planning::NodeBuilder<Kind> m_successor;
     /// The pools the program states' built children come from (urd::handle), each declared before what holds its
-    /// handles, so that it outlives them: planning states and registers, then activations (module states), then
-    /// program states.
-    urd::Store<urd::slots<urd::builder<tyr::planning::State<Kind>, tyr::planning::StateRepository<Kind>>>> m_planning_states;
+    /// handles, so that it outlives them: registers, then activations (module states), then program states. Their
+    /// planning states are state builders of the task's state repository (its parts drawn from its pools).
     urd::Store<urd::slots<urd::builder<runir::kr::dl::semantics::RegisterValues, runir::kr::dl::semantics::DenotationRepository>>> m_registers;
     urd::Store<urd::slots<urd::builder<ModuleState, ControlRepository>>> m_module_states;
     urd::Store<urd::slots<urd::builder<ProgramState<Kind>, ExecutionRepository<runir::kr::ExtFamilyTag, Kind>>>> m_program_states;
@@ -300,7 +299,7 @@ public:
                         { write_activation(frame->module_state, activation.mod(), return_state, activation.registers(), activation.arguments()); });
         frame->caller.reset();
         if (const auto caller = call_stack(state); caller.has_value())
-            frame->caller = *caller;
+            frame->caller.emplace() = caller->index();
         return m_context->control_repository->insert(*frame, m_context->control_builder).first;
     }
 
@@ -308,10 +307,10 @@ public:
     /// Consume or copy it before then; the source must not borrow this same scratch storage.
     /// Of a planning node (runir::datasets::node_of a state of either kind): closed under the axioms, registered nowhere.
     template<ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
-    runir::datasets::PlanningNode<Kind, tyr::planning::StateBuilderView<Kind>> successor(const tyr::planning::NodeBuilderView<Kind>& source, Binding binding)
+    runir::datasets::PlanningNode<Kind, tyr::planning::StateBuilderView<Kind>> successor(const tyr::planning::ApplicableActions<Kind>& actions, Binding binding)
     {
         auto& search = *m_context->search_context;
-        runir::datasets::write_unregistered_successor<Kind>(search, source, binding, m_successor);
+        runir::datasets::write_unregistered_successor<Kind>(search, actions, binding, m_successor);
         return runir::datasets::PlanningNode<Kind, tyr::planning::StateBuilderView<Kind>>(
             urd::resolve(urd::built(m_successor.state), *search.state_repository),
             m_successor.metric,
@@ -325,10 +324,11 @@ private:
     {
         auto result = m_program_states.make_shared();
         // Assign into the destination's existing builders and buffers so released pool slots retain their capacity.
-        urd::builder_of(result->state, m_planning_states).assign(planning_state);
+        auto& repository = *m_context->search_context->state_repository;
+        urd::builder_of(result->state, [&repository] { return repository.state_builder(); }).assign(planning_state);
         result->call_stack.reset();
         if (caller.has_value())
-            result->call_stack = *caller;
+            result->call_stack.emplace() = caller->index();
         return result;
     }
 

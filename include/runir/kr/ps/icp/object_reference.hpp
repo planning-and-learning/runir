@@ -8,7 +8,7 @@
 #include "runir/kr/ps/declarations.hpp"
 
 #include <compare>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/index.hpp>
 #include <yggdrasil/core/unsigned_integer.hpp>
 

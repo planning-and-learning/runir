@@ -9,7 +9,7 @@
 #include "runir/kr/ps/icp/xeffect_view.hpp"
 
 #include <optional>
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 #include <utility>
 #include <variant>
@@ -18,16 +18,15 @@
 namespace urd
 {
 
-/// The builder of XEffect: its record's members, each in its built form (urd::built_t).
+/// The builder of XEffect: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<runir::kr::ps::icp::XEffect, C>
 {
     urd::key<runir::kr::ps::icp::XEffect> index;
-    urd::built_t<runir::kr::ps::icp::EffectOperation, C> operation {};
-    urd::built_t<urd::flat_variant<runir::kr::ps::icp::ArgumentPosition, urd::index<runir::kr::dl::Register<runir::kr::dl::ConceptTag>>>,
-                 ::runir::kr::dl::ConstructorRepository>
+    runir::kr::ps::icp::EffectOperation operation {};
+    std::variant<runir::kr::ps::icp::ArgumentPosition, urd::child<runir::kr::dl::Register<runir::kr::dl::ConceptTag>, ::runir::kr::dl::ConstructorRepository>>
         object;
-    urd::built_t<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::ConceptTag>>, C> feature;
+    urd::child<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::ConceptTag>, C> feature;
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"operation", &builder::operation>, urd::field<"object", &builder::object>, urd::field<"feature", &builder::feature>> {}; }

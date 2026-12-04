@@ -20,7 +20,7 @@
 #include <type_traits>
 #include <tyr/formalism/declarations.hpp>
 #include <urd/config.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/repr/pools/pools.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>

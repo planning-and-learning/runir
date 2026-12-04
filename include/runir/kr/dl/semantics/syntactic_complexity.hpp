@@ -14,7 +14,7 @@
 
 #include <concepts>
 #include <cstddef>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 
 namespace runir::kr::dl::semantics
 {

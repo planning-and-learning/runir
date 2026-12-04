@@ -14,7 +14,7 @@
 #include <string>
 #include <tyr/formalism/repository.hpp>
 #include <unordered_set>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/repr/values/std_set.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -82,11 +82,11 @@ private:
     }
 
     /// A constructor of Category, as a derivation rule's right-hand side holds it (a child of its concrete kind).
-    using ConstructorChild = urd::built_t<Constructor<Category>, ConstructorRepository>;
+    using ConstructorChild = urd::child_variant<runir::kr::dl::RecordTypes<CnfGrammarFamily, Category>, ConstructorRepository>;
 
     template<typename T, typename Initialize>
     ConstructorChild intern_concrete(Initialize&& initialize)
-    { return urd::as_member<ConstructorChild>(intern<T>(std::forward<Initialize>(initialize))); }
+    { return urd::detail::as_member<ConstructorChild>(intern<T>(std::forward<Initialize>(initialize))); }
 
     template<typename T>
     auto intern_nullary()
@@ -97,7 +97,7 @@ private:
     template<typename T, typename Operand>
     auto intern_unary(Operand operand)
     {
-        return intern_concrete<T>([&](auto& data) { data.operand = operand; });
+        return intern_concrete<T>([&](auto& data) { urd::assign(data.operand, operand); });
     }
 
     template<typename T, typename Left, typename Right>
@@ -387,7 +387,7 @@ public:
             {
                 data.role = role;
                 for (const auto object : source.objects())
-                    data.objects.push_back(object);
+                    urd::append(data.objects, object);
             });
     }
 
@@ -398,7 +398,7 @@ public:
             [&](auto& data)
             {
                 for (const auto object : source.objects())
-                    data.objects.push_back(object);
+                    urd::append(data.objects, object);
             });
     }
 
@@ -560,7 +560,7 @@ void translate_category(TranslationContext& context)
     auto translator = Translator<Category>(context);
 
     if (auto start = context.source.template start<Category>())
-        urd::store((*context.data).*start_member<Category, TranslationContext::GrammarBuilder>(), translator.translate_non_terminal(*start));
+        urd::assign((*context.data).*start_member<Category, TranslationContext::GrammarBuilder>(), translator.translate_non_terminal(*start));
 
     for (const auto rule : context.source.template derivation_rules<Category>())
         translator.translate_rule(rule);

@@ -93,7 +93,7 @@ QueryTranslator::YggQuery QueryTranslator::input(QuerySlot slot)
     return insert(*out);
 }
 
-std::span<const urd::data<ygg::ColumnLayout>> QueryTranslator::schema(DlQuery query)
+std::span<const ygg::ColumnLayout> QueryTranslator::schema(DlQuery query)
 {
     return std::visit([](auto concrete) { return concrete.schema(); }, query.variant());
 }
@@ -131,7 +131,7 @@ std::optional<QueryTranslator::YggQuery> QueryTranslator::rewrite_complements(Dl
                                                                   [&](DlQuery positive)
                                                                   {
                                                                       const auto columns = schema(positive);
-                                                                      return std::ranges::find(columns, column.label, &urd::data<ygg::ColumnLayout>::label)
+                                                                      return std::ranges::find(columns, column.label, &ygg::ColumnLayout::label)
                                                                              != columns.end();
                                                                   });
                                    });
@@ -215,7 +215,7 @@ QueryTranslator::YggQuery QueryTranslator::translate_concrete(DlQuery query, Que
     {
         auto out = runir::kr::database::checkout<runir::kr::database::Query<runir::kr::database::QueryGenericJoinTag>>(m_builder);
         for (const auto arg : concrete.args())
-            out->inputs.push_back(translate(arg));
+            urd::append(out->inputs, translate(arg));
         const auto variable_order = query_labels(concrete.variable_order());
         const auto output_order = query_labels(concrete.output_order());
         out->variable_order.assign(variable_order.begin(), variable_order.end());

@@ -15,10 +15,9 @@
 #include <concepts>
 #include <functional>
 #include <tyr/formalism/planning/action_view.hpp>
-#include <tyr/planning/environments/deterministic/nodes/labeled_node_view.hpp>
+#include <tyr/planning/environments/deterministic/successors/successor_view.hpp>
 #include <tyr/planning/nodes/node_view.hpp>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
-#include <tyr/planning/successors/lifted/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 #include <urd/bits.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
@@ -154,11 +153,18 @@ public:
         // Tyr reads a source from a node: one for every binding of this state.
         const auto planning_node = runir::datasets::node_of<Kind>(planning_state);
         const auto accept = [&](tyr::planning::ActionBindingView<Kind> binding) { return action_matches_do_arguments(rule, binding, denotations); };
+        auto filter = tyr::planning::ActionBindingFilter<Kind> {};
+        filter.action = m_action;
+        // By reference: a std::function holds a reference inline, and so allocates nothing.
+        filter.accept = std::ref(accept);
+        filter.stop = std::ref(stop);
+        // Each successor is generated from the enumeration's evaluation (a generator holds one at a time).
+        const auto actions = search.successor_generator->applicable_actions(planning_node, filter);
         const auto visit = [&](tyr::planning::ActionBindingView<Kind> binding)
         {
             if (stop())
                 return false;
-            const auto candidate = context.storage->successor(planning_node, binding);
+            const auto candidate = context.storage->successor(actions, binding);
             context.environment->reset_target();
             if (!do_effects_match(context, rule, state, planning_state, candidate.state()))
                 return true;
@@ -168,12 +174,7 @@ public:
                 runir::datasets::LabeledPlanningNode<Kind, typename Storage::PlanningState> { runir::datasets::interned_binding(search, binding), candidate };
             return emit(detail::planning_step(*context.storage, state, labeled, rule_variant, rule.target(), *context.task_context));
         };
-        auto filter = tyr::planning::ActionBindingFilter<Kind> {};
-        filter.action = m_action;
-        // By reference: a std::function holds a reference inline, and so allocates nothing.
-        filter.accept = std::ref(accept);
-        filter.stop = std::ref(stop);
-        return search.successor_generator->for_each_applicable_action_binding(planning_node, filter, std::ref(visit));
+        return search.successor_generator->for_each_applicable_action_binding(actions, std::ref(visit));
     }
 
     template<runir::kr::dl::semantics::EvaluationPolicyConcept<Kind> EvaluationPolicy,

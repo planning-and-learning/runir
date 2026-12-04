@@ -44,7 +44,7 @@ struct ThrowingRelation : ygg::FreeRelationBuilderView
 template<kr::database::RelationViewRange R>
 urd::data<kr::database::GenericJoinPlan> plan_for(const R& inputs, std::initializer_list<ColumnIndex> variables, std::initializer_list<ColumnIndex> output)
 {
-    urd::Store<urd::sequence<urd::Store<urd::sequence<urd::data<ygg::ColumnLayout>>>>> schemas;
+    urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::ColumnLayout>>>> schemas;
     schemas.reserve(inputs.size());
     for (const auto& input : inputs)
         schemas.emplace_back(input.columns().begin(), input.columns().end());
@@ -112,7 +112,7 @@ TEST(YggdrasilTests, DatabaseGenericJoinTriangleMatchesBinaryForEveryVariableOrd
     const std::array inputs { borrow(r), borrow(s), borrow(t) };
     std::array variables { ColumnIndex(1), ColumnIndex(2), ColumnIndex(3) };
     const std::array output { ColumnIndex(3), ColumnIndex(1), ColumnIndex(2) };
-    urd::Store<urd::sequence<urd::Store<urd::sequence<urd::data<ygg::ColumnLayout>>>>> schemas;
+    urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::ColumnLayout>>>> schemas;
     schemas.reserve(inputs.size());
     for (const auto input : inputs)
         schemas.emplace_back(input.columns().begin(), input.columns().end());
@@ -151,7 +151,7 @@ TEST(YggdrasilTests, DatabaseGenericJoinAvoidsQuadraticTriangleIntermediate)
         ASSERT_EQ(expected.size(), count);
 
         const std::array inputs { borrow(r), borrow(s), borrow(t) };
-        urd::Store<urd::sequence<urd::Store<urd::sequence<urd::data<ygg::ColumnLayout>>>>> schemas;
+        urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::ColumnLayout>>>> schemas;
         schemas.reserve(inputs.size());
         for (const auto input : inputs)
             schemas.emplace_back(input.columns().begin(), input.columns().end());
@@ -220,8 +220,8 @@ TEST(YggdrasilTests, DatabaseGenericJoinHandlesDisconnectedAndNullaryInputs)
 
 TEST(YggdrasilTests, DatabaseGenericJoinUsesCanonicalTypedBytesWithoutValueComparators)
 {
-    const std::vector<urd::data<ygg::ColumnLayout>> left_schema { { ColumnIndex(1), ygg::type_id<std::uint64_t> }, { ColumnIndex(2), ygg::type_id<double> } };
-    const std::vector<urd::data<ygg::ColumnLayout>> right_schema { { ColumnIndex(2), ygg::type_id<double> }, { ColumnIndex(3), ygg::type_id<bool> } };
+    const std::vector<ygg::ColumnLayout> left_schema { { ColumnIndex(1), ygg::type_id<std::uint64_t> }, { ColumnIndex(2), ygg::type_id<double> } };
+    const std::vector<ygg::ColumnLayout> right_schema { { ColumnIndex(2), ygg::type_id<double> }, { ColumnIndex(3), ygg::type_id<bool> } };
     Relation left(left_schema);
     Relation right(right_schema);
     const auto nan = std::bit_cast<double>(std::uint64_t { 0x7ff8000000000001 });

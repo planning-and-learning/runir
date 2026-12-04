@@ -184,7 +184,7 @@ private:
             const auto after = concrete.columns();
             auto inner = Labels();
             for (const auto label : needed)
-                inner.push_back(before[static_cast<size_t>(std::ranges::find(after, label, &urd::data<ygg::ColumnLayout>::label) - after.begin())].label);
+                inner.push_back(before[static_cast<size_t>(std::ranges::find(after, label, &ygg::ColumnLayout::label) - after.begin())].label);
             const auto arg = relax(concrete.operand(), inner, polarity);
             if (!arg)
                 return std::nullopt;
@@ -192,7 +192,7 @@ private:
             auto renamed = Labels();
             for (const auto& column : columns_of(*arg))
                 renamed.push_back(
-                    after[static_cast<size_t>(std::ranges::find(before, column.label, &urd::data<ygg::ColumnLayout>::label) - before.begin())].label);
+                    after[static_cast<size_t>(std::ranges::find(before, column.label, &ygg::ColumnLayout::label) - before.begin())].label);
             return m_build.template relabel<QueryRenameTag>(*arg, renamed);
         }
         else if constexpr (std::same_as<Tag, QuerySelectEqualTag> || std::same_as<Tag, QuerySelectValueTag>)

@@ -6,6 +6,7 @@
 #include "runir/datasets/successors.hpp"
 #include "runir/kr/dl/datas.hpp"
 #include "runir/kr/dl/declarations.hpp"
+#include "state_builders.hpp"
 
 #include <algorithm>
 #include <array>
@@ -33,8 +34,7 @@
 #include <type_traits>
 #include <tyr/formalism/interning.hpp>
 #include <tyr/formalism/planning/parser.hpp>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
-#include <tyr/planning/successors/lifted/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 #include <urd/elements/copy.hpp>
 #include <urd/elements/hash.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -76,7 +76,7 @@ urd::Store<urd::sequence<ObjectIndex>> object_values(const auto& row)
 }
 
 /// The column labels of a schema.
-urd::Store<urd::sequence<ColumnIndex>> column_labels(std::span<const urd::data<ygg::ColumnLayout>> columns)
+urd::Store<urd::sequence<ColumnIndex>> column_labels(std::span<const ygg::ColumnLayout> columns)
 {
     auto result = urd::Store<urd::sequence<ColumnIndex>> {};
     for (const auto& column : columns)
@@ -344,7 +344,7 @@ void check_queries()
         argument_data.concept_arguments.push_back(a_set.index());
         const auto arguments = denotations.insert(argument_data).first;
         const auto& planning_state = initial.state();
-        auto planning_builder = urd::builder<tyr::planning::State<Kind>, tyr::planning::StateRepository<Kind>>();
+        auto planning_builder = runir::tests::heap_state_builder<Kind>();
         planning_builder.assign(planning_state);
         auto borrowed_context =
             kr::dl::semantics::StateEvaluationContext<Kind, tyr::planning::StateBuilderView<Kind>>(urd::resolve(planning_builder, planning_state.context()),
@@ -1599,8 +1599,8 @@ TEST(RunirQueries, QueryResultIdentityIncludesOrderedSchemaAndUnorderedRows)
     const auto intern = [&](std::array<ColumnIndex, 2> columns, std::array<Row, 2> rows)
     {
         auto relations = ygg::FreeScratchRelations();
-        auto result = relations.draw(std::array { urd::data<ygg::ColumnLayout> { columns[0], ygg::type_id<urd::index<tyr::formalism::Object>> },
-                                                  urd::data<ygg::ColumnLayout> { columns[1], ygg::type_id<urd::index<tyr::formalism::Object>> } });
+        auto result = relations.draw(std::array { ygg::ColumnLayout { columns[0], ygg::type_id<urd::index<tyr::formalism::Object>> },
+                                                  ygg::ColumnLayout { columns[1], ygg::type_id<urd::index<tyr::formalism::Object>> } });
         for (const auto& row : rows)
             result->insert(std::array<ygg::Value, 2> { ygg::encode_value<ygg::uint_t>(row[0].value), ygg::encode_value<ygg::uint_t>(row[1].value) });
         return denotations.get_relation_repository().view(urd::copy(result->view(), denotations.get_relation_repository(), dl_builder.relations()));
@@ -1613,8 +1613,8 @@ TEST(RunirQueries, QueryResultIdentityIncludesOrderedSchemaAndUnorderedRows)
     EXPECT_EQ(intern(columns, { rows[1], rows[0] }), first);
     EXPECT_EQ(repository.template size<ygg::Relation<ygg::Schema>>(), 2);
 
-    auto renamed_columns = std::array { urd::data<ygg::ColumnLayout> { ColumnIndex(6), ygg::type_id<urd::index<tyr::formalism::Object>> },
-                                        urd::data<ygg::ColumnLayout> { ColumnIndex(7), ygg::type_id<urd::index<tyr::formalism::Object>> } };
+    auto renamed_columns = std::array { ygg::ColumnLayout { ColumnIndex(6), ygg::type_id<urd::index<tyr::formalism::Object>> },
+                                        ygg::ColumnLayout { ColumnIndex(7), ygg::type_id<urd::index<tyr::formalism::Object>> } };
     const auto renamed = kr::dl::semantics::rename(denotations, first, renamed_columns, dl_builder);
     renamed_columns[0].label = ColumnIndex(99);
     EXPECT_EQ(renamed.columns()[0].label, ColumnIndex(6));
@@ -1622,8 +1622,8 @@ TEST(RunirQueries, QueryResultIdentityIncludesOrderedSchemaAndUnorderedRows)
     EXPECT_NE(renamed, first);
     EXPECT_EQ(kr::dl::semantics::rename(denotations,
                                         renamed,
-                                        std::array { urd::data<ygg::ColumnLayout> { columns[0], ygg::type_id<urd::index<tyr::formalism::Object>> },
-                                                     urd::data<ygg::ColumnLayout> { columns[1], ygg::type_id<urd::index<tyr::formalism::Object>> } },
+                                        std::array { ygg::ColumnLayout { columns[0], ygg::type_id<urd::index<tyr::formalism::Object>> },
+                                                     ygg::ColumnLayout { columns[1], ygg::type_id<urd::index<tyr::formalism::Object>> } },
                                         dl_builder),
               first);
 }

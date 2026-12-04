@@ -37,7 +37,7 @@ struct ExecutionBuilders :
             ControlRepositoryTypes,
             runir::kr::dl::semantics::DenotationRecordTypes,
             boost::mp11::
-                mp_list<tyr::planning::State<Kind>, tyr::planning::FactStorage<Kind>, tyr::planning::AtomStorage<Kind>, tyr::planning::NumericStorage<Kind>>>>
+                mp_list<tyr::planning::State<Kind>, tyr::planning::FactStorage<Kind>, tyr::planning::AtomStorage<Kind>, tyr::planning::NumericStorage<Kind>, tyr::planning::Timeline>>>
 {
 };
 

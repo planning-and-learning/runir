@@ -12,7 +12,7 @@
 #include <memory>
 #include <type_traits>
 #include <urd/elements/concepts.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <variant>
 
 namespace runir::kr::dl::grammar
@@ -22,16 +22,19 @@ template<runir::kr::dl::CategoryTag Category>
 struct NonTerminal
 {
     static constexpr std::string_view name = urd::joined_name<"NonTerminal", Category::name>;
+    using storage = urd::interned;
 };
 
 template<runir::kr::dl::CategoryTag Category>
 struct DerivationRule
 {
     static constexpr std::string_view name = urd::joined_name<"DerivationRule", Category::name>;
+    using storage = urd::interned;
 };
 
 struct GrammarTag
 {
+    using storage = urd::interned;
     static constexpr auto name = "Grammar";
 };
 

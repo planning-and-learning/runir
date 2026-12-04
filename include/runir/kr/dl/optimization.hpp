@@ -85,7 +85,7 @@ private:
     RecordView<T> rewrite(RecordView<T> view)
     {
         auto data = urd::data<T>();
-        urd::map_children<ConstructorRepositoryTypes, T>(view, data, [&]<typename U>(RecordView<U> child) { return optimize<U>(child).index(); });
+        urd::map_children<T>(view, data, [&]<typename U>(RecordView<U> child) { return optimize<U>(child).index(); });
         return m_repository->insert(data).first;
     }
 
@@ -104,8 +104,10 @@ private:
                 return root;
             },
             root.variant());
-        auto data =
-            urd::make<QueryProjection<Category>>(root, view.columns(), urd::data<runir::kr::database::ProjectionPlan> {});  // the plan: derived on insert
+        auto data = urd::data<QueryProjection<Category>>();  // its plan: derived on insert
+        data.operand = root.index();
+        for (const auto column : view.columns())
+            data.columns.push_back(column.index());
         return m_repository->insert(data).first;
     }
 
@@ -218,7 +220,7 @@ private:
 
     template<typename T, typename F>
     static void for_each_child(RecordView<T> view, F&& f)
-    { urd::for_each_child<ConstructorRepositoryTypes, T>(view, std::forward<F>(f)); }
+    { urd::for_each_child<T>(view, std::forward<F>(f)); }
 
     template<typename T>
     void collect_children(RecordView<T> view)

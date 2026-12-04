@@ -8,7 +8,7 @@
 
 #include <tyr/formalism/predicate_data.hpp>
 #include <urd/elements/concepts.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <utility>
 
 namespace urd

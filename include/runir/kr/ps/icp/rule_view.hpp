@@ -11,7 +11,7 @@
 #include "runir/kr/ps/icp/xeffect_view.hpp"
 #include "runir/kr/ps/memory_state_view.hpp"
 
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 
 namespace urd
 {

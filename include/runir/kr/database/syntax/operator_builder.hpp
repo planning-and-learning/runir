@@ -37,7 +37,7 @@ public:
         return insert_query(*m_repository, *m_builder, *data);
     }
 
-    QueryView<> empty(std::span<const urd::data<ygg::ColumnLayout>> columns)
+    QueryView<> empty(std::span<const ygg::ColumnLayout> columns)
     {
         return make<QueryEmptyTag>([&](auto& data) { data.columns.assign(columns.begin(), columns.end()); });
     }
@@ -72,7 +72,7 @@ public:
     /// Keeps the query's columns with the given labels, in that order.
     QueryView<> project(QueryView<> query, std::span<const urd::index<ygg::Column>> labels)
     {
-        if (std::ranges::equal(columns_of(query), labels, {}, &urd::data<ygg::ColumnLayout>::label))
+        if (std::ranges::equal(columns_of(query), labels, {}, &ygg::ColumnLayout::label))
             return query;
         return relabel<QueryProjectTag>(query, labels);
     }

@@ -10,7 +10,7 @@
 #include <cstddef>
 #include <span>
 #include <string_view>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/index.hpp>
 #include <utility>
 

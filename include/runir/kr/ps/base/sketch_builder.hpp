@@ -8,7 +8,7 @@
 #include "runir/kr/ps/base/sketch_view.hpp"
 
 #include <optional>
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 #include <utility>
 #include <variant>
@@ -17,14 +17,14 @@
 namespace urd
 {
 
-/// The builder of Sketch: its record's members, each in its built form (urd::built_t).
+/// The builder of Sketch: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<runir::kr::ps::base::Sketch, C>
 {
     urd::key<runir::kr::ps::base::Sketch> index;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::BaseFamilyTag, runir::kr::dl::BooleanTag>>>, C> boolean_features;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::BaseFamilyTag, runir::kr::dl::NumericalTag>>>, C> numerical_features;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::ps::Rule<runir::kr::BaseFamilyTag>>>, C> rules;
+    std::vector<urd::child<runir::kr::ps::Feature<runir::kr::BaseFamilyTag, runir::kr::dl::BooleanTag>, C>> boolean_features;
+    std::vector<urd::child<runir::kr::ps::Feature<runir::kr::BaseFamilyTag, runir::kr::dl::NumericalTag>, C>> numerical_features;
+    std::vector<urd::child<runir::kr::ps::Rule<runir::kr::BaseFamilyTag>, C>> rules;
 
     static constexpr auto fields() noexcept
     {

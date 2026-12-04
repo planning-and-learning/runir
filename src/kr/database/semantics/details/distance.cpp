@@ -97,9 +97,9 @@ std::span<const ygg::Value> make_distance_row(const DistanceGraph& graph,
 
 namespace runir::kr::database
 {
-urd::data<DistancePlan> make_distance_plan(std::span<const urd::data<ygg::ColumnLayout>> sources,
-                                           std::span<const urd::data<ygg::ColumnLayout>> edges,
-                                           std::span<const urd::data<ygg::ColumnLayout>> targets,
+urd::data<DistancePlan> make_distance_plan(std::span<const ygg::ColumnLayout> sources,
+                                           std::span<const ygg::ColumnLayout> edges,
+                                           std::span<const ygg::ColumnLayout> targets,
                                            urd::index<ygg::Column> distance_column)
 {
     for (const auto columns : { sources, edges, targets })
@@ -116,7 +116,7 @@ urd::data<DistancePlan> make_distance_plan(std::span<const urd::data<ygg::Column
         if (plan.source_columns[i].type != plan.target_columns[i].type || plan.source_columns[i].type != plan.edge_columns[i].type
             || plan.source_columns[i].type != plan.edge_columns[k + i].type)
             throw std::invalid_argument("Distance: vertex field types must agree by position.");
-    plan.output_columns.push_back(urd::data<ygg::ColumnLayout> { distance_column, ygg::type_id<ygg::uint_t> });
+    plan.output_columns.push_back(ygg::ColumnLayout { distance_column, ygg::type_id<ygg::uint_t> });
     ygg::validate_columns(plan.output_columns);
     return plan;
 }

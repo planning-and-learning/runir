@@ -15,7 +15,7 @@
 #include <runir/kr/database/datalog/declarations.hpp>
 #include <string>
 #include <tyr/formalism/repository.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/repr/maps/flat_map.hpp>
 #include <urd/repr/maps/unordered_flat_map.hpp>
 #include <urd/repr/sequences/sequence.hpp>

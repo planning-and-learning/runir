@@ -14,7 +14,7 @@
 #include <type_traits>
 #include <tyr/formalism/declarations.hpp>
 #include <urd/elements/concepts.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/view.hpp>
 
 namespace runir::kr::dl
@@ -373,12 +373,14 @@ template<CategoryTag Category>
 struct Argument
 {
     static constexpr std::string_view name = urd::joined_name<"Argument", Category::name>;
+    using storage = urd::interned;
 };
 
 template<ConceptOrRoleTag Category>
 struct Register
 {
     static constexpr std::string_view name = urd::joined_name<"Register", Category::name>;
+    using storage = urd::interned;
 };
 
 struct RegisterTag
@@ -711,6 +713,7 @@ struct NotTag
 // Relational expressions are intermediate queries, not a new feature category.
 struct QueryColumn
 {
+    using storage = urd::interned;
     static constexpr auto name = "QueryColumn";
 };
 
@@ -718,6 +721,7 @@ template<typename Tag = void>
 struct Query
 {
     static constexpr std::string_view name = urd::joined_name<"Query", Tag::name>;
+    using storage = urd::interned;
 };
 
 /// The query of any operation is named Query: its tag's argument, void, has no name.
@@ -725,12 +729,14 @@ template<>
 struct Query<void>
 {
     static constexpr std::string_view name = "Query";
+    using storage = urd::interned;
 };
 
 template<ConceptOrRoleTag Category>
 struct QueryProjection
 {
     static constexpr std::string_view name = urd::joined_name<"QueryProjection", Category::name>;
+    using storage = urd::interned;
 };
 
 struct ProjectTag
@@ -837,6 +843,7 @@ struct QueryHeadTag
 /// A stratified Datalog program (tyr's Datalog records) whose input relations are queries.
 struct DatalogProgram
 {
+    using storage = urd::interned;
     static constexpr auto name = "DatalogProgram";
 };
 
@@ -1036,29 +1043,50 @@ template<typename Family, ConstructorOf<Family, ConceptTag> Tag>
 struct Concept
 {
     static constexpr std::string_view name = urd::joined_name<"Concept", Family::name, Tag::name>;
+    using storage = urd::interned;
 };
 
 template<typename Family, ConstructorOf<Family, RoleTag> Tag>
 struct Role
 {
     static constexpr std::string_view name = urd::joined_name<"Role", Family::name, Tag::name>;
+    using storage = urd::interned;
 };
 
 template<typename Family, ConstructorOf<Family, BooleanTag> Tag>
 struct Boolean
 {
     static constexpr std::string_view name = urd::joined_name<"Boolean", Family::name, Tag::name>;
+    using storage = urd::interned;
 };
 
 template<typename Family, ConstructorOf<Family, NumericalTag> Tag>
 struct Numerical
 {
     static constexpr std::string_view name = urd::joined_name<"Numerical", Family::name, Tag::name>;
+    using storage = urd::interned;
 };
 
 /// How a record of Family stores an operand of Category.
 template<typename Family, CategoryTag Category>
 using operand_t = typename Family::template Operand<Category>;
+
+/// The counterparts, in a builder read through C, of Family's member types (its Operand<Category>, Argument, Vertex and
+/// Edge): what its records hold by key, a builder holds as children. Specialized with each family, beside its builders.
+template<typename Family, typename C>
+struct family_children;
+
+/// The counterpart of operand_t<Family, Category> in a builder read through C.
+template<typename Family, CategoryTag Category, typename C>
+using operand_child_t = typename family_children<Family, C>::template Operand<Category>;
+
+/// The counterparts of Family's Argument, Vertex and Edge in a builder read through C.
+template<typename Family, typename C>
+using argument_child_t = typename family_children<Family, C>::Argument;
+template<typename Family, typename C>
+using vertex_child_t = typename family_children<Family, C>::Vertex;
+template<typename Family, typename C>
+using edge_child_t = typename family_children<Family, C>::Edge;
 
 /// The record template of Category, quoted: fn<Family, Tag> is Concept<Family, Tag>, Role<Family, Tag>, ...
 template<CategoryTag Category>
@@ -1101,6 +1129,7 @@ template<CategoryTag Category>
 struct Constructor
 {
     static constexpr std::string_view name = urd::joined_name<"Constructor", Category::name>;
+    using storage = urd::interned;
 };
 
 /// Semantic constructors: every constructor tag, operands interned as constructors, collections also as queries.

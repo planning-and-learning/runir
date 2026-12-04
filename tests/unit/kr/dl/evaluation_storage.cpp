@@ -30,7 +30,7 @@
 #include <string>
 #include <tuple>
 #include <tyr/formalism/object_data.hpp>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 #include <urd/bits.hpp>
 #include <urd/elements/copy.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -617,7 +617,7 @@ TEST(RunirEvaluationStorage, QueryResultsInternByOrderedNumericSchemaAndRows)
     const auto left_result = kr::dl::semantics::evaluate<tyr::GroundTag>(left, context);
     const auto right_result = kr::dl::semantics::evaluate<tyr::GroundTag>(right, context);
     ASSERT_EQ(left_result.rows().size(), 9);
-    EXPECT_TRUE(std::ranges::equal(left_result.columns(), columns, {}, &urd::data<ygg::ColumnLayout>::label));
+    EXPECT_TRUE(std::ranges::equal(left_result.columns(), columns, {}, &ygg::ColumnLayout::label));
     EXPECT_EQ(&left_result.context(), &persistent.get_relation_repository());
     EXPECT_EQ(left_result, right_result);
     EXPECT_TRUE(std::ranges::equal(left_result.rows(), right_result.rows()));
@@ -628,7 +628,7 @@ TEST(RunirEvaluationStorage, QueryResultsInternByOrderedNumericSchemaAndRows)
     ASSERT_EQ(columns_of(left_alias)[0].index(), columns_of(right_alias)[0].index());
     const auto renamed_left = kr::dl::semantics::evaluate<tyr::GroundTag>(left_alias, context);
     const auto renamed_right = kr::dl::semantics::evaluate<tyr::GroundTag>(right_alias, context);
-    EXPECT_TRUE(std::ranges::equal(renamed_left.columns(), reversed_columns, {}, &urd::data<ygg::ColumnLayout>::label));
+    EXPECT_TRUE(std::ranges::equal(renamed_left.columns(), reversed_columns, {}, &ygg::ColumnLayout::label));
     EXPECT_EQ(renamed_left, renamed_right);
     EXPECT_NE(renamed_left, left_result);
     EXPECT_TRUE(std::ranges::equal(renamed_left.rows(), left_result.rows()));
@@ -637,8 +637,8 @@ TEST(RunirEvaluationStorage, QueryResultsInternByOrderedNumericSchemaAndRows)
 
     {
         auto scratch_relations = ygg::FreeScratchRelations();
-        const auto layouts = std::array { urd::data<ygg::ColumnLayout> { columns[0], ygg::type_id<urd::index<tyr::formalism::Object>> },
-                                          urd::data<ygg::ColumnLayout> { columns[1], ygg::type_id<urd::index<tyr::formalism::Object>> } };
+        const auto layouts = std::array { ygg::ColumnLayout { columns[0], ygg::type_id<urd::index<tyr::formalism::Object>> },
+                                          ygg::ColumnLayout { columns[1], ygg::type_id<urd::index<tyr::formalism::Object>> } };
         auto direct = scratch_relations.draw(layouts);
         for (size_t i = 0; i < left_result.rows().size(); ++i)
             ygg::with_values(left_result.row(i), [&direct](const auto& values) { direct->insert(values); });
@@ -658,7 +658,7 @@ TEST(RunirEvaluationStorage, QueryResultsInternByOrderedNumericSchemaAndRows)
     EXPECT_EQ(left_result.rows().size(), 9);
     EXPECT_TRUE(
         left_result.contains(std::array<ygg::Value, 2> { ygg::encode_value<ygg::uint_t>(ygg::uint_t(0)), ygg::encode_value<ygg::uint_t>(ygg::uint_t(2)) }));
-    EXPECT_TRUE(std::ranges::equal(renamed_left.columns(), reversed_columns, {}, &urd::data<ygg::ColumnLayout>::label));
+    EXPECT_TRUE(std::ranges::equal(renamed_left.columns(), reversed_columns, {}, &ygg::ColumnLayout::label));
     auto fresh_repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
     const auto fresh = query("(q_role (fresh_source fresh_target) (r_universal))", *fresh_repository);
     EXPECT_EQ(kr::dl::semantics::evaluate<tyr::GroundTag>(fresh, context), left_result);

@@ -9,7 +9,7 @@
 #include "runir/kr/uns/classifier_view.hpp"
 
 #include <tyr/planning/declarations.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 
 namespace runir::kr::uns
 {

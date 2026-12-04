@@ -17,24 +17,24 @@
 namespace runir::kr::database
 {
 /// Keeps the input's columns `columns` in that order (each an input label, once).
-urd::data<ProjectionPlan> make_projection_plan(std::span<const urd::data<ygg::ColumnLayout>> input, std::span<const urd::index<ygg::Column>> columns);
+urd::data<ProjectionPlan> make_projection_plan(std::span<const ygg::ColumnLayout> input, std::span<const urd::index<ygg::Column>> columns);
 
 /// Joins inputs of the columns `left` and `right` on their common labels.
-urd::data<JoinPlan> make_join_plan(std::span<const urd::data<ygg::ColumnLayout>> left, std::span<const urd::data<ygg::ColumnLayout>> right);
+urd::data<JoinPlan> make_join_plan(std::span<const ygg::ColumnLayout> left, std::span<const ygg::ColumnLayout> right);
 
 /// Unites or subtracts inputs of the columns `left` and `right`, which are the same.
-urd::data<SetPlan> make_set_plan(std::span<const urd::data<ygg::ColumnLayout>> left, std::span<const urd::data<ygg::ColumnLayout>> right);
+urd::data<SetPlan> make_set_plan(std::span<const ygg::ColumnLayout> left, std::span<const ygg::ColumnLayout> right);
 
 /// Selects the rows of `input` whose columns `left` and `right` (of the same type) hold equal values.
 urd::data<SelectEqualPlan>
-make_select_equal_plan(std::span<const urd::data<ygg::ColumnLayout>> input, urd::index<ygg::Column> left, urd::index<ygg::Column> right);
+make_select_equal_plan(std::span<const ygg::ColumnLayout> input, urd::index<ygg::Column> left, urd::index<ygg::Column> right);
 
 /// Selects the rows of `input` whose column `column` holds `value` (canonical, encode_value) of type `type`, the column's.
 urd::data<SelectValuePlan>
-make_select_value_plan(std::span<const urd::data<ygg::ColumnLayout>> input, urd::index<ygg::Column> column, ygg::TypeId type, ygg::Value value);
+make_select_value_plan(std::span<const ygg::ColumnLayout> input, urd::index<ygg::Column> column, ygg::TypeId type, ygg::Value value);
 
 /// Joins inputs of the columns `inputs`, enumerating their variables in `variable_order`, its output in `output_order`.
-urd::data<GenericJoinPlan> make_generic_join_plan(std::span<const urd::Store<urd::sequence<urd::data<ygg::ColumnLayout>>>> inputs,
+urd::data<GenericJoinPlan> make_generic_join_plan(std::span<const urd::Store<urd::sequence<ygg::ColumnLayout>>> inputs,
                                                   std::span<const urd::index<ygg::Column>> variable_order,
                                                   std::span<const urd::index<ygg::Column>> output_order);
 
@@ -42,9 +42,9 @@ urd::data<GenericJoinPlan> make_generic_join_plan(std::span<const urd::Store<urd
 [[nodiscard]] bool matches(const urd::data<GenericJoinPlan>& plan, const urd::data<GenericJoinPlan>& other);
 
 /// Distances from `sources` to `targets` over `edges`, written to the column `distance_column`.
-urd::data<DistancePlan> make_distance_plan(std::span<const urd::data<ygg::ColumnLayout>> sources,
-                                           std::span<const urd::data<ygg::ColumnLayout>> edges,
-                                           std::span<const urd::data<ygg::ColumnLayout>> targets,
+urd::data<DistancePlan> make_distance_plan(std::span<const ygg::ColumnLayout> sources,
+                                           std::span<const ygg::ColumnLayout> edges,
+                                           std::span<const ygg::ColumnLayout> targets,
                                            urd::index<ygg::Column> distance_column);
 
 /// The number of fields of a vertex, k.

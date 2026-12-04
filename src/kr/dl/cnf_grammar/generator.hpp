@@ -59,7 +59,7 @@ private:
         const auto concrete = m_output_repository->insert(*data, m_builder).first;
 
         auto wrapper = runir::kr::dl::checkout<runir::kr::dl::Constructor<Category>>(m_builder);
-        wrapper->variant = concrete;
+        urd::assign(wrapper->variant, concrete);
         return m_output_repository->insert(*wrapper, m_builder).first;
     }
 
@@ -72,7 +72,7 @@ private:
     template<runir::kr::dl::CategoryTag Category, typename T, typename Operand>
     auto intern_unary(Operand operand)
     {
-        return intern_wrapped<Category, T>([&](auto& data) { data.operand = m_output_repository->view(operand); });
+        return intern_wrapped<Category, T>([&](auto& data) { urd::assign(data.operand, m_output_repository->view(operand)); });
     }
 
     template<runir::kr::dl::CategoryTag Category, typename T, typename Left, typename Right>
@@ -469,7 +469,7 @@ private:
                     {
                         data.role = m_output_repository->view(role);
                         for (const auto object : constructor.objects())
-                            data.objects.push_back(object);
+                            urd::append(data.objects, object);
                     });
             });
     }
@@ -484,7 +484,7 @@ private:
                     [&](auto& data)
                     {
                         for (const auto object : constructor.objects())
-                            data.objects.push_back(object);
+                            urd::append(data.objects, object);
                     });
             });
     }
@@ -695,9 +695,9 @@ private:
                 return intern_wrapped<runir::kr::dl::NumericalTag, runir::kr::dl::Numerical<runir::kr::dl::SemanticFamily, runir::kr::dl::DistanceTag>>(
                     [&](auto& data)
                     {
-                        data.sources = m_output_repository->view(sources);
-                        data.edges = m_output_repository->view(edges);
-                        data.targets = m_output_repository->view(targets);
+                        urd::assign(data.sources, m_output_repository->view(sources));
+                        urd::assign(data.edges, m_output_repository->view(edges));
+                        urd::assign(data.targets, m_output_repository->view(targets));
                     });
             });
     }

@@ -708,7 +708,9 @@ class Session:
         module_state = program_state.module_state()
         expander = LiftedSuccessorExpander(task_context, self._program)
         before = self._state_values(task_context, program_state.state().unpack(), module_state)
-        node = lifted.NodeData(program_state.state().index(), 0, 0, 0, metric_fixed=True).view(search.state_repository)
+        node = lifted.NodeBuilder(state=program_state.state().index(), metric=0.0, total_cost=0.0, total_time=0.0).view(
+            search.state_repository
+        )
         environment = lifted.deterministic.Environment(
             search.successor_generator, search.state_repository, search.axiom_evaluator
         )
@@ -717,7 +719,7 @@ class Session:
             rule = expander.matching_rule(program_state, successor)
             after = self._state_values(task_context, successor.node().state().unpack(), module_state)
             steps.append(
-                Step(str(successor.label().binding()), None if rule is None else rule.symbol(), deltas(before, after))
+                Step(str(successor.label().variant().binding()), None if rule is None else rule.symbol(), deltas(before, after))
             )
         return steps
 
@@ -734,7 +736,7 @@ class Session:
         )
         state = self._search(ref.task, prove=ref.proof).graph.vertex_value(ref.vertex).program_state.state().unpack()
         options = gbfs_lazy.Options()
-        options.start_node = lifted.NodeData(state.pack().index(), 0, 0, 0, metric_fixed=True).view(
+        options.start_node = lifted.NodeBuilder(state=state.pack().index(), metric=0.0, total_cost=0.0, total_time=0.0).view(
             search.state_repository
         )
         options.search_budget = SearchBudget(
@@ -754,9 +756,9 @@ class Session:
         if found.plan is not None:
             source = found.plan.start_node().state().unpack()
             before = self._state_values(task_context, source, module_state)
-            for successor in found.plan.labeled_succ_nodes():
+            for successor in found.plan.successors():
                 after = self._state_values(task_context, successor.node().state().unpack(), module_state)
-                steps.append(Step(str(successor.label().binding()), "", deltas(before, after)))
+                steps.append(Step(str(successor.label().variant().binding()), "", deltas(before, after)))
                 before = after
         return Plan(ref, found.status.name.lower(), tuple(steps))
 

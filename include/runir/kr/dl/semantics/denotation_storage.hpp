@@ -16,7 +16,7 @@
 #include <urd/elements/children.hpp>
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/data.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/index.hpp>
 #include <urd/elements/view.hpp>
 #include <urd/kinds.hpp>
@@ -162,13 +162,14 @@ struct DenotationBitset
         words.assign(detail::Layout<Category>::num_blocks(num_objects_), ygg::uint_t { 0 });
     }
 
-    /// A copy of `source` (a no-op where it reads these words).
-    void assign(DenotationBits<Category> source)
+    /// A copy of `source` (a no-op where it reads these words): what a builder's field takes from a view (urd's writes).
+    DenotationBitset& operator=(DenotationBits<Category> source)
     {
         num_objects = source.num_objects();
         const auto source_words = source.words();
         if (source_words.data() != words.data())
             words.assign(source_words.begin(), source_words.end());
+        return *this;
     }
 
     void clear() noexcept
@@ -316,13 +317,6 @@ struct compressed_form<runir::kr::dl::semantics::Denotation<Category>>
         else
             static_assert(false, "a stored denotation's fields are its num_objects and its values");
     }
-};
-
-/// A concept's or role's values are built as their bitset (its builder's num_objects and words, set in place).
-template<runir::kr::dl::ConceptOrRoleTag Category, typename C>
-struct built_form<runir::kr::dl::semantics::DenotationWords<Category>, C>
-{
-    using type = runir::kr::dl::semantics::DenotationBitset<Category>;
 };
 
 /// A denotation's values, read in place, resolved through a view's context as the views of what they denote.

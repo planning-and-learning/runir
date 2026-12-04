@@ -37,6 +37,7 @@ using Object = runir::kr::ps::ext::dl::ast::PositionedVariant<ArgumentObject, Re
 
 struct XCondition : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     bool belongs = false;
     Object object;
     Identifier feature;
@@ -44,6 +45,7 @@ struct XCondition : boost::spirit::x3::position_tagged
 
 struct XEffect : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     bool enter = false;
     Object object;
     Identifier feature;
@@ -71,12 +73,14 @@ struct RuleEntry : boost::spirit::x3::position_tagged
 
 struct ResetPair : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     Identifier before;
     Identifier after;
 };
 
 struct Module : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     Identifier name;
     urd::Store<urd::sequence<RegisterVariant>> registers;
     Identifier entry;
@@ -88,6 +92,7 @@ struct Module : boost::spirit::x3::position_tagged
 
 struct Program : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     Identifier entry;
     Module module;
 };

@@ -56,7 +56,7 @@ public:
     {
         m_frame.resize(m_query.variables.size());
         for (const auto& columns : m_query.input_columns)
-            m_inputs.push_back(scratch.draw(std::span<const urd::data<ygg::ColumnLayout>>(columns)));
+            m_inputs.push_back(scratch.draw(std::span<const ygg::ColumnLayout>(columns)));
     }
 
     // Its snapshots are its own: shared with no copy.
@@ -68,7 +68,7 @@ public:
 
     [[nodiscard]] size_t input_count() const noexcept { return m_query.input_columns.size(); }
 
-    [[nodiscard]] std::span<const urd::data<ygg::ColumnLayout>> columns() const noexcept { return m_columns; }
+    [[nodiscard]] std::span<const ygg::ColumnLayout> columns() const noexcept { return m_columns; }
 
     [[nodiscard]] ygg::FreeRelationBuilderView input(size_t slot) const { return m_inputs.at(slot)->view(); }
 
@@ -231,7 +231,7 @@ private:
     };
 
     UnionNormalForm m_query;
-    urd::Store<urd::sequence<urd::data<ygg::ColumnLayout>>> m_columns;
+    urd::Store<urd::sequence<ygg::ColumnLayout>> m_columns;
     urd::Store<urd::sequence<ygg::Value>> m_frame;                              ///< The variables' values while a branch runs, by variable.
     urd::Store<urd::set<size_t>, urd::dense> m_static;                          ///< The input slots that never change after the first bind().
     urd::Store<urd::sequence<urd::handle<ygg::FreeScratchRelation>>> m_inputs;  ///< The input snapshots.

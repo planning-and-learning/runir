@@ -56,6 +56,7 @@ struct Unchanged : boost::spirit::x3::position_tagged
 template<runir::kr::FamilyTag Family>
 struct Concept : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     runir::kr::parser::ast::Identifier symbol;
     runir::kr::dl::grammar::ast::Constructor<runir::kr::dl::ConceptTag> feature;
 };
@@ -77,6 +78,7 @@ struct NumericalFeature : boost::spirit::x3::position_tagged
 template<runir::kr::FamilyTag Family>
 struct Feature : PositionedVariant<BooleanFeature<Family>, NumericalFeature<Family>>
 {
+    using storage = urd::interned;
     using Base = PositionedVariant<BooleanFeature<Family>, NumericalFeature<Family>>;
     using Base::Base;
     using Base::operator=;
@@ -111,6 +113,7 @@ struct Effect : boost::spirit::x3::position_tagged
 template<runir::kr::FamilyTag Family>
 struct Rule : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     runir::kr::parser::ast::Identifier symbol;
     urd::Store<urd::sequence<Condition>> conditions;
     urd::Store<urd::sequence<Effect>> effects;
@@ -119,6 +122,7 @@ struct Rule : boost::spirit::x3::position_tagged
 template<runir::kr::FamilyTag Family>
 struct Sketch : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     urd::Store<urd::sequence<Feature<Family>>> features;
     urd::Store<urd::sequence<Rule<Family>>> rules;
 };

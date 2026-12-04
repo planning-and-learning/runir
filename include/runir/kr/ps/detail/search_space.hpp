@@ -18,8 +18,8 @@ namespace runir::kr::ps::detail
 /// The plan to `goal`, replayed from the initial node: the actions of the nodes on goal's parent path, the root's
 /// excluded. `parent(node)` is the node's parent, or nullptr at the root.
 template<tyr::TaskKind Kind, typename Node, typename Parent>
-tyr::planning::PlanView<tyr::DeterministicTag, Kind>
-extract_total_ordered_plan(const Node& goal, Parent parent, const tyr::planning::OwnedNodeRecordView<Kind>& initial_node, runir::kr::TaskContext<Kind>& context)
+tyr::planning::OwnedPlanBuilderView<tyr::DeterministicTag, Kind>
+extract_total_ordered_plan(const Node& goal, Parent parent, const std::type_identity_t<tyr::planning::NodeBuilderView<Kind>>& initial_node, runir::kr::TaskContext<Kind>& context)
 {
     auto actions = urd::Store<urd::sequence<tyr::formalism::ActionRowView>> {};
     for (const Node* node = &goal; const Node* next = parent(*node); node = next)

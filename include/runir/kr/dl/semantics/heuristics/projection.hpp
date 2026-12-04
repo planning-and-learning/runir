@@ -66,8 +66,8 @@ public:
     ProjectionHeuristic() = default;
 
     ProjectionHeuristic(urd::Store<urd::sequence<PatternDatabase>> databases,
-                        std::span<const urd::data<ygg::ColumnLayout>> vertex_columns,
-                        std::span<const urd::data<ygg::ColumnLayout>> target_columns,
+                        std::span<const ygg::ColumnLayout> vertex_columns,
+                        std::span<const ygg::ColumnLayout> target_columns,
                         ygg::uint_t num_objects) :
         m_databases(std::move(databases)),
         m_vertex_columns(vertex_columns.begin(), vertex_columns.end()),
@@ -133,8 +133,8 @@ public:
 
 private:
     urd::Store<urd::sequence<PatternDatabase>> m_databases;
-    urd::Store<urd::sequence<urd::data<ygg::ColumnLayout>>> m_vertex_columns;
-    urd::Store<urd::sequence<urd::data<ygg::ColumnLayout>>> m_target_columns;
+    urd::Store<urd::sequence<ygg::ColumnLayout>> m_vertex_columns;
+    urd::Store<urd::sequence<ygg::ColumnLayout>> m_target_columns;
     ygg::uint_t m_num_objects = 0;
     urd::Store<urd::set<ygg::uint_t>, urd::dense> m_abstract_targets;  ///< Scratch of update_table(), kept with m_queue to avoid allocations.
     urd::Store<urd::sequence<ygg::uint_t>> m_queue;
@@ -217,8 +217,8 @@ struct EdgeAbstraction
 /// relaxes and compiles queries, which every includer would instantiate otherwise (brokkr's template rules, rule 24).
 std::optional<EdgeAbstraction> abstract_edges(dl::detail::QueryTranslator& translator,
                                               runir::kr::database::QueryView<> edges,
-                                              std::span<const urd::data<ygg::ColumnLayout>> from,
-                                              std::span<const urd::data<ygg::ColumnLayout>> to);
+                                              std::span<const ygg::ColumnLayout> from,
+                                              std::span<const ygg::ColumnLayout> to);
 std::optional<EdgeAbstraction>
 abstract_edges(dl::detail::QueryTranslator& translator, runir::kr::database::QueryView<> edges, const urd::data<runir::kr::database::DistancePlan>& plan);
 
@@ -229,10 +229,10 @@ abstract_edges(dl::detail::QueryTranslator& translator, runir::kr::database::Que
 template<runir::kr::database::SlotRelations SlotRows>
 ProjectionHeuristic make_projection_heuristic(ygg::FreeScratchRelations& scratch,
                                               const EdgeAbstraction& abstraction,
-                                              std::span<const urd::data<ygg::ColumnLayout>> from,
-                                              std::span<const urd::data<ygg::ColumnLayout>> to,
-                                              std::span<const urd::data<ygg::ColumnLayout>> vertices,
-                                              std::span<const urd::data<ygg::ColumnLayout>> targets,
+                                              std::span<const ygg::ColumnLayout> from,
+                                              std::span<const ygg::ColumnLayout> to,
+                                              std::span<const ygg::ColumnLayout> vertices,
+                                              std::span<const ygg::ColumnLayout> targets,
                                               ygg::uint_t num_objects,
                                               const SlotRows& slot_rows)
 {
@@ -243,8 +243,8 @@ ProjectionHeuristic make_projection_heuristic(ygg::FreeScratchRelations& scratch
         const auto query = abstraction.plan[abstraction.plan.roots()[r]];
         auto& database = databases.emplace_back(PatternDatabase { i, runir::kr::database::bound::QueryEvaluator(scratch, query) });
         const auto columns = runir::kr::database::columns_of(query);
-        database.u_position = static_cast<size_t>(std::ranges::find(columns, from[i].label, &urd::data<ygg::ColumnLayout>::label) - columns.begin());
-        database.v_position = static_cast<size_t>(std::ranges::find(columns, to[i].label, &urd::data<ygg::ColumnLayout>::label) - columns.begin());
+        database.u_position = static_cast<size_t>(std::ranges::find(columns, from[i].label, &ygg::ColumnLayout::label) - columns.begin());
+        database.v_position = static_cast<size_t>(std::ranges::find(columns, to[i].label, &ygg::ColumnLayout::label) - columns.begin());
         for (const auto slot : runir::kr::database::input_slots(std::span(&query, 1)))
             database.edges.bind_slot(slot, slot_rows(abstraction.slots[slot]));
         database.predecessors = database.edges.prepare({ database.v_position });
@@ -259,7 +259,7 @@ ProjectionHeuristic make_projection_heuristic(ygg::FreeScratchRelations& scratch
                                               ygg::uint_t num_objects,
                                               const SlotRows& slot_rows)
 {
-    const auto columns = std::span<const urd::data<ygg::ColumnLayout>>(plan.edge_columns);
+    const auto columns = std::span<const ygg::ColumnLayout>(plan.edge_columns);
     return make_projection_heuristic(scratch,
                                      abstraction,
                                      columns.first(arity(plan)),

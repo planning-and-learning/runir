@@ -17,8 +17,8 @@
 #include <type_traits>
 #include <tyr/formalism/declarations.hpp>
 #include <urd/bits.hpp>
-#include <urd/elements/builder.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/pack.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/view.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
@@ -34,7 +34,7 @@ template<typename C>
 struct builder<runir::kr::dl::semantics::Denotation<runir::kr::dl::BooleanTag>, C>
 {
     urd::key<runir::kr::dl::semantics::Denotation<runir::kr::dl::BooleanTag>> index;
-    urd::built_t<bool, C> value = false;
+    bool value = false;
 
     void initialize(bool value_) noexcept
     {
@@ -56,7 +56,7 @@ template<typename C>
 struct builder<runir::kr::dl::semantics::Denotation<runir::kr::dl::NumericalTag>, C>
 {
     urd::key<runir::kr::dl::semantics::Denotation<runir::kr::dl::NumericalTag>> index;
-    urd::built_t<ygg::uint_t, C> value = 0;
+    ygg::uint_t value = 0;
 
     void initialize(ygg::uint_t value_) noexcept
     {
@@ -85,8 +85,8 @@ template<runir::kr::dl::ConceptOrRoleTag Category, typename C>
 struct builder<runir::kr::dl::semantics::Denotation<Category>, C>
 {
     urd::key<runir::kr::dl::semantics::Denotation<Category>> index;
-    urd::built_t<ygg::uint_t, C> num_objects = 0;
-    urd::built_t<runir::kr::dl::semantics::DenotationWords<Category>, C> values;
+    ygg::uint_t num_objects = 0;
+    runir::kr::dl::semantics::DenotationBitset<Category> values;
 
     /// A concept's bits (a read is its view's: value()).
     auto get() -> urd::bitset_span<ygg::uint_t>

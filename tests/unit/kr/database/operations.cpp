@@ -40,14 +40,14 @@ static_assert(!std::is_convertible_v<ygg::uint_t, ColumnIndex> && !std::is_conve
 static_assert(sizeof(ColumnIndex) == sizeof(ygg::uint_t));
 static_assert(std::is_trivially_copyable_v<ColumnIndex>);
 
-static_assert(std::same_as<decltype(std::declval<const Relation&>().columns()), std::span<const urd::data<ygg::ColumnLayout>>>);
-static_assert(std::same_as<decltype(urd::data<kr::database::ProjectionPlan>::output_columns), urd::flat_vector<urd::data<ygg::ColumnLayout>>>);
-static_assert(std::same_as<decltype(urd::data<kr::database::JoinPlan>::output_columns), urd::flat_vector<urd::data<ygg::ColumnLayout>>>);
+static_assert(std::same_as<decltype(std::declval<const Relation&>().columns()), std::span<const ygg::ColumnLayout>>);
+static_assert(std::same_as<decltype(urd::data<kr::database::ProjectionPlan>::output_columns), urd::flat_vector<ygg::ColumnLayout>>);
+static_assert(std::same_as<decltype(urd::data<kr::database::JoinPlan>::output_columns), urd::flat_vector<ygg::ColumnLayout>>);
 
 namespace
 {
 
-using Layouts = std::vector<urd::data<ygg::ColumnLayout>>;
+using Layouts = std::vector<ygg::ColumnLayout>;
 
 /// Columns of type T labeled `labels`.
 template<ygg::ColumnValueType T = ygg::uint_t>
@@ -366,8 +366,8 @@ TEST(YggdrasilTests, DatabasePlansOwnSchemasAndReuseResolvedPositions)
         auto right = cols({ ColumnIndex(2), ColumnIndex(3), large });
         auto projection = kr::database::make_projection_plan(left, std::array { ColumnIndex(2), large });
         auto join = kr::database::make_join_plan(left, right);
-        std::ranges::fill(left, urd::data<ygg::ColumnLayout> {});
-        std::ranges::fill(right, urd::data<ygg::ColumnLayout> {});
+        std::ranges::fill(left, ygg::ColumnLayout {});
+        std::ranges::fill(right, ygg::ColumnLayout {});
         return std::pair(std::move(projection), std::move(join));
     }();
     auto copied = std::pair(urd::clone(plans.first), urd::clone(plans.second));  // independent of the original

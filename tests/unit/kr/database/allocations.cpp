@@ -103,9 +103,9 @@ struct Evaluation
 {
     Relation left_operand { cols({ ColumnIndex(1), ColumnIndex(2) }) };
     Relation right_operand { cols({ ColumnIndex(1), ColumnIndex(3) }) };
-    std::vector<urd::data<ygg::ColumnLayout>> joined_columns = cols({ ColumnIndex(1), ColumnIndex(2), ColumnIndex(3) });
-    std::vector<urd::data<ygg::ColumnLayout>> renamed_columns = cols({ ColumnIndex(4), ColumnIndex(5), ColumnIndex(6) });
-    std::vector<urd::data<ygg::ColumnLayout>> key_columns = cols({ ColumnIndex(1) });
+    std::vector<ygg::ColumnLayout> joined_columns = cols({ ColumnIndex(1), ColumnIndex(2), ColumnIndex(3) });
+    std::vector<ygg::ColumnLayout> renamed_columns = cols({ ColumnIndex(4), ColumnIndex(5), ColumnIndex(6) });
+    std::vector<ygg::ColumnLayout> key_columns = cols({ ColumnIndex(1) });
     urd::data<kr::database::JoinPlan> joining = kr::database::make_join_plan(left_operand.columns(), right_operand.columns());
     urd::data<kr::database::ProjectionPlan> projecting = kr::database::make_projection_plan(joined_columns, std::array { ColumnIndex(3) });
     urd::data<kr::database::ProjectionPlan> projecting_renamed = kr::database::make_projection_plan(renamed_columns, std::array { ColumnIndex(6) });
@@ -167,7 +167,7 @@ struct PooledEvaluation
     Relation right_operand { cols({ ColumnIndex(1), ColumnIndex(3) }) };
     ygg::FreeRelationRepository builders;
     kr::database::Workspace workspace;
-    std::vector<urd::data<ygg::ColumnLayout>> key_columns = cols({ ColumnIndex(1) });
+    std::vector<ygg::ColumnLayout> key_columns = cols({ ColumnIndex(1) });
     urd::data<kr::database::JoinPlan> joining = kr::database::make_join_plan(left_operand.columns(), right_operand.columns());
     urd::data<kr::database::ProjectionPlan> projecting_left_keys = kr::database::make_projection_plan(left_operand.columns(), std::array { ColumnIndex(1) });
     urd::data<kr::database::ProjectionPlan> projecting_right_keys = kr::database::make_projection_plan(right_operand.columns(), std::array { ColumnIndex(1) });
@@ -215,7 +215,7 @@ struct PreparedPooledEvaluation
     urd::data<kr::database::ProjectionPlan> projecting_right_keys = kr::database::make_projection_plan(right_operand.columns(), std::array { key_column });
     urd::data<kr::database::ProjectionPlan> testing_existence = kr::database::make_projection_plan(joining.output_columns, std::array<ColumnIndex, 0> {});
     urd::data<kr::database::SetPlan> keys = kr::database::make_set_plan(projecting_left_keys.output_columns, projecting_right_keys.output_columns);
-    std::vector<urd::data<ygg::ColumnLayout>> alternate_join_columns = cols({ ColumnIndex(7), ColumnIndex(8), ColumnIndex(9) });
+    std::vector<ygg::ColumnLayout> alternate_join_columns = cols({ ColumnIndex(7), ColumnIndex(8), ColumnIndex(9) });
     ygg::FreeRelationRepository builders;
     kr::database::Workspace workspace;
 
@@ -285,8 +285,8 @@ struct InterningEvaluation
     ygg::FreeRelationRepository repository;
     ygg::FreeRelationRepository copied_repository;
     urd::data<ygg::Columns> schema_data;
-    const std::vector<urd::data<ygg::ColumnLayout>> columns = cols({ ColumnIndex(11), ColumnIndex(12), ColumnIndex(13) });
-    const std::vector<urd::data<ygg::ColumnLayout>> renamed_columns = cols({ ColumnIndex(21), ColumnIndex(22), ColumnIndex(23) });
+    const std::vector<ygg::ColumnLayout> columns = cols({ ColumnIndex(11), ColumnIndex(12), ColumnIndex(13) });
+    const std::vector<ygg::ColumnLayout> renamed_columns = cols({ ColumnIndex(21), ColumnIndex(22), ColumnIndex(23) });
 
     bool evaluate(bool reverse, ygg::uint_t generation)
     {
@@ -299,8 +299,8 @@ struct InterningEvaluation
             // Vary row lengths and registration order across repository clears.
             const auto logical_index = reverse ? count - i - 1 : i;
             const auto arity = 1 + logical_index % 3;
-            const auto schema = std::span<const urd::data<ygg::ColumnLayout>>(columns).first(arity);
-            const auto renamed_schema = std::span<const urd::data<ygg::ColumnLayout>>(renamed_columns).first(arity);
+            const auto schema = std::span<const ygg::ColumnLayout>(columns).first(arity);
+            const auto renamed_schema = std::span<const ygg::ColumnLayout>(renamed_columns).first(arity);
             schema_data.values.set(schema.begin(), schema.end());
             const auto interned_schema = repository.insert(schema_data).first;
             const auto [duplicate_schema, schema_created] = repository.insert(schema_data);
@@ -751,10 +751,10 @@ TEST(YggdrasilTests, DatabaseWarmedChangingJoinReusesStorageAcrossNovelKeysAndCo
 
 TEST(YggdrasilTests, DatabaseWarmedMixedWidthTuplesAndOperationsRetainStorage)
 {
-    const std::vector<urd::data<ygg::ColumnLayout>> left_columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
+    const std::vector<ygg::ColumnLayout> left_columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
                                                                    { ColumnIndex(2), ygg::type_id<double> },
                                                                    { ColumnIndex(3), ygg::type_id<bool> } };
-    const std::vector<urd::data<ygg::ColumnLayout>> right_columns { { ColumnIndex(2), ygg::type_id<double> }, { ColumnIndex(4), ygg::type_id<ygg::uint_t> } };
+    const std::vector<ygg::ColumnLayout> right_columns { { ColumnIndex(2), ygg::type_id<double> }, { ColumnIndex(4), ygg::type_id<ygg::uint_t> } };
     Relation left_operand(left_columns), right_operand(right_columns);
     const auto joining = kr::database::make_join_plan(left_operand.columns(), right_operand.columns());
     const auto projecting = kr::database::make_projection_plan(joining.output_columns, std::array { ColumnIndex(2), ColumnIndex(3) });

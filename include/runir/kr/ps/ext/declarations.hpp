@@ -17,13 +17,14 @@
 #include <memory>
 #include <type_traits>
 #include <urd/elements/concepts.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 
 namespace runir::kr::ps::ext
 {
 
 struct OrderTerm
 {
+    using storage = urd::interned;
     static constexpr auto name = "OrderTerm";
 };
 
@@ -105,15 +106,18 @@ template<RuleKind Kind>
 struct Rule
 {
     static constexpr std::string_view name = urd::joined_name<"Rule", Kind::name>;
+    using storage = urd::interned;
 };
 
 struct Module
 {
+    using storage = urd::interned;
     static constexpr auto name = "Module";
 };
 
 struct Program
 {
+    using storage = urd::interned;
     static constexpr auto name = "Program";
 };
 

@@ -31,12 +31,12 @@ struct Evaluator::Impl
         program(translate(view, outputs, static_slots)),
         executor(program)
     {
-        auto columns = urd::Store<urd::sequence<urd::data<ygg::ColumnLayout>>>();
+        auto columns = urd::Store<urd::sequence<ygg::ColumnLayout>>();
         for (const auto table : program.outputs)
         {
             columns.clear();
             for (size_t i = 0; i < program.tables[table]->arity; ++i)
-                columns.push_back(urd::data<ygg::ColumnLayout> { urd::index<ygg::Column>(ygg::to_uint_t(i)), ygg::type_id<ygg::uint_t> });
+                columns.push_back(ygg::ColumnLayout { urd::index<ygg::Column>(ygg::to_uint_t(i)), ygg::type_id<ygg::uint_t> });
             results.push_back(scratch.draw(columns));
             deltas.emplace_back(scratch, columns);
         }

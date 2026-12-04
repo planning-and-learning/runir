@@ -55,6 +55,7 @@ struct Disjunction : boost::spirit::x3::position_tagged
 
 struct Classifier : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     runir::kr::parser::ast::Identifier symbol;
     urd::Store<urd::sequence<BooleanFeature>> features;
     Disjunction expression;

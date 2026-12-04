@@ -10,7 +10,7 @@
 #include <optional>
 #include <tyr/formalism/declarations.hpp>
 #include <tyr/formalism/planning/domain_builder.hpp>
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 #include <utility>
 #include <variant>
@@ -19,20 +19,20 @@
 namespace urd
 {
 
-/// The builder of GrammarTag: its record's members, each in its built form (urd::built_t).
+/// The builder of GrammarTag: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<runir::kr::dl::grammar::GrammarTag, C>
 {
     urd::key<runir::kr::dl::grammar::GrammarTag> index;
-    urd::built_t<urd::flat_optional<urd::index<runir::kr::dl::grammar::NonTerminal<runir::kr::dl::ConceptTag>>>, C> concept_start;
-    urd::built_t<urd::flat_optional<urd::index<runir::kr::dl::grammar::NonTerminal<runir::kr::dl::RoleTag>>>, C> role_start;
-    urd::built_t<urd::flat_optional<urd::index<runir::kr::dl::grammar::NonTerminal<runir::kr::dl::BooleanTag>>>, C> boolean_start;
-    urd::built_t<urd::flat_optional<urd::index<runir::kr::dl::grammar::NonTerminal<runir::kr::dl::NumericalTag>>>, C> numerical_start;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::ConceptTag>>>, C> concept_derivation_rules;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::RoleTag>>>, C> role_derivation_rules;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::BooleanTag>>>, C> boolean_derivation_rules;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::NumericalTag>>>, C> numerical_derivation_rules;
-    urd::built_t<urd::index<::tyr::formalism::Domain>, ::tyr::formalism::Repository> domain;
+    std::optional<urd::child<runir::kr::dl::grammar::NonTerminal<runir::kr::dl::ConceptTag>, C>> concept_start;
+    std::optional<urd::child<runir::kr::dl::grammar::NonTerminal<runir::kr::dl::RoleTag>, C>> role_start;
+    std::optional<urd::child<runir::kr::dl::grammar::NonTerminal<runir::kr::dl::BooleanTag>, C>> boolean_start;
+    std::optional<urd::child<runir::kr::dl::grammar::NonTerminal<runir::kr::dl::NumericalTag>, C>> numerical_start;
+    std::vector<urd::child<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::ConceptTag>, C>> concept_derivation_rules;
+    std::vector<urd::child<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::RoleTag>, C>> role_derivation_rules;
+    std::vector<urd::child<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::BooleanTag>, C>> boolean_derivation_rules;
+    std::vector<urd::child<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::NumericalTag>, C>> numerical_derivation_rules;
+    urd::child<::tyr::formalism::Domain, ::tyr::formalism::Repository> domain;
 
     static constexpr auto fields() noexcept
     {

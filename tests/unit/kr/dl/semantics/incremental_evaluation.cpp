@@ -9,6 +9,7 @@
 #include "runir/kr/dl/declarations.hpp"
 #include "runir/kr/dl/semantics/evaluation.hpp"
 #include "runir/kr/dl/semantics/state_evaluation_context.hpp"
+#include "state_builders.hpp"
 
 #include <algorithm>
 #include <array>
@@ -29,8 +30,7 @@
 #include <string>
 #include <type_traits>
 #include <tyr/planning/states/state_repository.hpp>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
-#include <tyr/planning/successors/lifted/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 #include <tyr/planning/tasks/ground/task.hpp>
 #include <tyr/planning/tasks/lifted/task.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -356,7 +356,7 @@ void check_incremental_evaluation()
         EXPECT_EQ(before_reset, current);
         storage.reset_all();
         EXPECT_EQ(snapshot(retained_view), before_reset);
-        auto borrowed_builder = urd::builder<tyr::planning::State<Kind>, tyr::planning::StateRepository<Kind>>();
+        auto borrowed_builder = runir::tests::heap_state_builder<Kind>();
         borrowed_builder.assign(nodes.back().state());
         auto final_context = context_for(urd::resolve(borrowed_builder, *search->state_repository), 2, other_arguments);
         auto final_state = evaluator.initialize(final_context);
@@ -625,7 +625,7 @@ void check_incremental_evaluation()
     auto initial_context = context_for(nodes.front().state(), 0, arguments);
     // Copying the task preserves the formalism repository but changes task identity.
     const auto other_repository = tyr::planning::StateRepository<Kind>::create(std::make_shared<tyr::planning::Task<Kind>>(*search->task));
-    auto borrowed_builder = urd::builder<tyr::planning::State<Kind>, tyr::planning::StateRepository<Kind>>();
+    auto borrowed_builder = runir::tests::heap_state_builder<Kind>();
     borrowed_builder.assign(nodes.front().state());
     auto foreign_context = context_for(urd::resolve(borrowed_builder, *other_repository), 0, arguments);
     const auto policy_roots = std::array<kr::dl::semantics::incremental::EvaluationRoot, 1> { source_count };

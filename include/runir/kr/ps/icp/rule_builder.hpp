@@ -9,7 +9,7 @@
 #include "runir/kr/ps/icp/rule_view.hpp"
 
 #include <optional>
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 #include <utility>
 #include <variant>
@@ -18,18 +18,18 @@
 namespace urd
 {
 
-/// The builder of Rule: its record's members, each in its built form (urd::built_t).
+/// The builder of Rule: its record's members, each the counterpart of its record's.
 template<runir::kr::ps::icp::BindingRuleKind Kind, typename C>
     requires std::is_same_v<Kind, runir::kr::ps::icp::LoadTag<runir::kr::ps::icp::RuleCategoryFor<Kind>>>
 struct builder<runir::kr::ps::icp::Rule<Kind>, C>
 {
     urd::key<runir::kr::ps::icp::Rule<Kind>> index;
-    urd::built_t<urd::index<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>>, C> source;
-    urd::built_t<urd::index<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>>, C> target;
-    urd::built_t<runir::kr::ps::ConditionList<runir::kr::IcpFamilyTag>, C> conditions;
-    urd::built_t<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::ps::icp::RuleCategoryFor<Kind>>>, C> feature;
-    urd::built_t<urd::index<runir::kr::dl::Register<runir::kr::ps::icp::RuleCategoryFor<Kind>>>, ::runir::kr::dl::ConstructorRepository> slot;
-    urd::built_t<runir::kr::ps::EffectList<runir::kr::IcpFamilyTag>, C> effects;
+    urd::child<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>, C> source;
+    urd::child<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>, C> target;
+    std::vector<urd::child_variant<runir::kr::ps::detail::PsConcreteConditionTypes<runir::kr::IcpFamilyTag>, C>> conditions;
+    urd::child<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::ps::icp::RuleCategoryFor<Kind>>, C> feature;
+    urd::child<runir::kr::dl::Register<runir::kr::ps::icp::RuleCategoryFor<Kind>>, ::runir::kr::dl::ConstructorRepository> slot;
+    std::vector<urd::child_variant<runir::kr::ps::detail::PsConcreteEffectTypes<runir::kr::IcpFamilyTag>, C>> effects;
 
     static constexpr auto fields() noexcept
     {
@@ -44,19 +44,19 @@ struct builder<runir::kr::ps::icp::Rule<Kind>, C>
     static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
-/// The builder of Rule: its record's members, each in its built form (urd::built_t).
+/// The builder of Rule: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<runir::kr::ps::icp::Rule<runir::kr::ps::icp::CruleTag>, C>
 {
     urd::key<runir::kr::ps::icp::Rule<runir::kr::ps::icp::CruleTag>> index;
-    urd::built_t<urd::index<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>>, C> source;
-    urd::built_t<urd::index<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>>, C> target;
-    urd::built_t<runir::kr::ps::ConditionList<runir::kr::IcpFamilyTag>, C> conditions;
-    urd::built_t<runir::kr::ps::EffectList<runir::kr::IcpFamilyTag>, C> effects;
-    urd::built_t<urd::flat_string, C> action_name;
-    urd::built_t<urd::flat_vector<urd::flat_string>, C> argument_names;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::ps::icp::XCondition>>, C> xconditions;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::ps::icp::XEffect>>, C> xeffects;
+    urd::child<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>, C> source;
+    urd::child<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>, C> target;
+    std::vector<urd::child_variant<runir::kr::ps::detail::PsConcreteConditionTypes<runir::kr::IcpFamilyTag>, C>> conditions;
+    std::vector<urd::child_variant<runir::kr::ps::detail::PsConcreteEffectTypes<runir::kr::IcpFamilyTag>, C>> effects;
+    urd::flat_string action_name;
+    std::vector<urd::flat_string> argument_names;
+    std::vector<urd::child<runir::kr::ps::icp::XCondition, C>> xconditions;
+    std::vector<urd::child<runir::kr::ps::icp::XEffect, C>> xeffects;
 
     static constexpr auto fields() noexcept
     {

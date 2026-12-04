@@ -12,7 +12,7 @@
 
 namespace runir::kr::database
 {
-urd::data<GenericJoinPlan> make_generic_join_plan(std::span<const urd::Store<urd::sequence<urd::data<ygg::ColumnLayout>>>> inputs,
+urd::data<GenericJoinPlan> make_generic_join_plan(std::span<const urd::Store<urd::sequence<ygg::ColumnLayout>>> inputs,
                                                   std::span<const urd::index<ygg::Column>> variable_order,
                                                   std::span<const urd::index<ygg::Column>> output_order)
 {
@@ -23,13 +23,13 @@ urd::data<GenericJoinPlan> make_generic_join_plan(std::span<const urd::Store<urd
     plan.variable_inputs.resize(variable_order.size());
     for (size_t i = 0; i < inputs.size(); ++i)
         plan.input_columns[i].set(inputs[i].begin(), inputs[i].end());
-    urd::Store<urd::sequence<urd::data<ygg::ColumnLayout>>> combined;
+    urd::Store<urd::sequence<ygg::ColumnLayout>> combined;
     for (const auto& input : inputs)
     {
         ygg::validate_columns(input);
         for (const auto column : input)
         {
-            const auto found = std::ranges::find(combined, column.label, &urd::data<ygg::ColumnLayout>::label);
+            const auto found = std::ranges::find(combined, column.label, &ygg::ColumnLayout::label);
             if (found == combined.end())
                 combined.push_back(column);
             else if (found->type != column.type)
@@ -41,24 +41,24 @@ urd::data<GenericJoinPlan> make_generic_join_plan(std::span<const urd::Store<urd
         if (order.size() != combined.size())
             throw std::invalid_argument("Generic join: orders must contain every output column exactly once.");
         for (size_t i = 0; i < order.size(); ++i)
-            if (std::ranges::find(combined, order[i], &urd::data<ygg::ColumnLayout>::label) == combined.end()
+            if (std::ranges::find(combined, order[i], &ygg::ColumnLayout::label) == combined.end()
                 || std::ranges::find(order.first(i), order[i]) != order.first(i).end())
                 throw std::invalid_argument("Generic join: orders must contain every output column exactly once.");
     };
     require_order(variable_order);
     require_order(output_order);
-    urd::Store<urd::sequence<urd::data<ygg::ColumnLayout>>> output;
+    urd::Store<urd::sequence<ygg::ColumnLayout>> output;
     for (const auto label : output_order)
-        output.push_back(*std::ranges::find(combined, label, &urd::data<ygg::ColumnLayout>::label));
+        output.push_back(*std::ranges::find(combined, label, &ygg::ColumnLayout::label));
     plan.output_columns.set(output.begin(), output.end());
     for (size_t depth = 0; depth < variable_order.size(); ++depth)
     {
         const auto label = variable_order[depth];
         plan.output_positions.push_back(
-            ColumnSlice(ygg::to_uint_t(static_cast<size_t>(std::ranges::find(output, label, &urd::data<ygg::ColumnLayout>::label) - output.begin()))));
+            ColumnSlice(ygg::to_uint_t(static_cast<size_t>(std::ranges::find(output, label, &ygg::ColumnLayout::label) - output.begin()))));
         for (size_t input = 0; input < inputs.size(); ++input)
         {
-            const auto found = std::ranges::find(inputs[input], label, &urd::data<ygg::ColumnLayout>::label);
+            const auto found = std::ranges::find(inputs[input], label, &ygg::ColumnLayout::label);
             if (found != inputs[input].end())
             {
                 plan.input_keys[input].push_back(ColumnSlice(ygg::to_uint_t(static_cast<size_t>(found - inputs[input].begin()))));

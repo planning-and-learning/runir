@@ -8,7 +8,7 @@
 #include <runir/kr/dl/cnf_grammar/constructor_repository.hpp>
 #include <runir/kr/dl/cnf_grammar/non_terminal_data.hpp>
 #include <runir/kr/dl/cnf_grammar/non_terminal_view.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/core/config.hpp>
 
 namespace runir::tests::dl_cnf_grammar_non_terminal

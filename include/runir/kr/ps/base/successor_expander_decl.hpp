@@ -13,7 +13,7 @@
 #include <concepts>
 #include <optional>
 #include <tyr/planning/declarations.hpp>
-#include <tyr/planning/environments/deterministic/nodes/labeled_node_view.hpp>
+#include <tyr/planning/environments/deterministic/successors/successor_view.hpp>
 #include <tyr/planning/nodes/node_view.hpp>
 
 namespace runir::kr::ps::base

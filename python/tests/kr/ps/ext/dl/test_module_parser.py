@@ -14,7 +14,7 @@ from pypddl.formalism import ParserOptions
 from pypddl_datasets import data_root
 from pytyr.formalism import LiftedPlanningTask, Parser, PlanningDomain, RowActionVariantLifted
 from pytyr.planning.ground import Task as GroundTask
-from pytyr.planning.ground.deterministic import Plan as GroundPackedPlan
+from pytyr.planning.ground.deterministic import OwnedPlanBuilderView as GroundPackedPlan
 from pytyr.planning.lifted import GroundTaskInstantiationOptions, Task
 from pyyggdrasil.execution import ExecutionContext
 
@@ -457,13 +457,13 @@ def test_packed_solution_plan_owns_states_after_result_release(mode: ext.StateMe
         assert result.is_successful()
         plan = result.plan
         assert isinstance(plan, GroundPackedPlan)
-        return plan, str(plan), str(plan.labeled_succ_nodes()[-1].node().state().unpack())
+        return plan, str(plan), str(plan.successors()[-1].node().state().unpack())
 
     plan, text, final_state_text = solve()
     gc.collect()
     assert plan.length() == 2
     assert str(plan) == text
-    assert str(plan.labeled_succ_nodes()[-1].node().state().unpack()) == final_state_text
+    assert str(plan.successors()[-1].node().state().unpack()) == final_state_text
 
 
 @pytest.mark.parametrize("case", EXECUTION_CASES, ids=[case["name"] for case in EXECUTION_CASES])
@@ -590,7 +590,7 @@ def _check_ground_successor_callbacks() -> None:
         .successors(node)
     )
     assert Counter((_transition(step).action, step.target.state().index()) for step in actual) == Counter(
-        (step.label().binding(), step.node().state().pack().index())
+        (step.label().variant().binding(), step.node().state().pack().index())
         for step in expected
         if expander.matching_rule(initial, step) is not None
     )
@@ -653,8 +653,9 @@ def _check_lifted_successor_callbacks() -> None:
         .deterministic.Environment(search.successor_generator, search.state_repository, search.axiom_evaluator)
         .successors(node)
     )
-    assert Counter((_transition(step).action, step.target.state().index()) for step in actual) == Counter(
-        (step.label().binding(), step.node().state().pack().index())
+    # A successor's lifted binding is a builder (not interned): bindings compared by their text.
+    assert Counter((str(_transition(step).action), step.target.state().index()) for step in actual) == Counter(
+        (str(step.label().variant().binding()), step.node().state().pack().index())
         for step in expected
         if expander.matching_rule(initial, step) is not None
     )

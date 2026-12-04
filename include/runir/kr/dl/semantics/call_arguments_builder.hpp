@@ -9,7 +9,7 @@
 #include "runir/kr/dl/semantics/declarations.hpp"
 
 #include <optional>
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 #include <utility>
 #include <variant>
@@ -18,21 +18,18 @@
 namespace urd
 {
 
-/// The builder of CallArguments: its record's members, each in its built form (urd::built_t).
+/// The builder of CallArguments: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<runir::kr::dl::semantics::CallArguments, C>
 {
     urd::key<runir::kr::dl::semantics::CallArguments> index;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>>>,
-                 ::runir::kr::dl::semantics::DenotationRepository>
+    std::vector<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>, ::runir::kr::dl::semantics::DenotationRepository>>
         concept_arguments;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::RoleTag>>>, ::runir::kr::dl::semantics::DenotationRepository>
+    std::vector<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::RoleTag>, ::runir::kr::dl::semantics::DenotationRepository>>
         role_arguments;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::BooleanTag>>>,
-                 ::runir::kr::dl::semantics::DenotationRepository>
+    std::vector<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::BooleanTag>, ::runir::kr::dl::semantics::DenotationRepository>>
         boolean_arguments;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::NumericalTag>>>,
-                 ::runir::kr::dl::semantics::DenotationRepository>
+    std::vector<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::NumericalTag>, ::runir::kr::dl::semantics::DenotationRepository>>
         numerical_arguments;
 
     static constexpr auto fields() noexcept

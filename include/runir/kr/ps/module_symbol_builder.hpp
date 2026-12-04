@@ -8,7 +8,7 @@
 #include "runir/kr/ps/module_symbol_view.hpp"
 
 #include <optional>
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 #include <utility>
 #include <variant>
@@ -17,12 +17,12 @@
 namespace urd
 {
 
-/// The builder of ModuleSymbol: its record's members, each in its built form (urd::built_t).
+/// The builder of ModuleSymbol: its record's members, each the counterpart of its record's.
 template<runir::kr::ps::ProgramFamilyTag Family, typename C>
 struct builder<runir::kr::ps::ModuleSymbol<Family>, C>
 {
     urd::key<runir::kr::ps::ModuleSymbol<Family>> index;
-    urd::built_t<urd::flat_string, C> name;
+    urd::flat_string name;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>> {}; }
 

@@ -8,7 +8,7 @@
 #include <runir/kr/dl/cnf_grammar/constructor_repository.hpp>
 #include <runir/kr/dl/cnf_grammar/substitution_rule_data.hpp>
 #include <runir/kr/dl/cnf_grammar/substitution_rule_view.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/core/config.hpp>
 
 namespace runir::tests::dl_cnf_grammar_substitution_rule

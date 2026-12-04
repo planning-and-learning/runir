@@ -79,7 +79,7 @@ struct ProgramProofResults
     /// solution or diagnostic path after search, with owned states independent of search memorization.
     /// CHOICE may also retain interned choice sources in the task repository outside this graph.
     std::shared_ptr<ProgramProofGraph<ExtFamilyTag, Kind>> graph;
-    std::optional<tyr::planning::PlanView<tyr::DeterministicTag, Kind>> plan = std::nullopt;
+    std::optional<tyr::planning::OwnedPlanBuilderView<tyr::DeterministicTag, Kind>> plan = std::nullopt;
     runir::VertexIndexList deadend_states;
     runir::VertexIndexList open_states;
     runir::VertexIndexList cycle;

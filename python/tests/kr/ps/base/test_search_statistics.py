@@ -67,9 +67,12 @@ def _context(
 
 
 def _same_state(
-    left: ground.State | lifted.State,
+    left: ground.State | lifted.State | ground.StateBuilderView | lifted.StateBuilderView,
     right: ground.State | lifted.State,
 ) -> bool:
+    # A plan's node holds its state as a builder: packed, it is the stored state.
+    if isinstance(left, ground.StateBuilderView | lifted.StateBuilderView):
+        left = left.pack()
     if isinstance(left, ground.State):
         return isinstance(right, ground.State) and left == right
     return isinstance(right, lifted.State) and left == right
@@ -101,13 +104,13 @@ def test_search_statistics_count_generation_before_filtering_and_deduplication(t
     assert greedy.statistics.num_generated == 1
     assert greedy.plan is not None
     assert greedy.plan.length() == 1
-    step = greedy.plan.labeled_succ_nodes()[0]
+    step = greedy.plan.successors()[0]
     edge = next(iter(range(greedy.graph.num_edges)))
     source = greedy.graph.vertex_value(greedy.graph.source(edge))
     target = greedy.graph.vertex_value(greedy.graph.target(edge))
     assert _same_state(greedy.plan.start_node().state(), source.state)
     assert _same_state(step.node().state(), target.state)
-    assert step.label().binding() == greedy.graph.edge_value(edge).action
+    assert step.label().variant().binding() == greedy.graph.edge_value(edge).action
     assert target.is_goal
     assert greedy.plan.cost() == step.node().metric()
 
@@ -175,7 +178,7 @@ def test_search_preserves_cumulative_node_metrics(tmp_path: Path, kind: str) -> 
     assert result.plan is not None
     plan = result.plan
     assert plan.start_node().metric() == 7
-    assert [step.node().metric() for step in plan.labeled_succ_nodes()] == [10, 15]
+    assert [step.node().metric() for step in plan.successors()] == [10, 15]
     assert plan.length() == 2
     assert plan.cost() == 15
 

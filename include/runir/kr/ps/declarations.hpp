@@ -13,7 +13,7 @@
 #include <string_view>
 #include <tyr/planning/states/state_view_concepts.hpp>
 #include <urd/elements/concepts.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 
 namespace runir::kr::ps
 {
@@ -31,6 +31,7 @@ template<FamilyTag Family>
 struct Rule
 {
     static constexpr std::string_view name = urd::joined_name<"Rule", Family::name>;
+    using storage = urd::interned;
 };
 
 // Feature
@@ -39,12 +40,14 @@ template<FamilyTag Family, typename FeatureTag>
 struct Feature
 {
     static constexpr std::string_view name = urd::joined_name<"Feature", Family::name, FeatureTag::name>;
+    using storage = urd::interned;
 };
 
 template<FamilyTag Family, typename FeatureTag>
 struct ConcreteFeature
 {
     static constexpr std::string_view name = urd::joined_name<"ConcreteFeature", Family::name, FeatureTag::name>;
+    using storage = urd::interned;
 };
 
 // Transition evaluation
@@ -64,6 +67,7 @@ template<FamilyTag Family, typename FeatureTag, typename ObservationTag>
 struct ConcreteCondition
 {
     static constexpr std::string_view name = urd::joined_name<"ConcreteCondition", Family::name, FeatureTag::name, ObservationTag::name>;
+    using storage = urd::interned;
 };
 
 // Effect
@@ -72,6 +76,7 @@ template<FamilyTag Family, typename FeatureTag, typename ObservationTag>
 struct ConcreteEffect
 {
     static constexpr std::string_view name = urd::joined_name<"ConcreteEffect", Family::name, FeatureTag::name, ObservationTag::name>;
+    using storage = urd::interned;
 };
 
 // Repository
@@ -108,12 +113,14 @@ template<ProgramFamilyTag Family>
 struct MemoryState
 {
     static constexpr std::string_view name = urd::joined_name<"MemoryState", Family::name>;
+    using storage = urd::interned;
 };
 
 template<ProgramFamilyTag Family>
 struct ModuleSymbol
 {
     static constexpr std::string_view name = urd::joined_name<"ModuleSymbol", Family::name>;
+    using storage = urd::interned;
 };
 
 /// A task's records of a program's control that hold no planning state (activations, frames, histories), whatever the
@@ -138,12 +145,14 @@ template<runir::kr::ps::ProgramFamilyTag Family, tyr::TaskKind Kind>
 struct ProgramProofVertexLabel
 {
     static constexpr std::string_view name = urd::joined_name<"ProgramProofVertexLabel", Family::name, Kind::name>;
+    using storage = urd::interned;
 };
 
 template<runir::kr::ps::ProgramFamilyTag Family>
 struct ProgramProofEdgeLabel
 {
     static constexpr std::string_view name = urd::joined_name<"ProgramProofEdgeLabel", Family::name>;
+    using storage = urd::interned;
 };
 }  // namespace runir::kr::ps
 

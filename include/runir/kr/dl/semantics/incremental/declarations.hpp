@@ -6,7 +6,7 @@
 
 #include "runir/kr/dl/semantics/declarations.hpp"
 
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <variant>
 
 namespace runir::kr::dl::semantics::incremental

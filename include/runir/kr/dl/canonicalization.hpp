@@ -8,7 +8,7 @@
 #include "runir/kr/dl/declarations.hpp"
 #include "runir/kr/dl/role_data.hpp"
 
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <utility>
 
 namespace runir::kr::dl

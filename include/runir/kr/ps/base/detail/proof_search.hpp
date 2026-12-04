@@ -16,8 +16,7 @@
 
 #include <optional>
 #include <tyr/planning/strategies/goal.hpp>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
-#include <tyr/planning/successors/lifted/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 #include <urd/repr/queues/queue.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
@@ -46,7 +45,7 @@ ProofStatus depth_first_search(runir::kr::TaskContext<Kind>& task_context,
 {
     const auto& search_context = *task_context.search_context;
     auto num_reached = static_cast<std::size_t>(0);
-    auto goal_strategy = tyr::planning::ConjunctiveGoalStrategy<Kind>(*search_context.task);
+    auto goal_strategy = tyr::planning::ConjunctiveGoalStrategy<Kind>(search_context.task);
     const auto initial_state = initial.unpack();
     const auto static_goal_satisfied = goal_strategy.is_static_goal_satisfied(*search_context.task);
     const auto stopwatch = options.max_time ? std::optional<ygg::CountdownWatch>(*options.max_time) : std::nullopt;
@@ -151,19 +150,20 @@ auto find_solution(const runir::kr::TaskContextPtr<Kind>& task_context_owner,
     const auto& search_context = *task_context.search_context;
     auto expander = SuccessorExpander<Kind>(task_context, sketch);
     const auto initial_node = runir::datasets::packed_initial_node(search_context);
+    auto initial_state = initial_node.state().unpack().pack();
     auto nodes = SearchNodes<Kind> {};
     auto predecessors = urd::Store<urd::sequence<Predecessor<Kind>>> {};
     auto statistics = SketchSearchStatistics {};
     auto goal = std::optional<tyr::planning::StateView<Kind>> {};
 
-    const auto status = depth_first_search(task_context, expander, initial_node.state(), options, classifier, nodes, predecessors, statistics, goal);
+    const auto status = depth_first_search(task_context, expander, initial_state, options, classifier, nodes, predecessors, statistics, goal);
 
     auto result = SketchProofResults<Kind> {};
     result.task_context_owner = task_context_owner;
     result.status = status;
     result.statistics = statistics;
     // Nodes remain empty only when the state limit prevents admitting the initial state.
-    build_proof_graph<Kind>(result, nodes, predecessors, nodes.empty() ? std::nullopt : std::optional(initial_node.state()));
+    build_proof_graph<Kind>(result, nodes, predecessors, nodes.empty() ? std::nullopt : std::optional(initial_state));
     if (result.status == ProofStatus::SUCCESS && (!result.deadend_states.empty() || !result.open_states.empty() || !result.cycle.empty()))
         result.status = ProofStatus::FAILURE;
     if (goal && result.is_successful())

@@ -8,7 +8,7 @@
 #include "runir/kr/ps/rule_variant_view.hpp"
 
 #include <optional>
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 #include <utility>
 #include <variant>
@@ -17,13 +17,13 @@
 namespace urd
 {
 
-/// The builder of Rule: its record's members, each in its built form (urd::built_t).
+/// The builder of Rule: its record's members, each the counterpart of its record's.
 template<runir::kr::ps::ProgramFamilyTag Family, typename C>
 struct builder<runir::kr::ps::Rule<Family>, C>
 {
     urd::key<runir::kr::ps::Rule<Family>> index;
-    urd::built_t<urd::flat_string, C> symbol;
-    urd::built_t<runir::kr::ps::RuleVariant<Family>, C> variant;
+    urd::flat_string symbol;
+    urd::child_variant<typename runir::kr::ps::FamilyTypes<Family>::ConcreteRuleTypes, C> variant;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"symbol", &builder::symbol>, urd::field<"variant", &builder::variant>> {}; }
 

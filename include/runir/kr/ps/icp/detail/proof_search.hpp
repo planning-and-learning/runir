@@ -14,8 +14,7 @@
 #include <cstddef>
 #include <optional>
 #include <tyr/planning/strategies/goal.hpp>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
-#include <tyr/planning/successors/lifted/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 #include <unordered_map>
 #include <urd/repr/queues/queue.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -40,7 +39,7 @@ auto search(const TaskContextPtr<Kind>& task, ProgramView program, const Program
     auto expander = SuccessorExpander<Kind>(task, program);
     const auto initial_node = runir::datasets::packed_initial_node(planning);
     const auto initial = expander.initial_state(initial_node.state().unpack());
-    auto goal_strategy = tyr::planning::ConjunctiveGoalStrategy<Kind>(*planning.task);
+    auto goal_strategy = tyr::planning::ConjunctiveGoalStrategy<Kind>(planning.task);
     const auto static_goal = goal_strategy.is_static_goal_satisfied(*planning.task);
     const auto watch = options.max_time ? std::optional<ygg::CountdownWatch>(*options.max_time) : std::nullopt;
     const auto stop = [&]() { return watch && watch->has_finished(); };

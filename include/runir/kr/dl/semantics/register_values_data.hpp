@@ -15,7 +15,7 @@
 #include <tuple>
 #include <tyr/formalism/declarations.hpp>
 #include <tyr/formalism/object_view.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -101,15 +101,17 @@ urd::data<RegisterValues>& assign(urd::data<RegisterValues>& data, R source)
     if (!detail::reads(data.concept_values, concept_values))
     {
         data.concept_values.clear();
+        using Value = typename decltype(data.concept_values)::value_type;
         for (const auto& value : concept_values)
-            data.concept_values.push_back(value);
+            data.concept_values.push_back(value.has_value() ? Value(value->index()) : Value());
     }
     const auto role_values = source.template values<RoleTag>();
     if (!detail::reads(data.role_values, role_values))
     {
         data.role_values.clear();
+        using Value = typename decltype(data.role_values)::value_type;
         for (const auto& value : role_values)
-            data.role_values.push_back(value);
+            data.role_values.push_back(value.has_value() ? Value(typename Value::value_type { value->first.index(), value->second.index() }) : Value());
     }
     data.index = {};
     return data;

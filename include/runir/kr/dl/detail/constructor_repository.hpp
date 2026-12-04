@@ -13,7 +13,7 @@
 #include <runir/kr/database/datalog/repository.hpp>
 #include <tyr/formalism/declarations.hpp>
 #include <urd/config.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <yggdrasil/formalism/nested.hpp>
 #include <yggdrasil/formalism/symbol_context.hpp>

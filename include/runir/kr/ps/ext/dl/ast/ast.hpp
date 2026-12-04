@@ -37,6 +37,7 @@ using Effect = runir::kr::ps::base::dl::ast::Effect;
 template<runir::kr::dl::CategoryTag Category>
 struct Argument : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     Identifier symbol;
 };
 
@@ -48,6 +49,7 @@ using ArgumentVariant = PositionedVariant<Argument<runir::kr::dl::ConceptTag>,
 template<runir::kr::dl::CategoryTag Category>
 struct Register : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     Identifier symbol;
 };
 
@@ -61,6 +63,7 @@ struct SymbolExpression : boost::spirit::x3::position_tagged
 template<runir::kr::dl::CategoryTag Category>
 struct Feature : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     Identifier symbol;
     runir::kr::dl::grammar::ast::Constructor<Category> expression;
 };
@@ -107,6 +110,7 @@ struct LoadRule : boost::spirit::x3::position_tagged
 
 struct OrderTerm : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     OrderDirection direction = OrderDirection::MIN;
     Identifier feature;
 };
@@ -277,6 +281,7 @@ struct DatalogRule : boost::spirit::x3::position_tagged
 
 struct Module : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     Identifier name;
     urd::Store<urd::sequence<ArgumentVariant>> arguments;
     urd::Store<urd::sequence<RegisterVariant>> registers;
@@ -289,6 +294,7 @@ struct Module : boost::spirit::x3::position_tagged
 
 struct Program : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     Identifier entry;
     urd::Store<urd::sequence<Module>> modules;
 };

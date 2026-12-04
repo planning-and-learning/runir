@@ -17,16 +17,20 @@
 #include <tyr/planning/axioms/axiom_evaluator.hpp>
 #include <tyr/planning/declarations.hpp>
 #include <tyr/planning/environments/deterministic/environment.hpp>
-#include <tyr/planning/environments/deterministic/nodes/labeled_node_view.hpp>
+#include <tyr/planning/environments/deterministic/successors/successor_builder.hpp>
+#include <tyr/planning/environments/deterministic/successors/successor_view.hpp>
+#include <tyr/planning/environments/deterministic/plans/plan_builder.hpp>
 #include <tyr/planning/environments/deterministic/plans/plan_view.hpp>
 #include <tyr/planning/environments/deterministic/plans/plans.hpp>
 #include <tyr/planning/environments/successors/successors.hpp>
+#include <tyr/planning/nodes/node_builder.hpp>
 #include <tyr/planning/nodes/node_view.hpp>
 #include <tyr/planning/states/state_builder.hpp>
 #include <tyr/planning/states/state_repository.hpp>
 #include <tyr/planning/successors/successor_generator.hpp>
-#include <tyr/planning/successors/transition_label.hpp>
-#include <urd/elements/child_view.hpp>
+#include <tyr/planning/successors/transition_builder.hpp>
+#include <tyr/planning/successors/transition_view.hpp>
+#include <urd/elements/child.hpp>
 #include <urd/elements/children.hpp>
 #include <utility>
 #include <vector>
@@ -44,26 +48,43 @@ template<tyr::TaskKind Kind>
 tyr::planning::Environment<tyr::DeterministicTag, Kind> deterministic_environment(const TaskSearchContext<Kind>& search)
 { return tyr::planning::Environment<tyr::DeterministicTag, Kind>(search.successor_generator, search.state_repository, search.axiom_evaluator); }
 
-/// The action binding of a stored transition (an action applied or started), interned in the task's repository.
-template<tyr::TaskKind Kind>
-tyr::formalism::ActionRowView label_binding(const tyr::planning::TransitionView<Kind>& label)
+/// The action binding of a transition (any reading of one: a label, or a successor's label as its view reads it; an
+/// action applied or started), interned in the task's repository, which the label's state repository nests.
+template<typename Reading>
+tyr::formalism::ActionRowView label_binding(const Reading& label)
 {
-    const auto binding = label.binding();
-    if (!binding.has_value())
-        throw std::invalid_argument("label_binding: the transition has no action binding (an end, or timed initial literals).");
-    return urd::resolve(binding->index(), *label.context().task()->repository());
+    const auto& repository = label.context();
+    return tyr::planning::visit_transition(
+        label,
+        [&]<typename V>(const V& transition) -> tyr::formalism::ActionRowView
+        {
+            if constexpr (std::same_as<typename urd::view_kind<V>::type, tyr::planning::ActionTransition>)
+            {
+                return urd::visit_view(transition.binding(),
+                                       [&]<typename R>(const R& row) -> tyr::formalism::ActionRowView
+                                       {
+                                           if constexpr (urd::Indexed<R>)
+                                               return urd::resolve(row.index(), *repository.task()->repository());
+                                           else
+                                           {
+                                               auto builder = tyr::formalism::Builder {};
+                                               return repository.task()->repository()->insert(row, builder).first;
+                                           }
+                                       });
+            }
+            else
+            {
+                throw std::invalid_argument("label_binding: the transition has no action binding (an end, timed initial literals, or the initial one).");
+            }
+        });
 }
 
-/// The transition that applies, or starts where it is durative, the interned action binding `binding`, stored in
-/// `repository`.
-template<tyr::TaskKind Kind>
-urd::index<tyr::planning::Transition> binding_transition(tyr::planning::StateRepository<Kind>& repository, tyr::formalism::ActionRowView binding)
+/// The result of checking an action binding at a node: its status and, where it is applicable, the binding interned.
+struct ActionBindingResult
 {
-    auto transition = urd::data<tyr::planning::Transition> {};
-    transition.kind = tyr::formalism::is_durative(binding.relation()) ? tyr::planning::TransitionKind::START : tyr::planning::TransitionKind::APPLY;
-    transition.binding = binding.index();
-    return repository.insert(transition).first.index();
-}
+    tyr::planning::ActionBindingStatus status = tyr::planning::ActionBindingStatus::INAPPLICABLE;
+    std::optional<tyr::formalism::ActionRowView> binding;
+};
 
 /// A planning state as a search reaches it: a view of the state (S: registered and shared, or one being built and
 /// borrowed), its metric and the accumulators its successors continue (total-cost, total-time). What the code over tyr's
@@ -86,11 +107,11 @@ public:
     [[nodiscard]] const tyr::planning::Accumulators& accumulators() const noexcept { return m_accumulators; }
 
     /// Its record through its state's repository: of a node whose state is registered.
-    [[nodiscard]] tyr::planning::OwnedNodeRecordView<Kind> pack() const
+    [[nodiscard]] tyr::planning::OwnedNodeBuilderView<Kind> pack() const
         requires std::same_as<S, tyr::planning::SharedStateBuilderView<Kind>>
     {
-        return tyr::planning::OwnedNodeRecordView<Kind>(urd::data<tyr::planning::Node<Kind>>(m_state.pack().index(), m_metric, m_accumulators),
-                                                        &m_state.context());
+        return tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::keyed_node<Kind>(m_state.pack().index(), m_metric, m_accumulators),
+                                                         &m_state.context());
     }
 
     friend bool operator==(const PlanningNode& lhs, const PlanningNode& rhs)
@@ -116,43 +137,24 @@ public:
 
     [[nodiscard]] const PlanningNode<Kind, S>& node() const noexcept { return m_node; }
 
-    /// Its record through its state's repository, `repository`, which stores its node (inserted there: a record of its
-    /// state's key and its metric): of an interned binding and a node whose state is registered there.
-    [[nodiscard]] tyr::planning::OwnedLabeledNodeRecordView<Kind> pack(tyr::planning::StateRepository<Kind>& repository) const
+    /// The deterministic successor it is, read through its state's repository, `repository`: its label the transition of
+    /// its interned binding, its node its state's key (registered there) and its metric.
+    [[nodiscard]] tyr::planning::OwnedSuccessorBuilderView<tyr::DeterministicTag, Kind> pack(tyr::planning::StateRepository<Kind>& repository) const
         requires std::same_as<S, tyr::planning::SharedStateBuilderView<Kind>> && std::same_as<Binding, tyr::formalism::ActionRowView>
     {
         const auto& state = m_node.state();
         if (&state.context() != &repository)
-            throw std::invalid_argument("LabeledPlanningNode::pack: its node is stored in the repository of its state.");
-        auto node = urd::data<tyr::planning::Node<Kind>>(state.pack().index(), m_node.metric(), m_node.accumulators());
-        const auto stored = repository.insert(node).first;
-        return tyr::planning::OwnedLabeledNodeRecordView<Kind>(
-            urd::data<tyr::planning::LabeledNode<Kind>>(binding_transition(repository, m_label), stored.index()),
-            &repository);
+            throw std::invalid_argument("LabeledPlanningNode::pack: its node is read through the repository of its state.");
+        auto successor = tyr::planning::SuccessorBuilder<tyr::DeterministicTag, Kind> {};
+        tyr::planning::build_action_transition(urd::builder_of(successor.label, repository.builders()), repository.builders(), m_label);
+        urd::builder_of(successor.node, repository.builders()) = tyr::planning::keyed_node<Kind>(state.pack().index(), m_node.metric(), m_node.accumulators());
+        return tyr::planning::OwnedSuccessorBuilderView<tyr::DeterministicTag, Kind>(std::move(successor), &repository);
     }
 
 private:
     Binding m_label;
     PlanningNode<Kind, S> m_node;
 };
-
-/// A labeled node's record read back as a labeled planning node: its state unpacked from its repository and shared.
-template<tyr::TaskKind Kind>
-LabeledPlanningNode<Kind> unpacked(const tyr::planning::OwnedLabeledNodeRecordView<Kind>& packed)
-{
-    const auto node = packed.node();
-    return LabeledPlanningNode<Kind>(label_binding<Kind>(packed.label()), PlanningNode<Kind>(node.state().unpack(), node.metric(), node.accumulators()));
-}
-
-/// A labeled node of tyr's records whose label is interned and whose node is built (as tyr's successor functions make
-/// it), its state registered, as a labeled planning node: its state shared.
-template<tyr::TaskKind Kind>
-LabeledPlanningNode<Kind> labeled_planning_node(const std::type_identity_t<tyr::planning::LabeledNodeBuilderView<Kind>>& labeled)
-{
-    const auto node = urd::built_view(labeled.node());
-    return LabeledPlanningNode<Kind>(label_binding<Kind>(urd::interned_view(labeled.label())),
-                                     PlanningNode<Kind>(urd::built_view(node.state()).pack().unpack(), node.metric(), node.accumulators()));
-}
 
 /// A registered state, read through any view of it, shared: unpacked from its repository, so that it outlives the view
 /// (a node's borrowed one, as Python hands it over).
@@ -165,6 +167,21 @@ tyr::planning::SharedStateBuilderView<Kind> shared_state(const std::type_identit
     return packed.unpack();
 }
 
+/// A deterministic successor whose node's state is registered (as tyr's environment makes it, or pack), as a labeled
+/// planning node: its binding interned, its state shared.
+template<tyr::TaskKind Kind, typename V>
+LabeledPlanningNode<Kind> labeled_planning_node(const V& successor)
+{
+    const auto node = urd::built_view(successor.node());
+    return LabeledPlanningNode<Kind>(label_binding(successor.label()),
+                                     PlanningNode<Kind>(shared_state<Kind>(node.state().unpack()), node.metric(), node.accumulators()));
+}
+
+/// A packed labeled node read back as a labeled planning node.
+template<tyr::TaskKind Kind>
+LabeledPlanningNode<Kind> unpacked(const tyr::planning::OwnedSuccessorBuilderView<tyr::DeterministicTag, Kind>& packed)
+{ return labeled_planning_node<Kind>(packed); }
+
 /// A node of `state` (a view of it: registered, or being built) with metric `metric` and accumulators `accumulators` (a
 /// start: none): the state copied into a builder of its repository's pool, its index as it is. What tyr's successor
 /// generator reads a source from.
@@ -175,99 +192,89 @@ node_of(const std::type_identity_t<tyr::planning::StateBuilderView<Kind>>& state
 {
     auto builder = state.context().state_builder();
     builder->assign(state);
-    return tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::NodeBuilder<Kind> { .index = {},
-                                                                                        .state = std::move(builder),
+    return tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::NodeBuilder<Kind> { .state = std::move(builder),
                                                                                         .metric = metric,
                                                                                         .total_cost = accumulators.total_cost,
                                                                                         .total_time = accumulators.total_time },
                                                      &state.context());
 }
 
-/// The context's initial node as its record, read through the state repository: its state registered, its metric.
+/// The context's initial node, read through the state repository: its state registered, its metric.
 template<tyr::TaskKind Kind>
-tyr::planning::OwnedNodeRecordView<Kind> packed_initial_node(const TaskSearchContext<Kind>& search)
-{
-    const auto initial = search.state_repository->initial_node(*search.axiom_evaluator);
-    return tyr::planning::OwnedNodeRecordView<Kind>(initial.pack(), search.state_repository.get());
-}
+tyr::planning::OwnedNodeBuilderView<Kind> packed_initial_node(const TaskSearchContext<Kind>& search)
+{ return search.state_repository->initial_node(*search.axiom_evaluator); }
 
-/// The plan of `actions` from `initial`, replayed in the context's state repository and stored there (urd's generic
-/// intern: its nodes and labeled nodes first): the view of its index.
+/// The plan of `actions` from `initial`, replayed in the context's state repository, each successor registered.
 template<tyr::TaskKind Kind>
-tyr::planning::PlanView<tyr::DeterministicTag, Kind> replayed_plan(const TaskSearchContext<Kind>& search,
-                                                                             const std::type_identity_t<tyr::planning::OwnedNodeRecordView<Kind>>& initial,
-                                                                             std::span<const tyr::formalism::ActionRowView> actions)
+tyr::planning::OwnedPlanBuilderView<tyr::DeterministicTag, Kind> replayed_plan(const TaskSearchContext<Kind>& search,
+                                                                               const std::type_identity_t<tyr::planning::NodeBuilderView<Kind>>& initial,
+                                                                               std::span<const tyr::formalism::ActionRowView> actions)
 {
-    auto& repository = *search.state_repository;
     auto environment = deterministic_environment(search);
-    auto plan = tyr::planning::replay_plan<Kind>(environment, urd::record(initial), actions);
-    return repository.insert(plan, repository.builders()).first;
+    return tyr::planning::OwnedPlanBuilderView<tyr::DeterministicTag, Kind>(tyr::planning::replay_plan<Kind>(environment, initial, actions),
+                                                                            search.state_repository.get());
 }
 
-/// The successor of `node` by `binding`, registered in the context's state repository: generated, looked up, closed
-/// under the axioms unless a state of its identity is registered already, registered. Its changes are written into the
-/// generator's scratch delta, so a warm call allocates nothing for them.
+/// The applicable actions of `node` for the action of `binding` alone.
+template<tyr::TaskKind Kind, tyr::formalism::ActionRowViewConcept Binding>
+tyr::planning::ApplicableActions<Kind>
+actions_for(const TaskSearchContext<Kind>& search, const std::type_identity_t<tyr::planning::NodeBuilderView<Kind>>& node, Binding binding)
+{
+    return search.successor_generator->applicable_actions(
+        node,
+        tyr::planning::ActionBindingFilter<Kind> { .action = tyr::planning::action_of(binding), .accept = {}, .stop = {} });
+}
+
+/// The successor by `binding` of the node of `actions` (its applicable actions, evaluated for `binding`'s action or
+/// all: an enumeration's, inside which it is generated), registered in the context's state repository: generated,
+/// looked up, closed under the axioms unless a state of its identity is registered already, registered.
 template<tyr::TaskKind Kind, tyr::formalism::ActionRowViewConcept Binding>
 tyr::planning::NodeBuilder<Kind>
-registered_successor(const TaskSearchContext<Kind>& search, const std::type_identity_t<tyr::planning::NodeBuilderView<Kind>>& node, Binding binding)
+registered_successor(const TaskSearchContext<Kind>& search, const std::type_identity_t<tyr::planning::ApplicableActions<Kind>>& actions, Binding binding)
 {
     auto& repository = *search.state_repository;
-    auto& generator = *search.successor_generator;
     auto successor = tyr::planning::SuccessorBuilder<tyr::DeterministicTag, Kind> {};
-    std::swap(successor.delta, generator.scratch_delta());
-    successor.state = repository.state_builder();
-    successor.state_repository = &repository;
-    successor.parent = node.state().unpack();
-    if (!generator.generate_successor(node, binding, successor))
+    auto state = repository.state_builder();
+    state->parent = actions.node().state().unpack();
+    urd::builder_of(successor.node, repository.builders()).state = std::move(state);
+    if (!search.successor_generator->generate_successor(actions, binding, repository, successor))
         throw std::invalid_argument("successor: the binding's transition cannot happen in the node's state.");
     repository.find(successor);
-    search.axiom_evaluator->extend(successor);
+    search.axiom_evaluator->extend(successor, repository);
     // Its state registered (as its changes to its parent), its label not: a node, which keeps no label.
-    if (successor.state->index.is_none())
-    {
-        const auto hint = tyr::planning::SuccessorHint<Kind>::of(*successor.parent, successor.delta, repository);
-        if (hint.has_value())
-            repository.insert(*successor.state, repository.builders(), *hint);
-        else
-            repository.insert(*successor.state, repository.builders());
-    }
-    auto labeled = successor.labeled_node();
-    std::swap(successor.delta, generator.scratch_delta());
-    return urd::take(urd::built(labeled.node));
+    if (auto& registered = tyr::planning::state_of(successor); registered.index.is_none())
+        repository.insert(registered);
+    return std::exchange(urd::built(successor.node), {});
 }
 
-/// The successor of `node` by `binding`, closed under the axioms and registered nowhere, written into `out`: its state
-/// builder is reused in place (its buffers kept), so a warm call allocates nothing.
+/// The successor by `binding` of the node of `actions`, closed under the axioms and registered nowhere, written into
+/// `out`: its state builder is reused in place (its buffers kept), so a warm call allocates nothing.
 template<tyr::TaskKind Kind, tyr::formalism::ActionRowViewConcept Binding>
 void write_unregistered_successor(const TaskSearchContext<Kind>& search,
-                                  const std::type_identity_t<tyr::planning::NodeBuilderView<Kind>>& node,
+                                  const std::type_identity_t<tyr::planning::ApplicableActions<Kind>>& actions,
                                   Binding binding,
                                   std::type_identity_t<tyr::planning::NodeBuilder<Kind>>& out)
 {
-    auto& generator = *search.successor_generator;
+    auto& repository = *search.state_repository;
     auto successor = tyr::planning::SuccessorBuilder<tyr::DeterministicTag, Kind> {};
-    std::swap(successor.delta, generator.scratch_delta());
-    urd::builder_of(out.state, [&search]() -> tyr::planning::StateBuilderHandle<Kind> { return search.state_repository->state_builder(); });
-    successor.state = std::move(std::get<tyr::planning::StateBuilderHandle<Kind>>(out.state));
+    urd::builder_of(out.state, [&repository]() -> tyr::planning::StateBuilderHandle<Kind> { return repository.state_builder(); });
+    auto& reached = urd::builder_of(successor.node, repository.builders());
+    reached.state = std::move(std::get<tyr::planning::StateBuilderHandle<Kind>>(out.state));
     // A state generated into is new: it has no index, whatever the builder held before.
-    successor.state->set(urd::index<tyr::planning::State<Kind>> {});
-    successor.state_repository = search.state_repository.get();
-    successor.parent = node.state().unpack();
-    if (!generator.generate_successor(node, binding, successor))
+    urd::built(reached.state).set(urd::index<tyr::planning::State<Kind>> {});
+    if (!search.successor_generator->generate_successor(actions, binding, repository, successor))
         throw std::invalid_argument("successor: the binding's transition cannot happen in the node's state.");
-    search.axiom_evaluator->extend(successor);
-    auto labeled = successor.labeled_node();
-    out = urd::take(urd::built(labeled.node));
-    std::swap(successor.delta, generator.scratch_delta());
+    search.axiom_evaluator->extend(successor, repository);
+    out = std::exchange(urd::built(successor.node), {});
 }
 
-/// The successor of `node` by `binding` as a planning node: registered in the context's state repository, its state
-/// shared.
+/// The successor by `binding` of the node of `actions` as a planning node: registered in the context's state
+/// repository, its state shared.
 template<tyr::TaskKind Kind, tyr::formalism::ActionRowViewConcept Binding>
 PlanningNode<Kind>
-registered_successor_node(const TaskSearchContext<Kind>& search, const std::type_identity_t<tyr::planning::NodeBuilderView<Kind>>& node, Binding binding)
+registered_successor_node(const TaskSearchContext<Kind>& search, const std::type_identity_t<tyr::planning::ApplicableActions<Kind>>& actions, Binding binding)
 {
-    auto successor = registered_successor<Kind>(search, node, binding);
+    auto successor = registered_successor<Kind>(search, actions, binding);
     const auto metric = successor.metric;
     const auto accumulators = tyr::planning::Accumulators { successor.total_cost, successor.total_time };
     return PlanningNode<Kind>(search.state_repository->share(std::move(std::get<tyr::planning::StateBuilderHandle<Kind>>(successor.state))),
@@ -280,13 +287,16 @@ template<tyr::TaskKind Kind>
 PlanningNode<Kind> initial_node(const TaskSearchContext<Kind>& search)
 {
     const auto initial = search.state_repository->initial_node(*search.axiom_evaluator);
-    return PlanningNode<Kind>(urd::built_view(initial.state()).pack().unpack(), initial.metric(), initial.accumulators());
+    return PlanningNode<Kind>(shared_state<Kind>(initial.state().unpack()), initial.metric(), initial.accumulators());
 }
 
 /// The successor of a planning node by `binding`, registered in the context's state repository.
 template<tyr::TaskKind Kind, tyr::planning::StateBuilderViewConcept<Kind> S, tyr::formalism::ActionRowViewConcept Binding>
 PlanningNode<Kind> successor_node(const TaskSearchContext<Kind>& search, const PlanningNode<Kind, S>& node, Binding binding)
-{ return registered_successor_node<Kind>(search, node_of<Kind>(node.state(), node.metric(), node.accumulators()), binding); }
+{
+    const auto source = node_of<Kind>(node.state(), node.metric(), node.accumulators());
+    return registered_successor_node<Kind>(search, actions_for<Kind>(search, source, binding), binding);
+}
 
 /// The successors of a planning node, registered in the context's state repository, each labeled by its binding,
 /// interned.
@@ -301,15 +311,15 @@ std::vector<LabeledPlanningNode<Kind>> labeled_successor_nodes(const TaskSearchC
         [&](tyr::planning::SuccessorBuilder<tyr::DeterministicTag, Kind>& successor)
         {
             repository.find(successor);
-            search.axiom_evaluator->extend(successor);
-            if (!search.successor_generator->applicable(successor))
+            search.axiom_evaluator->extend(successor, repository);
+            if (!search.successor_generator->applicable(successor, repository))
                 return;
             auto labeled = repository.insert(successor);
             auto& reached = urd::built(labeled.node);
             const auto metric = reached.metric;
             const auto accumulators = tyr::planning::Accumulators { reached.total_cost, reached.total_time };
             result.emplace_back(
-                label_binding<Kind>(urd::resolve(std::get<urd::key_t<tyr::planning::Transition>>(labeled.label), std::as_const(repository))),
+                label_binding(urd::resolve(urd::built(labeled.label), std::as_const(repository))),
                 PlanningNode<Kind>(repository.share(std::move(std::get<tyr::planning::StateBuilderHandle<Kind>>(reached.state))), metric, accumulators));
         });
     return result;
@@ -353,27 +363,24 @@ std::vector<tyr::formalism::ActionRowView> applicable_action_bindings(const Task
 {
     auto result = std::vector<tyr::formalism::ActionRowView> {};
     auto& generator = *search.successor_generator;
-    generator.for_each_applicable_action_binding(
-        node_of<Kind>(node.state(), node.metric(), node.accumulators()),
-        {},
-        [&](tyr::planning::ActionBindingView<Kind> binding)
-        {
-            result.push_back(label_binding<Kind>(
-                urd::resolve(search.state_repository->insert(tyr::planning::TransitionLabel<Kind> { tyr::planning::TransitionKind::APPLY, binding, 0 }),
-                             std::as_const(*search.state_repository))));
-            return true;
-        });
+    auto builder = tyr::formalism::Builder {};
+    generator.for_each_applicable_action_binding(generator.applicable_actions(node_of<Kind>(node.state(), node.metric(), node.accumulators())),
+                                                 [&](tyr::planning::ActionBindingView<Kind> binding)
+                                                 {
+                                                     result.push_back(interned_binding<Kind>(*search.state_repository, builder, binding));
+                                                     return true;
+                                                 });
     return result;
 }
 
 /// The status of `binding` at `node` (check_action_binding) and, where it is applicable, the binding interned: through
 /// the context's scratch, so that a warm call allocates nothing.
 template<tyr::TaskKind Kind, tyr::formalism::ActionRowViewConcept Binding>
-tyr::planning::ActionBindingResult
+ActionBindingResult
 applicable_action_binding(TaskSearchContext<Kind>& search, const std::type_identity_t<tyr::planning::NodeBuilderView<Kind>>& node, Binding binding)
 {
     auto& generator = *search.successor_generator;
-    const auto status = generator.check_action_binding(node, binding);
+    const auto status = generator.check_action_binding(actions_for<Kind>(search, node, binding), binding);
     if (status != tyr::planning::ActionBindingStatus::APPLICABLE)
     {
         return { status, std::nullopt };

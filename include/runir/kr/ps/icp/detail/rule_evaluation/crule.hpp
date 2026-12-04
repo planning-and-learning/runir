@@ -9,7 +9,7 @@
 #include "tyr/formalism/planning/environment_actions.hpp"
 
 #include <tyr/formalism/planning/action_view.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <variant>
 
 namespace runir::kr::ps::icp::detail

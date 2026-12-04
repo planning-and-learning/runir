@@ -6,7 +6,7 @@
 
 #include "runir/kr/dl/concept_data.hpp"
 
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <utility>
 
 namespace urd

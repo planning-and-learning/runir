@@ -12,7 +12,7 @@
 #include <tuple>
 #include <tyr/planning/states/state_builder.hpp>
 #include <tyr/planning/states/state_repository.hpp>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 #include <vector>
 
 namespace runir::tests
@@ -125,7 +125,7 @@ TEST(StateGraphTest, LabelsDoNotRetainUnpackedBuilders)
         }();
         {
             const auto recycled_builder = context->state_repository->state_builder();
-            EXPECT_EQ(&recycled_builder->numeric_storage.values, released_storage);
+            EXPECT_EQ(&urd::built(recycled_builder->numeric_storage).values, released_storage);
         }
         const auto annotated = datasets::annotate_state_graph(*context, graph, datasets::StateGraphCostMode::UNIT_COST);
         return annotated->vertex_value(0).state;

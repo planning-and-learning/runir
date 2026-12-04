@@ -8,7 +8,7 @@
 #include "runir/kr/ps/ext/program_view.hpp"
 
 #include <optional>
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 #include <utility>
 #include <variant>
@@ -17,13 +17,13 @@
 namespace urd
 {
 
-/// The builder of Program: its record's members, each in its built form (urd::built_t).
+/// The builder of Program: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<runir::kr::ps::ext::Program, C>
 {
     urd::key<runir::kr::ps::ext::Program> index;
-    urd::built_t<urd::index<runir::kr::ps::ext::Module>, C> entry_mod;
-    urd::built_t<urd::flat_vector<urd::index<runir::kr::ps::ext::Module>>, C> modules;
+    urd::child<runir::kr::ps::ext::Module, C> entry_mod;
+    std::vector<urd::child<runir::kr::ps::ext::Module, C>> modules;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"entry_mod", &builder::entry_mod>, urd::field<"modules", &builder::modules>> {}; }
 

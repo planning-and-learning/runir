@@ -89,8 +89,8 @@ struct Triangle
     kr::database::QueryView<> join(kr::database::QueryView<> left_operand, kr::database::QueryView<> right_operand)
     {
         auto data = kr::database::checkout<kr::database::Query<kr::database::QueryJoinTag>>(builder);
-        urd::store(data->left_operand, left_operand);
-        urd::store(data->right_operand, right_operand);
+        urd::assign(data->left_operand, left_operand);
+        urd::assign(data->right_operand, right_operand);
         return kr::database::insert_query(repository, builder, *data);
     }
 

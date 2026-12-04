@@ -15,7 +15,7 @@
 #include <type_traits>
 #include <urd/config.hpp>
 #include <urd/elements/children.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -46,7 +46,7 @@ struct GrammarTarget
     /// A grammar constructor is not interned: it is its concrete constructor, read as a child (a builder's field
     /// takes it as it is).
     template<runir::kr::dl::CategoryTag Category>
-    using ParsedConstructor = urd::built_t<runir::kr::dl::grammar::Constructor<Category>, runir::kr::dl::grammar::ConstructorRepository>;
+    using ParsedConstructor = urd::child_variant<runir::kr::dl::RecordTypes<runir::kr::dl::grammar::GrammarFamily, Category>, runir::kr::dl::grammar::ConstructorRepository>;
 };
 
 template<typename Context, typename Tag>
@@ -97,7 +97,7 @@ void take(M& member, P&& parsed)
     if constexpr (std::is_assignable_v<M&, P&&>)
         member = std::forward<P>(parsed);
     else
-        member = parsed;
+        urd::assign(member, parsed);
 }
 
 template<typename Context, typename T>
@@ -652,8 +652,8 @@ auto parse(const runir::kr::dl::grammar::ast::BooleanAtomicGoal& node, tyr::form
 template<typename Context>
 auto parse(const runir::kr::dl::grammar::ast::BooleanNonempty& node, tyr::formalism::DomainView domain, const Context& context)
 {
-    using Data = urd::data<TargetBoolean<Context, runir::kr::dl::NonemptyTag>>;
-    auto operand = parse_operand<urd::built_t<decltype(Data::operand), typename Context::Repository>>(node.operand, domain, context);
+    using Builder = urd::builder<TargetBoolean<Context, runir::kr::dl::NonemptyTag>, typename Context::Repository>;
+    auto operand = parse_operand<decltype(Builder::operand)>(node.operand, domain, context);
 
     auto data = checkout<TargetBoolean<Context, runir::kr::dl::NonemptyTag>>(context);
     data->operand = std::move(operand);
@@ -663,8 +663,8 @@ auto parse(const runir::kr::dl::grammar::ast::BooleanNonempty& node, tyr::formal
 template<typename Context>
 auto parse(const runir::kr::dl::grammar::ast::NumericalCount& node, tyr::formalism::DomainView domain, const Context& context)
 {
-    using Data = urd::data<TargetNumerical<Context, runir::kr::dl::CountTag>>;
-    auto operand = parse_operand<urd::built_t<decltype(Data::operand), typename Context::Repository>>(node.operand, domain, context);
+    using Builder = urd::builder<TargetNumerical<Context, runir::kr::dl::CountTag>, typename Context::Repository>;
+    auto operand = parse_operand<decltype(Builder::operand)>(node.operand, domain, context);
 
     auto data = checkout<TargetNumerical<Context, runir::kr::dl::CountTag>>(context);
     data->operand = std::move(operand);
@@ -674,10 +674,10 @@ auto parse(const runir::kr::dl::grammar::ast::NumericalCount& node, tyr::formali
 template<typename Context>
 auto parse(const runir::kr::dl::grammar::ast::NumericalDistance& node, tyr::formalism::DomainView domain, const Context& context)
 {
-    using Data = urd::data<TargetNumerical<Context, runir::kr::dl::DistanceTag>>;
-    auto sources = parse_operand<urd::built_t<decltype(Data::sources), typename Context::Repository>>(node.sources, domain, context);
-    auto edges = parse_operand<urd::built_t<decltype(Data::edges), typename Context::Repository>>(node.edges, domain, context);
-    auto targets = parse_operand<urd::built_t<decltype(Data::targets), typename Context::Repository>>(node.targets, domain, context);
+    using Builder = urd::builder<TargetNumerical<Context, runir::kr::dl::DistanceTag>, typename Context::Repository>;
+    auto sources = parse_operand<decltype(Builder::sources)>(node.sources, domain, context);
+    auto edges = parse_operand<decltype(Builder::edges)>(node.edges, domain, context);
+    auto targets = parse_operand<decltype(Builder::targets)>(node.targets, domain, context);
     auto data = checkout<TargetNumerical<Context, runir::kr::dl::DistanceTag>>(context);
     data->sources = std::move(sources);
     data->edges = std::move(edges);

@@ -10,21 +10,25 @@
 #include <boost/mp11.hpp>
 #include <cista/containers/variant.h>
 #include <tuple>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <variant>
 
 namespace runir::kr::dl::detail
 {
 
-/// A semantic constructor of Category: one of its records, or (concepts and roles) a query projection.
+/// The kinds a semantic constructor of Category is one of: its records, and (concepts and roles) a query projection.
 template<CategoryTag Category>
-using ConstructorDataVariant = urd::index_variant<boost::mp11::mp_append<RecordTypes<SemanticFamily, Category>,
-                                                                         by_category<Category,
-                                                                                     boost::mp11::mp_list<QueryProjection<ConceptTag>>,
-                                                                                     boost::mp11::mp_list<QueryProjection<RoleTag>>,
-                                                                                     boost::mp11::mp_list<>,
-                                                                                     boost::mp11::mp_list<>>>>;
+using ConstructorDataTypes = boost::mp11::mp_append<RecordTypes<SemanticFamily, Category>,
+                                                    by_category<Category,
+                                                                boost::mp11::mp_list<QueryProjection<ConceptTag>>,
+                                                                boost::mp11::mp_list<QueryProjection<RoleTag>>,
+                                                                boost::mp11::mp_list<>,
+                                                                boost::mp11::mp_list<>>>;
+
+/// A semantic constructor of Category: one of ConstructorDataTypes.
+template<CategoryTag Category>
+using ConstructorDataVariant = urd::index_variant<ConstructorDataTypes<Category>>;
 
 }  // namespace runir::kr::dl::detail
 

@@ -33,7 +33,7 @@
 #include <runir/kr/ps/feature_view.hpp>
 #include <set>
 #include <string>
-#include <tyr/planning/successors/lifted/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 #include <vector>
 #include <yggdrasil/serialization/json.hpp>
 

@@ -35,7 +35,7 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <urd/elements/children.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/repr/maps/std_map.hpp>
 #include <urd/repr/sequences/segmented.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -44,6 +44,7 @@
 #include <utility>
 #include <vector>
 #include <yggdrasil/core/config.hpp>
+#include <variant>
 
 namespace runir::kr::ps::ext::dl
 {
@@ -354,7 +355,7 @@ void append_argument(Repository& repository,
             {
                 const auto interned = intern_argument<Category>(repository, builder, concrete, concept_identifier++);
                 const auto index = interned.index();
-                data.concept_arguments.push_back(interned);
+                urd::append(data.concept_arguments, interned);
                 references.concept_arguments.by_name.emplace(concrete.symbol.text, index);
                 references.concept_arguments.by_identifier.push_back(index);
             }
@@ -362,7 +363,7 @@ void append_argument(Repository& repository,
             {
                 const auto interned = intern_argument<Category>(repository, builder, concrete, role_identifier++);
                 const auto index = interned.index();
-                data.role_arguments.push_back(interned);
+                urd::append(data.role_arguments, interned);
                 references.role_arguments.by_name.emplace(concrete.symbol.text, index);
                 references.role_arguments.by_identifier.push_back(index);
             }
@@ -370,7 +371,7 @@ void append_argument(Repository& repository,
             {
                 const auto interned = intern_argument<Category>(repository, builder, concrete, boolean_identifier++);
                 const auto index = interned.index();
-                data.boolean_arguments.push_back(interned);
+                urd::append(data.boolean_arguments, interned);
                 references.boolean_arguments.by_name.emplace(concrete.symbol.text, index);
                 references.boolean_arguments.by_identifier.push_back(index);
             }
@@ -378,7 +379,7 @@ void append_argument(Repository& repository,
             {
                 const auto interned = intern_argument<Category>(repository, builder, concrete, numerical_identifier++);
                 const auto index = interned.index();
-                data.numerical_arguments.push_back(interned);
+                urd::append(data.numerical_arguments, interned);
                 references.numerical_arguments.by_name.emplace(concrete.symbol.text, index);
                 references.numerical_arguments.by_identifier.push_back(index);
             }
@@ -394,7 +395,7 @@ auto intern_dl_feature(Repository& repository, runir::kr::ps::ext::Builder& buil
     concrete_data->symbol = symbol;
     const auto concrete = intern(repository, builder, *concrete_data);
     auto feature_data = runir::kr::ps::ext::checkout<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, FeatureTag>>(builder);
-    feature_data->variant = concrete;
+    urd::assign(feature_data->variant, concrete);
     return intern(repository, builder, *feature_data);
 }
 
@@ -417,25 +418,25 @@ void append_feature(
     {
         const auto view = intern_dl_feature<runir::kr::dl::ConceptTag>(repository, *builders.ps, constructor, feature.symbol.text);
         concept_features.emplace(feature.symbol.text, view.index());
-        module_data.concept_features.push_back(view);
+        urd::append(module_data.concept_features, view);
     }
     else if constexpr (std::same_as<Category, runir::kr::dl::RoleTag>)
     {
         const auto view = intern_dl_feature<runir::kr::dl::RoleTag>(repository, *builders.ps, constructor, feature.symbol.text);
         role_features.emplace(feature.symbol.text, view.index());
-        module_data.role_features.push_back(view);
+        urd::append(module_data.role_features, view);
     }
     else if constexpr (std::same_as<Category, runir::kr::dl::BooleanTag>)
     {
         const auto view = intern_dl_feature<runir::kr::dl::BooleanTag>(repository, *builders.ps, constructor, feature.symbol.text);
         boolean_features.emplace(feature.symbol.text, view.index());
-        module_data.boolean_features.push_back(view);
+        urd::append(module_data.boolean_features, view);
     }
     else if constexpr (std::same_as<Category, runir::kr::dl::NumericalTag>)
     {
         const auto view = intern_dl_feature<runir::kr::dl::NumericalTag>(repository, *builders.ps, constructor, feature.symbol.text);
         numerical_features.emplace(feature.symbol.text, view.index());
-        module_data.numerical_features.push_back(view);
+        urd::append(module_data.numerical_features, view);
     }
 }
 
@@ -460,29 +461,29 @@ auto parse_call_argument(
         boolean_features,
     const urd::Store<urd::map<std::string, urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::NumericalTag>>>, urd::stable_refs>&
         numerical_features,
-    const runir::kr::parser::DiagnosticContext& diagnostics) -> urd::built_t<CallArgument, Repository>
+    const runir::kr::parser::DiagnosticContext& diagnostics) -> urd::child_variant<boost::mp11::mp_transform_q<boost::mp11::mp_bind_front<runir::kr::ps::Feature, runir::kr::ExtFamilyTag>, runir::kr::dl::CategoryTags>, Repository>
 {
     const auto& name = expression.symbol.text;
     auto matches = 0;
-    auto result = urd::built_t<CallArgument, Repository> {};
+    auto result = urd::child_variant<boost::mp11::mp_transform_q<boost::mp11::mp_bind_front<runir::kr::ps::Feature, runir::kr::ExtFamilyTag>, runir::kr::dl::CategoryTags>, Repository> {};
     if (const auto it = concept_features.find(name); it != concept_features.end())
     {
-        result = repository.view(it->second);
+        urd::assign(result, repository.view(it->second));
         ++matches;
     }
     if (const auto it = role_features.find(name); it != role_features.end())
     {
-        result = repository.view(it->second);
+        urd::assign(result, repository.view(it->second));
         ++matches;
     }
     if (const auto it = boolean_features.find(name); it != boolean_features.end())
     {
-        result = repository.view(it->second);
+        urd::assign(result, repository.view(it->second));
         ++matches;
     }
     if (const auto it = numerical_features.find(name); it != numerical_features.end())
     {
-        result = repository.view(it->second);
+        urd::assign(result, repository.view(it->second));
         ++matches;
     }
 
@@ -571,7 +572,7 @@ auto intern_rule_variant(Repository& repository, runir::kr::ps::ext::Builder& bu
     const auto rule = intern(repository, builder, built);
     auto variant_data = runir::kr::ps::ext::checkout<ps::Rule<ExtFamilyTag>>(builder);
     variant_data->symbol = symbol;
-    variant_data->variant = rule;
+    urd::assign(variant_data->variant, rule);
     return intern(repository, builder, *variant_data);
 }
 
@@ -614,8 +615,9 @@ void validate_do_action(tyr::formalism::DomainView domain, const ast::DoRule& ru
     if (!action)
         diagnostics.throw_at(rule.action, runir::kr::UndefinedSymbolError("action in domain '" + domain.name().str() + "'", rule.action.text));
 
-    if (rule.arguments.size() != action->original_arity())
-        diagnostics.throw_at(rule.action, runir::kr::ArityMismatchError("action " + rule.action.text, action->original_arity(), rule.arguments.size()));
+    const auto arity = std::visit([](const auto& alternative) { return tyr::formalism::visit_instantaneous(alternative, [](const auto& instantaneous) { return instantaneous.original_arity(); }); }, action->variant());
+    if (rule.arguments.size() != arity)
+        diagnostics.throw_at(rule.action, runir::kr::ArityMismatchError("action " + rule.action.text, arity, rule.arguments.size()));
 }
 
 template<BindingRuleKind Kind, typename RuleAst>
@@ -649,12 +651,12 @@ auto parse_binding_rule(
             auto value = checkout<OrderTerm>(builder);
             value->direction = term.direction;
             if (const auto it = boolean_features.find(term.feature.text); it != boolean_features.end())
-                value->feature = repository.view(it->second);
+                urd::assign(value->feature, repository.view(it->second));
             else if (const auto numerical_it = numerical_features.find(term.feature.text); numerical_it != numerical_features.end())
-                value->feature = repository.view(numerical_it->second);
+                urd::assign(value->feature, repository.view(numerical_it->second));
             else
                 diagnostics.throw_at(term.feature, runir::kr::UndefinedSymbolError("Boolean or numerical ordering feature", term.feature.text));
-            data->order.push_back(repository.insert(*value, builder).first);
+            urd::append(data->order, repository.insert(*value, builder).first);
         }
     if constexpr (std::same_as<Category, runir::kr::dl::ConceptTag>)
     {
@@ -730,7 +732,7 @@ auto parse_rule(
                 append_effects(repository, builder, concrete.effects, boolean_features, numerical_features, diagnostics, data->effects);
                 data->arguments.reserve(concrete.arguments.size());
                 for (const auto& argument : concrete.arguments)
-                    data->arguments.push_back(repository.view(parse_do_argument(argument, concept_features, diagnostics)));
+                    urd::append(data->arguments, repository.view(parse_do_argument(argument, concept_features, diagnostics)));
                 return intern_rule_variant(repository, builder, *data, symbol);
             }
             else if constexpr (std::same_as<RuleAst, ast::ActionRule>)
@@ -998,7 +1000,7 @@ ModuleView lower_module(const ast::Module& ast,
                     reg_data->identifier = runir::kr::dl::RegisterIdentifier<Category>(concept_register++);
                     const auto interned = repository.get<runir::kr::dl::ConstructorRepository>().insert(*reg_data, *builders.dl).first;
                     const auto index = interned.index();
-                    data->concept_registers.push_back(interned);
+                    urd::append(data->concept_registers, interned);
                     references.concept_registers.by_name.emplace(concrete.symbol.text, index);
                     references.concept_registers.by_identifier.push_back(index);
                 }
@@ -1009,7 +1011,7 @@ ModuleView lower_module(const ast::Module& ast,
                     reg_data->identifier = runir::kr::dl::RegisterIdentifier<Category>(role_register++);
                     const auto interned = repository.get<runir::kr::dl::ConstructorRepository>().insert(*reg_data, *builders.dl).first;
                     const auto index = interned.index();
-                    data->role_registers.push_back(interned);
+                    urd::append(data->role_registers, interned);
                     references.role_registers.by_name.emplace(concrete.symbol.text, index);
                     references.role_registers.by_identifier.push_back(index);
                 }
@@ -1018,7 +1020,7 @@ ModuleView lower_module(const ast::Module& ast,
     }
 
     for (const auto& state : ast.memory_states)
-        data->memory_states.push_back(repository.view(memory_states.at(state.value.text)));
+        urd::append(data->memory_states, repository.view(memory_states.at(state.value.text)));
     if (ast.datalog && !ast.datalog->empty())
         data->datalog = diagnostics.source(ast.datalog->front(), ast.datalog->back());
 
@@ -1077,7 +1079,7 @@ ModuleView lower_module(const ast::Module& ast,
                     const auto query = std::get<urd::index<runir::kr::dl::Query<>>>(resolved);
                     const auto view = intern_dl_feature<runir::kr::ps::dl::QueryFeature>(repository, *builders.ps, query, concrete.symbol.text);
                     query_features.emplace(concrete.symbol.text, view.index());
-                    data->query_features.push_back(view);
+                    urd::append(data->query_features, view);
                 }
                 else
                     append_feature(repository,
@@ -1103,7 +1105,7 @@ ModuleView lower_module(const ast::Module& ast,
         const auto source = require_memory_state(memory_states, transition.source, diagnostics);
         const auto target = transition.target ? std::optional(require_memory_state(memory_states, *transition.target, diagnostics)) : std::nullopt;
         for (const auto& rule : transition.rules)
-            parsed_transition.push_back(parse_rule(repository, *builders.ps, rule, source, target, domain, module_symbols, concept_features, role_features, boolean_features, numerical_features, query_features, references, transition.symbol.text, diagnostics));
+            urd::append(parsed_transition, parse_rule(repository, *builders.ps, rule, source, target, domain, module_symbols, concept_features, role_features, boolean_features, numerical_features, query_features, references, transition.symbol.text, diagnostics));
     }
 
     return intern(repository, *builders.ps, *data);
@@ -1249,7 +1251,7 @@ ProgramView parse_program(const std::string& description, tyr::formalism::Domain
     for (const auto& module_ : ast.modules)
     {
         auto view = lower_module(module_, domain, repository, builders, diagnostics, module_symbols);
-        data->modules.push_back(view);
+        urd::append(data->modules, view);
         module_indices_by_name.emplace(module_.name.text, view.index());
     }
 

@@ -14,7 +14,7 @@
 #include <stdexcept>
 #include <tuple>
 #include <urd/elements/data.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -40,14 +40,14 @@ struct ColumnSlice : ygg::UnsignedInteger<ColumnSlice>
 template<>
 struct urd::data<runir::kr::database::ProjectionPlan>
 {
-    urd::flat_vector<urd::data<ygg::ColumnLayout>> input_columns;
-    urd::flat_vector<urd::data<ygg::ColumnLayout>> output_columns;
+    urd::flat_vector<ygg::ColumnLayout> input_columns;
+    urd::flat_vector<ygg::ColumnLayout> output_columns;
     urd::flat_vector<runir::kr::database::ColumnSlice> positions;
 
     data() = default;
 
-    data(urd::flat_vector<urd::data<ygg::ColumnLayout>> input_columns_,
-         urd::flat_vector<urd::data<ygg::ColumnLayout>> output_columns_,
+    data(urd::flat_vector<ygg::ColumnLayout> input_columns_,
+         urd::flat_vector<ygg::ColumnLayout> output_columns_,
          urd::flat_vector<runir::kr::database::ColumnSlice> positions_) :
         input_columns(std::move(input_columns_)),
         output_columns(std::move(output_columns_)),
@@ -78,18 +78,18 @@ struct urd::data<runir::kr::database::ProjectionPlan>
 template<>
 struct urd::data<runir::kr::database::JoinPlan>
 {
-    urd::flat_vector<urd::data<ygg::ColumnLayout>> left_columns;
-    urd::flat_vector<urd::data<ygg::ColumnLayout>> right_columns;
-    urd::flat_vector<urd::data<ygg::ColumnLayout>> output_columns;
+    urd::flat_vector<ygg::ColumnLayout> left_columns;
+    urd::flat_vector<ygg::ColumnLayout> right_columns;
+    urd::flat_vector<ygg::ColumnLayout> output_columns;
     urd::flat_vector<runir::kr::database::ColumnSlice> left_keys;
     urd::flat_vector<runir::kr::database::ColumnSlice> right_keys;
     urd::flat_vector<runir::kr::database::ColumnSlice> right_payload;
 
     data() = default;
 
-    data(urd::flat_vector<urd::data<ygg::ColumnLayout>> left_columns_,
-         urd::flat_vector<urd::data<ygg::ColumnLayout>> right_columns_,
-         urd::flat_vector<urd::data<ygg::ColumnLayout>> output_columns_,
+    data(urd::flat_vector<ygg::ColumnLayout> left_columns_,
+         urd::flat_vector<ygg::ColumnLayout> right_columns_,
+         urd::flat_vector<ygg::ColumnLayout> output_columns_,
          urd::flat_vector<runir::kr::database::ColumnSlice> left_keys_,
          urd::flat_vector<runir::kr::database::ColumnSlice> right_keys_,
          urd::flat_vector<runir::kr::database::ColumnSlice> right_payload_) :
@@ -129,11 +129,11 @@ template<>
 struct urd::data<runir::kr::database::SetPlan>
 {
     /// The columns of both inputs and of the output.
-    urd::flat_vector<urd::data<ygg::ColumnLayout>> output_columns;
+    urd::flat_vector<ygg::ColumnLayout> output_columns;
 
     data() = default;
 
-    explicit data(urd::flat_vector<urd::data<ygg::ColumnLayout>> output_columns_) : output_columns(std::move(output_columns_)) {}
+    explicit data(urd::flat_vector<ygg::ColumnLayout> output_columns_) : output_columns(std::move(output_columns_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -153,13 +153,13 @@ template<>
 struct urd::data<runir::kr::database::SelectEqualPlan>
 {
     /// The columns of the input and of the output.
-    urd::flat_vector<urd::data<ygg::ColumnLayout>> output_columns;
+    urd::flat_vector<ygg::ColumnLayout> output_columns;
     size_t left_position = 0;
     size_t right_position = 0;
 
     data() = default;
 
-    data(urd::flat_vector<urd::data<ygg::ColumnLayout>> output_columns_, size_t left_position_, size_t right_position_) :
+    data(urd::flat_vector<ygg::ColumnLayout> output_columns_, size_t left_position_, size_t right_position_) :
         output_columns(std::move(output_columns_)),
         left_position(left_position_),
         right_position(right_position_)
@@ -189,13 +189,13 @@ template<>
 struct urd::data<runir::kr::database::SelectValuePlan>
 {
     /// The columns of the input and of the output.
-    urd::flat_vector<urd::data<ygg::ColumnLayout>> output_columns;
+    urd::flat_vector<ygg::ColumnLayout> output_columns;
     size_t position = 0;
     ygg::Value value = 0;
 
     data() = default;
 
-    data(urd::flat_vector<urd::data<ygg::ColumnLayout>> output_columns_, size_t position_, ygg::Value value_) :
+    data(urd::flat_vector<ygg::ColumnLayout> output_columns_, size_t position_, ygg::Value value_) :
         output_columns(std::move(output_columns_)),
         position(position_),
         value(value_)

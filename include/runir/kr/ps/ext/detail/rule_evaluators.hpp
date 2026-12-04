@@ -30,7 +30,7 @@
 #include <ranges>
 #include <stdexcept>
 #include <type_traits>
-#include <tyr/planning/environments/deterministic/nodes/labeled_node_view.hpp>
+#include <tyr/planning/environments/deterministic/successors/successor_view.hpp>
 #include <tyr/planning/nodes/node_view.hpp>
 #include <urd/repr/maps/index_map.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -143,6 +143,8 @@ class RuleEvaluators
             rule.variant());
     }
 
+    /// Whether `evaluator`'s rule matches `candidate`, generated with `actions` (the applicable actions of the planning
+    /// node, an action rule checks the candidate's binding with).
     template<typename Evaluator,
              ExecutionStorageConcept<Kind> Storage,
              urd::ViewOf<ProgramState<Kind>> State,
@@ -152,10 +154,13 @@ class RuleEvaluators
     bool matches(const Evaluator& evaluator,
                  RuleEvaluationContext<ExtFamilyTag, Kind, Storage, PlanningState, EvaluationPolicy>& context,
                  State state,
+                 const tyr::planning::ApplicableActions<Kind>& actions,
                  const runir::datasets::LabeledPlanningNode<Kind, Candidate, Binding>& candidate)
     {
         using Tag = typename Evaluator::RuleTag;
-        if constexpr (std::same_as<Tag, ActionTag> || std::same_as<Tag, DoTag> || std::same_as<Tag, SketchTag>)
+        if constexpr (std::same_as<Tag, ActionTag>)
+            return evaluator.matches(context, state, actions, candidate);
+        else if constexpr (std::same_as<Tag, DoTag> || std::same_as<Tag, SketchTag>)
             return evaluator.matches(context, state, candidate);
         else
             return false;
@@ -254,11 +259,13 @@ public:
         auto& generator = *m_task_context->search_context->successor_generator;
         // Tyr reads a source from a node: one for every binding of this state.
         const auto planning_node = runir::datasets::node_of<Kind>(planning_state);
+        // Each successor is generated from the enumeration's evaluation (a generator holds one at a time).
+        const auto actions = generator.applicable_actions(planning_node);
         const auto visit = [&](tyr::planning::ActionBindingView<Kind> binding)
         {
             if (stop())
                 return false;
-            const auto candidate = context.storage->successor(planning_node, binding);
+            const auto candidate = context.storage->successor(actions, binding);
             const auto borrowed_candidate =
                 runir::datasets::LabeledPlanningNode<Kind, typename Storage::PlanningState, tyr::planning::ActionBindingView<Kind>> { binding, candidate };
             context.environment->reset_target();
@@ -267,7 +274,7 @@ public:
             {
                 if (stop())
                     return false;
-                if (!matches(evaluator, context, state, borrowed_candidate))
+                if (!matches(evaluator, context, state, actions, borrowed_candidate))
                     continue;
                 if (stop())
                     return false;
@@ -280,7 +287,7 @@ public:
             }
             return true;
         };
-        return generator.for_each_applicable_action_binding(planning_node, {}, std::ref(visit));
+        return generator.for_each_applicable_action_binding(actions, std::ref(visit));
     }
 
     template<ExecutionStorageConcept<Kind> Storage,
@@ -298,12 +305,16 @@ public:
                 && ext::rule_is_applicable(std::get<ext::RuleView<BacktrackTag>>(variant), state, context.planning_state, *context.environment))
                 return std::nullopt;
         }
+        // A candidate given from outside an enumeration: its binding is checked with an evaluation of its own.
+        const auto& search = *(*context.task_context)->search_context;
+        const auto node = runir::datasets::node_of<Kind>(context.planning_state);
+        const auto actions = runir::datasets::actions_for<Kind>(search, node, candidate.label());
         for (const auto rule : source_rules(state))
         {
             const auto matched = with_rule(rule,
                                            [&](const auto& concrete) -> std::optional<RuleVariantView>
                                            {
-                                               if (matches(concrete, context, state, candidate))
+                                               if (matches(concrete, context, state, actions, candidate))
                                                    return concrete.get_variant();
                                                return std::nullopt;
                                            });
@@ -332,7 +343,11 @@ public:
                 {
                     if (!std::same_as<Tag, SketchTag> || !evaluator.get_rule().effects().empty())
                     {
-                        if (!candidate || !matches(evaluator, context, state, *candidate))
+                        if (!candidate)
+                            return {};
+                        const auto& search = *(*context.task_context)->search_context;
+                        const auto node = runir::datasets::node_of<Kind>(context.planning_state);
+                        if (!matches(evaluator, context, state, runir::datasets::actions_for<Kind>(search, node, candidate->label()), *candidate))
                             return {};
                         return detail::planning_step(*context.storage, state, *candidate, rule, evaluator.get_rule().target(), *context.task_context);
                     }

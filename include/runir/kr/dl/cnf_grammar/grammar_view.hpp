@@ -9,7 +9,7 @@
 #include <concepts>
 #include <tuple>
 #include <tyr/formalism/planning/domain_view.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/formalism/declarations.hpp>
 
 namespace urd

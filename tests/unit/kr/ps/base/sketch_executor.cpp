@@ -23,8 +23,7 @@
 #include <runir/kr/ps/base/sketch_executor.hpp>
 #include <tyr/planning/axioms/axiom_evaluator.hpp>
 #include <tyr/planning/states/state_repository.hpp>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
-#include <tyr/planning/successors/lifted/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <vector>
@@ -104,7 +103,7 @@ TEST(RunirTests, FranceEtAlAaai2021SketchFactoriesExecuteOnExampleTasks)
         auto replay = runir::datasets::initial_node(*context);
         EXPECT_EQ(plan.start_node().state().index(), replay.state().pack().index());
         EXPECT_EQ(plan.start_node().metric(), replay.metric());
-        for (const auto& step : plan.labeled_succ_nodes())
+        for (const auto& step : plan.successors())
         {
             replay = runir::datasets::successor_node(*context, replay, runir::datasets::label_binding(step.label()));
             EXPECT_EQ(step.node().state().index(), replay.state().pack().index());
@@ -287,8 +286,7 @@ void check_base_successor_early_stop(const datasets::TaskSearchContextPtr<Kind>&
     };
     const auto initial_binding_count = count_bindings();
     auto num_bindings = static_cast<size_t>(0);
-    EXPECT_TRUE(search->successor_generator->for_each_applicable_action_binding(runir::datasets::node_of<Kind>(state),
-                                                                                {},
+    EXPECT_TRUE(search->successor_generator->for_each_applicable_action_binding(search->successor_generator->applicable_actions(runir::datasets::node_of<Kind>(state)),
                                                                                 [&](auto)
                                                                                 {
                                                                                     ++num_bindings;

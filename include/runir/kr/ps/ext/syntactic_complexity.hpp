@@ -9,7 +9,7 @@
 #include "runir/kr/ps/syntactic_complexity.hpp"
 
 #include <cstddef>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 
 namespace runir::kr::ps::ext
 {

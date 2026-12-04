@@ -12,7 +12,7 @@ from pyyggdrasil.formalism import ObjectIndex
 from pyrunir.kr import database
 
 
-def labels(columns: Iterable[formalism.ColumnLayoutData]) -> list[formalism.ColumnIndex]:
+def labels(columns: Iterable[formalism.ColumnLayout]) -> list[formalism.ColumnIndex]:
     """The labels of `columns` (a relation's or a plan's)."""
     return [column.label for column in columns]
 
@@ -60,7 +60,7 @@ def rename(
     if len(new) != len(columns):
         message = "Columns: renaming must preserve arity."
         raise ValueError(message)
-    layout = [formalism.ColumnLayoutData(label, column.type) for label, column in zip(new, columns, strict=True)]
+    layout = [formalism.ColumnLayout(label, column.type) for label, column in zip(new, columns, strict=True)]
     renamed = repository.insert(formalism.ColumnsData(layout))[0]
     return repository.insert(
         formalism.RelationSchemaData(

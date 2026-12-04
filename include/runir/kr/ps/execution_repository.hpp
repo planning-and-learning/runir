@@ -16,8 +16,8 @@
 #include <memory>
 #include <tyr/planning/declarations.hpp>
 #include <urd/config.hpp>
-#include <urd/elements/builder.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/pack.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/view.hpp>
 #include <utility>
 #include <yggdrasil/core/config.hpp>

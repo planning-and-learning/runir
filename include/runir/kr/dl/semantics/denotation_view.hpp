@@ -19,7 +19,7 @@
 #include <tyr/formalism/object_view.hpp>
 #include <tyr/formalism/repository.hpp>
 #include <urd/bits.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/view.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>

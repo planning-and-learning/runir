@@ -8,6 +8,7 @@
 #include "runir/kr/dl/declarations.hpp"
 #include "runir/kr/dl/semantics/evaluation.hpp"
 #include "runir/kr/dl/semantics/state_evaluation_context.hpp"
+#include "state_builders.hpp"
 
 #include <algorithm>
 #include <concepts>
@@ -29,8 +30,7 @@
 #include <string>
 #include <tuple>
 #include <type_traits>
-#include <tyr/planning/successors/ground/successor_generator.hpp>
-#include <tyr/planning/successors/lifted/successor_generator.hpp>
+#include <tyr/planning/successors/successor_generator.hpp>
 #include <tyr/planning/tasks/ground/task.hpp>
 #include <tyr/planning/tasks/lifted/task.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -232,7 +232,7 @@ void check_atomic_projection()
     EXPECT_TRUE(ready_leaf.get_delta().added->view().contains(std::array<ygg::Value, 0> {}));
 
     // Reinitialization replaces the baseline and clears every previously emitted delta.
-    auto borrowed_builder = urd::builder<tyr::planning::State<Kind>, tyr::planning::StateRepository<Kind>>();
+    auto borrowed_builder = runir::tests::heap_state_builder<Kind>();
     borrowed_builder.assign(second->node().state());
     initialize(urd::resolve(borrowed_builder, *search->state_repository));
     EXPECT_EQ(triple_leaf.get_result().rows().size(), 2);
@@ -377,7 +377,7 @@ void check_query_graph()
         EXPECT_EQ(before_reset, current);
         storage.reset_all();
         EXPECT_EQ(rows(retained), before_reset);
-        auto borrowed_builder = urd::builder<tyr::planning::State<Kind>, tyr::planning::StateRepository<Kind>>();
+        auto borrowed_builder = runir::tests::heap_state_builder<Kind>();
         borrowed_builder.assign(nodes.back().state());
         auto final_context = context_for(urd::resolve(borrowed_builder, *search->state_repository));
         auto final_state = evaluator.initialize(final_context);

@@ -41,7 +41,7 @@ struct QuerySlot
     };
     Kind kind = Kind::QUERY;
     ygg::uint_t index = 0;
-    urd::Store<urd::sequence<urd::data<ygg::ColumnLayout>>> columns;
+    urd::Store<urd::sequence<ygg::ColumnLayout>> columns;
     bool is_static = false;
 };
 
@@ -133,7 +133,7 @@ private:
     }
 
     YggQuery input(QuerySlot slot);
-    static std::span<const urd::data<ygg::ColumnLayout>> schema(DlQuery query);
+    static std::span<const ygg::ColumnLayout> schema(DlQuery query);
 
     /// The conjuncts of a tree of binary joins.
     static void flatten(DlQuery query, urd::Store<urd::sequence<DlQuery>>& conjuncts);

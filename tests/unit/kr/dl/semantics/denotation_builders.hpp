@@ -9,7 +9,7 @@
 #include <runir/kr/dl/semantics/denotation_repository.hpp>
 #include <runir/kr/dl/semantics/interning.hpp>
 #include <tyr/formalism/repository.hpp>
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <yggdrasil/core/config.hpp>

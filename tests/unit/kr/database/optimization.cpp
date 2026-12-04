@@ -75,7 +75,7 @@ urd::Store<urd::sequence<Column>> labels(std::initializer_list<Column> values)
 
 TEST(DatabaseOptimization, CollectsCanonicalTypedDistinctCounts)
 {
-    const std::vector<urd::data<ygg::ColumnLayout>> columns { { x, ygg::type_id<double> }, { y, ygg::type_id<bool> } };
+    const std::vector<ygg::ColumnLayout> columns { { x, ygg::type_id<double> }, { y, ygg::type_id<bool> } };
     Relation relation(columns);
     relation.insert(std::array { ygg::encode_value(0.0), ygg::encode_value(false) });
     relation.insert(std::array { ygg::encode_value(-0.0), ygg::encode_value(true) });
@@ -88,7 +88,7 @@ TEST(DatabaseOptimization, CollectsCanonicalTypedDistinctCounts)
 
 TEST(DatabaseOptimization, AveragesStatisticsOverSamplesAndWarnsAboutAlwaysEmptyKeys)
 {
-    const std::vector<urd::data<ygg::ColumnLayout>> columns { { x, ygg::type_id<double> }, { y, ygg::type_id<double> } };
+    const std::vector<ygg::ColumnLayout> columns { { x, ygg::type_id<double> }, { y, ygg::type_id<double> } };
     Relation two(columns), four(columns), empty(columns);
     two.insert(std::array { ygg::encode_value(0.0), ygg::encode_value(0.0) });
     two.insert(std::array { ygg::encode_value(0.0), ygg::encode_value(1.0) });

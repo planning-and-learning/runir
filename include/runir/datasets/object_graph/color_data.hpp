@@ -7,7 +7,7 @@
 #include "runir/datasets/object_graph/declarations.hpp"
 
 #include <urd/elements/concepts.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <utility>
 
 namespace urd

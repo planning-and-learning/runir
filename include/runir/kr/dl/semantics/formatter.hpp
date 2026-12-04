@@ -12,7 +12,7 @@
 #include <fmt/format.h>
 #include <fmt/ranges.h>  // fmt::range_format_kind
 #include <type_traits>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/view.hpp>
 
 // The semantic records: constructors, queries and their references through dl::ConstructorRepository, denotations,

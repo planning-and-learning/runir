@@ -32,7 +32,7 @@ struct Delta
     urd::handle<ygg::FreeScratchRelation> added;
     urd::handle<ygg::FreeScratchRelation> removed;
 
-    Delta(ygg::FreeScratchRelations& scratch, std::span<const urd::data<ygg::ColumnLayout>> columns) :
+    Delta(ygg::FreeScratchRelations& scratch, std::span<const ygg::ColumnLayout> columns) :
         added(scratch.draw(columns)),
         removed(scratch.draw(columns))
     {
@@ -75,7 +75,7 @@ concept RelationDeltaRange =
 namespace detail
 {
 template<ygg::RelationViewConcept<ygg::Schema> A, ygg::RelationViewConcept<ygg::Schema> R>
-void require_delta(const A& added, const R& removed, [[maybe_unused]] std::span<const urd::data<ygg::ColumnLayout>> columns)
+void require_delta(const A& added, const R& removed, [[maybe_unused]] std::span<const ygg::ColumnLayout> columns)
 {
     assert(std::ranges::equal(added.columns(), columns));
     assert(std::ranges::equal(removed.columns(), columns));
@@ -97,7 +97,7 @@ void require_unaliased(const V& input, const ygg::FreeScratchRelation& result, c
 
 /// A change of an input with the given columns is disjoint and borrows no evaluator storage.
 template<RelationChange C>
-void require_change(const C& change, std::span<const urd::data<ygg::ColumnLayout>> columns, const ygg::FreeScratchRelation& result, const Delta& delta)
+void require_change(const C& change, std::span<const ygg::ColumnLayout> columns, const ygg::FreeScratchRelation& result, const Delta& delta)
 {
     const auto& [added, removed] = change;
     require_delta(added, removed, columns);

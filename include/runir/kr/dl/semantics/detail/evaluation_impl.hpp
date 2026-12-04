@@ -479,7 +479,7 @@ auto evaluate_impl(urd::index_view<QueryProjection<Category>, C> constructor, Co
     const auto position = [&](size_t i)
     {
         const auto label = urd::index<ygg::Column>(columns.at(i).index().value);
-        return static_cast<size_t>(std::ranges::find(schema, label, &urd::data<ygg::ColumnLayout>::label) - schema.begin());
+        return static_cast<size_t>(std::ranges::find(schema, label, &ygg::ColumnLayout::label) - schema.begin());
     };
     auto result = context.get_builder().template get_builder<Denotation<Category>>(detail::num_objects<Kind>(context));
     if constexpr (std::same_as<Category, ConceptTag>)

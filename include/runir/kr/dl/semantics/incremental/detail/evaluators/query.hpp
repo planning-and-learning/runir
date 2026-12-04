@@ -163,7 +163,7 @@ struct QueryFromDenotationEvaluator : QueryValue
 
     QueryFromDenotationEvaluator(ygg::FreeScratchRelations& scratch_,
                                  EvaluationIndex<Category> argument_,
-                                 std::span<const urd::data<ygg::ColumnLayout>> columns) :
+                                 std::span<const ygg::ColumnLayout> columns) :
         QueryValue(scratch_, columns),
         argument(argument_)
     {
@@ -201,7 +201,7 @@ struct QueryFromScalarEvaluator : QueryValue
     EvaluationIndex<Category> argument;
     std::optional<ygg::uint_t> current;
 
-    QueryFromScalarEvaluator(ygg::FreeScratchRelations& scratch_, EvaluationIndex<Category> argument_, std::span<const urd::data<ygg::ColumnLayout>> columns) :
+    QueryFromScalarEvaluator(ygg::FreeScratchRelations& scratch_, EvaluationIndex<Category> argument_, std::span<const ygg::ColumnLayout> columns) :
         QueryValue(scratch_, columns),
         argument(argument_)
     {
@@ -258,7 +258,7 @@ struct QuerySetCombinationEvaluator : QueryValue
     QuerySetCombinationEvaluator(ygg::FreeScratchRelations& scratch_,
                                  QueryEvaluationIndex lhs_,
                                  QueryEvaluationIndex rhs_,
-                                 std::span<const urd::data<ygg::ColumnLayout>> columns) :
+                                 std::span<const ygg::ColumnLayout> columns) :
         QueryValue(scratch_, columns),
         lhs(lhs_),
         rhs(rhs_)

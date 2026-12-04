@@ -7,7 +7,7 @@
 #include "runir/kr/dl/boolean_data.hpp"
 
 #include <runir/kr/database/semantics/distance_plan_data.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <yggdrasil/core/config.hpp>
 

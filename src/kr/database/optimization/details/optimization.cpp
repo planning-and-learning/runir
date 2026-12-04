@@ -75,7 +75,7 @@ bool Planner::known(QueryView<> plan)
 
 namespace runir::kr::database::detail
 {
-QueryView<> Planner::plan_block(QueryView<> join, std::span<const urd::data<ygg::ColumnLayout>> output)
+QueryView<> Planner::plan_block(QueryView<> join, std::span<const ygg::ColumnLayout> output)
 {
     auto labels = urd::Store<urd::sequence<urd::index<ygg::Column>>>();
     for (const auto& column : output)

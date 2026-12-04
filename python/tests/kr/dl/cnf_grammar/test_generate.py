@@ -175,7 +175,7 @@ def test_generate_distinguishes_ordered_state_denotation_vectors(gripper_data_di
             search_context.successor_generator, search_context.state_repository, search_context.axiom_evaluator
         )
         .successors(initial_node)
-        if str(successor.label().binding()) == "(move rooma roomb)"
+        if str(successor.label().variant().binding()) == "(move rooma roomb)"
     )
     states = [initial_node.state().unpack().pack(), move_to_roomb.node().state().unpack().pack()]
 
