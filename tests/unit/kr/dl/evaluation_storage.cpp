@@ -61,7 +61,7 @@ static_assert(!kr::dl::semantics::StateEvaluationContextConcept<InvalidResultCon
 static_assert(!kr::dl::semantics::StateEvaluationContextConcept<WrongKindContext, tyr::GroundTag>);
 
 constexpr auto acquires_builder = []<typename T, typename... Args>()
-{ return requires(kr::dl::semantics::Builder& builder, Args&&... args) { builder.template get_builder<T>(std::forward<Args>(args)...); }; };
+{ return requires(kr::dl::semantics::Builder& builder, Args&&... args) { builder.template builder<T>(std::forward<Args>(args)...); }; };
 static_assert(acquires_builder.template operator()<kr::dl::semantics::Denotation<kr::dl::ConceptTag>, ygg::uint_t>());
 static_assert(acquires_builder.template operator()<kr::dl::semantics::Denotation<kr::dl::BooleanTag>, bool>());
 static_assert(!acquires_builder.template operator()<ygg::Relation<ygg::Schema>, std::span<const urd::index<ygg::Column>>>());
@@ -442,16 +442,16 @@ TEST(RunirEvaluationStorage, DurableRootsDoNotReuseTransientRootEntries)
         auto durable_result = durable.for_result(is_static);
         auto transient_children = transient.child_context().for_result(is_static);
         auto durable_children = durable.child_context().for_result(is_static);
-        EXPECT_EQ(&durable_result.get_denotation_repository(), &persistent);
-        EXPECT_EQ(&durable_result.get_caches(), &root_caches);
+        EXPECT_EQ(&durable_result.denotation_repository(), &persistent);
+        EXPECT_EQ(&durable_result.caches(), &root_caches);
         for (auto scratch_context : { transient_result, transient_children, durable_children })
         {
-            EXPECT_EQ(&scratch_context.get_denotation_repository(), &storage.get_denotation_repository(is_static));
-            EXPECT_EQ(&scratch_context.get_caches(), &storage.get_caches());
+            EXPECT_EQ(&scratch_context.denotation_repository(), &storage.denotation_repository(is_static));
+            EXPECT_EQ(&scratch_context.caches(), &storage.caches());
         }
         for (auto copy : { transient_result, durable_result, transient_children, durable_children })
         {
-            EXPECT_EQ(&copy.get_workspace(), &builder.get_workspace());
+            EXPECT_EQ(&copy.workspace(), &builder.workspace());
             EXPECT_EQ(copy.arguments(), arguments);
             const auto first_concept =
                 urd::visit_view(copy.registers(),
@@ -459,15 +459,15 @@ TEST(RunirEvaluationStorage, DurableRootsDoNotReuseTransientRootEntries)
             EXPECT_EQ(first_concept, registers_data.concept_values[0].value());
         }
     }
-    EXPECT_EQ(&transient.get_denotation_repository(), &storage.get_denotation_repository(false));
-    EXPECT_EQ(&transient.get_caches(), &storage.get_caches());
-    EXPECT_EQ(&durable.get_denotation_repository(), &persistent);
-    EXPECT_EQ(&durable.get_caches(), &root_caches);
-    EXPECT_EQ(&transient.get_workspace(), &builder.get_workspace());
-    EXPECT_EQ(&durable.get_workspace(), &builder.get_workspace());
+    EXPECT_EQ(&transient.denotation_repository(), &storage.denotation_repository(false));
+    EXPECT_EQ(&transient.caches(), &storage.caches());
+    EXPECT_EQ(&durable.denotation_repository(), &persistent);
+    EXPECT_EQ(&durable.caches(), &root_caches);
+    EXPECT_EQ(&transient.workspace(), &builder.workspace());
+    EXPECT_EQ(&durable.workspace(), &builder.workspace());
 
     const auto temporary = kr::dl::semantics::evaluate<tyr::GroundTag>(expression, transient);
-    EXPECT_EQ(&temporary.context(), &storage.get_denotation_repository(false));
+    EXPECT_EQ(&temporary.context(), &storage.denotation_repository(false));
     EXPECT_EQ(persistent.size<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(), 0);
     const auto retained = kr::dl::semantics::evaluate<tyr::GroundTag>(expression, durable);
     EXPECT_EQ(&retained.context(), &persistent);
@@ -482,7 +482,7 @@ TEST(RunirEvaluationStorage, DurableRootsDoNotReuseTransientRootEntries)
     EXPECT_EQ(retained.values().bits().storage_bits().count(), 4);
     EXPECT_EQ(kr::dl::semantics::evaluate<tyr::GroundTag>(expression, durable), retained);
     EXPECT_EQ(persistent.size<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(), 1);
-    EXPECT_EQ(storage.get_denotation_repository(false).size<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(), 0);
+    EXPECT_EQ(storage.denotation_repository(false).size<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(), 0);
 }
 
 TEST(RunirEvaluationStorage, DynamicResetPreservesStaticRowsAndJoinIndexes)
@@ -518,15 +518,15 @@ TEST(RunirEvaluationStorage, DynamicResetPreservesStaticRowsAndJoinIndexes)
     EXPECT_NE(alias, fixed);
 
     storage.reset_dynamic();
-    EXPECT_TRUE(storage.get_denotation_repository(false).get_relation_repository().template size<ygg::Relation<ygg::Schema>>() == 0);
+    EXPECT_TRUE(storage.denotation_repository(false).relation_repository().template size<ygg::Relation<ygg::Schema>>() == 0);
     EXPECT_EQ(fixed.rows().size(), 2);
     EXPECT_EQ(kr::dl::semantics::evaluate<tyr::GroundTag>(fixed_query, context), fixed);
     EXPECT_EQ(kr::dl::semantics::evaluate<tyr::GroundTag>(renamed_query, context), alias);
     EXPECT_EQ(kr::dl::semantics::evaluate<tyr::GroundTag>(dynamic_query, context).rows().size(), 4);
 
     storage.reset_all();
-    EXPECT_TRUE(storage.get_denotation_repository(false).get_relation_repository().template size<ygg::Relation<ygg::Schema>>() == 0);
-    EXPECT_TRUE(storage.get_denotation_repository(true).get_relation_repository().template size<ygg::Relation<ygg::Schema>>() == 0);
+    EXPECT_TRUE(storage.denotation_repository(false).relation_repository().template size<ygg::Relation<ygg::Schema>>() == 0);
+    EXPECT_TRUE(storage.denotation_repository(true).relation_repository().template size<ygg::Relation<ygg::Schema>>() == 0);
     const auto rebuilt = kr::dl::semantics::evaluate<tyr::GroundTag>(fixed_query, context);
     EXPECT_EQ(rebuilt.rows().size(), 2);
     EXPECT_TRUE(std::ranges::equal(kr::dl::semantics::evaluate<tyr::GroundTag>(renamed_query, context).rows(), rebuilt.rows()));
@@ -613,12 +613,12 @@ TEST(RunirEvaluationStorage, QueryResultsInternByOrderedNumericSchemaAndRows)
     using ColumnIndex = urd::index<ygg::Column>;
     const auto columns = std::array { ColumnIndex(0), ColumnIndex(1) };
     const auto reversed_columns = std::array { ColumnIndex(1), ColumnIndex(0) };
-    auto& results = persistent.get_relation_repository();
+    auto& results = persistent.relation_repository();
     const auto left_result = kr::dl::semantics::evaluate<tyr::GroundTag>(left, context);
     const auto right_result = kr::dl::semantics::evaluate<tyr::GroundTag>(right, context);
     ASSERT_EQ(left_result.rows().size(), 9);
     EXPECT_TRUE(std::ranges::equal(left_result.columns(), columns, {}, &ygg::ColumnLayout::label));
-    EXPECT_EQ(&left_result.context(), &persistent.get_relation_repository());
+    EXPECT_EQ(&left_result.context(), &persistent.relation_repository());
     EXPECT_EQ(left_result, right_result);
     EXPECT_TRUE(std::ranges::equal(left_result.rows(), right_result.rows()));
     EXPECT_EQ(results.template size<ygg::Relation<ygg::Schema>>(), 1);
@@ -643,10 +643,9 @@ TEST(RunirEvaluationStorage, QueryResultsInternByOrderedNumericSchemaAndRows)
         for (size_t i = 0; i < left_result.rows().size(); ++i)
             ygg::with_values(left_result.row(i), [&direct](const auto& values) { direct->insert(values); });
         auto dl_builder = kr::dl::semantics::Builder();
-        const auto size = persistent.get_relation_repository().template size<ygg::Relation<ygg::Schema>>();
-        const auto interned =
-            persistent.get_relation_repository().view(urd::copy(direct->view(), persistent.get_relation_repository(), dl_builder.relations()));
-        EXPECT_EQ(persistent.get_relation_repository().template size<ygg::Relation<ygg::Schema>>(), size);  // found, not added
+        const auto size = persistent.relation_repository().template size<ygg::Relation<ygg::Schema>>();
+        const auto interned = persistent.relation_repository().view(urd::copy(direct->view(), persistent.relation_repository(), dl_builder.relations()));
+        EXPECT_EQ(persistent.relation_repository().template size<ygg::Relation<ygg::Schema>>(), size);  // found, not added
         EXPECT_EQ(interned, left_result);
     }
 

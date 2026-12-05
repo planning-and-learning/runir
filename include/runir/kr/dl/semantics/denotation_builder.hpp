@@ -17,8 +17,8 @@
 #include <type_traits>
 #include <tyr/formalism/declarations.hpp>
 #include <urd/bits.hpp>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/view.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
@@ -34,7 +34,7 @@ template<typename C>
 struct builder<runir::kr::dl::semantics::Denotation<runir::kr::dl::BooleanTag>, C>
 {
     urd::key<runir::kr::dl::semantics::Denotation<runir::kr::dl::BooleanTag>> index;
-    bool value = false;
+    bool value {};
 
     void initialize(bool value_) noexcept
     {
@@ -46,8 +46,6 @@ struct builder<runir::kr::dl::semantics::Denotation<runir::kr::dl::BooleanTag>, 
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &builder::value>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::value> {}; }
-
     static constexpr auto functions() noexcept
     { return urd::Functions<urd::function<"initialize", &builder::initialize, urd::arg<"value">>, urd::function<"get", &builder::get>> {}; }
 };
@@ -56,7 +54,7 @@ template<typename C>
 struct builder<runir::kr::dl::semantics::Denotation<runir::kr::dl::NumericalTag>, C>
 {
     urd::key<runir::kr::dl::semantics::Denotation<runir::kr::dl::NumericalTag>> index;
-    ygg::uint_t value = 0;
+    ygg::uint_t value {};
 
     void initialize(ygg::uint_t value_) noexcept
     {
@@ -67,8 +65,6 @@ struct builder<runir::kr::dl::semantics::Denotation<runir::kr::dl::NumericalTag>
     auto get() noexcept -> ygg::uint_t& { return value; }
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &builder::value>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::value> {}; }
 
     static constexpr auto functions() noexcept
     { return urd::Functions<urd::function<"initialize", &builder::initialize, urd::arg<"value">>, urd::function<"get", &builder::get>> {}; }
@@ -85,7 +81,7 @@ template<runir::kr::dl::ConceptOrRoleTag Category, typename C>
 struct builder<runir::kr::dl::semantics::Denotation<Category>, C>
 {
     urd::key<runir::kr::dl::semantics::Denotation<Category>> index;
-    ygg::uint_t num_objects = 0;
+    ygg::uint_t num_objects;
     runir::kr::dl::semantics::DenotationBitset<Category> values;
 
     /// A concept's bits (a read is its view's: value()).
@@ -142,8 +138,6 @@ struct builder<runir::kr::dl::semantics::Denotation<Category>, C>
     { return urd::bitset_span<ygg::uint_t>(values.words.data(), values.words.size() * urd::bitset_span<ygg::uint_t>::Digits); }
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"num_objects", &builder::num_objects>, urd::field<"values", &builder::values>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 
     static constexpr auto functions() noexcept
     {

@@ -51,7 +51,7 @@ def _generate(
     return cnf_grammar.generate_ground(
         cnf,
         states,
-        task_context.domain_context.base_repository.get_dl_repository(),
+        task_context.domain_context.base_repository.dl_repository(),
         task_context.dl_denotation_repository,
         options,
     )
@@ -101,7 +101,7 @@ def test_generate_lifted_uses_domain_constructors_and_task_denotations(gripper_d
     search = LiftedTaskSearchContext(task, execution)
     task_context = LiftedTaskContext(DomainContext(planning_domain), search)
     state = search.state_repository.initial_state(search.axiom_evaluator).pack()
-    output_repository = task_context.domain_context.base_repository.get_dl_repository()
+    output_repository = task_context.domain_context.base_repository.dl_repository()
     grammar_repository = ConstructorRepository(planning_domain)
     grammar = parse_grammar("((c_0 (c_top))(n_0 (n_count c_0)))", planning_domain.domain(), grammar_repository)
     cnf_repository = cnf_grammar.ConstructorRepository(planning_domain)

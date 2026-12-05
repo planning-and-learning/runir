@@ -127,10 +127,10 @@ public:
     template<RelationChange S, RelationChange E, RelationChange T>
     void update(const S& sources, const E& edges, const T& targets);
 
-    [[nodiscard]] ygg::FreeRelationBuilderView get_result() const&;
-    [[nodiscard]] ygg::FreeRelationBuilderView get_result() const&& = delete;
-    [[nodiscard]] const Delta& get_delta() const&;
-    [[nodiscard]] const Delta& get_delta() const&& = delete;
+    [[nodiscard]] ygg::FreeRelationBuilderView result() const&;
+    [[nodiscard]] ygg::FreeRelationBuilderView result() const&& = delete;
+    [[nodiscard]] const Delta& delta() const&;
+    [[nodiscard]] const Delta& delta() const&& = delete;
     /// Retained storage, including inactive reusable source arrays; excludes the plan.
     [[nodiscard]] size_t memory_usage() const;
 };
@@ -381,7 +381,7 @@ public:
     {
         m_evaluator.initialize(sources, edges, targets);
         m_counts.clear();
-        count(m_evaluator.get_result(), true);
+        count(m_evaluator.result(), true);
     }
 
     /// Apply one complete batch of input changes, as DistanceEvaluator::update.
@@ -389,13 +389,13 @@ public:
     void update(const S& sources, const E& edges, const T& targets)
     {
         m_evaluator.update(sources, edges, targets);
-        const auto [added, removed] = m_evaluator.get_delta().change();
+        const auto [added, removed] = m_evaluator.delta().change();
         count(removed, false);
         count(added, true);
     }
 
     /// uint_t's maximum if no target is reachable.
-    [[nodiscard]] ygg::uint_t get_result() const noexcept
+    [[nodiscard]] ygg::uint_t result() const noexcept
     {
         const auto it = std::ranges::find_if(m_counts, [](size_t count) { return count > 0; });
         return it == m_counts.end() ? std::numeric_limits<ygg::uint_t>::max() : static_cast<ygg::uint_t>(it - m_counts.begin());

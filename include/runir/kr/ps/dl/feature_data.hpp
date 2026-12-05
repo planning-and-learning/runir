@@ -61,9 +61,7 @@ struct data<runir::kr::ps::ConcreteFeature<Family, FeatureTag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &data::feature>, urd::field<"symbol", &data::symbol>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::feature, &data::symbol> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::feature, &data::symbol> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::ps::ConcreteFeature<Family, FeatureTag>> key() const noexcept
     { return urd::key<runir::kr::ps::ConcreteFeature<Family, FeatureTag>>(index); }

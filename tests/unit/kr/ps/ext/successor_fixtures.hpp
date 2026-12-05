@@ -21,7 +21,7 @@ namespace runir::tests
 template<tyr::TaskKind Kind>
 auto initial_planning_node(const kr::ps::ext::SuccessorExpander<Kind>& expander)
 {
-    auto& search = *expander.get_task_context()->search_context;
+    auto& search = *expander.task_context()->search_context;
     return runir::datasets::initial_node(search);
 }
 
@@ -65,8 +65,8 @@ auto collect_steps(
 template<tyr::TaskKind Kind>
 bool is_planning_goal(const kr::ps::ext::SuccessorExpander<Kind>& expander, const tyr::planning::SharedStateBuilderView<Kind>& state)
 {
-    const auto& task = *expander.get_task_context()->search_context->task;
-    auto goal = tyr::planning::ConjunctiveGoalStrategy<Kind>(expander.get_task_context()->search_context->task);
+    const auto& task = *expander.task_context()->search_context->task;
+    auto goal = tyr::planning::ConjunctiveGoalStrategy<Kind>(expander.task_context()->search_context->task);
     return goal.is_static_goal_satisfied(task) && goal.is_dynamic_goal_satisfied(initial_planning_node(expander).state(), state);
 }
 

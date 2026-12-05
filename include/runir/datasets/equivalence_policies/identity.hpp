@@ -19,7 +19,7 @@ template<>
 struct EquivalencePolicy<IdentityEquivalenceTag>
 {
     template<tyr::TaskKind Kind, std::invocable Allocate>
-    StateGraphVertexRef get_or_create_representative(const StateGraphVertexCandidate<Kind>& /*candidate*/, Allocate allocate)
+    StateGraphVertexRef representative(const StateGraphVertexCandidate<Kind>& /*candidate*/, Allocate allocate)
     { return allocate(); }
 };
 

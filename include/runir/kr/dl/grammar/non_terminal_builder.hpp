@@ -11,8 +11,8 @@
 
 #include <boost/mp11/list.hpp>
 #include <optional>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -44,8 +44,6 @@ struct builder<runir::kr::dl::grammar::NonTerminal<Category>, C>
     urd::flat_string name;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::name> {}; }
 };
 
 }  // namespace urd

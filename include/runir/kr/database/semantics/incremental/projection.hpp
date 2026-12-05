@@ -74,10 +74,10 @@ public:
     template<RelationChange C>
     void update(const C& change, Workspace& workspace);
 
-    [[nodiscard]] ygg::FreeRelationBuilderView get_result() const&;
-    [[nodiscard]] ygg::FreeRelationBuilderView get_result() const&& = delete;
-    [[nodiscard]] const Delta& get_delta() const&;
-    [[nodiscard]] const Delta& get_delta() const&& = delete;
+    [[nodiscard]] ygg::FreeRelationBuilderView result() const&;
+    [[nodiscard]] ygg::FreeRelationBuilderView result() const&& = delete;
+    [[nodiscard]] const Delta& delta() const&;
+    [[nodiscard]] const Delta& delta() const&& = delete;
 
     /// Retained working storage; excludes the immutable plan and caller workspace.
     [[nodiscard]] size_t memory_usage() const;

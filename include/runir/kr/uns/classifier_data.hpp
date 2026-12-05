@@ -49,9 +49,7 @@ struct data<runir::kr::uns::ClassifierLiteral>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &data::feature>, urd::field<"polarity", &data::polarity>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::feature, &data::polarity> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::feature, &data::polarity> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::uns::ClassifierLiteral> key() const noexcept { return urd::key<runir::kr::uns::ClassifierLiteral>(index); }
 };
@@ -75,9 +73,7 @@ struct data<runir::kr::uns::ClassifierClause>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"literals", &data::literals>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::literals> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::literals> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::uns::ClassifierClause> key() const noexcept { return urd::key<runir::kr::uns::ClassifierClause>(index); }
 };
@@ -112,9 +108,7 @@ struct data<runir::kr::uns::Classifier>
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"symbol", &data::symbol>, urd::field<"features", &data::features>, urd::field<"clauses", &data::clauses>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::symbol, &data::features, &data::clauses> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::symbol, &data::features, &data::clauses> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::uns::Classifier> key() const noexcept { return urd::key<runir::kr::uns::Classifier>(index); }
 };

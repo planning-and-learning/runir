@@ -9,8 +9,8 @@
 #include "runir/kr/ps/dl/feature_view.hpp"
 
 #include <optional>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -27,8 +27,6 @@ struct builder<runir::kr::ps::ConcreteFeature<Family, FeatureTag>, C>
     urd::flat_string symbol;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &builder::feature>, urd::field<"symbol", &builder::symbol>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::feature, &builder::symbol> {}; }
 };
 
 }  // namespace urd

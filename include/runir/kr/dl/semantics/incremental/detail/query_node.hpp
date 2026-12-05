@@ -38,7 +38,7 @@ public:
     QueryNode(DatalogProgramView program, GraphBuilder<Kind>& graph) : m_operation(QueryProgramEvaluator<Kind>(program, graph, m_dependencies)) {}
 
     /// The operation of a program node, if this is one.
-    [[nodiscard]] const QueryProgramEvaluator<Kind>* get_program() const noexcept { return std::get_if<QueryProgramEvaluator<Kind>>(&m_operation); }
+    [[nodiscard]] const QueryProgramEvaluator<Kind>* program() const noexcept { return std::get_if<QueryProgramEvaluator<Kind>>(&m_operation); }
 
     [[nodiscard]] std::optional<QueryView<>> get_expression() const noexcept { return m_expression; }
 
@@ -47,7 +47,7 @@ public:
     [[nodiscard]] bool lifts(EvaluationIndex<Category> argument, std::span<const ygg::ColumnLayout> columns) const
     {
         const auto* lifted = std::get_if<QueryFromDenotationEvaluator<Kind, Category>>(&m_operation);
-        return !m_expression && lifted && lifted->argument == argument && std::ranges::equal(lifted->result->view().columns(), columns);
+        return !m_expression && lifted && lifted->argument == argument && std::ranges::equal(lifted->m_result->view().columns(), columns);
     }
 
     template<StateEvaluationContextConcept<Kind> Context>
@@ -56,8 +56,8 @@ public:
 
     [[nodiscard]] std::span<const ygg::uint_t> get_dependencies() const noexcept { return m_dependencies; }
 
-    [[nodiscard]] ygg::FreeRelationBuilderView get_result() const;
-    [[nodiscard]] const runir::kr::database::incremental::Delta& get_delta() const;
+    [[nodiscard]] ygg::FreeRelationBuilderView result() const;
+    [[nodiscard]] const runir::kr::database::incremental::Delta& delta() const;
 
 private:
     using Operation = std::variant<QueryStaticEvaluator<Kind>,
@@ -103,15 +103,15 @@ void QueryNode<Kind>::update(EvaluationGraph<Kind>& graph, const Delta& delta, r
 }
 
 template<tyr::TaskKind Kind>
-ygg::FreeRelationBuilderView QueryNode<Kind>::get_result() const
+ygg::FreeRelationBuilderView QueryNode<Kind>::result() const
 {
-    return std::visit([](const auto& operation) -> ygg::FreeRelationBuilderView { return operation.get_result(); }, m_operation);
+    return std::visit([](const auto& operation) -> ygg::FreeRelationBuilderView { return operation.result(); }, m_operation);
 }
 
 template<tyr::TaskKind Kind>
-const runir::kr::database::incremental::Delta& QueryNode<Kind>::get_delta() const
+const runir::kr::database::incremental::Delta& QueryNode<Kind>::delta() const
 {
-    return std::visit([](const auto& operation) -> const auto& { return operation.get_delta(); }, m_operation);
+    return std::visit([](const auto& operation) -> const auto& { return operation.delta(); }, m_operation);
 }
 
 template<tyr::TaskKind Kind>

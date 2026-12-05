@@ -38,9 +38,7 @@ struct data<runir::kr::dl::cnf_grammar::SubstitutionRule<Category>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"lhs", &data::lhs>, urd::field<"rhs", &data::rhs>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::lhs, &data::rhs> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::lhs, &data::rhs> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::cnf_grammar::SubstitutionRule<Category>> key() const noexcept
     { return urd::key<runir::kr::dl::cnf_grammar::SubstitutionRule<Category>>(index); }

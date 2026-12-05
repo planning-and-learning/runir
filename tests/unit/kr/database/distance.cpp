@@ -91,9 +91,9 @@ void expect_delta(const kr::database::incremental::DistanceEvaluator& evaluator,
     for (const auto& row : before)
         if (!after.contains(row))
             removed.insert(row);
-    EXPECT_EQ(rows(evaluator.get_result()), after);
-    EXPECT_EQ(rows(evaluator.get_delta().change().first), added);
-    EXPECT_EQ(rows(evaluator.get_delta().change().second), removed);
+    EXPECT_EQ(rows(evaluator.result()), after);
+    EXPECT_EQ(rows(evaluator.delta().change().first), added);
+    EXPECT_EQ(rows(evaluator.delta().change().second), removed);
 }
 
 template<typename Set>
@@ -165,9 +165,9 @@ TEST(YggdrasilTests, DatabaseDistanceAcceptsInternedViewsWithoutRetainingInputOw
     evaluator.update(std::pair { borrow(sources), borrow(sources) },
                      std::pair { borrow(edges), borrow(edges) },
                      std::pair { borrow(targets), borrow(targets) });
-    EXPECT_EQ(rows(evaluator.get_result()), rows(borrow(result)));
-    EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
-    EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
+    EXPECT_EQ(rows(evaluator.result()), rows(borrow(result)));
+    EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
 }
 
 TEST(YggdrasilTests, DatabaseDistancePlansValidateSchemasAndOutputsMustNotAlias)
@@ -191,17 +191,17 @@ TEST(YggdrasilTests, DatabaseDistancePlansValidateSchemasAndOutputsMustNotAlias)
 
     kr::database::incremental::DistanceEvaluator evaluator(scratch(), plan);
     Change source_delta(sources.columns()), edge_delta(edges.columns()), target_delta(targets.columns());
-    EXPECT_THROW((void) evaluator.get_result(), std::logic_error);
-    EXPECT_THROW((void) evaluator.get_delta(), std::logic_error);
+    EXPECT_THROW((void) evaluator.result(), std::logic_error);
+    EXPECT_THROW((void) evaluator.delta(), std::logic_error);
     EXPECT_THROW(evaluator.update(source_delta.change(), edge_delta.change(), target_delta.change()), std::logic_error);
     evaluator.initialize(borrow(sources), borrow(edges), borrow(targets));
     source_delta.added.insert(std::array { ygg::encode_value(static_cast<ygg::uint_t>(2)) });
     source_delta.removed.insert(std::array { ygg::encode_value(static_cast<ygg::uint_t>(2)) });
     EXPECT_THROW(evaluator.update(source_delta.change(), edge_delta.change(), target_delta.change()), std::invalid_argument);
-    EXPECT_EQ(rows(evaluator.get_result()), rows(borrow(output)));
+    EXPECT_EQ(rows(evaluator.result()), rows(borrow(output)));
     source_delta.clear();
     evaluator.update(source_delta.change(), edge_delta.change(), target_delta.change());
-    EXPECT_EQ(rows(evaluator.get_result()), rows(borrow(output)));
+    EXPECT_EQ(rows(evaluator.result()), rows(borrow(output)));
 }
 
 TEST(YggdrasilTests, DatabaseDistanceRejectsChangesThatAreNotActualSetChanges)
@@ -230,11 +230,11 @@ TEST(YggdrasilTests, DatabaseDistanceRejectsChangesThatAreNotActualSetChanges)
                 (removing ? dt.removed : dt.added).insert(std::array { ygg::encode_value(static_cast<ygg::uint_t>(removing ? 7 : 2)) });
             // Invalid changes are rejected before mutation, so the previous evaluation remains.
             EXPECT_THROW(evaluator.update(ds.change(), de.change(), dt.change()), std::invalid_argument);
-            EXPECT_EQ(rows(evaluator.get_result()), (Results { { 1, 2, 1 } }));
-            EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty() && evaluator.get_delta().removed->view().rows().empty());
+            EXPECT_EQ(rows(evaluator.result()), (Results { { 1, 2, 1 } }));
+            EXPECT_TRUE(evaluator.delta().added->view().rows().empty() && evaluator.delta().removed->view().rows().empty());
         }
     evaluator.initialize(borrow(sources), borrow(edges), borrow(targets));
-    EXPECT_EQ(rows(evaluator.get_result()), (Results { { 1, 2, 1 } }));
+    EXPECT_EQ(rows(evaluator.result()), (Results { { 1, 2, 1 } }));
 }
 
 TEST(YggdrasilTests, DatabaseDistanceRepairsAlternateShortestPathsAndDisconnectsCycles)
@@ -249,7 +249,7 @@ TEST(YggdrasilTests, DatabaseDistanceRepairsAlternateShortestPathsAndDisconnects
     evaluator.initialize(borrow(sources), borrow(edges), borrow(targets));
     Change ds(sources.columns()), de(edges.columns()), dt(targets.columns());
     const Results initial { { 0, 3, 2 }, { 0, 4, 3 } };
-    EXPECT_EQ(rows(evaluator.get_result()), initial);
+    EXPECT_EQ(rows(evaluator.result()), initial);
     de.removed.insert(std::array { ygg::encode_value(static_cast<ygg::uint_t>(0)), ygg::encode_value(static_cast<ygg::uint_t>(1)) });
     evaluator.update(ds.change(), de.change(), dt.change());
     expect_delta(evaluator, initial, initial);
@@ -372,7 +372,7 @@ TEST(YggdrasilTests, DatabaseDistanceRepairsUnreachableCyclesSelfLoopsAndEdgesIn
         fill(de.removed, removed);
         evaluator.update(ds.change(), de.change(), dt.change());
         expect_delta(evaluator, before, reference(source_set, edge_set, target_set, 7));
-        EXPECT_TRUE(evaluator.get_result().contains(
+        EXPECT_TRUE(evaluator.result().contains(
             std::array { ygg::encode_value(ygg::uint_t(0)), ygg::encode_value(ygg::uint_t(0)), ygg::encode_value(ygg::uint_t(0)) }));
     }
 }
@@ -424,22 +424,22 @@ TEST(YggdrasilTests, DatabaseDistanceMixedTupleTypesShareCanonicalVertices)
     Change ds(sources.columns()), de(edges.columns()), dt(targets.columns());
     de.removed.insert(values_of(borrow(edges).row(0)));
     evaluator.update(ds.change(), de.change(), dt.change());
-    EXPECT_EQ(evaluator.get_result().rows().size(), 1);
-    EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
-    ASSERT_EQ(evaluator.get_delta().removed->view().rows().size(), 1);
-    EXPECT_TRUE(evaluator.get_delta().removed->view().contains(std::array { ygg::encode_value(ygg::uint_t(7)),
-                                                                            ygg::encode_value(0.0),
-                                                                            ygg::encode_value(true),
-                                                                            ygg::encode_value(ygg::uint_t(8)),
-                                                                            ygg::encode_value(1.5),
-                                                                            ygg::encode_value(false),
-                                                                            ygg::encode_value(ygg::uint_t(1)) }));
+    EXPECT_EQ(evaluator.result().rows().size(), 1);
+    EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
+    ASSERT_EQ(evaluator.delta().removed->view().rows().size(), 1);
+    EXPECT_TRUE(evaluator.delta().removed->view().contains(std::array { ygg::encode_value(ygg::uint_t(7)),
+                                                                        ygg::encode_value(0.0),
+                                                                        ygg::encode_value(true),
+                                                                        ygg::encode_value(ygg::uint_t(8)),
+                                                                        ygg::encode_value(1.5),
+                                                                        ygg::encode_value(false),
+                                                                        ygg::encode_value(ygg::uint_t(1)) }));
     evaluator.update(std::pair { borrow(ds.removed), borrow(ds.added) },
                      std::pair { borrow(de.removed), borrow(de.added) },
                      std::pair { borrow(dt.removed), borrow(dt.added) });
-    EXPECT_EQ(evaluator.get_result().rows().size(), 2);
+    EXPECT_EQ(evaluator.result().rows().size(), 2);
     for (size_t i = 0; i < result.size(); ++i)
-        EXPECT_TRUE(evaluator.get_result().contains(values_of(borrow(result).row(i))));
+        EXPECT_TRUE(evaluator.result().contains(values_of(borrow(result).row(i))));
 }
 
 TEST(YggdrasilTests, DatabaseDistanceNullaryTuplesUseTheSingleEmptyVertex)
@@ -456,14 +456,14 @@ TEST(YggdrasilTests, DatabaseDistanceNullaryTuplesUseTheSingleEmptyVertex)
     RelationBuilder empty, truth;
     truth.insert(std::array<ygg::Value, 0> {});
     evaluator.update(std::pair { borrow(truth), borrow(empty) }, std::pair { borrow(empty), borrow(empty) }, std::pair { borrow(empty), borrow(empty) });
-    ASSERT_EQ(evaluator.get_result().rows().size(), 1);
-    EXPECT_TRUE(evaluator.get_result().contains(std::array { ygg::encode_value(ygg::uint_t(0)) }));
+    ASSERT_EQ(evaluator.result().rows().size(), 1);
+    EXPECT_TRUE(evaluator.result().contains(std::array { ygg::encode_value(ygg::uint_t(0)) }));
     evaluator.update(std::pair { borrow(empty), borrow(empty) }, std::pair { borrow(truth), borrow(empty) }, std::pair { borrow(empty), borrow(empty) });
-    EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
-    EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
     evaluator.update(std::pair { borrow(empty), borrow(truth) }, std::pair { borrow(empty), borrow(truth) }, std::pair { borrow(empty), borrow(empty) });
-    EXPECT_TRUE(evaluator.get_result().rows().empty());
-    EXPECT_TRUE(evaluator.get_delta().removed->view().contains(std::array { ygg::encode_value(ygg::uint_t(0)) }));
+    EXPECT_TRUE(evaluator.result().rows().empty());
+    EXPECT_TRUE(evaluator.delta().removed->view().contains(std::array { ygg::encode_value(ygg::uint_t(0)) }));
     sources.insert(std::array<ygg::Value, 0> {});
     kr::database::DistanceWorkspace workspace(plan);
     kr::database::distance(borrow(sources), borrow(edges), borrow(targets), plan, output, workspace);
@@ -480,7 +480,7 @@ TEST(YggdrasilTests, DatabaseDistanceGrowsTheSharedDictionaryAndResetsToASmaller
     kr::database::incremental::DistanceEvaluator evaluator(scratch(), plan);
     evaluator.initialize(borrow(sources), borrow(edges), borrow(targets));
     const Results initial { { 1, 1, 0 } };
-    EXPECT_EQ(rows(evaluator.get_result()), initial);
+    EXPECT_EQ(rows(evaluator.result()), initial);
     Change ds(sources.columns()), de(edges.columns()), dt(targets.columns());
     fill(ds.added, Vertices { 33, 65 });
     fill(dt.added, Vertices { 80, 97 });
@@ -503,9 +503,9 @@ TEST(YggdrasilTests, DatabaseDistanceGrowsTheSharedDictionaryAndResetsToASmaller
     fill(targets, Vertices { 3 });
     evaluator.initialize(borrow(sources), borrow(edges), borrow(targets));
     const Results smaller { { 2, 3, 1 } };
-    EXPECT_EQ(rows(evaluator.get_result()), smaller);
-    EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
-    EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
+    EXPECT_EQ(rows(evaluator.result()), smaller);
+    EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
     ds.clear();
     de.clear();
     dt.clear();
@@ -549,9 +549,9 @@ TEST(YggdrasilTests, DatabaseDistanceMovesRetainedRepairStorageAndResetsAfterwar
     fill(targets, Vertices { 20, 21, 22 });
     assigned.initialize(borrow(sources), borrow(edges), borrow(targets));
     const Results reset { { 20, 20, 0 }, { 20, 21, 1 } };
-    EXPECT_EQ(rows(assigned.get_result()), reset);
-    EXPECT_TRUE(assigned.get_delta().added->view().rows().empty());
-    EXPECT_TRUE(assigned.get_delta().removed->view().rows().empty());
+    EXPECT_EQ(rows(assigned.result()), reset);
+    EXPECT_TRUE(assigned.delta().added->view().rows().empty());
+    EXPECT_TRUE(assigned.delta().removed->view().rows().empty());
     fill(de.added, Edges { { 21, 22 } });
     assigned.update(ds.change(), de.change(), dt.change());
     expect_delta(assigned, reset, Results { { 20, 20, 0 }, { 20, 21, 1 }, { 20, 22, 2 } });
@@ -676,7 +676,7 @@ TEST(YggdrasilTests, DatabaseMinDistanceAggregatesTheDistanceColumnFullAndIncrem
             changes(dt, before_targets, t);
             evaluator.update(ds.change(), de.change(), dt.change());
         }
-        EXPECT_EQ(evaluator.get_result(), expected) << "incremental, step " << step;
+        EXPECT_EQ(evaluator.result(), expected) << "incremental, step " << step;
         before_sources = s;
         before_edges = e;
         before_targets = t;

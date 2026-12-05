@@ -31,7 +31,7 @@ public:
     explicit EquivalencePolicy(ColorRepository& colors) : m_colors(colors) {}
 
     template<tyr::TaskKind Kind, std::invocable Allocate>
-    StateGraphVertexRef get_or_create_representative(const StateGraphVertexCandidate<Kind>& candidate, Allocate allocate)
+    StateGraphVertexRef representative(const StateGraphVertexCandidate<Kind>& candidate, Allocate allocate)
     {
         auto object_graph = create_object_graph(candidate.state, m_colors);
         auto certificate = vefr::canonical_form(*object_graph, [&](VertexIndex v) { return object_graph->vertex_value(v).index(); });

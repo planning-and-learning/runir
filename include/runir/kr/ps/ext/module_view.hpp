@@ -115,7 +115,13 @@ public:
     }
 
     static constexpr auto functions() noexcept
-    { return urd::Functions<urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::ps::ext::syntactic_complexity)>> {}; }
+    {
+        // syntactic_complexity() where it is defined: a stored view's (index_view).
+        if constexpr (urd::Indexed<V>)
+            return urd::Functions<urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::ps::ext::syntactic_complexity)>> {};
+        else
+            return urd::Functions<> {};
+    }
 };
 }  // namespace urd
 

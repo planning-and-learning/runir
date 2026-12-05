@@ -553,8 +553,7 @@ TEST(DatabaseDatalog, EvaluatorEqualsNaiveEvaluation)
         evaluator.evaluate(std::array { borrow(e), borrow(v) });
         const Interpreter expected(fixture.program, inputs);
         for (size_t i = 0; i < fixture.outputs.size(); ++i)
-            EXPECT_EQ(tuples_of(evaluator.get_result(i)), expected.get(fixture.outputs[i].id()))
-                << "trial " << trial << ", relation " << fixture.outputs[i].id();
+            EXPECT_EQ(tuples_of(evaluator.result(i)), expected.get(fixture.outputs[i].id())) << "trial " << trial << ", relation " << fixture.outputs[i].id();
     }
 }
 
@@ -591,7 +590,7 @@ TEST(DatabaseDatalog, EvaluatorUpdatesEqualNaiveEvaluationAfterEveryBatch)
         std::vector<Tuples> before;
         before.reserve(fixture.outputs.size());
         for (size_t i = 0; i < fixture.outputs.size(); ++i)
-            before.push_back(tuples_of(evaluator.get_result(i)));
+            before.push_back(tuples_of(evaluator.result(i)));
         const auto ea = relation_of(added[0], 2), er = relation_of(removed[0], 2), va = relation_of(added[1], 1), vr = relation_of(removed[1], 1);
         evaluator.update(std::array { Change { borrow(ea), borrow(er) }, Change { borrow(va), borrow(vr) } });
         for (size_t slot = 0; slot < 2; ++slot)
@@ -605,12 +604,12 @@ TEST(DatabaseDatalog, EvaluatorUpdatesEqualNaiveEvaluationAfterEveryBatch)
         {
             const auto relation = fixture.outputs[i].id();
             const auto& after = expected.get(relation);
-            ASSERT_EQ(tuples_of(evaluator.get_result(i)), after) << "batch " << batch << ", relation " << relation;
+            ASSERT_EQ(tuples_of(evaluator.result(i)), after) << "batch " << batch << ", relation " << relation;
             Tuples gained, lost;
             std::ranges::set_difference(after, before[i], std::inserter(gained, gained.end()));
             std::ranges::set_difference(before[i], after, std::inserter(lost, lost.end()));
-            EXPECT_EQ(tuples_of(evaluator.get_delta(i).added), gained) << "batch " << batch << ", relation " << relation;
-            EXPECT_EQ(tuples_of(evaluator.get_delta(i).removed), lost) << "batch " << batch << ", relation " << relation;
+            EXPECT_EQ(tuples_of(evaluator.delta(i).added), gained) << "batch " << batch << ", relation " << relation;
+            EXPECT_EQ(tuples_of(evaluator.delta(i).removed), lost) << "batch " << batch << ", relation " << relation;
         }
     }
 }
@@ -623,7 +622,7 @@ TEST(DatabaseDatalog, EvaluatorReadsOnlyWhatItsOutputsDependOn)
     const std::vector<Tuples> inputs { { { 0, 1 }, { 1, 2 }, { 2, 0 } }, {} };
     const auto e = relation_of(inputs[0], 2), wrong = relation_of({ { 0, 0, 0 } }, 3);
     evaluator.evaluate(std::array { borrow(e), borrow(wrong) });
-    EXPECT_EQ(tuples_of(evaluator.get_result()), Interpreter(fixture.program, inputs).get(fixture.tc.id()));
+    EXPECT_EQ(tuples_of(evaluator.result()), Interpreter(fixture.program, inputs).get(fixture.tc.id()));
 }
 
 TEST(DatabaseDatalog, DeleteAndRederiveDropsRowsThatOnlySupportEachOther)
@@ -637,21 +636,21 @@ TEST(DatabaseDatalog, DeleteAndRederiveDropsRowsThatOnlySupportEachOther)
     dl::Evaluator evaluator(scratch(), program, std::array { reach });
     const auto edges = relation_of({ { a, b }, { b, c }, { c, b }, { d, c } }, 2), starts = relation_of({ { a } }, 1);
     evaluator.initialize(std::array { borrow(edges), borrow(starts) });
-    EXPECT_EQ(tuples_of(evaluator.get_result()), (Tuples { { a }, { b }, { c } }));
+    EXPECT_EQ(tuples_of(evaluator.result()), (Tuples { { a }, { b }, { c } }));
     const auto none2 = relation_of({}, 2), none1 = relation_of({}, 1);
     // Removing a -> b leaves b and c supporting each other only: both go.
     const auto cut = relation_of({ { a, b } }, 2);
     evaluator.update(std::array { Change { borrow(none2), borrow(cut) }, Change { borrow(none1), borrow(none1) } });
-    EXPECT_EQ(tuples_of(evaluator.get_result()), (Tuples { { a } }));
-    EXPECT_EQ(tuples_of(evaluator.get_delta().removed->view()), (Tuples { { b }, { c } }));
+    EXPECT_EQ(tuples_of(evaluator.result()), (Tuples { { a } }));
+    EXPECT_EQ(tuples_of(evaluator.delta().removed->view()), (Tuples { { b }, { c } }));
     // Starting from d as well, then cutting a's other edge: c and b are rederived through d.
     const auto from_d = relation_of({ { d } }, 1);
     evaluator.update(std::array { Change { borrow(cut), borrow(none2) }, Change { borrow(from_d), borrow(none1) } });
-    EXPECT_EQ(tuples_of(evaluator.get_result()), (Tuples { { a }, { b }, { c }, { d } }));
+    EXPECT_EQ(tuples_of(evaluator.result()), (Tuples { { a }, { b }, { c }, { d } }));
     evaluator.update(std::array { Change { borrow(none2), borrow(cut) }, Change { borrow(none1), borrow(none1) } });
-    EXPECT_EQ(tuples_of(evaluator.get_result()), (Tuples { { a }, { b }, { c }, { d } }));
-    EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
-    EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
+    EXPECT_EQ(tuples_of(evaluator.result()), (Tuples { { a }, { b }, { c }, { d } }));
+    EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
 }
 
 TEST(DatabaseDatalog, WeightedGoalStopsAtTheLeastTarget)
@@ -720,7 +719,7 @@ TEST(DatabaseDatalog, WeightedGoalStopsAtTheLeastTarget)
                                           Change { borrow(added[1]), borrow(removed[1]) },
                                           Change { borrow(added[2]), borrow(removed[2]) } });
         }
-        EXPECT_EQ(tuples_of(evaluator.get_result()), expected.get(1)) << "trial " << trial;
+        EXPECT_EQ(tuples_of(evaluator.result()), expected.get(1)) << "trial " << trial;
         current = inputs;
         if (trial % 2 == 0)
         {
@@ -775,7 +774,7 @@ TEST(DatabaseDatalog, WeightedGoalSearchesWithAHeuristicFromStaticRules)
             const auto s = relation_of(inputs[1], 1), t = relation_of(inputs[2], 1), o = relation_of(inputs[3], 1);
             evaluator.evaluate(std::array { borrow(edge_relation), borrow(s), borrow(t), borrow(o) });
             const Interpreter expected(program, inputs);
-            EXPECT_EQ(tuples_of(evaluator.get_result()), expected.get(1)) << "graph " << graph << ", trial " << trial;
+            EXPECT_EQ(tuples_of(evaluator.result()), expected.get(1)) << "graph " << graph << ", trial " << trial;
         }
     }
 }
@@ -856,7 +855,7 @@ TEST(DatabaseDatalog, WeightedGoalStopsEachKeyAtItsLeastTarget)
                                               Change { borrow(added[2]), borrow(removed[2]) },
                                               Change { borrow(added[3]), borrow(removed[3]) } });
             }
-            EXPECT_EQ(tuples_of(evaluator.get_result()), expected.get(1)) << "graph " << graph << ", trial " << trial;
+            EXPECT_EQ(tuples_of(evaluator.result()), expected.get(1)) << "graph " << graph << ", trial " << trial;
             current = inputs;
         }
     }
@@ -915,7 +914,7 @@ TEST(DatabaseDatalog, WeightedGoalSearchesWithProjectionsOfTheTargets)
             const auto s = relation_of(inputs[2], 2), t = relation_of(inputs[3], 1), o = relation_of(inputs[4], 1);
             evaluator.evaluate(std::array { borrow(e_relation), borrow(f_relation), borrow(s), borrow(t), borrow(o) });
             const Interpreter expected(program, inputs);
-            EXPECT_EQ(tuples_of(evaluator.get_result()), expected.get(1)) << "graph " << graph << ", trial " << trial;
+            EXPECT_EQ(tuples_of(evaluator.result()), expected.get(1)) << "graph " << graph << ", trial " << trial;
         }
     }
 }
@@ -964,7 +963,7 @@ TEST(DatabaseDatalog, UnitWeightedGoalReusesItsSearchesAcrossUpdates)
                                           borrow(relation_of(current[1], 2)),
                                           borrow(relation_of(current[2], 2)),
                                           borrow(relation_of(current[3], 1)) });
-        EXPECT_EQ(tuples_of(evaluator.get_result()), Interpreter(program, current).get(1)) << "graph " << graph;
+        EXPECT_EQ(tuples_of(evaluator.result()), Interpreter(program, current).get(1)) << "graph " << graph;
         for (size_t trial = 0; trial < 60; ++trial)
         {
             auto inputs = current;
@@ -992,7 +991,7 @@ TEST(DatabaseDatalog, UnitWeightedGoalReusesItsSearchesAcrossUpdates)
                                           Change { borrow(added[1]), borrow(removed[1]) },
                                           Change { borrow(added[2]), borrow(removed[2]) },
                                           Change { borrow(added[3]), borrow(removed[3]) } });
-            EXPECT_EQ(tuples_of(evaluator.get_result()), Interpreter(program, inputs).get(1)) << "graph " << graph << ", trial " << trial;
+            EXPECT_EQ(tuples_of(evaluator.result()), Interpreter(program, inputs).get(1)) << "graph " << graph << ", trial " << trial;
             current = inputs;
         }
     }
@@ -1046,7 +1045,7 @@ TEST(DatabaseDatalog, UnitWeightedGoalWhoseWeightIsNotReadUnderUpdates)
                                           borrow(relation_of(current[1], 2)),
                                           borrow(relation_of(current[2], 2)),
                                           borrow(relation_of(current[3], 1)) });
-        EXPECT_EQ(tuples_of(evaluator.get_result()), Interpreter(program, current).get(2)) << "graph " << graph;
+        EXPECT_EQ(tuples_of(evaluator.result()), Interpreter(program, current).get(2)) << "graph " << graph;
         for (size_t trial = 0; trial < 60; ++trial)
         {
             auto inputs = current;
@@ -1074,7 +1073,7 @@ TEST(DatabaseDatalog, UnitWeightedGoalWhoseWeightIsNotReadUnderUpdates)
                                           Change { borrow(added[1]), borrow(removed[1]) },
                                           Change { borrow(added[2]), borrow(removed[2]) },
                                           Change { borrow(added[3]), borrow(removed[3]) } });
-            EXPECT_EQ(tuples_of(evaluator.get_result()), Interpreter(program, inputs).get(2)) << "graph " << graph << ", trial " << trial;
+            EXPECT_EQ(tuples_of(evaluator.result()), Interpreter(program, inputs).get(2)) << "graph " << graph << ", trial " << trial;
             current = inputs;
         }
     }
@@ -1181,8 +1180,8 @@ TEST(DatabaseDatalog, MustPassProbesUnderUpdates)
         };
         const auto relations = read(current);
         evaluator.initialize(std::array { borrow(relations[0]), borrow(relations[1]), borrow(relations[2]), borrow(relations[3]), borrow(relations[4]) });
-        EXPECT_EQ(tuples_of(evaluator.get_result()), Interpreter(program, current).get(5)) << "graph " << graph;
-        EXPECT_EQ(tuples_of(evaluator.get_result()), must_pass_of(current)) << "graph " << graph;
+        EXPECT_EQ(tuples_of(evaluator.result()), Interpreter(program, current).get(5)) << "graph " << graph;
+        EXPECT_EQ(tuples_of(evaluator.result()), must_pass_of(current)) << "graph " << graph;
         for (size_t trial = 0; trial < 40; ++trial)
         {
             auto inputs = current;
@@ -1211,7 +1210,7 @@ TEST(DatabaseDatalog, MustPassProbesUnderUpdates)
                                           Change { borrow(added[2]), borrow(removed[2]) },
                                           Change { borrow(added[3]), borrow(removed[3]) },
                                           Change { borrow(added[4]), borrow(removed[4]) } });
-            const auto result = tuples_of(evaluator.get_result());
+            const auto result = tuples_of(evaluator.result());
             EXPECT_EQ(result, Interpreter(program, inputs).get(5)) << "graph " << graph << ", trial " << trial;
             EXPECT_EQ(result, must_pass_of(inputs)) << "graph " << graph << ", trial " << trial;
             must_pass_rows += result.size();
@@ -1237,12 +1236,12 @@ TEST(DatabaseDatalog, DeleteAndRederiveKeepsRowsWithAnotherDerivation)
     path.insert({ 190, 195 });
     const auto edges = relation_of(path, 2), starts = relation_of({ { 0 } }, 1);
     evaluator.initialize(std::array { borrow(edges), borrow(starts) });
-    EXPECT_EQ(evaluator.get_result().rows().size(), n);
+    EXPECT_EQ(evaluator.result().rows().size(), n);
     const auto none2 = relation_of({}, 2), none1 = relation_of({}, 1), cut = relation_of({ { 192, 193 } }, 2);
     evaluator.update(std::array { Change { borrow(none2), borrow(cut) }, Change { borrow(none1), borrow(none1) } });
-    EXPECT_EQ(tuples_of(evaluator.get_delta().removed->view()), (Tuples { { 193 }, { 194 } }));
-    EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
-    EXPECT_EQ(evaluator.get_result().rows().size(), n - 2);
+    EXPECT_EQ(tuples_of(evaluator.delta().removed->view()), (Tuples { { 193 }, { 194 } }));
+    EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
+    EXPECT_EQ(evaluator.result().rows().size(), n - 2);
 }
 
 /// Object columns are read as their index, so that relations of object rows are inputs; other column types are rejected.
@@ -1264,7 +1263,7 @@ TEST(DatabaseDatalog, ReadsObjectColumnsAsTheirIndex)
         objects->insert(std::span<const ygg::Value>(values));
     }
     evaluator.evaluate(std::array { borrow(objects) });
-    EXPECT_EQ(tuples_of(evaluator.get_result()), (Tuples { { 3, 5 }, { 5, 8 } }));
+    EXPECT_EQ(tuples_of(evaluator.result()), (Tuples { { 3, 5 }, { 5, 8 } }));
 
     const auto doubles = std::array { ygg::ColumnLayout { urd::index<ygg::Column>(0), ygg::type_id<double> },
                                       ygg::ColumnLayout { urd::index<ygg::Column>(1), ygg::type_id<double> } };

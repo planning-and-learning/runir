@@ -53,8 +53,8 @@ void expect_delta(const kr::database::incremental::Delta& actual, const Relation
 TEST(YggdrasilTests, DatabaseTypedProjectionConsolidatesWitnessesAndUndoesMixedChanges)
 {
     const std::vector<ygg::ColumnLayout> columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
-                                                              { ColumnIndex(2), ygg::type_id<double> },
-                                                              { ColumnIndex(3), ygg::type_id<bool> } };
+                                                   { ColumnIndex(2), ygg::type_id<double> },
+                                                   { ColumnIndex(3), ygg::type_id<bool> } };
     RelationBuilder input(columns);
     input.insert(std::array { ygg::encode_value(static_cast<ygg::uint_t>(1)), ygg::encode_value(1.5), ygg::encode_value(true) });
     input.insert(std::array { ygg::encode_value(static_cast<ygg::uint_t>(2)), ygg::encode_value(1.5), ygg::encode_value(true) });
@@ -67,7 +67,7 @@ TEST(YggdrasilTests, DatabaseTypedProjectionConsolidatesWitnessesAndUndoesMixedC
     evaluator.initialize(borrow(input), workspace);
     RelationBuilder initial(plan.output_columns);
     kr::database::project(borrow(input), plan, initial, workspace);
-    expect_same_rows(evaluator.get_result(), borrow(initial));
+    expect_same_rows(evaluator.result(), borrow(initial));
     ASSERT_EQ(initial.size(), 2);
     EXPECT_TRUE(initial.contains(std::array { ygg::encode_value(true), ygg::encode_value(1.5) }));
 
@@ -80,26 +80,26 @@ TEST(YggdrasilTests, DatabaseTypedProjectionConsolidatesWitnessesAndUndoesMixedC
     apply_changes(input, changes);
     RelationBuilder updated(plan.output_columns);
     kr::database::project(borrow(input), plan, updated, workspace);
-    expect_same_rows(evaluator.get_result(), borrow(updated));
-    expect_delta(evaluator.get_delta(), initial, updated);
-    EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
-    ASSERT_EQ(evaluator.get_delta().added->view().rows().size(), 1);
-    EXPECT_TRUE(evaluator.get_delta().added->view().contains(std::array { ygg::encode_value(false), ygg::encode_value(3.5) }));
+    expect_same_rows(evaluator.result(), borrow(updated));
+    expect_delta(evaluator.delta(), initial, updated);
+    EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
+    ASSERT_EQ(evaluator.delta().added->view().rows().size(), 1);
+    EXPECT_TRUE(evaluator.delta().added->view().contains(std::array { ygg::encode_value(false), ygg::encode_value(3.5) }));
 
     evaluator.update(std::pair { borrow(changes.removed), borrow(changes.added) }, workspace);
     apply_changes(input, changes, true);
-    expect_same_rows(evaluator.get_result(), borrow(initial));
-    expect_delta(evaluator.get_delta(), updated, initial);
+    expect_same_rows(evaluator.result(), borrow(initial));
+    expect_delta(evaluator.delta(), updated, initial);
 }
 
 TEST(YggdrasilTests, DatabaseTypedJoinUpdatesBothInputsAndRepairsCompactedIndexes)
 {
     const std::vector<ygg::ColumnLayout> left_columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
-                                                                   { ColumnIndex(2), ygg::type_id<double> },
-                                                                   { ColumnIndex(3), ygg::type_id<bool> } };
+                                                        { ColumnIndex(2), ygg::type_id<double> },
+                                                        { ColumnIndex(3), ygg::type_id<bool> } };
     const std::vector<ygg::ColumnLayout> right_columns { { ColumnIndex(3), ygg::type_id<bool> },
-                                                                    { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
-                                                                    { ColumnIndex(4), ygg::type_id<double> } };
+                                                         { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
+                                                         { ColumnIndex(4), ygg::type_id<double> } };
     RelationBuilder left_operand(left_columns);
     RelationBuilder right_operand(right_columns);
     left_operand.insert(std::array { ygg::encode_value(static_cast<ygg::uint_t>(1)), ygg::encode_value(1.5), ygg::encode_value(true) });
@@ -115,7 +115,7 @@ TEST(YggdrasilTests, DatabaseTypedJoinUpdatesBothInputsAndRepairsCompactedIndexe
     evaluator.initialize(borrow(left_operand), borrow(right_operand), workspace);
     RelationBuilder initial(plan.output_columns);
     kr::database::join(borrow(left_operand), borrow(right_operand), plan, initial, workspace);
-    expect_same_rows(evaluator.get_result(), borrow(initial));
+    expect_same_rows(evaluator.result(), borrow(initial));
     ASSERT_EQ(initial.size(), 3);
 
     Change left_changes(left_columns);
@@ -131,22 +131,22 @@ TEST(YggdrasilTests, DatabaseTypedJoinUpdatesBothInputsAndRepairsCompactedIndexe
     apply_changes(right_operand, right_changes);
     RelationBuilder updated(plan.output_columns);
     kr::database::join(borrow(left_operand), borrow(right_operand), plan, updated, workspace);
-    expect_same_rows(evaluator.get_result(), borrow(updated));
-    expect_delta(evaluator.get_delta(), initial, updated);
+    expect_same_rows(evaluator.result(), borrow(updated));
+    expect_delta(evaluator.delta(), initial, updated);
     ASSERT_EQ(updated.size(), 4);
     EXPECT_TRUE(updated.contains(std::array { ygg::encode_value(ygg::uint_t(1)), ygg::encode_value(1.75), ygg::encode_value(true), ygg::encode_value(10.0) }));
     EXPECT_TRUE(updated.contains(std::array { ygg::encode_value(ygg::uint_t(2)), ygg::encode_value(2.5), ygg::encode_value(false), ygg::encode_value(22.0) }));
     EXPECT_TRUE(updated.contains(std::array { ygg::encode_value(ygg::uint_t(4)), ygg::encode_value(4.5), ygg::encode_value(false), ygg::encode_value(40.0) }));
-    EXPECT_EQ(evaluator.get_delta().added->view().rows().size(), 3);
-    EXPECT_EQ(evaluator.get_delta().removed->view().rows().size(), 2);
+    EXPECT_EQ(evaluator.delta().added->view().rows().size(), 3);
+    EXPECT_EQ(evaluator.delta().removed->view().rows().size(), 2);
 
     evaluator.update(std::pair { borrow(left_changes.removed), borrow(left_changes.added) },
                      std::pair { borrow(right_changes.removed), borrow(right_changes.added) },
                      workspace);
     apply_changes(left_operand, left_changes, true);
     apply_changes(right_operand, right_changes, true);
-    expect_same_rows(evaluator.get_result(), borrow(initial));
-    expect_delta(evaluator.get_delta(), updated, initial);
+    expect_same_rows(evaluator.result(), borrow(initial));
+    expect_delta(evaluator.delta(), updated, initial);
 }
 
 TEST(YggdrasilTests, DatabaseTypedConstantSelectionUsesCanonicalFloatEquality)
@@ -200,9 +200,9 @@ TEST(YggdrasilTests, DatabaseTypedSchemaErrorsPreserveOperatorAndIncrementalResu
     const auto plan = kr::database::make_projection_plan(columns, std::array { ColumnIndex(1) });
     kr::database::incremental::ProjectionEvaluator evaluator(scratch(), plan);
     evaluator.initialize(input_view, workspace);
-    EXPECT_TRUE(evaluator.get_result().contains(std::array { ygg::encode_value(ygg::uint_t(1)) }));
-    EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
-    EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
+    EXPECT_TRUE(evaluator.result().contains(std::array { ygg::encode_value(ygg::uint_t(1)) }));
+    EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
     RelationBuilder empty(columns);
     EXPECT_NO_THROW(evaluator.update(std::pair { borrow(empty), borrow(empty) }, workspace));
 }

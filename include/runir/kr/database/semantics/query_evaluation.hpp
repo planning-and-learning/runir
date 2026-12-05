@@ -158,7 +158,7 @@ public:
         m_ready = true;
     }
 
-    [[nodiscard]] ygg::FreeRelationBuilderView get_result(size_t root = 0) const&
+    [[nodiscard]] ygg::FreeRelationBuilderView result(size_t root = 0) const&
     {
         if (!m_ready)
             throw std::logic_error("Query: evaluate before reading results.");
@@ -167,7 +167,7 @@ public:
         return m_nodes.at(m_plan.roots()[root]).result->view();
     }
 
-    [[nodiscard]] ygg::FreeRelationBuilderView get_result(size_t = 0) const&& = delete;
+    [[nodiscard]] ygg::FreeRelationBuilderView result(size_t = 0) const&& = delete;
     /// Retained runtime storage; excludes the immutable query plan.
     [[nodiscard]] size_t memory_usage() const;
 };

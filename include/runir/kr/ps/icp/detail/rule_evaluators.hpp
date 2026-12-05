@@ -50,8 +50,8 @@ class RuleEvaluators
                      const Emit& emit,
                      const Stop& stop)
     {
-        auto& search = *get_task_context()->search_context;
-        auto& environment = m_workspace.get_environment();
+        auto& search = *task_context()->search_context;
+        auto& environment = m_workspace.environment();
         auto source_context = context.make_dl_context(source);
         // Tyr reads a source from a node: one for every binding of this state.
         const auto source_node = runir::datasets::node_of<Kind>(context.planning_state);
@@ -108,15 +108,15 @@ public:
         for (const auto transition : program.entry_mod().memory_transitions())
             for (const auto variant : transition)
                 m_evaluators.push_back(std::visit([&]<RuleKind Tag>(RuleView<Tag> rule) -> Evaluator
-                                                  { return RuleEvaluator<Kind, Tag>(*get_task_context(), rule, variant); },
+                                                  { return RuleEvaluator<Kind, Tag>(*task_context(), rule, variant); },
                                                   variant.variant()));
         m_matching.reserve(m_evaluators.size());
         m_enabled.reserve(m_evaluators.size());
     }
 
-    [[nodiscard]] const auto& get_task_context() const noexcept { return m_workspace.get_task_context(); }
+    [[nodiscard]] const auto& task_context() const noexcept { return m_workspace.task_context(); }
 
-    [[nodiscard]] auto get_program() const noexcept { return m_workspace.get_program(); }
+    [[nodiscard]] auto program() const noexcept { return m_workspace.program(); }
 
     auto initial_state(tyr::planning::StateBuilderView<Kind> state) { return m_workspace.initial_state(state); }
 
@@ -126,7 +126,7 @@ public:
     {
         if (stop())
             return false;
-        auto& environment = m_workspace.get_environment();
+        auto& environment = m_workspace.environment();
         environment.reset_source();
         auto source_context = environment.make_dl_context(state);
         auto context =
@@ -145,7 +145,7 @@ public:
             const auto exhausted = std::visit(
                 [&]<typename Concrete>(const Concrete& evaluator)
                 {
-                    if (evaluator.get_rule().source() != memory)
+                    if (evaluator.rule().source() != memory)
                         return true;
                     if (stop())
                         return false;
@@ -181,7 +181,7 @@ public:
                 return false;
         if (stop())
             return false;
-        return emitted || output(ProgramStep<IcpFamilyTag, Kind>(ProgramOutcome::NO_APPLICABLE_ACTION, state, get_task_context()));
+        return emitted || output(ProgramStep<IcpFamilyTag, Kind>(ProgramOutcome::NO_APPLICABLE_ACTION, state, task_context()));
     }
 };
 

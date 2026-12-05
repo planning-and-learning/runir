@@ -91,7 +91,7 @@ fmt::format_context::iterator fmt::formatter<std::pair<urd::index_view<dl::Conce
             out = fmt::format_to(out, " {}", component);
     };
     [&]<auto... Ms>(urd::Members<Ms...> /*members*/)
-    { (write(value.first.template member<Ms>()), ...); }(urd::record_of<urd::index_view<dl::Concept<F, Tag>, C>>::identifying_members());
+    { (write(value.first.template member<Ms>()), ...); }(urd::identifying_members_of<urd::record_of<urd::index_view<dl::Concept<F, Tag>, C>>>());
     return out;
 }
 
@@ -119,7 +119,7 @@ fmt::format_context::iterator fmt::formatter<std::pair<urd::index_view<dl::Role<
             out = fmt::format_to(out, " {}", component);
     };
     [&]<auto... Ms>(urd::Members<Ms...> /*members*/)
-    { (write(value.first.template member<Ms>()), ...); }(urd::record_of<urd::index_view<dl::Role<F, Tag>, C>>::identifying_members());
+    { (write(value.first.template member<Ms>()), ...); }(urd::identifying_members_of<urd::record_of<urd::index_view<dl::Role<F, Tag>, C>>>());
     return out;
 }
 
@@ -147,7 +147,7 @@ fmt::format_context::iterator fmt::formatter<std::pair<urd::index_view<dl::Boole
             out = fmt::format_to(out, " {}", component);
     };
     [&]<auto... Ms>(urd::Members<Ms...> /*members*/)
-    { (write(value.first.template member<Ms>()), ...); }(urd::record_of<urd::index_view<dl::Boolean<F, Tag>, C>>::identifying_members());
+    { (write(value.first.template member<Ms>()), ...); }(urd::identifying_members_of<urd::record_of<urd::index_view<dl::Boolean<F, Tag>, C>>>());
     return out;
 }
 
@@ -175,7 +175,7 @@ fmt::format_context::iterator fmt::formatter<std::pair<urd::index_view<dl::Numer
             out = fmt::format_to(out, " {}", component);
     };
     [&]<auto... Ms>(urd::Members<Ms...> /*members*/)
-    { (write(value.first.template member<Ms>()), ...); }(urd::record_of<urd::index_view<dl::Numerical<F, Tag>, C>>::identifying_members());
+    { (write(value.first.template member<Ms>()), ...); }(urd::identifying_members_of<urd::record_of<urd::index_view<dl::Numerical<F, Tag>, C>>>());
     return out;
 }
 

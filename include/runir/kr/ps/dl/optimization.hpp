@@ -53,7 +53,7 @@ public:
     void add(RecordView<Repository, ConcreteFeature<Family, FeatureTag>> view)
     { m_collector.add(view.feature()); }
 
-    [[nodiscard]] const runir::kr::dl::QueryStatisticsCollector& get_collector() const noexcept { return m_collector; }
+    [[nodiscard]] const runir::kr::dl::QueryStatisticsCollector& collector() const noexcept { return m_collector; }
 
 private:
     runir::kr::dl::QueryStatisticsCollector m_collector;
@@ -82,7 +82,7 @@ collect_query_statistics(RecordView<Repository, T> object, const urd::Store<urd:
     using Family = typename Repository::Family;
     auto collector = RecordCollector<Repository, FeatureStatisticsCollector<Family>>();
     collector.template add<T>(object);
-    return collector.get_leaves().get_collector().template measure<Kind>(contexts, warnings);
+    return collector.leaves().collector().template measure<Kind>(contexts, warnings);
 }
 
 /// A sampler for the query leaves of a ps record, to measure sample states one at a time with bounded memory.
@@ -92,7 +92,7 @@ runir::kr::dl::QueryStatisticsSampler query_statistics_sampler(RecordView<Reposi
     using Family = typename Repository::Family;
     auto collector = RecordCollector<Repository, FeatureStatisticsCollector<Family>>();
     collector.template add<T>(object);
-    return collector.get_leaves().get_collector().sampler();
+    return collector.leaves().collector().sampler();
 }
 
 }  // namespace runir::kr::ps::dl

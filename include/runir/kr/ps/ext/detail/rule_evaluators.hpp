@@ -187,7 +187,7 @@ public:
                         m_rules.push_back(std::visit([&](auto concrete) -> Evaluator { return prepare(concrete, rule); }, rule.variant()));
     }
 
-    auto& get_environment() noexcept { return m_environment; }
+    auto& environment() noexcept { return m_environment; }
 
     template<ExecutionStorageConcept<Kind> Storage, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
     auto make_context(Storage& storage, PlanningState planning_state)
@@ -243,9 +243,9 @@ public:
                                if constexpr (std::same_as<Concrete, BacktrackRuleEvaluator<Kind>>)
                                    return true;
                                if constexpr (std::same_as<Concrete, SketchRuleEvaluator<Kind>>)
-                                   if (!concrete.get_rule().effects().empty())
+                                   if (!concrete.rule().effects().empty())
                                    {
-                                       if (ext::rule_is_applicable(concrete.get_rule(), state, planning_state, *context.environment))
+                                       if (ext::rule_is_applicable(concrete.rule(), state, planning_state, *context.environment))
                                            m_sketch_rules.push_back(concrete);
                                        return true;
                                    }
@@ -281,8 +281,7 @@ public:
                 if (!label)
                     label = runir::datasets::interned_binding(*m_task_context->search_context, binding);
                 const auto labeled = runir::datasets::LabeledPlanningNode<Kind, typename Storage::PlanningState> { *label, candidate };
-                if (!emit(
-                        detail::planning_step(*context.storage, state, labeled, evaluator.get_variant(), evaluator.get_rule().target(), *context.task_context)))
+                if (!emit(detail::planning_step(*context.storage, state, labeled, evaluator.get_variant(), evaluator.rule().target(), *context.task_context)))
                     return false;
             }
             return true;
@@ -334,39 +333,38 @@ public:
                const std::optional<runir::datasets::LabeledPlanningNode<Kind, Candidate>>& candidate)
     {
         using Result = std::optional<ProgramStep<ExtFamilyTag, Kind, StorageStoredState<Storage>>>;
-        return with_rule(
-            rule,
-            [&]<typename Concrete>(const Concrete& evaluator) -> Result
-            {
-                using Tag = typename Concrete::RuleTag;
-                if constexpr (std::same_as<Tag, ActionTag> || std::same_as<Tag, DoTag> || std::same_as<Tag, SketchTag>)
-                {
-                    if (!std::same_as<Tag, SketchTag> || !evaluator.get_rule().effects().empty())
-                    {
-                        if (!candidate)
-                            return {};
-                        const auto& search = *(*context.task_context)->search_context;
-                        const auto node = runir::datasets::node_of<Kind>(context.planning_state);
-                        if (!matches(evaluator, context, state, runir::datasets::actions_for<Kind>(search, node, candidate->label()), *candidate))
-                            return {};
-                        return detail::planning_step(*context.storage, state, *candidate, rule, evaluator.get_rule().target(), *context.task_context);
-                    }
-                }
-                auto result = Result {};
-                evaluator.emit(
-                    context,
-                    state,
-                    [&](auto expansion)
-                    {
-                        if constexpr (ChooseRuleView<RuleView<Tag>>)
-                            result = evaluator.choice_step(context, state, expansion);
-                        else
-                            result = std::move(expansion);
-                        return false;
-                    },
-                    [] { return false; });
-                return result;
-            });
+        return with_rule(rule,
+                         [&]<typename Concrete>(const Concrete& evaluator) -> Result
+                         {
+                             using Tag = typename Concrete::RuleTag;
+                             if constexpr (std::same_as<Tag, ActionTag> || std::same_as<Tag, DoTag> || std::same_as<Tag, SketchTag>)
+                             {
+                                 if (!std::same_as<Tag, SketchTag> || !evaluator.rule().effects().empty())
+                                 {
+                                     if (!candidate)
+                                         return {};
+                                     const auto& search = *(*context.task_context)->search_context;
+                                     const auto node = runir::datasets::node_of<Kind>(context.planning_state);
+                                     if (!matches(evaluator, context, state, runir::datasets::actions_for<Kind>(search, node, candidate->label()), *candidate))
+                                         return {};
+                                     return detail::planning_step(*context.storage, state, *candidate, rule, evaluator.rule().target(), *context.task_context);
+                                 }
+                             }
+                             auto result = Result {};
+                             evaluator.emit(
+                                 context,
+                                 state,
+                                 [&](auto expansion)
+                                 {
+                                     if constexpr (ChooseRuleView<RuleView<Tag>>)
+                                         result = evaluator.choice_step(context, state, expansion);
+                                     else
+                                         result = std::move(expansion);
+                                     return false;
+                                 },
+                                 [] { return false; });
+                             return result;
+                         });
     }
 
     template<runir::kr::dl::ConceptOrRoleTag Category,
@@ -376,7 +374,7 @@ public:
     auto apply_choice(RuleEvaluationContext<ExtFamilyTag, Kind, Storage, PlanningState, EvaluationPolicy>& context, State state, const Choice<Category>& choice)
     {
         using Step = ProgramStep<ExtFamilyTag, Kind, StorageStoredState<Storage>>;
-        return with_rule(choice.get_rule(),
+        return with_rule(choice.rule(),
                          [&]<typename Concrete>(const Concrete& evaluator) -> Step
                          {
                              if constexpr (std::same_as<Concrete, ChooseRuleEvaluator<Kind, Category>>)

@@ -33,9 +33,7 @@ struct data<runir::kr::ps::ModuleSymbol<Family>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &data::name>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::name> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::name> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::ps::ModuleSymbol<Family>> key() const noexcept { return urd::key<runir::kr::ps::ModuleSymbol<Family>>(index); }
 };

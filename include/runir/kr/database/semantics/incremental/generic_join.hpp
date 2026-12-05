@@ -124,21 +124,21 @@ public:
         apply(changes);
     }
 
-    [[nodiscard]] ygg::FreeRelationBuilderView get_result() const&
+    [[nodiscard]] ygg::FreeRelationBuilderView result() const&
     {
         detail::require_initialized(m_initialized);
         return m_result->view();
     }
 
-    [[nodiscard]] ygg::FreeRelationBuilderView get_result() const&& = delete;
+    [[nodiscard]] ygg::FreeRelationBuilderView result() const&& = delete;
 
-    [[nodiscard]] const Delta& get_delta() const&
+    [[nodiscard]] const Delta& delta() const&
     {
         detail::require_initialized(m_initialized);
         return m_delta;
     }
 
-    [[nodiscard]] const Delta& get_delta() const&& = delete;
+    [[nodiscard]] const Delta& delta() const&& = delete;
 
     [[nodiscard]] size_t memory_usage() const
     { return m_workspace.memory_usage() + m_changed.memory_usage() + urd::memory_usage(m_result->relation) + m_delta.memory_usage(); }

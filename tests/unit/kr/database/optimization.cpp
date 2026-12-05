@@ -177,11 +177,11 @@ TEST(DatabaseOptimization, YannakakisBoundsIntermediatesByInputTimesOutput)
     runir::kr::database::QueryEvaluator reference(scratch(), runir::kr::database::compile_plan({ root })), optimized(scratch(), plan);
     reference.evaluate(refs);
     optimized.evaluate(refs);
-    EXPECT_EQ(rows(optimized.get_result()), rows(reference.get_result()));
+    EXPECT_EQ(rows(optimized.result()), rows(reference.result()));
     // Yannakakis' bound for projected acyclic joins: O(|input| · |output|).
-    const auto bound = (inputs[0].size() + inputs[1].size() + inputs[2].size()) * reference.get_result().rows().size();
+    const auto bound = (inputs[0].size() + inputs[1].size() + inputs[2].size()) * reference.result().rows().size();
     for (size_t position = 0; position < nodes.size(); ++position)
-        EXPECT_LE(evaluator.get_result(position).rows().size(), bound);
+        EXPECT_LE(evaluator.result(position).rows().size(), bound);
 }
 
 TEST(DatabaseOptimization, BoundRootsKeepTheirJoinStructure)
@@ -321,7 +321,7 @@ TEST(DatabaseOptimization, NullaryGenericJoinHasOneRow)
     {
         runir::kr::database::QueryEvaluator evaluator(scratch(), plan);
         evaluator.evaluate(std::array<ygg::FreeRelationBuilderView, 0> {});
-        EXPECT_EQ(evaluator.get_result().rows().size(), 1);
+        EXPECT_EQ(evaluator.result().rows().size(), 1);
     }
 }
 
@@ -357,9 +357,9 @@ TEST(DatabaseOptimization, BothModesPreserveDifferencesRenamesAndExistentialVari
     const auto measured = runir::kr::database::optimize(std::span<const runir::kr::database::QueryView<>>(roots), statistics);
     runir::kr::database::QueryEvaluator reference(scratch(), runir::kr::database::compile_plan(roots));
     reference.evaluate(refs);
-    EXPECT_EQ(reference.get_result(0).rows().size(), 1);
-    EXPECT_EQ(reference.get_result(1).rows().size(), 1);
-    EXPECT_TRUE(reference.get_result(2).rows().empty());
+    EXPECT_EQ(reference.result(0).rows().size(), 1);
+    EXPECT_EQ(reference.result(1).rows().size(), 1);
+    EXPECT_TRUE(reference.result(2).rows().empty());
     for (const auto* chosen : { &unmeasured, &measured })
     {
         EXPECT_EQ(chosen->roots()[8], chosen->roots()[9]);
@@ -369,9 +369,9 @@ TEST(DatabaseOptimization, BothModesPreserveDifferencesRenamesAndExistentialVari
         incremental.initialize(refs);
         for (size_t root = 0; root < roots.size(); ++root)
         {
-            EXPECT_EQ(rows(full.get_result(root)), rows(reference.get_result(root)));
-            EXPECT_EQ(rows(incremental.get_result(root)), rows(reference.get_result(root)));
-            EXPECT_TRUE(std::ranges::equal(full.get_result(root).columns(), columns_of(roots[root])));
+            EXPECT_EQ(rows(full.result(root)), rows(reference.result(root)));
+            EXPECT_EQ(rows(incremental.result(root)), rows(reference.result(root)));
+            EXPECT_TRUE(std::ranges::equal(full.result(root).columns(), columns_of(roots[root])));
         }
     }
     runir::kr::database::incremental::QueryEvaluator incremental(scratch(), measured);
@@ -383,7 +383,7 @@ TEST(DatabaseOptimization, BothModesPreserveDifferencesRenamesAndExistentialVari
         urd::Store<urd::sequence<decltype(rows(borrow(inputs[0])))>> before;
         before.reserve(roots.size());
         for (size_t root = 0; root < roots.size(); ++root)
-            before.push_back(rows(incremental.get_result(root)));
+            before.push_back(rows(incremental.result(root)));
         urd::Store<urd::sequence<Delta>> deltas;
         for (auto& input : inputs)
         {
@@ -416,10 +416,10 @@ TEST(DatabaseOptimization, BothModesPreserveDifferencesRenamesAndExistentialVari
         {
             SCOPED_TRACE(iteration);
             SCOPED_TRACE(root);
-            const auto after = rows(reference.get_result(root));
-            EXPECT_EQ(rows(incremental.get_result(root)), after);
-            EXPECT_EQ(rows(incremental.get_delta(root).change().first), difference(after, before[root]));
-            EXPECT_EQ(rows(incremental.get_delta(root).change().second), difference(before[root], after));
+            const auto after = rows(reference.result(root));
+            EXPECT_EQ(rows(incremental.result(root)), after);
+            EXPECT_EQ(rows(incremental.delta(root).change().first), difference(after, before[root]));
+            EXPECT_EQ(rows(incremental.delta(root).change().second), difference(before[root], after));
         }
     }
 }
@@ -523,8 +523,8 @@ TEST(DatabaseOptimization, BothModesMatchRandomRelationalExpressions)
         {
             runir::kr::database::QueryEvaluator evaluator(scratch(), *optimized);
             evaluator.evaluate(refs);
-            EXPECT_TRUE(std::ranges::equal(evaluator.get_result().columns(), columns_of(root)));
-            EXPECT_EQ(rows(evaluator.get_result()), rows(reference.get_result()));
+            EXPECT_TRUE(std::ranges::equal(evaluator.result().columns(), columns_of(root)));
+            EXPECT_EQ(rows(evaluator.result()), rows(reference.result()));
         }
     }
 }
@@ -560,11 +560,11 @@ TEST(DatabaseOptimization, BothModesPreserveFactoredUnionsAndFilteredDifferences
     const auto measured = runir::kr::database::optimize(std::span<const runir::kr::database::QueryView<>>(roots), statistics);
     runir::kr::database::QueryEvaluator reference(scratch(), original);
     reference.evaluate(inputs);
-    EXPECT_EQ(rows(reference.get_result(0)), rows(reference.get_result(1)));
-    EXPECT_EQ(reference.get_result(2).rows().size(), 1);
-    EXPECT_EQ(reference.get_result(3).rows().size(), 1);
-    EXPECT_EQ(rows(reference.get_result(4)), rows(borrow(ar)));
-    EXPECT_EQ(rows(reference.get_result(5)), rows(borrow(ar)));
+    EXPECT_EQ(rows(reference.result(0)), rows(reference.result(1)));
+    EXPECT_EQ(reference.result(2).rows().size(), 1);
+    EXPECT_EQ(reference.result(3).rows().size(), 1);
+    EXPECT_EQ(rows(reference.result(4)), rows(borrow(ar)));
+    EXPECT_EQ(rows(reference.result(5)), rows(borrow(ar)));
     for (const auto* chosen : { &unmeasured, &measured })
     {
         runir::kr::database::QueryEvaluator full(scratch(), *chosen);
@@ -573,8 +573,8 @@ TEST(DatabaseOptimization, BothModesPreserveFactoredUnionsAndFilteredDifferences
         incremental.initialize(inputs);
         for (size_t root = 0; root < roots.size(); ++root)
         {
-            EXPECT_EQ(rows(full.get_result(root)), rows(reference.get_result(root)));
-            EXPECT_EQ(rows(incremental.get_result(root)), rows(reference.get_result(root)));
+            EXPECT_EQ(rows(full.result(root)), rows(reference.result(root)));
+            EXPECT_EQ(rows(incremental.result(root)), rows(reference.result(root)));
         }
     }
 }

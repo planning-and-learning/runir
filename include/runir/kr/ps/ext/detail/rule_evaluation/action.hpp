@@ -63,7 +63,7 @@ public:
         m_action(action)
     { m_offer.relation = action; }
 
-    auto get_rule() const noexcept { return m_rule; }
+    auto rule() const noexcept { return m_rule; }
 
     auto get_variant() const noexcept { return m_variant; }
 

@@ -56,7 +56,7 @@ public:
     {
     }
 
-    [[nodiscard]] auto get_rule() const noexcept { return m_rule; }
+    [[nodiscard]] auto rule() const noexcept { return m_rule; }
 
     /// The aggregate groups rules by their resolved action before generating candidates.
     [[nodiscard]] auto get_action() const noexcept { return m_action; }
@@ -84,7 +84,8 @@ public:
 
     /// Match a supplied candidate independently of the aggregate's early binding filter.
     /// History admission remains shared by the aggregate across matching rules.
-    template<runir::kr::dl::semantics::EvaluationPolicyConcept<Kind> EvaluationPolicy, ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
+    template<runir::kr::dl::semantics::EvaluationPolicyConcept<Kind> EvaluationPolicy,
+             ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
     bool matches(runir::kr::ps::RuleEvaluationContext<IcpFamilyTag, Kind, void, tyr::planning::SharedStateBuilderView<Kind>, EvaluationPolicy>& context,
                  ProgramStateView<Kind> state,
                  const runir::datasets::LabeledPlanningNode<Kind, tyr::planning::SharedStateBuilderView<Kind>, Binding>& candidate) const
@@ -103,8 +104,8 @@ public:
             const auto object = resolve(effect.object(), state.registers(), candidate.label());
             if (!object)
                 return false;
-            const auto before = evaluate<Kind>(effect.feature(), transition.get_source_context()).value().test(*object);
-            const auto after = evaluate<Kind>(effect.feature(), transition.get_target_context()).value().test(*object);
+            const auto before = evaluate<Kind>(effect.feature(), transition.source_context()).value().test(*object);
+            const auto after = evaluate<Kind>(effect.feature(), transition.target_context()).value().test(*object);
             if (effect.operation() == EffectOperation::ENTER ? (before || !after) : (!before || after))
                 return false;
         }
@@ -123,9 +124,9 @@ public:
                                                     source.registers().index(),
                                                     histories.index(),
                                                     candidate.node().state().pack().index());
-        auto step = ProgramStep<IcpFamilyTag, Kind>(ProgramOutcome::APPLIED, workspace.intern(target), workspace.get_task_context());
+        auto step = ProgramStep<IcpFamilyTag, Kind>(ProgramOutcome::APPLIED, workspace.intern(target), workspace.task_context());
         step.rule = m_variant;
-        step.planning_successor = candidate.pack(*workspace.get_task_context()->search_context->state_repository);
+        step.planning_successor = candidate.pack(*workspace.task_context()->search_context->state_repository);
         step.state_transition = urd::data<datasets::StateGraphEdgeLabel> { candidate.label(), static_cast<ygg::float_t>(1) };
         return step;
     }

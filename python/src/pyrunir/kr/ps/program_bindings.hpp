@@ -43,7 +43,7 @@ void bind_repository(nb::module_& /*m*/, nb::class_<Repository>& repository)
         .def("clear", &Repository::clear)
         .def("layer", &Repository::layer)
         .def(
-            "get_dl_repository",
+            "dl_repository",
             [](Repository& self) -> auto& { return self.template get<runir::kr::dl::ConstructorRepository>(); },
             nb::rv_policy::reference_internal);
 }

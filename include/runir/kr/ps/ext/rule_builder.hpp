@@ -9,8 +9,8 @@
 #include "runir/kr/ps/ext/rule_view.hpp"
 
 #include <optional>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -40,8 +40,6 @@ struct builder<runir::kr::ps::ext::Rule<Kind>, C>
                            urd::field<"slot", &builder::slot>,
                            urd::field<"effects", &builder::effects>> {};
     }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 /// The builder of Rule: its record's members, each the counterpart of its record's.
@@ -68,8 +66,6 @@ struct builder<runir::kr::ps::ext::Rule<Kind>, C>
                            urd::field<"effects", &builder::effects>,
                            urd::field<"order", &builder::order>> {};
     }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 /// The builder of Rule: its record's members, each the counterpart of its record's.
@@ -89,8 +85,6 @@ struct builder<runir::kr::ps::ext::Rule<runir::kr::ps::ext::SketchTag>, C>
                            urd::field<"conditions", &builder::conditions>,
                            urd::field<"effects", &builder::effects>> {};
     }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 /// The builder of Rule: its record's members, each the counterpart of its record's.
@@ -114,8 +108,6 @@ struct builder<runir::kr::ps::ext::Rule<runir::kr::ps::ext::DoTag>, C>
                            urd::field<"action_name", &builder::action_name>,
                            urd::field<"arguments", &builder::arguments>> {};
     }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 /// The builder of Rule: its record's members, each the counterpart of its record's.
@@ -139,8 +131,6 @@ struct builder<runir::kr::ps::ext::Rule<runir::kr::ps::ext::ActionTag>, C>
                            urd::field<"action_name", &builder::action_name>,
                            urd::field<"query_feature", &builder::query_feature>> {};
     }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 /// The builder of Rule: its record's members, each the counterpart of its record's.
@@ -152,7 +142,10 @@ struct builder<runir::kr::ps::ext::Rule<runir::kr::ps::ext::CallTag>, C>
     urd::child<runir::kr::ps::MemoryState<runir::kr::ExtFamilyTag>, C> target;
     std::vector<urd::child_variant<runir::kr::ps::detail::PsConcreteConditionTypes<runir::kr::ExtFamilyTag>, C>> conditions;
     urd::child<runir::kr::ps::ModuleSymbol<runir::kr::ExtFamilyTag>, C> callee;
-    std::vector<urd::child_variant<boost::mp11::mp_transform_q<boost::mp11::mp_bind_front<runir::kr::ps::Feature, runir::kr::ExtFamilyTag>, runir::kr::dl::CategoryTags>, C>> arguments;
+    std::vector<urd::child_variant<
+        boost::mp11::mp_transform_q<boost::mp11::mp_bind_front<runir::kr::ps::Feature, runir::kr::ExtFamilyTag>, runir::kr::dl::CategoryTags>,
+        C>>
+        arguments;
 
     static constexpr auto fields() noexcept
     {
@@ -162,8 +155,6 @@ struct builder<runir::kr::ps::ext::Rule<runir::kr::ps::ext::CallTag>, C>
                            urd::field<"callee", &builder::callee>,
                            urd::field<"arguments", &builder::arguments>> {};
     }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 /// The builder of Rule: its record's members, each the counterpart of its record's.
@@ -175,8 +166,6 @@ struct builder<runir::kr::ps::ext::Rule<runir::kr::ps::ext::BacktrackTag>, C>
     std::vector<urd::child_variant<runir::kr::ps::detail::PsConcreteConditionTypes<runir::kr::ExtFamilyTag>, C>> conditions;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"source", &builder::source>, urd::field<"conditions", &builder::conditions>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 }  // namespace urd

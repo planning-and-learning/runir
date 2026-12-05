@@ -49,9 +49,9 @@ public:
     {
     }
 
-    auto& get_dl_caches() noexcept { return m_source_storage.get_caches(); }
+    auto& dl_caches() noexcept { return m_source_storage.caches(); }
 
-    auto& get_dl_target_caches() noexcept { return m_target_storage.get_caches(); }
+    auto& dl_target_caches() noexcept { return m_target_storage.caches(); }
 
     void reset_source() noexcept
     {

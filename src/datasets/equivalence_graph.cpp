@@ -71,8 +71,7 @@ public:
     {
         assert(!m_start);
         const auto concrete = allocate_vertex();
-        const auto representative =
-            m_policy->get_or_create_representative(StateGraphVertexCandidate<Kind> { m_state_graph_index, state }, [concrete] { return concrete; });
+        const auto representative = m_policy->representative(StateGraphVertexCandidate<Kind> { m_state_graph_index, state }, [concrete] { return concrete; });
         m_start = std::pair { locator, StateAssignment { concrete, representative } };
     }
 
@@ -99,8 +98,8 @@ public:
 
         // Concrete (a vertex of its own) only where its class is new: the policy allocated it.
         auto concrete = std::optional<StateGraphVertexRef>();
-        const auto representative = m_policy->get_or_create_representative(StateGraphVertexCandidate<Kind> { m_state_graph_index, state },
-                                                                           [&] { return *(concrete = allocate_vertex()); });
+        const auto representative =
+            m_policy->representative(StateGraphVertexCandidate<Kind> { m_state_graph_index, state }, [&] { return *(concrete = allocate_vertex()); });
         const auto assignment = StateAssignment { concrete, representative };
         assignments.emplace(locator, assignment);
         return !assignment.concrete;

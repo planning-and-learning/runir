@@ -389,9 +389,8 @@ void check_backtrack_execution()
             {
                 ASSERT_TRUE(selected.plan);
                 ASSERT_EQ(selected.plan->length(), 2);
-                EXPECT_EQ(
-                    runir::datasets::label_binding(selected.plan->successors().front().label()).template resolve<tyr::formalism::Object>()[1].name(),
-                    "good");
+                EXPECT_EQ(runir::datasets::label_binding(selected.plan->successors().front().label()).template resolve<tyr::formalism::Object>()[1].name(),
+                          "good");
             }
 
             const auto blocked = kr::ps::ext::find_solution(context, called, options);
@@ -631,8 +630,7 @@ void check_choice_execution()
             ASSERT_TRUE(result.plan);
             EXPECT_EQ(result.plan->length(), 2);
             EXPECT_TRUE(is_planning_goal(expander, result.plan->goal_node().state().unpack()));
-            EXPECT_EQ(runir::datasets::label_binding(result.plan->successors().front().label()).template resolve<tyr::formalism::Object>()[1].name(),
-                      "good");
+            EXPECT_EQ(runir::datasets::label_binding(result.plan->successors().front().label()).template resolve<tyr::formalism::Object>()[1].name(), "good");
         }
 
         const auto cyclic = make_program(choice_module(
@@ -756,9 +754,8 @@ void check_choice_execution()
         {
             ASSERT_TRUE(call_result.plan);
             EXPECT_EQ(call_result.plan->length(), 2);
-            EXPECT_EQ(
-                runir::datasets::label_binding(call_result.plan->successors().front().label()).template resolve<tyr::formalism::Object>()[1].name(),
-                "good");
+            EXPECT_EQ(runir::datasets::label_binding(call_result.plan->successors().front().label()).template resolve<tyr::formalism::Object>()[1].name(),
+                      "good");
         }
 
         // A normal return here would let the caller reach the goal: the empty choose must prevent it.
@@ -1228,9 +1225,8 @@ void check_state_memorization()
             if (result.plan)
             {
                 EXPECT_EQ(result.plan->length(), 2);
-                EXPECT_EQ(
-                    runir::datasets::label_binding(result.plan->successors().front().label()).template resolve<tyr::formalism::Object>()[1].name(),
-                    "good");
+                EXPECT_EQ(runir::datasets::label_binding(result.plan->successors().front().label()).template resolve<tyr::formalism::Object>()[1].name(),
+                          "good");
             }
 
             const auto filtered = run(choice_module("main", choice_rule("select", "m0", "m1", singleton) + move_rules()), options);
@@ -1519,7 +1515,7 @@ void check_transient_builder_values_and_reuse()
     first_registers.concept_values.emplace_back(std::in_place, object(0));
     first_registers.role_values.emplace_back(std::in_place, Object(object(0)), Object(object(1)));
     ASSERT_EQ(std::ranges::size(registers_of(module_state).template values<kr::dl::ConceptTag>()), 1U);
-    auto registered_data = context->dl_builder.template get_builder<kr::dl::semantics::RegisterValues>();
+    auto registered_data = context->dl_builder.template builder<kr::dl::semantics::RegisterValues>();
     kr::dl::semantics::assign(*registered_data, registers_of(module_state));
     const auto registered_registers = denotations.insert(*registered_data, context->dl_builder.records()).first;
     const auto built_registers = registers_of(module_state);

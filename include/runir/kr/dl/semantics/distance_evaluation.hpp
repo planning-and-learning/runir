@@ -88,13 +88,13 @@ ygg::uint_t on_demand_distance(NumericalView<DistanceTag> constructor, Context& 
     return std::visit(
         [&]<typename Edges>(Edges edges) -> ygg::uint_t
         {
-            auto& feature = context.get_workspace().get_distance_feature(
-                context.get_state().formalism_repository(),
+            auto& feature = context.workspace().distance_feature(
+                context.state().formalism_repository(),
                 constructor.context(),
                 static_cast<ygg::uint_t>(constructor.index().value),
                 [&]
                 {
-                    auto& scratch = context.get_workspace().get_scratch();
+                    auto& scratch = context.workspace().scratch();
                     auto edge_feature = make_distance_feature<runir::kr::database::MinDistance<heuristics::ProjectionHeuristic>>(scratch, plan, edges);
                     auto heuristic = make_heuristic(scratch,
                                                     edge_feature,

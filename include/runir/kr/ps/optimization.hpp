@@ -90,7 +90,7 @@ public:
             urd::for_each_child<T>(view, [&]<typename U>(View<U> child) { add<U>(child); });
     }
 
-    [[nodiscard]] const Leaves& get_leaves() const noexcept { return m_leaves; }
+    [[nodiscard]] const Leaves& leaves() const noexcept { return m_leaves; }
 
 private:
     Leaves m_leaves;

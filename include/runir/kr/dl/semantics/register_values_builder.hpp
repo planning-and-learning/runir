@@ -12,8 +12,8 @@
 #include <ranges>
 #include <tyr/formalism/declarations.hpp>
 #include <tyr/formalism/object_builder.hpp>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -27,13 +27,12 @@ struct builder<runir::kr::dl::semantics::RegisterValues, C>
 {
     urd::key<runir::kr::dl::semantics::RegisterValues> index;
     std::vector<std::optional<urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>>> concept_values;
-    std::vector<std::optional<std::pair<urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>, urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>>>>
+    std::vector<std::optional<
+        std::pair<urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>, urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>>>>
         role_values;
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"concept_values", &builder::concept_values>, urd::field<"role_values", &builder::role_values>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::concept_values, &builder::role_values> {}; }
 };
 
 }  // namespace urd

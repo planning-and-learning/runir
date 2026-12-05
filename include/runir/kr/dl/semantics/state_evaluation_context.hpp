@@ -32,7 +32,7 @@ namespace detail
 {
 
 /// Defined in the library, so that the contexts need only declarations of their resources.
-EvaluationWorkspace& get_workspace(Builder& builder) noexcept;
+EvaluationWorkspace& workspace(Builder& builder) noexcept;
 const tyr::formalism::Repository* get_formalism_repository(const DenotationRepository& repository) noexcept;
 const urd::builder<RegisterValues, DenotationRepository>& empty_register_values() noexcept;
 [[noreturn]] void throw_unbound_register(size_t index, size_t count);
@@ -44,11 +44,11 @@ const urd::builder<RegisterValues, DenotationRepository>& empty_register_values(
 /// Evaluation reads state contents; it does not require registered state identity.
 template<typename Context, typename Kind>
 concept StateEvaluationResourcesConcept = tyr::TaskKind<Kind> && requires(Context& context, const Context& const_context) {
-    { const_context.get_state() } -> tyr::planning::StateBuilderViewConcept<Kind>;
-    { context.get_builder() } -> std::same_as<Builder&>;
-    { context.get_denotation_repository() } -> std::same_as<DenotationRepository&>;
-    { context.get_workspace() } -> std::same_as<EvaluationWorkspace&>;
-    { context.get_caches() } -> std::same_as<DenotationCaches&>;
+    { const_context.state() } -> tyr::planning::StateBuilderViewConcept<Kind>;
+    { context.builder() } -> std::same_as<Builder&>;
+    { context.denotation_repository() } -> std::same_as<DenotationRepository&>;
+    { context.workspace() } -> std::same_as<EvaluationWorkspace&>;
+    { context.caches() } -> std::same_as<DenotationCaches&>;
     { const_context.registers() } -> std::same_as<RegisterValuesChild>;
     { const_context.has_arguments() } -> std::same_as<bool>;
     { const_context.arguments() } -> std::same_as<CallArgumentsView>;
@@ -89,8 +89,8 @@ private:
 
     void select_children() noexcept
     {
-        m_caches = &m_intermediates->get_caches();
-        m_denotations = { &m_intermediates->get_denotation_repository(false), &m_intermediates->get_denotation_repository(true) };
+        m_caches = &m_intermediates->caches();
+        m_denotations = { &m_intermediates->denotation_repository(false), &m_intermediates->denotation_repository(true) };
     }
 
     void validate_inputs() const
@@ -124,13 +124,13 @@ private:
     StateEvaluationContext(S state, Builder& builder, EvaluationStorage& storage, RegisterValuesChild registers, std::optional<CallArgumentsView> arguments) :
         m_state(std::move(state)),
         m_builder(&builder),
-        m_caches(&storage.get_caches()),
-        m_denotations { &storage.get_denotation_repository(false), &storage.get_denotation_repository(true) },
+        m_caches(&storage.caches()),
+        m_denotations { &storage.denotation_repository(false), &storage.denotation_repository(true) },
         m_intermediates(&storage),
         m_registers(registers),
         m_arguments(arguments)
     {
-        if (storage.get_denotation_repository(false).template get_ptr<tyr::formalism::Repository>() != m_state.formalism_repository())
+        if (storage.denotation_repository(false).template get_ptr<tyr::formalism::Repository>() != m_state.formalism_repository())
             throw std::invalid_argument("Evaluation requires a result repository for the same planning task.");
     }
 
@@ -142,7 +142,7 @@ public:
         StateEvaluationContext(state,
                                builder,
                                storage,
-                               RegisterValuesBuilderView(&detail::empty_register_values(), &storage.get_denotation_repository(false)),
+                               RegisterValuesBuilderView(&detail::empty_register_values(), &storage.denotation_repository(false)),
                                std::nullopt)
     {
     }
@@ -169,17 +169,17 @@ public:
         StateEvaluationContext(std::move(state), builder, intermediates, arguments, registers)
     { select_roots(caches, repository); }
 
-    [[nodiscard]] const S& get_state() const noexcept { return m_state; }
+    [[nodiscard]] const S& state() const noexcept { return m_state; }
 
-    Builder& get_builder() noexcept { return *m_builder; }
+    Builder& builder() noexcept { return *m_builder; }
 
-    [[nodiscard]] DenotationRepository& get_denotation_repository(bool is_static) const noexcept { return *m_denotations[is_static]; }
+    [[nodiscard]] DenotationRepository& denotation_repository(bool is_static) const noexcept { return *m_denotations[is_static]; }
 
-    [[nodiscard]] DenotationRepository& get_denotation_repository() const noexcept { return get_denotation_repository(m_result_is_static); }
+    [[nodiscard]] DenotationRepository& denotation_repository() const noexcept { return denotation_repository(m_result_is_static); }
 
-    EvaluationWorkspace& get_workspace() noexcept { return detail::get_workspace(*m_builder); }
+    EvaluationWorkspace& workspace() noexcept { return detail::workspace(*m_builder); }
 
-    DenotationCaches& get_caches() noexcept { return *m_caches; }
+    DenotationCaches& caches() noexcept { return *m_caches; }
 
     [[nodiscard]] RegisterValuesChild registers() const noexcept { return m_registers; }
 

@@ -62,7 +62,7 @@ struct GenerateResultsFor
     urd::Store<urd::sequence<runir::kr::dl::ConstructorView<runir::kr::dl::NumericalTag>>> numericals;
 
     template<runir::kr::dl::CategoryTag Category>
-    auto& get_constructors() noexcept
+    auto& constructors() noexcept
     {
         if constexpr (std::same_as<Category, runir::kr::dl::ConceptTag>)
             return concepts;
@@ -74,7 +74,7 @@ struct GenerateResultsFor
             return numericals;
         else
         {
-            static_assert(false, "unhandled DL category in get_constructors");
+            static_assert(false, "unhandled DL category in constructors");
         }
     }
 };

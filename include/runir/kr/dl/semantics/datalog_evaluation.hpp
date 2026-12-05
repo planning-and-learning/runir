@@ -20,12 +20,12 @@ template<tyr::TaskKind Kind, StateEvaluationContextConcept<Kind> Context, typena
 void on_demand_head(urd::index_view<Query<QueryHeadTag>, C> constructor, Context& context, ygg::FreeScratchRelation& result)
 {
     const auto program = constructor.program();
-    auto& workspace = context.get_workspace();
-    auto& feature = workspace.get_datalog_feature(context.get_state().formalism_repository(),
-                                                  constructor.context(),
-                                                  program.index().value,
-                                                  [&] { return make_datalog_feature(workspace.get_scratch(), program); });
-    auto& caches = context.get_caches();
+    auto& workspace = context.workspace();
+    auto& feature = workspace.datalog_feature(context.state().formalism_repository(),
+                                              constructor.context(),
+                                              program.index().value,
+                                              [&] { return make_datalog_feature(workspace.scratch(), program); });
+    auto& caches = context.caches();
     if (caches.find_program(program.is_static(), program) != feature.generation)
     {
         auto children = context.child_context();
@@ -35,7 +35,7 @@ void on_demand_head(urd::index_view<Query<QueryHeadTag>, C> constructor, Context
         feature.evaluator.evaluate(inputs);
         caches.insert_program(program.is_static(), program, ++feature.generation);
     }
-    const auto head = feature.evaluator.get_result(feature.output(constructor.relation().index()));
+    const auto head = feature.evaluator.result(feature.output(constructor.relation().index()));
     for (const auto& held : head.rows())
         ygg::with_values(held, [&](const auto& values) { result.insert(values); });
 }

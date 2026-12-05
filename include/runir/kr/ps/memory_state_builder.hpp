@@ -8,8 +8,8 @@
 #include "runir/kr/ps/memory_state_view.hpp"
 
 #include <optional>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -25,8 +25,6 @@ struct builder<runir::kr::ps::MemoryState<Family>, C>
     urd::flat_string name;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::name> {}; }
 };
 
 }  // namespace urd

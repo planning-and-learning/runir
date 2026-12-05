@@ -35,16 +35,16 @@ void evaluate_query(urd::index_view<Query<Tag>, C> constructor, Context& context
     }
     else if constexpr (is_atomic_state_tag_v<Tag>)
     {
-        auto& row = context.get_workspace().get_values();
+        auto& row = context.workspace().values();
         const auto predicate = constructor.predicate();
-        for (const auto atom : context.get_state().atoms(predicate))
+        for (const auto atom : context.state().atoms(predicate))
             result.insert(encode_object_row(atom.row().values(), row));
     }
     else if constexpr (is_atomic_goal_tag_v<Tag>)
     {
-        auto& row = context.get_workspace().get_values();
+        auto& row = context.workspace().values();
         const auto predicate = constructor.predicate();
-        for (const auto atom : context.get_state().context().task()->task().goal().template atoms<TagFactKind<Tag>>(constructor.polarity(), predicate))
+        for (const auto atom : context.state().context().task()->task().goal().template atoms<TagFactKind<Tag>>(constructor.polarity(), predicate))
             result.insert(encode_object_row(atom.row().values(), row));
     }
     else if constexpr (std::same_as<Tag, QueryConceptTag>)
@@ -57,7 +57,7 @@ void evaluate_query(urd::index_view<Query<Tag>, C> constructor, Context& context
         const auto rhs = evaluate<Kind>(constructor.right_operand(), children);
         if constexpr (std::same_as<Tag, QueryJoinTag>)
         {
-            runir::kr::database::join(lhs, rhs, constructor.plan(), result, context.get_workspace().get_database_workspace());
+            runir::kr::database::join(lhs, rhs, constructor.plan(), result, context.workspace().database_workspace());
         }
         else if constexpr (std::same_as<Tag, QueryUnionTag>)
             runir::kr::database::union_(lhs, rhs, constructor.plan(), result);
@@ -67,7 +67,7 @@ void evaluate_query(urd::index_view<Query<Tag>, C> constructor, Context& context
     else if constexpr (std::same_as<Tag, QueryProjectTag>)
     {
         const auto child = evaluate<Kind>(constructor.operand(), children);
-        runir::kr::database::project(child, constructor.plan(), result, context.get_workspace().get_database_workspace());
+        runir::kr::database::project(child, constructor.plan(), result, context.workspace().database_workspace());
     }
     else if constexpr (std::same_as<Tag, QuerySelectEqualTag>)
     {
@@ -85,7 +85,7 @@ void evaluate_query(urd::index_view<Query<Tag>, C> constructor, Context& context
         for (const auto arg : constructor.args())
             inputs.push_back(evaluate<Kind>(arg, children));
         const auto& plan = constructor.plan();
-        runir::kr::database::generic_join(inputs, plan, result, context.get_workspace().get_generic_join_workspace(plan));
+        runir::kr::database::generic_join(inputs, plan, result, context.workspace().generic_join_workspace(plan));
     }
     else if constexpr (std::same_as<Tag, QueryEmptyTag>)
     {

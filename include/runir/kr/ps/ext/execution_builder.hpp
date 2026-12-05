@@ -17,8 +17,8 @@
 #include <tyr/planning/declarations.hpp>
 #include <tyr/planning/states/state_repository.hpp>
 #include <tyr/planning/states/state_view.hpp>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -43,8 +43,6 @@ struct builder<runir::kr::ps::ext::ModuleState, C>
                            urd::field<"registers", &builder::registers>,
                            urd::field<"arguments", &builder::arguments>> {};
     }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 /// The builder of CallStack: its record's members, each the counterpart of its record's.
@@ -57,8 +55,6 @@ struct builder<runir::kr::ps::ext::CallStack, C>
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"module_state", &builder::module_state>, urd::field<"caller", &builder::caller>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 /// The builder of ProgramState: its record's members, each the counterpart of its record's.
@@ -75,8 +71,6 @@ struct builder<runir::kr::ps::ext::ProgramState<Kind>, C>
         return urd::
             Fields<urd::field<"state", &builder::state>, urd::field<"module_state", &builder::module_state>, urd::field<"call_stack", &builder::call_stack>> {};
     }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 }  // namespace urd

@@ -64,9 +64,9 @@ public:
 
     [[nodiscard]] std::span<const QueryIndex> roots() const&& = delete;
 
-    [[nodiscard]] const QueryRepository& get_repository() const& noexcept { return *m_repository; }
+    [[nodiscard]] const QueryRepository& repository() const& noexcept { return *m_repository; }
 
-    [[nodiscard]] const QueryRepository& get_repository() const&& = delete;
+    [[nodiscard]] const QueryRepository& repository() const&& = delete;
 
     QueryView<> operator[](QueryIndex id) const&
     {

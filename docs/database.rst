@@ -80,7 +80,7 @@ process-wide counter of the repository layers.
 
 **Views.** An interned ``urd::index_view<Relation<F>, Context>`` and a ``RelationBuilderView`` give ``columns()``,
 ``size()``, ``row(i)``, ``rows()`` and ``contains(row)``; a ``RelationBuilderView`` also gives the builder it reads
-(``get_builder()``). An interned relation is immutable, so only a builder's view can read an operation's output:
+(``builder()``). An interned relation is immutable, so only a builder's view can read an operation's output:
 ``reads_builder(view, builder)`` is what alias checks ask, and an interned view reads no builder. Interned views are
 told apart as urd views are, by their index and layer. An interned view reads its row set over its pool through
 ``urd::subset_view``; a builder's view reads the builder's pool by position.
@@ -102,7 +102,7 @@ key ``{relation, row}`` and reads through its context, the layer or the builder:
    * - ``get<T>(i)``, ``get<T>(first, last)``, ``get<T>()``
      - A ``T`` or a range of them, checked against the column types (``std::invalid_argument``). ``T`` is an
        alternative or an object index of any tag, resolved through the context with ``urd::resolve``.
-   * - ``get_values()``
+   * - ``values()``
      - The stored row.
 
 Inserting, finding and testing membership take a row view, a stored row of equal widths or a span of values. Inserting
@@ -338,8 +338,8 @@ Incremental distance
    incremental::Delta target_change(repository, targets.columns());
    edge_change.removed.insert(std::array{encode_value(uint_t(7)), encode_value(uint_t(9))});
    evaluator.update(source_change.change(), edge_change.change(), target_change.change());
-   assert(evaluator.get_result().empty());
-   assert(evaluator.get_delta().removed.contains(
+   assert(evaluator.result().empty());
+   assert(evaluator.delta().removed.contains(
        std::array{encode_value(uint_t(4)), encode_value(uint_t(9)), encode_value(uint_t(2))}));
 
 The evaluator owns the graph, the source and target membership, the distances, the output and the last ``Delta``;
@@ -406,7 +406,7 @@ When only the smallest distance between any source and any target is needed, use
    incremental::SourceMinDistance minimum(repository, plan);
    minimum.initialize(sources, edges, targets);
    minimum.update(source_delta.change(), edge_delta.change(), target_delta.change());
-   const uint_t current = minimum.get_result();
+   const uint_t current = minimum.result();
 
 Both return ``uint_t``'s maximum when no target is reachable, and 0 when a source equals a target. The incremental
 form counts result rows per distance value, so deleting the current minimum reveals the next one.
@@ -442,10 +442,10 @@ input of the call is interned. Read a ``Relation`` with ``repository.view(relati
 
    evaluator = db.DistanceEvaluator(repository, plan)
    evaluator.initialize(*inputs)
-   assert tuple(evaluator.get_result()[0]) == (10, 20, 10, 21, 1)
-   assert evaluator.get_delta().added.empty()
+   assert tuple(evaluator.result()[0]) == (10, 20, 10, 21, 1)
+   assert evaluator.delta().added.empty()
 
-``get_result()`` returns a read-only ``RelationBuilderView`` and ``get_delta()`` a ``RelationDelta`` whose ``added`` and
+``result()`` returns a read-only ``RelationBuilderView`` and ``delta()`` a ``RelationDelta`` whose ``added`` and
 ``removed`` are borrowed the same way. They keep the evaluator alive, but their rows must not be kept across an
 ``initialize`` or ``update``; ``db.assign(formalism.Relation(), result)`` copies a result. ``update(sources, edges,
 targets)`` takes one ``(added, removed)`` tuple per input.
@@ -510,7 +510,7 @@ Include ``<runir/kr/database/syntax/formatter.hpp>`` to format a plan with ``fmt
    const auto measured = optimize(query, collect_statistics<DefaultColumnTypes>(bindings));
    QueryEvaluator<> evaluator(repository, measured);
    evaluator.evaluate(bindings);
-   const auto result = evaluator.get_result();  // a RelationBuilderView
+   const auto result = evaluator.result();  // a RelationBuilderView
 
 ``optimize(roots, statistics = {})`` returns a ``QueryPlan`` with every root's ordered schema; the roots belong to one
 repository. It implements established algorithms as published:
@@ -630,7 +630,7 @@ evaluators.
   ``bind``, which diffs the inputs when the changes are unknown, and ``seed``, which reports the answers a change can
   add.
 
-``get_result(root_index)`` borrows a root's current relation and ``get_delta(root_index)`` the exact net added and
+``result(root_index)`` borrows a root's current relation and ``delta(root_index)`` the exact net added and
 removed rows after an update; initialization clears the deltas. A later evaluation or update can invalidate borrowed
 rows. Inputs need only stay alive during the call, and an evaluator's results may not be fed back to it as inputs.
 ``memory_usage()`` reports the evaluator's retained storage.
@@ -684,8 +684,8 @@ Python query API
    optimized = db.optimize([query], db.collect_statistics(inputs))
    evaluator = db.QueryEvaluator(relations, optimized)
    evaluator.evaluate(inputs)
-   assert {tuple(row) for row in evaluator.get_result()} == {(3, 1)}
-   independent = db.assign(formalism.Relation(), evaluator.get_result())
+   assert {tuple(row) for row in evaluator.result()} == {(3, 1)}
+   independent = db.assign(formalism.Relation(), evaluator.result())
    print(optimized.explain())
 
 As in C++, every operator has an index (``QueryJoinIndex``), a record (``QueryJoinData``) and a view (``QueryJoin``)
@@ -740,8 +740,8 @@ Evaluation
 
 ``Evaluator(scratch, program, outputs, static_slots)`` (``evaluator.hpp``) evaluates the requested relations rule by
 rule over indexed relations, without intermediate relations. Its inputs are relation views of ``uint_t`` columns, one
-per input slot; its results (``get_result(i)``, columns labeled 0, …, arity − 1) are scratch relations drawn from
-``scratch``, and ``get_delta(i)`` is an output's exact change by the last update.
+per input slot; its results (``result(i)``, columns labeled 0, …, arity − 1) are scratch relations drawn from
+``scratch``, and ``delta(i)`` is an output's exact change by the last update.
 
 - Only the strata the outputs depend on are evaluated, and only the inputs they read are read (``reads(slot)``); each
   stratum is one object of its kind (``detail/strata.hpp``: plain, recursive, aggregate or weighted), which owns the

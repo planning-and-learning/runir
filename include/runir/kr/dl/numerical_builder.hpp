@@ -7,8 +7,8 @@
 #include "runir/kr/dl/numerical_data.hpp"
 
 #include <optional>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -24,8 +24,6 @@ struct builder<runir::kr::dl::Numerical<F, runir::kr::dl::CountTag>, C>
     runir::kr::dl::argument_child_t<F, C> operand;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"operand", &builder::operand>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 /// The builder of Numerical: its record's members, each the counterpart of its record's.
@@ -36,8 +34,6 @@ struct builder<runir::kr::dl::Numerical<F, runir::kr::dl::ValueTag>, C>
     urd::child<runir::kr::dl::Query<>, C> operand;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"operand", &builder::operand>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 /// The builder of Numerical: its record's members, each the counterpart of its record's.
@@ -51,8 +47,6 @@ struct builder<runir::kr::dl::Numerical<F, runir::kr::dl::DistanceTag>, C>
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"sources", &builder::sources>, urd::field<"edges", &builder::edges>, urd::field<"targets", &builder::targets>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 /// The builder of Numerical: its record's members, each the counterpart of its record's.
@@ -63,7 +57,7 @@ struct builder<runir::kr::dl::Numerical<runir::kr::dl::SemanticFamily, runir::kr
     runir::kr::dl::vertex_child_t<runir::kr::dl::SemanticFamily, C> sources;
     runir::kr::dl::edge_child_t<runir::kr::dl::SemanticFamily, C> edges;
     runir::kr::dl::vertex_child_t<runir::kr::dl::SemanticFamily, C> targets;
-    urd::data<runir::kr::database::DistancePlan> plan {};
+    urd::data<runir::kr::database::DistancePlan> plan;
 
     static constexpr auto fields() noexcept
     {
@@ -84,8 +78,6 @@ struct builder<runir::kr::dl::Numerical<F, runir::kr::dl::ArgumentTag<runir::kr:
     urd::child<runir::kr::dl::Argument<runir::kr::dl::NumericalTag>, C> argument;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"argument", &builder::argument>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 /// The builder of Numerical: its record's members, each the counterpart of its record's.
@@ -93,11 +85,9 @@ template<typename F, typename C>
 struct builder<runir::kr::dl::Numerical<F, runir::kr::dl::NumericalConstantTag>, C>
 {
     urd::key<runir::kr::dl::Numerical<F, runir::kr::dl::NumericalConstantTag>> index;
-    ygg::uint_t value = 0;
+    ygg::uint_t value;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &builder::value>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 /// The builder of Numerical: its record's members, each the counterpart of its record's.
@@ -110,8 +100,6 @@ struct builder<runir::kr::dl::Numerical<F, Tag>, C>
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"left_operand", &builder::left_operand>, urd::field<"right_operand", &builder::right_operand>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 }  // namespace urd

@@ -26,9 +26,7 @@ struct data<runir::kr::dl::Role<F, runir::kr::dl::UniversalTag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Role<F, runir::kr::dl::UniversalTag>> key() const noexcept
     { return urd::key<runir::kr::dl::Role<F, runir::kr::dl::UniversalTag>>(index); }
@@ -53,9 +51,7 @@ struct data<runir::kr::dl::Role<F, Tag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"predicate", &data::predicate>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::predicate> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Role<F, Tag>> key() const noexcept { return urd::key<runir::kr::dl::Role<F, Tag>>(index); }
 };
@@ -85,9 +81,7 @@ struct data<runir::kr::dl::Role<F, Tag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"predicate", &data::predicate>, urd::field<"polarity", &data::polarity>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::predicate, &data::polarity> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Role<F, Tag>> key() const noexcept { return urd::key<runir::kr::dl::Role<F, Tag>>(index); }
 };
@@ -117,9 +111,7 @@ struct data<runir::kr::dl::Role<F, Tag>>
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"left_operand", &data::left_operand>, urd::field<"right_operand", &data::right_operand>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::left_operand, &data::right_operand> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Role<F, Tag>> key() const noexcept { return urd::key<runir::kr::dl::Role<F, Tag>>(index); }
 };
@@ -142,9 +134,7 @@ struct data<runir::kr::dl::Role<F, Tag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"operand", &data::operand>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::operand> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Role<F, Tag>> key() const noexcept { return urd::key<runir::kr::dl::Role<F, Tag>>(index); }
 };
@@ -173,9 +163,7 @@ struct data<runir::kr::dl::Role<F, runir::kr::dl::RestrictionTag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"role", &data::role>, urd::field<"qualifier", &data::qualifier>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::role, &data::qualifier> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Role<F, runir::kr::dl::RestrictionTag>> key() const noexcept
     { return urd::key<runir::kr::dl::Role<F, runir::kr::dl::RestrictionTag>>(index); }
@@ -199,9 +187,7 @@ struct data<runir::kr::dl::Role<F, runir::kr::dl::IdentityTag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"operand", &data::operand>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::operand> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Role<F, runir::kr::dl::IdentityTag>> key() const noexcept
     { return urd::key<runir::kr::dl::Role<F, runir::kr::dl::IdentityTag>>(index); }
@@ -225,9 +211,7 @@ struct data<runir::kr::dl::Role<F, runir::kr::dl::RegisterTag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"slot", &data::slot>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::slot> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Role<F, runir::kr::dl::RegisterTag>> key() const noexcept
     { return urd::key<runir::kr::dl::Role<F, runir::kr::dl::RegisterTag>>(index); }
@@ -251,9 +235,7 @@ struct data<runir::kr::dl::Role<F, runir::kr::dl::ArgumentTag<runir::kr::dl::Rol
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"argument", &data::argument>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::argument> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Role<F, runir::kr::dl::ArgumentTag<runir::kr::dl::RoleTag>>> key() const noexcept
     { return urd::key<runir::kr::dl::Role<F, runir::kr::dl::ArgumentTag<runir::kr::dl::RoleTag>>>(index); }

@@ -57,12 +57,12 @@ struct StateGraphVertexCandidate : urd::compared_by_identity<StateGraphVertexCan
     { return urd::Members<&StateGraphVertexCandidate::state_graph_index, &StateGraphVertexCandidate::state> {}; }
 };
 
-/// A policy names the representative of a state's equivalence class: get_or_create_representative(candidate, allocate)
+/// A policy names the representative of a state's equivalence class: representative(candidate, allocate)
 /// returns the class's representative, calling allocate() (once) for it only where the class is new.
 template<typename Policy, typename Kind>
 concept IsEquivalencePolicy = tyr::TaskKind<Kind> && requires(Policy& policy, StateGraphVertexCandidate<Kind> candidate) {
     {
-        policy.get_or_create_representative(candidate, [] { return StateGraphVertexRef {}; })
+        policy.representative(candidate, [] { return StateGraphVertexRef {}; })
     } -> std::same_as<StateGraphVertexRef>;
 };
 

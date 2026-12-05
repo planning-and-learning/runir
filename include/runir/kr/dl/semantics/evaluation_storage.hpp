@@ -34,15 +34,15 @@ public:
     EvaluationStorage& operator=(EvaluationStorage&&) = delete;
     ~EvaluationStorage() = default;
 
-    auto& get_caches() noexcept { return m_caches; }
+    auto& caches() noexcept { return m_caches; }
 
-    auto& get_registers() noexcept { return m_registers; }
+    auto& registers() noexcept { return m_registers; }
 
-    [[nodiscard]] const auto& get_caches() const noexcept { return m_caches; }
+    [[nodiscard]] const auto& caches() const noexcept { return m_caches; }
 
-    auto& get_denotation_repository(bool is_static) noexcept { return *(is_static ? m_static_denotations : m_dynamic_denotations); }
+    auto& denotation_repository(bool is_static) noexcept { return *(is_static ? m_static_denotations : m_dynamic_denotations); }
 
-    [[nodiscard]] const auto& get_denotation_repository(bool is_static) const noexcept { return *(is_static ? m_static_denotations : m_dynamic_denotations); }
+    [[nodiscard]] const auto& denotation_repository(bool is_static) const noexcept { return *(is_static ? m_static_denotations : m_dynamic_denotations); }
 
     void reset_dynamic() noexcept
     {

@@ -85,7 +85,7 @@ public:
             m_bindings->push_back(binding);
     }
 
-    [[nodiscard]] RuleVariantView get_rule() const noexcept { return m_rule; }
+    [[nodiscard]] RuleVariantView rule() const noexcept { return m_rule; }
 
     auto& bindings() noexcept { return *m_bindings; }
 

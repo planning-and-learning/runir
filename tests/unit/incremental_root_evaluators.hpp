@@ -16,9 +16,9 @@ struct RootState
     kr::dl::semantics::incremental::StateEvaluation<Kind, Context> state;
     kr::dl::semantics::incremental::EvaluationIndex<Category> root;
 
-    auto get_result() { return state.evaluate(root); }
+    auto result() { return state.evaluate(root); }
 
-    const auto& get_delta()
+    const auto& delta()
         requires kr::dl::ConceptOrRoleTag<Category>
     { return state.delta(root); }
 
@@ -42,14 +42,14 @@ class RootEvaluator
     RootState<Kind, Category, Context> evaluated(kr::dl::semantics::incremental::StateEvaluation<Kind, Context> state)
     {
         auto result = RootState<Kind, Category, Context> { std::move(state), m_root };
-        (void) result.get_result();
+        (void) result.result();
         return result;
     }
 
 public:
     RootEvaluator(const tyr::planning::Task<Kind>& task, kr::dl::ConstructorView<Category> expression) :
         m_evaluation(task, { expression }),
-        m_root(m_evaluation.graph().get_index(expression))
+        m_root(m_evaluation.graph().index(expression))
     {
     }
 
@@ -59,7 +59,7 @@ public:
     { return evaluated(m_evaluation.enter(context)); }
 
     /// Enters the state of `context`, reached from the previous one by `delta`. The root is updated from the delta if
-    /// it can be, otherwise initialized; its get_delta() / changed() throw std::logic_error in the latter case.
+    /// it can be, otherwise initialized; its delta() / changed() throw std::logic_error in the latter case.
     template<kr::dl::semantics::StateEvaluationContextConcept<Kind> Context>
     RootState<Kind, Category, Context>
     update(const Context& context, const kr::dl::semantics::incremental::Delta& delta, runir::kr::database::Workspace& workspace)
@@ -74,9 +74,9 @@ struct QueryRootState
     kr::dl::semantics::incremental::StateEvaluation<Kind, Context> state;
     kr::dl::semantics::incremental::QueryEvaluationIndex root;
 
-    auto get_result() { return state.evaluate(root); }
+    auto result() { return state.evaluate(root); }
 
-    const auto& get_delta() { return state.delta(root); }
+    const auto& delta() { return state.delta(root); }
 
     size_t size() { return state.size(root); }
 };
@@ -92,14 +92,14 @@ class QueryRootEvaluator
     QueryRootState<Kind, Context> evaluated(kr::dl::semantics::incremental::StateEvaluation<Kind, Context> state)
     {
         auto result = QueryRootState<Kind, Context> { std::move(state), m_root };
-        (void) result.get_result();
+        (void) result.result();
         return result;
     }
 
 public:
     QueryRootEvaluator(const tyr::planning::Task<Kind>& task, kr::dl::QueryView<> expression) :
         m_evaluation(task, { expression }),
-        m_root(m_evaluation.graph().get_index(expression))
+        m_root(m_evaluation.graph().index(expression))
     {
     }
 

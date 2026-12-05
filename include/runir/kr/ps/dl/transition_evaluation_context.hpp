@@ -27,9 +27,9 @@ public:
 
     EvaluationTransitionContext(SourceContext source, TargetContext target) : m_source(std::move(source)), m_target(std::move(target)) {}
 
-    auto& get_source_context() noexcept { return m_source; }
+    auto& source_context() noexcept { return m_source; }
 
-    auto& get_target_context() noexcept { return m_target; }
+    auto& target_context() noexcept { return m_target; }
 };
 
 template<FamilyTag Family,
@@ -47,8 +47,8 @@ namespace runir::kr::ps::dl
 template<typename Context, typename Family, typename Kind>
 concept TransitionEvaluationContextConcept = runir::kr::FamilyTag<Family> && tyr::TaskKind<Kind> && requires(Context& context) {
     requires std::same_as<typename Context::FamilyType, Family>;
-    { context.get_source_context() } -> runir::kr::dl::semantics::EvaluationContextConcept<Kind>;
-    { context.get_target_context() } -> runir::kr::dl::semantics::EvaluationContextConcept<Kind>;
+    { context.source_context() } -> runir::kr::dl::semantics::EvaluationContextConcept<Kind>;
+    { context.target_context() } -> runir::kr::dl::semantics::EvaluationContextConcept<Kind>;
 };
 
 template<runir::kr::FamilyTag Family, tyr::TaskKind Kind, tyr::planning::StateBuilderViewConcept<Kind> S, runir::kr::dl::semantics::RegisterValuesViewConcept R>
@@ -87,13 +87,13 @@ public:
     {
     }
 
-    [[nodiscard]] const auto& get_source_state() const noexcept { return m_source_context.get_state(); }
+    [[nodiscard]] const auto& source_state() const noexcept { return m_source_context.state(); }
 
-    [[nodiscard]] const auto& get_target_state() const noexcept { return m_target_context.get_state(); }
+    [[nodiscard]] const auto& target_state() const noexcept { return m_target_context.state(); }
 
-    auto& get_source_context() noexcept { return m_source_context; }
+    auto& source_context() noexcept { return m_source_context; }
 
-    auto& get_target_context() noexcept { return m_target_context; }
+    auto& target_context() noexcept { return m_target_context; }
 };
 
 }  // namespace runir::kr::ps::dl

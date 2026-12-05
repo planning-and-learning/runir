@@ -31,20 +31,20 @@ size_t EvaluationGraph<Kind>::node_count() const noexcept
 template<tyr::TaskKind Kind>
 template<CategoryTag Category>
 [[nodiscard]] DenotationBuilderView<Category> EvaluationGraph<Kind>::result(EvaluationIndex<Category> index) const
-{ return node(index).get_result(denotations()); }
+{ return node(index).result(denotations()); }
 
 template<tyr::TaskKind Kind>
 ygg::FreeRelationBuilderView EvaluationGraph<Kind>::result(QueryEvaluationIndex index) const
-{ return node(index).get_result(); }
+{ return node(index).result(); }
 
 template<tyr::TaskKind Kind>
 template<ConceptOrRoleTag Category>
 [[nodiscard]] const DenotationDelta<Category>& EvaluationGraph<Kind>::change(EvaluationIndex<Category> index) const
-{ return node(index).get_delta(); }
+{ return node(index).delta(); }
 
 template<tyr::TaskKind Kind>
 const runir::kr::database::incremental::Delta& EvaluationGraph<Kind>::change(QueryEvaluationIndex index) const
-{ return node(index).get_delta(); }
+{ return node(index).delta(); }
 
 template<tyr::TaskKind Kind>
 template<ConceptOrRoleTag Category>
@@ -53,7 +53,7 @@ template<ConceptOrRoleTag Category>
 
 template<tyr::TaskKind Kind>
 template<CategoryTag Category>
-[[nodiscard]] EvaluationIndex<Category> EvaluationGraph<Kind>::get_index(ConstructorView<Category> expression) const
+[[nodiscard]] EvaluationIndex<Category> EvaluationGraph<Kind>::index(ConstructorView<Category> expression) const
 {
     if (const auto index = find_node(expression))
         return *index;
@@ -61,7 +61,7 @@ template<CategoryTag Category>
 }
 
 template<tyr::TaskKind Kind>
-QueryEvaluationIndex EvaluationGraph<Kind>::get_index(QueryView<> expression) const
+QueryEvaluationIndex EvaluationGraph<Kind>::index(QueryView<> expression) const
 {
     if (const auto index = find_node(expression))
         return *index;

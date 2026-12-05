@@ -40,9 +40,7 @@ struct data<runir::kr::ps::ext::Program>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"entry_mod", &data::entry_mod>, urd::field<"modules", &data::modules>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::entry_mod, &data::modules> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::entry_mod, &data::modules> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::ps::ext::Program> key() const noexcept { return urd::key<runir::kr::ps::ext::Program>(index); }
 };

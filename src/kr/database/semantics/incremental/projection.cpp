@@ -47,7 +47,7 @@ ProjectionEvaluator::ProjectionEvaluator(ygg::FreeScratchRelations& scratch, con
 
 namespace runir::kr::database::incremental
 {
-ygg::FreeRelationBuilderView ProjectionEvaluator::get_result() const&
+ygg::FreeRelationBuilderView ProjectionEvaluator::result() const&
 {
     detail::require_initialized(m_initialized);
     return m_result->view();
@@ -56,7 +56,7 @@ ygg::FreeRelationBuilderView ProjectionEvaluator::get_result() const&
 
 namespace runir::kr::database::incremental
 {
-const Delta& ProjectionEvaluator::get_delta() const&
+const Delta& ProjectionEvaluator::delta() const&
 {
     detail::require_initialized(m_initialized);
     return m_delta;

@@ -8,8 +8,8 @@
 
 #include <boost/mp11/list.hpp>
 #include <optional>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -39,7 +39,7 @@ struct builder<runir::kr::dl::Constructor<Category>, C>
 {
     urd::key<runir::kr::dl::Constructor<Category>> index;
     urd::child_variant<runir::kr::dl::detail::ConstructorDataTypes<Category>, C> variant;
-    bool is_static = false;
+    bool is_static;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"variant", &builder::variant>, urd::field<"is_static", &builder::is_static>> {}; }
 

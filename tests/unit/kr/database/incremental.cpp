@@ -59,10 +59,10 @@ template<typename T, typename Evaluator>
 void expect_update(const Evaluator& evaluator, const std::set<urd::Store<urd::sequence<T>>>& before, const Relation& reference)
 {
     const auto after = rows<T>(borrow(reference));
-    EXPECT_TRUE(std::ranges::equal(evaluator.get_result().columns(), reference.columns()));
-    EXPECT_TRUE(std::ranges::equal(evaluator.get_delta().added->view().columns(), reference.columns()));
-    EXPECT_TRUE(std::ranges::equal(evaluator.get_delta().removed->view().columns(), reference.columns()));
-    EXPECT_EQ(rows<T>(evaluator.get_result()), after);
+    EXPECT_TRUE(std::ranges::equal(evaluator.result().columns(), reference.columns()));
+    EXPECT_TRUE(std::ranges::equal(evaluator.delta().added->view().columns(), reference.columns()));
+    EXPECT_TRUE(std::ranges::equal(evaluator.delta().removed->view().columns(), reference.columns()));
+    EXPECT_EQ(rows<T>(evaluator.result()), after);
     std::set<urd::Store<urd::sequence<T>>> added;
     std::set<urd::Store<urd::sequence<T>>> removed;
     for (const auto& row : after)
@@ -71,8 +71,8 @@ void expect_update(const Evaluator& evaluator, const std::set<urd::Store<urd::se
     for (const auto& row : before)
         if (!after.contains(row))
             removed.insert(row);
-    EXPECT_EQ(rows<T>(evaluator.get_delta().change().first), added);
-    EXPECT_EQ(rows<T>(evaluator.get_delta().change().second), removed);
+    EXPECT_EQ(rows<T>(evaluator.delta().change().first), added);
+    EXPECT_EQ(rows<T>(evaluator.delta().change().second), removed);
 }
 
 void apply_batch(Relation& input, const Relation& added, const Relation& removed)
@@ -116,9 +116,9 @@ TEST(YggdrasilTests, DatabaseIncrementalProjectionTracksSupportAcrossCompactionA
     Relation reference(plan.output_columns);
     evaluator.initialize(borrow(input), workspace);
     kr::database::project(borrow(input), plan, reference, workspace);
-    EXPECT_EQ(rows<ygg::uint_t>(evaluator.get_result()), rows<ygg::uint_t>(borrow(reference)));
-    EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
-    EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
+    EXPECT_EQ(rows<ygg::uint_t>(evaluator.result()), rows<ygg::uint_t>(borrow(reference)));
+    EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
 
     Change replacement(input.columns());
     replacement.removed.insert(cells(1, 10, 7));
@@ -141,28 +141,28 @@ TEST(YggdrasilTests, DatabaseIncrementalProjectionTracksSupportAcrossCompactionA
     // The position of the result's row of these values.
     const auto position = [&](const auto& values)
     {
-        const auto rows = evaluator.get_result().rows();
+        const auto rows = evaluator.result().rows();
         const auto found = std::ranges::find_if(rows, [&](const auto& row) { return std::ranges::equal(values_of(row), values); });
         EXPECT_NE(found, rows.end());
         return static_cast<size_t>(std::ranges::distance(rows.begin(), found));
     };
     const auto replaced_index = position(cells(7, 1));
     const auto untouched_index = position(cells(9, 3));
-    const auto replaced_row = evaluator.get_result().row(replaced_index);
-    const auto untouched_row = evaluator.get_result().row(untouched_index);
+    const auto replaced_row = evaluator.result().row(replaced_index);
+    const auto untouched_row = evaluator.result().row(untouched_index);
     update(replacement.added, replacement.removed);
     // Consolidating witnesses must not erase/reinsert an unchanged output or
     // move the last output into its slot as a temporary consequence.
     EXPECT_EQ(position(cells(7, 1)), replaced_index);
     EXPECT_EQ(position(cells(9, 3)), untouched_index);
-    EXPECT_EQ(values_of(evaluator.get_result().row(replaced_index)), values_of(replaced_row));
-    EXPECT_EQ(values_of(evaluator.get_result().row(untouched_index)), values_of(untouched_row));
+    EXPECT_EQ(values_of(evaluator.result().row(replaced_index)), values_of(replaced_row));
+    EXPECT_EQ(values_of(evaluator.result().row(untouched_index)), values_of(untouched_row));
     EXPECT_EQ(ygg::decode_value<ygg::uint_t>(value_of(replaced_row, 0)), 7);
     EXPECT_EQ(ygg::decode_value<ygg::uint_t>(value_of(replaced_row, 1)), 1);
     EXPECT_EQ(ygg::decode_value<ygg::uint_t>(value_of(untouched_row, 0)), 9);
     EXPECT_EQ(ygg::decode_value<ygg::uint_t>(value_of(untouched_row, 1)), 3);
-    EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
-    EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
     update(erase_first.added, erase_first.removed);
     update(erase_moved.added, erase_moved.removed);
     update(erase_moved.removed, erase_moved.added);
@@ -171,8 +171,8 @@ TEST(YggdrasilTests, DatabaseIncrementalProjectionTracksSupportAcrossCompactionA
     const auto retained = evaluator.memory_usage();
     evaluator.initialize(borrow(input), workspace);
     EXPECT_EQ(evaluator.memory_usage(), retained);
-    EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
-    EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
 }
 
 TEST(YggdrasilTests, DatabaseIncrementalProjectionConsolidatesMixedChangesAndUndo)
@@ -214,10 +214,10 @@ TEST(YggdrasilTests, DatabaseIncrementalProjectionConsolidatesMixedChangesAndUnd
         expect_update(evaluator, before, reference);
     };
     update(delta.added, delta.removed);
-    EXPECT_EQ(evaluator.get_delta().added->view().rows().size(), 1);
-    EXPECT_TRUE(evaluator.get_delta().added->view().contains(cells(6)));
-    EXPECT_EQ(evaluator.get_delta().removed->view().rows().size(), 1);
-    EXPECT_TRUE(evaluator.get_delta().removed->view().contains(cells(3)));
+    EXPECT_EQ(evaluator.delta().added->view().rows().size(), 1);
+    EXPECT_TRUE(evaluator.delta().added->view().contains(cells(6)));
+    EXPECT_EQ(evaluator.delta().removed->view().rows().size(), 1);
+    EXPECT_TRUE(evaluator.delta().removed->view().contains(cells(3)));
     update(delta.removed, delta.added);
     EXPECT_EQ(rows<ygg::uint_t>(borrow(input)), initial);
     // Removing the restored input checks every consolidated support count,
@@ -227,7 +227,7 @@ TEST(YggdrasilTests, DatabaseIncrementalProjectionConsolidatesMixedChangesAndUnd
     for (size_t i = 0; i < input.size(); ++i)
         all.insert(values_of(borrow(input).row(i)));
     update(empty, all);
-    EXPECT_TRUE(evaluator.get_result().rows().empty());
+    EXPECT_TRUE(evaluator.result().rows().empty());
     update(all, empty);
     EXPECT_EQ(rows<ygg::uint_t>(borrow(input)), initial);
 }
@@ -253,12 +253,12 @@ TEST(YggdrasilTests, DatabaseIncrementalProjectionDoesNotHideRemovalUnderflowWit
     valid.removed.insert(cells(7, 10));
     valid.added.insert(cells(7, 12));
     evaluator.update(valid.change(), workspace);
-    EXPECT_TRUE(evaluator.get_result().contains(cells(7)));
-    EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
-    EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
+    EXPECT_TRUE(evaluator.result().contains(cells(7)));
+    EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
     evaluator.update(std::pair { borrow(empty), borrow(valid.added) }, workspace);
-    EXPECT_TRUE(evaluator.get_result().rows().empty());
-    EXPECT_TRUE(evaluator.get_delta().removed->view().contains(cells(7)));
+    EXPECT_TRUE(evaluator.result().rows().empty());
+    EXPECT_TRUE(evaluator.delta().removed->view().contains(cells(7)));
 }
 
 TEST(YggdrasilTests, DatabaseIncrementalProjectionHandlesEmptyAndNullaryRelations)
@@ -269,7 +269,7 @@ TEST(YggdrasilTests, DatabaseIncrementalProjectionHandlesEmptyAndNullaryRelation
     kr::database::Workspace workspace;
     Relation reference;
     evaluator.initialize(borrow(input), workspace);
-    EXPECT_TRUE(evaluator.get_result().rows().empty());
+    EXPECT_TRUE(evaluator.result().rows().empty());
     Change delta(input.columns());
     delta.added.insert(cells(1));
     delta.added.insert(cells(2));
@@ -282,19 +282,19 @@ TEST(YggdrasilTests, DatabaseIncrementalProjectionHandlesEmptyAndNullaryRelation
         expect_update(evaluator, before, reference);
     };
     update();
-    EXPECT_TRUE(evaluator.get_delta().added->view().contains(cells()));
+    EXPECT_TRUE(evaluator.delta().added->view().contains(cells()));
     delta.clear();
     delta.removed.insert(cells(1));
     update();
-    EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
     delta.clear();
     delta.removed.insert(cells(2));
     update();
-    EXPECT_TRUE(evaluator.get_delta().removed->view().contains(cells()));
+    EXPECT_TRUE(evaluator.delta().removed->view().contains(cells()));
     delta.clear();
     update();
-    EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
-    EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
 
     Relation nullary;
     Change nullary_delta({});
@@ -303,11 +303,11 @@ TEST(YggdrasilTests, DatabaseIncrementalProjectionHandlesEmptyAndNullaryRelation
     identity.initialize(borrow(nullary), workspace);
     nullary_delta.added.insert(cells());
     identity.update(nullary_delta.change(), workspace);
-    EXPECT_TRUE(identity.get_result().contains(cells()));
-    EXPECT_TRUE(identity.get_delta().added->view().contains(cells()));
+    EXPECT_TRUE(identity.result().contains(cells()));
+    EXPECT_TRUE(identity.delta().added->view().contains(cells()));
     identity.update(std::pair { borrow(nullary_delta.removed), borrow(nullary_delta.added) }, workspace);
-    EXPECT_TRUE(identity.get_result().rows().empty());
-    EXPECT_TRUE(identity.get_delta().removed->view().contains(cells()));
+    EXPECT_TRUE(identity.result().rows().empty());
+    EXPECT_TRUE(identity.delta().removed->view().contains(cells()));
 }
 
 TEST(YggdrasilTests, DatabaseIncrementalJoinUpdatesEitherSideIndependently)
@@ -332,9 +332,9 @@ TEST(YggdrasilTests, DatabaseIncrementalJoinUpdatesEitherSideIndependently)
         Relation reference(plan.output_columns);
         evaluator.initialize(left_operand.view(), right_operand.view(), workspace);
         kr::database::join(borrow(left_operand), borrow(right_operand), plan, reference, workspace);
-        EXPECT_EQ(rows<ygg::uint_t>(evaluator.get_result()), rows<ygg::uint_t>(borrow(reference)));
-        EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
-        EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
+        EXPECT_EQ(rows<ygg::uint_t>(evaluator.result()), rows<ygg::uint_t>(borrow(reference)));
+        EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
+        EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
         Change delta(dynamic.columns());
         delta.removed.insert(values_of(borrow(dynamic).row(0)));
         if (!change_left)
@@ -376,7 +376,7 @@ TEST(YggdrasilTests, DatabaseIncrementalJoinAcceptsInternedWideInputs)
     Relation reference(plan.output_columns);
     evaluator.initialize(borrow(dynamic), view, workspace);
     kr::database::join(borrow(dynamic), borrow(immutable), plan, reference, workspace);
-    EXPECT_EQ(rows<ygg::Value>(evaluator.get_result()), rows<ygg::Value>(borrow(reference)));
+    EXPECT_EQ(rows<ygg::Value>(evaluator.result()), rows<ygg::Value>(borrow(reference)));
     Change delta(dynamic.columns());
     delta.removed.insert(std::array { ygg::encode_value(ygg::Value { 1 }), ygg::encode_value(ygg::Value { 10 }) });
     delta.added.insert(std::array { ygg::encode_value(ygg::Value { 2 }), ygg::encode_value(ygg::Value { 20 }) });
@@ -400,13 +400,13 @@ TEST(YggdrasilTests, DatabaseIncrementalProjectionValidationPrecedesMutation)
     kr::database::Workspace workspace;
     EXPECT_THROW(evaluator.update(std::pair { borrow(empty), borrow(empty) }, workspace), std::logic_error);
     evaluator.initialize(borrow(input), workspace);
-    const auto before = rows<ygg::uint_t>(evaluator.get_result());
+    const auto before = rows<ygg::uint_t>(evaluator.result());
     EXPECT_THROW(evaluator.update(std::pair { borrow(overlap), borrow(overlap) }, workspace), std::invalid_argument);
-    EXPECT_EQ(rows<ygg::uint_t>(evaluator.get_result()), before);
+    EXPECT_EQ(rows<ygg::uint_t>(evaluator.result()), before);
     evaluator.update(std::pair { borrow(empty), borrow(empty) }, workspace);
-    EXPECT_EQ(rows<ygg::uint_t>(evaluator.get_result()), before);
-    EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
-    EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
+    EXPECT_EQ(rows<ygg::uint_t>(evaluator.result()), before);
+    EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
     Change delta(input.columns());
     delta.added.insert(cells(1));
     delta.removed.insert(cells(2));
@@ -438,14 +438,14 @@ TEST(YggdrasilTests, DatabaseIncrementalJoinUpdatesBothInputsAndRestoresBranches
     kr::database::Workspace workspace;
     ygg::FreeRelationRepository repository;
     evaluator.initialize(left_operand.view(), right_operand.view(), workspace);
-    projected.initialize(evaluator.get_result(), workspace);
+    projected.initialize(evaluator.result(), workspace);
     Relation reference(plan.output_columns);
     Relation reference_projection(projection_plan.output_columns);
     kr::database::join(borrow(left_operand), borrow(right_operand), plan, reference, workspace);
     kr::database::project(borrow(reference), projection_plan, reference_projection, workspace);
-    EXPECT_EQ(rows<ygg::uint_t>(evaluator.get_result()), rows<ygg::uint_t>(borrow(reference)));
-    EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
-    EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
+    EXPECT_EQ(rows<ygg::uint_t>(evaluator.result()), rows<ygg::uint_t>(borrow(reference)));
+    EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
     const auto update = [&](const auto& left_added, const auto& left_removed, const auto& right_added, const auto& right_removed)
     {
         const auto before = rows<ygg::uint_t>(borrow(reference));
@@ -453,7 +453,7 @@ TEST(YggdrasilTests, DatabaseIncrementalJoinUpdatesBothInputsAndRestoresBranches
         apply_batch(left_operand, left_added, left_removed);
         apply_batch(right_operand, right_added, right_removed);
         evaluator.update(std::pair(borrow(left_added), borrow(left_removed)), std::pair(borrow(right_added), borrow(right_removed)), workspace);
-        projected.update(evaluator.get_delta().change(), workspace);
+        projected.update(evaluator.delta().change(), workspace);
         kr::database::join(borrow(left_operand), borrow(right_operand), plan, reference, workspace);
         kr::database::project(borrow(reference), projection_plan, reference_projection, workspace);
         expect_update(evaluator, before, reference);
@@ -471,9 +471,9 @@ TEST(YggdrasilTests, DatabaseIncrementalJoinUpdatesBothInputsAndRestoresBranches
     right_a.added.insert(cells(100, 11, 10));
     update(left_a.added, left_a.removed, right_a.added, right_a.removed);
     // New/new pairs must appear; old/new and new/old crossed pairs must not.
-    EXPECT_TRUE(evaluator.get_delta().added->view().contains(cells(5, 40, 400, 10)));
-    EXPECT_FALSE(evaluator.get_delta().added->view().contains(cells(1, 10, 100, 11)));
-    EXPECT_FALSE(evaluator.get_delta().added->view().contains(cells(6, 10, 100, 8)));
+    EXPECT_TRUE(evaluator.delta().added->view().contains(cells(5, 40, 400, 10)));
+    EXPECT_FALSE(evaluator.delta().added->view().contains(cells(1, 10, 100, 11)));
+    EXPECT_FALSE(evaluator.delta().added->view().contains(cells(6, 10, 100, 8)));
     Change left_b(left_operand.columns());
     Change right_b(right_operand.columns());
     left_b.removed.insert(cells(4, 30, 300));
@@ -494,9 +494,9 @@ TEST(YggdrasilTests, DatabaseIncrementalJoinUpdatesBothInputsAndRestoresBranches
     EXPECT_EQ(rows<ygg::uint_t>(borrow(left_operand)), initial_left);
     EXPECT_EQ(rows<ygg::uint_t>(borrow(right_operand)), initial_right);
     evaluator.initialize(borrow(left_operand), borrow(right_operand), workspace);
-    EXPECT_EQ(rows<ygg::uint_t>(evaluator.get_result()), rows<ygg::uint_t>(borrow(reference)));
-    EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
-    EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
+    EXPECT_EQ(rows<ygg::uint_t>(evaluator.result()), rows<ygg::uint_t>(borrow(reference)));
+    EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
 }
 
 TEST(YggdrasilTests, DatabaseIncrementalJoinMaintainsWideIndexesAcrossRowCompaction)
@@ -514,7 +514,7 @@ TEST(YggdrasilTests, DatabaseIncrementalJoinMaintainsWideIndexesAcrossRowCompact
     Relation reference(plan.output_columns);
     evaluator.initialize(borrow(left_operand), borrow(right_operand), workspace);
     kr::database::join(borrow(left_operand), borrow(right_operand), plan, reference, workspace);
-    EXPECT_EQ(rows<ygg::Value>(evaluator.get_result()), rows<ygg::Value>(borrow(reference)));
+    EXPECT_EQ(rows<ygg::Value>(evaluator.result()), rows<ygg::Value>(borrow(reference)));
     Change left_delta(left_operand.columns());
     Change right_delta(right_operand.columns());
     for (ygg::uint_t generation = 0; generation < 24; ++generation)
@@ -555,7 +555,7 @@ TEST(YggdrasilTests, DatabaseIncrementalJoinHandlesCartesianAndNullaryChangesOnB
         kr::database::incremental::JoinEvaluator evaluator(scratch(), plan);
         Relation reference(plan.output_columns);
         evaluator.initialize(borrow(left_operand), borrow(right_operand), workspace);
-        EXPECT_TRUE(evaluator.get_result().rows().empty());
+        EXPECT_TRUE(evaluator.result().rows().empty());
         Change left_delta(left_operand.columns());
         Change right_delta(right_operand.columns());
         if (left_operand.columns().size() == 0)
@@ -592,15 +592,15 @@ TEST(YggdrasilTests, DatabaseIncrementalJoinHandlesCartesianAndNullaryChangesOnB
         EXPECT_TRUE(left_operand.empty());
         EXPECT_TRUE(right_operand.empty());
         update(left_remove.added, left_remove.added, right_remove.added, right_remove.added);
-        EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
-        EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
+        EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
+        EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
         // Changing one input while the other remains empty emits no rows.
         update(left_delta.added, left_delta.removed, right_delta.removed, right_delta.removed);
-        EXPECT_TRUE(evaluator.get_result().rows().empty());
-        EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
+        EXPECT_TRUE(evaluator.result().rows().empty());
+        EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
         update(left_delta.removed, left_delta.removed, right_delta.added, right_delta.removed);
         update(left_delta.removed, left_delta.added, right_delta.removed, right_delta.removed);
-        EXPECT_TRUE(evaluator.get_result().rows().empty());
+        EXPECT_TRUE(evaluator.result().rows().empty());
         update(left_delta.removed, left_delta.removed, right_delta.removed, right_delta.added);
     }
 }
@@ -618,19 +618,19 @@ TEST(YggdrasilTests, DatabaseIncrementalJoinValidatesAllInputsBeforeMutation)
     EXPECT_THROW(evaluator.update(std::pair { borrow(empty), borrow(empty) }, std::pair { borrow(empty), borrow(empty) }, workspace), std::logic_error);
     evaluator.initialize(borrow(input), borrow(input), workspace);
     evaluator.update(std::pair { borrow(addition), borrow(empty) }, std::pair { borrow(addition), borrow(empty) }, workspace);
-    EXPECT_TRUE(evaluator.get_delta().added->view().contains(cells(2)));
-    const auto before = rows<ygg::uint_t>(evaluator.get_result());
-    const auto added_before = rows<ygg::uint_t>(evaluator.get_delta().change().first);
+    EXPECT_TRUE(evaluator.delta().added->view().contains(cells(2)));
+    const auto before = rows<ygg::uint_t>(evaluator.result());
+    const auto added_before = rows<ygg::uint_t>(evaluator.delta().change().first);
     EXPECT_THROW(evaluator.update(std::pair { borrow(addition), borrow(addition) }, std::pair { borrow(empty), borrow(empty) }, workspace),
                  std::invalid_argument);
     EXPECT_THROW(evaluator.update(std::pair { borrow(empty), borrow(empty) }, std::pair { borrow(addition), borrow(addition) }, workspace),
                  std::invalid_argument);
-    EXPECT_EQ(rows<ygg::uint_t>(evaluator.get_result()), before);
-    EXPECT_EQ(rows<ygg::uint_t>(evaluator.get_delta().change().first), added_before);
+    EXPECT_EQ(rows<ygg::uint_t>(evaluator.result()), before);
+    EXPECT_EQ(rows<ygg::uint_t>(evaluator.delta().change().first), added_before);
     evaluator.update(std::pair { borrow(empty), borrow(empty) }, std::pair { borrow(empty), borrow(empty) }, workspace);
-    EXPECT_EQ(rows<ygg::uint_t>(evaluator.get_result()), before);
-    EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
-    EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
+    EXPECT_EQ(rows<ygg::uint_t>(evaluator.result()), before);
+    EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
 }
 
 TEST(YggdrasilTests, DatabaseIncrementalJoinRequiresReinitializationAfterMutationFailure)
@@ -657,15 +657,15 @@ TEST(YggdrasilTests, DatabaseIncrementalJoinRequiresReinitializationAfterMutatio
                          std::invalid_argument);
         EXPECT_THROW(evaluator.update(std::pair { borrow(empty), borrow(empty) }, std::pair { borrow(empty), borrow(empty) }, workspace), std::logic_error);
         evaluator.initialize(borrow(input), borrow(input), workspace);
-        EXPECT_EQ(rows<ygg::uint_t>(evaluator.get_result()), rows<ygg::uint_t>(borrow(input)));
-        EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
-        EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
+        EXPECT_EQ(rows<ygg::uint_t>(evaluator.result()), rows<ygg::uint_t>(borrow(input)));
+        EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
+        EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
         evaluator.update(std::pair { borrow(addition), borrow(empty) }, std::pair { borrow(addition), borrow(empty) }, workspace);
-        EXPECT_EQ(evaluator.get_result().rows().size(), 2);
-        EXPECT_TRUE(evaluator.get_result().contains(cells(1)));
-        EXPECT_TRUE(evaluator.get_result().contains(cells(2)));
-        EXPECT_EQ(rows<ygg::uint_t>(evaluator.get_delta().change().first), rows<ygg::uint_t>(borrow(addition)));
-        EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
+        EXPECT_EQ(evaluator.result().rows().size(), 2);
+        EXPECT_TRUE(evaluator.result().contains(cells(1)));
+        EXPECT_TRUE(evaluator.result().contains(cells(2)));
+        EXPECT_EQ(rows<ygg::uint_t>(evaluator.delta().change().first), rows<ygg::uint_t>(borrow(addition)));
+        EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
     }
 }
 
@@ -682,22 +682,21 @@ TEST(YggdrasilTests, DatabaseIncrementalEvaluatorsShareAccessAndAliasingContract
     const auto join_evaluator_plan = kr::database::make_join_plan(left_operand.columns(), right_operand.columns());
 
     kr::database::incremental::JoinEvaluator join_evaluator(scratch(), join_evaluator_plan);
-    EXPECT_THROW(static_cast<void>(join_evaluator.get_result()), std::logic_error);
-    EXPECT_THROW(static_cast<void>(join_evaluator.get_delta()), std::logic_error);
+    EXPECT_THROW(static_cast<void>(join_evaluator.result()), std::logic_error);
+    EXPECT_THROW(static_cast<void>(join_evaluator.delta()), std::logic_error);
     join_evaluator.initialize(borrow(left_operand), borrow(right_operand), workspace);
-    EXPECT_THROW(
-        join_evaluator.update(std::pair { join_evaluator.get_delta().added->view(), borrow(none) }, std::pair { borrow(none), borrow(none) }, workspace),
-        std::invalid_argument);
+    EXPECT_THROW(join_evaluator.update(std::pair { join_evaluator.delta().added->view(), borrow(none) }, std::pair { borrow(none), borrow(none) }, workspace),
+                 std::invalid_argument);
     join_evaluator.update(std::pair { borrow(none), borrow(none) }, std::pair { borrow(none), borrow(none) }, workspace);
-    EXPECT_EQ(rows<ygg::uint_t>(join_evaluator.get_result()), (std::set<urd::Store<urd::sequence<ygg::uint_t>>> { { 1, 2 } }));
+    EXPECT_EQ(rows<ygg::uint_t>(join_evaluator.result()), (std::set<urd::Store<urd::sequence<ygg::uint_t>>> { { 1, 2 } }));
 
     const auto projection_plan = kr::database::make_projection_plan(left_operand.columns(), std::array { ColumnIndex(0), ColumnIndex(1) });
     kr::database::incremental::ProjectionEvaluator projection(scratch(), projection_plan);
-    EXPECT_THROW(static_cast<void>(projection.get_result()), std::logic_error);
+    EXPECT_THROW(static_cast<void>(projection.result()), std::logic_error);
     projection.initialize(borrow(left_operand), workspace);
-    EXPECT_THROW(projection.update(std::pair { projection.get_delta().added->view(), borrow(none) }, workspace), std::invalid_argument);
+    EXPECT_THROW(projection.update(std::pair { projection.delta().added->view(), borrow(none) }, workspace), std::invalid_argument);
     projection.update(std::pair { borrow(none), borrow(none) }, workspace);
-    EXPECT_EQ(rows<ygg::uint_t>(projection.get_result()), (std::set<urd::Store<urd::sequence<ygg::uint_t>>> { { 1, 2 } }));
+    EXPECT_EQ(rows<ygg::uint_t>(projection.result()), (std::set<urd::Store<urd::sequence<ygg::uint_t>>> { { 1, 2 } }));
 }
 
 }  // namespace runir::tests

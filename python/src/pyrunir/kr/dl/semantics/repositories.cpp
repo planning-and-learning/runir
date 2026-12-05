@@ -58,8 +58,8 @@ void bind_semantics_repositories(nb::module_& m)
                                 nb::arg("planning_domain"))
                            .def("layer", &DenotationRepository::layer)
                            .def(
-                               "get_relation_repository",
-                               [](DenotationRepository& self) -> auto& { return self.get_relation_repository(); },
+                               "relation_repository",
+                               [](DenotationRepository& self) -> auto& { return self.relation_repository(); },
                                nb::rv_policy::reference_internal)
                            .def(
                                "object",

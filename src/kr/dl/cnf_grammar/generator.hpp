@@ -729,7 +729,7 @@ private:
     {
         if (auto start = m_grammar.template start<Category>())
         {
-            auto& target = m_result.template get_constructors<Category>();
+            auto& target = m_result.template constructors<Category>();
             for (size_t complexity = 0; complexity <= m_options->max_syntactic_complexity; ++complexity)
                 for (auto constructor : m_sentences.get(*start, complexity))
                     target.push_back(m_output_repository->view(constructor));

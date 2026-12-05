@@ -79,8 +79,8 @@ bool SuccessorExpander<Kind, ExecutionStorage, EvaluationPolicy>::for_each_succe
     if (stop())
         return false;
     validate_source(state);
-    get_environment().reset_source();
-    get_environment().select_source(state);
+    environment().reset_source();
+    environment().select_source(state);
     bool emitted = false;
     // Expansions pass through to emit: choices own their bindings and only move.
     const auto emit_expansion = [&]<typename Expansion>(Expansion&& expansion)
@@ -118,9 +118,9 @@ SuccessorExpander<Kind, ExecutionStorage, EvaluationPolicy>::matching_rule(Progr
 {
     validate_source(state);
     validate_planning_state(candidate.node().state());
-    get_environment().reset_source();
-    get_environment().select_source(state);
-    get_environment().reset_target();
+    environment().reset_source();
+    environment().select_source(state);
+    environment().reset_target();
     auto context = m_rule_evaluators.make_context(m_storage, planning_state(state));
     return m_rule_evaluators.matching_rule(context, state, candidate);
 }
@@ -134,9 +134,9 @@ auto SuccessorExpander<Kind, ExecutionStorage, EvaluationPolicy>::apply(StorageS
     validate_source(state);
     if (candidate)
         validate_planning_state(candidate->node().state());
-    get_environment().reset_source();
-    get_environment().select_source(state);
-    get_environment().reset_target();
+    environment().reset_source();
+    environment().select_source(state);
+    environment().reset_target();
     auto context = m_rule_evaluators.make_context(m_storage, planning_state(state));
     return m_rule_evaluators.apply(context, state, rule, candidate);
 }

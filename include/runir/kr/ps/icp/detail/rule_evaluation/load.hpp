@@ -21,7 +21,7 @@ class RuleEvaluator<Kind, LoadTag<Category>>
 public:
     RuleEvaluator(TaskContext<Kind>&, RuleView<LoadTag<Category>> rule, RuleVariantView variant) : m_rule(rule), m_variant(variant) {}
 
-    [[nodiscard]] auto get_rule() const noexcept { return m_rule; }
+    [[nodiscard]] auto rule() const noexcept { return m_rule; }
 
     template<runir::kr::dl::semantics::EvaluationPolicyConcept<Kind> EvaluationPolicy, EmitConcept<ProgramStep<IcpFamilyTag, Kind>> Emit, StopConcept Stop>
     bool emit(runir::kr::ps::RuleEvaluationContext<IcpFamilyTag, Kind, void, tyr::planning::SharedStateBuilderView<Kind>, EvaluationPolicy>& context,
@@ -37,8 +37,8 @@ public:
             return true;
         using Registers = runir::kr::dl::semantics::RegisterValues;
         auto& workspace = *context.workspace;
-        const auto& task = workspace.get_task_context();
-        auto& environment = workspace.get_environment();
+        const auto& task = workspace.task_context();
+        auto& environment = workspace.environment();
         auto source_context = context.make_dl_context(source);
         if (!runir::kr::ps::all_compatible<Kind, IcpFamilyTag>(m_rule.conditions(), source_context))
             return true;

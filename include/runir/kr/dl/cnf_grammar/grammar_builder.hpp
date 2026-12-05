@@ -10,8 +10,8 @@
 #include <optional>
 #include <tyr/formalism/declarations.hpp>
 #include <tyr/formalism/planning/domain_builder.hpp>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -53,23 +53,6 @@ struct builder<runir::kr::dl::cnf_grammar::Grammar, C>
                            urd::field<"boolean_substitution_rules", &builder::boolean_substitution_rules>,
                            urd::field<"numerical_substitution_rules", &builder::numerical_substitution_rules>,
                            urd::field<"domain", &builder::domain>> {};
-    }
-
-    static constexpr auto identifying_members() noexcept
-    {
-        return urd::Members<&builder::concept_start,
-                            &builder::role_start,
-                            &builder::boolean_start,
-                            &builder::numerical_start,
-                            &builder::concept_derivation_rules,
-                            &builder::role_derivation_rules,
-                            &builder::boolean_derivation_rules,
-                            &builder::numerical_derivation_rules,
-                            &builder::concept_substitution_rules,
-                            &builder::role_substitution_rules,
-                            &builder::boolean_substitution_rules,
-                            &builder::numerical_substitution_rules,
-                            &builder::domain> {};
     }
 };
 

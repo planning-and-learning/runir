@@ -8,8 +8,8 @@
 #include "runir/kr/ps/rule_variant_view.hpp"
 
 #include <optional>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -26,8 +26,6 @@ struct builder<runir::kr::ps::Rule<Family>, C>
     urd::child_variant<typename runir::kr::ps::FamilyTypes<Family>::ConcreteRuleTypes, C> variant;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"symbol", &builder::symbol>, urd::field<"variant", &builder::variant>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::symbol, &builder::variant> {}; }
 };
 
 }  // namespace urd

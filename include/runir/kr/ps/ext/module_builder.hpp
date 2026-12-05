@@ -9,8 +9,8 @@
 #include "runir/kr/ps/ext/module_view.hpp"
 
 #include <optional>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -27,8 +27,7 @@ struct builder<runir::kr::ps::ext::Module, C>
     std::vector<urd::child<runir::kr::dl::Argument<runir::kr::dl::ConceptTag>, ::runir::kr::dl::ConstructorRepository>> concept_arguments;
     std::vector<urd::child<runir::kr::dl::Argument<runir::kr::dl::RoleTag>, ::runir::kr::dl::ConstructorRepository>> role_arguments;
     std::vector<urd::child<runir::kr::dl::Argument<runir::kr::dl::BooleanTag>, ::runir::kr::dl::ConstructorRepository>> boolean_arguments;
-    std::vector<urd::child<runir::kr::dl::Argument<runir::kr::dl::NumericalTag>, ::runir::kr::dl::ConstructorRepository>>
-        numerical_arguments;
+    std::vector<urd::child<runir::kr::dl::Argument<runir::kr::dl::NumericalTag>, ::runir::kr::dl::ConstructorRepository>> numerical_arguments;
     std::vector<urd::child<runir::kr::dl::Register<runir::kr::dl::ConceptTag>, ::runir::kr::dl::ConstructorRepository>> concept_registers;
     std::vector<urd::child<runir::kr::dl::Register<runir::kr::dl::RoleTag>, ::runir::kr::dl::ConstructorRepository>> role_registers;
     std::vector<urd::child<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::ConceptTag>, C>> concept_features;
@@ -59,26 +58,6 @@ struct builder<runir::kr::ps::ext::Module, C>
                            urd::field<"memory_states", &builder::memory_states>,
                            urd::field<"memory_transitions", &builder::memory_transitions>,
                            urd::field<"datalog", &builder::datalog>> {};
-    }
-
-    static constexpr auto identifying_members() noexcept
-    {
-        return urd::Members<&builder::symbol,
-                            &builder::concept_arguments,
-                            &builder::role_arguments,
-                            &builder::boolean_arguments,
-                            &builder::numerical_arguments,
-                            &builder::concept_registers,
-                            &builder::role_registers,
-                            &builder::concept_features,
-                            &builder::role_features,
-                            &builder::boolean_features,
-                            &builder::numerical_features,
-                            &builder::query_features,
-                            &builder::entry_memory_state,
-                            &builder::memory_states,
-                            &builder::memory_transitions,
-                            &builder::datalog> {};
     }
 };
 

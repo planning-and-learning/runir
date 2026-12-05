@@ -112,9 +112,9 @@ def test_closure_degree_and_negation() -> None:
     for trial in range(20):
         edges = {((trial * 7 + i * 3) % 6, (trial * 5 + i * 11) % 6) for i in range(trial % 10)}
         full.evaluate([borrow(relation(2, edges)), borrow(relation(1, {(i,) for i in range(6)}))])
-        assert rows(full.get_result(0)) == closure(edges)
-        assert rows(full.get_result(1)) == {(i, sum(1 for a, _ in edges if a == i)) for i in range(6)}
-        assert rows(full.get_result(2)) == {(i,) for i in range(6) if all(a != i for a, _ in edges)}
+        assert rows(full.result(0)) == closure(edges)
+        assert rows(full.result(1)) == {(i, sum(1 for a, _ in edges if a == i)) for i in range(6)}
+        assert rows(full.result(2)) == {(i,) for i in range(6) if all(a != i for a, _ in edges)}
 
 
 def test_arithmetic_and_order() -> None:
@@ -135,7 +135,7 @@ def test_arithmetic_and_order() -> None:
     evaluator = make_evaluator(p.program([rule]), [sums])
     edges = {(1, 2), (3, 1), (2, 5), (4, 4)}
     evaluator.evaluate([borrow(relation(2, edges))])
-    assert rows(evaluator.get_result(0)) == {(a, b, a + b) for a, b in edges if a < b}
+    assert rows(evaluator.result(0)) == {(a, b, a + b) for a, b in edges if a < b}
 
 
 def test_weighted_shortest_paths() -> None:
@@ -164,7 +164,7 @@ def test_weighted_shortest_paths() -> None:
     evaluator = make_evaluator(p.program([base, step]), [dist])
     edges = {(0, 1), (1, 2), (0, 2), (2, 3), (3, 0)}
     evaluator.evaluate([borrow(relation(2, edges)), borrow(relation(1, {(0,)}))])
-    assert rows(evaluator.get_result(0)) == {(0, 0), (1, 1), (2, 1), (3, 2)}
+    assert rows(evaluator.result(0)) == {(0, 0), (1, 1), (2, 1), (3, 2)}
 
 
 def test_rejects_unsafe_rules() -> None:
@@ -191,7 +191,7 @@ def test_evaluator_full_and_updates() -> None:
     starts = relation(1, {(0,)})
     edges = {(0, 1), (1, 2), (2, 1), (3, 2)}
     evaluator.initialize([borrow(relation(2, edges)), borrow(starts)])
-    assert rows(evaluator.get_result()) == {(0,), (1,), (2,)}
+    assert rows(evaluator.result()) == {(0,), (1,), (2,)}
     none2, none1 = relation(2), relation(1)
     # Removing 0 -> 1 leaves 1 and 2 supporting each other only.
     evaluator.update(
@@ -200,11 +200,11 @@ def test_evaluator_full_and_updates() -> None:
             (borrow(none1), borrow(none1)),
         ]
     )
-    assert rows(evaluator.get_result()) == {(0,)}
-    delta = evaluator.get_delta()
+    assert rows(evaluator.result()) == {(0,)}
+    delta = evaluator.delta()
     assert rows(delta.removed) == {(1,), (2,)}
     assert rows(delta.added) == set()
 
     full = make_evaluator(program, [reach])
     full.evaluate([borrow(relation(2, edges - {(0, 1)})), borrow(starts)])
-    assert rows(full.get_result()) == {(0,)}
+    assert rows(full.result()) == {(0,)}

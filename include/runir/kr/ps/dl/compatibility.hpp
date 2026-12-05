@@ -48,7 +48,7 @@ template<tyr::TaskKind Kind,
          typename C,
          runir::kr::ps::dl::TransitionEvaluationContextConcept<Family, Kind> Context>
 bool is_compatible_with(urd::index_view<runir::kr::ps::ConcreteCondition<Family, FeatureTag, ObservationTag>, C> condition, Context& context)
-{ return is_compatible_with<Kind>(condition, context.get_source_context()); }
+{ return is_compatible_with<Kind>(condition, context.source_context()); }
 
 template<tyr::TaskKind Kind,
          runir::kr::FamilyTag Family,
@@ -58,7 +58,7 @@ template<tyr::TaskKind Kind,
          runir::kr::ps::dl::TransitionEvaluationContextConcept<Family, Kind> Context>
 bool is_compatible_with(urd::index_view<runir::kr::ps::ConcreteEffect<Family, FeatureTag, ObservationTag>, C> effect, Context& context)
 {
-    const auto target = runir::kr::ps::evaluate<Kind>(effect.feature(), context.get_target_context()).value();
+    const auto target = runir::kr::ps::evaluate<Kind>(effect.feature(), context.target_context()).value();
 
     if constexpr (std::same_as<FeatureTag, runir::kr::dl::BooleanTag> && std::same_as<ObservationTag, runir::kr::ps::dl::Positive>)
         return target;
@@ -66,7 +66,7 @@ bool is_compatible_with(urd::index_view<runir::kr::ps::ConcreteEffect<Family, Fe
         return !target;
     else
     {
-        const auto source = runir::kr::ps::evaluate<Kind>(effect.feature(), context.get_source_context()).value();
+        const auto source = runir::kr::ps::evaluate<Kind>(effect.feature(), context.source_context()).value();
 
         if constexpr (std::same_as<ObservationTag, runir::kr::ps::dl::Unchanged>)
             return source == target;

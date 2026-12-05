@@ -8,8 +8,8 @@
 #include "runir/kr/ps/base/sketch_view.hpp"
 
 #include <optional>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -32,8 +32,6 @@ struct builder<runir::kr::ps::base::Sketch, C>
                            urd::field<"numerical_features", &builder::numerical_features>,
                            urd::field<"rules", &builder::rules>> {};
     }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::boolean_features, &builder::numerical_features, &builder::rules> {}; }
 };
 
 }  // namespace urd

@@ -23,16 +23,16 @@ struct RuleEvaluationContext<IcpFamilyTag, Kind, void, tyr::planning::SharedStat
     icp::detail::RuleEvaluationWorkspace<Kind, EvaluationPolicy>* workspace;
     tyr::planning::SharedStateBuilderView<Kind> planning_state;
 
-    auto make_dl_context(icp::ProgramStateView<Kind> source) { return workspace->get_environment().make_dl_context(planning_state, source.registers()); }
+    auto make_dl_context(icp::ProgramStateView<Kind> source) { return workspace->environment().make_dl_context(planning_state, source.registers()); }
 
     template<ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
     auto make_dl_transition_context(icp::ProgramStateView<Kind> source,
                                     const runir::datasets::LabeledPlanningNode<Kind, tyr::planning::SharedStateBuilderView<Kind>, Binding>& candidate)
-    { return workspace->get_environment().make_dl_transition_context(planning_state, candidate.node().state(), source.registers(), source.registers()); }
+    { return workspace->environment().make_dl_transition_context(planning_state, candidate.node().state(), source.registers(), source.registers()); }
 
     /// Loading registers leaves the planning state unchanged.
     auto make_dl_transition_context(icp::ProgramStateView<Kind> source, runir::kr::dl::semantics::RegisterValuesView target_registers)
-    { return workspace->get_environment().make_dl_transition_context(planning_state, planning_state, source.registers(), target_registers); }
+    { return workspace->environment().make_dl_transition_context(planning_state, planning_state, source.registers(), target_registers); }
 };
 
 }  // namespace runir::kr::ps

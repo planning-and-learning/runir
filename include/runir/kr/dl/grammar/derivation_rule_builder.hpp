@@ -8,8 +8,8 @@
 #include "runir/kr/dl/grammar/derivation_rule_view.hpp"
 
 #include <optional>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -26,8 +26,6 @@ struct builder<runir::kr::dl::grammar::DerivationRule<Category>, C>
     std::vector<runir::kr::dl::operand_child_t<runir::kr::dl::grammar::GrammarFamily, Category, C>> rhs;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"lhs", &builder::lhs>, urd::field<"rhs", &builder::rhs>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::lhs, &builder::rhs> {}; }
 };
 
 }  // namespace urd

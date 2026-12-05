@@ -209,7 +209,7 @@ void DistanceEvaluator::clear_changes()
 
 namespace runir::kr::database::incremental
 {
-ygg::FreeRelationBuilderView DistanceEvaluator::get_result() const&
+ygg::FreeRelationBuilderView DistanceEvaluator::result() const&
 {
     detail::require_initialized(m_initialized);
     return m_result->view();
@@ -218,7 +218,7 @@ ygg::FreeRelationBuilderView DistanceEvaluator::get_result() const&
 
 namespace runir::kr::database::incremental
 {
-const Delta& DistanceEvaluator::get_delta() const&
+const Delta& DistanceEvaluator::delta() const&
 {
     detail::require_initialized(m_initialized);
     return m_delta;

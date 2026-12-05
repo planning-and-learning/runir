@@ -52,9 +52,7 @@ struct data<runir::kr::dl::QueryColumn>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &data::name>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::name> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::name> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::QueryColumn> key() const noexcept { return urd::key<runir::kr::dl::QueryColumn>(index); }
 };
@@ -82,7 +80,7 @@ struct data<runir::kr::dl::Query<void>>
 
     static constexpr auto identifying_members() noexcept { return urd::Members<&data::variant> {}; }
 
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::variant, &data::is_static> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Query<>> key() const noexcept { return urd::key<runir::kr::dl::Query<>>(index); }
 };
@@ -118,7 +116,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::AtomicStateTag<T>>>
 
     static constexpr auto identifying_members() noexcept { return urd::Members<&data::predicate, &data::columns> {}; }
 
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::predicate, &data::columns, &data::schema> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Query<runir::kr::dl::AtomicStateTag<T>>> key() const noexcept
     { return urd::key<runir::kr::dl::Query<runir::kr::dl::AtomicStateTag<T>>>(index); }
@@ -163,7 +161,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::AtomicGoalTag<T>>>
 
     static constexpr auto identifying_members() noexcept { return urd::Members<&data::predicate, &data::polarity, &data::columns> {}; }
 
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::predicate, &data::polarity, &data::columns, &data::schema> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Query<runir::kr::dl::AtomicGoalTag<T>>> key() const noexcept
     { return urd::key<runir::kr::dl::Query<runir::kr::dl::AtomicGoalTag<T>>>(index); }
@@ -200,7 +198,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryConceptTag>>
 
     static constexpr auto identifying_members() noexcept { return urd::Members<&data::operand, &data::columns> {}; }
 
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::operand, &data::columns, &data::schema> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Query<runir::kr::dl::QueryConceptTag>> key() const noexcept
     { return urd::key<runir::kr::dl::Query<runir::kr::dl::QueryConceptTag>>(index); }
@@ -237,7 +235,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryBooleanTag>>
 
     static constexpr auto identifying_members() noexcept { return urd::Members<&data::operand, &data::columns> {}; }
 
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::operand, &data::columns, &data::schema> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Query<runir::kr::dl::QueryBooleanTag>> key() const noexcept
     { return urd::key<runir::kr::dl::Query<runir::kr::dl::QueryBooleanTag>>(index); }
@@ -274,7 +272,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryNumericalTag>>
 
     static constexpr auto identifying_members() noexcept { return urd::Members<&data::operand, &data::columns> {}; }
 
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::operand, &data::columns, &data::schema> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Query<runir::kr::dl::QueryNumericalTag>> key() const noexcept
     { return urd::key<runir::kr::dl::Query<runir::kr::dl::QueryNumericalTag>>(index); }
@@ -311,7 +309,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryRoleTag>>
 
     static constexpr auto identifying_members() noexcept { return urd::Members<&data::operand, &data::columns> {}; }
 
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::operand, &data::columns, &data::schema> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Query<runir::kr::dl::QueryRoleTag>> key() const noexcept
     { return urd::key<runir::kr::dl::Query<runir::kr::dl::QueryRoleTag>>(index); }
@@ -356,8 +354,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryJoinTag>>
 
     static constexpr auto identifying_members() noexcept { return urd::Members<&data::left_operand, &data::right_operand> {}; }
 
-    static constexpr auto cista_members() noexcept
-    { return urd::Members<&data::index, &data::left_operand, &data::right_operand, &data::columns, &data::plan> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Query<runir::kr::dl::QueryJoinTag>> key() const noexcept
     { return urd::key<runir::kr::dl::Query<runir::kr::dl::QueryJoinTag>>(index); }
@@ -403,8 +400,7 @@ struct data<runir::kr::dl::Query<Tag>>
 
     static constexpr auto identifying_members() noexcept { return urd::Members<&data::left_operand, &data::right_operand> {}; }
 
-    static constexpr auto cista_members() noexcept
-    { return urd::Members<&data::index, &data::left_operand, &data::right_operand, &data::columns, &data::plan> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Query<Tag>> key() const noexcept { return urd::key<runir::kr::dl::Query<Tag>>(index); }
 };
@@ -440,7 +436,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryProjectTag>>
 
     static constexpr auto identifying_members() noexcept { return urd::Members<&data::operand, &data::columns> {}; }
 
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::operand, &data::columns, &data::plan> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Query<runir::kr::dl::QueryProjectTag>> key() const noexcept
     { return urd::key<runir::kr::dl::Query<runir::kr::dl::QueryProjectTag>>(index); }
@@ -477,7 +473,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryRenameTag>>
 
     static constexpr auto identifying_members() noexcept { return urd::Members<&data::operand, &data::columns> {}; }
 
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::operand, &data::columns, &data::schema> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Query<runir::kr::dl::QueryRenameTag>> key() const noexcept
     { return urd::key<runir::kr::dl::Query<runir::kr::dl::QueryRenameTag>>(index); }
@@ -526,8 +522,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QuerySelectEqualTag>>
 
     static constexpr auto identifying_members() noexcept { return urd::Members<&data::operand, &data::left_column, &data::right_column> {}; }
 
-    static constexpr auto cista_members() noexcept
-    { return urd::Members<&data::index, &data::operand, &data::left_column, &data::right_column, &data::columns, &data::plan> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Query<runir::kr::dl::QuerySelectEqualTag>> key() const noexcept
     { return urd::key<runir::kr::dl::Query<runir::kr::dl::QuerySelectEqualTag>>(index); }
@@ -576,8 +571,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QuerySelectValueTag>>
 
     static constexpr auto identifying_members() noexcept { return urd::Members<&data::operand, &data::column, &data::object> {}; }
 
-    static constexpr auto cista_members() noexcept
-    { return urd::Members<&data::index, &data::operand, &data::column, &data::object, &data::columns, &data::plan> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Query<runir::kr::dl::QuerySelectValueTag>> key() const noexcept
     { return urd::key<runir::kr::dl::Query<runir::kr::dl::QuerySelectValueTag>>(index); }
@@ -626,8 +620,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryGenericJoinTag>>
 
     static constexpr auto identifying_members() noexcept { return urd::Members<&data::args, &data::variable_order, &data::output_order> {}; }
 
-    static constexpr auto cista_members() noexcept
-    { return urd::Members<&data::index, &data::args, &data::variable_order, &data::output_order, &data::columns, &data::plan> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Query<runir::kr::dl::QueryGenericJoinTag>> key() const noexcept
     { return urd::key<runir::kr::dl::Query<runir::kr::dl::QueryGenericJoinTag>>(index); }
@@ -659,7 +652,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryEmptyTag>>
 
     static constexpr auto identifying_members() noexcept { return urd::Members<&data::columns> {}; }
 
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::columns, &data::schema> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Query<runir::kr::dl::QueryEmptyTag>> key() const noexcept
     { return urd::key<runir::kr::dl::Query<runir::kr::dl::QueryEmptyTag>>(index); }
@@ -696,7 +689,7 @@ struct data<runir::kr::dl::QueryProjection<Category>>
 
     static constexpr auto identifying_members() noexcept { return urd::Members<&data::operand, &data::columns> {}; }
 
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::operand, &data::columns, &data::plan> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::QueryProjection<Category>> key() const noexcept { return urd::key<runir::kr::dl::QueryProjection<Category>>(index); }
 };
@@ -740,7 +733,7 @@ struct data<runir::kr::dl::DatalogProgram>
 
     static constexpr auto identifying_members() noexcept { return urd::Members<&data::program, &data::inputs, &data::outputs> {}; }
 
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::program, &data::inputs, &data::outputs, &data::is_static> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::DatalogProgram> key() const noexcept { return urd::key<runir::kr::dl::DatalogProgram>(index); }
 };
@@ -784,7 +777,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryHeadTag>>
 
     static constexpr auto identifying_members() noexcept { return urd::Members<&data::program, &data::relation, &data::columns> {}; }
 
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::program, &data::relation, &data::columns, &data::schema> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Query<runir::kr::dl::QueryHeadTag>> key() const noexcept
     { return urd::key<runir::kr::dl::Query<runir::kr::dl::QueryHeadTag>>(index); }

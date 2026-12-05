@@ -57,13 +57,13 @@ public:
     /// Additions must be absent and removals present in the current result.
     void update(std::span<const tyr::formalism::AtomView<tyr::GroundTag, Fact>> added, std::span<const tyr::formalism::AtomView<tyr::GroundTag, Fact>> removed);
 
-    [[nodiscard]] ygg::FreeRelationBuilderView get_result() const& noexcept { return m_result->view(); }
+    [[nodiscard]] ygg::FreeRelationBuilderView result() const& noexcept { return m_result->view(); }
 
-    [[nodiscard]] ygg::FreeRelationBuilderView get_result() const&& = delete;
+    [[nodiscard]] ygg::FreeRelationBuilderView result() const&& = delete;
 
-    [[nodiscard]] const runir::kr::database::incremental::Delta& get_delta() const& noexcept { return m_delta; }
+    [[nodiscard]] const runir::kr::database::incremental::Delta& delta() const& noexcept { return m_delta; }
 
-    [[nodiscard]] const runir::kr::database::incremental::Delta& get_delta() const&& = delete;
+    [[nodiscard]] const runir::kr::database::incremental::Delta& delta() const&& = delete;
 };
 
 template<tyr::formalism::FactKind Fact>

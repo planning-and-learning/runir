@@ -8,8 +8,8 @@
 #include "runir/kr/database/syntax/query_view.hpp"
 
 #include <optional>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <variant>
 #include <vector>
 
@@ -24,8 +24,6 @@ struct builder<runir::kr::database::Query<>, C>
     urd::child_variant<boost::mp11::mp_transform<runir::kr::database::Query, runir::kr::database::QueryConstructorTags>, C> variant;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"variant", &builder::variant>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::variant> {}; }
 };
 
 /// The builder of Query: its record's members, each the counterpart of its record's.
@@ -33,12 +31,10 @@ template<typename C>
 struct builder<runir::kr::database::Query<runir::kr::database::QueryInputTag>, C>
 {
     urd::key<runir::kr::database::Query<runir::kr::database::QueryInputTag>> index;
-    size_t input_slot = 0;
+    size_t input_slot {};
     std::vector<ygg::ColumnLayout> columns;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"input_slot", &builder::input_slot>, urd::field<"columns", &builder::columns>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::input_slot, &builder::columns> {}; }
 };
 
 /// The builder of Query: its record's members, each the counterpart of its record's.
@@ -49,8 +45,6 @@ struct builder<runir::kr::database::Query<runir::kr::database::QueryEmptyTag>, C
     std::vector<ygg::ColumnLayout> columns;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"columns", &builder::columns>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::columns> {}; }
 };
 
 /// The builder of Query: its record's members, each the counterpart of its record's.
@@ -151,7 +145,7 @@ struct builder<runir::kr::database::Query<runir::kr::database::QuerySelectValueT
     urd::key<runir::kr::database::Query<runir::kr::database::QuerySelectValueTag>> index;
     urd::child<runir::kr::database::Query<>, C> operand;
     urd::key<ygg::Column> column;
-    ygg::Value constant = 0;
+    ygg::Value constant {};
     ygg::TypeId constant_type {};
     urd::data<runir::kr::database::SelectValuePlan> plan;
 

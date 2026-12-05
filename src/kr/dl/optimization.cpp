@@ -196,7 +196,7 @@ void QueryStatisticsCollector::collect(RecordView<Query<>> view)
         return;
     auto translator = detail::QueryTranslator();
     translator.translate(view);
-    for (const auto leaf : translator.get_leaves(view.context()))
+    for (const auto leaf : translator.leaves(view.context()))
         if (m_leaves.insert(leaf).second)
             // A leaf wrapper's concrete leaf: walk its concept/role argument.
             for_each_child(leaf, [&]<typename U>(RecordView<U> concrete) { collect_children(concrete); });
@@ -255,7 +255,7 @@ QueryView<> QueryOptimizer::optimize_root(QueryView<> root, const std::optional<
         translated = translator.project(translated, *required);
     auto statistics = runir::kr::database::Statistics();
     statistics.objects = m_statistics->objects;
-    const auto slot_leaves = translator.get_leaves(root.context());
+    const auto slot_leaves = translator.leaves(root.context());
     auto leaves = urd::Store<urd::sequence<QueryView<>>>();
     for (size_t slot = 0; slot < slot_leaves.size(); ++slot)
     {

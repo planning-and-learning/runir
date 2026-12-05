@@ -46,10 +46,7 @@ struct data<runir::datasets::PredicateColor<T>>
                            urd::field<"predicate_context", &data::predicate_context>> {};
     }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::predicate, &data::argument_position, &data::predicate_context> {}; }
-
-    static constexpr auto cista_members() noexcept
-    { return urd::Members<&data::index, &data::predicate, &data::argument_position, &data::predicate_context> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::datasets::PredicateColor<T>> key() const noexcept { return urd::key<runir::datasets::PredicateColor<T>>(index); }
 };

@@ -53,7 +53,7 @@ public:
     /// Caches the result of the query; an entry already there is kept and returned.
     QueryDenotationView insert_query(bool is_static, QueryView<> query, QueryDenotationView result);
     /// The cached query results of a partition.
-    [[nodiscard]] std::vector<QueryDenotationView> get_queries(bool is_static) const;
+    [[nodiscard]] std::vector<QueryDenotationView> queries(bool is_static) const;
     /// The generation of a program's feature evaluated last in this state (DatalogFeature), if any.
     [[nodiscard]] std::optional<uint64_t> find_program(bool is_static, DatalogProgramView program) const;
     void insert_program(bool is_static, DatalogProgramView program, uint64_t generation);

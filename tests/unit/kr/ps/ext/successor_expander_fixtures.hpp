@@ -160,15 +160,15 @@ void expect_module_return_preserves_callee_planning_state()
     EXPECT_FALSE(initial.call_stack());
     const auto loads = collect_steps(expander, initial);
     ASSERT_EQ(loads.size(), 1);
-    const auto calls = collect_steps(expander, loads.front().get_target());
+    const auto calls = collect_steps(expander, loads.front().target);
     ASSERT_EQ(calls.size(), 1);
-    const auto callee = calls.front().get_target();
+    const auto callee = calls.front().target;
     const auto suspended = callee.call_stack();
     ASSERT_TRUE(suspended);
     EXPECT_FALSE(suspended->caller());
     const auto nested_calls = collect_steps(expander, callee);
     ASSERT_EQ(nested_calls.size(), 1);
-    const auto leaf = nested_calls.front().get_target();
+    const auto leaf = nested_calls.front().target;
     const auto suspended_callee = leaf.call_stack();
     ASSERT_TRUE(suspended_callee);
     EXPECT_EQ(suspended_callee->caller(), suspended);
@@ -177,7 +177,7 @@ void expect_module_return_preserves_callee_planning_state()
     ASSERT_EQ(moves.size(), 2);
     for (const auto& move : moves)
     {
-        const auto moved = move.get_target();
+        const auto moved = move.target;
         ASSERT_TRUE(move.planning_successor);
         ASSERT_NE(moved.state().index(), initial.state().index());
         EXPECT_EQ(move.planning_successor->node().state(), kr::ps::ext::planning_state(moved).pack());
@@ -185,7 +185,7 @@ void expect_module_return_preserves_callee_planning_state()
         ASSERT_EQ(returns.size(), 1);
         EXPECT_EQ(returns.front().status, kr::ps::ProgramOutcome::RESTORED_CALLER);
         EXPECT_FALSE(returns.front().planning_successor);
-        const auto returned = returns.front().get_target();
+        const auto returned = returns.front().target;
         EXPECT_EQ(returned.state().index(), moved.state().index());
         EXPECT_EQ(returned.module_state().mod(), suspended_callee->module_state().mod());
         EXPECT_EQ(returned.module_state().memory_state(), suspended_callee->module_state().memory_state());
@@ -197,7 +197,7 @@ void expect_module_return_preserves_callee_planning_state()
         ASSERT_EQ(outer_returns.size(), 1);
         EXPECT_EQ(outer_returns.front().status, kr::ps::ProgramOutcome::RESTORED_CALLER);
         EXPECT_FALSE(outer_returns.front().planning_successor);
-        const auto caller = outer_returns.front().get_target();
+        const auto caller = outer_returns.front().target;
         EXPECT_EQ(caller.state().index(), moved.state().index());
         EXPECT_EQ(caller.module_state().mod(), suspended->module_state().mod());
         EXPECT_EQ(caller.module_state().memory_state(), suspended->module_state().memory_state());
@@ -235,7 +235,7 @@ void expect_borrowed_query_evaluation()
         const auto rows = kr::ps::evaluate<Kind>(feature, state_context);
         ASSERT_EQ(rows.rows().size(), 1);
         EXPECT_TRUE(std::ranges::equal(kr::ps::evaluate<Kind>(feature, state_context).rows(), rows.rows()));
-        const auto cached = environment.get_dl_caches().find_query(false, query).value();
+        const auto cached = environment.dl_caches().find_query(false, query).value();
         EXPECT_TRUE(std::ranges::equal(rows.rows(), cached.rows()));
         EXPECT_EQ(rows.columns().data(), cached.columns().data());
         EXPECT_TRUE(std::ranges::equal(rows.columns(), schema_of(query)));
@@ -249,7 +249,7 @@ void expect_borrowed_query_evaluation()
                                                                  stack.registers(),
                                                                  stack.registers());
         {
-            const auto target_rows = kr::ps::evaluate<Kind>(feature, transition.get_target_context());
+            const auto target_rows = kr::ps::evaluate<Kind>(feature, transition.target_context());
             ASSERT_EQ(target_rows.rows().size(), 1);
             EXPECT_NE(urd::index<tyr::formalism::Object>(ygg::decode_value<ygg::uint_t>(target_rows.row(0).value(0))),
                       urd::index<tyr::formalism::Object>(ygg::decode_value<ygg::uint_t>(rows.row(0).value(0))));
@@ -266,7 +266,7 @@ void expect_borrowed_query_evaluation()
             auto evaluators = kr::ps::ext::detail::RuleEvaluators<Kind, kr::dl::semantics::FullEvaluationPolicy<Kind>>(task_context, program);
             auto context = evaluators.make_context(storage, prepared_source);
             auto prepared_context = context.make_dl_context(state);
-            static_assert(std::same_as<std::remove_cvref_t<decltype(prepared_context.get_state())>, tyr::planning::StateBuilderView<Kind>>);
+            static_assert(std::same_as<std::remove_cvref_t<decltype(prepared_context.state())>, tyr::planning::StateBuilderView<Kind>>);
             const auto prepared_rows = kr::ps::evaluate<Kind>(feature, prepared_context);
             ASSERT_EQ(prepared_rows.rows().size(), rows.rows().size());
             EXPECT_EQ(urd::index<tyr::formalism::Object>(ygg::decode_value<ygg::uint_t>(prepared_rows.row(0).value(0))),
@@ -278,22 +278,22 @@ void expect_borrowed_query_evaluation()
                                                                                            successors.front().node().accumulators())
             };
             auto prepared_transition = context.make_dl_transition_context(state, candidate);
-            const auto prepared_target_rows = kr::ps::evaluate<Kind>(feature, prepared_transition.get_target_context());
+            const auto prepared_target_rows = kr::ps::evaluate<Kind>(feature, prepared_transition.target_context());
             ASSERT_EQ(prepared_target_rows.rows().size(), target_rows.rows().size());
             EXPECT_EQ(urd::index<tyr::formalism::Object>(ygg::decode_value<ygg::uint_t>(prepared_target_rows.row(0).value(0))),
                       urd::index<tyr::formalism::Object>(ygg::decode_value<ygg::uint_t>(target_rows.row(0).value(0))));
             EXPECT_EQ(urd::index<tyr::formalism::Object>(
-                          ygg::decode_value<ygg::uint_t>(kr::ps::evaluate<Kind>(feature, prepared_transition.get_source_context()).row(0).value(0))),
+                          ygg::decode_value<ygg::uint_t>(kr::ps::evaluate<Kind>(feature, prepared_transition.source_context()).row(0).value(0))),
                       urd::index<tyr::formalism::Object>(ygg::decode_value<ygg::uint_t>(rows.row(0).value(0))));
         }
-        EXPECT_TRUE(environment.get_dl_target_caches().find_query(false, query).has_value());
+        EXPECT_TRUE(environment.dl_target_caches().find_query(false, query).has_value());
         environment.reset_target();
-        EXPECT_TRUE(environment.get_dl_caches().find_query(false, query).has_value());
+        EXPECT_TRUE(environment.dl_caches().find_query(false, query).has_value());
         EXPECT_EQ(rows.rows().size(), 1);
         EXPECT_TRUE(std::ranges::equal(kr::ps::evaluate<Kind>(feature, state_context).rows(), rows.rows()));
     }
     environment.reset_source();
-    EXPECT_TRUE(environment.get_dl_caches().get_queries(false).empty());
+    EXPECT_TRUE(environment.dl_caches().queries(false).empty());
     const auto rebuilt = kr::ps::evaluate<Kind>(feature, state_context);
     EXPECT_EQ(rebuilt.rows().size(), 1);
     EXPECT_TRUE(std::ranges::equal(rebuilt.columns(), schema_of(query)));
@@ -350,7 +350,7 @@ void expect_binding_effects_and_empty_choices()
                     for (const auto& step : steps)
                     {
                         EXPECT_EQ(step.status, kr::ps::ProgramOutcome::APPLIED);
-                        const auto target = step.get_target();
+                        const auto target = step.target;
                         EXPECT_EQ(target.state().index(), initial.state().index());
                         EXPECT_EQ(target.module_state().memory_state().name(), "target");
                         EXPECT_FALSE(step.planning_successor.has_value());
@@ -377,13 +377,13 @@ void expect_binding_effects_and_empty_choices()
                     }
                     const auto applied = expander.apply(initial, *steps.front().rule);
                     ASSERT_TRUE(applied);
-                    EXPECT_EQ(applied->get_target().index(), steps.front().get_target().index());
+                    EXPECT_EQ(applied->target.index(), steps.front().target.index());
                 }
                 else if (choose && scenario != 4)
                 {
                     ASSERT_EQ(steps.size(), 1);
                     EXPECT_EQ(steps.front().status, kr::ps::ProgramOutcome::FAILURE);
-                    EXPECT_EQ(steps.front().get_target().index(), initial.index());
+                    EXPECT_EQ(steps.front().target.index(), initial.index());
                     ASSERT_TRUE(steps.front().rule);
                 }
                 else
@@ -447,7 +447,8 @@ void expect_lazy_do_successors()
         {
             size_t count = 0;
             for (const auto action : task_context->search_context->task->task().domain().actions())
-                count += task_context->search_context->task->repository()->template size<ygg::Row<tyr::formalism::ActionVariant<tyr::LiftedTag>>>(action.index());
+                count +=
+                    task_context->search_context->task->repository()->template size<ygg::Row<tyr::formalism::ActionVariant<tyr::LiftedTag>>>(action.index());
             return count;
         };
         const auto initial_binding_count = count_bindings();
@@ -482,12 +483,12 @@ void expect_lazy_do_successors()
                 if (action.relation().name() == "pick")
                 {
                     EXPECT_EQ(action.template resolve<tyr::formalism::Object>()[0].name(), "ball2");
-                    EXPECT_EQ(step.get_target().module_state().memory_state().name(), "do-target");
+                    EXPECT_EQ(step.target.module_state().memory_state().name(), "do-target");
                 }
                 else
                 {
                     EXPECT_EQ(action.relation().name(), "move");
-                    EXPECT_EQ(step.get_target().module_state().memory_state().name(), "sketch-target");
+                    EXPECT_EQ(step.target.module_state().memory_state().name(), "sketch-target");
                     ++moves;
                 }
             }
@@ -501,7 +502,7 @@ void expect_lazy_do_successors()
 
         const auto same_step = [](const auto& left, const auto& right)
         {
-            return left.status == right.status && left.get_target().index() == right.get_target().index() && left.rule.has_value() == right.rule.has_value()
+            return left.status == right.status && left.target.index() == right.target.index() && left.rule.has_value() == right.rule.has_value()
                    && (!left.rule || left.rule->index() == right.rule->index()) && left.planning_successor.has_value() == right.planning_successor.has_value()
                    && (!left.planning_successor.has_value() || left.planning_successor->label() == right.planning_successor->label());
         };
@@ -556,15 +557,15 @@ void expect_control_only_steps_do_not_generate_planning_successors()
     for (const auto& step : steps)
     {
         EXPECT_EQ(step.status, kr::ps::ProgramOutcome::APPLIED);
-        EXPECT_EQ(step.get_target().state().index(), initial.state().index());
+        EXPECT_EQ(step.target.state().index(), initial.state().index());
         EXPECT_FALSE(step.planning_successor.has_value());
         ASSERT_TRUE(step.rule);
         const auto applied = expander.apply(initial, step.rule.value());
         ASSERT_TRUE(applied);
-        EXPECT_EQ(applied.value().get_target().index(), step.get_target().index());
-        if (step.get_target().module_state().memory_state().name() == "skipped")
+        EXPECT_EQ(applied.value().target.index(), step.target.index());
+        if (step.target.module_state().memory_state().name() == "skipped")
         {
-            EXPECT_FALSE(expander.apply(step.get_target(), step.rule.value()));
+            EXPECT_FALSE(expander.apply(step.target, step.rule.value()));
         }
     }
     EXPECT_EQ(states.template size<::tyr::planning::State<Kind>>(), 1);
@@ -858,9 +859,10 @@ void expect_query_action_contracts()
                                         return true;
                                     }));
                                 EXPECT_EQ(matched, 2);
-                                EXPECT_EQ(task_context->search_context->task->repository()->template size<ygg::Row<tyr::formalism::ActionVariant<tyr::LiftedTag>>>(
-                                              action.index()),
-                                          count);
+                                EXPECT_EQ(
+                                    task_context->search_context->task->repository()->template size<ygg::Row<tyr::formalism::ActionVariant<tyr::LiftedTag>>>(
+                                        action.index()),
+                                    count);
                             }
                 },
                 rule.variant());
@@ -879,13 +881,13 @@ void expect_query_action_contracts()
             ASSERT_TRUE(step.planning_successor.has_value());
             const auto candidate = runir::datasets::unpacked(step.planning_successor.value());
             EXPECT_EQ(candidate.label().template resolve<tyr::formalism::Object>()[0].name(), "start");
-            EXPECT_EQ(step.get_target().module_state().memory_state().name(), "target");
+            EXPECT_EQ(step.target.module_state().memory_state().name(), "target");
             const auto matching = expander.matching_rule(initial, candidate);
             ASSERT_TRUE(matching);
             EXPECT_EQ(matching.value().index(), rule.index());
             const auto applied = expander.apply(initial, rule, candidate);
             ASSERT_TRUE(applied);
-            EXPECT_EQ(applied.value().get_target().index(), step.get_target().index());
+            EXPECT_EQ(applied.value().target.index(), step.target.index());
         }
         EXPECT_FALSE(expander.apply(initial, rule));
     }
@@ -920,7 +922,7 @@ void expect_callback_selection_stops_after_selected_rule()
         const auto steps = collect_steps(expander, initial, true);
         ASSERT_EQ(steps.size(), choose ? 2 : 1);
         for (const auto& step : steps)
-            EXPECT_EQ(step.get_target().module_state().memory_state().name(), "selected");
+            EXPECT_EQ(step.target.module_state().memory_state().name(), "selected");
         EXPECT_EQ(task_context->search_context->state_repository->template size<::tyr::planning::State<Kind>>(), 1);
         EXPECT_THROW(collect_steps(expander, initial), std::logic_error);
     }
@@ -1009,7 +1011,8 @@ void expect_callback_sketch_order_and_cancellation()
         {
             size_t count = 0;
             for (const auto action : task_context->search_context->task->task().domain().actions())
-                count += task_context->search_context->task->repository()->template size<ygg::Row<tyr::formalism::ActionVariant<tyr::LiftedTag>>>(action.index());
+                count +=
+                    task_context->search_context->task->repository()->template size<ygg::Row<tyr::formalism::ActionVariant<tyr::LiftedTag>>>(action.index());
             return count;
         };
         const auto initial_binding_count = count_bindings();
@@ -1055,7 +1058,7 @@ void expect_callback_sketch_order_and_cancellation()
             },
             [] { return false; }));
         ASSERT_GT(complete.size(), 1);
-        EXPECT_EQ(selected.front().get_target().index(), complete.front().get_target().index());
+        EXPECT_EQ(selected.front().target.index(), complete.front().target.index());
         EXPECT_EQ(selected.front().planning_successor.value().label(), complete.front().planning_successor.value().label());
         EXPECT_EQ(statistics.num_expanded, 0);
     }
@@ -1091,7 +1094,7 @@ void expect_query_action_existential_binding()
     ASSERT_EQ(objects.size(), 2);
     EXPECT_EQ(objects[0].name(), "start");
     EXPECT_EQ(objects[1].name(), "proof");
-    EXPECT_TRUE(is_planning_goal(expander, kr::ps::ext::planning_state(steps.front().get_target())));
+    EXPECT_TRUE(is_planning_goal(expander, kr::ps::ext::planning_state(steps.front().target)));
     EXPECT_TRUE(kr::ps::ext::find_solution(task_context, program, kr::ps::ext::ProgramSearchOptions<Kind> {}).is_successful());
 }
 
@@ -1131,8 +1134,8 @@ void expect_query_action_nullary_binding()
             EXPECT_EQ(steps.front().status, kr::ps::ProgramOutcome::APPLIED);
             ASSERT_TRUE(steps.front().planning_successor.has_value());
             EXPECT_TRUE(runir::datasets::label_binding(steps.front().planning_successor.value().label()).template resolve<tyr::formalism::Object>().empty());
-            EXPECT_TRUE(is_planning_goal(expander, kr::ps::ext::planning_state(steps.front().get_target())));
-            EXPECT_THROW(collect_steps(expander, steps.front().get_target()), std::logic_error);
+            EXPECT_TRUE(is_planning_goal(expander, kr::ps::ext::planning_state(steps.front().target)));
+            EXPECT_THROW(collect_steps(expander, steps.front().target), std::logic_error);
             EXPECT_THROW(kr::ps::ext::find_solution(task_context, program, kr::ps::ext::ProgramSearchOptions<Kind> {}), std::invalid_argument);
         }
     }
@@ -1189,8 +1192,7 @@ void expect_callback_expansion_counts()
             EXPECT_EQ(steps.front().status, kr::ps::ProgramOutcome::APPLIED);
             auto first = urd::Store<urd::sequence<std::string>> {};
             if (binding)
-                first.push_back(
-                    std::string(steps.front().get_target().module_state().registers().template values<kr::dl::ConceptTag>()[0].value().name().str()));
+                first.push_back(std::string(steps.front().target.module_state().registers().template values<kr::dl::ConceptTag>()[0].value().name().str()));
             else
                 for (const auto object : runir::datasets::label_binding(steps.front().planning_successor->label()).template resolve<tyr::formalism::Object>())
                     first.push_back(std::string(object.name().str()));

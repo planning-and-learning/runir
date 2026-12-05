@@ -82,7 +82,7 @@ std::optional<QueryDenotationView> DenotationCaches::find_query(bool is_static, 
 QueryDenotationView DenotationCaches::insert_query(bool is_static, QueryView<> query, QueryDenotationView result)
 { return m_impl->partitions[is_static].queries.emplace(query, result).first->second; }
 
-std::vector<QueryDenotationView> DenotationCaches::get_queries(bool is_static) const
+std::vector<QueryDenotationView> DenotationCaches::queries(bool is_static) const
 {
     auto results = std::vector<QueryDenotationView>();
     for (const auto& [query, result] : m_impl->partitions[is_static].queries)

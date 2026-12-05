@@ -31,10 +31,8 @@ namespace runir::kr::dl::semantics::incremental::detail
 
 /// The graph node of a distance argument (sources, edges or targets), lifted into `columns`.
 template<tyr::TaskKind Kind, typename Argument>
-QueryEvaluationIndex prepare_argument(Argument argument,
-                                      std::span<const ygg::ColumnLayout> columns,
-                                      GraphBuilder<Kind>& graph,
-                                      urd::Store<urd::sequence<ygg::uint_t>>& dependencies)
+QueryEvaluationIndex
+prepare_argument(Argument argument, std::span<const ygg::ColumnLayout> columns, GraphBuilder<Kind>& graph, urd::Store<urd::sequence<ygg::uint_t>>& dependencies)
 {
     return std::visit([&](auto child) { return graph.prepare_relation(child, columns, dependencies); }, argument);
 }
@@ -63,13 +61,13 @@ struct RoleEdgeDistanceEvaluator
     void initialize(EvaluationGraph<Kind>& graph, Context&)
     {
         operation.initialize(graph.result(sources), graph.result(edges), graph.result(targets));
-        value.set(operation.get_result());
+        value.set(operation.result());
     }
 
     void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::database::Workspace&)
     {
         operation.update(graph.change(sources).change(), graph.change(edges).change(), graph.change(targets).change());
-        value.set(operation.get_result());
+        value.set(operation.result());
     }
 };
 

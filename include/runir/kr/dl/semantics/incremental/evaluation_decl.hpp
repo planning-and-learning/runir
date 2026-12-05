@@ -102,14 +102,12 @@ class EvaluationGraph
 
     /// The relation of a query, or of a concept or role lifted into the given columns. Identical
     /// lifts share one node.
-    QueryEvaluationIndex
-    prepare_relation(QueryView<> expression, std::span<const ygg::ColumnLayout>, urd::Store<urd::sequence<ygg::uint_t>>& dependencies)
+    QueryEvaluationIndex prepare_relation(QueryView<> expression, std::span<const ygg::ColumnLayout>, urd::Store<urd::sequence<ygg::uint_t>>& dependencies)
     { return prepare(expression, dependencies); }
 
     template<ConceptOrRoleTag Category>
-    QueryEvaluationIndex prepare_relation(ConstructorView<Category> expression,
-                                          std::span<const ygg::ColumnLayout> columns,
-                                          urd::Store<urd::sequence<ygg::uint_t>>& dependencies)
+    QueryEvaluationIndex
+    prepare_relation(ConstructorView<Category> expression, std::span<const ygg::ColumnLayout> columns, urd::Store<urd::sequence<ygg::uint_t>>& dependencies)
     {
         const auto argument = prepare(expression);
         const auto lifted = static_cast<ygg::uint_t>(argument.value);
@@ -148,7 +146,7 @@ class EvaluationGraph
 
 public:
     /// The operation of a program node, read by its heads.
-    [[nodiscard]] const auto& program(QueryEvaluationIndex index) const { return *node(index).get_program(); }
+    [[nodiscard]] const auto& program(QueryEvaluationIndex index) const { return *node(index).program(); }
 
     EvaluationGraph(const tyr::planning::Task<Kind>& task, std::span<const EvaluationRoot> roots);
 
@@ -165,8 +163,8 @@ public:
 
     /// Resolve a prepared root or shared child once; retain its index for evaluation.
     template<CategoryTag Category>
-    [[nodiscard]] EvaluationIndex<Category> get_index(ConstructorView<Category> expression) const;
-    [[nodiscard]] QueryEvaluationIndex get_index(QueryView<> expression) const;
+    [[nodiscard]] EvaluationIndex<Category> index(ConstructorView<Category> expression) const;
+    [[nodiscard]] QueryEvaluationIndex index(QueryView<> expression) const;
 
     [[nodiscard]] size_t node_count() const noexcept;
 
@@ -232,9 +230,8 @@ public:
     { return m_graph->prepare_relation(expression, columns, dependencies); }
 
     template<ConceptOrRoleTag Category>
-    QueryEvaluationIndex prepare_relation(ConstructorView<Category> expression,
-                                          std::span<const ygg::ColumnLayout> columns,
-                                          urd::Store<urd::sequence<ygg::uint_t>>& dependencies)
+    QueryEvaluationIndex
+    prepare_relation(ConstructorView<Category> expression, std::span<const ygg::ColumnLayout> columns, urd::Store<urd::sequence<ygg::uint_t>>& dependencies)
     { return m_graph->prepare_relation(expression, columns, dependencies); }
 
     QueryEvaluationIndex prepare_program(DatalogProgramView program, urd::Store<urd::sequence<ygg::uint_t>>& dependencies)
@@ -277,7 +274,7 @@ class IncrementalEvaluation
     template<StateEvaluationContextConcept<Kind> Context>
     void require_task(const Context& context) const
     {
-        if (&*context.get_state().context().task() != m_graph.m_task)
+        if (&*context.state().context().task() != m_graph.m_task)
             throw std::invalid_argument("Incremental evaluation: graph belongs to a different task.");
     }
 
@@ -344,10 +341,10 @@ public:
 private:
     /// Results of nodes evaluated in the current state, read through StateEvaluation, which demands them first.
     template<CategoryTag Category>
-    [[nodiscard]] DenotationBuilderView<Category> get_result(EvaluationIndex<Category> index) const
+    [[nodiscard]] DenotationBuilderView<Category> result(EvaluationIndex<Category> index) const
     { return m_graph.result(index); }
 
-    [[nodiscard]] ygg::FreeRelationBuilderView get_result(QueryEvaluationIndex index) const { return m_graph.result(index); }
+    [[nodiscard]] ygg::FreeRelationBuilderView result(QueryEvaluationIndex index) const { return m_graph.result(index); }
 
     template<ConceptOrRoleTag Category>
     [[nodiscard]] size_t size(EvaluationIndex<Category> index) const
@@ -357,13 +354,13 @@ private:
 
     /// Changes of nodes updated from the transition into the current state.
     template<ConceptOrRoleTag Category>
-    [[nodiscard]] const DenotationDelta<Category>& get_delta(EvaluationIndex<Category> index) const
+    [[nodiscard]] const DenotationDelta<Category>& delta(EvaluationIndex<Category> index) const
     {
         require_exact(static_cast<ygg::uint_t>(index.value));
         return m_graph.change(index);
     }
 
-    [[nodiscard]] const runir::kr::database::incremental::Delta& get_delta(QueryEvaluationIndex index) const
+    [[nodiscard]] const runir::kr::database::incremental::Delta& delta(QueryEvaluationIndex index) const
     {
         require_exact(static_cast<ygg::uint_t>(index.value));
         return m_graph.change(index);
@@ -408,9 +405,9 @@ public:
 
     template<CategoryTag Category>
     DenotationBuilderView<Category> evaluate(EvaluationIndex<Category> index)
-    { return current(static_cast<ygg::uint_t>(index.value)).get_result(index); }
+    { return current(static_cast<ygg::uint_t>(index.value)).result(index); }
 
-    ygg::FreeRelationBuilderView evaluate(QueryEvaluationIndex index) { return current(static_cast<ygg::uint_t>(index.value)).get_result(index); }
+    ygg::FreeRelationBuilderView evaluate(QueryEvaluationIndex index) { return current(static_cast<ygg::uint_t>(index.value)).result(index); }
 
     template<ConceptOrRoleTag Category>
     size_t size(EvaluationIndex<Category> index)
@@ -420,9 +417,9 @@ public:
 
     template<ConceptOrRoleTag Category>
     const DenotationDelta<Category>& delta(EvaluationIndex<Category> index)
-    { return current(static_cast<ygg::uint_t>(index.value)).get_delta(index); }
+    { return current(static_cast<ygg::uint_t>(index.value)).delta(index); }
 
-    const runir::kr::database::incremental::Delta& delta(QueryEvaluationIndex index) { return current(static_cast<ygg::uint_t>(index.value)).get_delta(index); }
+    const runir::kr::database::incremental::Delta& delta(QueryEvaluationIndex index) { return current(static_cast<ygg::uint_t>(index.value)).delta(index); }
 
     template<BooleanOrNumericalTag Category>
     bool changed(EvaluationIndex<Category> index)

@@ -23,7 +23,7 @@ class RuleEvaluators
 public:
     RuleEvaluators(runir::kr::TaskContext<Kind>& task, SketchView sketch) : m_environment(task, sketch), m_sketch(sketch) {}
 
-    auto& get_environment() noexcept { return m_environment; }
+    auto& environment() noexcept { return m_environment; }
 
     void begin_source() { m_environment.reset_source(); }
 
@@ -41,7 +41,7 @@ public:
                 return std::nullopt;
             const auto evaluator = RuleEvaluator(rule);
             if (evaluator.matches(context, source, target))
-                return evaluator.get_rule();
+                return evaluator.rule();
         }
         return std::nullopt;
     }

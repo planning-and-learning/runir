@@ -104,9 +104,9 @@ public:
     using NestsBase::get;
     using NestsBase::get_ptr;
 
-    [[nodiscard]] const auto& get_relation_repository() const noexcept { return m_relation_repository; }
+    [[nodiscard]] const auto& relation_repository() const noexcept { return m_relation_repository; }
 
-    auto& get_relation_repository() noexcept { return m_relation_repository; }
+    auto& relation_repository() noexcept { return m_relation_repository; }
 
 private:
     friend class ygg::formalism::KeyedRepository<DenotationRepository>;

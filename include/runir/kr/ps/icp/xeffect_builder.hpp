@@ -5,12 +5,13 @@
 #define RUNIR_KR_PS_ICP_XEFFECT_BUILDER_HPP_
 
 #include "runir/kr/dl/declarations.hpp"
+#include "runir/kr/dl/register_data.hpp"
 #include "runir/kr/ps/icp/xeffect_data.hpp"
 #include "runir/kr/ps/icp/xeffect_view.hpp"
 
 #include <optional>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -30,8 +31,6 @@ struct builder<runir::kr::ps::icp::XEffect, C>
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"operation", &builder::operation>, urd::field<"object", &builder::object>, urd::field<"feature", &builder::feature>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::operation, &builder::object, &builder::feature> {}; }
 };
 
 }  // namespace urd

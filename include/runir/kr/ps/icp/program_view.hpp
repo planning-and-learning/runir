@@ -29,7 +29,13 @@ public:
     auto entry_mod() const noexcept { return self().template member<&urd::record_of<V>::entry_mod>(); }
 
     static constexpr auto functions() noexcept
-    { return urd::Functions<urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::ps::icp::syntactic_complexity)>> {}; }
+    {
+        // syntactic_complexity() where it is defined: a stored view's (index_view).
+        if constexpr (urd::Indexed<V>)
+            return urd::Functions<urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::ps::icp::syntactic_complexity)>> {};
+        else
+            return urd::Functions<> {};
+    }
 };
 }  // namespace urd
 

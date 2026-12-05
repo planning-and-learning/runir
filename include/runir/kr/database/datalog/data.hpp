@@ -58,11 +58,7 @@ struct data<runir::kr::database::datalog::Relation>
                            urd::field<"weighted", &data::weighted>> {};
     }
 
-    static constexpr auto identifying_members() noexcept
-    { return urd::Members<&data::id, &data::arity, &data::input, &data::input_slot, &data::name, &data::weighted> {}; }
-
-    static constexpr auto cista_members() noexcept
-    { return urd::Members<&data::index, &data::id, &data::arity, &data::input, &data::input_slot, &data::name, &data::weighted> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::database::datalog::Relation> key() const noexcept { return urd::key<runir::kr::database::datalog::Relation>(index); }
 };
@@ -90,9 +86,7 @@ struct data<runir::kr::database::datalog::Atom>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"relation", &data::relation>, urd::field<"terms", &data::terms>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::relation, &data::terms> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::relation, &data::terms> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::database::datalog::Atom> key() const noexcept { return urd::key<runir::kr::database::datalog::Atom>(index); }
 };
@@ -148,11 +142,7 @@ struct data<runir::kr::database::datalog::Aggregate>
                            urd::field<"arithmetic", &data::arithmetic>> {};
     }
 
-    static constexpr auto identifying_members() noexcept
-    { return urd::Members<&data::function, &data::result, &data::value, &data::atoms, &data::negated, &data::comparisons, &data::arithmetic> {}; }
-
-    static constexpr auto cista_members() noexcept
-    { return urd::Members<&data::index, &data::function, &data::result, &data::value, &data::atoms, &data::negated, &data::comparisons, &data::arithmetic> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::database::datalog::Aggregate> key() const noexcept { return urd::key<runir::kr::database::datalog::Aggregate>(index); }
 };
@@ -202,11 +192,7 @@ struct data<runir::kr::database::datalog::Rule>
                            urd::field<"arithmetic", &data::arithmetic>> {};
     }
 
-    static constexpr auto identifying_members() noexcept
-    { return urd::Members<&data::head, &data::atoms, &data::negated, &data::comparisons, &data::aggregates, &data::arithmetic> {}; }
-
-    static constexpr auto cista_members() noexcept
-    { return urd::Members<&data::index, &data::head, &data::atoms, &data::negated, &data::comparisons, &data::aggregates, &data::arithmetic> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::database::datalog::Rule> key() const noexcept { return urd::key<runir::kr::database::datalog::Rule>(index); }
 };
@@ -229,9 +215,7 @@ struct data<runir::kr::database::datalog::Program>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"rules", &data::rules>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::rules> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::rules> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::database::datalog::Program> key() const noexcept { return urd::key<runir::kr::database::datalog::Program>(index); }
 };

@@ -119,7 +119,7 @@ void bind_state_evaluation_context(nanobind::module_& m, const char* name)
             nb::keep_alive<0, fifth_argument>(),
             nb::keep_alive<0, sixth_argument>(),
             nb::keep_alive<0, seventh_argument>());
-    cls.def("get_state", &Context::get_state, nb::rv_policy::copy, nb::keep_alive<0, 1>());
+    cls.def("state", &Context::state, nb::rv_policy::copy, nb::keep_alive<0, 1>());
 }
 
 inline void bind_evaluation_storage(nanobind::module_& m)
@@ -134,8 +134,8 @@ inline void bind_evaluation_storage(nanobind::module_& m)
     nb::class_<Storage>(m, "EvaluationStorage", "Reusable result repositories and matching memoization.")
         .def(nb::init<const runir::kr::dl::semantics::DenotationRepository&>(), nb::arg("prototype"))
         .def(
-            "get_caches",
-            [](Storage& self) -> Caches& { return self.get_caches(); },
+            "caches",
+            [](Storage& self) -> Caches& { return self.caches(); },
             nb::rv_policy::reference_internal)
         .def("reset_dynamic", &Storage::reset_dynamic)
         .def("reset_all", &Storage::reset_all);

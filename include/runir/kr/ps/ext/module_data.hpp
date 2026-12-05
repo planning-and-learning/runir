@@ -105,46 +105,7 @@ struct data<runir::kr::ps::ext::Module>
                            urd::field<"datalog", &data::datalog>> {};
     }
 
-    static constexpr auto identifying_members() noexcept
-    {
-        return urd::Members<&data::symbol,
-                            &data::concept_arguments,
-                            &data::role_arguments,
-                            &data::boolean_arguments,
-                            &data::numerical_arguments,
-                            &data::concept_registers,
-                            &data::role_registers,
-                            &data::concept_features,
-                            &data::role_features,
-                            &data::boolean_features,
-                            &data::numerical_features,
-                            &data::query_features,
-                            &data::entry_memory_state,
-                            &data::memory_states,
-                            &data::memory_transitions,
-                            &data::datalog> {};
-    }
-
-    static constexpr auto cista_members() noexcept
-    {
-        return urd::Members<&data::index,
-                            &data::symbol,
-                            &data::concept_arguments,
-                            &data::role_arguments,
-                            &data::boolean_arguments,
-                            &data::numerical_arguments,
-                            &data::concept_registers,
-                            &data::role_registers,
-                            &data::concept_features,
-                            &data::role_features,
-                            &data::boolean_features,
-                            &data::numerical_features,
-                            &data::query_features,
-                            &data::entry_memory_state,
-                            &data::memory_states,
-                            &data::memory_transitions,
-                            &data::datalog> {};
-    }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::ps::ext::Module> key() const noexcept { return urd::key<runir::kr::ps::ext::Module>(index); }
 };

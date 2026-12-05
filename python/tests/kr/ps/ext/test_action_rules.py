@@ -405,7 +405,7 @@ def _retained(
     feature = program.entry_mod().query_features()[0]
     relation = semantics.evaluate(feature.variant().feature(), context)
     expected = values(relation.row(0))
-    return project(relation, repository.get_relation_repository()), expected
+    return project(relation, repository.relation_repository()), expected
 
 
 def _renamed(relation: formalism.RelationSchema, relations: formalism.RelationRepository) -> formalism.RelationSchema:
@@ -608,7 +608,9 @@ def test_action_query_preserves_correlated_parameter_tuples(kind: str, tmp_path:
     state = initial_program_state(expander, initial_node(task_context).state().unpack())
 
     def label(successor: Successor) -> RowActionVariantLifted | RowActionVariantLiftedBuilderView:
-        action = successor.label().variant().binding()
+        transition = successor.label().variant()
+        assert isinstance(transition, ground.ActionTransitionBuilderView | lifted.ActionTransitionBuilderView)
+        action = transition.binding()
         # A successor's binding: interned (ground), or a builder of the lifted action binding.
         assert isinstance(action, RowActionVariantLifted | RowActionVariantLiftedBuilderView)
         return action

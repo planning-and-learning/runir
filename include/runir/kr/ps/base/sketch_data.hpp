@@ -51,9 +51,7 @@ struct data<runir::kr::ps::base::Sketch>
                            urd::field<"rules", &data::rules>> {};
     }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::boolean_features, &data::numerical_features, &data::rules> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::boolean_features, &data::numerical_features, &data::rules> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::ps::base::Sketch> key() const noexcept { return urd::key<runir::kr::ps::base::Sketch>(index); }
 };

@@ -86,10 +86,10 @@ void apply(RelationBuilder& input, const Change& change, bool undo = false)
 
 void expect_update(const kr::database::incremental::GenericJoinEvaluator& evaluator, const RelationBuilder& before, const RelationBuilder& after)
 {
-    expect_same(evaluator.get_result(), borrow(after));
+    expect_same(evaluator.result(), borrow(after));
     const auto added = runir::tests::ops::subtracted(borrow(after), borrow(before));
     const auto removed = runir::tests::ops::subtracted(borrow(before), borrow(after));
-    const auto [delta_added, delta_removed] = evaluator.get_delta().change();
+    const auto [delta_added, delta_removed] = evaluator.delta().change();
     expect_same(delta_added, borrow(added));
     expect_same(delta_removed, borrow(removed));
 }
@@ -210,12 +210,12 @@ TEST(YggdrasilTests, DatabaseGenericJoinHandlesDisconnectedAndNullaryInputs)
     change.added.insert(std::array<ygg::Value, 0> {});
     const std::array changes { std::pair { borrow(change.added), borrow(change.removed) }, std::pair { borrow(change.added), borrow(change.removed) } };
     evaluator.update(changes);
-    EXPECT_EQ(evaluator.get_delta().added->view().rows().size(), 1);
-    EXPECT_EQ(evaluator.get_result().rows().size(), 1);
+    EXPECT_EQ(evaluator.delta().added->view().rows().size(), 1);
+    EXPECT_EQ(evaluator.result().rows().size(), 1);
     const std::array undo { std::pair { borrow(change.removed), borrow(change.added) }, std::pair { borrow(change.removed), borrow(change.added) } };
     evaluator.update(undo);
-    EXPECT_TRUE(evaluator.get_result().rows().empty());
-    EXPECT_EQ(evaluator.get_delta().removed->view().rows().size(), 1);
+    EXPECT_TRUE(evaluator.result().rows().empty());
+    EXPECT_EQ(evaluator.delta().removed->view().rows().size(), 1);
 }
 
 TEST(YggdrasilTests, DatabaseGenericJoinUsesCanonicalTypedBytesWithoutValueComparators)
@@ -249,12 +249,12 @@ TEST(YggdrasilTests, DatabaseGenericJoinUsesCanonicalTypedBytesWithoutValueCompa
     const std::array changes { std::pair { borrow(left_change.added), borrow(left_change.removed) },
                                std::pair { borrow(right_change.added), borrow(right_change.removed) } };
     evaluator.update(changes);
-    ASSERT_EQ(evaluator.get_result().rows().size(), 1);
-    EXPECT_TRUE(evaluator.get_result().contains(std::array { ygg::encode_value(false), ygg::encode_value(std::uint64_t { 6 }), ygg::encode_value(0.0) }));
+    ASSERT_EQ(evaluator.result().rows().size(), 1);
+    EXPECT_TRUE(evaluator.result().contains(std::array { ygg::encode_value(false), ygg::encode_value(std::uint64_t { 6 }), ygg::encode_value(0.0) }));
     const std::array undo { std::pair { borrow(left_change.removed), borrow(left_change.added) },
                             std::pair { borrow(right_change.removed), borrow(right_change.added) } };
     evaluator.update(undo);
-    expect_same(evaluator.get_result(), borrow(expected));
+    expect_same(evaluator.result(), borrow(expected));
 }
 
 TEST(YggdrasilTests, DatabaseGenericJoinIncrementalConsolidatesMixedAliasChangesAndUndo)
@@ -323,9 +323,9 @@ TEST(YggdrasilTests, DatabaseGenericJoinIncrementalAvoidsTransientCrossedMatches
     b.added.insert(std::array { ygg::encode_value(static_cast<ygg::uint_t>(3)) });
     const std::array changes { std::pair { borrow(a.added), borrow(a.removed) }, std::pair { borrow(b.added), borrow(b.removed) } };
     evaluator.update(changes);
-    EXPECT_TRUE(evaluator.get_result().rows().empty());
-    EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
-    EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
+    EXPECT_TRUE(evaluator.result().rows().empty());
+    EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
 }
 
 TEST(YggdrasilTests, DatabaseGenericJoinIncrementalProjectionPreservesReplacedWitnesses)
@@ -341,17 +341,17 @@ TEST(YggdrasilTests, DatabaseGenericJoinIncrementalProjectionPreservesReplacedWi
     const auto projected_plan = kr::database::make_projection_plan(plan.output_columns, std::array { ColumnIndex(3) });
     kr::database::incremental::ProjectionEvaluator projected(scratch(), projected_plan);
     kr::database::Workspace workspace;
-    projected.initialize(evaluator.get_result(), workspace);
+    projected.initialize(evaluator.result(), workspace);
     Change a(left.columns());
     Change b(right.columns());
     a.removed.insert(std::array { ygg::encode_value(static_cast<ygg::uint_t>(1)), ygg::encode_value(static_cast<ygg::uint_t>(10)) });
     a.added.insert(std::array { ygg::encode_value(static_cast<ygg::uint_t>(2)), ygg::encode_value(static_cast<ygg::uint_t>(10)) });
     const std::array changes { std::pair { borrow(a.added), borrow(a.removed) }, std::pair { borrow(b.added), borrow(b.removed) } };
     evaluator.update(changes);
-    projected.update(evaluator.get_delta().change(), workspace);
-    EXPECT_EQ(projected.get_result().rows().size(), 1);
-    EXPECT_TRUE(projected.get_delta().added->view().rows().empty());
-    EXPECT_TRUE(projected.get_delta().removed->view().rows().empty());
+    projected.update(evaluator.delta().change(), workspace);
+    EXPECT_EQ(projected.result().rows().size(), 1);
+    EXPECT_TRUE(projected.delta().added->view().rows().empty());
+    EXPECT_TRUE(projected.delta().removed->view().rows().empty());
 }
 
 TEST(YggdrasilTests, DatabaseGenericJoinIncrementalRandomBatchesMatchFullReevaluation)
@@ -422,26 +422,26 @@ TEST(YggdrasilTests, DatabaseGenericJoinValidatesPlansInputsAndFailureRecovery)
     Change delta(input.columns());
     const std::array change { std::pair { borrow(delta.added), borrow(delta.removed) } };
     EXPECT_THROW(evaluator.update(change), std::logic_error);
-    EXPECT_THROW((void) evaluator.get_result(), std::logic_error);
-    EXPECT_THROW((void) evaluator.get_delta(), std::logic_error);
+    EXPECT_THROW((void) evaluator.result(), std::logic_error);
+    EXPECT_THROW((void) evaluator.delta(), std::logic_error);
     evaluator.initialize(inputs);
     delta.added.insert(std::array { ygg::encode_value(static_cast<ygg::uint_t>(2)) });
     delta.removed.insert(std::array { ygg::encode_value(static_cast<ygg::uint_t>(2)) });
     EXPECT_THROW(evaluator.update(change), std::invalid_argument);
-    expect_same(evaluator.get_result(), borrow(input));
+    expect_same(evaluator.result(), borrow(input));
     delta.added.clear();
     EXPECT_THROW(evaluator.update(change), std::invalid_argument);
-    expect_same(evaluator.get_result(), borrow(input));
+    expect_same(evaluator.result(), borrow(input));
     EXPECT_THROW(evaluator.update(change), std::invalid_argument);
     delta.clear();
     EXPECT_NO_THROW(evaluator.update(change));
-    expect_same(evaluator.get_result(), borrow(input));
-    const std::array aliased { std::pair { evaluator.get_result(), borrow(delta.removed) } };
+    expect_same(evaluator.result(), borrow(input));
+    const std::array aliased { std::pair { evaluator.result(), borrow(delta.removed) } };
     EXPECT_THROW(evaluator.update(aliased), std::invalid_argument);
-    expect_same(evaluator.get_result(), borrow(input));
+    expect_same(evaluator.result(), borrow(input));
     auto moved = std::move(evaluator);
     EXPECT_NO_THROW(moved.update(change));
-    expect_same(moved.get_result(), borrow(input));
+    expect_same(moved.result(), borrow(input));
 }
 
 TEST(YggdrasilTests, DatabaseGenericJoinRejectsInvalidBatchesBeforeMutationAndGuardsFailedUpdates)
@@ -457,15 +457,15 @@ TEST(YggdrasilTests, DatabaseGenericJoinRejectsInvalidBatchesBeforeMutationAndGu
     second.removed.insert(std::array { ygg::encode_value(static_cast<ygg::uint_t>(99)) });
     const std::array invalid { std::pair { borrow(first.added), borrow(first.removed) }, std::pair { borrow(second.added), borrow(second.removed) } };
     EXPECT_THROW(evaluator.update(invalid), std::invalid_argument);
-    expect_same(evaluator.get_result(), borrow(input));
-    EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
-    EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
+    expect_same(evaluator.result(), borrow(input));
+    EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
 
     // The late invalid slot must not have removed the first slot's row.
     second.clear();
     EXPECT_NO_THROW(evaluator.update(invalid));
-    EXPECT_TRUE(evaluator.get_result().rows().empty());
-    expect_same(evaluator.get_delta().change().second, borrow(input));
+    EXPECT_TRUE(evaluator.result().rows().empty());
+    expect_same(evaluator.delta().change().second, borrow(input));
 
     const std::array single_input { borrow(input) };
     const auto single_plan = plan_for(single_input, { ColumnIndex(1) }, { ColumnIndex(1) });
@@ -478,13 +478,13 @@ TEST(YggdrasilTests, DatabaseGenericJoinRejectsInvalidBatchesBeforeMutationAndGu
     const ThrowingRelation unstable(insertion.added, 4);
     const std::array broken { std::pair<ThrowingRelation, ygg::FreeRelationBuilderView> { unstable, borrow(insertion.removed) } };
     EXPECT_THROW(failing.update(broken), std::runtime_error);
-    EXPECT_THROW((void) failing.get_result(), std::logic_error);
-    EXPECT_THROW((void) failing.get_delta(), std::logic_error);
+    EXPECT_THROW((void) failing.result(), std::logic_error);
+    EXPECT_THROW((void) failing.delta(), std::logic_error);
     EXPECT_THROW(failing.update(broken), std::logic_error);
     failing.initialize(single_input);
     const std::array valid { std::pair { borrow(insertion.added), borrow(insertion.removed) } };
     failing.update(valid);
-    EXPECT_EQ(failing.get_result().rows().size(), 2);
-    expect_same(failing.get_delta().change().first, borrow(insertion.added));
+    EXPECT_EQ(failing.result().rows().size(), 2);
+    expect_same(failing.delta().change().first, borrow(insertion.added));
 }
 }  // namespace runir::tests

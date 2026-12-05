@@ -16,13 +16,13 @@ class SuccessorExpander
 
     void validate(tyr::planning::StateBuilderView<Kind> state) const
     {
-        if (&state.context() != get_task_context()->search_context->state_repository.get())
+        if (&state.context() != task_context()->search_context->state_repository.get())
             throw std::invalid_argument("ICP requires a planning state from the selected task.");
     }
 
     void validate(ProgramStateView<Kind> state) const
     {
-        if (&state.context() != get_task_context()->icp_execution_repository.get() || state.program() != m_rules.get_program())
+        if (&state.context() != task_context()->icp_execution_repository.get() || state.program() != m_rules.program())
             throw std::invalid_argument("ICP requires an execution state from the selected task and program.");
     }
 
@@ -31,7 +31,7 @@ public:
 
     SuccessorExpander(TaskContextPtr<Kind> task, ProgramView program) : m_rules(std::move(task), program) {}
 
-    [[nodiscard]] const auto& get_task_context() const noexcept { return m_rules.get_task_context(); }
+    [[nodiscard]] const auto& task_context() const noexcept { return m_rules.task_context(); }
 
     ProgramStateView<Kind> initial_state(tyr::planning::StateBuilderView<Kind> state)
     {

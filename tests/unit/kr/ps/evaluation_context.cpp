@@ -28,8 +28,8 @@ constexpr bool mapped_context()
     using ResultContext = decltype(std::declval<const StateContext&>().for_result(false));
     using ChildContext = decltype(std::declval<const StateContext&>().child_context());
     return kr::ps::dl::TransitionEvaluationContextConcept<Context, Family, Kind>
-           && std::same_as<decltype(std::declval<Context&>().get_source_context()), StateContext&>
-           && std::same_as<decltype(std::declval<Context&>().get_target_context()), StateContext&>
+           && std::same_as<decltype(std::declval<Context&>().source_context()), StateContext&>
+           && std::same_as<decltype(std::declval<Context&>().target_context()), StateContext&>
            && kr::dl::semantics::StateEvaluationContextConcept<StateContext&, Kind> && kr::dl::semantics::StateEvaluationContextConcept<ResultContext, Kind>
            && kr::dl::semantics::StateEvaluationContextConcept<ChildContext, Kind>
            && (std::same_as<ResultContext, StateContext> && std::same_as<ChildContext, StateContext>);
@@ -110,8 +110,8 @@ static_assert(evaluation_policies_accept_borrowed_states<kr::UnsFamilyTag, tyr::
 
 struct NameOnlyContext
 {
-    void get_source_state() const;
-    void get_target_state() const;
+    void source_state() const;
+    void target_state() const;
 };
 
 using BaseContext = kr::ps::dl::TransitionEvaluationContext<kr::BaseFamilyTag, tyr::GroundTag>;
@@ -127,9 +127,9 @@ struct ResourceContext
 
     kr::ps::dl::TransitionEvaluationContext<Family, tyr::GroundTag>* transition;
 
-    auto& get_source_context() { return transition->get_source_context(); }
+    auto& source_context() { return transition->source_context(); }
 
-    auto& get_target_context() { return transition->get_target_context(); }
+    auto& target_context() { return transition->target_context(); }
 };
 
 using IcpResourceContext = ResourceContext<kr::IcpFamilyTag>;

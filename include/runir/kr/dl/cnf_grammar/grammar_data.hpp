@@ -92,40 +92,7 @@ struct data<runir::kr::dl::cnf_grammar::Grammar>
                            urd::field<"domain", &data::domain>> {};
     }
 
-    static constexpr auto identifying_members() noexcept
-    {
-        return urd::Members<&data::concept_start,
-                            &data::role_start,
-                            &data::boolean_start,
-                            &data::numerical_start,
-                            &data::concept_derivation_rules,
-                            &data::role_derivation_rules,
-                            &data::boolean_derivation_rules,
-                            &data::numerical_derivation_rules,
-                            &data::concept_substitution_rules,
-                            &data::role_substitution_rules,
-                            &data::boolean_substitution_rules,
-                            &data::numerical_substitution_rules,
-                            &data::domain> {};
-    }
-
-    static constexpr auto cista_members() noexcept
-    {
-        return urd::Members<&data::index,
-                            &data::concept_start,
-                            &data::role_start,
-                            &data::boolean_start,
-                            &data::numerical_start,
-                            &data::concept_derivation_rules,
-                            &data::role_derivation_rules,
-                            &data::boolean_derivation_rules,
-                            &data::numerical_derivation_rules,
-                            &data::concept_substitution_rules,
-                            &data::role_substitution_rules,
-                            &data::boolean_substitution_rules,
-                            &data::numerical_substitution_rules,
-                            &data::domain> {};
-    }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::cnf_grammar::Grammar> key() const noexcept { return urd::key<runir::kr::dl::cnf_grammar::Grammar>(index); }
 };

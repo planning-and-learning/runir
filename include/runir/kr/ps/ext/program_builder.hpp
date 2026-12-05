@@ -8,8 +8,8 @@
 #include "runir/kr/ps/ext/program_view.hpp"
 
 #include <optional>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -26,8 +26,6 @@ struct builder<runir::kr::ps::ext::Program, C>
     std::vector<urd::child<runir::kr::ps::ext::Module, C>> modules;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"entry_mod", &builder::entry_mod>, urd::field<"modules", &builder::modules>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::entry_mod, &builder::modules> {}; }
 };
 
 }  // namespace urd

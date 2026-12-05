@@ -66,7 +66,7 @@ ProofStatus depth_first_search(SuccessorExpander<Kind, ExecutionStorage, Evaluat
         bool succeeded = true;
     };
 
-    const auto& task_context = expander.get_task_context();
+    const auto& task_context = expander.task_context();
     auto& search = *task_context->search_context;
     const bool and_backtracking = options.and_backtracking && !options.universal;
     const auto stopwatch = options.max_time ? std::optional<ygg::CountdownWatch>(*options.max_time) : std::nullopt;
@@ -88,7 +88,7 @@ ProofStatus depth_first_search(SuccessorExpander<Kind, ExecutionStorage, Evaluat
     };
     const auto record_transition = [&](urd::ViewOf<ProgramState<Kind>> auto source, const Step& step, std::size_t choice_width)
     {
-        const auto& transition = step.get_state_transition();
+        const auto& transition = step.state_transition;
         const auto action = transition ? std::optional(transition->action) : std::nullopt;
         return storage.record_transition(source, expander.view(step.target), action, step.rule, choice_width, classify);
     };
@@ -259,7 +259,7 @@ ProofStatus depth_first_search(SuccessorExpander<Kind, ExecutionStorage, Evaluat
             auto step = std::move(successors.back());
             successors.pop_back();
             frame.choice_child = false;
-            next = make_path(step.get_target(), frame.path, step.get_state_transition(), step.rule, 0);
+            next = make_path(step.target, frame.path, step.state_transition, step.rule, 0);
             continue;
         }
         if (choices.size() != frame.choices_begin)
@@ -289,7 +289,7 @@ ProofStatus depth_first_search(SuccessorExpander<Kind, ExecutionStorage, Evaluat
                 break;
             }
             frame.choice_child = true;
-            next = make_path(step->get_target(), frame.path, step->get_state_transition(), step->rule, choice_width);
+            next = make_path(step->target, frame.path, step->state_transition, step->rule, choice_width);
             continue;
         }
         if (frame.memo_state)
@@ -317,7 +317,7 @@ ProgramProofResults<Kind> find_solution(SuccessorExpander<Kind, ExecutionStorage
                                         const ProgramSearchOptions<Kind>& options,
                                         Unsolvability& classifier)
 {
-    const auto& task_context = expander.get_task_context();
+    const auto& task_context = expander.task_context();
     auto& search = *task_context->search_context;
     // Goals with dynamic parts are judged relative to the task's initial state, also when continuing from a start state.
     const auto initial_node = runir::datasets::packed_initial_node(search);

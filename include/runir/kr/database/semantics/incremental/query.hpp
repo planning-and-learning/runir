@@ -26,36 +26,32 @@ namespace detail
 {
 struct QueryValue
 {
-    urd::handle<ygg::FreeScratchRelation> result;
-    Delta delta;
+    urd::handle<ygg::FreeScratchRelation> m_result;
+    Delta m_delta;
 
-    QueryValue(ygg::FreeScratchRelations& scratch, std::span<const ygg::ColumnLayout> columns) :
-        result(scratch.draw(columns)),
-        delta(scratch, columns)
-    {
-    }
+    QueryValue(ygg::FreeScratchRelations& scratch, std::span<const ygg::ColumnLayout> columns) : m_result(scratch.draw(columns)), m_delta(scratch, columns) {}
 
-    [[nodiscard]] ygg::FreeRelationBuilderView get_result() const { return result->view(); }
+    [[nodiscard]] ygg::FreeRelationBuilderView result() const { return m_result->view(); }
 
-    [[nodiscard]] const auto& get_delta() const noexcept { return delta; }
+    [[nodiscard]] const auto& delta() const noexcept { return m_delta; }
 
-    [[nodiscard]] size_t memory_usage() const { return urd::memory_usage(result->relation) + delta.memory_usage(); }
+    [[nodiscard]] size_t memory_usage() const { return urd::memory_usage(m_result->relation) + m_delta.memory_usage(); }
 
     /// Adds the row to the result and delta where `present` and absent, removes it where not `present` and present: a
     /// row's values (a stored row's, or contiguous).
     template<ygg::RowValues R>
     void set(const R& row, bool present)
     {
-        const bool held = result->view().contains(row);
+        const bool held = m_result->view().contains(row);
         if (present && !held)
         {
-            result->insert(row);
-            delta.added->insert(row);
+            m_result->insert(row);
+            m_delta.added->insert(row);
         }
         else if (!present && held)
         {
-            delta.removed->insert(row);
-            result->erase(row);
+            m_delta.removed->insert(row);
+            m_result->erase(row);
         }
     }
 };
@@ -74,14 +70,14 @@ struct NodeRules
     template<RelationViewRange R, std::same_as<QueryEvaluator> Graph>
     static void initialize(State& state, QueryView<Tag> operation, const Graph& graph, const R& bindings, Workspace&)
     {
-        state.delta.clear();
-        database::detail::evaluate_stateless(operation, bindings, [&](QueryView<> query) { return graph.result(query); }, *state.result);
+        state.m_delta.clear();
+        database::detail::evaluate_stateless(operation, bindings, [&](QueryView<> query) { return graph.result(query); }, *state.m_result);
     }
 
     template<RelationDeltaRange R, std::same_as<QueryEvaluator> Graph>
     static void update(State& state, QueryView<Tag> operation, const Graph& graph, const R& changes, Workspace&)
     {
-        state.delta.clear();
+        state.m_delta.clear();
         if constexpr (std::same_as<Tag, QueryEmptyTag>)
             return;
         else if constexpr (std::same_as<Tag, QueryUnionTag> || std::same_as<Tag, QueryDifferenceTag>)
@@ -237,14 +233,14 @@ class QueryEvaluator
 
     [[nodiscard]] ygg::FreeRelationBuilderView result(NodeId id) const
     {
-        return std::visit([](const auto& node) -> ygg::FreeRelationBuilderView { return node.state.get_result(); }, m_nodes[id]);
+        return std::visit([](const auto& node) -> ygg::FreeRelationBuilderView { return node.state.result(); }, m_nodes[id]);
     }
 
     [[nodiscard]] ygg::FreeRelationBuilderView result(QueryView<> query) const { return result(query.index()); }
 
     [[nodiscard]] const Delta& delta(NodeId id) const
     {
-        return std::visit([](const auto& node) -> const Delta& { return node.state.get_delta(); }, m_nodes[id]);
+        return std::visit([](const auto& node) -> const Delta& { return node.state.delta(); }, m_nodes[id]);
     }
 
     [[nodiscard]] const Delta& delta(QueryView<> query) const { return delta(query.index()); }
@@ -326,7 +322,7 @@ public:
         m_initialized = true;
     }
 
-    [[nodiscard]] ygg::FreeRelationBuilderView get_result(size_t root = 0) const&
+    [[nodiscard]] ygg::FreeRelationBuilderView result(size_t root = 0) const&
     {
         detail::require_initialized(m_initialized);
         if (root >= m_plan.root_count())
@@ -334,9 +330,9 @@ public:
         return result(m_plan.roots()[root]);
     }
 
-    [[nodiscard]] ygg::FreeRelationBuilderView get_result(size_t = 0) const&& = delete;
+    [[nodiscard]] ygg::FreeRelationBuilderView result(size_t = 0) const&& = delete;
 
-    [[nodiscard]] const Delta& get_delta(size_t root = 0) const&
+    [[nodiscard]] const Delta& delta(size_t root = 0) const&
     {
         detail::require_initialized(m_initialized);
         if (root >= m_plan.root_count())
@@ -344,7 +340,7 @@ public:
         return delta(m_plan.roots()[root]);
     }
 
-    [[nodiscard]] const Delta& get_delta(size_t = 0) const&& = delete;
+    [[nodiscard]] const Delta& delta(size_t = 0) const&& = delete;
 
     /// Retained runtime storage; excludes the immutable query plan.
     [[nodiscard]] size_t memory_usage() const

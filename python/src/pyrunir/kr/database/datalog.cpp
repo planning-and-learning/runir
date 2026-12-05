@@ -123,14 +123,14 @@ void bind_datalog(nb::module_& m)
                nb::keep_alive<1, 2>(),
                nb::keep_alive<1, 3>())
             .def(
-                "get_result",
-                [](const E& evaluator, size_t output) { return evaluator.get_result(output); },
+                "result",
+                [](const E& evaluator, size_t output) { return evaluator.result(output); },
                 "output"_a = 0,
                 nb::keep_alive<0, 1>(),
                 "Borrowed result; the next evaluate, initialize or update invalidates it.")
             .def(
-                "get_delta",
-                [](const E& evaluator, size_t output) -> const incremental::Delta& { return evaluator.get_delta(output); },
+                "delta",
+                [](const E& evaluator, size_t output) -> const incremental::Delta& { return evaluator.delta(output); },
                 "output"_a = 0,
                 nb::rv_policy::reference_internal)
             .def("memory_usage", &E::memory_usage);

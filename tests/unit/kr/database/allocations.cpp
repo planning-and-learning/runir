@@ -583,7 +583,7 @@ struct IncrementalEvaluation
             for (ygg::uint_t match = 0; match < fanout; ++match)
                 fixed.insert(cells(key, match));
         joining.initialize(borrow(initial), borrow(fixed), workspace);
-        projecting.initialize(joining.get_result(), workspace);
+        projecting.initialize(joining.result(), workspace);
     }
 
     bool evaluate(ygg::uint_t generation)
@@ -600,16 +600,16 @@ struct IncrementalEvaluation
                 delta.added.insert(cells(key, values[i]));
             }
             joining.update(delta.change(), std::pair { borrow(unchanged), borrow(unchanged) }, workspace);
-            const auto& joined_delta = joining.get_delta();
+            const auto& joined_delta = joining.delta();
             projecting.update(joined_delta.change(), workspace);
-            valid &= joining.get_result().rows().size() == rows * fanout;
-            valid &= projecting.get_result().rows().size() == rows;
+            valid &= joining.result().rows().size() == rows * fanout;
+            valid &= projecting.result().rows().size() == rows;
             valid &= joined_delta.added->view().rows().size() == changed_rows * fanout;
             valid &= joined_delta.removed->view().rows().size() == changed_rows * fanout;
-            valid &= projecting.get_delta().added->view().rows().size() == changed_rows;
-            valid &= projecting.get_delta().removed->view().rows().size() == changed_rows;
+            valid &= projecting.delta().added->view().rows().size() == changed_rows;
+            valid &= projecting.delta().removed->view().rows().size() == changed_rows;
             for (size_t i = begin; i < begin + changed_rows; ++i)
-                valid &= projecting.get_result().contains(cells(values[i]));
+                valid &= projecting.result().contains(cells(values[i]));
         };
         replace(0, 1);
         replace(changed_rows, 2);
@@ -618,7 +618,7 @@ struct IncrementalEvaluation
         replace(2 * changed_rows, 3);
         replace(2 * changed_rows, 0);
         for (size_t i = 0; i < rows; ++i)
-            valid &= values[i] == i && projecting.get_result().contains(cells(static_cast<ygg::uint_t>(i)));
+            valid &= values[i] == i && projecting.result().contains(cells(static_cast<ygg::uint_t>(i)));
         return valid;
     }
 
@@ -707,9 +707,9 @@ struct ChangingJoinEvaluation
                     if (left[0] == right[0])
                     {
                         ++expected;
-                        valid &= joining.get_result().contains(cells(left[0], left[1], right[1]));
+                        valid &= joining.result().contains(cells(left[0], left[1], right[1]));
                     }
-            valid &= joining.get_result().rows().size() == expected;
+            valid &= joining.result().rows().size() == expected;
         };
         replace(0, 1);
         replace(changed_rows, 2);
@@ -752,8 +752,8 @@ TEST(YggdrasilTests, DatabaseWarmedChangingJoinReusesStorageAcrossNovelKeysAndCo
 TEST(YggdrasilTests, DatabaseWarmedMixedWidthTuplesAndOperationsRetainStorage)
 {
     const std::vector<ygg::ColumnLayout> left_columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
-                                                                   { ColumnIndex(2), ygg::type_id<double> },
-                                                                   { ColumnIndex(3), ygg::type_id<bool> } };
+                                                        { ColumnIndex(2), ygg::type_id<double> },
+                                                        { ColumnIndex(3), ygg::type_id<bool> } };
     const std::vector<ygg::ColumnLayout> right_columns { { ColumnIndex(2), ygg::type_id<double> }, { ColumnIndex(4), ygg::type_id<ygg::uint_t> } };
     Relation left_operand(left_columns), right_operand(right_columns);
     const auto joining = kr::database::make_join_plan(left_operand.columns(), right_operand.columns());
@@ -845,9 +845,9 @@ TEST(YggdrasilTests, DatabaseWarmedDistanceSourceChurnReusesFiniteUniverseStorag
         {
             evaluator.update(changes[vertex].change(), std::pair { borrow(no_edges), borrow(no_edges) }, std::pair { borrow(no_targets), borrow(no_targets) });
             const auto source = (vertex + 1) % vertices;
-            valid &= evaluator.get_result().rows().size() == vertices;
-            valid &= evaluator.get_result().contains(cells(source, 0, (vertices - source) % vertices));
-            valid &= evaluator.get_delta().added->view().rows().size() == vertices && evaluator.get_delta().removed->view().rows().size() == vertices;
+            valid &= evaluator.result().rows().size() == vertices;
+            valid &= evaluator.result().contains(cells(source, 0, (vertices - source) % vertices));
+            valid &= evaluator.delta().added->view().rows().size() == vertices && evaluator.delta().removed->view().rows().size() == vertices;
         }
         return valid;
     };
@@ -885,15 +885,15 @@ TEST(YggdrasilTests, DatabaseWarmedDistanceEdgeRepairAndUndoRetainStorage)
     const auto cycle = [&]
     {
         evaluator.update(std::pair { borrow(no_sources), borrow(no_sources) }, change.change(), std::pair { borrow(no_targets), borrow(no_targets) });
-        bool valid = evaluator.get_result().rows().size() == std::size_t { 2 } * vertices;
-        valid &= evaluator.get_result().contains(cells(0, 8, 1));
-        valid &= evaluator.get_delta().added->view().rows().size() == 8 && evaluator.get_delta().removed->view().rows().size() == 8;
+        bool valid = evaluator.result().rows().size() == std::size_t { 2 } * vertices;
+        valid &= evaluator.result().contains(cells(0, 8, 1));
+        valid &= evaluator.delta().added->view().rows().size() == 8 && evaluator.delta().removed->view().rows().size() == 8;
         evaluator.update(std::pair { borrow(no_sources), borrow(no_sources) },
                          std::pair { borrow(change.removed), borrow(change.added) },
                          std::pair { borrow(no_targets), borrow(no_targets) });
-        valid &= evaluator.get_result().rows().size() == std::size_t { 2 } * vertices;
-        valid &= evaluator.get_result().contains(cells(0, 8, 8));
-        valid &= evaluator.get_delta().added->view().rows().size() == 8 && evaluator.get_delta().removed->view().rows().size() == 8;
+        valid &= evaluator.result().rows().size() == std::size_t { 2 } * vertices;
+        valid &= evaluator.result().contains(cells(0, 8, 8));
+        valid &= evaluator.delta().added->view().rows().size() == 8 && evaluator.delta().removed->view().rows().size() == 8;
         return valid;
     };
     for (size_t i = 0; i < 32; ++i)
@@ -938,19 +938,19 @@ TEST(YggdrasilTests, DatabaseWarmedDistanceDenseLocalHeapChurnRetainsStorage)
     const auto cycle = [&]
     {
         evaluator.update(std::pair { borrow(no_sources), borrow(no_sources) }, change.change(), std::pair { borrow(no_targets), borrow(no_targets) });
-        bool valid = evaluator.get_result().rows().size() == std::size_t { 4 } * width;
-        valid &= evaluator.get_result().contains(cells(0, first_parent, 1));
-        valid &= evaluator.get_result().contains(cells(3, first_child, 2));
-        valid &= evaluator.get_delta().added->view().rows().size() == std::size_t { 4 } * width
-                 && evaluator.get_delta().removed->view().rows().size() == std::size_t { 4 } * width;
+        bool valid = evaluator.result().rows().size() == std::size_t { 4 } * width;
+        valid &= evaluator.result().contains(cells(0, first_parent, 1));
+        valid &= evaluator.result().contains(cells(3, first_child, 2));
+        valid &= evaluator.delta().added->view().rows().size() == std::size_t { 4 } * width
+                 && evaluator.delta().removed->view().rows().size() == std::size_t { 4 } * width;
         evaluator.update(std::pair { borrow(no_sources), borrow(no_sources) },
                          std::pair { borrow(change.removed), borrow(change.added) },
                          std::pair { borrow(no_targets), borrow(no_targets) });
-        valid &= evaluator.get_result().rows().size() == std::size_t { 4 } * width;
-        valid &= evaluator.get_result().contains(cells(0, first_parent, first_parent));
-        valid &= evaluator.get_result().contains(cells(3, first_child, first_parent - 2));
-        valid &= evaluator.get_delta().added->view().rows().size() == std::size_t { 4 } * width
-                 && evaluator.get_delta().removed->view().rows().size() == std::size_t { 4 } * width;
+        valid &= evaluator.result().rows().size() == std::size_t { 4 } * width;
+        valid &= evaluator.result().contains(cells(0, first_parent, first_parent));
+        valid &= evaluator.result().contains(cells(3, first_child, first_parent - 2));
+        valid &= evaluator.delta().added->view().rows().size() == std::size_t { 4 } * width
+                 && evaluator.delta().removed->view().rows().size() == std::size_t { 4 } * width;
         return valid;
     };
     for (size_t i = 0; i < 32; ++i)

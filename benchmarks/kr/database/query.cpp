@@ -31,9 +31,9 @@ namespace
 using Column = urd::index<ygg::Column>;
 
 /// ygg::Columns of type ygg::uint_t with these labels.
-std::vector<urd::data<ygg::ColumnLayout>> cols(std::initializer_list<Column> labels)
+std::vector<ygg::ColumnLayout> cols(std::initializer_list<Column> labels)
 {
-    std::vector<urd::data<ygg::ColumnLayout>> result;
+    std::vector<ygg::ColumnLayout> result;
     for (const auto label : labels)
         result.emplace_back(label, ygg::type_id<ygg::uint_t>);
     return result;
@@ -176,11 +176,11 @@ void query_updates(benchmark::State& state)
     const auto forward = trace.deltas(true), backward = trace.deltas(false);
     kr::database::QueryEvaluator reference(scratch(), kr::database::compile_plan({ trace.root }));
     reference.evaluate(initial);
-    Relation before(reference.get_result().columns());
-    kr::database::assign(before, reference.get_result());
+    Relation before(reference.result().columns());
+    kr::database::assign(before, reference.result());
     reference.evaluate(changed);
-    Relation after(reference.get_result().columns());
-    kr::database::assign(after, reference.get_result());
+    Relation after(reference.result().columns());
+    kr::database::assign(after, reference.result());
     auto evaluator = [&]
     {
         if constexpr (Incremental)
@@ -198,25 +198,25 @@ void query_updates(benchmark::State& state)
             evaluator.evaluate(next ? changed : initial);
     };
     update(true);
-    if (!equal(evaluator.get_result(), borrow(after)))
+    if (!equal(evaluator.result(), borrow(after)))
     {
         state.SkipWithError("query forward result mismatch");
         return;
     }
     if constexpr (Incremental)
-        if (!exact_delta(evaluator.get_delta(), before, after))
+        if (!exact_delta(evaluator.delta(), before, after))
         {
             state.SkipWithError("query forward delta mismatch");
             return;
         }
     update(false);
-    if (!equal(evaluator.get_result(), borrow(before)))
+    if (!equal(evaluator.result(), borrow(before)))
     {
         state.SkipWithError("query undo result mismatch");
         return;
     }
     if constexpr (Incremental)
-        if (!exact_delta(evaluator.get_delta(), after, before))
+        if (!exact_delta(evaluator.delta(), after, before))
         {
             state.SkipWithError("query undo delta mismatch");
             return;
@@ -224,15 +224,15 @@ void query_updates(benchmark::State& state)
     for (auto _ : state)
     {
         update(true);
-        benchmark::DoNotOptimize(evaluator.get_result().rows().size());
+        benchmark::DoNotOptimize(evaluator.result().rows().size());
         benchmark::ClobberMemory();
         update(false);
-        benchmark::DoNotOptimize(evaluator.get_result().rows().size());
+        benchmark::DoNotOptimize(evaluator.result().rows().size());
         benchmark::ClobberMemory();
     }
     state.SetItemsProcessed(state.iterations() * 2);
     state.counters["retained_bytes"] = static_cast<double>(evaluator.memory_usage());
-    state.counters["output_rows"] = static_cast<double>(evaluator.get_result().rows().size());
+    state.counters["output_rows"] = static_cast<double>(evaluator.result().rows().size());
     constexpr auto delta_rows = 6.0;  // one row added and one removed in each of the three inputs
     state.counters["delta_rows"] = delta_rows;
 }
@@ -242,7 +242,7 @@ void generic_join_full(benchmark::State& state)
 {
     Triangle trace(static_cast<ygg::uint_t>(state.range(0)));
     const auto input = borrow_all(trace.initial);
-    urd::Store<urd::sequence<urd::Store<urd::sequence<urd::data<ygg::ColumnLayout>>>>> schemas;
+    urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::ColumnLayout>>>> schemas;
     schemas.reserve(trace.initial.size());
     for (const auto& value : trace.initial)
         schemas.emplace_back(value.columns().begin(), value.columns().end());
@@ -253,7 +253,7 @@ void generic_join_full(benchmark::State& state)
     kr::database::generic_join(input, plan, output, workspace);
     kr::database::QueryEvaluator reference(scratch(), kr::database::compile_plan({ trace.root }));
     reference.evaluate(input);
-    if (!equal(borrow(output), reference.get_result()))
+    if (!equal(borrow(output), reference.result()))
     {
         state.SkipWithError("generic join disagrees with binary join");
         return;

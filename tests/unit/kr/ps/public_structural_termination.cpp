@@ -35,7 +35,7 @@ kr::ps::dl::RuleProfile unchanged_boolean_loop(std::size_t num_booleans)
 
 void expect_closed_cycle(const kr::ps::dl::CounterexampleComponent& component)
 {
-    const auto cycle = component.get_cycle();
+    const auto cycle = component.cycle();
     ASSERT_FALSE(cycle.empty());
     for (const auto position : cycle)
         ASSERT_LT(position, component.edges.size());
@@ -52,12 +52,12 @@ TEST(RunirTests, PublicStructuralTerminationReportsFailureFrontier)
     decrease.numerical_greater_conditions |= 1;
     decrease.numerical_decrease_effects |= 1;
     terminating.rule_profiles.push_back(explicit_effects(decrease));
-    EXPECT_TRUE(kr::ps::dl::incomplete_structural_termination(terminating).get_cyclic_rule_positions().empty());
+    EXPECT_TRUE(kr::ps::dl::incomplete_structural_termination(terminating).cyclic_rule_positions().empty());
     for (const bool preprocess : { false, true })
     {
         const auto cleared = kr::ps::dl::structural_termination(terminating, kr::ps::dl::default_max_features, preprocess);
         EXPECT_TRUE(cleared.is_terminating());
-        EXPECT_TRUE(cleared.get_cyclic_rule_positions().empty());
+        EXPECT_TRUE(cleared.cyclic_rule_positions().empty());
         EXPECT_TRUE(cleared.counterexample_components.empty());
     }
 
@@ -80,8 +80,8 @@ TEST(RunirTests, PublicStructuralTerminationReportsFailureFrontier)
     const auto result = kr::ps::dl::structural_termination(policy);
 
     EXPECT_EQ(result.status, kr::ps::dl::StructuralTerminationStatus::NON_TERMINATING);
-    EXPECT_EQ(kr::ps::dl::incomplete_structural_termination(policy).get_cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 1, 2 }));
-    EXPECT_EQ(result.get_cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 1, 2 }));
+    EXPECT_EQ(kr::ps::dl::incomplete_structural_termination(policy).cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 1, 2 }));
+    EXPECT_EQ(result.cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 1, 2 }));
     ASSERT_TRUE(result.incomplete_frontier.has_value());
     const auto& frontier = result.incomplete_frontier.value();
     ASSERT_EQ(frontier.surviving_rules.size(), 2);
@@ -114,7 +114,7 @@ TEST(RunirTests, PublicStructuralTerminationReportsFailureFrontier)
     ASSERT_EQ(result.counterexample_components.size(), 1);
     const auto& counterexample = result.counterexample_components.front();
     expect_closed_cycle(counterexample);
-    EXPECT_EQ(counterexample.get_cycle().size(), 2);
+    EXPECT_EQ(counterexample.cycle().size(), 2);
     EXPECT_EQ(counterexample.memory_positions, urd::Store<urd::sequence<std::size_t>>({ 1 }));
     EXPECT_EQ(counterexample.boolean_positions, urd::Store<urd::sequence<std::size_t>>({ 0 }));
     EXPECT_TRUE(counterexample.numerical_positions.empty());
@@ -142,7 +142,7 @@ TEST(RunirTests, PublicStructuralTerminationReportsFailureFrontier)
     const auto without_incomplete = kr::ps::dl::structural_termination(policy, kr::ps::dl::default_max_features, false);
     EXPECT_FALSE(without_incomplete.is_terminating());
     EXPECT_FALSE(without_incomplete.incomplete_frontier.has_value());
-    EXPECT_EQ(without_incomplete.get_cyclic_rule_positions(), result.get_cyclic_rule_positions());
+    EXPECT_EQ(without_incomplete.cyclic_rule_positions(), result.cyclic_rule_positions());
 
     auto disjoint_cycles = kr::ps::dl::QualitativePolicy(1, 1, 0);
     auto false_loop = kr::ps::dl::RuleProfile(1, 0);
@@ -155,14 +155,14 @@ TEST(RunirTests, PublicStructuralTerminationReportsFailureFrontier)
     disjoint_cycles.rule_profiles.push_back(explicit_effects(true_loop));
 
     const auto split = kr::ps::dl::structural_termination(disjoint_cycles);
-    EXPECT_EQ(split.get_cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 0, 1 }));
+    EXPECT_EQ(split.cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 0, 1 }));
     ASSERT_EQ(split.counterexample_components.size(), 2);
     for (std::size_t position = 0; position < split.counterexample_components.size(); ++position)
     {
         const auto& component = split.counterexample_components[position];
         ASSERT_EQ(component.vertices.size(), 1);
         ASSERT_EQ(component.edges.size(), 1);
-        EXPECT_EQ(component.get_cycle(), urd::Store<urd::sequence<std::size_t>>({ 0 }));
+        EXPECT_EQ(component.cycle(), urd::Store<urd::sequence<std::size_t>>({ 0 }));
         expect_closed_cycle(component);
         EXPECT_EQ(component.edges[0].rule_position, position);
         EXPECT_EQ(component.vertices[0].boolean_values, position);
@@ -186,12 +186,12 @@ TEST(RunirTests, PublicHybridFrontierDoesNotRetainEliminationFalsePositives)
     policy.rule_profiles.push_back(explicit_effects(to_false));
 
     // The unchanged selector separates the two apparent Boolean opponents.
-    EXPECT_EQ(kr::ps::dl::incomplete_structural_termination(policy).get_cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 0, 1 }));
+    EXPECT_EQ(kr::ps::dl::incomplete_structural_termination(policy).cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 0, 1 }));
     for (const bool preprocess : { false, true })
     {
         const auto result = kr::ps::dl::structural_termination(policy, kr::ps::dl::default_max_features, preprocess);
         EXPECT_TRUE(result.is_terminating());
-        EXPECT_TRUE(result.get_cyclic_rule_positions().empty());
+        EXPECT_TRUE(result.cyclic_rule_positions().empty());
         EXPECT_TRUE(result.counterexample_components.empty());
     }
 }
@@ -214,7 +214,7 @@ TEST(RunirTests, PublicCyclicRulesIncludeAllInstancesButExcludeAcyclicEdges)
     for (const bool preprocess : { false, true })
     {
         const auto result = kr::ps::dl::structural_termination(policy, kr::ps::dl::default_max_features, preprocess);
-        EXPECT_EQ(result.get_cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 0, 1, 2, 3 }));
+        EXPECT_EQ(result.cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 0, 1, 2, 3 }));
         ASSERT_EQ(result.counterexample_components.size(), 2);
         std::size_t shared_instances = 0;
         std::size_t retained_assignments = 0;
@@ -222,7 +222,7 @@ TEST(RunirTests, PublicCyclicRulesIncludeAllInstancesButExcludeAcyclicEdges)
         {
             ASSERT_EQ(component.vertices.size(), 1);
             expect_closed_cycle(component);
-            EXPECT_EQ(component.get_cycle().size(), 1);
+            EXPECT_EQ(component.cycle().size(), 1);
             shared_instances += std::ranges::count(component.edges, 0, &kr::ps::dl::CounterexampleEdge::rule_position);
             retained_assignments += std::ranges::count(component.edges, 3, &kr::ps::dl::CounterexampleEdge::rule_position);
         }
@@ -237,12 +237,12 @@ TEST(RunirTests, PublicFinalFrontierExcludesSurvivingCrossComponentRules)
     policy.rule_profiles.emplace_back(0, 0, 0, 0);
     policy.rule_profiles.emplace_back(0, 0, 0, 1);
     policy.rule_profiles.emplace_back(0, 0, 1, 1);
-    EXPECT_EQ(kr::ps::dl::incomplete_structural_termination(policy).get_cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 0, 2 }));
-    EXPECT_EQ(kr::ps::dl::incomplete_structural_termination(policy, false).get_cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 0, 1, 2 }));
+    EXPECT_EQ(kr::ps::dl::incomplete_structural_termination(policy).cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 0, 2 }));
+    EXPECT_EQ(kr::ps::dl::incomplete_structural_termination(policy, false).cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 0, 1, 2 }));
     for (const bool preprocess : { false, true })
     {
         const auto result = kr::ps::dl::structural_termination(policy, kr::ps::dl::default_max_features, preprocess, false);
-        EXPECT_EQ(result.get_cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 0, 2 }));
+        EXPECT_EQ(result.cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 0, 2 }));
         ASSERT_EQ(result.counterexample_components.size(), 2);
         for (const auto& component : result.counterexample_components)
             expect_closed_cycle(component);
@@ -258,12 +258,12 @@ TEST(RunirTests, PublicCyclePreservesOrderedEdgePositionsAndParallelRuleLabels)
     for (const bool preprocess : { false, true })
     {
         const auto result = kr::ps::dl::structural_termination(policy, kr::ps::dl::default_max_features, preprocess);
-        EXPECT_EQ(result.get_cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 0, 1, 2 }));
+        EXPECT_EQ(result.cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 0, 1, 2 }));
         ASSERT_EQ(result.counterexample_components.size(), 1);
         const auto& component = result.counterexample_components.front();
         ASSERT_EQ(component.edges.size(), 3);
         expect_closed_cycle(component);
-        const auto cycle = component.get_cycle();
+        const auto cycle = component.cycle();
         ASSERT_EQ(cycle.size(), 2);
         auto rules = urd::Store<urd::sequence<std::size_t>> {};
         for (const auto position : cycle)

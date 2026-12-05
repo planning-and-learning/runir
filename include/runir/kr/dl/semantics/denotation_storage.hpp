@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <ranges>
 #include <span>
+#include <string_view>
 #include <type_traits>
 #include <tyr/formalism/declarations.hpp>
 #include <urd/bits.hpp>
@@ -199,7 +200,11 @@ struct DenotationWords
 
     void clear() noexcept { words.clear(); }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&DenotationWords::words> {}; }
+    static constexpr std::string_view name = urd::joined_name<"DenotationWords", Category::name>;
+
+    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"words", &DenotationWords::words>> {}; }
+
+    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 
     static constexpr auto cista_members() noexcept { return urd::Members<&DenotationWords::words> {}; }
 };

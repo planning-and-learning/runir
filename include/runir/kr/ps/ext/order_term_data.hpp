@@ -51,9 +51,7 @@ struct data<runir::kr::ps::ext::OrderTerm>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"direction", &data::direction>, urd::field<"feature", &data::feature>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::direction, &data::feature> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::direction, &data::feature> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::ps::ext::OrderTerm> key() const noexcept { return urd::key<runir::kr::ps::ext::OrderTerm>(index); }
 };

@@ -40,9 +40,7 @@ def relation(
 ) -> db.ScratchRelation:
     result = db.ScratchRelation(
         [
-            formalism.ColumnLayout(
-                formalism.ColumnIndex(label), types[index] if types else formalism.ColumnType.UINT32
-            )
+            formalism.ColumnLayout(formalism.ColumnIndex(label), types[index] if types else formalism.ColumnType.UINT32)
             for index, label in enumerate(labels)
         ]
     )
@@ -129,9 +127,9 @@ def test_optimizer_preserves_typed_shared_roots_and_output_order(measured: bool)
     assert optimized.node_count > 0
     assert optimized.explain()
     for index in range(3):
-        assert actual.get_result(index).columns() == baseline.get_result(index).columns()
-        assert rows(actual.get_result(index)) == rows(baseline.get_result(index))
-    assert rows(actual.get_result()) == {(7, 1), (8, 2), (7, 3)}
+        assert actual.result(index).columns() == baseline.result(index).columns()
+        assert rows(actual.result(index)) == rows(baseline.result(index))
+    assert rows(actual.result()) == {(7, 1), (8, 2), (7, 3)}
     assert actual.memory_usage() > 0
 
 
@@ -191,8 +189,8 @@ def test_semijoin_and_antijoin_filter_their_left_operand() -> None:
     roots = [repo.insert(db.QueryData(semijoin.index()))[0], repo.insert(db.QueryData(antijoin.index()))[0]]
     evaluation = db.QueryEvaluator(SCRATCH, db.compile_plan(roots))
     evaluation.evaluate(borrow([edges, reached]))
-    assert rows(evaluation.get_result(0)) == {(1, 7), (3, 9)}
-    assert rows(evaluation.get_result(1)) == {(2, 8)}
+    assert rows(evaluation.result(0)) == {(1, 7), (3, 9)}
+    assert rows(evaluation.result(1)) == {(2, 8)}
 
 
 def test_difference_projection_barrier_and_nullary_support() -> None:
@@ -205,8 +203,8 @@ def test_difference_projection_barrier_and_nullary_support() -> None:
     roots = [surviving, query(repo, record(db.QueryProjectData, operand=surviving, labels=columns()))]
     evaluation = db.QueryEvaluator(SCRATCH, db.optimize(roots, db.collect_statistics(borrow([source, removed]))))
     evaluation.evaluate(borrow([source, removed]))
-    assert rows(evaluation.get_result()) == {(1,)}
-    assert rows(evaluation.get_result(1)) == {()}
+    assert rows(evaluation.result()) == {(1,)}
+    assert rows(evaluation.result(1)) == {()}
 
 
 def test_incremental_batch_changes_projection_union_and_difference() -> None:
@@ -228,9 +226,9 @@ def test_incremental_batch_changes_projection_union_and_difference() -> None:
     full.evaluate(borrow(inputs))
     maintained.initialize(borrow(inputs))
     for index in range(2):
-        assert rows(maintained.get_result(index)) == rows(full.get_result(index))
-        assert not maintained.get_delta(index).added.rows()
-        assert not maintained.get_delta(index).removed.rows()
+        assert rows(maintained.result(index)) == rows(full.result(index))
+        assert not maintained.delta(index).added.rows()
+        assert not maintained.delta(index).removed.rows()
     assert maintained.memory_usage() > 0
     steps: list[tuple[list[set[tuple[int, int]]], list[set[tuple[int, int]]]]] = [
         ([set(), set(), set()], [{(1, 7)}, set(), set()]),
@@ -239,16 +237,16 @@ def test_incremental_batch_changes_projection_union_and_difference() -> None:
         ([set(), set(), set()], [set(), set(), set()]),
     ]
     for additions, removals in steps:
-        before = [rows(maintained.get_result(i)) for i in range(2)]
+        before = [rows(maintained.result(i)) for i in range(2)]
         for i in range(3):
             current[i] = (current[i] - removals[i]) | additions[i]
         maintained.update(changes(schemas, additions, removals))
         full.evaluate(borrow(relation(s, v) for s, v in zip(schemas, current, strict=True)))
         for index in range(2):
-            after = rows(full.get_result(index))
-            assert rows(maintained.get_result(index)) == after
-            assert rows(maintained.get_delta(index).added) == after - before[index]
-            assert rows(maintained.get_delta(index).removed) == before[index] - after
+            after = rows(full.result(index))
+            assert rows(maintained.result(index)) == after
+            assert rows(maintained.delta(index).added) == after - before[index]
+            assert rows(maintained.delta(index).removed) == before[index] - after
 
 
 def test_triangle_and_self_join() -> None:
@@ -270,8 +268,8 @@ def test_triangle_and_self_join() -> None:
     roots = [triangle, query(repo, record(db.QueryJoinData, left_operand=a, right_operand=a))]
     evaluator = db.QueryEvaluator(SCRATCH, db.optimize(roots, db.collect_statistics(borrow(inputs))))
     evaluator.evaluate(borrow(inputs))
-    assert rows(evaluator.get_result()) == {(1, 2, 3), (2, 3, 1), (3, 1, 2)}
-    assert rows(evaluator.get_result(1)) == rows(inputs[0].view())
+    assert rows(evaluator.result()) == {(1, 2, 3), (2, 3, 1), (3, 1, 2)}
+    assert rows(evaluator.result(1)) == rows(inputs[0].view())
 
 
 def test_borrowed_and_interned_inputs_statistics_and_owners() -> None:
@@ -282,7 +280,7 @@ def test_borrowed_and_interned_inputs_statistics_and_owners() -> None:
     root = inputs_of(repo, [original])[0]
     evaluator = db.QueryEvaluator(SCRATCH, db.compile_plan([root]))
     evaluator.evaluate([interned])
-    borrowed = evaluator.get_result()
+    borrowed = evaluator.result()
     independent = db.assign(db.ScratchRelation(), borrowed)
     statistics = db.collect_statistics([borrowed])
     assert statistics.inputs[0].rows == 2
@@ -290,7 +288,7 @@ def test_borrowed_and_interned_inputs_statistics_and_owners() -> None:
     assert db.collect_statistics([interned]).inputs[0].rows == 2
     second = db.QueryEvaluator(SCRATCH, db.compile_plan([root]))
     second.evaluate([borrowed])
-    row = second.get_result().row(0)
+    row = second.result().row(0)
     del root, repo, evaluator, second, borrowed, original, store, interned
     gc.collect()
     assert values(row) in {(1,), (2,)}
@@ -313,7 +311,7 @@ def test_query_handle_retains_repository_and_compiled_plan_is_independent() -> N
     evaluator = db.QueryEvaluator(SCRATCH, plan)
     del plan
     evaluator.evaluate(borrow([source]))
-    assert rows(evaluator.get_result()) == {(9,)}
+    assert rows(evaluator.result()) == {(9,)}
 
 
 @pytest.mark.parametrize("incremental", [False, True])
@@ -328,11 +326,11 @@ def test_sparse_input_slots(incremental: bool) -> None:
     if not incremental:
         evaluator = db.QueryEvaluator(SCRATCH, optimized)
         evaluator.evaluate(borrow([unused, source, unused, edges]))
-        assert rows(evaluator.get_result()) == {(0, 1)}
+        assert rows(evaluator.result()) == {(0, 1)}
     else:
         maintained = db.IncrementalQueryEvaluator(SCRATCH, optimized)
         maintained.initialize(borrow([unused, source, unused, edges]))
-        assert rows(maintained.get_result()) == {(0, 1)}
+        assert rows(maintained.result()) == {(0, 1)}
         no_change = change(db.ScratchRelation(), db.ScratchRelation())
         maintained.update(
             [
@@ -342,9 +340,9 @@ def test_sparse_input_slots(incremental: bool) -> None:
                 change(relation([10, 21], [(0, 2)]), relation([10, 21], [(0, 1)])),
             ]
         )
-        assert rows(maintained.get_result()) == {(0, 2)}
-        assert rows(maintained.get_delta().added) == {(0, 2)}
-        assert rows(maintained.get_delta().removed) == {(0, 1)}
+        assert rows(maintained.result()) == {(0, 2)}
+        assert rows(maintained.delta().added) == {(0, 2)}
+        assert rows(maintained.delta().removed) == {(0, 1)}
 
 
 def test_statistics_and_input_validation() -> None:
@@ -381,7 +379,7 @@ def test_planning_is_deterministic(measured: bool) -> None:
     assert first.explain() == second.explain()
     evaluator = db.QueryEvaluator(SCRATCH, first)
     evaluator.evaluate(borrow(inputs))
-    assert rows(evaluator.get_result()) == {(1, 1, 1, 1, 1), (2, 2, 2, 2, 2)}
+    assert rows(evaluator.result()) == {(1, 1, 1, 1, 1), (2, 2, 2, 2, 2)}
 
 
 @pytest.mark.parametrize(
@@ -411,7 +409,7 @@ def test_selection_constants_follow_column_types_and_equality(
     )
     evaluator = db.QueryEvaluator(SCRATCH, db.optimize([selected]))
     evaluator.evaluate(borrow([source]))
-    assert rows(evaluator.get_result()) == {(constant, constant)}
+    assert rows(evaluator.result()) == {(constant, constant)}
     with pytest.raises(TypeError):  # deliberate misuse, rejected by the type hints too
         cast("Any", db.QuerySelectValueData()).constant = "invalid"
     uint64 = formalism.ColumnType.UINT64

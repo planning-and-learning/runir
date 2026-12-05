@@ -54,14 +54,14 @@ void check_composition_and_closures()
     {
         auto added = std::array<bool, cells> {};
         auto removed = std::array<bool, cells> {};
-        for (const auto& [source, target] : output.get_delta().added)
+        for (const auto& [source, target] : output.delta().added)
         {
             const auto position = static_cast<ygg::uint_t>(source.index().value) * size + static_cast<ygg::uint_t>(target.index().value);
             ASSERT_LT(position, added.size());
             EXPECT_FALSE(added[position]);
             added[position] = true;
         }
-        for (const auto& [source, target] : output.get_delta().removed)
+        for (const auto& [source, target] : output.delta().removed)
         {
             const auto position = static_cast<ygg::uint_t>(source.index().value) * size + static_cast<ygg::uint_t>(target.index().value);
             ASSERT_LT(position, removed.size());
@@ -71,12 +71,12 @@ void check_composition_and_closures()
         size_t count = 0;
         for (ygg::uint_t source = 0; source < size; ++source)
         {
-            EXPECT_TRUE(output.get_result(words.repository).value(urd::index<tyr::formalism::Object>(source)).trailing_bits_zero());
+            EXPECT_TRUE(output.result(words.repository).value(urd::index<tyr::formalism::Object>(source)).trailing_bits_zero());
             for (ygg::uint_t target = 0; target < size; ++target)
             {
                 const auto position = source * size + target;
                 const auto before = words.view(previous).value(urd::index<tyr::formalism::Object>(source))[target];
-                EXPECT_EQ(output.get_result(words.repository).value(urd::index<tyr::formalism::Object>(source))[target], expected[position]);
+                EXPECT_EQ(output.result(words.repository).value(urd::index<tyr::formalism::Object>(source))[target], expected[position]);
                 EXPECT_EQ(added[position], !initialized && !before && expected[position]);
                 EXPECT_EQ(removed[position], !initialized && before && !expected[position]);
                 count += expected[position];
@@ -100,11 +100,11 @@ void check_composition_and_closures()
                         .emplace_back(object(source), object(target));
             }
         const auto old_composition = initialize ? words.make<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(size) :
-                                                  copy_denotation(composition.get_builder(), words.storage, words.repository);
+                                                  copy_denotation(composition.builder(), words.storage, words.repository);
         const auto old_transitive = initialize ? words.make<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(size) :
-                                                 copy_denotation(transitive.get_builder(), words.storage, words.repository);
+                                                 copy_denotation(transitive.builder(), words.storage, words.repository);
         const auto old_reflexive = initialize ? words.make<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(size) :
-                                                copy_denotation(reflexive.get_builder(), words.storage, words.repository);
+                                                copy_denotation(reflexive.builder(), words.storage, words.repository);
         if (initialize)
         {
             kr::dl::semantics::incremental::detail::initialize_set(kr::dl::CompositionTag {}, composition, lhs_view, lhs_delta, rhs_view, rhs_delta, workspace);
@@ -145,8 +145,8 @@ void check_composition_and_closures()
     check(true);
     for (const auto* output : { &composition, &transitive, &reflexive })
     {
-        EXPECT_EQ(output->get_delta().added.capacity(), 0);
-        EXPECT_EQ(output->get_delta().removed.capacity(), 0);
+        EXPECT_EQ(output->delta().added.capacity(), 0);
+        EXPECT_EQ(output->delta().removed.capacity(), 0);
     }
 
     if constexpr (size >= 5)
@@ -255,7 +255,7 @@ TEST(RunirIncrementalSetOperations, ConceptIntersectionAndUnionAcrossWordBoundar
         auto workspace = kr::dl::semantics::incremental::detail::SetOperationWorkspace();
         workspace.initialize(size, words.storage.records(), words.repository);
         kr::dl::semantics::incremental::detail::initialize_set(tag, output, left, lhs_delta, right, rhs_delta, workspace);
-        EXPECT_TRUE(output.get_delta().empty());
+        EXPECT_TRUE(output.delta().empty());
         EXPECT_EQ(output.size(), intersection ? 2 : 4);
         for (ygg::uint_t i = 0; i < size; ++i)
             EXPECT_EQ(output.contains(object(i)), i == digits || i == digits + 1 || (!intersection && (i == 0 || i == digits - 1)));
@@ -267,12 +267,12 @@ TEST(RunirIncrementalSetOperations, ConceptIntersectionAndUnionAcrossWordBoundar
         lhs_delta.added = { object(1) };
         rhs_delta.added = { object(digits - 1) };
         kr::dl::semantics::incremental::detail::update_set(tag, output, left, lhs_delta, right, rhs_delta, workspace);
-        EXPECT_TRUE(std::ranges::equal(output.get_delta().added, std::vector { object(intersection ? digits - 1 : 1) }));
-        EXPECT_TRUE(std::ranges::equal(output.get_delta().removed, std::vector { object(digits + 1) }));
+        EXPECT_TRUE(std::ranges::equal(output.delta().added, std::vector { object(intersection ? digits - 1 : 1) }));
+        EXPECT_TRUE(std::ranges::equal(output.delta().removed, std::vector { object(digits + 1) }));
         for (ygg::uint_t i = 0; i < size; ++i)
             EXPECT_EQ(output.contains(object(i)), i == digits || i == digits - 1 || (!intersection && (i == 0 || i == 1)));
         EXPECT_EQ(output.size(), intersection ? 2 : 4);
-        EXPECT_TRUE(output.get_result(words.repository).value().trailing_bits_zero());
+        EXPECT_TRUE(output.result(words.repository).value().trailing_bits_zero());
     };
     check(kr::dl::IntersectionTag {});
     check(kr::dl::UnionTag {});
@@ -338,14 +338,14 @@ TEST(RunirIncrementalSetOperations, RestrictionBatchesConceptChangesWithChangedR
                                                        workspace);
     for (ygg::uint_t source = 0; source < size; ++source)
     {
-        EXPECT_EQ(existential.get_result(words.repository).value().test(source), source < 3);
+        EXPECT_EQ(existential.result(words.repository).value().test(source), source < 3);
         for (ygg::uint_t target = 0; target < size; ++target)
-            EXPECT_EQ(restricted.get_result(words.repository).value(urd::index<tyr::formalism::Object>(source)).test(target), source < 3 && target == size - 1);
+            EXPECT_EQ(restricted.result(words.repository).value(urd::index<tyr::formalism::Object>(source)).test(target), source < 3 && target == size - 1);
     }
-    EXPECT_EQ(restricted.get_delta().added.size(), 3);
-    EXPECT_EQ(restricted.get_delta().removed.size(), 2);
-    EXPECT_TRUE(std::ranges::equal(existential.get_delta().added, std::vector { object(1) }));
-    EXPECT_TRUE(existential.get_delta().removed.empty());
+    EXPECT_EQ(restricted.delta().added.size(), 3);
+    EXPECT_EQ(restricted.delta().removed.size(), 2);
+    EXPECT_TRUE(std::ranges::equal(existential.delta().added, std::vector { object(1) }));
+    EXPECT_TRUE(existential.delta().removed.empty());
 }
 
 TEST(RunirIncrementalSetOperations, InverseAndComplementPreservePaddingAcrossWordBoundaries)
@@ -372,9 +372,9 @@ TEST(RunirIncrementalSetOperations, InverseAndComplementPreservePaddingAcrossWor
     kr::dl::semantics::incremental::detail::initialize_set(kr::dl::ComplementTag {}, complement, view, delta, workspace);
     for (const auto* output : { &inverse, &complement })
     {
-        EXPECT_TRUE(output->get_delta().empty());
-        EXPECT_EQ(output->get_delta().added.capacity(), 0);
-        EXPECT_EQ(output->get_delta().removed.capacity(), 0);
+        EXPECT_TRUE(output->delta().empty());
+        EXPECT_EQ(output->delta().added.capacity(), 0);
+        EXPECT_EQ(output->delta().removed.capacity(), 0);
     }
     role.get(urd::index<tyr::formalism::Object>(0)).reset(size - 1);
     role.get(urd::index<tyr::formalism::Object>(size - 2)).set(size - 1);
@@ -384,39 +384,39 @@ TEST(RunirIncrementalSetOperations, InverseAndComplementPreservePaddingAcrossWor
     kr::dl::semantics::incremental::detail::update_set(kr::dl::ComplementTag {}, complement, view, delta, workspace);
     EXPECT_EQ(inverse.size(), 2);
     EXPECT_EQ(complement.size(), static_cast<size_t>(size) * size - 2);
-    ASSERT_EQ(inverse.get_delta().added.size(), 1);
-    ASSERT_EQ(inverse.get_delta().removed.size(), 1);
-    ASSERT_EQ(complement.get_delta().added.size(), 1);
-    ASSERT_EQ(complement.get_delta().removed.size(), 1);
-    EXPECT_EQ(inverse.get_delta().added.front(), std::pair(object(size - 1), object(size - 2)));
-    EXPECT_EQ(inverse.get_delta().removed.front(), std::pair(object(size - 1), object(0)));
-    EXPECT_EQ(complement.get_delta().added.front(), delta.removed.front());
-    EXPECT_EQ(complement.get_delta().removed.front(), delta.added.front());
+    ASSERT_EQ(inverse.delta().added.size(), 1);
+    ASSERT_EQ(inverse.delta().removed.size(), 1);
+    ASSERT_EQ(complement.delta().added.size(), 1);
+    ASSERT_EQ(complement.delta().removed.size(), 1);
+    EXPECT_EQ(inverse.delta().added.front(), std::pair(object(size - 1), object(size - 2)));
+    EXPECT_EQ(inverse.delta().removed.front(), std::pair(object(size - 1), object(0)));
+    EXPECT_EQ(complement.delta().added.front(), delta.removed.front());
+    EXPECT_EQ(complement.delta().removed.front(), delta.added.front());
     const auto check_result = [&]
     {
         for (ygg::uint_t source = 0; source < size; ++source)
         {
-            EXPECT_TRUE(inverse.get_result(words.repository).value(urd::index<tyr::formalism::Object>(source)).trailing_bits_zero());
-            EXPECT_TRUE(complement.get_result(words.repository).value(urd::index<tyr::formalism::Object>(source)).trailing_bits_zero());
+            EXPECT_TRUE(inverse.result(words.repository).value(urd::index<tyr::formalism::Object>(source)).trailing_bits_zero());
+            EXPECT_TRUE(complement.result(words.repository).value(urd::index<tyr::formalism::Object>(source)).trailing_bits_zero());
             for (ygg::uint_t target = 0; target < size; ++target)
             {
-                EXPECT_EQ(inverse.get_result(words.repository).value(urd::index<tyr::formalism::Object>(source))[target],
+                EXPECT_EQ(inverse.result(words.repository).value(urd::index<tyr::formalism::Object>(source))[target],
                           role.get(urd::index<tyr::formalism::Object>(target))[source]);
-                EXPECT_EQ(complement.get_result(words.repository).value(urd::index<tyr::formalism::Object>(source))[target],
+                EXPECT_EQ(complement.result(words.repository).value(urd::index<tyr::formalism::Object>(source))[target],
                           !role.get(urd::index<tyr::formalism::Object>(source))[target]);
             }
         }
     };
     check_result();
-    const auto inverse_capacity = std::pair(inverse.get_delta().added.capacity(), inverse.get_delta().removed.capacity());
-    const auto complement_capacity = std::pair(complement.get_delta().added.capacity(), complement.get_delta().removed.capacity());
+    const auto inverse_capacity = std::pair(inverse.delta().added.capacity(), inverse.delta().removed.capacity());
+    const auto complement_capacity = std::pair(complement.delta().added.capacity(), complement.delta().removed.capacity());
     role.get(urd::index<tyr::formalism::Object>(2)).set(3);
     kr::dl::semantics::incremental::detail::initialize_set(kr::dl::InverseTag {}, inverse, view, delta, workspace);
     kr::dl::semantics::incremental::detail::initialize_set(kr::dl::ComplementTag {}, complement, view, delta, workspace);
-    EXPECT_TRUE(inverse.get_delta().empty());
-    EXPECT_TRUE(complement.get_delta().empty());
-    EXPECT_EQ(std::pair(inverse.get_delta().added.capacity(), inverse.get_delta().removed.capacity()), inverse_capacity);
-    EXPECT_EQ(std::pair(complement.get_delta().added.capacity(), complement.get_delta().removed.capacity()), complement_capacity);
+    EXPECT_TRUE(inverse.delta().empty());
+    EXPECT_TRUE(complement.delta().empty());
+    EXPECT_EQ(std::pair(inverse.delta().added.capacity(), inverse.delta().removed.capacity()), inverse_capacity);
+    EXPECT_EQ(std::pair(complement.delta().added.capacity(), complement.delta().removed.capacity()), complement_capacity);
     EXPECT_EQ(inverse.size(), 3);
     EXPECT_EQ(complement.size(), static_cast<size_t>(size) * size - 3);
     check_result();

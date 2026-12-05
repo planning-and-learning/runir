@@ -121,7 +121,7 @@ TEST(RunirTests, ExtDistanceFeatureEvaluationDoesNotRetainTaskDenotations)
 
     const auto second = collect_steps(expander, initial_state);
     ASSERT_EQ(second.size(), 1);
-    EXPECT_EQ(second.front().get_target().index(), first.front().get_target().index());
+    EXPECT_EQ(second.front().target.index(), first.front().target.index());
     EXPECT_EQ(task_context->dl_denotation_repository->size<kr::dl::semantics::Denotation<kr::dl::NumericalTag>>(), 0);
     EXPECT_EQ(initial_state.module_state().memory_state().name(), "source");
 }
@@ -242,7 +242,7 @@ TEST(RunirTests, ExtChoicesRetainBindingsAcrossChildEvaluationAndPoolReuse)
         const auto expected = parent.front().bindings();
         ASSERT_EQ(expected.size(), 3);
         const auto* parent_buffer = parent.front().bindings().data();
-        const auto child = expander.apply_choice(expander.view(initial), parent.front(), statistics).get_target();
+        const auto child = expander.apply_choice(expander.view(initial), parent.front(), statistics).target;
 
         // Child expansion clears the evaluator cache. Its released binding buffer can be reused while the parent remains live.
         const typename decltype(expected)::value_type* child_buffer = nullptr;
@@ -263,7 +263,7 @@ TEST(RunirTests, ExtChoicesRetainBindingsAcrossChildEvaluationAndPoolReuse)
         EXPECT_TRUE(std::ranges::equal(parent.front().bindings(), expected));
         for (const auto binding : expected)
         {
-            const auto target = expander.apply_choice(expander.view(initial), parent.front(), statistics).get_target();
+            const auto target = expander.apply_choice(expander.view(initial), parent.front(), statistics).target;
             const auto selected = urd::visit_view(
                 expander.view(target).module_state(),
                 [](const auto& activation)
@@ -345,7 +345,7 @@ TEST(RunirTests, ExtLoadRuleEnumeratesAllObjectsAndAdvancesMemory)
     for (const auto& step : steps)
     {
         EXPECT_EQ(step.status, kr::ps::ProgramOutcome::APPLIED);
-        const auto target_state = step.get_target();
+        const auto target_state = step.target;
         EXPECT_EQ(target_state.state().index(), initial_state.state().index());
         EXPECT_EQ(target_state.module_state().memory_state().index(), target.index());
         const auto loaded = target_state.module_state().registers().template values<kr::dl::ConceptTag>()[0];
@@ -367,7 +367,7 @@ TEST(RunirTests, ExtLoadRuleEnumeratesAllObjectsAndAdvancesMemory)
     const auto edge = greedy.graph->out_edges(0).front();
     const auto selected = greedy.graph->vertex_value(greedy.graph->target(edge)).program_state;
     const auto actual_loaded = selected.module_state().registers().template values<kr::dl::ConceptTag>()[0];
-    const auto expected_loaded = steps.front().get_target().module_state().registers().template values<kr::dl::ConceptTag>()[0];
+    const auto expected_loaded = steps.front().target.module_state().registers().template values<kr::dl::ConceptTag>()[0];
     ASSERT_TRUE(actual_loaded);
     ASSERT_TRUE(expected_loaded);
     EXPECT_EQ(actual_loaded.value().index(), expected_loaded.value().index());
@@ -415,7 +415,7 @@ TEST(RunirTests, ExtRoleLoadRuleEnumeratesAllPairsAndAdvancesMemory)
     for (const auto& step : steps)
     {
         EXPECT_EQ(step.status, kr::ps::ProgramOutcome::APPLIED);
-        const auto target_state = step.get_target();
+        const auto target_state = step.target;
         EXPECT_EQ(target_state.state().index(), initial_state.state().index());
         EXPECT_EQ(target_state.module_state().memory_state().name(), "target");
         const auto loaded = target_state.module_state().registers().template values<kr::dl::RoleTag>()[0];
@@ -449,7 +449,7 @@ TEST(RunirTests, ExtSuccessorEnumerationCombinesAllApplicableRuleKinds)
     for (const auto& step : steps)
     {
         EXPECT_EQ(step.status, kr::ps::ProgramOutcome::APPLIED);
-        const auto& target = step.get_target();
+        const auto& target = step.target;
         const auto memory = target.module_state().memory_state().name();
         if (memory == "load-target")
         {
@@ -564,7 +564,7 @@ TEST(RunirTests, ExtCallRulePassesArgumentDenotationsToCallee)
     const auto call_steps = collect_steps(expander, initial_state);
     ASSERT_EQ(call_steps.size(), 1);
     EXPECT_EQ(call_steps.front().status, kr::ps::ProgramOutcome::APPLIED);
-    const auto call_target = call_steps.front().get_target();
+    const auto call_target = call_steps.front().target;
     const auto module_state = call_target.module_state();
     EXPECT_EQ(module_state.mod().index(), callee.index());
     EXPECT_EQ(module_state.memory_state().index(), callee_entry.index());
@@ -608,21 +608,21 @@ TEST(RunirTests, ExtCallRulePassesArgumentDenotationsToCallee)
                                                                         arguments,
                                                                         module_state.registers(),
                                                                         module_state.registers());
-    EXPECT_EQ(evaluation_transition.get_source_context().arguments(), arguments);
-    EXPECT_EQ(evaluation_transition.get_target_context().arguments(), arguments);
+    EXPECT_EQ(evaluation_transition.source_context().arguments(), arguments);
+    EXPECT_EQ(evaluation_transition.target_context().arguments(), arguments);
 
     const auto caller_frame = call_target.call_stack();
     ASSERT_TRUE(caller_frame);
     const auto return_steps = collect_steps(expander, call_target);
     ASSERT_EQ(return_steps.size(), 1);
     EXPECT_EQ(return_steps.front().status, kr::ps::ProgramOutcome::RESTORED_CALLER);
-    EXPECT_EQ(return_steps.front().get_target().call_stack(), caller_frame.value().caller());
-    EXPECT_EQ(return_steps.front().get_target().module_state().mod().index(), caller.index());
-    EXPECT_EQ(return_steps.front().get_target().module_state().memory_state().index(), caller_return.index());
+    EXPECT_EQ(return_steps.front().target.call_stack(), caller_frame.value().caller());
+    EXPECT_EQ(return_steps.front().target.module_state().mod().index(), caller.index());
+    EXPECT_EQ(return_steps.front().target.module_state().memory_state().index(), caller_return.index());
 
     const auto repeated_call_steps = collect_steps(expander, initial_state);
     ASSERT_EQ(repeated_call_steps.size(), 1);
-    EXPECT_EQ(repeated_call_steps.front().get_target().index(), call_target.index());
+    EXPECT_EQ(repeated_call_steps.front().target.index(), call_target.index());
 }
 
 TEST(RunirTests, ExtCallRuleResolvesNamedCalleeFromModuleRegistry)
@@ -665,8 +665,8 @@ TEST(RunirTests, ExtCallRuleResolvesNamedCalleeFromModuleRegistry)
     const auto steps = collect_steps(expander, expander.initial_state(planning_node.state()));
     ASSERT_EQ(steps.size(), 1);
     EXPECT_EQ(steps.front().status, kr::ps::ProgramOutcome::APPLIED);
-    EXPECT_EQ(steps.front().get_target().module_state().mod().index(), callee.index());
-    EXPECT_EQ(steps.front().get_target().module_state().memory_state().index(), callee_entry.index());
+    EXPECT_EQ(steps.front().target.module_state().mod().index(), callee.index());
+    EXPECT_EQ(steps.front().target.module_state().memory_state().index(), callee_entry.index());
 }
 
 TEST(RunirTests, ExtDoRuleAppliesMatchingActionAndAdvancesMemory)
@@ -730,8 +730,8 @@ TEST(RunirTests, ExtDoRuleAppliesMatchingActionAndAdvancesMemory)
         EXPECT_EQ(step.status, kr::ps::ProgramOutcome::APPLIED);
         ASSERT_TRUE(step.planning_successor.has_value());
         EXPECT_EQ(runir::datasets::label_binding(step.planning_successor.value().label()).relation().name(), "pick");
-        EXPECT_EQ(step.get_target().module_state().memory_state().index(), target.index());
-        EXPECT_NE(step.get_target().state().index(), initial_state.state().index());
+        EXPECT_EQ(step.target.module_state().memory_state().index(), target.index());
+        EXPECT_NE(step.target.state().index(), initial_state.state().index());
     }
 
     auto greedy_options = kr::ps::ext::ProgramSearchOptions<tyr::GroundTag> {};
@@ -746,8 +746,8 @@ TEST(RunirTests, ExtDoRuleAppliesMatchingActionAndAdvancesMemory)
 
     const auto edge = greedy.graph->out_edges(0).front();
     const auto selected = greedy.graph->vertex_value(greedy.graph->target(edge)).program_state;
-    EXPECT_EQ(selected.state().index(), steps.front().get_target().state().index());
-    EXPECT_EQ(selected.module_state().memory_state().index(), steps.front().get_target().module_state().memory_state().index());
+    EXPECT_EQ(selected.state().index(), steps.front().target.state().index());
+    EXPECT_EQ(selected.module_state().memory_state().index(), steps.front().target.module_state().memory_state().index());
 }
 
 TEST(RunirTests, ExtDoRuleRejectsActionWithIncompatibleDeclaredEffects)
@@ -770,7 +770,7 @@ TEST(RunirTests, ExtDoRuleRejectsActionWithIncompatibleDeclaredEffects)
     const auto steps = collect_steps(expander, initial_state);
     ASSERT_EQ(steps.size(), 1);
     EXPECT_EQ(steps.front().status, kr::ps::ProgramOutcome::NO_APPLICABLE_ACTION);
-    EXPECT_EQ(steps.front().get_target().state().index(), initial_state.state().index());
+    EXPECT_EQ(steps.front().target.state().index(), initial_state.state().index());
 
     auto options = kr::ps::ext::ProgramSearchOptions<tyr::GroundTag> {};
     options.universal = true;
@@ -860,15 +860,15 @@ TEST(RunirTests, ExtImmediateExternalRulesUseCanonicalFirstApplicableRule)
     const auto steps = collect_steps(expander, expander.initial_state(planning_node.state()));
     ASSERT_GT(steps.size(), 2);
     EXPECT_EQ(steps.front().status, kr::ps::ProgramOutcome::APPLIED);
-    EXPECT_EQ(steps.front().get_target().module_state().memory_state().index(), move_target.index());
+    EXPECT_EQ(steps.front().target.module_state().memory_state().index(), move_target.index());
 
     auto reached_move_target = false;
     auto reached_pick_target = false;
     for (const auto& step : steps)
     {
         ASSERT_TRUE(step.planning_successor.has_value());
-        reached_move_target |= step.get_target().module_state().memory_state().index() == move_target.index();
-        reached_pick_target |= step.get_target().module_state().memory_state().index() == pick_target.index();
+        reached_move_target |= step.target.module_state().memory_state().index() == move_target.index();
+        reached_pick_target |= step.target.module_state().memory_state().index() == pick_target.index();
     }
     EXPECT_TRUE(reached_move_target);
     EXPECT_TRUE(reached_pick_target);
@@ -881,7 +881,7 @@ TEST(RunirTests, ExtImmediateExternalRulesUseCanonicalFirstApplicableRule)
     ASSERT_TRUE(external);
     ASSERT_TRUE(external.value().rule);
     EXPECT_EQ(external.value().rule.value().index(), external_rule.index());
-    EXPECT_EQ(external.value().get_target().module_state().memory_state().index(), pick_target.index());
+    EXPECT_EQ(external.value().target.module_state().memory_state().index(), pick_target.index());
 
     auto greedy_options = kr::ps::ext::ProgramSearchOptions<tyr::GroundTag> {};
     const auto greedy = kr::ps::ext::find_solution(task_context, program, greedy_options);
@@ -926,7 +926,7 @@ TEST(RunirTests, ExtExplicitApplicationDistinguishesCollidingRuleIdsAcrossReposi
     const auto initial = expander.initial_state(planning_node.state());
     const auto prepared = expander.apply(initial, prepared_rule);
     ASSERT_TRUE(prepared);
-    EXPECT_EQ(prepared.value().get_target().module_state().memory_state().name(), "prepared");
+    EXPECT_EQ(prepared.value().target.module_state().memory_state().name(), "prepared");
 
     // Every repository has its own number: a colliding memory index from another repository is a different memory
     // state, so the other repository's rule does not apply to the current program state.

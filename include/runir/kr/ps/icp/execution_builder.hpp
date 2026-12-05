@@ -15,8 +15,8 @@
 #include <optional>
 #include <tyr/planning/declarations.hpp>
 #include <tyr/planning/states/state_repository.hpp>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -29,12 +29,9 @@ template<typename C>
 struct builder<runir::kr::ps::icp::Histories, C>
 {
     urd::key<runir::kr::ps::icp::Histories> index;
-    std::vector<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>, ::runir::kr::dl::semantics::DenotationRepository>>
-        concepts;
+    std::vector<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>, ::runir::kr::dl::semantics::DenotationRepository>> concepts;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"concepts", &builder::concepts>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::concepts> {}; }
 };
 
 /// The builder of ProgramState: its record's members, each the counterpart of its record's.
@@ -56,9 +53,6 @@ struct builder<runir::kr::ps::icp::ProgramState<Kind>, C>
                            urd::field<"histories", &builder::histories>,
                            urd::field<"state", &builder::state>> {};
     }
-
-    static constexpr auto identifying_members() noexcept
-    { return urd::Members<&builder::program, &builder::memory_state, &builder::registers, &builder::histories, &builder::state> {}; }
 };
 
 }  // namespace urd

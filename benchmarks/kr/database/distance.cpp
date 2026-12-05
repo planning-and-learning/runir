@@ -41,9 +41,9 @@ constexpr ygg::uint_t changed_shortcut = 9;
 /// The evaluations run before the measured ones.
 constexpr size_t warm_up_rounds = 8;
 
-std::vector<urd::data<ygg::ColumnLayout>> columns(size_t arity, ygg::uint_t first_label)
+std::vector<ygg::ColumnLayout> columns(size_t arity, ygg::uint_t first_label)
 {
-    std::vector<urd::data<ygg::ColumnLayout>> result;
+    std::vector<ygg::ColumnLayout> result;
     result.reserve(arity);
     for (size_t i = 0; i < arity; ++i)
         result.emplace_back(ColumnIndex(first_label + static_cast<ygg::uint_t>(i)), ygg::type_id<ygg::uint_t>);
@@ -253,7 +253,7 @@ void distance_changes(benchmark::State& state)
     const auto result = [&]() -> ygg::FreeRelationBuilderView
     {
         if constexpr (Incremental)
-            return evaluation.get_result();
+            return evaluation.result();
         else
             return borrow(evaluation);
     };
@@ -268,7 +268,7 @@ void distance_changes(benchmark::State& state)
         return;
     }
     if constexpr (Incremental)
-        if (!equal_delta(evaluation.get_delta(), before, after))
+        if (!equal_delta(evaluation.delta(), before, after))
         {
             state.SkipWithError("distance forward delta disagrees with set difference");
             return;
@@ -280,7 +280,7 @@ void distance_changes(benchmark::State& state)
         return;
     }
     if constexpr (Incremental)
-        if (!equal_delta(evaluation.get_delta(), after, before))
+        if (!equal_delta(evaluation.delta(), after, before))
         {
             state.SkipWithError("distance undo delta disagrees with set difference");
             return;
@@ -333,7 +333,7 @@ void distance_initialize_warm(benchmark::State& state)
     const auto result = [&]() -> ygg::FreeRelationBuilderView
     {
         if constexpr (Incremental)
-            return evaluation.get_result();
+            return evaluation.result();
         else
             return borrow(evaluation);
     };

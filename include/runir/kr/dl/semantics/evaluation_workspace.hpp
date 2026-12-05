@@ -96,7 +96,7 @@ public:
     EvaluationWorkspace() = default;
 
     // ponytail: linear scan over distinct plans; key by query index if features carry many generic joins.
-    auto& get_generic_join_workspace(const urd::data<runir::kr::database::GenericJoinPlan>& plan)
+    auto& generic_join_workspace(const urd::data<runir::kr::database::GenericJoinPlan>& plan)
     {
         for (auto& workspace : m_generic_join_workspaces)
             if (workspace.matches(plan))
@@ -104,20 +104,20 @@ public:
         return m_generic_join_workspaces.emplace_back(plan);
     }
 
-    auto& get_database_workspace() noexcept { return m_database_workspace; }
+    auto& database_workspace() noexcept { return m_database_workspace; }
 
-    auto& get_values() noexcept { return m_values; }
+    auto& values() noexcept { return m_values; }
 
-    [[nodiscard]] ygg::FreeScratchRelations& get_scratch() noexcept { return *m_scratch; }
+    [[nodiscard]] ygg::FreeScratchRelations& scratch() noexcept { return *m_scratch; }
 
     /// The feature of a distance constructor of a constructor repository over a formalism repository, made by
     /// make() at first use. References stay valid while this workspace lives.
     template<std::invocable Make>
         requires std::same_as<std::invoke_result_t<Make&>, FullDistanceFeature>
-    FullDistanceFeature& get_distance_feature(const std::shared_ptr<tyr::formalism::Repository>& formalism,
-                                              const ConstructorRepository& constructors,
-                                              ygg::uint_t constructor,
-                                              Make&& make)
+    FullDistanceFeature& distance_feature(const std::shared_ptr<tyr::formalism::Repository>& formalism,
+                                          const ConstructorRepository& constructors,
+                                          ygg::uint_t constructor,
+                                          Make&& make)
     {
         return find_or_make<FullDistanceFeature>(m_distance_features,
                                                  m_distance_feature_positions,
@@ -131,10 +131,8 @@ public:
     /// made by make() at first use. References stay valid while this workspace lives.
     template<std::invocable Make>
         requires std::same_as<std::invoke_result_t<Make&>, DatalogFeature>
-    DatalogFeature& get_datalog_feature(const std::shared_ptr<tyr::formalism::Repository>& formalism,
-                                        const ConstructorRepository& constructors,
-                                        ygg::uint_t program,
-                                        Make&& make)
+    DatalogFeature&
+    datalog_feature(const std::shared_ptr<tyr::formalism::Repository>& formalism, const ConstructorRepository& constructors, ygg::uint_t program, Make&& make)
     { return find_or_make<DatalogFeature>(m_datalog_features, m_datalog_feature_positions, formalism, constructors, program, std::forward<Make>(make)); }
 };
 

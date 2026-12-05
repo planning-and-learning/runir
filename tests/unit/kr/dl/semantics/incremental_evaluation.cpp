@@ -122,8 +122,8 @@ void check_planning_graph(tyr::planning::SharedStateBuilderView<Kind> source, ty
             auto count_wrapper = urd::data<kr::dl::Constructor<kr::dl::NumericalTag>>(constructors->insert(count_data).first.index(), false);
             const auto count = constructors->insert(count_wrapper).first;
             auto evaluation = kr::dl::semantics::incremental::IncrementalEvaluation<Kind>(task, { count });
-            const auto concept_id = evaluation.graph().get_index(concept_);
-            const auto count_id = evaluation.graph().get_index(count);
+            const auto concept_id = evaluation.graph().index(concept_);
+            const auto count_id = evaluation.graph().index(count);
             const auto compare = [&](auto& evaluated, const auto& state)
             {
                 storage.reset_dynamic();
@@ -135,7 +135,7 @@ void check_planning_graph(tyr::planning::SharedStateBuilderView<Kind> source, ty
             storage.reset_all();
             auto context = kr::dl::semantics::StateEvaluationContext<Kind>(source, builder, storage);
             auto target_context = kr::dl::semantics::StateEvaluationContext<Kind>(target, builder, storage);
-            auto& workspace = builder.get_workspace().get_database_workspace();
+            auto& workspace = builder.workspace().database_workspace();
             auto initial = evaluation.enter(context);
             initial.evaluate(count_id);
             compare(initial, source);
@@ -245,16 +245,16 @@ void check_incremental_evaluation()
     const auto empty_delta = kr::dl::semantics::incremental::Delta {};
     const auto expect_unpublished = [&]
     {
-        const auto& repository = storage.get_denotation_repository(false);
+        const auto& repository = storage.denotation_repository(false);
         EXPECT_EQ(repository.template size<kr::dl::semantics::Denotation<kr::dl::ConceptTag>>(), 0);
         EXPECT_EQ(repository.template size<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(), 0);
         EXPECT_EQ(repository.template size<kr::dl::semantics::Denotation<kr::dl::BooleanTag>>(), 0);
         EXPECT_EQ(repository.template size<kr::dl::semantics::Denotation<kr::dl::NumericalTag>>(), 0);
-        EXPECT_TRUE(repository.get_relation_repository().template size<ygg::Relation<ygg::Schema>>() == 0);
-        EXPECT_EQ(storage.get_caches().template size<kr::dl::ConceptTag>(false), 0);
-        EXPECT_EQ(storage.get_caches().template size<kr::dl::RoleTag>(false), 0);
-        EXPECT_EQ(storage.get_caches().template size<kr::dl::BooleanTag>(false), 0);
-        EXPECT_EQ(storage.get_caches().template size<kr::dl::NumericalTag>(false), 0);
+        EXPECT_TRUE(repository.relation_repository().template size<ygg::Relation<ygg::Schema>>() == 0);
+        EXPECT_EQ(storage.caches().template size<kr::dl::ConceptTag>(false), 0);
+        EXPECT_EQ(storage.caches().template size<kr::dl::RoleTag>(false), 0);
+        EXPECT_EQ(storage.caches().template size<kr::dl::BooleanTag>(false), 0);
+        EXPECT_EQ(storage.caches().template size<kr::dl::NumericalTag>(false), 0);
     };
 
     const auto check = [&]<kr::dl::CategoryTag Category>(kr::dl::ConstructorView<Category> expression)
@@ -271,8 +271,8 @@ void check_incremental_evaluation()
         {
             if constexpr (kr::dl::ConceptOrRoleTag<Category>)
             {
-                EXPECT_TRUE(state.get_delta().added.empty());
-                EXPECT_TRUE(state.get_delta().removed.empty());
+                EXPECT_TRUE(state.delta().added.empty());
+                EXPECT_TRUE(state.delta().removed.empty());
             }
             else
                 EXPECT_FALSE(state.changed());
@@ -281,7 +281,7 @@ void check_incremental_evaluation()
         const auto expect_no_delta = [&](auto& state)
         {
             if constexpr (kr::dl::ConceptOrRoleTag<Category>)
-                EXPECT_THROW(state.get_delta(), std::logic_error);
+                EXPECT_THROW(state.delta(), std::logic_error);
             else
                 EXPECT_THROW(state.changed(), std::logic_error);
         };
@@ -290,15 +290,15 @@ void check_incremental_evaluation()
             const auto expected = kr::dl::semantics::evaluate<Kind>(expression, context);
             if constexpr (kr::dl::ConceptOrRoleTag<Category>)
             {
-                EXPECT_EQ(snapshot(state.get_result()), elements<Category>(expected));
-                EXPECT_EQ(state.size(), snapshot(state.get_result()).size());
+                EXPECT_EQ(snapshot(state.result()), elements<Category>(expected));
+                EXPECT_EQ(state.size(), snapshot(state.result()).size());
                 if constexpr (std::same_as<Category, kr::dl::ConceptTag>)
-                    EXPECT_EQ(state.get_result().value().count(), state.size());
+                    EXPECT_EQ(state.result().value().count(), state.size());
                 else
-                    EXPECT_EQ(state.get_result().values().bits().storage_bits().count(), state.size());
+                    EXPECT_EQ(state.result().values().bits().storage_bits().count(), state.size());
             }
             else
-                EXPECT_EQ(snapshot(state.get_result()), expected.value());
+                EXPECT_EQ(snapshot(state.result()), expected.value());
         };
         storage.reset_all();
         auto initial_context = context_for(nodes.front().state(), 0, arguments);
@@ -306,7 +306,7 @@ void check_incremental_evaluation()
         auto fresh = evaluator.update(initial_context, empty_delta, workspace);
         expect_no_delta(fresh);
         auto initial = evaluator.initialize(initial_context);
-        const auto retained_view = initial.get_result();
+        const auto retained_view = initial.result();
         const ygg::uint_t* blocks = nullptr;
         if constexpr (kr::dl::ConceptOrRoleTag<Category>)
             blocks = retained_view.values().bits().storage_bits().data();
@@ -320,27 +320,27 @@ void check_incremental_evaluation()
             auto context = context_for(nodes[i].state(), i, arguments);
             auto state = evaluator.update(context, delta, workspace);
             expect_unpublished();
-            // get_delta() and changed() throw unless the root was updated from the delta.
+            // delta() and changed() throw unless the root was updated from the delta.
             if constexpr (kr::dl::ConceptOrRoleTag<Category>)
             {
-                EXPECT_EQ(state.get_result().values().bits().storage_bits().data(), blocks);
-                EXPECT_EQ(elements<Category>(retained_view), snapshot(state.get_result()));
-                EXPECT_TRUE(std::ranges::is_permutation(state.get_delta().added, difference(snapshot(state.get_result()), before)));
-                EXPECT_TRUE(std::ranges::is_permutation(state.get_delta().removed, difference(before, snapshot(state.get_result()))));
+                EXPECT_EQ(state.result().values().bits().storage_bits().data(), blocks);
+                EXPECT_EQ(elements<Category>(retained_view), snapshot(state.result()));
+                EXPECT_TRUE(std::ranges::is_permutation(state.delta().added, difference(snapshot(state.result()), before)));
+                EXPECT_TRUE(std::ranges::is_permutation(state.delta().removed, difference(before, snapshot(state.result()))));
             }
             else
             {
-                EXPECT_EQ(retained_view.value(), snapshot(state.get_result()));
-                EXPECT_EQ(state.changed(), before != snapshot(state.get_result()));
+                EXPECT_EQ(retained_view.value(), snapshot(state.result()));
+                EXPECT_EQ(state.changed(), before != snapshot(state.result()));
             }
             compare_full(state, context);
-            auto after = snapshot(state.get_result());
+            auto after = snapshot(state.result());
             auto unchanged = evaluator.update(context, empty_delta, workspace);
             expect_empty_delta(unchanged);
-            EXPECT_EQ(snapshot(unchanged.get_result()), after);
+            EXPECT_EQ(snapshot(unchanged.result()), after);
             return after;
         };
-        auto current = snapshot(initial.get_result());
+        auto current = snapshot(initial.result());
         for (size_t i = 0; i < deltas.size(); ++i)
             current = update(deltas[i], i + 1, current);
         for (size_t i = deltas.size(); i > 0; --i)
@@ -362,9 +362,9 @@ void check_incremental_evaluation()
         auto final_state = evaluator.initialize(final_context);
         expect_no_delta(final_state);
         expect_unpublished();
-        EXPECT_EQ(storage.get_denotation_repository(true).template size<kr::dl::semantics::Denotation<kr::dl::ConceptTag>>(), 0);
-        EXPECT_EQ(storage.get_denotation_repository(true).template size<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(), 0);
-        EXPECT_EQ(storage.get_caches().template size<Category>(true), 0);
+        EXPECT_EQ(storage.denotation_repository(true).template size<kr::dl::semantics::Denotation<kr::dl::ConceptTag>>(), 0);
+        EXPECT_EQ(storage.denotation_repository(true).template size<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(), 0);
+        EXPECT_EQ(storage.caches().template size<Category>(true), 0);
         compare_full(final_state, final_context);
 
         // Demands may skip states, move backwards, and reenter with new arguments.
@@ -559,24 +559,24 @@ void check_incremental_evaluation()
         *search->task,
         { source_count, edge_count, distance_expression, self_distance, query_count, query, distance_expression, source, edge });
     const auto& graph = evaluation.graph();
-    const auto source_id = graph.get_index(source);
-    const auto edge_id = graph.get_index(edge);
-    const auto target_id = graph.get_index(target);  // A prepared child can be inspected without making it another root.
-    const auto source_count_id = graph.get_index(source_count);
-    const auto edge_count_id = graph.get_index(edge_count);
-    const auto distance_id = graph.get_index(distance_expression);
-    const auto self_distance_id = graph.get_index(self_distance);
-    const auto query_id = graph.get_index(query);
-    const auto query_count_id = graph.get_index(query_count);
+    const auto source_id = graph.index(source);
+    const auto edge_id = graph.index(edge);
+    const auto target_id = graph.index(target);  // A prepared child can be inspected without making it another root.
+    const auto source_count_id = graph.index(source_count);
+    const auto edge_count_id = graph.index(edge_count);
+    const auto distance_id = graph.index(distance_expression);
+    const auto self_distance_id = graph.index(self_distance);
+    const auto query_id = graph.index(query);
+    const auto query_count_id = graph.index(query_count);
     // Nine expression nodes plus the three relations lifted for the distance arguments; the
     // self distance reuses the same lifts.
     EXPECT_EQ(graph.node_count(), 12);
-    EXPECT_EQ(graph.get_index(distance_expression), distance_id);
-    EXPECT_EQ(graph.get_index(source), source_id);
-    EXPECT_EQ(graph.get_index(edge), edge_id);
-    EXPECT_EQ(graph.get_index(query), query_id);
+    EXPECT_EQ(graph.index(distance_expression), distance_id);
+    EXPECT_EQ(graph.index(source), source_id);
+    EXPECT_EQ(graph.index(edge), edge_id);
+    EXPECT_EQ(graph.index(query), query_id);
     const auto unprepared = kr::ps::ext::dl::parse_numerical("(n_const 42)", domain, *constructors);
-    EXPECT_THROW(static_cast<void>(graph.get_index(unprepared)), std::invalid_argument);
+    EXPECT_THROW(static_cast<void>(graph.index(unprepared)), std::invalid_argument);
     EXPECT_EQ(graph.node_count(), 12);
     const auto scalar_expressions = std::array { source_count, edge_count, distance_expression, self_distance, query_count };
     const auto scalar_ids = std::array { source_count_id, edge_count_id, distance_id, self_distance_id, query_count_id };
@@ -639,7 +639,7 @@ void check_incremental_evaluation()
     auto initial = evaluation.enter(initial_context);
     EXPECT_THROW(evaluation.enter(foreign_context), std::invalid_argument);
     // Rejection must preserve the entered state and its prepared handles.
-    EXPECT_EQ(graph.get_index(source), source_id);
+    EXPECT_EQ(graph.index(source), source_id);
     demand_all(initial);
     expect_unpublished();
     compare_graph(initial, initial_context);
@@ -776,11 +776,11 @@ void check_incremental_evaluation()
         }
         EXPECT_THROW(evaluator.update(invocation_context, invalid, workspace), std::invalid_argument);
         // The failed root is initialized, not updated, in the next state.
-        EXPECT_THROW(evaluator.update(invocation_context, empty_delta, workspace).get_delta(), std::logic_error);
+        EXPECT_THROW(evaluator.update(invocation_context, empty_delta, workspace).delta(), std::logic_error);
         EXPECT_EQ(evaluator.initialize(invocation_context).size(), 0);
 
         auto demand = kr::dl::semantics::incremental::IncrementalEvaluation<Kind>(*search->task, { expression });
-        const auto root = demand.graph().get_index(expression);
+        const auto root = demand.graph().index(expression);
         EXPECT_NO_THROW(demand.enter(invocation_context).evaluate(root));
         auto failed_state = demand.enter(invocation_context, invalid, workspace);
         EXPECT_THROW(failed_state.evaluate(root), std::invalid_argument);

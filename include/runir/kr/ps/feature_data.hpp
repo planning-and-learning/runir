@@ -43,9 +43,7 @@ struct data<runir::kr::ps::Feature<Family, FeatureTag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"variant", &data::variant>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::variant> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::variant> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::ps::Feature<Family, FeatureTag>> key() const noexcept
     { return urd::key<runir::kr::ps::Feature<Family, FeatureTag>>(index); }

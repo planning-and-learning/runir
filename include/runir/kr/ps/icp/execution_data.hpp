@@ -41,9 +41,7 @@ struct data<runir::kr::ps::icp::Histories>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"concepts", &data::concepts>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::concepts> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::concepts> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::ps::icp::Histories> key() const noexcept { return urd::key<runir::kr::ps::icp::Histories>(index); }
 };
@@ -90,11 +88,7 @@ struct data<runir::kr::ps::icp::ProgramState<Kind>>
                            urd::field<"state", &data::state>> {};
     }
 
-    static constexpr auto identifying_members() noexcept
-    { return urd::Members<&data::program, &data::memory_state, &data::registers, &data::histories, &data::state> {}; }
-
-    static constexpr auto cista_members() noexcept
-    { return urd::Members<&data::index, &data::program, &data::memory_state, &data::registers, &data::histories, &data::state> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::ps::icp::ProgramState<Kind>> key() const noexcept { return urd::key<runir::kr::ps::icp::ProgramState<Kind>>(index); }
 };

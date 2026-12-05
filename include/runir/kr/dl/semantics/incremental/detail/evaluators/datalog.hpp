@@ -86,15 +86,15 @@ struct QueryHeadEvaluator : QueryValue
     {
         auto& rows = this->clear();
         const auto& feature = graph.program(program).feature;
-        const auto head = feature.evaluator.get_result(feature.output(relation));
+        const auto head = feature.evaluator.result(feature.output(relation));
         for_each_row(head, [&](std::span<const ygg::Value> row) { rows.insert(row); });
     }
 
     void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::database::Workspace&)
     {
-        this->delta.clear();
+        this->m_delta.clear();
         const auto& feature = graph.program(program).feature;
-        const auto [added, removed] = feature.evaluator.get_delta(feature.output(relation)).change();
+        const auto [added, removed] = feature.evaluator.delta(feature.output(relation)).change();
         for_each_row(removed, [&](std::span<const ygg::Value> row) { this->set(row, false); });
         for_each_row(added, [&](std::span<const ygg::Value> row) { this->set(row, true); });
     }

@@ -36,9 +36,9 @@ struct QueryValue : runir::kr::database::incremental::detail::QueryValue
 
     ygg::FreeScratchRelation& clear()
     {
-        result->clear();
-        delta.clear();
-        return *result;
+        m_result->clear();
+        m_delta.clear();
+        return *m_result;
     }
 };
 
@@ -62,7 +62,7 @@ struct QueryStaticEvaluator : QueryValue
             std::visit([&](auto concrete) { semantics::detail::evaluate_query<Kind>(concrete, output, result_rows); }, expression.variant());
             initialized = true;
         }
-        this->delta.clear();
+        this->m_delta.clear();
     }
 
     void update(EvaluationGraph<Kind>&, const Delta&, runir::kr::database::Workspace&) {}
@@ -75,7 +75,7 @@ struct QueryAtomicEvaluator : AtomicQueryEvaluator<Fact>
 
     template<StateEvaluationContextConcept<Kind> Context>
     void initialize(EvaluationGraph<Kind>&, Context& context)
-    { AtomicQueryEvaluator<Fact>::template initialize<Kind>(context.get_state()); }
+    { AtomicQueryEvaluator<Fact>::template initialize<Kind>(context.state()); }
 
     void update(EvaluationGraph<Kind>&, const Delta& delta, runir::kr::database::Workspace&)
     {
@@ -99,7 +99,7 @@ struct QueryProjectionEvaluator : runir::kr::database::incremental::ProjectionEv
 
     template<StateEvaluationContextConcept<Kind> Context>
     void initialize(EvaluationGraph<Kind>& graph, Context& context)
-    { runir::kr::database::incremental::ProjectionEvaluator::initialize(graph.result(argument), context.get_workspace().get_database_workspace()); }
+    { runir::kr::database::incremental::ProjectionEvaluator::initialize(graph.result(argument), context.workspace().database_workspace()); }
 
     void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::database::Workspace& workspace)
     { runir::kr::database::incremental::ProjectionEvaluator::update(graph.change(argument).change(), workspace); }
@@ -123,7 +123,7 @@ struct QueryJoinEvaluator : runir::kr::database::incremental::JoinEvaluator
 
     template<StateEvaluationContextConcept<Kind> Context>
     void initialize(EvaluationGraph<Kind>& graph, Context& context)
-    { runir::kr::database::incremental::JoinEvaluator::initialize(graph.result(lhs), graph.result(rhs), context.get_workspace().get_database_workspace()); }
+    { runir::kr::database::incremental::JoinEvaluator::initialize(graph.result(lhs), graph.result(rhs), context.workspace().database_workspace()); }
 
     void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::database::Workspace& workspace)
     { runir::kr::database::incremental::JoinEvaluator::update(graph.change(lhs).change(), graph.change(rhs).change(), workspace); }
@@ -161,9 +161,7 @@ struct QueryFromDenotationEvaluator : QueryValue
 {
     EvaluationIndex<Category> argument;
 
-    QueryFromDenotationEvaluator(ygg::FreeScratchRelations& scratch_,
-                                 EvaluationIndex<Category> argument_,
-                                 std::span<const ygg::ColumnLayout> columns) :
+    QueryFromDenotationEvaluator(ygg::FreeScratchRelations& scratch_, EvaluationIndex<Category> argument_, std::span<const ygg::ColumnLayout> columns) :
         QueryValue(scratch_, columns),
         argument(argument_)
     {
@@ -185,7 +183,7 @@ struct QueryFromDenotationEvaluator : QueryValue
 
     void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::database::Workspace&)
     {
-        this->delta.clear();
+        this->m_delta.clear();
         const auto& child_delta = graph.change(argument);
         for (const auto& element : child_delta.removed)
             set_element(element, false);
@@ -232,12 +230,12 @@ struct QueryFromScalarEvaluator : QueryValue
         current = read(graph);
         if (current)
             set_value(*current, true);
-        this->delta.clear();
+        this->m_delta.clear();
     }
 
     void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::database::Workspace&)
     {
-        this->delta.clear();
+        this->m_delta.clear();
         const auto next = read(graph);
         if (next == current)
             return;
@@ -302,7 +300,7 @@ struct QuerySetCombinationEvaluator : QueryValue
 
     void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::database::Workspace&)
     {
-        this->delta.clear();
+        this->m_delta.clear();
         const auto [left_added, left_removed] = graph.change(lhs).change();
         const auto [right_added, right_removed] = graph.change(rhs).change();
         const auto emit = [this](auto row, bool present) { ygg::with_values(row, [this, present](const auto& values) { this->set(values, present); }); };
@@ -357,7 +355,7 @@ struct QuerySelectionEvaluator : QueryValue
 
     void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::database::Workspace&)
     {
-        this->delta.clear();
+        this->m_delta.clear();
         const auto [added, removed] = graph.change(argument).change();
         evaluate_rows(removed, [this](auto row) { ygg::with_values(row, [this](const auto& values) { this->set(values, false); }); });
         evaluate_rows(added, [this](auto row) { ygg::with_values(row, [this](const auto& values) { this->set(values, true); }); });

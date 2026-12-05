@@ -95,13 +95,13 @@ void bind_distance(nb::module_& m)
              nb::keep_alive<1, 2>(),
              nb::keep_alive<1, 3>())
         .def(
-            "get_result",
-            [](const incremental::DistanceEvaluator& self) { return self.get_result(); },
+            "result",
+            [](const incremental::DistanceEvaluator& self) { return self.result(); },
             nb::keep_alive<0, 1>(),
             "A view of the result builder; the next initialize or update invalidates it.")
         .def(
-            "get_delta",
-            [](const incremental::DistanceEvaluator& self) -> const incremental::Delta& { return self.get_delta(); },
+            "delta",
+            [](const incremental::DistanceEvaluator& self) -> const incremental::Delta& { return self.delta(); },
             nb::rv_policy::reference_internal)
         .def("memory_usage", &incremental::DistanceEvaluator::memory_usage);
 

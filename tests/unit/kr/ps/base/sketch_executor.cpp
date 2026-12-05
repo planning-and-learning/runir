@@ -117,17 +117,16 @@ TEST(RunirTests, FranceEtAlAaai2021SketchFactoriesExecuteOnExampleTasks)
 
         auto expander = kr::ps::base::SuccessorExpander<tyr::GroundTag, kr::dl::semantics::FullEvaluationPolicy<tyr::GroundTag>>(*task_context, sketch);
         const auto state = runir::datasets::initial_node(*context).state();
-        auto dl_context = expander.get_environment().make_dl_context(state);
+        auto dl_context = expander.environment().make_dl_context(state);
         EXPECT_EQ(task_context->search_context.get(), context.get());
         EXPECT_EQ(task_context->search_context, context);
         EXPECT_EQ(dl_builder, &task_context->dl_builder);
-        EXPECT_EQ(dl_builder, &dl_context.get_builder());
+        EXPECT_EQ(dl_builder, &dl_context.builder());
         EXPECT_EQ(dl_denotation_repository, task_context->dl_denotation_repository.get());
         // Evaluation owns reusable result storage; the task repository remains durable.
-        EXPECT_NE(dl_denotation_repository, &dl_context.get_denotation_repository());
-        EXPECT_EQ(dl_denotation_repository->get_ptr<tyr::formalism::Repository>(),
-                  dl_context.get_denotation_repository().get_ptr<tyr::formalism::Repository>());
-        EXPECT_EQ(&dl_context.get_caches(), &expander.get_environment().get_dl_caches());
+        EXPECT_NE(dl_denotation_repository, &dl_context.denotation_repository());
+        EXPECT_EQ(dl_denotation_repository->get_ptr<tyr::formalism::Repository>(), dl_context.denotation_repository().get_ptr<tyr::formalism::Repository>());
+        EXPECT_EQ(&dl_context.caches(), &expander.environment().dl_caches());
     }
 }
 
@@ -286,12 +285,13 @@ void check_base_successor_early_stop(const datasets::TaskSearchContextPtr<Kind>&
     };
     const auto initial_binding_count = count_bindings();
     auto num_bindings = static_cast<size_t>(0);
-    EXPECT_TRUE(search->successor_generator->for_each_applicable_action_binding(search->successor_generator->applicable_actions(runir::datasets::node_of<Kind>(state)),
-                                                                                [&](auto)
-                                                                                {
-                                                                                    ++num_bindings;
-                                                                                    return true;
-                                                                                }));
+    EXPECT_TRUE(
+        search->successor_generator->for_each_applicable_action_binding(search->successor_generator->applicable_actions(runir::datasets::node_of<Kind>(state)),
+                                                                        [&](auto)
+                                                                        {
+                                                                            ++num_bindings;
+                                                                            return true;
+                                                                        }));
     ASSERT_GT(num_bindings, 2);
     EXPECT_EQ(count_bindings(), initial_binding_count);
     auto num_emitted = static_cast<uint64_t>(0);
@@ -426,7 +426,7 @@ TEST(RunirTests, BaseSketchTransitionsRefreshDynamicQueriesAndReuseStaticQueries
         ASSERT_GT(successors.size(), 1);
         ASSERT_TRUE(matches(source, successors.front().node().state()));
 
-        const auto static_queries = expander.get_environment().get_dl_caches().get_queries(true);
+        const auto static_queries = expander.environment().dl_caches().queries(true);
         ASSERT_EQ(static_queries.size(), 1);
         const auto static_storage = std::vector(static_queries.front().rows().begin(), static_queries.front().rows().end());
         EXPECT_EQ(static_queries.front().rows().size(), 2);
@@ -439,7 +439,7 @@ TEST(RunirTests, BaseSketchTransitionsRefreshDynamicQueriesAndReuseStaticQueries
         EXPECT_TRUE(matches(target, next.front().node().state()));
         EXPECT_TRUE(matches(source, target));
 
-        const auto later_static_queries = expander.get_environment().get_dl_caches().get_queries(true);
+        const auto later_static_queries = expander.environment().dl_caches().queries(true);
         ASSERT_EQ(later_static_queries.size(), 1);
         EXPECT_TRUE(std::ranges::equal(later_static_queries.front().rows(), static_storage));
     };

@@ -51,8 +51,8 @@ void bind_transition_evaluation_context(nb::module_& m, const char* name)
         nb::keep_alive<0, third_argument>(),
         nb::keep_alive<0, fourth_argument>(),
         nb::keep_alive<0, fifth_argument>());
-    cls.def("get_source_state", &Context::get_source_state, nb::rv_policy::copy, nb::keep_alive<0, 1>())
-        .def("get_target_state", &Context::get_target_state, nb::rv_policy::copy, nb::keep_alive<0, 1>());
+    cls.def("source_state", &Context::source_state, nb::rv_policy::copy, nb::keep_alive<0, 1>())
+        .def("target_state", &Context::target_state, nb::rv_policy::copy, nb::keep_alive<0, 1>());
 }
 
 }  // namespace

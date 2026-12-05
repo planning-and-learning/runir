@@ -9,8 +9,8 @@
 #include "runir/kr/dl/semantics/declarations.hpp"
 
 #include <optional>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -25,8 +25,7 @@ struct builder<runir::kr::dl::semantics::CallArguments, C>
     urd::key<runir::kr::dl::semantics::CallArguments> index;
     std::vector<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>, ::runir::kr::dl::semantics::DenotationRepository>>
         concept_arguments;
-    std::vector<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::RoleTag>, ::runir::kr::dl::semantics::DenotationRepository>>
-        role_arguments;
+    std::vector<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::RoleTag>, ::runir::kr::dl::semantics::DenotationRepository>> role_arguments;
     std::vector<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::BooleanTag>, ::runir::kr::dl::semantics::DenotationRepository>>
         boolean_arguments;
     std::vector<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::NumericalTag>, ::runir::kr::dl::semantics::DenotationRepository>>
@@ -39,9 +38,6 @@ struct builder<runir::kr::dl::semantics::CallArguments, C>
                            urd::field<"boolean_arguments", &builder::boolean_arguments>,
                            urd::field<"numerical_arguments", &builder::numerical_arguments>> {};
     }
-
-    static constexpr auto identifying_members() noexcept
-    { return urd::Members<&builder::concept_arguments, &builder::role_arguments, &builder::boolean_arguments, &builder::numerical_arguments> {}; }
 };
 
 }  // namespace urd

@@ -48,18 +48,18 @@ private:
 
 public:
     /// Shared evaluation scratch, retaining mutable buffers across states.
-    auto& get_workspace() noexcept { return m_workspace; }
+    auto& workspace() noexcept { return m_workspace; }
 
     /// A cleared builder of a record the denotation repository holds.
     template<typename T>
         requires boost::mp11::mp_contains<DenotationRecordTypes, T>::value
-    [[nodiscard]] urd::handle<urd::builder<T, DenotationRepository>> get_builder()
+    [[nodiscard]] urd::handle<urd::builder<T, DenotationRepository>> builder()
     { return m_records.template checkout<T>(); }
 
     /// A builder of a boolean or numerical denotation holding `value`.
     template<typename T, typename Value>
         requires boost::mp11::mp_contains<DenotationTypes, T>::value && InitializesFrom<T, Value>
-    [[nodiscard]] urd::handle<urd::builder<T, DenotationRepository>> get_builder(Value value)
+    [[nodiscard]] urd::handle<urd::builder<T, DenotationRepository>> builder(Value value)
     {
         auto builder = m_records.template checkout<T>();
         builder->initialize(value);
@@ -71,7 +71,7 @@ public:
     template<typename T>
         requires boost::mp11::mp_contains<DenotationTypes, T>::value
                  && requires(urd::builder<T, DenotationRepository>& built, RecordStorage& records) { semantics::initialize(built, ygg::uint_t { 0 }, records); }
-    [[nodiscard]] urd::handle<urd::builder<T, DenotationRepository>> get_builder(ygg::uint_t num_objects)
+    [[nodiscard]] urd::handle<urd::builder<T, DenotationRepository>> builder(ygg::uint_t num_objects)
     {
         auto builder = m_records.template checkout<T>();
         semantics::initialize(*builder, num_objects, m_records);

@@ -22,8 +22,8 @@
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/repr/values/dense_set.hpp>
 #include <urd/store.hpp>
-#include <vector>
 #include <variant>
+#include <vector>
 
 namespace runir::kr::ps::icp::detail
 {
@@ -32,13 +32,14 @@ namespace runir::kr::ps::icp::detail
 template<typename Relation>
 std::size_t original_arity(const Relation& relation)
 {
-    return urd::visit_view(relation,
-                           [](const auto& variant)
-                           {
-                               return std::visit([](const auto& action)
-                                                 { return tyr::formalism::visit_instantaneous(action, [](const auto& instantaneous) { return instantaneous.original_arity(); }); },
-                                                 variant.variant());
-                           });
+    return urd::visit_view(
+        relation,
+        [](const auto& variant)
+        {
+            return std::visit([](const auto& action)
+                              { return tyr::formalism::visit_instantaneous(action, [](const auto& instantaneous) { return instantaneous.original_arity(); }); },
+                              variant.variant());
+        });
 }
 
 /// Shared evaluation and history scratch; individual rule records own no buffers.
@@ -63,7 +64,7 @@ public:
         if (&program.context() != m_task->domain_context->icp_repository.get())
             throw std::invalid_argument("ICP requires a program from the domain context repository.");
         const auto planning_task = m_task->search_context->task->task();
-        auto empty = m_task->dl_builder.template get_builder<Denotation>(static_cast<ygg::uint_t>(planning_task.num_objects()));
+        auto empty = m_task->dl_builder.template builder<Denotation>(static_cast<ygg::uint_t>(planning_task.num_objects()));
         m_empty = m_task->dl_denotation_repository->insert(*empty, m_task->dl_builder.records()).first.index();
         const auto module = program.entry_mod();
         const auto features = module.template features<Concept>();
@@ -77,11 +78,11 @@ public:
                 .push_back(slots.at(static_cast<ygg::uint_t>(pair.before().index().value)));
     }
 
-    [[nodiscard]] const auto& get_task_context() const noexcept { return m_task; }
+    [[nodiscard]] const auto& task_context() const noexcept { return m_task; }
 
-    [[nodiscard]] auto get_program() const noexcept { return m_program; }
+    [[nodiscard]] auto program() const noexcept { return m_program; }
 
-    auto& get_environment() noexcept { return m_environment; }
+    auto& environment() noexcept { return m_environment; }
 
     auto intern(urd::data<ProgramState<Kind>>& data) { return m_task->icp_execution_repository->insert(data).first; }
 
@@ -120,9 +121,9 @@ public:
         {
             if (stop())
                 return std::nullopt;
-            const auto before = evaluate<Kind>(features[static_cast<std::ptrdiff_t>(i)], transition.get_source_context());
-            const auto after = evaluate<Kind>(features[static_cast<std::ptrdiff_t>(i)], transition.get_target_context());
-            auto entered = m_task->dl_builder.template get_builder<Denotation>(before.num_objects());
+            const auto before = evaluate<Kind>(features[static_cast<std::ptrdiff_t>(i)], transition.source_context());
+            const auto after = evaluate<Kind>(features[static_cast<std::ptrdiff_t>(i)], transition.target_context());
+            auto entered = m_task->dl_builder.template builder<Denotation>(before.num_objects());
             entered->get().copy_from(after.value());
             entered->get() -= before.value();
             if (entered->get().intersects(previous[i].value()))

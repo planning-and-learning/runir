@@ -41,9 +41,9 @@ namespace
 using ColumnIndex = urd::index<ygg::Column>;
 
 /// ygg::Columns of type ygg::uint_t with these labels.
-std::vector<urd::data<ygg::ColumnLayout>> cols(std::initializer_list<ColumnIndex> labels)
+std::vector<ygg::ColumnLayout> cols(std::initializer_list<ColumnIndex> labels)
 {
-    std::vector<urd::data<ygg::ColumnLayout>> result;
+    std::vector<ygg::ColumnLayout> result;
     for (const auto label : labels)
         result.emplace_back(label, ygg::type_id<ygg::uint_t>);
     return result;
@@ -304,7 +304,7 @@ void projection(benchmark::State& state)
     const auto result = [&]() -> ygg::FreeRelationBuilderView
     {
         if constexpr (Incremental)
-            return evaluation.get_result();
+            return evaluation.result();
         else
             return borrow(evaluation);
     };
@@ -324,7 +324,7 @@ void projection(benchmark::State& state)
             return;
         }
         if constexpr (Incremental)
-            if (!equal_delta(evaluation.get_delta(), previous, reference))
+            if (!equal_delta(evaluation.delta(), previous, reference))
             {
                 state.SkipWithError("projection delta disagrees with before/after set difference");
                 return;
@@ -368,7 +368,7 @@ void fixed_input_join(benchmark::State& state)
     const auto result = [&]() -> ygg::FreeRelationBuilderView
     {
         if constexpr (Incremental)
-            return evaluation.get_result();
+            return evaluation.result();
         else
             return borrow(evaluation);
     };
@@ -387,7 +387,7 @@ void fixed_input_join(benchmark::State& state)
             return;
         }
         if constexpr (Incremental)
-            if (!equal_delta(evaluation.get_delta(), previous, reference))
+            if (!equal_delta(evaluation.delta(), previous, reference))
             {
                 state.SkipWithError("fixed-input-join delta disagrees with before/after set difference");
                 return;
@@ -432,7 +432,7 @@ void changing_join(benchmark::State& state)
     const auto result = [&]() -> ygg::FreeRelationBuilderView
     {
         if constexpr (Incremental)
-            return evaluation.get_result();
+            return evaluation.result();
         else
             return borrow(evaluation);
     };
@@ -455,7 +455,7 @@ void changing_join(benchmark::State& state)
             return;
         }
         if constexpr (Incremental)
-            if (!equal_delta(evaluation.get_delta(), previous, reference))
+            if (!equal_delta(evaluation.delta(), previous, reference))
             {
                 state.SkipWithError("changing join delta disagrees with before/after set difference");
                 return;

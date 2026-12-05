@@ -13,6 +13,7 @@
 #include <string>
 #include <tuple>
 #include <urd/bits.hpp>
+#include <urd/elements/canonical.hpp>
 #include <urd/repr/graphs/adjacency_lists.hpp>
 #include <urd/repr/maps/index_map.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -21,7 +22,6 @@
 #include <urd/store.hpp>
 #include <utility>
 #include <vefr/algorithms.hpp>
-#include <urd/elements/canonical.hpp>
 
 namespace runir::kr::ps::detail
 {
@@ -183,7 +183,7 @@ urd::Store<urd::sequence<CounterexampleComponent>> materialize_counterexamples(c
 
 }  // namespace
 
-urd::Store<urd::sequence<std::size_t>> IncompletePolicyResult::get_cyclic_rule_positions() const
+urd::Store<urd::sequence<std::size_t>> IncompletePolicyResult::cyclic_rule_positions() const
 {
     auto result = urd::Store<urd::sequence<std::size_t>> {};
     result.reserve(surviving_rules.size());
@@ -192,7 +192,7 @@ urd::Store<urd::sequence<std::size_t>> IncompletePolicyResult::get_cyclic_rule_p
     return result;
 }
 
-urd::Store<urd::sequence<std::size_t>> StructuralTerminationResult::get_cyclic_rule_positions() const
+urd::Store<urd::sequence<std::size_t>> StructuralTerminationResult::cyclic_rule_positions() const
 {
     auto result = urd::Store<urd::set<std::size_t>, urd::sorted, urd::stable_refs> {};
     for (const auto& component : counterexample_components)
@@ -201,7 +201,7 @@ urd::Store<urd::sequence<std::size_t>> StructuralTerminationResult::get_cyclic_r
     return { result.begin(), result.end() };
 }
 
-urd::Store<urd::sequence<std::size_t>> CounterexampleComponent::get_cycle() const
+urd::Store<urd::sequence<std::size_t>> CounterexampleComponent::cycle() const
 {
     // A growing graph numbers its edges as added: an edge's number is its position in `edges`.
     auto graph =

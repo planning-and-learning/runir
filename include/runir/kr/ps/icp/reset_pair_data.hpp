@@ -39,9 +39,7 @@ struct data<runir::kr::ps::icp::ResetPair>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"before", &data::before>, urd::field<"after", &data::after>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::before, &data::after> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 };
 
 }  // namespace urd

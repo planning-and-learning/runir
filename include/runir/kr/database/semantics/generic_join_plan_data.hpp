@@ -64,13 +64,7 @@ struct urd::data<runir::kr::database::GenericJoinPlan>
                            urd::field<"output_positions", &data::output_positions>> {};
     }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept
-    {
-        return urd::
-            Members<&data::input_columns, &data::output_columns, &data::variable_order, &data::input_keys, &data::variable_inputs, &data::output_positions> {};
-    }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 };
 
 #endif

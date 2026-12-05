@@ -72,7 +72,7 @@ QueryTranslator::YggQuery QueryTranslator::project(YggQuery query, std::span<con
     return insert(*out);
 }
 
-urd::Store<urd::sequence<QueryTranslator::DlQuery>> QueryTranslator::get_leaves(const ConstructorRepository& constructors) const
+urd::Store<urd::sequence<QueryTranslator::DlQuery>> QueryTranslator::leaves(const ConstructorRepository& constructors) const
 {
     auto leaves = urd::Store<urd::sequence<DlQuery>>();
     for (const auto& slot : m_slots)

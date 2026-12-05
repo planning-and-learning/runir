@@ -120,7 +120,7 @@ def test_nested_query_owner_round_trip_bindings_complexity_and_serialization(
     query = _boolean_arg(expression)
     assert isinstance(query, semantics.Query)
     retained_query = semantics.evaluate(query, retained_context)
-    relations = task.dl_denotation_repository.get_relation_repository()
+    relations = task.dl_denotation_repository.relation_repository()
     assert isinstance(relations, formalism.RelationRepository)
     assert isinstance(retained_query, formalism.RelationSchema)
     assert isinstance(retained_query.index(), formalism.RelationSchemaIndex)
@@ -434,7 +434,7 @@ def test_native_ext_query_construction_derives_schema_and_evaluates(
     gripper_planning_domain: PlanningDomain, ground_gripper_search_context: GroundTaskSearchContext
 ) -> None:
     domain = DomainContext(gripper_planning_domain)
-    repository = domain.ext_repository.get_dl_repository()
+    repository = domain.ext_repository.dl_repository()
     count = '(n_count (q_join (q_atomic_state "at" (ball room)) (q_concept room (c_atomic_state "at-robby"))))'
     program = parse_program(
         "".join(

@@ -55,11 +55,7 @@ struct data<runir::kr::dl::semantics::CallArguments>
                            urd::field<"numerical_arguments", &data::numerical_arguments>> {};
     }
 
-    static constexpr auto identifying_members() noexcept
-    { return urd::Members<&data::concept_arguments, &data::role_arguments, &data::boolean_arguments, &data::numerical_arguments> {}; }
-
-    static constexpr auto cista_members() noexcept
-    { return urd::Members<&data::index, &data::concept_arguments, &data::role_arguments, &data::boolean_arguments, &data::numerical_arguments> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::semantics::CallArguments> key() const noexcept { return urd::key<runir::kr::dl::semantics::CallArguments>(index); }
 };

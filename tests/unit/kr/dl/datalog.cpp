@@ -112,12 +112,12 @@ TEST(RunirTests, DatalogHeadsAreFeatures)
     {
         auto result = std::vector<int64_t>();
         for (const auto feature : module_.features<kr::dl::NumericalTag>())
-            result.push_back(static_cast<int64_t>(state_evaluation.evaluate(evaluation.graph().get_index(expression_of(feature))).value()));
+            result.push_back(static_cast<int64_t>(state_evaluation.evaluate(evaluation.graph().index(expression_of(feature))).value()));
         for (const auto feature : module_.features<kr::dl::BooleanTag>())
-            result.push_back(static_cast<int64_t>(state_evaluation.evaluate(evaluation.graph().get_index(expression_of(feature))).value()));
+            result.push_back(static_cast<int64_t>(state_evaluation.evaluate(evaluation.graph().index(expression_of(feature))).value()));
         return result;
     };
-    auto& workspace = builder.get_workspace().get_database_workspace();
+    auto& workspace = builder.workspace().database_workspace();
     storage.reset_dynamic();
     auto first = evaluation.enter(context);
     EXPECT_EQ(incremental(first), (std::vector<int64_t> { 3, 3, 1, 4, 1 }));
@@ -133,9 +133,9 @@ TEST(RunirTests, DatalogHeadsAreFeatures)
         auto forward = evaluation.enter(successor_context, delta, workspace);
         EXPECT_EQ(incremental(forward), expected);
         for (const auto feature : module_.features<kr::dl::NumericalTag>())
-            EXPECT_NO_THROW(forward.changed(evaluation.graph().get_index(expression_of(feature))));  // Updated from the delta.
+            EXPECT_NO_THROW(forward.changed(evaluation.graph().index(expression_of(feature))));  // Updated from the delta.
         for (const auto feature : module_.features<kr::dl::BooleanTag>())
-            EXPECT_NO_THROW(forward.changed(evaluation.graph().get_index(expression_of(feature))));
+            EXPECT_NO_THROW(forward.changed(evaluation.graph().index(expression_of(feature))));
         delta.reverse();
         storage.reset_dynamic();
         auto back = evaluation.enter(context, delta, workspace);
@@ -377,10 +377,10 @@ TEST(RunirTests, DatalogRulesReadRegistersByName)
     {
         auto result = std::vector<int64_t>();
         for (const auto feature : module_.features<kr::dl::NumericalTag>())
-            result.push_back(static_cast<int64_t>(state_evaluation.evaluate(evaluation.graph().get_index(expression_of(feature))).value()));
+            result.push_back(static_cast<int64_t>(state_evaluation.evaluate(evaluation.graph().index(expression_of(feature))).value()));
         return result;
     };
-    auto& workspace = builder.get_workspace().get_database_workspace();
+    auto& workspace = builder.workspace().database_workspace();
     storage.reset_dynamic();
     auto first_context = context_for(0);
     auto first = evaluation.enter(first_context);
@@ -449,9 +449,9 @@ TEST(RunirTests, DatalogRulesReadBooleanAndNumericalArgumentsAndFeatures)
         auto state_evaluation = evaluation.enter(context);
         auto incremental = std::vector<int64_t>();
         for (const auto feature : module_.features<kr::dl::NumericalTag>())
-            incremental.push_back(static_cast<int64_t>(state_evaluation.evaluate(evaluation.graph().get_index(expression_of(feature))).value()));
+            incremental.push_back(static_cast<int64_t>(state_evaluation.evaluate(evaluation.graph().index(expression_of(feature))).value()));
         for (const auto feature : module_.features<kr::dl::BooleanTag>())
-            incremental.push_back(static_cast<int64_t>(state_evaluation.evaluate(evaluation.graph().get_index(expression_of(feature))).value()));
+            incremental.push_back(static_cast<int64_t>(state_evaluation.evaluate(evaluation.graph().index(expression_of(feature))).value()));
         EXPECT_EQ(incremental, result);
     }
     {
@@ -461,12 +461,12 @@ TEST(RunirTests, DatalogRulesReadBooleanAndNumericalArgumentsAndFeatures)
         {
             auto result = std::vector<int64_t>();
             for (const auto feature : module_.features<kr::dl::NumericalTag>())
-                result.push_back(static_cast<int64_t>(state_evaluation.evaluate(evaluation.graph().get_index(expression_of(feature))).value()));
+                result.push_back(static_cast<int64_t>(state_evaluation.evaluate(evaluation.graph().index(expression_of(feature))).value()));
             for (const auto feature : module_.features<kr::dl::BooleanTag>())
-                result.push_back(static_cast<int64_t>(state_evaluation.evaluate(evaluation.graph().get_index(expression_of(feature))).value()));
+                result.push_back(static_cast<int64_t>(state_evaluation.evaluate(evaluation.graph().index(expression_of(feature))).value()));
             return result;
         };
-        auto& workspace = builder.get_workspace().get_database_workspace();
+        auto& workspace = builder.workspace().database_workspace();
         storage.reset_dynamic();
         auto context = kr::dl::semantics::StateEvaluationContext<tyr::LiftedTag>(initial.state(), builder, storage, call, registers);
         auto first = evaluation.enter(context);
@@ -660,7 +660,7 @@ TEST(RunirTests, DatalogExpressesTheDlConstructors)
     auto builder = kr::dl::semantics::Builder();
     auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
-    auto& workspace = builder.get_workspace().get_database_workspace();
+    auto& workspace = builder.workspace().database_workspace();
 
     auto random = std::mt19937(3);
     auto node = runir::datasets::initial_node(*search);
@@ -677,7 +677,7 @@ TEST(RunirTests, DatalogExpressesTheDlConstructors)
                       storage.reset_dynamic();
                       EXPECT_EQ(contents<Category>(kr::dl::semantics::evaluate<tyr::LiftedTag>(rules, context)), expected)
                           << cases[i].name << ", step " << step;
-                      EXPECT_EQ(contents<Category>(incremental.evaluate(evaluation.graph().get_index(rules))), expected)
+                      EXPECT_EQ(contents<Category>(incremental.evaluate(evaluation.graph().index(rules))), expected)
                           << cases[i].name << " (incremental), step " << step;
                       seen[i].insert(expected);
                   });
@@ -739,13 +739,13 @@ TEST(RunirTests, DatalogDistanceAgreesInFullAndIncrementalEvaluationOnTermes)
     auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
     auto evaluation = kr::dl::semantics::incremental::IncrementalEvaluation<tyr::LiftedTag>(*search->task, { best, reachable });
-    auto& workspace = builder.get_workspace().get_database_workspace();
+    auto& workspace = builder.workspace().database_workspace();
 
     auto random = std::mt19937(1);
     auto node = runir::datasets::initial_node(*search);
     {
         auto context = kr::dl::semantics::StateEvaluationContext<tyr::LiftedTag>(node.state(), builder, storage);
-        static_cast<void>(evaluation.enter(context).evaluate(evaluation.graph().get_index(best)));
+        static_cast<void>(evaluation.enter(context).evaluate(evaluation.graph().index(best)));
     }
     auto finite = 0;
     for (int step = 0; step < 300; ++step)
@@ -761,8 +761,8 @@ TEST(RunirTests, DatalogDistanceAgreesInFullAndIncrementalEvaluationOnTermes)
         ASSERT_EQ(kr::dl::semantics::evaluate<tyr::LiftedTag>(reachable, context).value(), expected != std::numeric_limits<ygg::uint_t>::max());
         storage.reset_dynamic();
         auto incremental = evaluation.enter(context, delta, workspace);
-        ASSERT_EQ(incremental.evaluate(evaluation.graph().get_index(best)).value(), expected) << "step " << step;
-        ASSERT_EQ(incremental.evaluate(evaluation.graph().get_index(reachable)).value(), expected != std::numeric_limits<ygg::uint_t>::max());
+        ASSERT_EQ(incremental.evaluate(evaluation.graph().index(best)).value(), expected) << "step " << step;
+        ASSERT_EQ(incremental.evaluate(evaluation.graph().index(reachable)).value(), expected != std::numeric_limits<ygg::uint_t>::max());
         node = next;
     }
     EXPECT_GT(finite, 0);
@@ -790,8 +790,8 @@ TEST(RunirTests, DatalogTermesTiming)
     auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
     auto evaluation = kr::dl::semantics::incremental::IncrementalEvaluation<tyr::LiftedTag>(*search->task, { feature });
-    const auto index = evaluation.graph().get_index(feature);
-    auto& workspace = builder.get_workspace().get_database_workspace();
+    const auto index = evaluation.graph().index(feature);
+    auto& workspace = builder.workspace().database_workspace();
 
     auto random = std::mt19937(0);
     auto node = runir::datasets::initial_node(*search);

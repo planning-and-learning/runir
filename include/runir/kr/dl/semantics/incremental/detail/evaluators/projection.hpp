@@ -60,8 +60,8 @@ struct ProjectionEvaluator
     void initialize(EvaluationGraph<Kind>& graph, Context& context)
     {
         auto& builder = value.initialize(semantics::detail::num_objects<Kind>(context), graph.records(), graph.denotations());
-        operation.initialize(graph.result(child), context.get_workspace().get_database_workspace());
-        const auto rows = operation.get_result();
+        operation.initialize(graph.result(child), context.workspace().database_workspace());
+        const auto rows = operation.result();
         for (size_t i = 0; i < rows.rows().size(); ++i)
             set_row(builder, rows.row(i), true);
     }
@@ -69,7 +69,7 @@ struct ProjectionEvaluator
     void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::database::Workspace& workspace)
     {
         operation.update(graph.change(child).change(), workspace);
-        const auto [added, removed] = operation.get_delta().change();
+        const auto [added, removed] = operation.delta().change();
         for (size_t i = 0; i < removed.rows().size(); ++i)
             set_row(value, removed.row(i), false, graph.repository());
         for (size_t i = 0; i < added.rows().size(); ++i)

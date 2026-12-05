@@ -46,17 +46,17 @@ namespace runir::kr::dl::semantics::detail
 template<tyr::TaskKind Kind, StateEvaluationContextConcept<Kind> Context>
 auto num_objects(const Context& context) noexcept -> ygg::uint_t
 {
-    const auto task = context.get_state().context().task()->task();
+    const auto task = context.state().context().task()->task();
     return static_cast<ygg::uint_t>(task.num_objects());
 }
 
 template<tyr::TaskKind Kind, StateEvaluationContextConcept<Kind> Context>
 auto make_concept_builder(Context& context)
-{ return context.get_builder().template get_builder<Denotation<ConceptTag>>(num_objects<Kind>(context)); }
+{ return context.builder().template builder<Denotation<ConceptTag>>(num_objects<Kind>(context)); }
 
 template<tyr::TaskKind Kind, StateEvaluationContextConcept<Kind> Context>
 auto make_role_builder(Context& context)
-{ return context.get_builder().template get_builder<Denotation<RoleTag>>(num_objects<Kind>(context)); }
+{ return context.builder().template builder<Denotation<RoleTag>>(num_objects<Kind>(context)); }
 
 template<tyr::formalism::FactKind T>
 auto object_index(tyr::formalism::AtomView<::tyr::GroundTag, T> atom, size_t position) -> urd::index<tyr::formalism::Object>
@@ -71,7 +71,7 @@ void evaluate_atomic_state_concept(urd::index_view<Concept<SemanticFamily, Atomi
     auto bitset = result.get();
 
     const auto predicate = constructor.predicate();
-    for (const auto atom : context.get_state().atoms(predicate))
+    for (const auto atom : context.state().atoms(predicate))
     {
         const auto object = detail::object_index(atom, 0);
         assert(ygg::uint_t(object.value) < num_objects);
@@ -88,7 +88,7 @@ void evaluate_atomic_goal_concept(urd::index_view<Concept<SemanticFamily, Atomic
     auto bitset = result.get();
 
     const auto predicate = constructor.predicate();
-    for (const auto atom : context.get_state().context().task()->task().goal().template atoms<T>(constructor.polarity(), predicate))
+    for (const auto atom : context.state().context().task()->task().goal().template atoms<T>(constructor.polarity(), predicate))
     {
         const auto object = detail::object_index(atom, 0);
         assert(ygg::uint_t(object.value) < num_objects);
@@ -104,7 +104,7 @@ void evaluate_atomic_state_role(urd::index_view<Role<SemanticFamily, AtomicState
     [[maybe_unused]] const auto num_objects = detail::num_objects<Kind>(context);
 
     const auto predicate = constructor.predicate();
-    for (const auto atom : context.get_state().atoms(predicate))
+    for (const auto atom : context.state().atoms(predicate))
     {
         const auto lhs = detail::object_index(atom, 0);
         const auto rhs = detail::object_index(atom, 1);
@@ -122,7 +122,7 @@ void evaluate_atomic_goal_role(urd::index_view<Role<SemanticFamily, AtomicGoalTa
     [[maybe_unused]] const auto num_objects = detail::num_objects<Kind>(context);
 
     const auto predicate = constructor.predicate();
-    for (const auto atom : context.get_state().context().task()->task().goal().template atoms<T>(constructor.polarity(), predicate))
+    for (const auto atom : context.state().context().task()->task().goal().template atoms<T>(constructor.polarity(), predicate))
     {
         const auto lhs = detail::object_index(atom, 0);
         const auto rhs = detail::object_index(atom, 1);
@@ -135,7 +135,7 @@ void evaluate_atomic_goal_role(urd::index_view<Role<SemanticFamily, AtomicGoalTa
 template<tyr::TaskKind Kind, tyr::formalism::FactKind T, StateEvaluationContextConcept<Kind> Context, typename C>
 bool evaluate_atomic_state_boolean(urd::index_view<Boolean<SemanticFamily, AtomicStateTag<T>>, C> constructor, Context& context)
 {
-    auto atoms = context.get_state().atoms(constructor.predicate());
+    auto atoms = context.state().atoms(constructor.predicate());
     const auto value = atoms.begin() != atoms.end();
     return constructor.polarity() ? value : !value;
 }
@@ -143,7 +143,7 @@ bool evaluate_atomic_state_boolean(urd::index_view<Boolean<SemanticFamily, Atomi
 template<tyr::TaskKind Kind, tyr::formalism::FactKind T, StateEvaluationContextConcept<Kind> Context, typename C>
 bool evaluate_atomic_goal_boolean(urd::index_view<Boolean<SemanticFamily, AtomicGoalTag<T>>, C> constructor, Context& context)
 {
-    auto atoms = context.get_state().context().task()->task().goal().template atoms<T>(constructor.polarity(), constructor.predicate());
+    auto atoms = context.state().context().task()->task().goal().template atoms<T>(constructor.polarity(), constructor.predicate());
     return atoms.begin() != atoms.end();
 }
 
@@ -264,14 +264,13 @@ auto evaluate_relation(urd::index_view<Query<>, C> argument, std::span<const ygg
 
 /// Concepts and roles are lifted, so all argument forms share one distance evaluation.
 template<tyr::TaskKind Kind, ConceptOrRoleTag Category, StateEvaluationContextConcept<Kind> Context, typename C>
-auto evaluate_relation(urd::index_view<Constructor<Category>, C> argument, std::span<const ygg::ColumnLayout> columns, Context& context)
-    -> QueryDenotationView
+auto evaluate_relation(urd::index_view<Constructor<Category>, C> argument, std::span<const ygg::ColumnLayout> columns, Context& context) -> QueryDenotationView
 {
     const auto denotation = evaluate<Kind>(argument, context);
-    auto result = context.get_workspace().get_scratch().draw(columns);
+    auto result = context.workspace().scratch().draw(columns);
     insert_denotation_rows<Category>(denotation, *result);
-    auto& relations = context.get_denotation_repository().get_relation_repository();
-    return relations.view(urd::copy(result->view(), relations, context.get_builder().relations()));
+    auto& relations = context.denotation_repository().relation_repository();
+    return relations.view(urd::copy(result->view(), relations, context.builder().relations()));
 }
 
 }  // namespace runir::kr::dl::semantics::detail

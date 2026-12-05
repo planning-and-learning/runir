@@ -22,7 +22,7 @@ namespace runir::kr::dl::semantics
 namespace detail
 {
 /// Defined in the library, so that the policy does not need the definition of EvaluationWorkspace.
-runir::kr::database::Workspace& get_database_workspace(EvaluationWorkspace& workspace) noexcept;
+runir::kr::database::Workspace& database_workspace(EvaluationWorkspace& workspace) noexcept;
 }
 
 /// Preserve the ordinary memoized, interned evaluation contexts.
@@ -51,11 +51,11 @@ public:
 /// already read in this state remain stable as other roots are evaluated.
 template<tyr::TaskKind Kind, runir::kr::dl::CategoryTag Category, StateEvaluationContextConcept<Kind> Context>
 auto evaluate(runir::kr::dl::ConstructorView<Category> expression, incremental::StateEvaluation<Kind, Context>& context)
-{ return context.evaluate(context.graph().get_index(expression)); }
+{ return context.evaluate(context.graph().index(expression)); }
 
 template<tyr::TaskKind Kind, StateEvaluationContextConcept<Kind> Context>
 auto evaluate(runir::kr::dl::QueryView<> expression, incremental::StateEvaluation<Kind, Context>& context)
-{ return urd::resolve(context.evaluate(context.graph().get_index(expression)), *context.context().get_state().context().task()->repository()); }
+{ return urd::resolve(context.evaluate(context.graph().index(expression)), *context.context().state().context().task()->repository()); }
 
 /// Independent source and target evaluations retain their input snapshots and result buffers.
 /// Differences are computed between evaluations, including backward search moves;
@@ -101,10 +101,10 @@ class DeltaEvaluationPolicy
         incremental::StateEvaluation<Kind, Context> prepare(Context& context)
         {
             const auto& task = *m_task;
-            if (&*context.get_state().context().task() != &task)
+            if (&*context.state().context().task() != &task)
                 throw std::invalid_argument("Delta evaluation requires states from its planning task.");
             if (m_entered)
-                return m_evaluation.resume(context, m_delta, detail::get_database_workspace(context.get_workspace()));
+                return m_evaluation.resume(context, m_delta, detail::database_workspace(context.workspace()));
             auto evaluation = [&]
             {
                 if (!std::exchange(m_has_previous, false))
@@ -112,14 +112,14 @@ class DeltaEvaluationPolicy
                 urd::visit_view(context.registers(),
                                 [&](const auto& registers)
                                 {
-                                    m_delta.template assign<Kind>(urd::resolve(m_state, context.get_state().context()),
-                                                                  urd::resolve(m_registers, context.get_denotation_repository()),
-                                                                  context.get_state(),
+                                    m_delta.template assign<Kind>(urd::resolve(m_state, context.state().context()),
+                                                                  urd::resolve(m_registers, context.denotation_repository()),
+                                                                  context.state(),
                                                                   registers);
                                 });
-                return m_evaluation.enter(context, m_delta, detail::get_database_workspace(context.get_workspace()));
+                return m_evaluation.enter(context, m_delta, detail::database_workspace(context.workspace()));
             }();
-            m_state.assign(context.get_state());
+            m_state.assign(context.state());
             urd::visit_view(context.registers(), [this](const auto& registers) { assign(m_registers, registers); });
             m_has_previous = m_entered = true;
             return evaluation;

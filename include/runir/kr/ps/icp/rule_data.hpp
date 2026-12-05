@@ -70,10 +70,7 @@ struct data<runir::kr::ps::icp::Rule<Kind>>
                            urd::field<"effects", &data::effects>> {};
     }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept
-    { return urd::Members<&data::index, &data::source, &data::target, &data::conditions, &data::feature, &data::slot, &data::effects> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::ps::icp::Rule<Kind>> key() const noexcept { return urd::key<runir::kr::ps::icp::Rule<Kind>>(index); }
 };
@@ -131,20 +128,7 @@ struct data<runir::kr::ps::icp::Rule<runir::kr::ps::icp::CruleTag>>
                            urd::field<"xeffects", &data::xeffects>> {};
     }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept
-    {
-        return urd::Members<&data::index,
-                            &data::source,
-                            &data::target,
-                            &data::conditions,
-                            &data::effects,
-                            &data::action_name,
-                            &data::argument_names,
-                            &data::xconditions,
-                            &data::xeffects> {};
-    }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::ps::icp::Rule<runir::kr::ps::icp::CruleTag>> key() const noexcept
     { return urd::key<runir::kr::ps::icp::Rule<runir::kr::ps::icp::CruleTag>>(index); }

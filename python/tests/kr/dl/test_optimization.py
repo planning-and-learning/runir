@@ -62,7 +62,7 @@ def test_optimized_features_evaluate_like_originals(
         # The optimized expression prints as valid syntax that parses back to itself.
         assert _feature(str(optimized), gripper_planning_domain, domain).variant().feature() == optimized
 
-    dl_repository = domain.base_repository.get_dl_repository()
+    dl_repository = domain.base_repository.dl_repository()
     assert (
         semantics.evaluate(semantics.optimize(original, dl_repository), context).value()
         == semantics.evaluate(original, context).value()

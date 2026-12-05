@@ -36,9 +36,7 @@ struct data<runir::kr::dl::semantics::Denotation<runir::kr::dl::BooleanTag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &data::value>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::value> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::value> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::semantics::Denotation<runir::kr::dl::BooleanTag>> key() const noexcept
     { return urd::key<runir::kr::dl::semantics::Denotation<runir::kr::dl::BooleanTag>>(index); }
@@ -62,9 +60,7 @@ struct data<runir::kr::dl::semantics::Denotation<runir::kr::dl::NumericalTag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &data::value>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::value> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::value> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::semantics::Denotation<runir::kr::dl::NumericalTag>> key() const noexcept
     { return urd::key<runir::kr::dl::semantics::Denotation<runir::kr::dl::NumericalTag>>(index); }
@@ -94,9 +90,7 @@ struct data<runir::kr::dl::semantics::Denotation<Category>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"num_objects", &data::num_objects>, urd::field<"values", &data::values>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::num_objects, &data::values> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::semantics::Denotation<Category>> key() const noexcept
     { return urd::key<runir::kr::dl::semantics::Denotation<Category>>(index); }

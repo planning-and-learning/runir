@@ -17,7 +17,7 @@ JoinEvaluator::JoinEvaluator(ygg::FreeScratchRelations& scratch, const urd::data
 
 namespace runir::kr::database::incremental
 {
-ygg::FreeRelationBuilderView JoinEvaluator::get_result() const&
+ygg::FreeRelationBuilderView JoinEvaluator::result() const&
 {
     detail::require_initialized(m_initialized);
     return m_result->view();
@@ -26,7 +26,7 @@ ygg::FreeRelationBuilderView JoinEvaluator::get_result() const&
 
 namespace runir::kr::database::incremental
 {
-const Delta& JoinEvaluator::get_delta() const&
+const Delta& JoinEvaluator::delta() const&
 {
     detail::require_initialized(m_initialized);
     return m_delta;

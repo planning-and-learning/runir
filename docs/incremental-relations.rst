@@ -28,7 +28,7 @@ Projection
    incremental::Delta change(repository, input->columns());
    change.removed.insert(std::array { encode_value(uint_t(7)), encode_value(uint_t(10)) });
    projection.update(change.change(), workspace);
-   // (7) still has one witness, so get_delta() is empty and get_result() contains it.
+   // (7) still has one witness, so delta() is empty and result() contains it.
 
    const auto [added, removed] = change.change();
    projection.update(std::pair { removed, added }, workspace); // undo
@@ -90,7 +90,7 @@ Delta and lifetime contract
   (``reads_builder``). Calls must be sequential and nonreentrant.
 - **Initialization** produces the baseline and an empty delta, and keeps reusable capacities when repeated.
   ``update`` before it throws ``std::logic_error``.
-- **Results.** ``get_result()`` returns a ``RelationBuilderView`` and ``get_delta()`` a const reference; do not keep
+- **Results.** ``result()`` returns a ``RelationBuilderView`` and ``delta()`` a const reference; do not keep
   their contents across the evaluator's next mutation. Keep the input changes yourself if you need them for undo, and
   feed an upstream output delta to downstream operators before updating the upstream operator again.
 - **Exceptions.** Validation failures before mutation preserve the prior result. An exception after mutation started

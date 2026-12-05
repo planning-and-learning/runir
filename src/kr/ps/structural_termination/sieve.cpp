@@ -155,7 +155,7 @@ PolicySieveResult sieve_policy(const QualitativePolicy& policy, std::size_t max_
     if (incomplete_result.is_terminating())
         return { .components = {}, .scc_feature_positions = std::nullopt };
 
-    return sieve_policy_for_rules(policy, max_features, incomplete_result.get_cyclic_rule_positions());
+    return sieve_policy_for_rules(policy, max_features, incomplete_result.cyclic_rule_positions());
 }
 
 PolicySieveResult sieve_policy(const QualitativePolicy& policy, std::size_t max_features, bool use_incomplete_preprocessing)

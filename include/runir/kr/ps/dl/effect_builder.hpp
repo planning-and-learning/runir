@@ -8,8 +8,8 @@
 #include "runir/kr/ps/dl/effect_view.hpp"
 
 #include <optional>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -25,8 +25,6 @@ struct builder<runir::kr::ps::ConcreteEffect<Family, FeatureTag, ObservationTag>
     urd::child<runir::kr::ps::Feature<Family, FeatureTag>, C> feature;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &builder::feature>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::feature> {}; }
 };
 
 }  // namespace urd

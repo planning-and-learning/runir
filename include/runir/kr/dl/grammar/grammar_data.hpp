@@ -77,32 +77,7 @@ struct data<runir::kr::dl::grammar::GrammarTag>
                            urd::field<"domain", &data::domain>> {};
     }
 
-    static constexpr auto identifying_members() noexcept
-    {
-        return urd::Members<&data::concept_start,
-                            &data::role_start,
-                            &data::boolean_start,
-                            &data::numerical_start,
-                            &data::concept_derivation_rules,
-                            &data::role_derivation_rules,
-                            &data::boolean_derivation_rules,
-                            &data::numerical_derivation_rules,
-                            &data::domain> {};
-    }
-
-    static constexpr auto cista_members() noexcept
-    {
-        return urd::Members<&data::index,
-                            &data::concept_start,
-                            &data::role_start,
-                            &data::boolean_start,
-                            &data::numerical_start,
-                            &data::concept_derivation_rules,
-                            &data::role_derivation_rules,
-                            &data::boolean_derivation_rules,
-                            &data::numerical_derivation_rules,
-                            &data::domain> {};
-    }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::grammar::GrammarTag> key() const noexcept { return urd::key<runir::kr::dl::grammar::GrammarTag>(index); }
 };

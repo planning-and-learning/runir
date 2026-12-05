@@ -135,9 +135,9 @@ public:
         finish_update();
     }
 
-    [[nodiscard]] ygg::FreeRelationBuilderView get_result(size_t output = 0) const;
+    [[nodiscard]] ygg::FreeRelationBuilderView result(size_t output = 0) const;
     /// The last update's exact change of an output.
-    [[nodiscard]] const incremental::Delta& get_delta(size_t output = 0) const;
+    [[nodiscard]] const incremental::Delta& delta(size_t output = 0) const;
     [[nodiscard]] size_t memory_usage() const;
 };
 }  // namespace runir::kr::database::datalog

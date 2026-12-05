@@ -40,7 +40,7 @@ public:
 
     ChooseRuleEvaluator(RuleView<ChooseTag<Category>> rule, RuleVariantView variant) : m_rule(rule), m_variant(variant) {}
 
-    [[nodiscard]] auto get_rule() const noexcept { return m_rule; }
+    [[nodiscard]] auto rule() const noexcept { return m_rule; }
 
     [[nodiscard]] auto get_variant() const noexcept { return m_variant; }
 
@@ -56,7 +56,7 @@ public:
         if (choice.exhausted())
         {
             auto failure = detail::make_step<Kind, Storage>(ProgramOutcome::FAILURE, context.storage->retain(state), *context.task_context);
-            failure.rule = choice.get_rule();
+            failure.rule = choice.rule();
             return failure;
         }
         const auto rule = m_rule;
@@ -72,7 +72,7 @@ public:
                                                               module_.arguments(),
                                                               call_stack(state));
                             });
-        return detail::applied<Kind, Storage>(std::move(target), choice.get_rule(), *context.task_context);
+        return detail::applied<Kind, Storage>(std::move(target), choice.rule(), *context.task_context);
     }
 
 private:
@@ -159,7 +159,7 @@ private:
                 if (stop())
                     return false;
                 workspace.order_scores.push_back(
-                    std::visit([&](auto feature) { return ygg::uint_t(evaluate<Kind>(feature, transition.get_target_context()).value()); }, term.feature()));
+                    std::visit([&](auto feature) { return ygg::uint_t(evaluate<Kind>(feature, transition.target_context()).value()); }, term.feature()));
             }
             workspace.order_indices.push_back(workspace.order_indices.size());
         }

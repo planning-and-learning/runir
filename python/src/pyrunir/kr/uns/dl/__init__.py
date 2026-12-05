@@ -6,9 +6,13 @@
 from pyrunir._pyrunir.kr.uns.dl import (
     ClassifierFactory as ClassifierFactory,
     ConcreteFeatureUnsBoolean as ConcreteFeatureUnsBoolean,
+    ConcreteFeatureUnsBooleanBuilder as ConcreteFeatureUnsBooleanBuilder,
+    ConcreteFeatureUnsBooleanBuilderView as ConcreteFeatureUnsBooleanBuilderView,
     ConcreteFeatureUnsBooleanData as ConcreteFeatureUnsBooleanData,
     ConcreteFeatureUnsBooleanIndex as ConcreteFeatureUnsBooleanIndex,
     FeatureUnsBoolean as FeatureUnsBoolean,
+    FeatureUnsBooleanBuilder as FeatureUnsBooleanBuilder,
+    FeatureUnsBooleanBuilderView as FeatureUnsBooleanBuilderView,
     FeatureUnsBooleanData as FeatureUnsBooleanData,
     FeatureUnsBooleanIndex as FeatureUnsBooleanIndex,
     collect_query_statistics as collect_query_statistics,

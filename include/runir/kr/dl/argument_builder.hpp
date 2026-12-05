@@ -8,8 +8,8 @@
 #include "runir/kr/dl/argument_view.hpp"
 
 #include <optional>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -26,8 +26,6 @@ struct builder<runir::kr::dl::Argument<Category>, C>
     ::runir::kr::dl::ArgumentIdentifier<Category> identifier;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>, urd::field<"identifier", &builder::identifier>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 }  // namespace urd

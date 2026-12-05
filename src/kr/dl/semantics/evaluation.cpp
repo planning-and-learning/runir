@@ -55,12 +55,12 @@ RUNIR_EVALUATE(tyr::LiftedTag, BuilderContext<tyr::LiftedTag>)
 namespace runir::kr::dl::semantics::incremental
 {
 
-/// EvaluationGraph's members for the I-th category of CategoryTags (prepare, get_index, result), of ConceptOrRoleTags
+/// EvaluationGraph's members for the I-th category of CategoryTags (prepare, index, result), of ConceptOrRoleTags
 /// (change, cardinality) and IncrementalEvaluation's for the I-th of BooleanOrNumericalTags (changed); Kind: the task kind.
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage): it expands to explicit instantiations, declarations, which no function gives
-#define RUNIR_EVALUATION_GRAPH_AT(z, I, Kind)                                                                                                              \
-    template EvaluationIndex<At<CategoryTags, (I)>> EvaluationGraph<Kind>::prepare<At<CategoryTags, (I)>>(ConstructorView<At<CategoryTags, (I)>>);         \
-    template EvaluationIndex<At<CategoryTags, (I)>> EvaluationGraph<Kind>::get_index<At<CategoryTags, (I)>>(ConstructorView<At<CategoryTags, (I)>>) const; \
+#define RUNIR_EVALUATION_GRAPH_AT(z, I, Kind)                                                                                                          \
+    template EvaluationIndex<At<CategoryTags, (I)>> EvaluationGraph<Kind>::prepare<At<CategoryTags, (I)>>(ConstructorView<At<CategoryTags, (I)>>);     \
+    template EvaluationIndex<At<CategoryTags, (I)>> EvaluationGraph<Kind>::index<At<CategoryTags, (I)>>(ConstructorView<At<CategoryTags, (I)>>) const; \
     template DenotationBuilderView<At<CategoryTags, (I)>> EvaluationGraph<Kind>::result<At<CategoryTags, (I)>>(EvaluationIndex<At<CategoryTags, (I)>>) const;
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage): it expands to explicit instantiations, declarations, which no function gives
 #define RUNIR_CONCEPT_OR_ROLE_AT(z, I, Kind)                                                                               \

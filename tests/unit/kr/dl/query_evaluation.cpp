@@ -127,13 +127,13 @@ auto persistent_context(Context& source,
                         kr::dl::semantics::DenotationRepository& repository,
                         kr::dl::semantics::EvaluationStorage& intermediates)
 {
-    return kr::dl::semantics::StateEvaluationContext<typename Context::KindType, std::remove_cvref_t<decltype(source.get_state())>>(source.get_state(),
-                                                                                                                                    source.get_builder(),
-                                                                                                                                    caches,
-                                                                                                                                    repository,
-                                                                                                                                    intermediates,
-                                                                                                                                    source.arguments(),
-                                                                                                                                    source.registers());
+    return kr::dl::semantics::StateEvaluationContext<typename Context::KindType, std::remove_cvref_t<decltype(source.state())>>(source.state(),
+                                                                                                                                source.builder(),
+                                                                                                                                caches,
+                                                                                                                                repository,
+                                                                                                                                intermediates,
+                                                                                                                                source.arguments(),
+                                                                                                                                source.registers());
 }
 
 template<tyr::TaskKind Kind>
@@ -358,7 +358,7 @@ void check_queries()
         EXPECT_EQ(copied_context.arguments(), arguments);
         storage.reset_dynamic();
         EXPECT_EQ(kr::dl::semantics::evaluate<Kind>(argument, borrowed_context), a_set);
-        EXPECT_EQ(storage.get_denotation_repository(false).template size<kr::dl::semantics::Denotation<kr::dl::ConceptTag>>(), 0);
+        EXPECT_EQ(storage.denotation_repository(false).template size<kr::dl::semantics::Denotation<kr::dl::ConceptTag>>(), 0);
         storage.reset_dynamic();
         EXPECT_TRUE(a_set.value()[ygg::uint_t(a.index().value)]);
         EXPECT_EQ(kr::dl::semantics::evaluate<Kind>(argument, borrowed_context), a_set);
@@ -537,7 +537,7 @@ void check_cached_queries()
     auto builder = kr::dl::semantics::Builder();
     auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
-    auto& caches = storage.get_caches();
+    auto& caches = storage.caches();
     auto context = kr::dl::semantics::StateEvaluationContext<tyr::GroundTag>(state, builder, storage);
 
     auto column_data = urd::data<kr::dl::QueryColumn>();
@@ -824,8 +824,8 @@ void check_cached_queries()
 
     // Clear invalidates the borrowed views; reevaluation reconstructs rows and schemas.
     storage.reset_all();
-    EXPECT_TRUE(caches.get_queries(true).empty());
-    EXPECT_TRUE(caches.get_queries(false).empty());
+    EXPECT_TRUE(caches.queries(true).empty());
+    EXPECT_TRUE(caches.queries(false).empty());
     const auto rebuilt = kr::dl::semantics::evaluate<tyr::GroundTag>(renamed, context);
     EXPECT_EQ(rebuilt.rows().size(), 3);
     EXPECT_EQ(rebuilt.columns()[0].label, ColumnIndex(ygg::uint_t(renamed_column.value)));
@@ -844,7 +844,7 @@ void check_query_cache_across_states()
     auto builder = kr::dl::semantics::Builder();
     auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
-    auto& caches = storage.get_caches();
+    auto& caches = storage.caches();
     auto empty_arguments = urd::data<kr::dl::semantics::CallArguments>();
     auto registers = urd::data<kr::dl::semantics::RegisterValues>();
     registers.concept_values.resize(1);
@@ -909,7 +909,7 @@ void check_query_cache_across_states()
                                                                 denotations.insert(empty_arguments).first,
                                                                 denotations.insert(registers).first);
     storage.reset_dynamic();
-    EXPECT_TRUE(caches.get_queries(false).empty());
+    EXPECT_TRUE(caches.queries(false).empty());
     EXPECT_EQ(caches.template size<kr::dl::NumericalTag>(false), 0);
     EXPECT_TRUE(caches.find_query(true, fixed).has_value());
     EXPECT_TRUE(caches.find(true, fixed_count).has_value());
@@ -925,11 +925,11 @@ void check_query_cache_across_states()
     for (size_t i = 0; i < 16; ++i)
     {
         storage.reset_dynamic();
-        EXPECT_EQ(storage.get_denotation_repository(false).template size<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(), 0);
+        EXPECT_EQ(storage.denotation_repository(false).template size<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(), 0);
         EXPECT_EQ(static_value.values().bits().storage_bits().count(), 2);
         const auto value = kr::dl::semantics::evaluate<Kind>(dynamic_role, i % 2 == 0 ? context : next);
         EXPECT_EQ(value.values().bits().storage_bits().count(), i % 2 == 0 ? 4 : 3);
-        EXPECT_EQ(storage.get_denotation_repository(false).template size<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(), 1);
+        EXPECT_EQ(storage.denotation_repository(false).template size<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(), 1);
         EXPECT_EQ(denotations.template size<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(), 0);
     }
 
@@ -938,12 +938,12 @@ void check_query_cache_across_states()
     auto persistent_memo = kr::dl::semantics::DenotationCaches {};
     auto persistent = persistent_context(context, persistent_memo, denotations, storage);
     const auto retained = kr::dl::semantics::evaluate<Kind>(dynamic_role, persistent);
-    EXPECT_EQ(storage.get_denotation_repository(false).template size<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(), 0);
+    EXPECT_EQ(storage.denotation_repository(false).template size<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(), 0);
     EXPECT_FALSE(caches.find(false, dynamic_role).has_value());
     const auto source_value = kr::dl::semantics::evaluate<Kind>(dynamic_role, context);
     auto target_storage = kr::dl::semantics::EvaluationStorage(denotations);
-    EXPECT_NE(&target_storage.get_denotation_repository(false), &storage.get_denotation_repository(false));
-    EXPECT_NE(&storage.get_denotation_repository(false), &storage.get_denotation_repository(true));
+    EXPECT_NE(&target_storage.denotation_repository(false), &storage.denotation_repository(false));
+    EXPECT_NE(&storage.denotation_repository(false), &storage.denotation_repository(true));
     auto target_context =
         kr::dl::semantics::StateEvaluationContext<Kind>(successors.front().state(), builder, target_storage, next.arguments(), next.registers());
     EXPECT_EQ(kr::dl::semantics::evaluate<Kind>(dynamic_role, target_context).values().bits().storage_bits().count(), 3);
@@ -954,17 +954,17 @@ void check_query_cache_across_states()
     EXPECT_EQ(retained.values().bits().storage_bits().count(), 4);
 
     storage.reset_all();
-    EXPECT_TRUE(caches.get_queries(true).empty());
+    EXPECT_TRUE(caches.queries(true).empty());
     EXPECT_EQ(caches.template size<kr::dl::NumericalTag>(true), 0);
-    EXPECT_TRUE(caches.get_queries(false).empty());
+    EXPECT_TRUE(caches.queries(false).empty());
     EXPECT_EQ(caches.template size<kr::dl::NumericalTag>(false), 0);
-    EXPECT_EQ(storage.get_denotation_repository(false).template size<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(), 0);
-    EXPECT_EQ(storage.get_denotation_repository(true).template size<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(), 0);
+    EXPECT_EQ(storage.denotation_repository(false).template size<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(), 0);
+    EXPECT_EQ(storage.denotation_repository(true).template size<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(), 0);
     EXPECT_EQ(retained.values().bits().storage_bits().count(), 4);
     // A full clear releases the cached rows as well; reevaluation rebuilds them.
     EXPECT_TRUE(check_mixed_joins(context));
     storage.reset_all();
-    EXPECT_TRUE(caches.get_queries(false).empty());
+    EXPECT_TRUE(caches.queries(false).empty());
     EXPECT_EQ(caches.template size<kr::dl::NumericalTag>(false), 0);
 }
 
@@ -978,7 +978,7 @@ void check_query_cache_across_bindings()
     auto builder = kr::dl::semantics::Builder();
     auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
-    auto& caches = storage.get_caches();
+    auto& caches = storage.caches();
     auto empty_arguments = urd::data<kr::dl::semantics::CallArguments>();
     auto registers = urd::data<kr::dl::semantics::RegisterValues>();
     registers.concept_values.resize(1);
@@ -1199,7 +1199,7 @@ void check_query_object_views()
     const auto raw = std::vector { constant.index(), local.index() };
     const auto result = kr::dl::semantics::evaluate<Kind>(query, context);
     ASSERT_EQ(result.rows().size(), 1);
-    EXPECT_EQ(&result.context(), &storage.get_denotation_repository(true).get_relation_repository());
+    EXPECT_EQ(&result.context(), &storage.denotation_repository(true).relation_repository());
     // Rows hold raw object indices; the relation repository cannot resolve them.
     const auto row = result.row(0);
     static_assert(std::same_as<decltype(ygg::decode_value<ygg::uint_t>(row.value(0))), ygg::uint_t>);
@@ -1511,7 +1511,7 @@ TEST(RunirQueries, CachedRenameSharesRowsWithoutChangingSchemasAndHandlesNullary
     auto builder = kr::dl::semantics::Builder();
     auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
     auto storage = kr::dl::semantics::EvaluationStorage(denotations);
-    auto& caches = storage.get_caches();
+    auto& caches = storage.caches();
     auto empty_arguments = urd::data<kr::dl::semantics::CallArguments>();
     auto registers = urd::data<kr::dl::semantics::RegisterValues>();
     registers.concept_values.resize(1);
@@ -1593,7 +1593,7 @@ TEST(RunirQueries, QueryResultIdentityIncludesOrderedSchemaAndUnorderedRows)
 {
     const auto search = query_search_context<tyr::GroundTag>();
     auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
-    auto& repository = denotations.get_relation_repository();
+    auto& repository = denotations.relation_repository();
     auto dl_builder = kr::dl::semantics::Builder();
     using Row = std::array<ObjectIndex, 2>;
     const auto intern = [&](std::array<ColumnIndex, 2> columns, std::array<Row, 2> rows)
@@ -1603,7 +1603,7 @@ TEST(RunirQueries, QueryResultIdentityIncludesOrderedSchemaAndUnorderedRows)
                                                   ygg::ColumnLayout { columns[1], ygg::type_id<urd::index<tyr::formalism::Object>> } });
         for (const auto& row : rows)
             result->insert(std::array<ygg::Value, 2> { ygg::encode_value<ygg::uint_t>(row[0].value), ygg::encode_value<ygg::uint_t>(row[1].value) });
-        return denotations.get_relation_repository().view(urd::copy(result->view(), denotations.get_relation_repository(), dl_builder.relations()));
+        return denotations.relation_repository().view(urd::copy(result->view(), denotations.relation_repository(), dl_builder.relations()));
     };
     const auto columns = std::array<ColumnIndex, 2> { ColumnIndex(0), ColumnIndex(1) };
     const auto rows = std::array<Row, 2> { Row { ObjectIndex(2), ObjectIndex(3) }, Row { ObjectIndex(4), ObjectIndex(5) } };

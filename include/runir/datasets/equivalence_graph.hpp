@@ -50,9 +50,7 @@ struct data<runir::datasets::EquivalenceVertexLabel>
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"state_graph_index", &data::state_graph_index>, urd::field<"state_vertex_index", &data::state_vertex_index>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::state_graph_index, &data::state_vertex_index> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 };
 
 template<>
@@ -102,18 +100,7 @@ struct data<runir::datasets::AnnotatedEquivalenceVertexLabel>
                            urd::field<"is_unsolvable", &data::is_unsolvable>> {};
     }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept
-    {
-        return urd::Members<&data::state_graph_index,
-                            &data::state_vertex_index,
-                            &data::goal_distance,
-                            &data::is_initial,
-                            &data::is_goal,
-                            &data::is_alive,
-                            &data::is_unsolvable> {};
-    }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 };
 
 template<>
@@ -139,9 +126,7 @@ struct data<runir::datasets::EquivalenceEdgeLabel>
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"state_graph_index", &data::state_graph_index>, urd::field<"state_edge_index", &data::state_edge_index>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::state_graph_index, &data::state_edge_index> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 };
 }  // namespace urd
 

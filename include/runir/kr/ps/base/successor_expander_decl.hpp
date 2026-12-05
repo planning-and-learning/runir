@@ -31,10 +31,10 @@ public:
 
     SuccessorExpander(runir::kr::TaskContext<Kind>& task_context, SketchView sketch) : m_task_context(&task_context), m_rules(task_context, sketch) {}
 
-    auto& get_environment() noexcept { return m_rules.get_environment(); }
+    auto& environment() noexcept { return m_rules.environment(); }
 
     /// The task context it expands in: its state repository stores the successors' nodes (LabeledPlanningNode::pack).
-    [[nodiscard]] runir::kr::TaskContext<Kind>& get_task_context() const noexcept { return *m_task_context; }
+    [[nodiscard]] runir::kr::TaskContext<Kind>& task_context() const noexcept { return *m_task_context; }
 
     /// Call emit(successor, rule) for each successor permitted by its first matching rule.
     /// emit returning false or stop returning true ends enumeration; stop is also checked for rejected candidates.

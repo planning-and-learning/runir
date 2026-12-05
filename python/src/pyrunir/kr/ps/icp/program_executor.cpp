@@ -91,8 +91,8 @@ void bind_execution_types(nb::module_& m, const char* prefix)
             nb::keep_alive<0, 2>())
         .def("reset_source", &Environment::reset_source)
         .def("reset_target", &Environment::reset_target)
-        .def("get_dl_caches", &Environment::get_dl_caches, nb::rv_policy::reference_internal)
-        .def("get_dl_target_caches", &Environment::get_dl_target_caches, nb::rv_policy::reference_internal);
+        .def("dl_caches", &Environment::dl_caches, nb::rv_policy::reference_internal)
+        .def("dl_target_caches", &Environment::dl_target_caches, nb::rv_policy::reference_internal);
 
     bind_feature_evaluation<Kind, runir::kr::dl::ConceptTag>(m);
     bind_feature_evaluation<Kind, runir::kr::dl::RoleTag>(m);
@@ -130,10 +130,10 @@ void bind_execution_types(nb::module_& m, const char* prefix)
         .def_rw("max_time", &Options::max_time);
 
     nb::class_<Step>(m, (std::string(prefix) + "ProgramExecutionStep").c_str())
-        .def_prop_ro("status", &Step::get_status_name)
-        .def_prop_ro("target", &Step::get_target, nb::keep_alive<0, 1>())
-        .def_prop_ro("state_transition", &Step::get_state_transition, nb::keep_alive<0, 1>())
-        .def_prop_ro("rule", &Step::get_rule, nb::keep_alive<0, 1>())
+        .def_prop_ro("status", &Step::status_name)
+        .def_ro("target", &Step::target)
+        .def_ro("state_transition", &Step::state_transition)
+        .def_ro("rule", &Step::rule)
         .def_ro("planning_successor", &Step::planning_successor, nb::rv_policy::reference_internal);
 
     nb::class_<Expander>(m, (std::string(prefix) + "SuccessorExpander").c_str())

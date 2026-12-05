@@ -40,9 +40,9 @@ public:
 
     void clear_delta() noexcept { m_delta.clear(); }
 
-    [[nodiscard]] const auto& get_builder() const noexcept { return m_result; }
+    [[nodiscard]] const auto& builder() const noexcept { return m_result; }
 
-    [[nodiscard]] const auto& get_delta() const noexcept { return m_delta; }
+    [[nodiscard]] const auto& delta() const noexcept { return m_delta; }
 
     [[nodiscard]] size_t size() const { return result().values().bits().storage_bits().count(); }
 
@@ -109,8 +109,7 @@ public:
             row);
     }
 
-    [[nodiscard]] DenotationBuilderView<Category> get_result(const DenotationRepository& repository) const noexcept
-    { return urd::resolve(m_result, repository); }
+    [[nodiscard]] DenotationBuilderView<Category> result(const DenotationRepository& repository) const noexcept { return urd::resolve(m_result, repository); }
 };
 
 template<BooleanOrNumericalTag Category>
@@ -128,7 +127,7 @@ public:
 
     void clear_delta() noexcept { m_changed = false; }
 
-    [[nodiscard]] const auto& get_builder() const noexcept { return m_result; }
+    [[nodiscard]] const auto& builder() const noexcept { return m_result; }
 
     [[nodiscard]] auto get_value() const noexcept { return m_result.value; }
 
@@ -144,8 +143,7 @@ public:
         m_result.get() = value;
     }
 
-    [[nodiscard]] DenotationBuilderView<Category> get_result(const DenotationRepository& repository) const noexcept
-    { return urd::resolve(m_result, repository); }
+    [[nodiscard]] DenotationBuilderView<Category> result(const DenotationRepository& repository) const noexcept { return urd::resolve(m_result, repository); }
 };
 
 }  // namespace runir::kr::dl::semantics::incremental::detail

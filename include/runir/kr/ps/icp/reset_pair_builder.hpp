@@ -8,8 +8,8 @@
 #include "runir/kr/ps/icp/reset_pair_data.hpp"
 #include "runir/kr/ps/icp/reset_pair_view.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 
 namespace urd
 {
@@ -22,8 +22,6 @@ struct builder<runir::kr::ps::icp::ResetPair, C>
     urd::child<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::ConceptTag>, C> after;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"before", &builder::before>, urd::field<"after", &builder::after>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 }  // namespace urd

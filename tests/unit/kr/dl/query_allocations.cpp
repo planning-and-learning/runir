@@ -115,7 +115,7 @@ TEST(RunirQueries, WarmedExtFeatureEvaluationAllocatesAndFreesNothing)
     {
         auto borrowed = kr::dl::semantics::StateEvaluationContext<tyr::GroundTag>(initial.state(), builder, storage, argument_values, register_values);
         auto copied = borrowed;
-        valid &= &copied.get_workspace() == &builder.get_workspace();
+        valid &= &copied.workspace() == &builder.workspace();
         valid &= copied.arguments() == argument_values;
         urd::visit_view(copied.registers(),
                         [&](const auto& values)
@@ -154,9 +154,9 @@ TEST(RunirQueries, WarmedIncrementalQueryEvaluationAllocatesAndFreesNothing)
     auto projection = runir::kr::database::incremental::ProjectionEvaluator(layer, projected.plan());
     auto workspace = runir::kr::database::Workspace {};
     leaf.initialize<tyr::GroundTag>(initial.state());
-    projection.initialize(leaf.get_result(), workspace);
-    ASSERT_EQ(leaf.get_result().rows().size(), 4);
-    ASSERT_EQ(projection.get_result().rows().size(), 2);
+    projection.initialize(leaf.result(), workspace);
+    ASSERT_EQ(leaf.result().rows().size(), 4);
+    ASSERT_EQ(projection.result().rows().size(), 2);
 
     auto registers = urd::data<kr::dl::semantics::RegisterValues> {};
     auto register_denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
@@ -179,7 +179,7 @@ TEST(RunirQueries, WarmedIncrementalQueryEvaluationAllocatesAndFreesNothing)
     const auto arguments = denotations.insert(argument_data).first;
     const auto register_values = denotations.insert(registers).first;
     auto context = kr::dl::semantics::StateEvaluationContext<tyr::GroundTag>(initial.state(), builder, storage, arguments, register_values);
-    ASSERT_EQ(graph.initialize(context).get_result().rows().size(), 2);
+    ASSERT_EQ(graph.initialize(context).result().rows().size(), 2);
 
     // Build completed planning transitions before tracking evaluation allocations.
     auto changes = std::array<kr::dl::semantics::incremental::Delta, 4> {};
@@ -213,19 +213,19 @@ TEST(RunirQueries, WarmedIncrementalQueryEvaluationAllocatesAndFreesNothing)
     };
     const auto apply = [&](const auto& change, size_t target, size_t rows, size_t projected_rows, bool adding)
     {
-        const auto previous_size = projection.get_result().rows().size();
+        const auto previous_size = projection.result().rows().size();
         leaf.update(change.added.fluent_atoms, change.removed.fluent_atoms);
-        const auto& delta = leaf.get_delta();
+        const auto& delta = leaf.delta();
         projection.update(delta.change(), workspace);
         auto graph_state = graph.update(contexts[target], change, workspace);
-        const auto& projected_delta = projection.get_delta();
-        const auto [graph_added, graph_removed] = graph_state.get_delta().change();
+        const auto& projected_delta = projection.delta();
+        const auto [graph_added, graph_removed] = graph_state.delta().change();
         const auto [projected_added, projected_removed] = projected_delta.change();
-        return leaf.get_result().rows().size() == rows && delta.added->view().rows().size() == static_cast<size_t>(adding)
-               && delta.removed->view().rows().size() == static_cast<size_t>(!adding) && projection.get_result().rows().size() == projected_rows
+        return leaf.result().rows().size() == rows && delta.added->view().rows().size() == static_cast<size_t>(adding)
+               && delta.removed->view().rows().size() == static_cast<size_t>(!adding) && projection.result().rows().size() == projected_rows
                && projected_delta.added->view().rows().size() == (adding ? projected_rows - previous_size : 0)
                && projected_delta.removed->view().rows().size() == (adding ? 0 : previous_size - projected_rows)
-               && same_rows(graph_state.get_result(), projection.get_result()) && same_rows(graph_added, projected_added)
+               && same_rows(graph_state.result(), projection.result()) && same_rows(graph_added, projected_added)
                && same_rows(graph_removed, projected_removed);
     };
     const auto cycle = [&]
@@ -309,17 +309,17 @@ TEST(RunirQueries, WarmedIncrementalDlEvaluationAllocatesAndFreesNothing)
 
     auto evaluation = kr::dl::semantics::incremental::IncrementalEvaluation<tyr::GroundTag>(*search->task, roots);
     const auto& graph = evaluation.graph();
-    const auto source_id = graph.get_index(source);
-    const auto edge_id = graph.get_index(edge);
-    const auto source_count_id = graph.get_index(source_count);
-    const auto edge_count_id = graph.get_index(edge_count);
-    const auto distance_id = graph.get_index(distance);
-    const auto self_distance_id = graph.get_index(self_distance);
-    const auto closure_id = graph.get_index(closure);
-    const auto nonempty_id = graph.get_index(nonempty);
-    const auto projected_id = graph.get_index(projected);
-    const auto projected_role_id = graph.get_index(projected_role);
-    const auto query_count_id = graph.get_index(query_count);
+    const auto source_id = graph.index(source);
+    const auto edge_id = graph.index(edge);
+    const auto source_count_id = graph.index(source_count);
+    const auto edge_count_id = graph.index(edge_count);
+    const auto distance_id = graph.index(distance);
+    const auto self_distance_id = graph.index(self_distance);
+    const auto closure_id = graph.index(closure);
+    const auto nonempty_id = graph.index(nonempty);
+    const auto projected_id = graph.index(projected);
+    const auto projected_role_id = graph.index(projected_role);
+    const auto query_count_id = graph.index(query_count);
 
     // Registers being built: each context reads its own builder (no copy).
     auto registers = std::array<urd::builder<kr::dl::semantics::RegisterValues, runir::kr::dl::semantics::DenotationRepository>, 3> {};
@@ -380,11 +380,11 @@ TEST(RunirQueries, WarmedIncrementalDlEvaluationAllocatesAndFreesNothing)
             evaluator.initialize(context);
         auto state = evaluation.enter(context);
         for (const auto& root : roots)
-            std::visit([&](auto expression) { (void) state.evaluate(graph.get_index(expression)); }, root);
+            std::visit([&](auto expression) { (void) state.evaluate(graph.index(expression)); }, root);
     };
     initialize();
     auto workspace = runir::kr::database::Workspace {};
-    // Enters state `target_index` by `delta`. Every read root is updated from the delta: get_delta(), delta() and changed()
+    // Enters state `target_index` by `delta`. Every read root is updated from the delta: delta(), delta() and changed()
     // throw otherwise.
     const auto apply = [&](const auto& delta, size_t target_index, size_t members, size_t register_members)
     {
@@ -395,13 +395,13 @@ TEST(RunirQueries, WarmedIncrementalDlEvaluationAllocatesAndFreesNothing)
         for (size_t i = 0; i < concepts.size(); ++i)
         {
             auto state = concepts[i].update(target_context, delta, workspace);
-            (void) state.get_delta();
+            (void) state.delta();
             valid &= state.size() == concept_sizes[i];
         }
         for (size_t i = 0; i < roles.size(); ++i)
         {
             auto state = roles[i].update(target_context, delta, workspace);
-            (void) state.get_delta();
+            (void) state.delta();
             valid &= state.size() == role_sizes[i];
         }
         for (size_t i = 0; i < numericals.size(); ++i)
@@ -411,8 +411,8 @@ TEST(RunirQueries, WarmedIncrementalDlEvaluationAllocatesAndFreesNothing)
             auto boolean = booleans[i].update(target_context, delta, workspace);
             (void) numerical.changed();
             (void) boolean.changed();
-            valid &= numerical.get_result().value() == expected;
-            valid &= boolean.get_result().value() == (expected != 0);
+            valid &= numerical.result().value() == expected;
+            valid &= boolean.result().value() == (expected != 0);
         }
         auto graph_state = evaluation.enter(target_context, delta, workspace);
         const auto infinity = std::numeric_limits<ygg::uint_t>::max();
@@ -469,7 +469,7 @@ TEST(RunirQueries, QueryResultResetReusesCistaSchemaAndRowCapacity)
     const auto directory = std::filesystem::path(__FILE__).parent_path() / "../../../support/data/kr/dl/query";
     const auto search = make_ground_context(directory / "domain.pddl", directory / "task.pddl");
     auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
-    auto& repository = denotations.get_relation_repository();
+    auto& repository = denotations.relation_repository();
     auto dl_builder = kr::dl::semantics::Builder();
     const auto columns = std::array { ygg::ColumnLayout { ColumnIndex(0), ygg::type_id<urd::index<tyr::formalism::Object>> },
                                       ygg::ColumnLayout { ColumnIndex(1), ygg::type_id<urd::index<tyr::formalism::Object>> } };
@@ -480,7 +480,7 @@ TEST(RunirQueries, QueryResultResetReusesCistaSchemaAndRowCapacity)
     for (ygg::uint_t i = 0; i < 32; ++i)
         result->insert(std::array<ygg::Value, 2> { ygg::encode_value<ygg::uint_t>(i), ygg::encode_value<ygg::uint_t>(static_cast<ygg::uint_t>(i + 1)) });
     const auto* slot = result.get();
-    const auto stored = denotations.get_relation_repository().view(urd::copy(result->view(), denotations.get_relation_repository(), dl_builder.relations()));
+    const auto stored = denotations.relation_repository().view(urd::copy(result->view(), denotations.relation_repository(), dl_builder.relations()));
     const auto* stored_schema_buffer = stored.columns().data();
     const auto* stored_row_buffer = stored.row(0).values().data();
     const auto* stored_row_indices = stored.rows().base().data();
@@ -497,7 +497,7 @@ TEST(RunirQueries, QueryResultResetReusesCistaSchemaAndRowCapacity)
         reused &= next.get() == slot;
         for (ygg::uint_t i = 0; i < 32; ++i)
             next->insert(std::array<ygg::Value, 2> { ygg::encode_value<ygg::uint_t>(i), ygg::encode_value<ygg::uint_t>(static_cast<ygg::uint_t>(i + 1)) });
-        const auto value = denotations.get_relation_repository().view(urd::copy(next->view(), denotations.get_relation_repository(), dl_builder.relations()));
+        const auto value = denotations.relation_repository().view(urd::copy(next->view(), denotations.relation_repository(), dl_builder.relations()));
         reused &= value.columns().data() == stored_schema_buffer;
         reused &= value.row(0).values().data() == stored_row_buffer;
         reused &= value.rows().base().data() == stored_row_indices;
@@ -514,7 +514,7 @@ TEST(RunirQueries, LargeWarmedQueryResultTablesResetWithoutAllocations)
     const auto directory = std::filesystem::path(__FILE__).parent_path() / "../../../support/data/kr/dl/query";
     const auto search = make_ground_context(directory / "domain.pddl", directory / "task.pddl");
     auto denotations = kr::dl::semantics::DenotationRepository(search->task->repository());
-    auto& repository = denotations.get_relation_repository();
+    auto& repository = denotations.relation_repository();
     auto dl_builder = kr::dl::semantics::Builder();
     const auto columns = std::array { ygg::ColumnLayout { ColumnIndex(0), ygg::type_id<urd::index<tyr::formalism::Object>> },
                                       ygg::ColumnLayout { ColumnIndex(1), ygg::type_id<urd::index<tyr::formalism::Object>> } };
@@ -534,8 +534,7 @@ TEST(RunirQueries, LargeWarmedQueryResultTablesResetWithoutAllocations)
                 std::array<ygg::Value, 2> { ygg::encode_value<ygg::uint_t>(object.value), ygg::encode_value<ygg::uint_t>(static_cast<ygg::uint_t>(1)) });
             owner->insert(
                 std::array<ygg::Value, 2> { ygg::encode_value<ygg::uint_t>(object.value), ygg::encode_value<ygg::uint_t>(static_cast<ygg::uint_t>(2)) });
-            const auto value =
-                denotations.get_relation_repository().view(urd::copy(owner->view(), denotations.get_relation_repository(), dl_builder.relations()));
+            const auto value = denotations.relation_repository().view(urd::copy(owner->view(), denotations.relation_repository(), dl_builder.relations()));
             const auto alias = kr::dl::semantics::rename(denotations, value, aliases, dl_builder);
             valid &= value.rows().size() == 2 && alias.rows().size() == 2 && ObjectIndex(ygg::decode_value<ygg::uint_t>(value.row(0).value(0))) == object;
             valid &= std::ranges::equal(value.rows(), alias.rows());
@@ -544,8 +543,7 @@ TEST(RunirQueries, LargeWarmedQueryResultTablesResetWithoutAllocations)
                 std::array<ygg::Value, 2> { ygg::encode_value<ygg::uint_t>(object.value), ygg::encode_value<ygg::uint_t>(static_cast<ygg::uint_t>(2)) });
             duplicate->insert(
                 std::array<ygg::Value, 2> { ygg::encode_value<ygg::uint_t>(object.value), ygg::encode_value<ygg::uint_t>(static_cast<ygg::uint_t>(1)) });
-            valid &= denotations.get_relation_repository().view(urd::copy(duplicate->view(), denotations.get_relation_repository(), dl_builder.relations()))
-                     == value;
+            valid &= denotations.relation_repository().view(urd::copy(duplicate->view(), denotations.relation_repository(), dl_builder.relations())) == value;
             valid &= kr::dl::semantics::rename(denotations, value, aliases, dl_builder) == alias;
         }
         valid &= repository.template size<ygg::Relation<ygg::Schema>>() == 1024;

@@ -90,7 +90,7 @@ auto program(const kr::TaskContextPtr<Kind>& context, const std::string& text)
 template<tyr::TaskKind Kind, kr::dl::semantics::EvaluationPolicyConcept<Kind> EvaluationPolicy>
 auto initial(kr::ps::icp::SuccessorExpander<Kind, EvaluationPolicy>& expander)
 {
-    auto& search = *expander.get_task_context()->search_context;
+    auto& search = *expander.task_context()->search_context;
     const auto node = runir::datasets::initial_node(search);
     const tyr::planning::StateBuilderView<Kind>& state = node.state();  // read as the borrowed view
     return expander.initial_state(state);

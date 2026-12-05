@@ -115,7 +115,10 @@ def _check_successor_callbacks(
     assert expander.for_each_successor(state, statistics, emit, lambda: False) is True
     generated = len(expected)
     assert statistics.num_generated == generated
-    assert Counter((str(step.label()), step.node().state().index()) for step, _ in actual) == Counter(
+    # An emitted successor's state is interned (State): its index.
+    emitted = [(str(step.label()), step.node().state()) for step, _ in actual]
+    assert all(isinstance(state, State) for _, state in emitted)
+    assert Counter((label, state.index()) for label, state in emitted if isinstance(state, State)) == Counter(
         (str(step.label()), step.node().state().pack().index()) for step in accepted
     )
     assert all(expander.matching_rule(state, step.node().state().unpack()) == rule for step, rule in actual)
@@ -176,7 +179,7 @@ def test_france_et_al_aaai2021_policy_executor_for_gripper_task(
     assert task_context.search_context is search_context
     planning_domain = gripper_planning_domain
 
-    _dl_repository = task_context.domain_context.base_repository.get_dl_repository()
+    _dl_repository = task_context.domain_context.base_repository.dl_repository()
     sketch_repository = task_context.domain_context.base_repository
     empty_sketch = SketchFactory.create_empty(sketch_repository)
     empty_sketch_description = str(empty_sketch)
@@ -281,7 +284,7 @@ def test_france_et_al_aaai2021_policy_executor_for_gripper_task(
     assert search_result.open_states == []
     assert search_result.cycle == []
 
-    classifier_dl_repository = task_context.domain_context.uns_repository.get_dl_repository()
+    classifier_dl_repository = task_context.domain_context.uns_repository.dl_repository()
     classifier_repository = task_context.domain_context.uns_repository
     classifier = parse_classifier(read_fixture("kr/uns/always.classifier"), planning_domain, classifier_repository)
     classifier_feature = classifier.features()[0]

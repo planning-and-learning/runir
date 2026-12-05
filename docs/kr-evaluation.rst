@@ -83,7 +83,7 @@ Storage and lifetime
   use its caches and repositories. Create new storage for another planning task.
 - The semantic ``Builder`` (``semantics/builder.hpp``) owns pooled builders and the evaluation workspace, and keeps
   their buffers across evaluations. ``checkout<T>(builder)`` gives cleared pooled ``Data`` with its buffers;
-  ``get_data<T>()`` gives raw ``Data``, and ``get_builder<T>(...)`` initializes a mutable denotation or relation
+  ``get_data<T>()`` gives raw ``Data``, and ``builder<T>(...)`` initializes a mutable denotation or relation
   builder.
 
 .. code:: python
@@ -165,7 +165,7 @@ contexts themselves.
 - **Query identity** is the ordered numeric column schema and the row set: equal schemas and rows share a result
   whatever constructor repository or insertion order produced them, and variable names stay on the expressions.
   Iteration follows interned row indices.
-- **Relation storage.** ``DenotationRepository::get_relation_repository()`` is the Yggdrasil relation storage
+- **Relation storage.** ``DenotationRepository::relation_repository()`` is the Yggdrasil relation storage
   (``pyyggdrasil.formalism.RelationRepository`` in Python, with ``RelationView`` results). Clear the expression
   caches before clearing or reusing a constructor repository; interned query results own their schemas and rows and
   stay valid.

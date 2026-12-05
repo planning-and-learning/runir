@@ -8,8 +8,8 @@
 #include "runir/kr/ps/feature_view.hpp"
 
 #include <optional>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -25,8 +25,6 @@ struct builder<runir::kr::ps::Feature<Family, FeatureTag>, C>
     std::variant<urd::child<runir::kr::ps::ConcreteFeature<Family, FeatureTag>, C>> variant;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"variant", &builder::variant>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::variant> {}; }
 };
 
 }  // namespace urd

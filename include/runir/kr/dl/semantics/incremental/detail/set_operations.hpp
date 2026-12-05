@@ -587,9 +587,9 @@ void update_set(Tag,
     workspace.clear_rows();
     // Read all dirty predecessors from the old closure before modifying it.
     mark_sources(workspace, delta);
-    mark_predecessors(workspace, output.get_result(*workspace.denotations), delta);
+    mark_predecessors(workspace, output.result(*workspace.denotations), delta);
     evaluate_rows(Tag {},
-                  output.get_builder(),
+                  output.builder(),
                   role,
                   workspace,
                   [&](auto source, auto row) { output.update_row(source, row, role.context().template get<tyr::formalism::Repository>()); });

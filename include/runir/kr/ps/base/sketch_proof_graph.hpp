@@ -57,10 +57,7 @@ struct data<runir::kr::ps::base::SketchProofVertexLabel<Kind>>
                            urd::field<"is_unsolvable", &data::is_unsolvable>> {};
     }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept
-    { return urd::Members<&data::state, &data::is_initial, &data::is_goal, &data::is_alive, &data::is_unsolvable> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 };
 
 template<>
@@ -81,9 +78,7 @@ struct data<runir::kr::ps::base::SketchProofEdgeLabel>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"action", &data::action>, urd::field<"rule", &data::rule>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::action, &data::rule> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 };
 }  // namespace urd
 

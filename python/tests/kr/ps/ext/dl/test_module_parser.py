@@ -396,7 +396,7 @@ def test_terminating_program_executes_and_proves_from_python() -> None:
     assert search_result.plan.length() == 2
     assert search_result.statistics.choice_depth == 0
 
-    classifier_dl_repository = task_context.domain_context.uns_repository.get_dl_repository()
+    classifier_dl_repository = task_context.domain_context.uns_repository.dl_repository()
     classifier_repository = task_context.domain_context.uns_repository
     classifier = parse_classifier(read_fixture("kr/uns/always.classifier"), planning_domain, classifier_repository)
     classified_options = ext.GroundProgramSearchOptions()
@@ -517,7 +517,7 @@ def test_lifted_executor_binding_reports_failure_status() -> None:
     lifted_task = Task(planning_task)
     search_context = LiftedTaskSearchContext(lifted_task, execution_context)
     task_context = LiftedTaskContext(DomainContext(planning_domain), search_context)
-    _dl_repository = task_context.domain_context.ext_repository.get_dl_repository()
+    _dl_repository = task_context.domain_context.ext_repository.dl_repository()
     repository = task_context.domain_context.ext_repository
 
     program = dl.parse_program(read_fixture("kr/ps/ext/execution/empty.program"), planning_domain, repository)
@@ -685,7 +685,7 @@ def test_successor_callbacks_stop_and_own_their_native_steps(kind: str) -> None:
 
 def test_ground_execution_views_own_their_task_and_program_contexts() -> None:
     task_context, planning_domain, _ground_task = _ground_context_and_domain()
-    dl_repository = task_context.domain_context.ext_repository.get_dl_repository()
+    dl_repository = task_context.domain_context.ext_repository.dl_repository()
     repository = task_context.domain_context.ext_repository
     program = dl.ModuleFactory.create_bonet_et_al_icaps2024_program(planning_domain, repository)
 
@@ -728,7 +728,7 @@ def test_lifted_execution_views_and_proof_labels_survive_owner_destruction(mode:
     lifted_task = Task(planning_task)
     search_context = LiftedTaskSearchContext(lifted_task, execution_context)
     task_context = LiftedTaskContext(DomainContext(planning_domain), search_context)
-    dl_repository = task_context.domain_context.ext_repository.get_dl_repository()
+    dl_repository = task_context.domain_context.ext_repository.dl_repository()
     repository = task_context.domain_context.ext_repository
     program = dl.parse_program(read_fixture("kr/ps/ext/execution/empty.program"), planning_domain, repository)
 

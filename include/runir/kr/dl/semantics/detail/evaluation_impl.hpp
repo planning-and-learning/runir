@@ -25,7 +25,7 @@ template<tyr::TaskKind Kind, typename Tag, StateEvaluationContextConcept<Kind> C
 auto evaluate_impl(urd::index_view<Concept<SemanticFamily, Tag>, C> constructor, Context& context) -> DenotationView<ConceptTag>
 {
     [[maybe_unused]] auto children = context.child_context();
-    auto& repository = context.get_denotation_repository();
+    auto& repository = context.denotation_repository();
     [[maybe_unused]] const auto num_objects = detail::num_objects<Kind>(context);
     auto result = detail::make_concept_builder<Kind>(context);
     auto result_bitset = result->get();
@@ -198,7 +198,7 @@ auto evaluate_impl(urd::index_view<Concept<SemanticFamily, Tag>, C> constructor,
         static_assert(false, "unhandled DL concept constructor tag in evaluate_impl");
     }
 
-    return repository.insert(*result, context.get_builder().records()).first;
+    return repository.insert(*result, context.builder().records()).first;
 }
 
 template<tyr::TaskKind Kind, typename Tag, StateEvaluationContextConcept<Kind> Context, typename C>
@@ -206,7 +206,7 @@ template<tyr::TaskKind Kind, typename Tag, StateEvaluationContextConcept<Kind> C
 auto evaluate_impl(urd::index_view<Role<SemanticFamily, Tag>, C> constructor, Context& context) -> DenotationView<RoleTag>
 {
     [[maybe_unused]] auto children = context.child_context();
-    auto& repository = context.get_denotation_repository();
+    auto& repository = context.denotation_repository();
     [[maybe_unused]] const auto num_objects = detail::num_objects<Kind>(context);
     auto result = detail::make_role_builder<Kind>(context);
 
@@ -281,7 +281,7 @@ auto evaluate_impl(urd::index_view<Role<SemanticFamily, Tag>, C> constructor, Co
     {
         const auto arg = evaluate<Kind>(constructor.operand(), children);
 
-        assign(*result, arg, context.get_builder().records());
+        assign(*result, arg, context.builder().records());
 
         for (ygg::uint_t mid = 0; mid < num_objects; ++mid)
         {
@@ -323,7 +323,7 @@ auto evaluate_impl(urd::index_view<Role<SemanticFamily, Tag>, C> constructor, Co
         static_assert(false, "unhandled DL role constructor tag in evaluate_impl");
     }
 
-    return repository.insert(*result, context.get_builder().records()).first;
+    return repository.insert(*result, context.builder().records()).first;
 }
 
 template<tyr::TaskKind Kind, typename Tag, StateEvaluationContextConcept<Kind> Context, typename C>
@@ -331,7 +331,7 @@ template<tyr::TaskKind Kind, typename Tag, StateEvaluationContextConcept<Kind> C
 auto evaluate_impl(urd::index_view<Boolean<SemanticFamily, Tag>, C> constructor, Context& context) -> DenotationView<BooleanTag>
 {
     [[maybe_unused]] auto children = context.child_context();
-    auto& repository = context.get_denotation_repository();
+    auto& repository = context.denotation_repository();
     bool result_value = false;
     if constexpr (is_atomic_state_tag_v<Tag>)
     {
@@ -373,8 +373,8 @@ auto evaluate_impl(urd::index_view<Boolean<SemanticFamily, Tag>, C> constructor,
         static_assert(false, "unhandled DL boolean constructor tag in evaluate_impl");
     }
 
-    auto result = context.get_builder().template get_builder<Denotation<BooleanTag>>(result_value);
-    return repository.insert(*result, context.get_builder().records()).first;
+    auto result = context.builder().template builder<Denotation<BooleanTag>>(result_value);
+    return repository.insert(*result, context.builder().records()).first;
 }
 
 template<tyr::TaskKind Kind, typename Tag, StateEvaluationContextConcept<Kind> Context, typename C>
@@ -382,7 +382,7 @@ template<tyr::TaskKind Kind, typename Tag, StateEvaluationContextConcept<Kind> C
 auto evaluate_impl(urd::index_view<Numerical<SemanticFamily, Tag>, C> constructor, Context& context) -> DenotationView<NumericalTag>
 {
     [[maybe_unused]] auto children = context.child_context();
-    auto& repository = context.get_denotation_repository();
+    auto& repository = context.denotation_repository();
     ygg::uint_t result_value = 0;
 
     if constexpr (std::same_as<Tag, CountTag>)
@@ -412,8 +412,8 @@ auto evaluate_impl(urd::index_view<Numerical<SemanticFamily, Tag>, C> constructo
         static_assert(false, "unhandled DL numerical constructor tag in evaluate_impl");
     }
 
-    auto result = context.get_builder().template get_builder<Denotation<NumericalTag>>(result_value);
-    return repository.insert(*result, context.get_builder().records()).first;
+    auto result = context.builder().template builder<Denotation<NumericalTag>>(result_value);
+    return repository.insert(*result, context.builder().records()).first;
 }
 
 template<tyr::TaskKind Kind, CategoryTag Category, StateEvaluationContextConcept<Kind> Context>
@@ -426,7 +426,7 @@ template<tyr::TaskKind Kind, CategoryTag Category, StateEvaluationContextConcept
 auto evaluate(ConstructorView<Category> constructor, Context& context) -> DenotationView<Category>
 {
     const auto is_static = constructor.is_static();
-    auto& caches = context.get_caches();
+    auto& caches = context.caches();
     if (const auto cached = caches.find(is_static, constructor))
         return *cached;
 
@@ -442,25 +442,25 @@ auto evaluate_impl(urd::index_view<Query<QueryRenameTag>, C> constructor, Contex
     const auto child = evaluate<Kind>(constructor.operand(), context);
     auto static_output = context.for_result(true);
     auto dynamic_output = context.for_result(false);
-    auto& static_denotations = static_output.get_denotation_repository();
-    auto& denotations = &child.context() == &static_denotations.get_relation_repository() ? static_denotations : dynamic_output.get_denotation_repository();
-    return rename(denotations, child, constructor.schema(), context.get_builder());
+    auto& static_denotations = static_output.denotation_repository();
+    auto& denotations = &child.context() == &static_denotations.relation_repository() ? static_denotations : dynamic_output.denotation_repository();
+    return rename(denotations, child, constructor.schema(), context.builder());
 }
 
 template<tyr::TaskKind Kind, typename Tag, typename C, StateEvaluationContextConcept<Kind> Context>
     requires(!std::same_as<Tag, void> && !std::same_as<Tag, QueryRenameTag>)
 auto evaluate_impl(urd::index_view<Query<Tag>, C> constructor, Context& context) -> QueryDenotationView
 {
-    auto result = context.get_workspace().get_scratch().draw(constructor.schema());
+    auto result = context.workspace().scratch().draw(constructor.schema());
     detail::evaluate_query<Kind>(constructor, context, *result);
-    auto& relations = context.get_denotation_repository().get_relation_repository();
-    return relations.view(urd::copy(result->view(), relations, context.get_builder().relations()));
+    auto& relations = context.denotation_repository().relation_repository();
+    return relations.view(urd::copy(result->view(), relations, context.builder().relations()));
 }
 
 template<tyr::TaskKind Kind, StateEvaluationContextConcept<Kind> Context, typename C>
 auto evaluate(urd::index_view<Query<>, C> constructor, Context& context) -> QueryDenotationView
 {
-    auto& caches = context.get_caches();
+    auto& caches = context.caches();
     if (const auto cached = caches.find_query(constructor.is_static(), constructor))
         return *cached;
 
@@ -481,7 +481,7 @@ auto evaluate_impl(urd::index_view<QueryProjection<Category>, C> constructor, Co
         const auto label = urd::index<ygg::Column>(columns.at(i).index().value);
         return static_cast<size_t>(std::ranges::find(schema, label, &ygg::ColumnLayout::label) - schema.begin());
     };
-    auto result = context.get_builder().template get_builder<Denotation<Category>>(detail::num_objects<Kind>(context));
+    auto result = context.builder().template builder<Denotation<Category>>(detail::num_objects<Kind>(context));
     if constexpr (std::same_as<Category, ConceptTag>)
     {
         auto bits = result->get();
@@ -498,7 +498,7 @@ auto evaluate_impl(urd::index_view<QueryProjection<Category>, C> constructor, Co
             result->get(urd::index<tyr::formalism::Object>(ygg::decode_value<ygg::uint_t>(row.value(source))))
                 .set(ygg::decode_value<ygg::uint_t>(row.value(target)));
     }
-    return context.get_denotation_repository().insert(*result, context.get_builder().records()).first;
+    return context.denotation_repository().insert(*result, context.builder().records()).first;
 }
 
 template<tyr::TaskKind Kind, StateEvaluationContextConcept<Kind> Context, typename C>
@@ -511,7 +511,7 @@ auto evaluate_impl(urd::index_view<Concept<SemanticFamily, RegisterTag>, C> cons
     if (object)
         result_bitset.set(ygg::uint_t(object.value().index().value));
 
-    return context.get_denotation_repository().insert(*result, context.get_builder().records()).first;
+    return context.denotation_repository().insert(*result, context.builder().records()).first;
 }
 
 template<tyr::TaskKind Kind, StateEvaluationContextConcept<Kind> Context, typename C>
@@ -526,7 +526,7 @@ auto evaluate_impl(urd::index_view<Role<SemanticFamily, RegisterTag>, C> constru
         result->get(pair.first.index()).set(ygg::uint_t(pair.second.index().value));
     }
 
-    return context.get_denotation_repository().insert(*result, context.get_builder().records()).first;
+    return context.denotation_repository().insert(*result, context.builder().records()).first;
 }
 
 template<tyr::TaskKind Kind, StateEvaluationContextConcept<Kind> Context, typename C>

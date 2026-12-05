@@ -180,21 +180,21 @@ public:
         apply(left_operand, right_operand);
     }
 
-    [[nodiscard]] ygg::FreeRelationBuilderView get_result() const&
+    [[nodiscard]] ygg::FreeRelationBuilderView result() const&
     {
         detail::require_initialized(m_initialized);
         return m_result->view();
     }
 
-    [[nodiscard]] ygg::FreeRelationBuilderView get_result() const&& = delete;
+    [[nodiscard]] ygg::FreeRelationBuilderView result() const&& = delete;
 
-    [[nodiscard]] const Delta& get_delta() const&
+    [[nodiscard]] const Delta& delta() const&
     {
         detail::require_initialized(m_initialized);
         return m_delta;
     }
 
-    [[nodiscard]] const Delta& get_delta() const&& = delete;
+    [[nodiscard]] const Delta& delta() const&& = delete;
 
     [[nodiscard]] size_t memory_usage() const
     {

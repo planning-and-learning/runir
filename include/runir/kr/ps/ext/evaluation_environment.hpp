@@ -105,9 +105,9 @@ public:
     EvaluationEnvironment& operator=(EvaluationEnvironment&&) = delete;
     ~EvaluationEnvironment() = default;
 
-    auto& get_dl_caches() noexcept { return m_dl_storage.get_caches(); }
+    auto& dl_caches() noexcept { return m_dl_storage.caches(); }
 
-    auto& get_dl_target_caches() noexcept { return m_dl_target_storage.get_caches(); }
+    auto& dl_target_caches() noexcept { return m_dl_target_storage.caches(); }
 
     void reset_source() noexcept
     {

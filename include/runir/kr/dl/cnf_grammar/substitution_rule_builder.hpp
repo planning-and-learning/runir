@@ -8,8 +8,8 @@
 #include "runir/kr/dl/cnf_grammar/substitution_rule_view.hpp"
 
 #include <optional>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -26,8 +26,6 @@ struct builder<runir::kr::dl::cnf_grammar::SubstitutionRule<Category>, C>
     urd::child<runir::kr::dl::cnf_grammar::NonTerminal<Category>, C> rhs;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"lhs", &builder::lhs>, urd::field<"rhs", &builder::rhs>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::lhs, &builder::rhs> {}; }
 };
 
 }  // namespace urd

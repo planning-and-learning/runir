@@ -108,7 +108,7 @@ struct BaseFeatureStorage
 {
     const BaseCustomRepository* repository;
 
-    [[nodiscard]] const auto& get_dl_repository() const { return repository->get<runir::kr::dl::ConstructorRepository>(); }
+    [[nodiscard]] const auto& dl_repository() const { return repository->get<runir::kr::dl::ConstructorRepository>(); }
 
     [[nodiscard]] std::size_t layer() const { return repository->layer(); }
 
@@ -124,7 +124,7 @@ struct BaseFeatureStorage
     template<typename T>
         requires ygg::formalism::SupportsSymbol<kr::dl::ConstructorRepository, T>
     [[nodiscard]] auto view(urd::index<T> index) const
-    { return get_dl_repository().view(index); }
+    { return dl_repository().view(index); }
 };
 
 template<typename Type, typename Repository, typename Context>

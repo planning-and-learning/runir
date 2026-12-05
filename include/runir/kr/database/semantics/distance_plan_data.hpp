@@ -51,10 +51,7 @@ struct urd::data<runir::kr::database::DistancePlan>
                            urd::field<"output_columns", &data::output_columns>> {};
     }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept
-    { return urd::Members<&data::source_columns, &data::edge_columns, &data::target_columns, &data::output_columns> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 };
 
 #endif

@@ -36,7 +36,7 @@ DenotationBuilder<Category>& assign(DenotationBuilder<Category>& destination, So
 [[nodiscard]] inline QueryDenotationView
 rename(DenotationRepository& repository, QueryDenotationView source, std::span<const ygg::ColumnLayout> labels, Builder& builder)
 {
-    auto& relations = repository.get_relation_repository();
+    auto& relations = repository.relation_repository();
     auto& storage = builder.relations();
     auto relation = storage.template scratch<ygg::Relation<ygg::Schema>>();
     relation->pool = source.pool().index();

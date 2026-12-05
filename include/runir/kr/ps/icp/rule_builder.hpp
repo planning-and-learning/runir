@@ -9,8 +9,8 @@
 #include "runir/kr/ps/icp/rule_view.hpp"
 
 #include <optional>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -40,8 +40,6 @@ struct builder<runir::kr::ps::icp::Rule<Kind>, C>
                            urd::field<"slot", &builder::slot>,
                            urd::field<"effects", &builder::effects>> {};
     }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 /// The builder of Rule: its record's members, each the counterpart of its record's.
@@ -69,8 +67,6 @@ struct builder<runir::kr::ps::icp::Rule<runir::kr::ps::icp::CruleTag>, C>
                            urd::field<"xconditions", &builder::xconditions>,
                            urd::field<"xeffects", &builder::xeffects>> {};
     }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 }  // namespace urd

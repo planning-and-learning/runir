@@ -38,8 +38,8 @@ Relation evaluate(View query, const urd::Store<urd::sequence<const Relation*>>& 
         bindings.push_back(borrow(*input));
     auto evaluator = runir::kr::database::QueryEvaluator(scratch(), runir::kr::database::compile_plan({ query }));
     evaluator.evaluate(bindings);
-    auto result = Relation(evaluator.get_result().columns());
-    runir::kr::database::assign(result, evaluator.get_result());
+    auto result = Relation(evaluator.result().columns());
+    runir::kr::database::assign(result, evaluator.result());
     return result;
 }
 
@@ -190,8 +190,8 @@ TEST(DatabaseRelaxation, RandomExpressionsAreOverApproximatedAndExactWhenKnown)
             continue;
         const auto all_known = relax(root, { true, true, true, true });
         ASSERT_TRUE(all_known->relaxation.queries[0].has_value());
-        EXPECT_TRUE(std::ranges::equal(columns_of(all_known->relaxation.queries[0].value()) | std::views::transform(&ygg::ColumnLayout::label),
-                                       labels_of(root)));
+        EXPECT_TRUE(
+            std::ranges::equal(columns_of(all_known->relaxation.queries[0].value()) | std::views::transform(&ygg::ColumnLayout::label), labels_of(root)));
         auto all = urd::Store<urd::sequence<const Relation*>>();
         for (const auto slot : all_known->relaxation.slots)
             all.push_back(&inputs[slot]);
@@ -291,8 +291,8 @@ TEST(DatabaseRelaxation, RootsShareOneInputNumbering)
     const auto plan = runir::kr::database::compile_plan({ relaxed->relaxation.queries[0].value(), relaxed->relaxation.queries[1].value() });
     auto evaluator = runir::kr::database::QueryEvaluator(scratch(), plan);
     evaluator.evaluate(std::array { borrow(inputs[0]), borrow(inputs[2]) });
-    EXPECT_EQ(evaluator.get_result(0).rows().size(), 1);
-    EXPECT_EQ(evaluator.get_result(1).rows().size(), 1);
+    EXPECT_EQ(evaluator.result(0).rows().size(), 1);
+    EXPECT_EQ(evaluator.result(1).rows().size(), 1);
 }
 
 TEST(DatabaseRelaxation, ProjectedAwayConjunctsAreTestedOnceByBoundEvaluation)

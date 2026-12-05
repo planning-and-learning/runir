@@ -10,8 +10,8 @@
 #include "runir/kr/ps/icp/reset_pair_builder.hpp"
 
 #include <optional>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -51,22 +51,6 @@ struct builder<runir::kr::ps::icp::Module, C>
                            urd::field<"memory_states", &builder::memory_states>,
                            urd::field<"memory_transitions", &builder::memory_transitions>,
                            urd::field<"reset_pairs", &builder::reset_pairs>> {};
-    }
-
-    static constexpr auto identifying_members() noexcept
-    {
-        return urd::Members<&builder::symbol,
-                            &builder::concept_registers,
-                            &builder::role_registers,
-                            &builder::concept_features,
-                            &builder::role_features,
-                            &builder::boolean_features,
-                            &builder::numerical_features,
-                            &builder::query_features,
-                            &builder::entry_memory_state,
-                            &builder::memory_states,
-                            &builder::memory_transitions,
-                            &builder::reset_pairs> {};
     }
 };
 

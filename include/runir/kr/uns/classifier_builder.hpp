@@ -8,8 +8,8 @@
 #include "runir/kr/uns/classifier_view.hpp"
 
 #include <optional>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -23,11 +23,9 @@ struct builder<runir::kr::uns::ClassifierLiteral, C>
 {
     urd::key<runir::kr::uns::ClassifierLiteral> index;
     std::variant<urd::child<runir::kr::ps::Feature<runir::kr::UnsFamilyTag, runir::kr::dl::BooleanTag>, C>> feature;
-    bool polarity = true;
+    bool polarity {};
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &builder::feature>, urd::field<"polarity", &builder::polarity>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::feature, &builder::polarity> {}; }
 };
 
 /// The builder of ClassifierClause: its record's members, each the counterpart of its record's.
@@ -38,8 +36,6 @@ struct builder<runir::kr::uns::ClassifierClause, C>
     std::vector<urd::child<runir::kr::uns::ClassifierLiteral, C>> literals;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"literals", &builder::literals>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::literals> {}; }
 };
 
 /// The builder of Classifier: its record's members, each the counterpart of its record's.
@@ -53,8 +49,6 @@ struct builder<runir::kr::uns::Classifier, C>
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"symbol", &builder::symbol>, urd::field<"features", &builder::features>, urd::field<"clauses", &builder::clauses>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::symbol, &builder::features, &builder::clauses> {}; }
 };
 
 }  // namespace urd

@@ -60,10 +60,7 @@ struct data<runir::kr::ps::ext::ModuleState>
                            urd::field<"arguments", &data::arguments>> {};
     }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept
-    { return urd::Members<&data::index, &data::mod, &data::memory_state, &data::registers, &data::arguments> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::ps::ext::ModuleState> key() const noexcept { return urd::key<runir::kr::ps::ext::ModuleState>(index); }
 };
@@ -93,9 +90,7 @@ struct data<runir::kr::ps::ext::CallStack>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"module_state", &data::module_state>, urd::field<"caller", &data::caller>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::module_state, &data::caller> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::ps::ext::CallStack> key() const noexcept { return urd::key<runir::kr::ps::ext::CallStack>(index); }
 };
@@ -131,9 +126,7 @@ struct data<runir::kr::ps::ext::ProgramState<Kind>>
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"state", &data::state>, urd::field<"module_state", &data::module_state>, urd::field<"call_stack", &data::call_stack>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::state, &data::module_state, &data::call_stack> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::ps::ext::ProgramState<Kind>> key() const noexcept { return urd::key<runir::kr::ps::ext::ProgramState<Kind>>(index); }
 };

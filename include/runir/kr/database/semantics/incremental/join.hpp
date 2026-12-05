@@ -107,10 +107,10 @@ public:
     template<RelationChange L, RelationChange R>
     void update(const L& left_operand, const R& right_operand, Workspace& workspace);
 
-    [[nodiscard]] ygg::FreeRelationBuilderView get_result() const&;
-    [[nodiscard]] ygg::FreeRelationBuilderView get_result() const&& = delete;
-    [[nodiscard]] const Delta& get_delta() const&;
-    [[nodiscard]] const Delta& get_delta() const&& = delete;
+    [[nodiscard]] ygg::FreeRelationBuilderView result() const&;
+    [[nodiscard]] ygg::FreeRelationBuilderView result() const&& = delete;
+    [[nodiscard]] const Delta& delta() const&;
+    [[nodiscard]] const Delta& delta() const&& = delete;
 
     /// Retained inputs, result, delta and indexes; excludes plan and caller workspace.
     [[nodiscard]] size_t memory_usage() const;

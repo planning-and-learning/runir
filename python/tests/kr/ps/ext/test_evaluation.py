@@ -291,8 +291,8 @@ def test_evaluation_restores_arguments_registers_and_owns_dependencies(
 
     environment = make_environment(task_context, program)
     references = sys.getrefcount(environment)
-    storage = environment.get_dl_caches()
-    target_storage = environment.get_dl_target_caches()
+    storage = environment.dl_caches()
+    target_storage = environment.dl_target_caches()
     assert storage is not target_storage
     assert sys.getrefcount(environment) > references
     del storage, target_storage
@@ -730,10 +730,14 @@ def test_initial_goal_classifier_and_zero_time_results(
         initial = initial_node(context)
         if isinstance(start, ground.NodeBuilderView | ground.OwnedNodeBuilderView):
             assert isinstance(initial, ground.OwnedNodeBuilderView)
-            assert start.state().pack() == initial.state().unpack().pack()
+            start_state = start.state()
+            assert isinstance(start_state, ground.StateBuilderView)
+            assert start_state.pack() == initial.state().unpack().pack()
         else:
             assert isinstance(initial, lifted.OwnedNodeBuilderView)
-            assert start.state().pack() == initial.state().unpack().pack()
+            start_state = start.state()
+            assert isinstance(start_state, lifted.StateBuilderView)
+            assert start_state.pack() == initial.state().unpack().pack()
         assert start.metric() == initial.metric()
     else:
         assert result.plan is None

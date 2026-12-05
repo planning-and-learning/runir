@@ -30,9 +30,7 @@ def relation(
 ) -> database.ScratchRelation:
     result = database.ScratchRelation(
         [
-            formalism.ColumnLayout(
-                formalism.ColumnIndex(label), types[index] if types else formalism.ColumnType.UINT32
-            )
+            formalism.ColumnLayout(formalism.ColumnIndex(label), types[index] if types else formalism.ColumnType.UINT32)
             for index, label in enumerate(labels)
         ]
     )
@@ -157,9 +155,9 @@ def test_incremental_distance_exact_deltas(intern_added: bool) -> None:
         *borrow(source, database.assign(database.ScratchRelation(), intern(repository, edges)[0]), target)
     )
     expected = {(0, 0, 0), (0, 2, 2), (0, 3, 1), (2, 2, 0), (2, 3, 1)}
-    assert rows(evaluator.get_result()) == expected
-    assert not evaluator.get_delta().added.rows()
-    assert not evaluator.get_delta().removed.rows()
+    assert rows(evaluator.result()) == expected
+    assert not evaluator.delta().added.rows()
+    assert not evaluator.delta().removed.rows()
     assert evaluator.memory_usage() > 0
 
     unchanged: tuple[Rows, Rows] = ((), ())
@@ -184,20 +182,20 @@ def test_incremental_distance_exact_deltas(intern_added: bool) -> None:
     before = expected
     update(edges=([(0, 2)], [(0, 3)]))
     expected = {(0, 0, 0), (0, 2, 1), (0, 3, 2), (2, 2, 0), (2, 3, 1)}
-    assert rows(evaluator.get_result()) == expected
-    assert rows(evaluator.get_delta().added) == expected - before
-    assert rows(evaluator.get_delta().removed) == before - expected
+    assert rows(evaluator.result()) == expected
+    assert rows(evaluator.delta().added) == expected - before
+    assert rows(evaluator.delta().removed) == before - expected
 
     before = expected
     update(source=([(1,)], [(2,)]), target=([(1,)], [(0,)]))
     expected = {(0, 1, 1), (0, 2, 1), (0, 3, 2), (1, 1, 0), (1, 2, 1), (1, 3, 2)}
-    assert rows(evaluator.get_result()) == expected
-    assert rows(evaluator.get_delta().added) == expected - before
-    assert rows(evaluator.get_delta().removed) == before - expected
+    assert rows(evaluator.result()) == expected
+    assert rows(evaluator.delta().added) == expected - before
+    assert rows(evaluator.delta().removed) == before - expected
     update()
-    assert rows(evaluator.get_result()) == expected
-    assert not evaluator.get_delta().added.rows()
-    assert not evaluator.get_delta().removed.rows()
+    assert rows(evaluator.result()) == expected
+    assert not evaluator.delta().added.rows()
+    assert not evaluator.delta().removed.rows()
 
 
 @pytest.mark.parametrize(
@@ -227,8 +225,8 @@ def test_evaluator_borrowed_results_are_read_only_and_retain_owners(leaf: str) -
         change(relation([20, 21], [(0, 2)]), relation([20, 21])),
         change(relation([30]), relation([30])),
     )
-    result = evaluator.get_result()
-    delta = evaluator.get_delta()
+    result = evaluator.result()
+    delta = evaluator.delta()
     assert isinstance(result, formalism.RelationSchemaBuilderView)
     assert isinstance(delta, database.RelationDelta)
 
@@ -292,7 +290,7 @@ def test_borrowed_relations_can_feed_another_distance_evaluation() -> None:
     target = relation([30], [(1,)])
     evaluator = database.DistanceEvaluator(SCRATCH, plan_for(source, edges, target))
     evaluator.initialize(*borrow(source, edges, target))
-    borrowed = evaluator.get_result()
+    borrowed = evaluator.result()
     next_edges = relation([40, 41, 42, 43, 44, 45])
     next_target = relation([50, 51, 52], [(0, 1, 1)])
     plan = database.make_distance_plan(

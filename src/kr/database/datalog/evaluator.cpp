@@ -228,14 +228,14 @@ void Evaluator::finish_update()
     m_impl->ready = true;
 }
 
-ygg::FreeRelationBuilderView Evaluator::get_result(size_t output) const
+ygg::FreeRelationBuilderView Evaluator::result(size_t output) const
 {
     if (!m_impl->ready)
         throw std::logic_error("Datalog evaluator: evaluate before reading results.");
     return m_impl->results.at(output)->view();
 }
 
-const incremental::Delta& Evaluator::get_delta(size_t output) const
+const incremental::Delta& Evaluator::delta(size_t output) const
 {
     if (!m_impl->ready)
         throw std::logic_error("Datalog evaluator: evaluate before reading results.");

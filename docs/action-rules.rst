@@ -95,7 +95,7 @@ Module evaluation uses the ``ext.ProgramStateGround`` or ``ext.ProgramStateLifte
 produces, with the matching ``GroundEvaluationEnvironment`` or ``LiftedEvaluationEnvironment``.
 
 **Expanding.** ``expander.initial_state(planning_state)`` takes a Tyr planning state, such as
-``initial_node.get_state()``. ``expander.for_each_successor(state, statistics, emit, stop)`` checks the
+``initial_node.state()``. ``expander.for_each_successor(state, statistics, emit, stop)`` checks the
 :ref:`Backtrack guards <backtrack-rules>` and then emits in natural order, with a constructible
 ``ext.ProgramSearchStatistics``. Do not reenter the expander from its callback.
 
@@ -124,7 +124,7 @@ through ``.get_value()``, concept and role ones give their objects (or object pa
    relation = ext.evaluate(feature, state_context)
    snapshot = tuple(tuple(row) for row in relation)
 
-``relation`` is an interned ``pyyggdrasil.formalism.RelationView`` with ``get_index()``, ``columns()``, ``arity()``,
+``relation`` is an interned ``pyyggdrasil.formalism.RelationView`` with ``index()``, ``columns()``, ``arity()``,
 ``at()``, ``len()`` and iteration. Each row yields object indices as integers in column order; look an object up with
 ``denotation_repository.object(ObjectIndex(value))`` (``pyyggdrasil.formalism.ObjectIndex``). Rows form a
 canonical set iterated by interned row identity, not insertion order, so the tuple order can change which binding a

@@ -9,8 +9,8 @@
 #include <optional>
 #include <tyr/formalism/declarations.hpp>
 #include <tyr/formalism/predicate_builder.hpp>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -25,8 +25,6 @@ struct builder<runir::kr::dl::Role<F, runir::kr::dl::UniversalTag>, C>
     urd::key<runir::kr::dl::Role<F, runir::kr::dl::UniversalTag>> index;
 
     static constexpr auto fields() noexcept { return urd::Fields<> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 /// The builder of Role: its record's members, each the counterpart of its record's.
@@ -38,8 +36,6 @@ struct builder<runir::kr::dl::Role<F, Tag>, C>
     urd::child<tyr::formalism::Predicate<runir::kr::dl::TagFactKind<Tag>>, ::tyr::formalism::Repository> predicate;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"predicate", &builder::predicate>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 /// The builder of Role: its record's members, each the counterpart of its record's.
@@ -49,11 +45,9 @@ struct builder<runir::kr::dl::Role<F, Tag>, C>
 {
     urd::key<runir::kr::dl::Role<F, Tag>> index;
     urd::child<tyr::formalism::Predicate<runir::kr::dl::TagFactKind<Tag>>, ::tyr::formalism::Repository> predicate;
-    bool polarity = false;
+    bool polarity;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"predicate", &builder::predicate>, urd::field<"polarity", &builder::polarity>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 /// The builder of Role: its record's members, each the counterpart of its record's.
@@ -66,8 +60,6 @@ struct builder<runir::kr::dl::Role<F, Tag>, C>
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"left_operand", &builder::left_operand>, urd::field<"right_operand", &builder::right_operand>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 /// The builder of Role: its record's members, each the counterpart of its record's.
@@ -78,8 +70,6 @@ struct builder<runir::kr::dl::Role<F, Tag>, C>
     runir::kr::dl::operand_child_t<F, runir::kr::dl::RoleTag, C> operand;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"operand", &builder::operand>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 /// The builder of Role: its record's members, each the counterpart of its record's.
@@ -91,8 +81,6 @@ struct builder<runir::kr::dl::Role<F, runir::kr::dl::RestrictionTag>, C>
     runir::kr::dl::operand_child_t<F, runir::kr::dl::ConceptTag, C> qualifier;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"role", &builder::role>, urd::field<"qualifier", &builder::qualifier>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 /// The builder of Role: its record's members, each the counterpart of its record's.
@@ -103,8 +91,6 @@ struct builder<runir::kr::dl::Role<F, runir::kr::dl::IdentityTag>, C>
     runir::kr::dl::operand_child_t<F, runir::kr::dl::ConceptTag, C> operand;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"operand", &builder::operand>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 /// The builder of Role: its record's members, each the counterpart of its record's.
@@ -115,8 +101,6 @@ struct builder<runir::kr::dl::Role<F, runir::kr::dl::RegisterTag>, C>
     urd::child<runir::kr::dl::Register<runir::kr::dl::RoleTag>, C> slot;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"slot", &builder::slot>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 /// The builder of Role: its record's members, each the counterpart of its record's.
@@ -127,8 +111,6 @@ struct builder<runir::kr::dl::Role<F, runir::kr::dl::ArgumentTag<runir::kr::dl::
     urd::child<runir::kr::dl::Argument<runir::kr::dl::RoleTag>, C> argument;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"argument", &builder::argument>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 }  // namespace urd

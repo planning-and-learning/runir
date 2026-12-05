@@ -79,16 +79,16 @@ auto difference(const auto& lhs, const auto& rhs)
 
 void expect_net_delta(auto& evaluator, const auto& before)
 {
-    const auto after = rows(evaluator.get_result());
-    const auto [added, removed] = evaluator.get_delta().change();
+    const auto after = rows(evaluator.result());
+    const auto [added, removed] = evaluator.delta().change();
     EXPECT_EQ(rows(added), difference(after, before));
     EXPECT_EQ(rows(removed), difference(before, after));
 }
 
 void expect_empty_delta(auto& evaluator)
 {
-    EXPECT_TRUE(evaluator.get_delta().added->view().rows().empty());
-    EXPECT_TRUE(evaluator.get_delta().removed->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().added->view().rows().empty());
+    EXPECT_TRUE(evaluator.delta().removed->view().rows().empty());
 }
 
 template<tyr::TaskKind Kind>
@@ -146,16 +146,16 @@ void check_atomic_projection()
     const auto registers = urd::resolve(register_data, denotations);
     auto argument_data = urd::data<kr::dl::semantics::CallArguments> {};
     const auto arguments = denotations.insert(argument_data).first;
-    const auto publications = [&] { return storage.get_denotation_repository(false).get_relation_repository().template size<ygg::Relation<ygg::Schema>>(); };
+    const auto publications = [&] { return storage.denotation_repository(false).relation_repository().template size<ygg::Relation<ygg::Schema>>(); };
     const auto compare_full = [&](const auto& state)
     {
         storage.reset_dynamic();
         auto context = kr::dl::semantics::StateEvaluationContext<Kind, std::remove_cvref_t<decltype(state)>>(state, builder, storage, arguments, registers);
-        EXPECT_EQ(rows(triple_leaf.get_result()), rows(kr::dl::semantics::evaluate<Kind>(triple, context)));
-        EXPECT_EQ(rows(copied_leaf.get_result()), rows(kr::dl::semantics::evaluate<Kind>(copied, context)));
-        EXPECT_EQ(rows(ready_leaf.get_result()), rows(kr::dl::semantics::evaluate<Kind>(ready, context)));
-        EXPECT_EQ(rows(triple_projection.get_result()), rows(kr::dl::semantics::evaluate<Kind>(projected_triple, context)));
-        EXPECT_EQ(rows(copied_projection.get_result()), rows(kr::dl::semantics::evaluate<Kind>(projected_copied, context)));
+        EXPECT_EQ(rows(triple_leaf.result()), rows(kr::dl::semantics::evaluate<Kind>(triple, context)));
+        EXPECT_EQ(rows(copied_leaf.result()), rows(kr::dl::semantics::evaluate<Kind>(copied, context)));
+        EXPECT_EQ(rows(ready_leaf.result()), rows(kr::dl::semantics::evaluate<Kind>(ready, context)));
+        EXPECT_EQ(rows(triple_projection.result()), rows(kr::dl::semantics::evaluate<Kind>(projected_triple, context)));
+        EXPECT_EQ(rows(copied_projection.result()), rows(kr::dl::semantics::evaluate<Kind>(projected_copied, context)));
     };
     const auto initialize = [&](const auto& state)
     {
@@ -163,8 +163,8 @@ void check_atomic_projection()
         triple_leaf.template initialize<Kind>(state);
         copied_leaf.template initialize<Kind>(state);
         ready_leaf.template initialize<Kind>(state);
-        triple_projection.initialize(triple_leaf.get_result(), workspace);
-        copied_projection.initialize(copied_leaf.get_result(), workspace);
+        triple_projection.initialize(triple_leaf.result(), workspace);
+        copied_projection.initialize(copied_leaf.result(), workspace);
         EXPECT_EQ(publications(), published);
         expect_empty_delta(triple_leaf);
         expect_empty_delta(copied_leaf);
@@ -175,17 +175,17 @@ void check_atomic_projection()
     };
     const auto update = [&](const auto& delta, const auto& state)
     {
-        const auto before_triple = rows(triple_leaf.get_result());
-        const auto before_copied = rows(copied_leaf.get_result());
-        const auto before_ready = rows(ready_leaf.get_result());
-        const auto before_triple_projection = rows(triple_projection.get_result());
-        const auto before_copied_projection = rows(copied_projection.get_result());
+        const auto before_triple = rows(triple_leaf.result());
+        const auto before_copied = rows(copied_leaf.result());
+        const auto before_ready = rows(ready_leaf.result());
+        const auto before_triple_projection = rows(triple_projection.result());
+        const auto before_copied_projection = rows(copied_projection.result());
         const auto published = publications();
         triple_leaf.update(delta.added.fluent_atoms, delta.removed.fluent_atoms);
         copied_leaf.update(delta.added.derived_atoms, delta.removed.derived_atoms);
         ready_leaf.update(delta.added.fluent_atoms, delta.removed.fluent_atoms);
-        triple_projection.update(triple_leaf.get_delta().change(), workspace);
-        copied_projection.update(copied_leaf.get_delta().change(), workspace);
+        triple_projection.update(triple_leaf.delta().change(), workspace);
+        copied_projection.update(copied_leaf.delta().change(), workspace);
         EXPECT_EQ(publications(), published);
         expect_net_delta(triple_leaf, before_triple);
         expect_net_delta(copied_leaf, before_copied);
@@ -197,9 +197,9 @@ void check_atomic_projection()
 
     EXPECT_THROW(triple_leaf.update({}, {}), std::logic_error);
     initialize(initial.state());
-    ASSERT_EQ(triple_leaf.get_result().rows().size(), 4);
-    ASSERT_EQ(triple_projection.get_result().rows().size(), 2);
-    ASSERT_TRUE(ready_leaf.get_result().contains(std::array<ygg::Value, 0> {}));
+    ASSERT_EQ(triple_leaf.result().rows().size(), 4);
+    ASSERT_EQ(triple_projection.result().rows().size(), 2);
+    ASSERT_TRUE(ready_leaf.result().contains(std::array<ygg::Value, 0> {}));
     auto first_delta = kr::dl::semantics::incremental::Delta {};
     first_delta.template assign<Kind>(initial.state(), registers, first->node().state(), registers);
     EXPECT_THROW(triple_leaf.update(first_delta.removed.fluent_atoms, {}), std::invalid_argument);
@@ -207,38 +207,38 @@ void check_atomic_projection()
     initialize(initial.state());
     update(first_delta, first->node().state());
     // The first action removes both ready and a triple; each leaf filters the other predicate.
-    EXPECT_EQ(triple_leaf.get_delta().removed->view().rows().size(), 1);
-    EXPECT_EQ(ready_leaf.get_delta().removed->view().rows().size(), 1);
-    EXPECT_TRUE(ready_leaf.get_delta().removed->view().contains(std::array<ygg::Value, 0> {}));
-    EXPECT_TRUE(triple_projection.get_result().contains(std::array<ygg::Value, 1> { ygg::encode_value<ygg::uint_t>(a.value) }));
+    EXPECT_EQ(triple_leaf.delta().removed->view().rows().size(), 1);
+    EXPECT_EQ(ready_leaf.delta().removed->view().rows().size(), 1);
+    EXPECT_TRUE(ready_leaf.delta().removed->view().contains(std::array<ygg::Value, 0> {}));
+    EXPECT_TRUE(triple_projection.result().contains(std::array<ygg::Value, 1> { ygg::encode_value<ygg::uint_t>(a.value) }));
     expect_empty_delta(triple_projection);
     expect_empty_delta(copied_projection);
 
     auto second_delta = kr::dl::semantics::incremental::Delta {};
     second_delta.template assign<Kind>(first->node().state(), registers, second->node().state(), registers);
     update(second_delta, second->node().state());
-    EXPECT_FALSE(triple_projection.get_result().contains(std::array<ygg::Value, 1> { ygg::encode_value<ygg::uint_t>(a.value) }));
-    EXPECT_TRUE(triple_projection.get_delta().removed->view().contains(std::array<ygg::Value, 1> { ygg::encode_value<ygg::uint_t>(a.value) }));
-    EXPECT_TRUE(copied_projection.get_delta().removed->view().contains(std::array<ygg::Value, 1> { ygg::encode_value<ygg::uint_t>(a.value) }));
+    EXPECT_FALSE(triple_projection.result().contains(std::array<ygg::Value, 1> { ygg::encode_value<ygg::uint_t>(a.value) }));
+    EXPECT_TRUE(triple_projection.delta().removed->view().contains(std::array<ygg::Value, 1> { ygg::encode_value<ygg::uint_t>(a.value) }));
+    EXPECT_TRUE(copied_projection.delta().removed->view().contains(std::array<ygg::Value, 1> { ygg::encode_value<ygg::uint_t>(a.value) }));
     expect_empty_delta(ready_leaf);
 
     second_delta.reverse();
     update(second_delta, first->node().state());
-    EXPECT_TRUE(triple_projection.get_delta().added->view().contains(std::array<ygg::Value, 1> { ygg::encode_value<ygg::uint_t>(a.value) }));
+    EXPECT_TRUE(triple_projection.delta().added->view().contains(std::array<ygg::Value, 1> { ygg::encode_value<ygg::uint_t>(a.value) }));
     first_delta.reverse();
     update(first_delta, initial.state());
     expect_empty_delta(triple_projection);
     expect_empty_delta(copied_projection);
-    EXPECT_TRUE(ready_leaf.get_delta().added->view().contains(std::array<ygg::Value, 0> {}));
+    EXPECT_TRUE(ready_leaf.delta().added->view().contains(std::array<ygg::Value, 0> {}));
 
     // Reinitialization replaces the baseline and clears every previously emitted delta.
     auto borrowed_builder = runir::tests::heap_state_builder<Kind>();
     borrowed_builder.assign(second->node().state());
     initialize(urd::resolve(borrowed_builder, *search->state_repository));
-    EXPECT_EQ(triple_leaf.get_result().rows().size(), 2);
-    EXPECT_FALSE(triple_projection.get_result().contains(std::array<ygg::Value, 1> { ygg::encode_value<ygg::uint_t>(a.value) }));
-    EXPECT_TRUE(ready_leaf.get_result().rows().empty());
-    EXPECT_TRUE(denotations.get_relation_repository().template size<ygg::Relation<ygg::Schema>>() == 0);
+    EXPECT_EQ(triple_leaf.result().rows().size(), 2);
+    EXPECT_FALSE(triple_projection.result().contains(std::array<ygg::Value, 1> { ygg::encode_value<ygg::uint_t>(a.value) }));
+    EXPECT_TRUE(ready_leaf.result().rows().empty());
+    EXPECT_TRUE(denotations.relation_repository().template size<ygg::Relation<ygg::Schema>>() == 0);
 }
 
 template<tyr::TaskKind Kind>
@@ -319,13 +319,13 @@ void check_query_graph()
         auto evaluator = QueryRootEvaluator<Kind>(*search->task, query);
         const auto expect_unpublished = [&]
         {
-            EXPECT_TRUE(storage.get_caches().get_queries(false).empty());
-            EXPECT_TRUE(storage.get_denotation_repository(false).get_relation_repository().template size<ygg::Relation<ygg::Schema>>() == 0);
+            EXPECT_TRUE(storage.caches().queries(false).empty());
+            EXPECT_TRUE(storage.denotation_repository(false).relation_repository().template size<ygg::Relation<ygg::Schema>>() == 0);
         };
         const auto compare_full = [&](auto& evaluated, const auto& state)
         {
             auto context = context_for(state);
-            EXPECT_EQ(rows(evaluated.get_result()), rows(kr::dl::semantics::evaluate<Kind>(query, context)));
+            EXPECT_EQ(rows(evaluated.result()), rows(kr::dl::semantics::evaluate<Kind>(query, context)));
         };
         // Updates from the previous state, whose rows are `before`, and returns the rows of the reached state.
         const auto update = [&](const auto& delta, const auto& state, const auto& before)
@@ -337,10 +337,10 @@ void check_query_graph()
             expect_net_delta(updated, before);  // Throws unless updated from the delta.
             compare_full(updated, state);
 
-            auto after = rows(updated.get_result());
+            auto after = rows(updated.result());
             auto unchanged = evaluator.update(context, empty_delta, workspace);
             expect_empty_delta(unchanged);
-            EXPECT_EQ(rows(unchanged.get_result()), after);
+            EXPECT_EQ(rows(unchanged.result()), after);
             return after;
         };
 
@@ -348,19 +348,19 @@ void check_query_graph()
         auto initial_context = context_for(nodes.front().state());
         // A fresh evaluator has no previous state: an update initializes it, so it has no delta.
         auto fresh = evaluator.update(initial_context, empty_delta, workspace);
-        EXPECT_THROW(fresh.get_delta(), std::logic_error);
+        EXPECT_THROW(fresh.delta(), std::logic_error);
         auto initial = evaluator.initialize(initial_context);
         expect_unpublished();
-        EXPECT_TRUE(std::ranges::equal(initial.get_result().columns(), schema_of(query)));
+        EXPECT_TRUE(std::ranges::equal(initial.result().columns(), schema_of(query)));
         if (expression == static_role)
         {
             // Its feature child may be interned; the static query root is owned here.
-            EXPECT_TRUE(storage.get_caches().get_queries(true).empty());
-            EXPECT_TRUE(storage.get_denotation_repository(true).get_relation_repository().template size<ygg::Relation<ygg::Schema>>() == 0);
+            EXPECT_TRUE(storage.caches().queries(true).empty());
+            EXPECT_TRUE(storage.denotation_repository(true).relation_repository().template size<ygg::Relation<ygg::Schema>>() == 0);
         }
-        EXPECT_THROW(initial.get_delta(), std::logic_error);  // Initialized, not updated from a delta.
+        EXPECT_THROW(initial.delta(), std::logic_error);  // Initialized, not updated from a delta.
         compare_full(initial, nodes.front().state());
-        auto current = rows(initial.get_result());
+        auto current = rows(initial.result());
         for (size_t i = 0; i < deltas.size(); ++i)
             current = update(deltas[i], nodes[i + 1].state(), current);
         for (size_t i = deltas.size(); i > 0; --i)
@@ -372,7 +372,7 @@ void check_query_graph()
 
         // Static rows are owned by the evaluator, not the caches used to initialize them.
         auto last = evaluator.update(initial_context, empty_delta, workspace);
-        const auto retained = last.get_result();
+        const auto retained = last.result();
         const auto before_reset = rows(retained);
         EXPECT_EQ(before_reset, current);
         storage.reset_all();
@@ -382,10 +382,10 @@ void check_query_graph()
         auto final_context = context_for(urd::resolve(borrowed_builder, *search->state_repository));
         auto final_state = evaluator.initialize(final_context);
         expect_unpublished();
-        EXPECT_TRUE(storage.get_caches().get_queries(true).empty());
-        EXPECT_TRUE(storage.get_denotation_repository(true).get_relation_repository().template size<ygg::Relation<ygg::Schema>>() == 0);
-        EXPECT_THROW(final_state.get_delta(), std::logic_error);  // Initialized, not updated from a delta.
-        compare_full(final_state, final_context.get_state());
+        EXPECT_TRUE(storage.caches().queries(true).empty());
+        EXPECT_TRUE(storage.denotation_repository(true).relation_repository().template size<ygg::Relation<ygg::Schema>>() == 0);
+        EXPECT_THROW(final_state.delta(), std::logic_error);  // Initialized, not updated from a delta.
+        compare_full(final_state, final_context.state());
     }
 
     const auto goal = parse_query(R"((q_atomic_goal "triple" true (x y z)))", domain, *constructors);

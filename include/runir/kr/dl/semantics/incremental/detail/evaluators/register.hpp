@@ -71,7 +71,7 @@ private:
             if (slot == identifier)
                 value.set(element, true);
         // A valid register can exceed one member only after an addition.
-        if (!value.get_delta().added.empty() && value.size() > 1)
+        if (!value.delta().added.empty() && value.size() > 1)
             throw std::invalid_argument("Incremental DL: a register can hold at most one value.");
     }
 };

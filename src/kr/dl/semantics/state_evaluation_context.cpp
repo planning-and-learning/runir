@@ -14,9 +14,9 @@
 namespace runir::kr::dl::semantics::detail
 {
 
-EvaluationWorkspace& get_workspace(Builder& builder) noexcept { return builder.get_workspace(); }
+EvaluationWorkspace& workspace(Builder& builder) noexcept { return builder.workspace(); }
 
-runir::kr::database::Workspace& get_database_workspace(EvaluationWorkspace& workspace) noexcept { return workspace.get_database_workspace(); }
+runir::kr::database::Workspace& database_workspace(EvaluationWorkspace& workspace) noexcept { return workspace.database_workspace(); }
 
 const tyr::formalism::Repository* get_formalism_repository(const DenotationRepository& repository) noexcept
 { return &repository.get<tyr::formalism::Repository>(); }

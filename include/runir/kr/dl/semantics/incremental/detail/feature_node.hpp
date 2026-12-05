@@ -45,11 +45,11 @@ public:
 
     [[nodiscard]] std::span<const ygg::uint_t> get_dependencies() const noexcept { return m_dependencies; }
 
-    [[nodiscard]] DenotationBuilderView<Category> get_result(const DenotationRepository& repository) const { return state().get_result(repository); }
+    [[nodiscard]] DenotationBuilderView<Category> result(const DenotationRepository& repository) const { return state().result(repository); }
 
-    [[nodiscard]] const auto& get_delta() const
+    [[nodiscard]] const auto& delta() const
         requires ConceptOrRoleTag<Category>
-    { return state().get_delta(); }
+    { return state().delta(); }
 
     [[nodiscard]] size_t size() const
         requires ConceptOrRoleTag<Category>

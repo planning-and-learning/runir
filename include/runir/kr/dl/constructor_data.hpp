@@ -57,7 +57,7 @@ struct data<runir::kr::dl::Constructor<Category>>
     // is_static is derived from the variant before the record is interned (detail::prepare): stored, not identifying.
     static constexpr auto identifying_members() noexcept { return urd::Members<&data::variant> {}; }
 
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::variant, &data::is_static> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Constructor<Category>> key() const noexcept { return urd::key<runir::kr::dl::Constructor<Category>>(index); }
 };

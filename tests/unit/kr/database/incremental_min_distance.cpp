@@ -62,9 +62,9 @@ void check_sequence(runir::kr::database::QueryView<> edges,
     auto changes = urd::Store<urd::sequence<Change>>();
     auto evaluator = runir::kr::database::QueryEvaluator(scratch(), runir::kr::database::compile_plan({ edges }));
     evaluator.evaluate(borrow_all(maximal));
-    auto supergraph = Relation(evaluator.get_result().columns());
-    for (size_t i = 0; i < evaluator.get_result().rows().size(); ++i)
-        supergraph.insert(values_of(evaluator.get_result().row(i)));
+    auto supergraph = Relation(evaluator.result().columns());
+    for (size_t i = 0; i < evaluator.result().rows().size(); ++i)
+        supergraph.insert(values_of(evaluator.result().row(i)));
     auto heuristic = HalfDistance {};
     heuristic.columns = sources.columns();
     auto workspace = runir::kr::database::DistanceWorkspace(plan);
@@ -75,7 +75,7 @@ void check_sequence(runir::kr::database::QueryView<> edges,
         mutate(step);
         const auto views = borrow_all(inputs);
         evaluator.evaluate(views);
-        const auto materialized = evaluator.get_result();
+        const auto materialized = evaluator.result();
         auto edge_relation = Relation(materialized.columns());
         for (size_t i = 0; i < materialized.rows().size(); ++i)
             edge_relation.insert(values_of(materialized.row(i)));

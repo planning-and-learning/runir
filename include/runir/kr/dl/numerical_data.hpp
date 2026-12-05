@@ -32,9 +32,7 @@ struct data<runir::kr::dl::Numerical<F, runir::kr::dl::CountTag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"operand", &data::operand>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::operand> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Numerical<F, runir::kr::dl::CountTag>> key() const noexcept
     { return urd::key<runir::kr::dl::Numerical<F, runir::kr::dl::CountTag>>(index); }
@@ -68,9 +66,7 @@ struct data<runir::kr::dl::Numerical<F, runir::kr::dl::DistanceTag>>
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"sources", &data::sources>, urd::field<"edges", &data::edges>, urd::field<"targets", &data::targets>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::sources, &data::edges, &data::targets> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Numerical<F, runir::kr::dl::DistanceTag>> key() const noexcept
     { return urd::key<runir::kr::dl::Numerical<F, runir::kr::dl::DistanceTag>>(index); }
@@ -117,7 +113,7 @@ struct data<runir::kr::dl::Numerical<runir::kr::dl::SemanticFamily, runir::kr::d
 
     static constexpr auto identifying_members() noexcept { return urd::Members<&data::sources, &data::edges, &data::targets> {}; }
 
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::sources, &data::edges, &data::targets, &data::plan> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Numerical<runir::kr::dl::SemanticFamily, runir::kr::dl::DistanceTag>> key() const noexcept
     { return urd::key<runir::kr::dl::Numerical<runir::kr::dl::SemanticFamily, runir::kr::dl::DistanceTag>>(index); }
@@ -142,9 +138,7 @@ struct data<runir::kr::dl::Numerical<F, runir::kr::dl::ValueTag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"operand", &data::operand>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::operand> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Numerical<F, runir::kr::dl::ValueTag>> key() const noexcept
     { return urd::key<runir::kr::dl::Numerical<F, runir::kr::dl::ValueTag>>(index); }
@@ -168,9 +162,7 @@ struct data<runir::kr::dl::Numerical<F, runir::kr::dl::ArgumentTag<runir::kr::dl
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"argument", &data::argument>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::argument> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Numerical<F, runir::kr::dl::ArgumentTag<runir::kr::dl::NumericalTag>>> key() const noexcept
     { return urd::key<runir::kr::dl::Numerical<F, runir::kr::dl::ArgumentTag<runir::kr::dl::NumericalTag>>>(index); }
@@ -194,9 +186,7 @@ struct data<runir::kr::dl::Numerical<F, runir::kr::dl::NumericalConstantTag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &data::value>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::value> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Numerical<F, runir::kr::dl::NumericalConstantTag>> key() const noexcept
     { return urd::key<runir::kr::dl::Numerical<F, runir::kr::dl::NumericalConstantTag>>(index); }
@@ -227,9 +217,7 @@ struct data<runir::kr::dl::Numerical<F, Tag>>
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"left_operand", &data::left_operand>, urd::field<"right_operand", &data::right_operand>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::left_operand, &data::right_operand> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::dl::Numerical<F, Tag>> key() const noexcept { return urd::key<runir::kr::dl::Numerical<F, Tag>>(index); }
 };

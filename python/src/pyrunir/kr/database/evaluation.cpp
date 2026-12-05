@@ -44,8 +44,8 @@ void bind_evaluation(nb::module_& m)
                                           "borrowed only during each call.");
     full.def(nb::init<ygg::FreeScratchRelations&, QueryPlan>(), nb::arg("scratch"), nb::arg("plan"), nb::keep_alive<1, 2>())
         .def(
-            "get_result",
-            [](const FullEvaluator& evaluator, size_t root) { return evaluator.get_result(root); },
+            "result",
+            [](const FullEvaluator& evaluator, size_t root) { return evaluator.result(root); },
             nb::arg("root") = 0,
             nb::keep_alive<0, 1>(),
             "Borrowed result; the next evaluate invalidates it.")
@@ -54,14 +54,14 @@ void bind_evaluation(nb::module_& m)
     auto incremental = nb::class_<IncrementalEvaluator>(m, "IncrementalQueryEvaluator", "Maintain a compiled query DAG and exact net root deltas.");
     incremental.def(nb::init<ygg::FreeScratchRelations&, QueryPlan>(), nb::arg("scratch"), nb::arg("plan"), nb::keep_alive<1, 2>())
         .def(
-            "get_result",
-            [](const IncrementalEvaluator& evaluator, size_t root) { return evaluator.get_result(root); },
+            "result",
+            [](const IncrementalEvaluator& evaluator, size_t root) { return evaluator.result(root); },
             nb::arg("root") = 0,
             nb::keep_alive<0, 1>(),
             "Borrowed result; the next initialize or update invalidates it.")
         .def(
-            "get_delta",
-            [](const IncrementalEvaluator& evaluator, size_t root) -> const incremental::Delta& { return evaluator.get_delta(root); },
+            "delta",
+            [](const IncrementalEvaluator& evaluator, size_t root) -> const incremental::Delta& { return evaluator.delta(root); },
             nb::arg("root") = 0,
             nb::rv_policy::reference_internal)
         .def("memory_usage", &IncrementalEvaluator::memory_usage);

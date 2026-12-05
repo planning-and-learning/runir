@@ -8,8 +8,8 @@
 #include "runir/kr/ps/base/rule_view.hpp"
 
 #include <optional>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -28,8 +28,6 @@ struct builder<runir::kr::ps::Rule<runir::kr::BaseFamilyTag>, C>
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"symbol", &builder::symbol>, urd::field<"conditions", &builder::conditions>, urd::field<"effects", &builder::effects>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::symbol, &builder::conditions, &builder::effects> {}; }
 };
 
 }  // namespace urd

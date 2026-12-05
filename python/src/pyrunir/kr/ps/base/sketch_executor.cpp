@@ -104,7 +104,7 @@ void bind_sketch_executor(nb::module_& m)
                     // its node stored there).
                     [&](const runir::datasets::LabeledPlanningNode<Kind>& node, RuleView rule)
                     {
-                        auto& repository = *self.get_task_context().search_context->state_repository;
+                        auto& repository = *self.task_context().search_context->state_repository;
                         return nb::cast<bool>(emit(nb::cast(node.pack(repository), nb::rv_policy::move, owner), rule));
                     },
                     stop);
