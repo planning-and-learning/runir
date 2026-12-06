@@ -20,6 +20,7 @@
 #include <urd/config.hpp>
 #include <utility>
 #include <yggdrasil/formalism/declarations.hpp>
+#include <yggdrasil/formalism/layer.hpp>
 #include <yggdrasil/formalism/nested.hpp>
 #include <yggdrasil/formalism/symbol_context.hpp>
 

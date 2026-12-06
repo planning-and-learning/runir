@@ -7,12 +7,11 @@
 #include "runir/kr/dl/declarations.hpp"
 
 #include <boost/mp11.hpp>
-#include <cista/containers/variant.h>
 #include <concepts>
 #include <memory>
 #include <type_traits>
 #include <urd/elements/concepts.hpp>
-#include <urd/elements/flat_containers.hpp>
+#include <urd/elements/flat_containers_decl.hpp>
 #include <variant>
 
 namespace runir::kr::dl::grammar

@@ -149,7 +149,6 @@ target_compile_features(kr PUBLIC cxx_std_20)
 
 target_compile_definitions(kr
     PUBLIC
-        FMT_HEADER_ONLY
         # The DL grammar AST variants have up to 30 alternatives (include/runir/kr/dl/grammar/ast/ast.hpp).
         # The MPL list limit comes from tyr and loki (50); every translation unit must agree on it.
         BOOST_VARIANT_LIMIT_TYPES=30
@@ -167,7 +166,7 @@ target_include_directories(kr
 target_link_libraries(kr
     PUBLIC
         yggdrasil::yggdrasil
-        fmt::fmt-header-only
+        fmt::fmt
         runir::datasets
         tyr::core
 )

@@ -10,11 +10,6 @@ set_target_properties(datasets PROPERTIES OUTPUT_NAME runir_datasets)
 
 target_compile_features(datasets PUBLIC cxx_std_20)
 
-target_compile_definitions(datasets
-    PUBLIC
-        FMT_HEADER_ONLY
-)
-
 target_include_directories(datasets
     PUBLIC
         $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
@@ -24,7 +19,7 @@ target_include_directories(datasets
 target_link_libraries(datasets
     PUBLIC
         yggdrasil::yggdrasil
-        fmt::fmt-header-only
+        fmt::fmt
         vefr::vefr
         tyr::core
 )

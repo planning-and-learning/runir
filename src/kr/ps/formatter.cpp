@@ -20,6 +20,7 @@
 #include <string>
 #include <urd/format.hpp>
 #include <variant>
+#include <yggdrasil/formatting/cista_formatters.hpp>
 
 namespace rk = runir::kr;
 namespace rp = runir::kr::ps;

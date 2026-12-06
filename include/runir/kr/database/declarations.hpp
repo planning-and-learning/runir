@@ -11,7 +11,7 @@
 #include <boost/mp11.hpp>
 #include <string_view>
 #include <urd/elements/concepts.hpp>
-#include <urd/elements/flat_containers.hpp>
+#include <urd/elements/flat_containers_decl.hpp>
 
 namespace runir::kr::database
 {

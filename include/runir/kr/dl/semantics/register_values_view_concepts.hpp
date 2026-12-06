@@ -10,7 +10,7 @@
 #include <concepts>
 #include <type_traits>
 #include <tyr/formalism/declarations.hpp>
-#include <urd/elements/flat_containers.hpp>
+#include <urd/elements/flat_containers_decl.hpp>
 
 namespace runir::kr::dl::semantics
 {

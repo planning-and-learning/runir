@@ -15,10 +15,10 @@
 #include <span>
 #include <tyr/formalism/declarations.hpp>
 #include <urd/elements/concepts.hpp>
-#include <urd/elements/flat_containers.hpp>
+#include <urd/elements/flat_containers_decl.hpp>
 #include <variant>
 #include <vector>
-#include <yggdrasil/formalism/relation_view.hpp>
+#include <yggdrasil/formalism/free_relations.hpp>
 
 namespace runir::kr::dl::semantics
 {

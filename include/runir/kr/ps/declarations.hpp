@@ -13,7 +13,7 @@
 #include <string_view>
 #include <tyr/planning/states/state_view_concepts.hpp>
 #include <urd/elements/concepts.hpp>
-#include <urd/elements/flat_containers.hpp>
+#include <urd/elements/flat_containers_decl.hpp>
 
 namespace runir::kr::ps
 {

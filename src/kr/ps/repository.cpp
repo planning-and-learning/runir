@@ -6,6 +6,7 @@
 #include "runir/kr/uns/repository.hpp"
 
 #include <yggdrasil/formalism/builder_instantiations.hpp>
+#include <yggdrasil/formalism/keyed_instantiations.hpp>
 #include <yggdrasil/formalism/symbol_context_impl.hpp>
 #include <yggdrasil/formalism/symbol_context_instantiations.hpp>
 
@@ -16,3 +17,5 @@ YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::ps::base::Repository, 16)
 YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::uns::Repository, 5)
 YGG_FORMALISM_BUILDER(, runir::kr::ps::base::Builder, 16)
 YGG_FORMALISM_BUILDER(, runir::kr::uns::Builder, 5)
+YGG_FORMALISM_INTERNING(, runir::kr::ps::base::Builder, 0, 16)
+YGG_FORMALISM_INTERNING(, runir::kr::uns::Builder, 0, 5)

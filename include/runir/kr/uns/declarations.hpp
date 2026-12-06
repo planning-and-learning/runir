@@ -12,7 +12,7 @@
 
 #include <boost/mp11.hpp>
 #include <memory>
-#include <urd/elements/flat_containers.hpp>
+#include <urd/elements/flat_containers_decl.hpp>
 
 namespace runir::kr::uns
 {

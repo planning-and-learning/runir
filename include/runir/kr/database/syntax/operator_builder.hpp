@@ -6,12 +6,8 @@
 
 #include "runir/kr/database/syntax/query.hpp"
 
-#include <algorithm>
 #include <concepts>
 #include <span>
-#include <urd/repr/sequences/sequence.hpp>
-#include <urd/store.hpp>
-#include <vector>
 
 namespace runir::kr::database
 {
@@ -37,10 +33,7 @@ public:
         return insert_query(*m_repository, *m_builder, *data);
     }
 
-    QueryView<> empty(std::span<const ygg::ColumnLayout> columns)
-    {
-        return make<QueryEmptyTag>([&](auto& data) { data.columns.assign(columns.begin(), columns.end()); });
-    }
+    QueryView<> empty(std::span<const ygg::ColumnLayout> columns);
 
     template<class Tag>
     QueryView<> binary(QueryView<> left_operand, QueryView<> right_operand)
@@ -64,28 +57,16 @@ public:
             });
     }
 
-    QueryView<> join(QueryView<> left_operand, QueryView<> right_operand) { return binary<QueryJoinTag>(left_operand, right_operand); }
+    QueryView<> join(QueryView<> left_operand, QueryView<> right_operand);
 
     /// The source's operation over schema-identical children of this repository.
     QueryView<> clone(QueryView<> source, std::span<const QueryView<>> children) { return detail::clone_query(source, children, *m_repository, *m_builder); }
 
     /// Keeps the query's columns with the given labels, in that order.
-    QueryView<> project(QueryView<> query, std::span<const urd::index<ygg::Column>> labels)
-    {
-        if (std::ranges::equal(columns_of(query), labels, {}, &ygg::ColumnLayout::label))
-            return query;
-        return relabel<QueryProjectTag>(query, labels);
-    }
+    QueryView<> project(QueryView<> query, std::span<const urd::index<ygg::Column>> labels);
 
     /// Keeps the query's columns whose labels occur in the sorted set, in schema order.
-    QueryView<> restrict(QueryView<> query, std::span<const urd::index<ygg::Column>> keep)
-    {
-        urd::Store<urd::sequence<urd::index<ygg::Column>>> labels;
-        for (const auto& column : columns_of(query))
-            if (std::ranges::binary_search(keep, column.label))
-                labels.push_back(column.label);
-        return project(query, labels);
-    }
+    QueryView<> restrict(QueryView<> query, std::span<const urd::index<ygg::Column>> keep);
 
     /// Generic Join over the atoms; the variable order is also the output order.
     QueryView<> generic_join(std::span<const QueryView<>> atoms, std::span<const urd::index<ygg::Column>> order);

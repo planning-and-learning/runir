@@ -8,6 +8,8 @@
 
 #include <yggdrasil/formalism/builder_instantiations.hpp>
 #include <yggdrasil/formalism/relation_repository.hpp>  // the free relations its queries read are viewed here, where every held part is defined
+#include <yggdrasil/formalism/keyed_instantiations.hpp>
+#include <yggdrasil/formalism/layer.hpp>
 #include <yggdrasil/formalism/symbol_context_impl.hpp>
 #include <yggdrasil/formalism/symbol_context_instantiations.hpp>
 
@@ -22,3 +24,4 @@ QueryRepository::~QueryRepository() = default;
 // The repository's symbols, which the library's other sources only declare (yggdrasil/formalism/symbol_context.hpp).
 YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::database::QueryRepository, 13)
 YGG_FORMALISM_BUILDER(, runir::kr::database::QueryBuilder, 13)
+YGG_FORMALISM_INTERNING(, runir::kr::database::QueryBuilder, 0, 13)

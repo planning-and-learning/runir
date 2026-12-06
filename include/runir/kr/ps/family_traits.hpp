@@ -10,10 +10,8 @@
 #include "runir/kr/ps/dl/declarations.hpp"
 
 #include <boost/mp11.hpp>
-#include <cista/containers/vector.h>
-#include <urd/elements/flat_containers.hpp>
-#include <urd/repr/sequences/flat_sequence.hpp>
-#include <urd/store.hpp>
+#include <urd/elements/flat_containers_decl.hpp>
+#include <urd/store_decl.hpp>
 
 namespace runir::kr::ps
 {

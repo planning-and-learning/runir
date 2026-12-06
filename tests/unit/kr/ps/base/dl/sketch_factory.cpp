@@ -17,6 +17,7 @@
 #include <stdexcept>
 #include <string_view>
 #include <tyr/formalism/planning/parser.hpp>
+#include <yggdrasil/formatting/cista_formatters.hpp>
 
 namespace runir::tests
 {

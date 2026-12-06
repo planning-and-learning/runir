@@ -6,11 +6,6 @@ add_library(runir::core ALIAS core)
 
 target_compile_features(core INTERFACE cxx_std_20)
 
-target_compile_definitions(core
-    INTERFACE
-        FMT_HEADER_ONLY
-)
-
 target_include_directories(core
     INTERFACE
         $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>

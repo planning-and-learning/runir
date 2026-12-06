@@ -11,7 +11,7 @@
 #include <memory>
 #include <type_traits>
 #include <urd/elements/concepts.hpp>
-#include <urd/elements/flat_containers.hpp>
+#include <urd/elements/flat_containers_decl.hpp>
 #include <variant>
 
 namespace runir::kr::dl::cnf_grammar

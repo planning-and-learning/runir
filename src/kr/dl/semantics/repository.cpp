@@ -10,6 +10,8 @@
 #include <utility>
 #include <yggdrasil/formalism/builder_instantiations.hpp>
 #include <yggdrasil/formalism/keyed_impl.hpp>
+#include <yggdrasil/formalism/keyed_instantiations.hpp>
+#include <yggdrasil/formalism/layer.hpp>
 #include <yggdrasil/formalism/part_instantiations.hpp>
 #include <yggdrasil/formalism/symbol_repository.hpp>
 
@@ -54,3 +56,5 @@ YGG_FORMALISM_PART(, runir::kr::dl::semantics::DenotationRepository, 1, 1)
 YGG_FORMALISM_PART(, runir::kr::dl::semantics::DenotationRepository, 2, 1)
 YGG_FORMALISM_BUILDER(, runir::kr::dl::semantics::RecordStorage, 6)
 YGG_FORMALISM_BUILDER(, runir::kr::dl::semantics::RelationStorage, 4)
+YGG_FORMALISM_INTERNING(, runir::kr::dl::semantics::RecordStorage, 0, 6)
+YGG_FORMALISM_INTERNING(, runir::kr::dl::semantics::RelationStorage, 0, 4)

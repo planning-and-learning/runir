@@ -19,6 +19,7 @@
 #include <tyr/planning/tasks/lifted/task.hpp>
 #include <utility>
 #include <yggdrasil/formalism/builder_instantiations.hpp>
+#include <yggdrasil/formalism/keyed_instantiations.hpp>
 #include <yggdrasil/formalism/symbol_context_impl.hpp>
 #include <yggdrasil/formalism/symbol_context_instantiations.hpp>
 
@@ -77,3 +78,12 @@ YGG_FORMALISM_BUILDER(, runir::kr::ps::ext::GroundExecutionBuilder, 14)
 YGG_FORMALISM_BUILDER(, runir::kr::ps::ext::LiftedExecutionBuilder, 14)
 YGG_FORMALISM_BUILDER(, runir::kr::ps::icp::GroundExecutionBuilder, 13)
 YGG_FORMALISM_BUILDER(, runir::kr::ps::icp::LiftedExecutionBuilder, 13)
+YGG_FORMALISM_INTERNING(, runir::kr::ps::ext::ControlBuilder, 0, 8)
+YGG_FORMALISM_INTERNING(, runir::kr::ps::icp::ControlBuilder, 0, 7)
+YGG_FORMALISM_INTERNING(, runir::kr::ps::ext::GroundExecutionBuilder, 0, 14)
+YGG_FORMALISM_INTERNING(, runir::kr::ps::ext::LiftedExecutionBuilder, 0, 14)
+YGG_FORMALISM_INTERNING(, runir::kr::ps::icp::GroundExecutionBuilder, 0, 13)
+YGG_FORMALISM_INTERNING(, runir::kr::ps::icp::LiftedExecutionBuilder, 0, 13)
+// Interning a program state being built, through a view of its builder.
+YGG_FORMALISM_VIEW_INTERNING_OF(, runir::kr::ps::ext::GroundExecutionBuilder, runir::kr::ps::ext::ProgramState<tyr::GroundTag>)
+YGG_FORMALISM_VIEW_INTERNING_OF(, runir::kr::ps::ext::LiftedExecutionBuilder, runir::kr::ps::ext::ProgramState<tyr::LiftedTag>)

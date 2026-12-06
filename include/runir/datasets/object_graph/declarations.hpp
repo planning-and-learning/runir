@@ -4,7 +4,6 @@
 #ifndef RUNIR_DATASETS_OBJECT_GRAPH_DECLARATIONS_HPP_
 #define RUNIR_DATASETS_OBJECT_GRAPH_DECLARATIONS_HPP_
 
-#include <cista/containers/variant.h>
 #include <cstdint>
 #include <string_view>
 #include <tyr/formalism/declarations.hpp>

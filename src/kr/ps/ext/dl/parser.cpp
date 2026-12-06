@@ -620,6 +620,20 @@ void validate_do_action(tyr::formalism::DomainView domain, const ast::DoRule& ru
         diagnostics.throw_at(rule.action, runir::kr::ArityMismatchError("action " + rule.action.text, arity, rule.arguments.size()));
 }
 
+/// The arguments of a do rule, appended to its builder. A function of its own, not inline in parse_rule's visitor: clang
+/// 18 crashes checking urd::append's constraints inside that generic lambda (Sema::tryCaptureVariable).
+void append_do_arguments(Repository& repository,
+                         const ast::DoRule& rule,
+                         const urd::Store<urd::map<std::string, urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::ConceptTag>>>,
+                                          urd::stable_refs>& concept_features,
+                         const runir::kr::parser::DiagnosticContext& diagnostics,
+                         urd::builder<Rule<DoTag>, Repository>& data)
+{
+    data.arguments.reserve(rule.arguments.size());
+    for (const auto& argument : rule.arguments)
+        urd::append(data.arguments, repository.view(parse_do_argument(argument, concept_features, diagnostics)));
+}
+
 template<BindingRuleKind Kind, typename RuleAst>
 auto parse_binding_rule(
     Repository& repository,
@@ -730,9 +744,7 @@ auto parse_rule(
                 data->action_name = concrete.action.text;
                 append_conditions(repository, builder, concrete.conditions, boolean_features, numerical_features, diagnostics, data->conditions);
                 append_effects(repository, builder, concrete.effects, boolean_features, numerical_features, diagnostics, data->effects);
-                data->arguments.reserve(concrete.arguments.size());
-                for (const auto& argument : concrete.arguments)
-                    urd::append(data->arguments, repository.view(parse_do_argument(argument, concept_features, diagnostics)));
+                append_do_arguments(repository, concrete, concept_features, diagnostics, *data);
                 return intern_rule_variant(repository, builder, *data, symbol);
             }
             else if constexpr (std::same_as<RuleAst, ast::ActionRule>)

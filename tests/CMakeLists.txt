@@ -24,7 +24,10 @@ add_library(runir_test_planning_fixtures STATIC support/planning_fixtures.cpp)
 target_include_directories(runir_test_planning_fixtures PUBLIC ${PROJECT_SOURCE_DIR}/tests/unit ${PROJECT_SOURCE_DIR}/tests/support)
 target_link_libraries(runir_test_planning_fixtures PRIVATE runir::datasets TBB::tbb runir_test_fixtures)
 
-# The database (runir::kr::database): one test executable per source.
+# The database (runir::kr::database): one test executable per source. The query helpers they share compile once.
+add_library(runir_test_database_helpers STATIC unit/kr/database/query_helpers.cpp)
+target_link_libraries(runir_test_database_helpers PRIVATE runir::kr)
+
 foreach(test IN ITEMS
     allocations
     distance
@@ -44,7 +47,7 @@ foreach(test IN ITEMS
     datalog
     typed_operations
 )
-    add_runir_test(runir_kr_database_${test} unit/kr/database/${test}.cpp runir::kr)
+    add_runir_test(runir_kr_database_${test} unit/kr/database/${test}.cpp runir::kr runir_test_database_helpers)
 endforeach()
 # Keep allocation replacements isolated from all other test executables.
 target_link_libraries(runir_kr_database_allocations PRIVATE urd::count_allocations)
