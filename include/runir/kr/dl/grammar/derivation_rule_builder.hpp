@@ -12,7 +12,8 @@
 #include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
-#include <vector>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -23,7 +24,7 @@ struct builder<runir::kr::dl::grammar::DerivationRule<Category>, C>
 {
     urd::key<runir::kr::dl::grammar::DerivationRule<Category>> index;
     urd::child<runir::kr::dl::grammar::NonTerminal<Category>, C> lhs;
-    std::vector<runir::kr::dl::operand_child_t<runir::kr::dl::grammar::GrammarFamily, Category, C>> rhs;
+    urd::Store<urd::sequence<runir::kr::dl::operand_child_t<runir::kr::dl::grammar::GrammarFamily, Category, C>>> rhs;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"lhs", &builder::lhs>, urd::field<"rhs", &builder::rhs>> {}; }
 };

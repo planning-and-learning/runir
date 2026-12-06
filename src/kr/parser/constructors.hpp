@@ -19,7 +19,6 @@
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
-#include <vector>
 #include <yggdrasil/formalism/builder.hpp>
 
 namespace runir::kr::parser::constructors
@@ -148,7 +147,7 @@ auto parse_column(const runir::kr::dl::grammar::ast::Identifier& name, const Con
 template<typename Context>
 auto parse_columns(const urd::Store<urd::sequence<runir::kr::dl::grammar::ast::Identifier>>& names, const Context& context)
 {
-    std::vector<urd::child<runir::kr::dl::QueryColumn, typename Context::Repository>> columns;
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::QueryColumn, typename Context::Repository>>> columns;
     for (const auto& name : names)
         take(columns.emplace_back(), parse_column(name, context));
     return columns;

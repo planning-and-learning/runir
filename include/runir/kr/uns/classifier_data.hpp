@@ -12,6 +12,7 @@
 #include <string>
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -59,11 +60,11 @@ template<>
 struct data<runir::kr::uns::ClassifierClause>
 {
     urd::key<runir::kr::uns::ClassifierClause> index;
-    urd::flat_vector<urd::index<runir::kr::uns::ClassifierLiteral>> literals;
+    urd::Store<urd::sequence<urd::index<runir::kr::uns::ClassifierLiteral>>, urd::flat> literals;
 
     data() = default;
 
-    data(urd::flat_vector<urd::index<runir::kr::uns::ClassifierLiteral>> literals_) : index(), literals(std::move(literals_)) {}
+    data(urd::Store<urd::sequence<urd::index<runir::kr::uns::ClassifierLiteral>>, urd::flat> literals_) : index(), literals(std::move(literals_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -84,14 +85,14 @@ struct data<runir::kr::uns::Classifier>
 {
     urd::key<runir::kr::uns::Classifier> index;
     urd::flat_string symbol;
-    urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::UnsFamilyTag, runir::kr::dl::BooleanTag>>> features;
-    urd::flat_vector<urd::index<runir::kr::uns::ClassifierClause>> clauses;
+    urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::UnsFamilyTag, runir::kr::dl::BooleanTag>>>, urd::flat> features;
+    urd::Store<urd::sequence<urd::index<runir::kr::uns::ClassifierClause>>, urd::flat> clauses;
 
     data() = default;
 
     data(urd::flat_string symbol_,
-         urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::UnsFamilyTag, runir::kr::dl::BooleanTag>>> features_,
-         urd::flat_vector<urd::index<runir::kr::uns::ClassifierClause>> clauses_) :
+         urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::UnsFamilyTag, runir::kr::dl::BooleanTag>>>, urd::flat> features_,
+         urd::Store<urd::sequence<urd::index<runir::kr::uns::ClassifierClause>>, urd::flat> clauses_) :
         index(),
         symbol(std::move(symbol_)),
         features(std::move(features_)),

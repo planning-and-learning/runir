@@ -14,7 +14,6 @@
 #include <tuple>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
-#include <vector>
 
 namespace runir::benchmarks
 {
@@ -41,9 +40,9 @@ constexpr ygg::uint_t changed_shortcut = 9;
 /// The evaluations run before the measured ones.
 constexpr size_t warm_up_rounds = 8;
 
-std::vector<ygg::ColumnLayout> columns(size_t arity, ygg::uint_t first_label)
+urd::Store<urd::sequence<ygg::ColumnLayout>> columns(size_t arity, ygg::uint_t first_label)
 {
-    std::vector<ygg::ColumnLayout> result;
+    urd::Store<urd::sequence<ygg::ColumnLayout>> result;
     result.reserve(arity);
     for (size_t i = 0; i < arity; ++i)
         result.emplace_back(ColumnIndex(first_label + static_cast<ygg::uint_t>(i)), ygg::type_id<ygg::uint_t>);

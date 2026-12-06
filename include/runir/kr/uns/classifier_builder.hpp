@@ -12,7 +12,8 @@
 #include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
-#include <vector>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -33,7 +34,7 @@ template<typename C>
 struct builder<runir::kr::uns::ClassifierClause, C>
 {
     urd::key<runir::kr::uns::ClassifierClause> index;
-    std::vector<urd::child<runir::kr::uns::ClassifierLiteral, C>> literals;
+    urd::Store<urd::sequence<urd::child<runir::kr::uns::ClassifierLiteral, C>>> literals;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"literals", &builder::literals>> {}; }
 };
@@ -44,8 +45,8 @@ struct builder<runir::kr::uns::Classifier, C>
 {
     urd::key<runir::kr::uns::Classifier> index;
     urd::flat_string symbol;
-    std::vector<urd::child<runir::kr::ps::Feature<runir::kr::UnsFamilyTag, runir::kr::dl::BooleanTag>, C>> features;
-    std::vector<urd::child<runir::kr::uns::ClassifierClause, C>> clauses;
+    urd::Store<urd::sequence<urd::child<runir::kr::ps::Feature<runir::kr::UnsFamilyTag, runir::kr::dl::BooleanTag>, C>>> features;
+    urd::Store<urd::sequence<urd::child<runir::kr::uns::ClassifierClause, C>>> clauses;
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"symbol", &builder::symbol>, urd::field<"features", &builder::features>, urd::field<"clauses", &builder::clauses>> {}; }

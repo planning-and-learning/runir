@@ -17,6 +17,7 @@
 #include <tuple>
 #include <tyr/formalism/declarations.hpp>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -90,14 +91,14 @@ struct data<runir::kr::dl::Query<runir::kr::dl::AtomicStateTag<T>>>
 {
     urd::key<runir::kr::dl::Query<runir::kr::dl::AtomicStateTag<T>>> index;
     urd::index<tyr::formalism::Predicate<T>> predicate {};
-    urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns {};
-    urd::flat_vector<ygg::ColumnLayout> schema {};
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
+    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema {};
 
     data() = default;
 
     data(urd::index<tyr::formalism::Predicate<T>> predicate_,
-         urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns_,
-         urd::flat_vector<ygg::ColumnLayout> schema_) :
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
+         urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema_) :
         index(),
         predicate(predicate_),
         columns(std::move(columns_)),
@@ -128,15 +129,15 @@ struct data<runir::kr::dl::Query<runir::kr::dl::AtomicGoalTag<T>>>
     urd::key<runir::kr::dl::Query<runir::kr::dl::AtomicGoalTag<T>>> index;
     urd::index<tyr::formalism::Predicate<T>> predicate {};
     bool polarity {};
-    urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns {};
-    urd::flat_vector<ygg::ColumnLayout> schema {};
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
+    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema {};
 
     data() = default;
 
     data(urd::index<tyr::formalism::Predicate<T>> predicate_,
          bool polarity_,
-         urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns_,
-         urd::flat_vector<ygg::ColumnLayout> schema_) :
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
+         urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema_) :
         index(),
         predicate(predicate_),
         polarity(polarity_),
@@ -172,14 +173,14 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryConceptTag>>
 {
     urd::key<runir::kr::dl::Query<runir::kr::dl::QueryConceptTag>> index;
     urd::index<runir::kr::dl::Constructor<runir::kr::dl::ConceptTag>> operand {};
-    urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns {};
-    urd::flat_vector<ygg::ColumnLayout> schema {};
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
+    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema {};
 
     data() = default;
 
     data(urd::index<runir::kr::dl::Constructor<runir::kr::dl::ConceptTag>> operand_,
-         urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns_,
-         urd::flat_vector<ygg::ColumnLayout> schema_) :
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
+         urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema_) :
         index(),
         operand(operand_),
         columns(std::move(columns_)),
@@ -209,14 +210,14 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryBooleanTag>>
 {
     urd::key<runir::kr::dl::Query<runir::kr::dl::QueryBooleanTag>> index;
     urd::index<runir::kr::dl::Constructor<runir::kr::dl::BooleanTag>> operand {};
-    urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns {};
-    urd::flat_vector<ygg::ColumnLayout> schema {};
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
+    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema {};
 
     data() = default;
 
     data(urd::index<runir::kr::dl::Constructor<runir::kr::dl::BooleanTag>> operand_,
-         urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns_,
-         urd::flat_vector<ygg::ColumnLayout> schema_) :
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
+         urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema_) :
         index(),
         operand(operand_),
         columns(std::move(columns_)),
@@ -246,14 +247,14 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryNumericalTag>>
 {
     urd::key<runir::kr::dl::Query<runir::kr::dl::QueryNumericalTag>> index;
     urd::index<runir::kr::dl::Constructor<runir::kr::dl::NumericalTag>> operand {};
-    urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns {};
-    urd::flat_vector<ygg::ColumnLayout> schema {};
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
+    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema {};
 
     data() = default;
 
     data(urd::index<runir::kr::dl::Constructor<runir::kr::dl::NumericalTag>> operand_,
-         urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns_,
-         urd::flat_vector<ygg::ColumnLayout> schema_) :
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
+         urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema_) :
         index(),
         operand(operand_),
         columns(std::move(columns_)),
@@ -283,14 +284,14 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryRoleTag>>
 {
     urd::key<runir::kr::dl::Query<runir::kr::dl::QueryRoleTag>> index;
     urd::index<runir::kr::dl::Constructor<runir::kr::dl::RoleTag>> operand {};
-    urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns {};
-    urd::flat_vector<ygg::ColumnLayout> schema {};
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
+    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema {};
 
     data() = default;
 
     data(urd::index<runir::kr::dl::Constructor<runir::kr::dl::RoleTag>> operand_,
-         urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns_,
-         urd::flat_vector<ygg::ColumnLayout> schema_) :
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
+         urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema_) :
         index(),
         operand(operand_),
         columns(std::move(columns_)),
@@ -321,14 +322,14 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryJoinTag>>
     urd::key<runir::kr::dl::Query<runir::kr::dl::QueryJoinTag>> index;
     urd::index<runir::kr::dl::Query<>> left_operand {};
     urd::index<runir::kr::dl::Query<>> right_operand {};
-    urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns {};
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
     urd::data<runir::kr::database::JoinPlan> plan {};
 
     data() = default;
 
     data(urd::index<runir::kr::dl::Query<>> left_operand_,
          urd::index<runir::kr::dl::Query<>> right_operand_,
-         urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
          urd::data<runir::kr::database::JoinPlan> plan_) :
         index(),
         left_operand(left_operand_),
@@ -367,14 +368,14 @@ struct data<runir::kr::dl::Query<Tag>>
     urd::key<runir::kr::dl::Query<Tag>> index;
     urd::index<runir::kr::dl::Query<>> left_operand {};
     urd::index<runir::kr::dl::Query<>> right_operand {};
-    urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns {};
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
     urd::data<runir::kr::database::SetPlan> plan {};
 
     data() = default;
 
     data(urd::index<runir::kr::dl::Query<>> left_operand_,
          urd::index<runir::kr::dl::Query<>> right_operand_,
-         urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
          urd::data<runir::kr::database::SetPlan> plan_) :
         index(),
         left_operand(left_operand_),
@@ -410,13 +411,13 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryProjectTag>>
 {
     urd::key<runir::kr::dl::Query<runir::kr::dl::QueryProjectTag>> index;
     urd::index<runir::kr::dl::Query<>> operand {};
-    urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns {};
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
     urd::data<runir::kr::database::ProjectionPlan> plan {};
 
     data() = default;
 
     data(urd::index<runir::kr::dl::Query<>> operand_,
-         urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
          urd::data<runir::kr::database::ProjectionPlan> plan_) :
         index(),
         operand(operand_),
@@ -447,14 +448,14 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryRenameTag>>
 {
     urd::key<runir::kr::dl::Query<runir::kr::dl::QueryRenameTag>> index;
     urd::index<runir::kr::dl::Query<>> operand {};
-    urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns {};
-    urd::flat_vector<ygg::ColumnLayout> schema {};
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
+    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema {};
 
     data() = default;
 
     data(urd::index<runir::kr::dl::Query<>> operand_,
-         urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns_,
-         urd::flat_vector<ygg::ColumnLayout> schema_) :
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
+         urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema_) :
         index(),
         operand(operand_),
         columns(std::move(columns_)),
@@ -486,7 +487,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QuerySelectEqualTag>>
     urd::index<runir::kr::dl::Query<>> operand {};
     urd::index<runir::kr::dl::QueryColumn> left_column {};
     urd::index<runir::kr::dl::QueryColumn> right_column {};
-    urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns {};
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
     urd::data<runir::kr::database::SelectEqualPlan> plan {};
 
     data() = default;
@@ -494,7 +495,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QuerySelectEqualTag>>
     data(urd::index<runir::kr::dl::Query<>> operand_,
          urd::index<runir::kr::dl::QueryColumn> left_column_,
          urd::index<runir::kr::dl::QueryColumn> right_column_,
-         urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
          urd::data<runir::kr::database::SelectEqualPlan> plan_) :
         index(),
         operand(operand_),
@@ -535,7 +536,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QuerySelectValueTag>>
     urd::index<runir::kr::dl::Query<>> operand {};
     urd::index<runir::kr::dl::QueryColumn> column {};
     urd::index<tyr::formalism::Object> object {};
-    urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns {};
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
     urd::data<runir::kr::database::SelectValuePlan> plan {};
 
     data() = default;
@@ -543,7 +544,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QuerySelectValueTag>>
     data(urd::index<runir::kr::dl::Query<>> operand_,
          urd::index<runir::kr::dl::QueryColumn> column_,
          urd::index<tyr::formalism::Object> object_,
-         urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
          urd::data<runir::kr::database::SelectValuePlan> plan_) :
         index(),
         operand(operand_),
@@ -581,18 +582,18 @@ template<>
 struct data<runir::kr::dl::Query<runir::kr::dl::QueryGenericJoinTag>>
 {
     urd::key<runir::kr::dl::Query<runir::kr::dl::QueryGenericJoinTag>> index;
-    urd::flat_vector<urd::index<runir::kr::dl::Query<>>> args {};
-    urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> variable_order {};
-    urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> output_order {};
-    urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns {};
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::Query<>>>, urd::flat> args {};
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> variable_order {};
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> output_order {};
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
     urd::data<runir::kr::database::GenericJoinPlan> plan {};
 
     data() = default;
 
-    data(urd::flat_vector<urd::index<runir::kr::dl::Query<>>> args_,
-         urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> variable_order_,
-         urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> output_order_,
-         urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns_,
+    data(urd::Store<urd::sequence<urd::index<runir::kr::dl::Query<>>>, urd::flat> args_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> variable_order_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> output_order_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
          urd::data<runir::kr::database::GenericJoinPlan> plan_) :
         index(),
         args(std::move(args_)),
@@ -630,12 +631,12 @@ template<>
 struct data<runir::kr::dl::Query<runir::kr::dl::QueryEmptyTag>>
 {
     urd::key<runir::kr::dl::Query<runir::kr::dl::QueryEmptyTag>> index;
-    urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns {};
-    urd::flat_vector<ygg::ColumnLayout> schema {};
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
+    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema {};
 
     data() = default;
 
-    data(urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns_, urd::flat_vector<ygg::ColumnLayout> schema_) :
+    data(urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_, urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema_) :
         index(),
         columns(std::move(columns_)),
         schema(std::move(schema_))
@@ -663,13 +664,13 @@ struct data<runir::kr::dl::QueryProjection<Category>>
 {
     urd::key<runir::kr::dl::QueryProjection<Category>> index;
     urd::index<runir::kr::dl::Query<>> operand {};
-    urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns {};
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
     urd::data<runir::kr::database::ProjectionPlan> plan {};
 
     data() = default;
 
     data(urd::index<runir::kr::dl::Query<>> operand_,
-         urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
          urd::data<runir::kr::database::ProjectionPlan> plan_) :
         index(),
         operand(operand_),
@@ -700,15 +701,15 @@ struct data<runir::kr::dl::DatalogProgram>
 {
     urd::key<runir::kr::dl::DatalogProgram> index;
     ygg::uint_t program {};
-    urd::flat_vector<urd::index<runir::kr::dl::Query<>>> inputs {};
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::Query<>>>, urd::flat> inputs {};
     /// The heads that features read (q_head); only these are evaluated, so the others may be evaluated partially.
-    urd::flat_vector<ygg::uint_t> outputs {};
+    urd::Store<urd::sequence<ygg::uint_t>, urd::flat> outputs {};
     /// Derived on insertion: whether every input is static.
     bool is_static = false;
 
     data() = default;
 
-    data(ygg::uint_t program_, urd::flat_vector<urd::index<runir::kr::dl::Query<>>> inputs_, urd::flat_vector<ygg::uint_t> outputs_, bool is_static_) :
+    data(ygg::uint_t program_, urd::Store<urd::sequence<urd::index<runir::kr::dl::Query<>>>, urd::flat> inputs_, urd::Store<urd::sequence<ygg::uint_t>, urd::flat> outputs_, bool is_static_) :
         index(),
         program(program_),
         inputs(std::move(inputs_)),
@@ -744,15 +745,15 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryHeadTag>>
     urd::key<runir::kr::dl::Query<runir::kr::dl::QueryHeadTag>> index;
     urd::index<runir::kr::dl::DatalogProgram> program {};
     ygg::uint_t relation {};
-    urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns {};
-    urd::flat_vector<ygg::ColumnLayout> schema {};
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
+    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema {};
 
     data() = default;
 
     data(urd::index<runir::kr::dl::DatalogProgram> program_,
          ygg::uint_t relation_,
-         urd::flat_vector<urd::index<runir::kr::dl::QueryColumn>> columns_,
-         urd::flat_vector<ygg::ColumnLayout> schema_) :
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
+         urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema_) :
         index(),
         program(program_),
         relation(relation_),

@@ -4,7 +4,7 @@
 #ifndef RUNIR_KR_PS_EXT_DETAIL_RULE_EVALUATION_CONTEXT_HPP_
 #define RUNIR_KR_PS_EXT_DETAIL_RULE_EVALUATION_CONTEXT_HPP_
 
-#include "runir/datasets/successors.hpp"
+#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/ps/ext/evaluation_environment.hpp"
 #include "runir/kr/ps/ext/execution_storage.hpp"
 #include "runir/kr/ps/rule_evaluator_concepts.hpp"
@@ -51,16 +51,16 @@ struct RuleEvaluationContext<runir::kr::ExtFamilyTag, Kind, Storage, PlanningSta
     /// From this context's planning state to a candidate's (its storage's successor: of another state type, where this
     /// one is registered and the storage builds its successors).
     template<urd::ViewOf<ext::ProgramState<Kind>> State,
-             tyr::planning::StateBuilderViewConcept<Kind> Candidate,
+             typename Candidate,
              ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
-    auto make_dl_transition_context(State state, const runir::datasets::LabeledPlanningNode<Kind, Candidate, Binding>& candidate)
+    auto make_dl_transition_context(State state, const LabeledNode<Kind, Candidate, Binding>& candidate)
     {
         environment->select_source(state);
         return urd::visit_view(state.module_state(),
                                [&](const auto& module_)
                                {
                                    return environment->make_dl_transition_context(planning_state,
-                                                                                  candidate.node().state(),
+                                                                                  candidate.node().state().unpack(),
                                                                                   module_.arguments(),
                                                                                   module_.registers(),
                                                                                   module_.registers());

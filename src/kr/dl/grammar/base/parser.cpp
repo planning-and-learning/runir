@@ -17,6 +17,8 @@
 #include <tyr/formalism/repository.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace runir::kr::dl::grammar
 {
@@ -148,7 +150,7 @@ auto parse(const ast::DerivationRule<Category>& node, tyr::formalism::DomainView
 }
 
 template<runir::kr::dl::CategoryTag Category>
-void append_derivation_rule(std::vector<urd::child<DerivationRule<Category>, ConstructorRepository>>& rules,
+void append_derivation_rule(urd::Store<urd::sequence<urd::child<DerivationRule<Category>, ConstructorRepository>>>& rules,
                             const ast::DerivationRule<Category>& node,
                             tyr::formalism::DomainView domain,
                             const ConstructorContext& context)

@@ -14,7 +14,8 @@
 #include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
-#include <vector>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -126,7 +127,7 @@ struct builder<runir::kr::dl::Concept<F, runir::kr::dl::RoleFillersTag>, C>
 {
     urd::key<runir::kr::dl::Concept<F, runir::kr::dl::RoleFillersTag>> index;
     runir::kr::dl::operand_child_t<F, runir::kr::dl::RoleTag, C> role;
-    std::vector<urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>> objects;
+    urd::Store<urd::sequence<urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>>> objects;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"role", &builder::role>, urd::field<"objects", &builder::objects>> {}; }
 };
@@ -136,7 +137,7 @@ template<typename F, typename C>
 struct builder<runir::kr::dl::Concept<F, runir::kr::dl::OneOfTag>, C>
 {
     urd::key<runir::kr::dl::Concept<F, runir::kr::dl::OneOfTag>> index;
-    std::vector<urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>> objects;
+    urd::Store<urd::sequence<urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>>> objects;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"objects", &builder::objects>> {}; }
 };

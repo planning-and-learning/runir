@@ -5,12 +5,11 @@
 
 #include <array>
 #include <gtest/gtest.h>
-#include <map>
 #include <random>
-#include <set>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
-#include <vector>
+#include <urd/repr/maps/std_map.hpp>
+#include <urd/repr/values/std_set.hpp>
 
 namespace runir::tests
 {
@@ -35,9 +34,9 @@ bool connected(std::span<const Mask> graph, Mask vertices)
     }
 }
 
-std::set<Pair> brute_force(std::span<const Mask> graph)
+urd::Store<urd::set<Pair>, urd::sorted> brute_force(std::span<const Mask> graph)
 {
-    std::set<Pair> result;
+    urd::Store<urd::set<Pair>, urd::sorted> result;
     const auto limit = Mask { 1 } << graph.size();
     for (Mask left = 1; left < limit; ++left)
         if (connected(graph, left))
@@ -50,11 +49,11 @@ std::set<Pair> brute_force(std::span<const Mask> graph)
 void check_graph(std::span<const Mask> graph)
 {
     const auto expected = brute_force(graph);
-    std::map<Mask, size_t> totals;
+    urd::Store<urd::map<Mask, size_t>, urd::sorted> totals;
     for (const auto& [left, right] : expected)
         ++totals[left | right];
-    std::map<Mask, size_t> seen_counts;
-    std::set<Pair> seen;
+    urd::Store<urd::map<Mask, size_t>, urd::sorted> seen_counts;
+    urd::Store<urd::set<Pair>, urd::sorted> seen;
     urd::Store<urd::sequence<Pair>> sequence;
     EXPECT_TRUE(kr::database::detail::enumerate_connected_pairs(graph,
                                                                 [&](Mask left, Mask right)

@@ -9,6 +9,8 @@
 #include <cista/containers/vector.h>
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
+#include <urd/store.hpp>
 #include <utility>
 #include <vector>
 
@@ -20,10 +22,10 @@ struct data<runir::kr::dl::grammar::DerivationRule<Category>>
 {
     urd::key<runir::kr::dl::grammar::DerivationRule<Category>> index;
     urd::index<runir::kr::dl::grammar::NonTerminal<Category>> lhs;
-    urd::flat_vector<runir::kr::dl::grammar::ConstructorOrNonTerminal<Category>> rhs;
+    urd::Store<urd::sequence<runir::kr::dl::grammar::ConstructorOrNonTerminal<Category>>, urd::flat> rhs;
     data() = default;
 
-    data(urd::index<runir::kr::dl::grammar::NonTerminal<Category>> lhs_, urd::flat_vector<runir::kr::dl::grammar::ConstructorOrNonTerminal<Category>> rhs_) :
+    data(urd::index<runir::kr::dl::grammar::NonTerminal<Category>> lhs_, urd::Store<urd::sequence<runir::kr::dl::grammar::ConstructorOrNonTerminal<Category>>, urd::flat> rhs_) :
         index(),
         lhs(std::move(lhs_)),
         rhs(std::move(rhs_))

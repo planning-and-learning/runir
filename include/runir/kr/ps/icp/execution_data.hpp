@@ -14,6 +14,7 @@
 #include <type_traits>
 #include <tyr/planning/declarations.hpp>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -27,11 +28,11 @@ template<>
 struct data<runir::kr::ps::icp::Histories>
 {
     urd::key<runir::kr::ps::icp::Histories> index;
-    urd::flat_vector<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>>> concepts;
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>>>, urd::flat> concepts;
 
     data() = default;
 
-    data(urd::flat_vector<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>>> concepts_) : index(), concepts(std::move(concepts_)) {}
+    data(urd::Store<urd::sequence<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>>>, urd::flat> concepts_) : index(), concepts(std::move(concepts_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

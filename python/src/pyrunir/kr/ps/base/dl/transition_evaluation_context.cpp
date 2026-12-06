@@ -5,7 +5,7 @@
 #include "pyrunir/module.hpp"
 
 #include <cstddef>
-#include <runir/datasets/successors.hpp>
+#include <urd/elements/pack.hpp>
 #include <runir/kr/dl/semantics/builder.hpp>
 #include <runir/kr/dl/semantics/denotation_caches.hpp>
 #include <runir/kr/dl/semantics/denotation_repository.hpp>
@@ -40,7 +40,7 @@ void bind_transition_evaluation_context(nb::module_& m, const char* name)
                runir::kr::dl::semantics::Builder& builder,
                Storage& source,
                Storage& target)
-            { return Context(runir::datasets::shared_state<Kind>(source_state), runir::datasets::shared_state<Kind>(target_state), builder, source, target); }),
+            { return Context(urd::unpacked(source_state.pack()), urd::unpacked(target_state.pack()), builder, source, target); }),
         nb::arg("source_state"),
         nb::arg("target_state"),
         nb::arg("builder"),

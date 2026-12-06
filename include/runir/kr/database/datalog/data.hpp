@@ -12,6 +12,8 @@
 #include <string_view>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/elements/index.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
+#include <urd/store.hpp>
 #include <utility>
 
 namespace urd
@@ -68,11 +70,11 @@ struct data<runir::kr::database::datalog::Atom>
 {
     urd::key<runir::kr::database::datalog::Atom> index;
     urd::index<runir::kr::database::datalog::Relation> relation;
-    urd::flat_vector<runir::kr::database::datalog::Term> terms;
+    urd::Store<urd::sequence<runir::kr::database::datalog::Term>, urd::flat> terms;
 
     data() = default;
 
-    data(urd::index<runir::kr::database::datalog::Relation> relation_, urd::flat_vector<runir::kr::database::datalog::Term> terms_) :
+    data(urd::index<runir::kr::database::datalog::Relation> relation_, urd::Store<urd::sequence<runir::kr::database::datalog::Term>, urd::flat> terms_) :
         relation(relation_),
         terms(std::move(terms_))
     {
@@ -100,21 +102,21 @@ struct data<runir::kr::database::datalog::Aggregate>
     ygg::uint_t result = 0;
     /// The aggregated variable of SUM, MIN and MAX; COUNT counts the body's distinct variable assignments.
     ygg::uint_t value = 0;
-    urd::flat_vector<urd::index<runir::kr::database::datalog::Atom>> atoms;
-    urd::flat_vector<urd::index<runir::kr::database::datalog::Atom>> negated;
-    urd::flat_vector<runir::kr::database::datalog::Comparison> comparisons;
+    urd::Store<urd::sequence<urd::index<runir::kr::database::datalog::Atom>>, urd::flat> atoms;
+    urd::Store<urd::sequence<urd::index<runir::kr::database::datalog::Atom>>, urd::flat> negated;
+    urd::Store<urd::sequence<runir::kr::database::datalog::Comparison>, urd::flat> comparisons;
     /// In order; each may read the atoms' variables and the earlier results.
-    urd::flat_vector<runir::kr::database::datalog::Arithmetic> arithmetic;
+    urd::Store<urd::sequence<runir::kr::database::datalog::Arithmetic>, urd::flat> arithmetic;
 
     data() = default;
 
     data(runir::kr::database::datalog::AggregateFunction function_,
          ygg::uint_t result_,
          ygg::uint_t value_,
-         urd::flat_vector<urd::index<runir::kr::database::datalog::Atom>> atoms_,
-         urd::flat_vector<urd::index<runir::kr::database::datalog::Atom>> negated_,
-         urd::flat_vector<runir::kr::database::datalog::Comparison> comparisons_,
-         urd::flat_vector<runir::kr::database::datalog::Arithmetic> arithmetic_) :
+         urd::Store<urd::sequence<urd::index<runir::kr::database::datalog::Atom>>, urd::flat> atoms_,
+         urd::Store<urd::sequence<urd::index<runir::kr::database::datalog::Atom>>, urd::flat> negated_,
+         urd::Store<urd::sequence<runir::kr::database::datalog::Comparison>, urd::flat> comparisons_,
+         urd::Store<urd::sequence<runir::kr::database::datalog::Arithmetic>, urd::flat> arithmetic_) :
         function(function_),
         result(result_),
         value(value_),
@@ -152,21 +154,21 @@ struct data<runir::kr::database::datalog::Rule>
 {
     urd::key<runir::kr::database::datalog::Rule> index;
     urd::index<runir::kr::database::datalog::Atom> head;
-    urd::flat_vector<urd::index<runir::kr::database::datalog::Atom>> atoms;
-    urd::flat_vector<urd::index<runir::kr::database::datalog::Atom>> negated;
-    urd::flat_vector<runir::kr::database::datalog::Comparison> comparisons;
-    urd::flat_vector<urd::index<runir::kr::database::datalog::Aggregate>> aggregates;
+    urd::Store<urd::sequence<urd::index<runir::kr::database::datalog::Atom>>, urd::flat> atoms;
+    urd::Store<urd::sequence<urd::index<runir::kr::database::datalog::Atom>>, urd::flat> negated;
+    urd::Store<urd::sequence<runir::kr::database::datalog::Comparison>, urd::flat> comparisons;
+    urd::Store<urd::sequence<urd::index<runir::kr::database::datalog::Aggregate>>, urd::flat> aggregates;
     /// In order, after the aggregates; each may read the variables bound before it.
-    urd::flat_vector<runir::kr::database::datalog::Arithmetic> arithmetic;
+    urd::Store<urd::sequence<runir::kr::database::datalog::Arithmetic>, urd::flat> arithmetic;
 
     data() = default;
 
     data(urd::index<runir::kr::database::datalog::Atom> head_,
-         urd::flat_vector<urd::index<runir::kr::database::datalog::Atom>> atoms_,
-         urd::flat_vector<urd::index<runir::kr::database::datalog::Atom>> negated_,
-         urd::flat_vector<runir::kr::database::datalog::Comparison> comparisons_,
-         urd::flat_vector<urd::index<runir::kr::database::datalog::Aggregate>> aggregates_,
-         urd::flat_vector<runir::kr::database::datalog::Arithmetic> arithmetic_) :
+         urd::Store<urd::sequence<urd::index<runir::kr::database::datalog::Atom>>, urd::flat> atoms_,
+         urd::Store<urd::sequence<urd::index<runir::kr::database::datalog::Atom>>, urd::flat> negated_,
+         urd::Store<urd::sequence<runir::kr::database::datalog::Comparison>, urd::flat> comparisons_,
+         urd::Store<urd::sequence<urd::index<runir::kr::database::datalog::Aggregate>>, urd::flat> aggregates_,
+         urd::Store<urd::sequence<runir::kr::database::datalog::Arithmetic>, urd::flat> arithmetic_) :
         head(head_),
         atoms(std::move(atoms_)),
         negated(std::move(negated_)),
@@ -201,11 +203,11 @@ template<>
 struct data<runir::kr::database::datalog::Program>
 {
     urd::key<runir::kr::database::datalog::Program> index;
-    urd::flat_vector<urd::index<runir::kr::database::datalog::Rule>> rules;
+    urd::Store<urd::sequence<urd::index<runir::kr::database::datalog::Rule>>, urd::flat> rules;
 
     data() = default;
 
-    data(urd::flat_vector<urd::index<runir::kr::database::datalog::Rule>> rules_) : rules(std::move(rules_)) {}
+    data(urd::Store<urd::sequence<urd::index<runir::kr::database::datalog::Rule>>, urd::flat> rules_) : rules(std::move(rules_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

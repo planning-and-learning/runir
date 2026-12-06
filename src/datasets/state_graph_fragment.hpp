@@ -5,15 +5,16 @@
 #define RUNIR_SRC_DATASETS_STATE_GRAPH_FRAGMENT_HPP_
 
 #include "runir/datasets/state_graph.hpp"
-#include "runir/datasets/successors.hpp"
 
 #include <cassert>
 #include <memory>
 #include <optional>
 #include <stdexcept>
 #include <tuple>
+#include <tyr/formalism/repository.hpp>
 #include <tyr/planning/environments/deterministic/algorithms/astar_eager/event_handler.hpp>
 #include <tyr/planning/states/state_repository.hpp>
+#include <tyr/planning/successors/transition_view.hpp>
 #include <urd/repr/maps/std_map.hpp>
 #include <urd/repr/maps/unordered_flat_map.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -67,10 +68,12 @@ public:
                                 const tyr::planning::TransitionLabel<Kind>& transition,
                                 const tyr::planning::NodeBuilderView<Kind>& target,
                                 tyr::planning::TransitionOutcome /*outcome*/) override
-    { m_fragment->record(source, label_binding(transition), target); }
+    { m_fragment->record(source, tyr::planning::binding_of(transition, m_builder), target); }
 
 private:
     StateGraphFragment<Kind>* m_fragment;
+    /// Scratch a lifted transition's binding is interned through.
+    tyr::formalism::Builder m_builder;
 };
 
 template<tyr::TaskKind Kind>

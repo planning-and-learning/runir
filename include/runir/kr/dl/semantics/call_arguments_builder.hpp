@@ -13,7 +13,8 @@
 #include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
-#include <vector>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -23,12 +24,12 @@ template<typename C>
 struct builder<runir::kr::dl::semantics::CallArguments, C>
 {
     urd::key<runir::kr::dl::semantics::CallArguments> index;
-    std::vector<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>, ::runir::kr::dl::semantics::DenotationRepository>>
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>, ::runir::kr::dl::semantics::DenotationRepository>>>
         concept_arguments;
-    std::vector<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::RoleTag>, ::runir::kr::dl::semantics::DenotationRepository>> role_arguments;
-    std::vector<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::BooleanTag>, ::runir::kr::dl::semantics::DenotationRepository>>
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::RoleTag>, ::runir::kr::dl::semantics::DenotationRepository>>> role_arguments;
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::BooleanTag>, ::runir::kr::dl::semantics::DenotationRepository>>>
         boolean_arguments;
-    std::vector<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::NumericalTag>, ::runir::kr::dl::semantics::DenotationRepository>>
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::NumericalTag>, ::runir::kr::dl::semantics::DenotationRepository>>>
         numerical_arguments;
 
     static constexpr auto fields() noexcept

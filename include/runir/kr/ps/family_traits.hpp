@@ -12,6 +12,8 @@
 #include <boost/mp11.hpp>
 #include <cista/containers/vector.h>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
+#include <urd/store.hpp>
 
 namespace runir::kr::ps
 {
@@ -46,11 +48,11 @@ using PsConcreteEffectTypes = boost::mp11::mp_list<ConcreteEffect<Family, runir:
 template<runir::kr::FamilyTag Family>
 using ConditionVariant = urd::index_variant<detail::PsConcreteConditionTypes<Family>>;
 template<runir::kr::FamilyTag Family>
-using ConditionList = urd::flat_vector<ConditionVariant<Family>>;
+using ConditionList = urd::Store<urd::sequence<ConditionVariant<Family>>, urd::flat>;
 template<runir::kr::FamilyTag Family>
 using EffectVariant = urd::index_variant<detail::PsConcreteEffectTypes<Family>>;
 template<runir::kr::FamilyTag Family>
-using EffectList = urd::flat_vector<EffectVariant<Family>>;
+using EffectList = urd::Store<urd::sequence<EffectVariant<Family>>, urd::flat>;
 
 template<runir::kr::FamilyTag Family>
 struct PsFamilyTraits;

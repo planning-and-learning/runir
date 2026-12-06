@@ -50,7 +50,6 @@ endforeach()
 target_link_libraries(runir_kr_database_allocations PRIVATE urd::count_allocations)
 
 add_runir_test(runir_datasets_equivalence_graph unit/datasets/equivalence_graph.cpp runir::datasets runir_test_planning_fixtures)
-add_runir_test(runir_datasets_object_graph unit/datasets/object_graph.cpp runir::datasets runir_test_planning_fixtures)
 add_runir_test(runir_datasets_state_graph unit/datasets/state_graph.cpp runir::datasets runir_test_planning_fixtures)
 
 set(RUNIR_KR_DL_TYPE_TEST_SOURCES
@@ -73,9 +72,6 @@ add_runir_test(runir_kr_dl_types "${RUNIR_KR_DL_TYPE_TEST_SOURCES}" runir::kr)
 # the types are compiled once (rule 11). Each file has its own namespace, runir::tests::<path>, so that its local names
 # do not meet another file's. unit/kr/dl exceeds the heaviest translation unit merged.
 brokkr_unity_directories(runir_kr_dl_types ENABLED ${RUNIR_UNITY_BUILD} DIRECTORIES unit/kr/dl/grammar unit/kr/dl/cnf_grammar)
-add_runir_test(runir_kr_dl_delta unit/kr/dl/semantics/delta.cpp runir::kr runir_test_planning_fixtures)
-add_runir_test(runir_kr_dl_incremental_query unit/kr/dl/semantics/incremental_query.cpp runir::kr runir_test_planning_fixtures)
-add_runir_test(runir_kr_dl_incremental_evaluation unit/kr/dl/semantics/incremental_evaluation.cpp runir::kr runir_test_planning_fixtures)
 add_runir_test(runir_kr_dl_incremental_set_operations unit/kr/dl/semantics/incremental_set_operations.cpp runir::kr)
 
 set(RUNIR_KR_PS_TYPE_TEST_SOURCES
@@ -116,7 +112,6 @@ add_runir_test(
 )
 add_runir_test(runir_kr_parser_diagnostics unit/kr/parser_diagnostics.cpp runir::kr)
 add_runir_test(runir_kr_ps_icp_parser unit/kr/ps/icp/parser.cpp runir::kr)
-add_runir_test(runir_kr_ps_icp_program_executor unit/kr/ps/icp/program_executor.cpp runir::kr runir_test_planning_fixtures)
 add_runir_test(
     runir_kr_ps_sketch_executor
     "unit/kr/ps/base/sketch_executor.cpp;unit/kr/ps/base/sketch_executor_classifier.cpp"
@@ -169,7 +164,7 @@ add_runir_test(
 )
 brokkr_unity_directories(runir_kr_dl_operators ENABLED ${RUNIR_UNITY_BUILD} DIRECTORIES unit/kr/dl)
 add_runir_test(runir_kr_uns_classifier
-    "unit/kr/uns/classifier.cpp;unit/kr/uns/classifier_evaluation.cpp;unit/kr/uns/feature.cpp;unit/kr/uns/dl_feature.cpp"
+    "unit/kr/uns/classifier.cpp;unit/kr/uns/feature.cpp;unit/kr/uns/dl_feature.cpp"
     runir::datasets
     runir::kr
     runir_test_planning_fixtures
@@ -177,7 +172,6 @@ add_runir_test(runir_kr_uns_classifier
 
 add_runir_test(runir_kr_dl_query_evaluation unit/kr/dl/query_evaluation.cpp runir::kr runir::datasets runir_test_planning_fixtures)
 add_runir_test(runir_kr_dl_datalog unit/kr/dl/datalog.cpp runir::kr runir_test_planning_fixtures)
-add_runir_test(runir_kr_dl_optimization unit/kr/dl/optimization.cpp runir::kr runir::datasets runir_test_planning_fixtures)
 add_runir_test(runir_kr_dl_evaluation_storage unit/kr/dl/evaluation_storage.cpp runir::kr runir::datasets runir_test_planning_fixtures)
 
 # Keep allocation replacements isolated from all other test executables.

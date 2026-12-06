@@ -18,15 +18,14 @@
 #include <runir/kr/ps/ext/repository.hpp>
 #include <runir/kr/ps/ext/rule_view.hpp>
 #include <runir/kr/ps/memory_state_data.hpp>
-#include <set>
 #include <string>
 #include <tyr/formalism/planning/parser.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/repr/values/unordered_flat_set.hpp>
 #include <urd/store.hpp>
 #include <utility>
-#include <vector>
 #include <vefr/algorithms.hpp>
+#include <urd/repr/values/std_set.hpp>
 
 namespace runir::tests
 {
@@ -438,10 +437,10 @@ TEST(RunirTests, ExtStructuralTerminationIgnoresOneWayBridgeBetweenMemoryCycles)
         rules.insert(counterexample.edge_value(edge).index());
     EXPECT_EQ(rules.size(), 2);
 
-    auto memory_states = std::set<std::string> {};
+    auto memory_states = urd::Store<urd::set<std::string>, urd::sorted> {};
     for (const auto vertex : counterexample.vertices())
         memory_states.emplace(counterexample.vertex_value(vertex).memory_state.name());
-    EXPECT_EQ(memory_states, (std::set<std::string> { "m2", "m3" }));
+    EXPECT_EQ(memory_states, (urd::Store<urd::set<std::string>, urd::sorted> { "m2", "m3" }));
 }
 
 TEST(RunirTests, ExtSurvivingRulesRetainOnlyResidualLabelsAcrossRuleVariants)
@@ -451,7 +450,7 @@ TEST(RunirTests, ExtSurvivingRulesRetainOnlyResidualLabelsAcrossRuleVariants)
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
     auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::ps::ext::Repository>(dl_repository);
-    const std::pair<const char*, std::set<std::string>> cases[] = {
+    const std::pair<const char*, urd::Store<urd::set<std::string>, urd::sorted>> cases[] = {
         { "kr/ps/ext/dl/one_way_bridge.module", { "auto31", "auto33" } },
         { "kr/ps/ext/dl/load_dependent.module", { "auto13", "auto15" } },
         { "kr/ps/ext/dl/projected_components.module", { "keep_n0", "keep_n1", "to_false", "to_true" } },
@@ -467,13 +466,13 @@ TEST(RunirTests, ExtSurvivingRulesRetainOnlyResidualLabelsAcrossRuleVariants)
             const auto result = kr::ps::ext::dl::structural_termination(module_, kr::ps::dl::default_max_features, preprocessing);
             ASSERT_TRUE(result.sieve_result.has_value());
             const auto& rules = result.sieve_result.value().surviving_rules;
-            auto symbols = std::set<std::string> {};
+            auto symbols = urd::Store<urd::set<std::string>, urd::sorted> {};
             for (const auto rule : rules)
                 symbols.emplace(rule.symbol());
             EXPECT_EQ(rules.size(), expected.size());
             EXPECT_EQ(symbols, expected);
             ASSERT_NE(result.sieve_result.value().counterexample, nullptr);
-            auto edge_symbols = std::set<std::string> {};
+            auto edge_symbols = urd::Store<urd::set<std::string>, urd::sorted> {};
             const auto& counterexample = *result.sieve_result.value().counterexample;
             for (const auto edge : std::views::iota(std::size_t { 0 }, counterexample.num_edges()))
                 edge_symbols.emplace(counterexample.edge_value(edge).symbol());
@@ -502,7 +501,7 @@ TEST(RunirTests, ExtStructuralTerminationLiftsProjectedComponentsToGlobalAxes)
     ASSERT_EQ(numericals.size(), 2);
     ASSERT_EQ(result.sieve_result.value().scc_results.size(), 3);
     auto saw_boolean_component = false;
-    auto numerical_components = std::set<std::size_t> {};
+    auto numerical_components = urd::Store<urd::set<std::size_t>, urd::sorted> {};
     for (const auto& scc_result : result.sieve_result.value().scc_results)
     {
         ASSERT_EQ(scc_result.booleans.size() + scc_result.numericals.size(), 1);
@@ -520,9 +519,9 @@ TEST(RunirTests, ExtStructuralTerminationLiftsProjectedComponentsToGlobalAxes)
         }
     }
     EXPECT_TRUE(saw_boolean_component);
-    EXPECT_EQ(numerical_components, (std::set<std::size_t> { 0, 1 }));
+    EXPECT_EQ(numerical_components, (urd::Store<urd::set<std::size_t>, urd::sorted> { 0, 1 }));
 
-    auto memory_states = std::set<std::string> {};
+    auto memory_states = urd::Store<urd::set<std::string>, urd::sorted> {};
     auto saw_positive_n0 = false;
     auto saw_positive_n1 = false;
     for (const auto vertex : result.sieve_result.value().counterexample->vertices())
@@ -546,14 +545,14 @@ TEST(RunirTests, ExtStructuralTerminationLiftsProjectedComponentsToGlobalAxes)
             saw_positive_n0 |= (label.numerical_values & 1) != 0;
         }
     }
-    EXPECT_EQ(memory_states, (std::set<std::string> { "m0", "m1", "m2" }));
+    EXPECT_EQ(memory_states, (urd::Store<urd::set<std::string>, urd::sorted> { "m0", "m1", "m2" }));
     EXPECT_TRUE(saw_positive_n0);
     EXPECT_TRUE(saw_positive_n1);
 
-    auto rule_symbols = std::set<std::string> {};
+    auto rule_symbols = urd::Store<urd::set<std::string>, urd::sorted> {};
     for (const auto edge : std::views::iota(std::size_t { 0 }, result.sieve_result.value().counterexample->num_edges()))
         rule_symbols.emplace(result.sieve_result.value().counterexample->edge_value(edge).symbol());
-    EXPECT_EQ(rule_symbols, (std::set<std::string> { "keep_n0", "keep_n1", "to_false", "to_true" }));
+    EXPECT_EQ(rule_symbols, (urd::Store<urd::set<std::string>, urd::sorted> { "keep_n0", "keep_n1", "to_false", "to_true" }));
     EXPECT_EQ(result.sieve_result.value().surviving_rules.size(), 4);
     EXPECT_LT(vefr::find_cycle(*result.sieve_result.value().counterexample).size(), result.sieve_result.value().surviving_rules.size());
 }

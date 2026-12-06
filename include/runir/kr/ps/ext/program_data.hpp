@@ -8,6 +8,7 @@
 
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -21,11 +22,11 @@ struct data<runir::kr::ps::ext::Program>
 {
     urd::key<runir::kr::ps::ext::Program> index;
     urd::index<runir::kr::ps::ext::Module> entry_mod;
-    urd::flat_vector<urd::index<runir::kr::ps::ext::Module>> modules;
+    urd::Store<urd::sequence<urd::index<runir::kr::ps::ext::Module>>, urd::flat> modules;
 
     data() = default;
 
-    data(urd::index<runir::kr::ps::ext::Module> entry_mod_, urd::flat_vector<urd::index<runir::kr::ps::ext::Module>> modules_) :
+    data(urd::index<runir::kr::ps::ext::Module> entry_mod_, urd::Store<urd::sequence<urd::index<runir::kr::ps::ext::Module>>, urd::flat> modules_) :
         index(),
         entry_mod(entry_mod_),
         modules(std::move(modules_))

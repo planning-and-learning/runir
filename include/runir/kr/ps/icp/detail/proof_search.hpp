@@ -37,7 +37,7 @@ auto search(const TaskContextPtr<Kind>& task, ProgramView program, const Program
     result.task_context_owner = task;
     auto& planning = *task->search_context;
     auto expander = SuccessorExpander<Kind>(task, program);
-    const auto initial_node = runir::datasets::packed_initial_node(planning);
+    const auto initial_node = planning.state_repository->initial_node(*planning.axiom_evaluator);
     const auto initial = expander.initial_state(initial_node.state().unpack());
     auto goal_strategy = tyr::planning::ConjunctiveGoalStrategy<Kind>(planning.task);
     const auto static_goal = goal_strategy.is_static_goal_satisfied(*planning.task);

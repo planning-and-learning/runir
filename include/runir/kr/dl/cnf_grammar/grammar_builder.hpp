@@ -14,7 +14,8 @@
 #include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
-#include <vector>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -28,14 +29,14 @@ struct builder<runir::kr::dl::cnf_grammar::Grammar, C>
     std::optional<urd::child<runir::kr::dl::cnf_grammar::NonTerminal<runir::kr::dl::RoleTag>, C>> role_start;
     std::optional<urd::child<runir::kr::dl::cnf_grammar::NonTerminal<runir::kr::dl::BooleanTag>, C>> boolean_start;
     std::optional<urd::child<runir::kr::dl::cnf_grammar::NonTerminal<runir::kr::dl::NumericalTag>, C>> numerical_start;
-    std::vector<urd::child<runir::kr::dl::cnf_grammar::DerivationRule<runir::kr::dl::ConceptTag>, C>> concept_derivation_rules;
-    std::vector<urd::child<runir::kr::dl::cnf_grammar::DerivationRule<runir::kr::dl::RoleTag>, C>> role_derivation_rules;
-    std::vector<urd::child<runir::kr::dl::cnf_grammar::DerivationRule<runir::kr::dl::BooleanTag>, C>> boolean_derivation_rules;
-    std::vector<urd::child<runir::kr::dl::cnf_grammar::DerivationRule<runir::kr::dl::NumericalTag>, C>> numerical_derivation_rules;
-    std::vector<urd::child<runir::kr::dl::cnf_grammar::SubstitutionRule<runir::kr::dl::ConceptTag>, C>> concept_substitution_rules;
-    std::vector<urd::child<runir::kr::dl::cnf_grammar::SubstitutionRule<runir::kr::dl::RoleTag>, C>> role_substitution_rules;
-    std::vector<urd::child<runir::kr::dl::cnf_grammar::SubstitutionRule<runir::kr::dl::BooleanTag>, C>> boolean_substitution_rules;
-    std::vector<urd::child<runir::kr::dl::cnf_grammar::SubstitutionRule<runir::kr::dl::NumericalTag>, C>> numerical_substitution_rules;
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::cnf_grammar::DerivationRule<runir::kr::dl::ConceptTag>, C>>> concept_derivation_rules;
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::cnf_grammar::DerivationRule<runir::kr::dl::RoleTag>, C>>> role_derivation_rules;
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::cnf_grammar::DerivationRule<runir::kr::dl::BooleanTag>, C>>> boolean_derivation_rules;
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::cnf_grammar::DerivationRule<runir::kr::dl::NumericalTag>, C>>> numerical_derivation_rules;
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::cnf_grammar::SubstitutionRule<runir::kr::dl::ConceptTag>, C>>> concept_substitution_rules;
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::cnf_grammar::SubstitutionRule<runir::kr::dl::RoleTag>, C>>> role_substitution_rules;
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::cnf_grammar::SubstitutionRule<runir::kr::dl::BooleanTag>, C>>> boolean_substitution_rules;
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::cnf_grammar::SubstitutionRule<runir::kr::dl::NumericalTag>, C>>> numerical_substitution_rules;
     urd::child<::tyr::formalism::Domain, ::tyr::formalism::Repository> domain;
 
     static constexpr auto fields() noexcept

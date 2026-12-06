@@ -21,11 +21,11 @@
 #include <urd/repr/maps/unordered_flat_map.hpp>
 #include <urd/store.hpp>
 #include <utility>
-#include <vector>
 #include <yggdrasil/formalism/builder_impl.hpp>  // the tests' own storage, RelationRecords, is no library's
 #include <yggdrasil/formalism/canonicalization.hpp>
 #include <yggdrasil/formalism/free_relations.hpp>
 #include <yggdrasil/formalism/scratch_relation.hpp>
+#include <urd/repr/sequences/sequence.hpp>
 
 /// The scratch relations of the tests, and a relation drawn from them: what the tests build, read and pass as an
 /// operation's output (it converts to the ygg::FreeScratchRelation it holds). Its rows are in tuple order.
@@ -116,9 +116,9 @@ struct Change
 
 /// A row's values, as it is held: a row view, or a builder's row child resolved.
 template<typename R>
-std::vector<ygg::Value> values_of(const R& row)
+urd::Store<urd::sequence<ygg::Value>> values_of(const R& row)
 {
-    return ygg::with_values(row, [](const auto& values) { return std::vector<ygg::Value>(std::ranges::begin(values), std::ranges::end(values)); });
+    return ygg::with_values(row, [](const auto& values) { return urd::Store<urd::sequence<ygg::Value>>(std::ranges::begin(values), std::ranges::end(values)); });
 }
 
 /// Where a relation's row holds its values (a scratch relation's rows are row builders, held in their slots; a stored
@@ -143,16 +143,16 @@ namespace runir::tests::qb
 {
 /// A schema whose columns all have type T (by default ygg::uint_t).
 template<ygg::ColumnValueType T = ygg::uint_t>
-std::vector<ygg::ColumnLayout> columns_of(std::span<const urd::index<ygg::Column>> labels)
+urd::Store<urd::sequence<ygg::ColumnLayout>> columns_of(std::span<const urd::index<ygg::Column>> labels)
 {
-    std::vector<ygg::ColumnLayout> columns;
+    urd::Store<urd::sequence<ygg::ColumnLayout>> columns;
     for (const auto label : labels)
         columns.push_back({ label, ygg::type_id<T> });
     return columns;
 }
 
 template<ygg::ColumnValueType T = ygg::uint_t>
-std::vector<ygg::ColumnLayout> columns_of(std::initializer_list<urd::index<ygg::Column>> labels)
+urd::Store<urd::sequence<ygg::ColumnLayout>> columns_of(std::initializer_list<urd::index<ygg::Column>> labels)
 { return columns_of<T>(std::span<const urd::index<ygg::Column>>(labels)); }
 
 inline kr::database::QueryRepository repository() { return kr::database::QueryRepository(); }
@@ -314,14 +314,14 @@ inline kr::database::QueryView<> generic_join(kr::database::QueryRepository& rep
 namespace runir::tests::ops
 {
 /// uint_t columns labeled `labels`.
-inline std::vector<ygg::ColumnLayout> cols(std::initializer_list<urd::index<ygg::Column>> labels) { return qb::columns_of(labels); }
+inline urd::Store<urd::sequence<ygg::ColumnLayout>> cols(std::initializer_list<urd::index<ygg::Column>> labels) { return qb::columns_of(labels); }
 
 /// Interns the columns and the relation of `relation` (its pool and rows set) in `repository`.
 inline std::pair<ygg::FreeRelationView, bool>
 intern_relation(ygg::FreeRelationRepository& repository, urd::data<ygg::Relation<ygg::Schema>>& relation, std::span<const ygg::ColumnLayout> labels)
 {
     auto columns = urd::data<ygg::Columns>();
-    columns.values.set(labels.begin(), labels.end());
+    columns.values.assign(labels.begin(), labels.end());
     relation.layout = repository.insert(columns).first.index();
     return repository.insert(relation);
 }
@@ -334,7 +334,7 @@ std::pair<ygg::FreeRelationView, bool> intern(ygg::FreeRelationRepository& repos
     auto relation = urd::data<ygg::Relation<ygg::Schema>>();
     auto schema = urd::data<ygg::Schema>();
     const auto types = source.columns() | std::views::transform(&ygg::ColumnLayout::type);
-    schema.column_types.set(types.begin(), types.end());
+    schema.column_types.assign(types.begin(), types.end());
     relation.pool = repository.insert(schema).first.index();
     auto row = urd::data<ygg::Row<ygg::Schema>>();
     row.relation = relation.pool;
@@ -342,7 +342,7 @@ std::pair<ygg::FreeRelationView, bool> intern(ygg::FreeRelationRepository& repos
         ygg::with_values(held,
                          [&](const auto& values)
                          {
-                             row.values.set(std::ranges::begin(values), std::ranges::end(values));
+                             row.values.assign(std::ranges::begin(values), std::ranges::end(values));
                              relation.rows.push_back(repository.insert(row).first.index());
                          });
     return intern_relation(repository, relation, source.columns());

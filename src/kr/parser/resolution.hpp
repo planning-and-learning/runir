@@ -15,7 +15,6 @@
 #include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
-#include <vector>
 
 namespace runir::kr::parser
 {
@@ -70,7 +69,7 @@ template<typename Identifier>
 void append_objects(tyr::formalism::DomainView domain,
                     const urd::Store<urd::sequence<Identifier>>& names,
                     const DiagnosticContext& diagnostics,
-                    std::vector<urd::child<tyr::formalism::Object, tyr::formalism::Repository>>& result)
+                    urd::Store<urd::sequence<urd::child<tyr::formalism::Object, tyr::formalism::Repository>>>& result)
 {
     result.reserve(result.size() + names.size());
     for (const auto& name : names)

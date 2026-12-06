@@ -10,6 +10,7 @@
 #include <optional>
 #include <ranges>
 #include <stdexcept>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 
@@ -17,7 +18,7 @@ namespace runir::kr::dl::detail
 {
 
 void require_generic_join_order(std::string_view name,
-                                const urd::flat_vector<urd::index<QueryColumn>>& order,
+                                const urd::Store<urd::sequence<urd::index<QueryColumn>>, urd::flat>& order,
                                 const urd::Store<urd::sequence<urd::index<QueryColumn>>>& input_columns,
                                 const ConstructorRepository& repository)
 {
@@ -35,9 +36,9 @@ void require_generic_join_order(std::string_view name,
             throw std::invalid_argument("q_generic_join: " + std::string(name) + " is missing column `" + column_name(column) + "`.");
 }
 
-const urd::flat_vector<urd::index<QueryColumn>>& get_query_columns(urd::index<Query<>> index, const ConstructorRepository& repository)
+const urd::Store<urd::sequence<urd::index<QueryColumn>>, urd::flat>& get_query_columns(urd::index<Query<>> index, const ConstructorRepository& repository)
 {
-    return std::visit([&](auto concrete) -> const urd::flat_vector<urd::index<QueryColumn>>& { return repository[concrete]->columns; },
+    return std::visit([&](auto concrete) -> const urd::Store<urd::sequence<urd::index<QueryColumn>>, urd::flat>& { return repository[concrete]->columns; },
                       repository[index]->variant);
 }
 
@@ -51,13 +52,13 @@ void prepare(urd::data<Numerical<SemanticFamily, DistanceTag>>& data, const Cons
     const auto columns = [&](const auto& argument)
     {
         return std::visit(
-            [&]<typename T>(urd::index<T> index) -> urd::flat_vector<ygg::ColumnLayout>
+            [&]<typename T>(urd::index<T> index) -> urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat>
             {
                 if constexpr (std::same_as<T, Query<>>)
                 {
                     const auto schema = schema_of(repository.view(index));
-                    auto result = urd::flat_vector<ygg::ColumnLayout>();
-                    result.set(schema.begin(), schema.end());
+                    auto result = urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat>();
+                    result.assign(schema.begin(), schema.end());
                     return result;
                 }
                 else

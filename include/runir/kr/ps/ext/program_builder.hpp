@@ -12,7 +12,8 @@
 #include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
-#include <vector>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -23,7 +24,7 @@ struct builder<runir::kr::ps::ext::Program, C>
 {
     urd::key<runir::kr::ps::ext::Program> index;
     urd::child<runir::kr::ps::ext::Module, C> entry_mod;
-    std::vector<urd::child<runir::kr::ps::ext::Module, C>> modules;
+    urd::Store<urd::sequence<urd::child<runir::kr::ps::ext::Module, C>>> modules;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"entry_mod", &builder::entry_mod>, urd::field<"modules", &builder::modules>> {}; }
 };

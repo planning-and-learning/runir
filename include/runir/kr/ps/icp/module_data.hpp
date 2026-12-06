@@ -14,6 +14,7 @@
 #include <cista/containers/vector.h>
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -27,33 +28,33 @@ struct data<runir::kr::ps::icp::Module>
 {
     urd::key<runir::kr::ps::icp::Module> index;
     urd::index<runir::kr::ps::ModuleSymbol<runir::kr::IcpFamilyTag>> symbol;
-    urd::flat_vector<urd::index<runir::kr::dl::Register<runir::kr::dl::ConceptTag>>> concept_registers;
-    urd::flat_vector<urd::index<runir::kr::dl::Register<runir::kr::dl::RoleTag>>> role_registers;
-    urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::ConceptTag>>> concept_features;
-    urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::RoleTag>>> role_features;
-    urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::BooleanTag>>> boolean_features;
-    urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::NumericalTag>>> numerical_features;
-    urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::ps::dl::QueryFeature>>> query_features;
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::Register<runir::kr::dl::ConceptTag>>>, urd::flat> concept_registers;
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::Register<runir::kr::dl::RoleTag>>>, urd::flat> role_registers;
+    urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::ConceptTag>>>, urd::flat> concept_features;
+    urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::RoleTag>>>, urd::flat> role_features;
+    urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::BooleanTag>>>, urd::flat> boolean_features;
+    urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::NumericalTag>>>, urd::flat> numerical_features;
+    urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::ps::dl::QueryFeature>>>, urd::flat> query_features;
     urd::index<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>> entry_memory_state;
-    urd::flat_vector<urd::index<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>>> memory_states;
-    urd::flat_vector<urd::flat_vector<urd::index<runir::kr::ps::Rule<runir::kr::IcpFamilyTag>>>> memory_transitions;
-    urd::flat_vector<urd::data<runir::kr::ps::icp::ResetPair>> reset_pairs;
+    urd::Store<urd::sequence<urd::index<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>>>, urd::flat> memory_states;
+    urd::Store<urd::sequence<urd::Store<urd::sequence<urd::index<runir::kr::ps::Rule<runir::kr::IcpFamilyTag>>>, urd::flat>>, urd::flat> memory_transitions;
+    urd::Store<urd::sequence<urd::data<runir::kr::ps::icp::ResetPair>>, urd::flat> reset_pairs;
 
     data() = default;
 
     // Registers live in the description-logic repository, hence the separate context parameter.
     data(urd::index<runir::kr::ps::ModuleSymbol<runir::kr::IcpFamilyTag>> symbol_,
-         urd::flat_vector<urd::index<runir::kr::dl::Register<runir::kr::dl::ConceptTag>>> concept_registers_,
-         urd::flat_vector<urd::index<runir::kr::dl::Register<runir::kr::dl::RoleTag>>> role_registers_,
-         urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::ConceptTag>>> concept_features_,
-         urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::RoleTag>>> role_features_,
-         urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::BooleanTag>>> boolean_features_,
-         urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::NumericalTag>>> numerical_features_,
-         urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::ps::dl::QueryFeature>>> query_features_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::Register<runir::kr::dl::ConceptTag>>>, urd::flat> concept_registers_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::Register<runir::kr::dl::RoleTag>>>, urd::flat> role_registers_,
+         urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::ConceptTag>>>, urd::flat> concept_features_,
+         urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::RoleTag>>>, urd::flat> role_features_,
+         urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::BooleanTag>>>, urd::flat> boolean_features_,
+         urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::NumericalTag>>>, urd::flat> numerical_features_,
+         urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::ps::dl::QueryFeature>>>, urd::flat> query_features_,
          urd::index<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>> entry_memory_state_,
-         urd::flat_vector<urd::index<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>>> memory_states_,
-         urd::flat_vector<urd::flat_vector<urd::index<runir::kr::ps::Rule<runir::kr::IcpFamilyTag>>>> memory_transitions_,
-         urd::flat_vector<urd::data<runir::kr::ps::icp::ResetPair>> reset_pairs_) :
+         urd::Store<urd::sequence<urd::index<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>>>, urd::flat> memory_states_,
+         urd::Store<urd::sequence<urd::Store<urd::sequence<urd::index<runir::kr::ps::Rule<runir::kr::IcpFamilyTag>>>, urd::flat>>, urd::flat> memory_transitions_,
+         urd::Store<urd::sequence<urd::data<runir::kr::ps::icp::ResetPair>>, urd::flat> reset_pairs_) :
         index(),
         symbol(symbol_),
         concept_registers(std::move(concept_registers_)),

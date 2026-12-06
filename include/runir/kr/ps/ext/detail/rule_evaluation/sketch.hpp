@@ -4,7 +4,7 @@
 #ifndef RUNIR_KR_PS_EXT_DETAIL_RULE_EVALUATION_SKETCH_HPP_
 #define RUNIR_KR_PS_EXT_DETAIL_RULE_EVALUATION_SKETCH_HPP_
 
-#include "runir/datasets/successors.hpp"
+#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/ps/ext/compatibility.hpp"
 #include "runir/kr/ps/ext/detail/execution_step.hpp"
 #include "runir/kr/ps/ext/detail/rule_evaluation/context.hpp"
@@ -66,11 +66,11 @@ public:
              ExecutionStorageConcept<Kind> Storage,
              urd::ViewOf<ProgramState<Kind>> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
-             tyr::planning::StateBuilderViewConcept<Kind> Candidate,
+             typename Candidate,
              ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
     bool matches(RuleEvaluationContext<ExtFamilyTag, Kind, Storage, PlanningState, EvaluationPolicy>& context,
                  State state,
-                 const runir::datasets::LabeledPlanningNode<Kind, Candidate, Binding>& candidate) const
+                 const LabeledNode<Kind, Candidate, Binding>& candidate) const
     {
         if (m_rule.effects().empty() || !ext::has_current_source<Kind>(m_rule, state))
             return false;

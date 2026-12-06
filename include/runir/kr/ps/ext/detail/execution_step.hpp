@@ -5,7 +5,7 @@
 #define RUNIR_KR_PS_EXT_DETAIL_EXECUTION_STEP_HPP_
 
 #include "runir/datasets/state_graph.hpp"
-#include "runir/datasets/successors.hpp"
+#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/declarations.hpp"
 #include "runir/kr/dl/semantics/denotation_view.hpp"
 #include "runir/kr/ps/ext/execution_storage.hpp"
@@ -43,10 +43,10 @@ applied(StorageStoredState<Storage> state, RuleVariantView rule, const runir::kr
     return step;
 }
 
-template<tyr::TaskKind Kind, ExecutionStorageConcept<Kind> Storage, urd::ViewOf<ProgramState<Kind>> S, tyr::planning::StateBuilderViewConcept<Kind> PS>
+template<tyr::TaskKind Kind, ExecutionStorageConcept<Kind> Storage, urd::ViewOf<ProgramState<Kind>> S, typename PlanningNode>
 auto planning_step(Storage& storage,
                    S state,
-                   const runir::datasets::LabeledPlanningNode<Kind, PS>& successor,
+                   const LabeledNode<Kind, PlanningNode>& successor,
                    RuleVariantView rule,
                    MemoryStateView memory_state,
                    const runir::kr::TaskContextPtr<Kind>& task_context)
@@ -54,9 +54,9 @@ auto planning_step(Storage& storage,
     auto target = urd::visit_view(
         state.module_state(),
         [&](const auto& module_)
-        { return storage.store(successor.node().state(), module_.mod(), memory_state, module_.registers(), module_.arguments(), call_stack(state)); });
+        { return storage.store(successor.node().state().unpack(), module_.mod(), memory_state, module_.registers(), module_.arguments(), call_stack(state)); });
     auto step = applied<Kind, Storage>(std::move(target), rule, task_context);
-    if constexpr (PackableSuccessor<runir::datasets::LabeledPlanningNode<Kind, PS>, tyr::planning::StateRepository<Kind>>)
+    if constexpr (PackableSuccessor<LabeledNode<Kind, PlanningNode>, tyr::planning::StateRepository<Kind>>)
         step.planning_successor = successor.pack(*task_context->search_context->state_repository);
     step.state_transition = urd::data<datasets::StateGraphEdgeLabel> { successor.label(), static_cast<ygg::float_t>(1) };
     return step;

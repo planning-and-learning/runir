@@ -8,6 +8,8 @@
 
 #include <tyr/formalism/declarations.hpp>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
+#include <urd/store.hpp>
 #include <utility>
 #include <yggdrasil/core/config.hpp>
 
@@ -261,11 +263,11 @@ struct data<runir::kr::dl::Concept<F, runir::kr::dl::RoleFillersTag>>
 {
     urd::key<runir::kr::dl::Concept<F, runir::kr::dl::RoleFillersTag>> index;
     runir::kr::dl::operand_t<F, runir::kr::dl::RoleTag> role;
-    urd::flat_vector<urd::index<tyr::formalism::Object>> objects;
+    urd::Store<urd::sequence<urd::index<tyr::formalism::Object>>, urd::flat> objects;
 
     data() = default;
 
-    data(runir::kr::dl::operand_t<F, runir::kr::dl::RoleTag> role_, urd::flat_vector<urd::index<tyr::formalism::Object>> objects_) :
+    data(runir::kr::dl::operand_t<F, runir::kr::dl::RoleTag> role_, urd::Store<urd::sequence<urd::index<tyr::formalism::Object>>, urd::flat> objects_) :
         index(),
         role(std::move(role_)),
         objects(std::move(objects_))
@@ -290,11 +292,11 @@ template<typename F>
 struct data<runir::kr::dl::Concept<F, runir::kr::dl::OneOfTag>>
 {
     urd::key<runir::kr::dl::Concept<F, runir::kr::dl::OneOfTag>> index;
-    urd::flat_vector<urd::index<tyr::formalism::Object>> objects;
+    urd::Store<urd::sequence<urd::index<tyr::formalism::Object>>, urd::flat> objects;
 
     data() = default;
 
-    explicit data(urd::flat_vector<urd::index<tyr::formalism::Object>> objects_) : index(), objects(std::move(objects_)) {}
+    explicit data(urd::Store<urd::sequence<urd::index<tyr::formalism::Object>>, urd::flat> objects_) : index(), objects(std::move(objects_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

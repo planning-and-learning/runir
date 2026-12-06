@@ -14,16 +14,16 @@
 #include <optional>
 #include <random>
 #include <ranges>
-#include <set>
 #include <span>
 #include <stdexcept>
 #include <tuple>
 #include <type_traits>
 #include <urd/elements/clone.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
-#include <vector>
+#include <urd/repr/values/std_set.hpp>
 
 namespace runir::tests
 {
@@ -41,13 +41,13 @@ static_assert(sizeof(ColumnIndex) == sizeof(ygg::uint_t));
 static_assert(std::is_trivially_copyable_v<ColumnIndex>);
 
 static_assert(std::same_as<decltype(std::declval<const Relation&>().columns()), std::span<const ygg::ColumnLayout>>);
-static_assert(std::same_as<decltype(urd::data<kr::database::ProjectionPlan>::output_columns), urd::flat_vector<ygg::ColumnLayout>>);
-static_assert(std::same_as<decltype(urd::data<kr::database::JoinPlan>::output_columns), urd::flat_vector<ygg::ColumnLayout>>);
+static_assert(std::same_as<decltype(urd::data<kr::database::ProjectionPlan>::output_columns), urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat>>);
+static_assert(std::same_as<decltype(urd::data<kr::database::JoinPlan>::output_columns), urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat>>);
 
 namespace
 {
 
-using Layouts = std::vector<ygg::ColumnLayout>;
+using Layouts = urd::Store<urd::sequence<ygg::ColumnLayout>>;
 
 /// Columns of type T labeled `labels`.
 template<ygg::ColumnValueType T = ygg::uint_t>
@@ -149,7 +149,7 @@ void expect_relation(const Relation& relation,
         EXPECT_TRUE(relation.contains(packed(std::span<const T>(row.begin(), row.size()))));
 }
 
-std::set<urd::Store<urd::sequence<ygg::uint_t>>> reference_join(const Relation& left_builder, const Relation& right_builder)
+urd::Store<urd::set<urd::Store<urd::sequence<ygg::uint_t>>>, urd::sorted> reference_join(const Relation& left_builder, const Relation& right_builder)
 {
     const auto left_relation = borrow(left_builder);
     const auto right_relation = borrow(right_builder);
@@ -170,7 +170,7 @@ std::set<urd::Store<urd::sequence<ygg::uint_t>>> reference_join(const Relation& 
         if (!shared)
             extra.push_back(right);
     }
-    std::set<urd::Store<urd::sequence<ygg::uint_t>>> result;
+    urd::Store<urd::set<urd::Store<urd::sequence<ygg::uint_t>>>, urd::sorted> result;
     for (size_t left = 0; left < left_relation.rows().size(); ++left)
     {
         for (size_t right = 0; right < right_relation.rows().size(); ++right)
@@ -203,7 +203,7 @@ TEST(YggdrasilTests, DatabaseRelationColumnsAreValidatedAndOwned)
     EXPECT_EQ(relation.columns()[0].label, ColumnIndex(4));
     EXPECT_EQ(relation.columns().size(), 2);
     EXPECT_TRUE(Relation().columns().empty());
-    EXPECT_NE(relation.columns().data(), labels.data());
+    EXPECT_NE(std::ranges::data(relation.columns()), std::ranges::data(labels));
     const auto duplicates = cols({ ColumnIndex(4), ColumnIndex(4) });
     EXPECT_THROW((Relation(duplicates)), std::invalid_argument);
     const auto* storage = relation.columns().data();
@@ -754,7 +754,7 @@ TEST(YggdrasilTests, DatabaseNaturalJoinMatchesSmallReferenceAcrossSchemas)
                 EXPECT_TRUE(result.contains(packed(std::span<const ygg::uint_t>(row))));
             Relation projected(columns_of(left_columns));
             kr::database::project(borrow(result), project_plan, projected, workspace);
-            std::set<urd::Store<urd::sequence<ygg::uint_t>>> expected_projection;
+            urd::Store<urd::set<urd::Store<urd::sequence<ygg::uint_t>>>, urd::sorted> expected_projection;
             for (const auto& row : expected)
                 expected_projection.emplace(row.begin(), row.begin() + static_cast<std::ptrdiff_t>(left_columns.size()));
             ASSERT_EQ(projected.size(), expected_projection.size());

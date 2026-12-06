@@ -9,6 +9,7 @@
 
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -22,17 +23,17 @@ template<>
 struct data<runir::kr::dl::semantics::CallArguments>
 {
     urd::key<runir::kr::dl::semantics::CallArguments> index;
-    urd::flat_vector<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>>> concept_arguments;
-    urd::flat_vector<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::RoleTag>>> role_arguments;
-    urd::flat_vector<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::BooleanTag>>> boolean_arguments;
-    urd::flat_vector<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::NumericalTag>>> numerical_arguments;
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>>>, urd::flat> concept_arguments;
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::RoleTag>>>, urd::flat> role_arguments;
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::BooleanTag>>>, urd::flat> boolean_arguments;
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::NumericalTag>>>, urd::flat> numerical_arguments;
 
     data() = default;
 
-    data(urd::flat_vector<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>>> concept_arguments_,
-         urd::flat_vector<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::RoleTag>>> role_arguments_,
-         urd::flat_vector<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::BooleanTag>>> boolean_arguments_,
-         urd::flat_vector<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::NumericalTag>>> numerical_arguments_) :
+    data(urd::Store<urd::sequence<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>>>, urd::flat> concept_arguments_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::RoleTag>>>, urd::flat> role_arguments_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::BooleanTag>>>, urd::flat> boolean_arguments_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::NumericalTag>>>, urd::flat> numerical_arguments_) :
         index(),
         concept_arguments(std::move(concept_arguments_)),
         role_arguments(std::move(role_arguments_)),

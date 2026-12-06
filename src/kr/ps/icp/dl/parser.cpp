@@ -145,7 +145,7 @@ lower_module(const ast::Module& module, tyr::formalism::DomainView domain, Repos
     auto numericals = urd::Store<urd::map<std::string, urd::index<ps::Feature<IcpFamilyTag, runir::kr::dl::NumericalTag>>>, urd::stable_refs> {};
     auto feature_names = urd::Store<urd::set<std::string>, urd::stable_refs> {};
     /// The concept features in their order (the module's), by index: what its reset pairs name.
-    auto concept_feature_indices = std::vector<urd::index<ps::Feature<IcpFamilyTag, runir::kr::dl::ConceptTag>>> {};
+    auto concept_feature_indices = urd::Store<urd::sequence<urd::index<ps::Feature<IcpFamilyTag, runir::kr::dl::ConceptTag>>>> {};
     const auto context = ConstructorContext { repository.get<runir::kr::dl::ConstructorRepository>(),
                                               dl_builder,
                                               diagnostics,

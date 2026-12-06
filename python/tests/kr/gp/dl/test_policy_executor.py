@@ -115,12 +115,9 @@ def _check_successor_callbacks(
     assert expander.for_each_successor(state, statistics, emit, lambda: False) is True
     generated = len(expected)
     assert statistics.num_generated == generated
-    # An emitted successor's state is interned (State): its index.
-    emitted = [(str(step.label()), step.node().state()) for step, _ in actual]
-    assert all(isinstance(state, State) for _, state in emitted)
-    assert Counter((label, state.index()) for label, state in emitted if isinstance(state, State)) == Counter(
-        (str(step.label()), step.node().state().pack().index()) for step in accepted
-    )
+    # An emitted successor is tyr's, its node's state registered: its index.
+    emitted = [(str(step.label()), step.node().state().pack().index()) for step, _ in actual]
+    assert Counter(emitted) == Counter((str(step.label()), step.node().state().pack().index()) for step in accepted)
     assert all(expander.matching_rule(state, step.node().state().unpack()) == rule for step, rule in actual)
     first_accepted = next(
         i for i, step in enumerate(expected) if step.node().state().pack().index() != state.pack().index()

@@ -12,7 +12,8 @@
 #include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
-#include <vector>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -22,9 +23,9 @@ template<typename C>
 struct builder<runir::kr::ps::base::Sketch, C>
 {
     urd::key<runir::kr::ps::base::Sketch> index;
-    std::vector<urd::child<runir::kr::ps::Feature<runir::kr::BaseFamilyTag, runir::kr::dl::BooleanTag>, C>> boolean_features;
-    std::vector<urd::child<runir::kr::ps::Feature<runir::kr::BaseFamilyTag, runir::kr::dl::NumericalTag>, C>> numerical_features;
-    std::vector<urd::child<runir::kr::ps::Rule<runir::kr::BaseFamilyTag>, C>> rules;
+    urd::Store<urd::sequence<urd::child<runir::kr::ps::Feature<runir::kr::BaseFamilyTag, runir::kr::dl::BooleanTag>, C>>> boolean_features;
+    urd::Store<urd::sequence<urd::child<runir::kr::ps::Feature<runir::kr::BaseFamilyTag, runir::kr::dl::NumericalTag>, C>>> numerical_features;
+    urd::Store<urd::sequence<urd::child<runir::kr::ps::Rule<runir::kr::BaseFamilyTag>, C>>> rules;
 
     static constexpr auto fields() noexcept
     {

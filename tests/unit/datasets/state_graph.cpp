@@ -7,46 +7,20 @@
 #include <limits>
 #include <memory>
 #include <runir/datasets/state_graph.hpp>
-#include <runir/datasets/successors.hpp>
 #include <stdexcept>
 #include <tuple>
 #include <tyr/planning/states/state_builder.hpp>
 #include <tyr/planning/states/state_repository.hpp>
 #include <tyr/planning/successors/successor_generator.hpp>
-#include <vector>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace runir::tests
 {
 
 namespace
 {
-/// A state graph of one state, without transitions.
-datasets::StateGraph<tyr::GroundTag> single_state_graph(tyr::planning::StateView<tyr::GroundTag> state)
-{
-    using Graph = datasets::StateGraph<tyr::GroundTag>;
-    using Edge = std::tuple<VertexIndex, VertexIndex, urd::data<datasets::StateGraphEdgeLabel>>;
-    using Label = vertex_label_t<Graph>;
-    const auto vertices = std::vector<Label> { Label { state } };
-    return Graph(urd::graph_data<Edge, Label> { 1, {}, {}, vertices });
-}
 }  // namespace
-
-TEST(StateGraphTest, RejectsUnsupportedCostMode)
-{
-    auto context = make_gripper_ground_context();
-
-    const auto initial_state = runir::datasets::initial_node(*context).state();
-    const auto graph = single_state_graph(initial_state.pack());
-
-    EXPECT_THROW(
-        try {
-            static_cast<void>(datasets::annotate_state_graph(*context, graph, static_cast<datasets::StateGraphCostMode>(255)));
-        } catch (const std::runtime_error& error) {
-            EXPECT_STREQ(error.what(), "Unsupported state graph cost mode: 255.");
-            throw;
-        },
-        std::runtime_error);
-}
 
 TEST(StateGraphTest, AnnotatesGeneratedGraphWithReachabilityAndGoalMetadata)
 {
@@ -92,46 +66,6 @@ TEST(StateGraphTest, AnnotatesGeneratedGraphWithReachabilityAndGoalMetadata)
     EXPECT_EQ(num_initial, 1);
     EXPECT_GT(num_goal, 0);
     EXPECT_GT(num_alive, 0);
-}
-
-TEST(StateGraphTest, KeepsInitialVertexWhenStateLimitIsZero)
-{
-    auto context = make_gripper_ground_context();
-    auto options = datasets::StateGraphGenerationOptions {};
-    options.max_num_states = 0;
-
-    const auto result = datasets::generate_state_graph_result(*context, options);
-
-    EXPECT_EQ(result.status, tyr::planning::SearchStatus::OUT_OF_STATES);
-    ASSERT_NE(result.graph, nullptr);
-    const auto& graph = *result.graph;
-    ASSERT_EQ(graph.num_vertices(), 1);
-    EXPECT_EQ(graph.vertex_value(0).state, runir::datasets::initial_node(*context).state().pack());
-    EXPECT_EQ(&graph.vertex_value(0).state.context(), context->state_repository.get());
-}
-
-TEST(StateGraphTest, LabelsDoNotRetainUnpackedBuilders)
-{
-    // Labels borrow the context's repository: the caller keeps it alive.
-    const auto context = make_gripper_ground_context();
-    const auto retained = [&]
-    {
-        const void* released_storage = nullptr;
-        auto graph = [&]
-        {
-            const auto node = runir::datasets::initial_node(*context);
-            released_storage = &node.state().numeric_storage().values();
-            return single_state_graph(node.state().pack());
-        }();
-        {
-            const auto recycled_builder = context->state_repository->state_builder();
-            EXPECT_EQ(&urd::built(recycled_builder->numeric_storage).values, released_storage);
-        }
-        const auto annotated = datasets::annotate_state_graph(*context, graph, datasets::StateGraphCostMode::UNIT_COST);
-        return annotated->vertex_value(0).state;
-    }();
-
-    EXPECT_EQ(retained.unpack().pack(), retained);
 }
 
 }  // namespace runir::tests

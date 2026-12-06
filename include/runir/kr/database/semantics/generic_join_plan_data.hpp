@@ -10,6 +10,7 @@
 #include <span>
 #include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -21,24 +22,24 @@ template<>
 struct urd::data<runir::kr::database::GenericJoinPlan>
 {
     /// The columns of each input.
-    urd::flat_vector<urd::flat_vector<ygg::ColumnLayout>> input_columns;
-    urd::flat_vector<ygg::ColumnLayout> output_columns;
-    urd::flat_vector<urd::index<ygg::Column>> variable_order;
+    urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat>>, urd::flat> input_columns;
+    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> output_columns;
+    urd::Store<urd::sequence<urd::index<ygg::Column>>, urd::flat> variable_order;
     /// Of each input, the positions of its columns in variable order.
-    urd::flat_vector<urd::flat_vector<runir::kr::database::ColumnSlice>> input_keys;
+    urd::Store<urd::sequence<urd::Store<urd::sequence<runir::kr::database::ColumnSlice>, urd::flat>>, urd::flat> input_keys;
     /// Of each variable (by its depth), the inputs that have its column.
-    urd::flat_vector<urd::flat_vector<size_t>> variable_inputs;
+    urd::Store<urd::sequence<urd::Store<urd::sequence<size_t>, urd::flat>>, urd::flat> variable_inputs;
     /// Of each variable (by its depth), its column's position in the output.
-    urd::flat_vector<runir::kr::database::ColumnSlice> output_positions;
+    urd::Store<urd::sequence<runir::kr::database::ColumnSlice>, urd::flat> output_positions;
 
     data() = default;
 
-    data(urd::flat_vector<urd::flat_vector<ygg::ColumnLayout>> input_columns_,
-         urd::flat_vector<ygg::ColumnLayout> output_columns_,
-         urd::flat_vector<urd::index<ygg::Column>> variable_order_,
-         urd::flat_vector<urd::flat_vector<runir::kr::database::ColumnSlice>> input_keys_,
-         urd::flat_vector<urd::flat_vector<size_t>> variable_inputs_,
-         urd::flat_vector<runir::kr::database::ColumnSlice> output_positions_) :
+    data(urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat>>, urd::flat> input_columns_,
+         urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> output_columns_,
+         urd::Store<urd::sequence<urd::index<ygg::Column>>, urd::flat> variable_order_,
+         urd::Store<urd::sequence<urd::Store<urd::sequence<runir::kr::database::ColumnSlice>, urd::flat>>, urd::flat> input_keys_,
+         urd::Store<urd::sequence<urd::Store<urd::sequence<size_t>, urd::flat>>, urd::flat> variable_inputs_,
+         urd::Store<urd::sequence<runir::kr::database::ColumnSlice>, urd::flat> output_positions_) :
         input_columns(std::move(input_columns_)),
         output_columns(std::move(output_columns_)),
         variable_order(std::move(variable_order_)),

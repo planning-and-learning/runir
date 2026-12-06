@@ -220,8 +220,8 @@ TEST(YggdrasilTests, DatabaseGenericJoinHandlesDisconnectedAndNullaryInputs)
 
 TEST(YggdrasilTests, DatabaseGenericJoinUsesCanonicalTypedBytesWithoutValueComparators)
 {
-    const std::vector<ygg::ColumnLayout> left_schema { { ColumnIndex(1), ygg::type_id<std::uint64_t> }, { ColumnIndex(2), ygg::type_id<double> } };
-    const std::vector<ygg::ColumnLayout> right_schema { { ColumnIndex(2), ygg::type_id<double> }, { ColumnIndex(3), ygg::type_id<bool> } };
+    const urd::Store<urd::sequence<ygg::ColumnLayout>> left_schema { { ColumnIndex(1), ygg::type_id<std::uint64_t> }, { ColumnIndex(2), ygg::type_id<double> } };
+    const urd::Store<urd::sequence<ygg::ColumnLayout>> right_schema { { ColumnIndex(2), ygg::type_id<double> }, { ColumnIndex(3), ygg::type_id<bool> } };
     Relation left(left_schema);
     Relation right(right_schema);
     const auto nan = std::bit_cast<double>(std::uint64_t { 0x7ff8000000000001 });

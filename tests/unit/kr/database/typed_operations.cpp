@@ -11,7 +11,8 @@
 #include <cstdint>
 #include <gtest/gtest.h>
 #include <tuple>
-#include <vector>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace runir::tests
 {
@@ -52,7 +53,7 @@ void expect_delta(const kr::database::incremental::Delta& actual, const Relation
 
 TEST(YggdrasilTests, DatabaseTypedProjectionConsolidatesWitnessesAndUndoesMixedChanges)
 {
-    const std::vector<ygg::ColumnLayout> columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
+    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
                                                    { ColumnIndex(2), ygg::type_id<double> },
                                                    { ColumnIndex(3), ygg::type_id<bool> } };
     RelationBuilder input(columns);
@@ -94,10 +95,10 @@ TEST(YggdrasilTests, DatabaseTypedProjectionConsolidatesWitnessesAndUndoesMixedC
 
 TEST(YggdrasilTests, DatabaseTypedJoinUpdatesBothInputsAndRepairsCompactedIndexes)
 {
-    const std::vector<ygg::ColumnLayout> left_columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
+    const urd::Store<urd::sequence<ygg::ColumnLayout>> left_columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
                                                         { ColumnIndex(2), ygg::type_id<double> },
                                                         { ColumnIndex(3), ygg::type_id<bool> } };
-    const std::vector<ygg::ColumnLayout> right_columns { { ColumnIndex(3), ygg::type_id<bool> },
+    const urd::Store<urd::sequence<ygg::ColumnLayout>> right_columns { { ColumnIndex(3), ygg::type_id<bool> },
                                                          { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
                                                          { ColumnIndex(4), ygg::type_id<double> } };
     RelationBuilder left_operand(left_columns);
@@ -151,7 +152,7 @@ TEST(YggdrasilTests, DatabaseTypedJoinUpdatesBothInputsAndRepairsCompactedIndexe
 
 TEST(YggdrasilTests, DatabaseTypedConstantSelectionUsesCanonicalFloatEquality)
 {
-    const std::vector<ygg::ColumnLayout> columns { { ColumnIndex(1), ygg::type_id<double> }, { ColumnIndex(2), ygg::type_id<ygg::uint_t> } };
+    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { ColumnIndex(1), ygg::type_id<double> }, { ColumnIndex(2), ygg::type_id<ygg::uint_t> } };
     RelationBuilder input(columns);
     const auto first_nan = std::bit_cast<double>(std::uint64_t { 0x7ff8000000000001 });
     const auto second_nan = std::bit_cast<double>(std::uint64_t { 0x7ff8000000000002 });
@@ -176,8 +177,8 @@ TEST(YggdrasilTests, DatabaseTypedConstantSelectionUsesCanonicalFloatEquality)
 
 TEST(YggdrasilTests, DatabaseTypedSchemaErrorsPreserveOperatorAndIncrementalResults)
 {
-    const std::vector<ygg::ColumnLayout> columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> }, { ColumnIndex(2), ygg::type_id<double> } };
-    const std::vector<ygg::ColumnLayout> incompatible { { ColumnIndex(1), ygg::type_id<double> }, { ColumnIndex(2), ygg::type_id<double> } };
+    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> }, { ColumnIndex(2), ygg::type_id<double> } };
+    const urd::Store<urd::sequence<ygg::ColumnLayout>> incompatible { { ColumnIndex(1), ygg::type_id<double> }, { ColumnIndex(2), ygg::type_id<double> } };
     RelationBuilder input(columns);
     RelationBuilder wrong(incompatible);
     RelationBuilder output(columns);

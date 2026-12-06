@@ -12,7 +12,8 @@
 #include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
-#include <vector>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -23,8 +24,8 @@ struct builder<runir::kr::ps::Rule<runir::kr::BaseFamilyTag>, C>
 {
     urd::key<runir::kr::ps::Rule<runir::kr::BaseFamilyTag>> index;
     urd::flat_string symbol;
-    std::vector<urd::child_variant<runir::kr::ps::detail::PsConcreteConditionTypes<runir::kr::BaseFamilyTag>, C>> conditions;
-    std::vector<urd::child_variant<runir::kr::ps::detail::PsConcreteEffectTypes<runir::kr::BaseFamilyTag>, C>> effects;
+    urd::Store<urd::sequence<urd::child_variant<runir::kr::ps::detail::PsConcreteConditionTypes<runir::kr::BaseFamilyTag>, C>>> conditions;
+    urd::Store<urd::sequence<urd::child_variant<runir::kr::ps::detail::PsConcreteEffectTypes<runir::kr::BaseFamilyTag>, C>>> effects;
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"symbol", &builder::symbol>, urd::field<"conditions", &builder::conditions>, urd::field<"effects", &builder::effects>> {}; }

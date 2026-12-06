@@ -4,7 +4,6 @@
 #ifndef RUNIR_KR_PS_EXT_EXECUTION_STORAGE_HPP_
 #define RUNIR_KR_PS_EXT_EXECUTION_STORAGE_HPP_
 
-#include "runir/datasets/successors.hpp"
 #include "runir/kr/dl/semantics/evaluation.hpp"
 #include "runir/kr/dl/semantics/interning.hpp"
 #include "runir/kr/dl/semantics/register_values_view_concepts.hpp"
@@ -20,9 +19,14 @@
 
 #include <concepts>
 #include <optional>
+#include <stdexcept>
 #include <tyr/formalism/declarations.hpp>
+#include <tyr/planning/axioms/axiom_evaluator.hpp>
+#include <tyr/planning/environments/deterministic/successors/successor_builder.hpp>
 #include <tyr/planning/environments/deterministic/successors/successor_view.hpp>
+#include <tyr/planning/nodes/node_builder.hpp>
 #include <tyr/planning/nodes/node_view.hpp>
+#include <tyr/planning/states/state_repository.hpp>
 #include <tyr/planning/successors/successor_generator.hpp>
 #include <urd/repr/slots/slots.hpp>
 #include <urd/store.hpp>
@@ -92,8 +96,8 @@ concept ExecutionStorageConcept = requires(Storage& storage,
     { storage.store(initial, module_state, caller) } -> std::same_as<StorageStoredState<Storage>>;
     { storage.save_caller(state, memory) } -> std::same_as<CallStackView>;
     { storage.materialize(state) } -> std::same_as<ProgramStateView<Kind>>;
-    { storage.successor(planning_actions, binding) } -> std::same_as<runir::datasets::PlanningNode<Kind, typename Storage::PlanningState>>;
-    { storage.successor(planning_actions, borrowed_binding) } -> std::same_as<runir::datasets::PlanningNode<Kind, typename Storage::PlanningState>>;
+    { storage.successor(planning_actions, binding) } -> std::same_as<typename Storage::PlanningNode>;
+    { storage.successor(planning_actions, borrowed_binding) } -> std::same_as<typename Storage::PlanningNode>;
 };
 
 /// Emission consumes this storage's source view; matching may inspect other program-state views.
@@ -111,6 +115,8 @@ public:
     using StoredState = ProgramStateView<Kind>;
     using StateView = ProgramStateView<Kind>;
     using PlanningState = tyr::planning::SharedStateBuilderView<Kind>;
+    /// Its successors' nodes: registered, owned.
+    using PlanningNode = tyr::planning::OwnedNodeBuilderView<Kind>;
 
     InternedExecutionStorage(runir::kr::TaskContextPtr<Kind> context, ProgramView program) : m_context(std::move(context)), m_program(program) {}
 
@@ -174,11 +180,26 @@ public:
         return m_context->control_repository->insert(*frame, builder).first;
     }
 
-    /// The successor by `binding` of the planning node of `actions` (its applicable actions: runir::datasets::node_of a
-    /// state of either kind), registered.
+    /// The successor by `binding` of the node of `actions` (its applicable actions), closed under the axioms unless a
+    /// state of its identity is registered already, registered.
     template<ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
-    runir::datasets::PlanningNode<Kind> successor(const tyr::planning::ApplicableActions<Kind>& actions, Binding binding)
-    { return runir::datasets::registered_successor_node<Kind>(*m_context->search_context, actions, binding); }
+    PlanningNode successor(const tyr::planning::ApplicableActions<Kind>& actions, Binding binding)
+    {
+        auto& search = *m_context->search_context;
+        auto& repository = *search.state_repository;
+        auto generated = tyr::planning::SuccessorBuilder<tyr::DeterministicTag, Kind> {};
+        auto reached = repository.state_builder();
+        reached->parent = actions.node().state().unpack();
+        urd::builder_of(generated.node, repository.builders()).state = std::move(reached);
+        if (!search.successor_generator->generate_successor(actions, binding, repository, generated))
+            throw std::invalid_argument("successor: the binding's transition cannot happen in the node's state.");
+        repository.find(generated);
+        search.axiom_evaluator->extend(generated, repository);
+        // Its state registered (as its changes to its parent), its label not: a node keeps no label.
+        if (auto& registered = tyr::planning::state_of(generated); registered.index.is_none())
+            repository.insert(registered);
+        return PlanningNode(std::exchange(urd::built(generated.node), {}), &repository);
+    }
 
 private:
     /// The activation of these parts, interned.
@@ -224,6 +245,8 @@ public:
     using StoredState = std::shared_ptr<urd::builder<ProgramState<Kind>, ExecutionRepository<runir::kr::ExtFamilyTag, Kind>>>;
     using StateView = ProgramStateBuilderView<Kind>;
     using PlanningState = tyr::planning::StateBuilderView<Kind>;
+    /// Its successors' nodes: borrowed from its scratch node until the next successor() call.
+    using PlanningNode = tyr::planning::NodeBuilderView<Kind>;
 
     TransientExecutionStorage(runir::kr::TaskContextPtr<Kind> context, ProgramView program) : m_context(std::move(context)), m_program(program) {}
 
@@ -305,16 +328,24 @@ public:
 
     /// The returned state borrows scratch storage until the next successor() call.
     /// Consume or copy it before then; the source must not borrow this same scratch storage.
-    /// Of a planning node (runir::datasets::node_of a state of either kind): closed under the axioms, registered nowhere.
+    /// Of the node of `actions`: closed under the axioms, registered nowhere. Written into the scratch node, its state
+    /// builder reused in place (its buffers kept), so a warm call allocates nothing.
     template<ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
-    runir::datasets::PlanningNode<Kind, tyr::planning::StateBuilderView<Kind>> successor(const tyr::planning::ApplicableActions<Kind>& actions, Binding binding)
+    PlanningNode successor(const tyr::planning::ApplicableActions<Kind>& actions, Binding binding)
     {
         auto& search = *m_context->search_context;
-        runir::datasets::write_unregistered_successor<Kind>(search, actions, binding, m_successor);
-        return runir::datasets::PlanningNode<Kind, tyr::planning::StateBuilderView<Kind>>(
-            urd::resolve(urd::built(m_successor.state), *search.state_repository),
-            m_successor.metric,
-            tyr::planning::Accumulators { m_successor.total_cost, m_successor.total_time });
+        auto& repository = *search.state_repository;
+        auto generated = tyr::planning::SuccessorBuilder<tyr::DeterministicTag, Kind> {};
+        urd::builder_of(m_successor.state, [&repository]() -> tyr::planning::StateBuilderHandle<Kind> { return repository.state_builder(); });
+        auto& reached = urd::builder_of(generated.node, repository.builders());
+        reached.state = std::move(std::get<tyr::planning::StateBuilderHandle<Kind>>(m_successor.state));
+        // A state generated into is new: it has no index, whatever the builder held before.
+        urd::built(reached.state).set(urd::index<tyr::planning::State<Kind>> {});
+        if (!search.successor_generator->generate_successor(actions, binding, repository, generated))
+            throw std::invalid_argument("successor: the binding's transition cannot happen in the node's state.");
+        search.axiom_evaluator->extend(generated, repository);
+        m_successor = std::exchange(urd::built(generated.node), {});
+        return PlanningNode(&m_successor, &repository);
     }
 
 private:

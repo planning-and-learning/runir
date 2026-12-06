@@ -4,7 +4,6 @@
 #ifndef RUNIR_KR_PS_BASE_DETAIL_PROOF_SEARCH_HPP_
 #define RUNIR_KR_PS_BASE_DETAIL_PROOF_SEARCH_HPP_
 
-#include "runir/datasets/successors.hpp"
 #include "runir/kr/ps/base/detail/proof_graph.hpp"
 #include "runir/kr/ps/base/detail/search_node.hpp"
 #include "runir/kr/ps/base/detail/successor_expander_impl.hpp"
@@ -102,26 +101,27 @@ ProofStatus depth_first_search(runir::kr::TaskContext<Kind>& task_context,
         const auto state = source.unpack();
         auto expansion_status = ProofStatus::SUCCESS;
         bool is_open = true;
-        const auto accept_successor = [&](const runir::datasets::LabeledPlanningNode<Kind>& successor, RuleView rule)
+        const auto accept_successor =
+            [&](const tyr::planning::OwnedSuccessorBuilderView<tyr::DeterministicTag, Kind>& successor, tyr::formalism::ActionRowView binding, RuleView rule)
         {
             if (out_of_time())
             {
                 expansion_status = ProofStatus::OUT_OF_TIME;
                 return false;
             }
-            const auto target_result = get_or_create_state(successor.node().state());
+            const auto target_result = get_or_create_state(successor.node().state().unpack());
             if (!target_result)
             {
                 expansion_status = ProofStatus::OUT_OF_STATES;
                 return false;
             }
-            const auto target = successor.node().state().pack();
-            predecessors.push_back({ source, target, successor.label(), rule });
+            const auto target = successor.node().state().unpack().pack();
+            predecessors.push_back({ source, target, binding, rule });
             if (*target_result)
             {
                 auto& target_node = detail::get_or_create_search_node(target, nodes);
                 target_node.parent_state = source;
-                target_node.action = successor.label();
+                target_node.action = binding;
                 open.push(target);
             }
             is_open = false;
@@ -149,7 +149,7 @@ auto find_solution(const runir::kr::TaskContextPtr<Kind>& task_context_owner,
     auto& task_context = *task_context_owner;
     const auto& search_context = *task_context.search_context;
     auto expander = SuccessorExpander<Kind>(task_context, sketch);
-    const auto initial_node = runir::datasets::packed_initial_node(search_context);
+    const auto initial_node = search_context.state_repository->initial_node(*search_context.axiom_evaluator);
     auto initial_state = initial_node.state().unpack().pack();
     auto nodes = SearchNodes<Kind> {};
     auto predecessors = urd::Store<urd::sequence<Predecessor<Kind>>> {};

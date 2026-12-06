@@ -24,7 +24,7 @@ urd::data<ProjectionPlan> make_projection_plan(std::span<const ygg::ColumnLayout
 {
     ygg::validate_columns(input);
     auto plan = urd::data<ProjectionPlan> {};
-    plan.input_columns.set(input.begin(), input.end());
+    plan.input_columns.assign(input.begin(), input.end());
     for (const auto label : columns)
     {
         const auto position = column_position(input, label);
@@ -40,9 +40,9 @@ urd::data<JoinPlan> make_join_plan(std::span<const ygg::ColumnLayout> left, std:
     ygg::validate_columns(left);
     ygg::validate_columns(right);
     auto plan = urd::data<JoinPlan> {};
-    plan.left_columns.set(left.begin(), left.end());
-    plan.right_columns.set(right.begin(), right.end());
-    plan.output_columns.set(left.begin(), left.end());
+    plan.left_columns.assign(left.begin(), left.end());
+    plan.right_columns.assign(right.begin(), right.end());
+    plan.output_columns.assign(left.begin(), left.end());
     for (size_t position = 0; position < right.size(); ++position)
     {
         const auto& column = right[position];
@@ -69,7 +69,7 @@ urd::data<SetPlan> make_set_plan(std::span<const ygg::ColumnLayout> left, std::s
     if (!std::ranges::equal(left, right))
         throw std::invalid_argument("Relational operation: input schemas must have the same column order.");
     auto plan = urd::data<SetPlan> {};
-    plan.output_columns.set(left.begin(), left.end());
+    plan.output_columns.assign(left.begin(), left.end());
     return plan;
 }
 
@@ -82,7 +82,7 @@ make_select_equal_plan(std::span<const ygg::ColumnLayout> input, urd::index<ygg:
     ygg::validate_columns(input);
     if (input[plan.left_position].type != input[plan.right_position].type)
         throw std::invalid_argument("Relational operation: selected columns must have the same type.");
-    plan.output_columns.set(input.begin(), input.end());
+    plan.output_columns.assign(input.begin(), input.end());
     return plan;
 }
 
@@ -95,7 +95,7 @@ make_select_value_plan(std::span<const ygg::ColumnLayout> input, urd::index<ygg:
     ygg::validate_columns(input);
     if (input[plan.position].type != type)
         throw std::invalid_argument("Relational operation: selected value has an incompatible column type.");
-    plan.output_columns.set(input.begin(), input.end());
+    plan.output_columns.assign(input.begin(), input.end());
     return plan;
 }
 }  // namespace runir::kr::database

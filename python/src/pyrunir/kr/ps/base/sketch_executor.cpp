@@ -11,7 +11,7 @@
 #include <nanobind/stl/shared_ptr.h>
 #include <nanobind/stl/tuple.h>
 #include <nanobind/stl/vector.h>
-#include <runir/datasets/successors.hpp>
+#include <urd/elements/pack.hpp>
 #include <runir/kr/ps/base/detail/successor_expander_impl.hpp>
 #include <runir/kr/ps/base/formatter.hpp>
 #include <runir/kr/ps/base/sketch_executor.hpp>
@@ -98,15 +98,12 @@ void bind_sketch_executor(nb::module_& m)
                 // The successors borrow the expander's state repository: each keeps the expander alive.
                 const auto owner = nb::cast(&self, nb::rv_policy::reference);
                 return self.for_each_successor(
-                    runir::datasets::shared_state<Kind>(state),
+                    urd::unpacked(state.pack()),
                     statistics,
                     // A successor is handed to Python as its record through the state repository (its state is registered,
                     // its node stored there).
-                    [&](const runir::datasets::LabeledPlanningNode<Kind>& node, RuleView rule)
-                    {
-                        auto& repository = *self.task_context().search_context->state_repository;
-                        return nb::cast<bool>(emit(nb::cast(node.pack(repository), nb::rv_policy::move, owner), rule));
-                    },
+                    [&](const tyr::planning::OwnedSuccessorBuilderView<tyr::DeterministicTag, Kind>& successor, tyr::formalism::ActionRowView, RuleView rule)
+                    { return nb::cast<bool>(emit(nb::cast(successor, nb::rv_policy::copy, owner), rule)); },
                     stop);
             },
             "state"_a,
@@ -116,7 +113,7 @@ void bind_sketch_executor(nb::module_& m)
         .def(
             "matching_rule",
             [](Expander& self, const tyr::planning::StateBuilderView<Kind>& source_state, const tyr::planning::StateBuilderView<Kind>& target_state)
-            { return self.matching_rule(runir::datasets::shared_state<Kind>(source_state), runir::datasets::shared_state<Kind>(target_state)); },
+            { return self.matching_rule(urd::unpacked(source_state.pack()), urd::unpacked(target_state.pack())); },
             "source_state"_a,
             "target_state"_a);
 

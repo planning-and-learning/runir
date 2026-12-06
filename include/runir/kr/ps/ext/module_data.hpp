@@ -11,6 +11,7 @@
 
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -24,40 +25,40 @@ struct data<runir::kr::ps::ext::Module>
 {
     urd::key<runir::kr::ps::ext::Module> index;
     urd::index<runir::kr::ps::ModuleSymbol<runir::kr::ExtFamilyTag>> symbol;
-    urd::flat_vector<urd::index<runir::kr::dl::Argument<runir::kr::dl::ConceptTag>>> concept_arguments;
-    urd::flat_vector<urd::index<runir::kr::dl::Argument<runir::kr::dl::RoleTag>>> role_arguments;
-    urd::flat_vector<urd::index<runir::kr::dl::Argument<runir::kr::dl::BooleanTag>>> boolean_arguments;
-    urd::flat_vector<urd::index<runir::kr::dl::Argument<runir::kr::dl::NumericalTag>>> numerical_arguments;
-    urd::flat_vector<urd::index<runir::kr::dl::Register<runir::kr::dl::ConceptTag>>> concept_registers;
-    urd::flat_vector<urd::index<runir::kr::dl::Register<runir::kr::dl::RoleTag>>> role_registers;
-    urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::ConceptTag>>> concept_features;
-    urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::RoleTag>>> role_features;
-    urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::BooleanTag>>> boolean_features;
-    urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::NumericalTag>>> numerical_features;
-    urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::ps::dl::QueryFeature>>> query_features;
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::Argument<runir::kr::dl::ConceptTag>>>, urd::flat> concept_arguments;
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::Argument<runir::kr::dl::RoleTag>>>, urd::flat> role_arguments;
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::Argument<runir::kr::dl::BooleanTag>>>, urd::flat> boolean_arguments;
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::Argument<runir::kr::dl::NumericalTag>>>, urd::flat> numerical_arguments;
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::Register<runir::kr::dl::ConceptTag>>>, urd::flat> concept_registers;
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::Register<runir::kr::dl::RoleTag>>>, urd::flat> role_registers;
+    urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::ConceptTag>>>, urd::flat> concept_features;
+    urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::RoleTag>>>, urd::flat> role_features;
+    urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::BooleanTag>>>, urd::flat> boolean_features;
+    urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::NumericalTag>>>, urd::flat> numerical_features;
+    urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::ps::dl::QueryFeature>>>, urd::flat> query_features;
     urd::index<runir::kr::ps::MemoryState<runir::kr::ExtFamilyTag>> entry_memory_state;
-    urd::flat_vector<urd::index<runir::kr::ps::MemoryState<runir::kr::ExtFamilyTag>>> memory_states;
-    urd::flat_vector<urd::flat_vector<urd::index<runir::kr::ps::Rule<runir::kr::ExtFamilyTag>>>> memory_transitions;
+    urd::Store<urd::sequence<urd::index<runir::kr::ps::MemoryState<runir::kr::ExtFamilyTag>>>, urd::flat> memory_states;
+    urd::Store<urd::sequence<urd::Store<urd::sequence<urd::index<runir::kr::ps::Rule<runir::kr::ExtFamilyTag>>>, urd::flat>>, urd::flat> memory_transitions;
     /// The rules of its :datalog section as written (empty without one): printed back, so that the module parses again.
     urd::flat_string datalog;
     data() = default;
 
     // Arguments and registers live in the description-logic repository, hence the separate context parameter.
     data(urd::index<runir::kr::ps::ModuleSymbol<runir::kr::ExtFamilyTag>> symbol_,
-         urd::flat_vector<urd::index<runir::kr::dl::Argument<runir::kr::dl::ConceptTag>>> concept_arguments_,
-         urd::flat_vector<urd::index<runir::kr::dl::Argument<runir::kr::dl::RoleTag>>> role_arguments_,
-         urd::flat_vector<urd::index<runir::kr::dl::Argument<runir::kr::dl::BooleanTag>>> boolean_arguments_,
-         urd::flat_vector<urd::index<runir::kr::dl::Argument<runir::kr::dl::NumericalTag>>> numerical_arguments_,
-         urd::flat_vector<urd::index<runir::kr::dl::Register<runir::kr::dl::ConceptTag>>> concept_registers_,
-         urd::flat_vector<urd::index<runir::kr::dl::Register<runir::kr::dl::RoleTag>>> role_registers_,
-         urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::ConceptTag>>> concept_features_,
-         urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::RoleTag>>> role_features_,
-         urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::BooleanTag>>> boolean_features_,
-         urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::NumericalTag>>> numerical_features_,
-         urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::ps::dl::QueryFeature>>> query_features_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::Argument<runir::kr::dl::ConceptTag>>>, urd::flat> concept_arguments_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::Argument<runir::kr::dl::RoleTag>>>, urd::flat> role_arguments_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::Argument<runir::kr::dl::BooleanTag>>>, urd::flat> boolean_arguments_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::Argument<runir::kr::dl::NumericalTag>>>, urd::flat> numerical_arguments_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::Register<runir::kr::dl::ConceptTag>>>, urd::flat> concept_registers_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::Register<runir::kr::dl::RoleTag>>>, urd::flat> role_registers_,
+         urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::ConceptTag>>>, urd::flat> concept_features_,
+         urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::RoleTag>>>, urd::flat> role_features_,
+         urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::BooleanTag>>>, urd::flat> boolean_features_,
+         urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::NumericalTag>>>, urd::flat> numerical_features_,
+         urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::ps::dl::QueryFeature>>>, urd::flat> query_features_,
          urd::index<runir::kr::ps::MemoryState<runir::kr::ExtFamilyTag>> entry_memory_state_,
-         urd::flat_vector<urd::index<runir::kr::ps::MemoryState<runir::kr::ExtFamilyTag>>> memory_states_,
-         urd::flat_vector<urd::flat_vector<urd::index<runir::kr::ps::Rule<runir::kr::ExtFamilyTag>>>> memory_transitions_,
+         urd::Store<urd::sequence<urd::index<runir::kr::ps::MemoryState<runir::kr::ExtFamilyTag>>>, urd::flat> memory_states_,
+         urd::Store<urd::sequence<urd::Store<urd::sequence<urd::index<runir::kr::ps::Rule<runir::kr::ExtFamilyTag>>>, urd::flat>>, urd::flat> memory_transitions_,
          urd::flat_string datalog_) :
         index(),
         symbol(symbol_),

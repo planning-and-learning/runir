@@ -7,7 +7,8 @@
 #include "runir/kr/task_context.hpp"
 
 #include <algorithm>
-#include <runir/datasets/successors.hpp>
+#include <tyr/planning/environments/deterministic/environment.hpp>
+#include <tyr/planning/environments/deterministic/plans/plans.hpp>
 #include <tyr/planning/environments/deterministic/plans/plan_view.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
@@ -26,7 +27,10 @@ extract_total_ordered_plan(const Node& goal, Parent parent, const std::type_iden
         if (node->action)
             actions.push_back(*node->action);
     std::ranges::reverse(actions);
-    return runir::datasets::replayed_plan<Kind>(*context.search_context, initial_node, actions);
+    auto& search = *context.search_context;
+    auto environment = tyr::planning::Environment<tyr::DeterministicTag, Kind>(search.successor_generator, search.state_repository, search.axiom_evaluator);
+    return tyr::planning::OwnedPlanBuilderView<tyr::DeterministicTag, Kind>(tyr::planning::replay_plan<Kind>(environment, initial_node, actions),
+                                                                            search.state_repository.get());
 }
 
 }  // namespace runir::kr::ps::detail

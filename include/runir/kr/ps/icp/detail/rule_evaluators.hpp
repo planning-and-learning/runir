@@ -4,7 +4,7 @@
 #ifndef RUNIR_KR_PS_ICP_DETAIL_RULE_EVALUATORS_HPP_
 #define RUNIR_KR_PS_ICP_DETAIL_RULE_EVALUATORS_HPP_
 
-#include "runir/datasets/successors.hpp"
+#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/ps/icp/detail/rule_evaluation/crule.hpp"
 #include "runir/kr/ps/icp/detail/rule_evaluation/load.hpp"
 #include "runir/kr/ps/rule_evaluator_concepts.hpp"
@@ -12,9 +12,15 @@
 #include <algorithm>
 #include <functional>
 #include <span>
+#include <stdexcept>
+#include <tyr/planning/axioms/axiom_evaluator.hpp>
+#include <tyr/planning/environments/deterministic/successors/successor_builder.hpp>
+#include <tyr/planning/nodes/node_view.hpp>
+#include <tyr/planning/states/state_repository.hpp>
 #include <tyr/planning/successors/successor_generator.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -54,7 +60,7 @@ class RuleEvaluators
         auto& environment = m_workspace.environment();
         auto source_context = context.make_dl_context(source);
         // Tyr reads a source from a node: one for every binding of this state.
-        const auto source_node = runir::datasets::node_of<Kind>(context.planning_state);
+        const auto source_node = tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::node<Kind>(context.planning_state), &context.planning_state.context());
         auto filter = tyr::planning::ActionBindingFilter<Kind> {};
         filter.action = action;
         // Each successor is generated from the enumeration's evaluation (a generator holds one at a time).
@@ -69,9 +75,22 @@ class RuleEvaluators
                     m_matching.push_back(evaluator);
             if (m_matching.empty())
                 return true;
-            const auto node = runir::datasets::registered_successor_node<Kind>(search, actions, binding);
+            // The successor, closed under the axioms unless a state of its identity is registered already, registered
+            // (its label not: a node keeps none).
+            auto& repository = *search.state_repository;
+            auto generated = tyr::planning::SuccessorBuilder<tyr::DeterministicTag, Kind> {};
+            auto reached = repository.state_builder();
+            reached->parent = actions.node().state().unpack();
+            urd::builder_of(generated.node, repository.builders()).state = std::move(reached);
+            if (!search.successor_generator->generate_successor(actions, binding, repository, generated))
+                throw std::invalid_argument("successor: the binding's transition cannot happen in the node's state.");
+            repository.find(generated);
+            search.axiom_evaluator->extend(generated, repository);
+            if (auto& registered = tyr::planning::state_of(generated); registered.index.is_none())
+                repository.insert(registered);
+            const auto node = tyr::planning::OwnedNodeBuilderView<Kind>(std::exchange(urd::built(generated.node), {}), &repository);
             const auto candidate =
-                runir::datasets::LabeledPlanningNode<Kind, tyr::planning::SharedStateBuilderView<Kind>, tyr::planning::ActionBindingView<Kind>> { binding,
+                LabeledNode<Kind, tyr::planning::OwnedNodeBuilderView<Kind>, tyr::planning::ActionBindingView<Kind>> { binding,
                                                                                                                                                   node };
             environment.reset_target();
             auto transition = context.make_dl_transition_context(source, candidate);
@@ -92,8 +111,8 @@ class RuleEvaluators
                 if (stop())
                     return false;
                 if (!label)
-                    label = runir::datasets::interned_binding(search, binding);
-                const auto labeled = runir::datasets::LabeledPlanningNode<Kind> { *label, candidate.node() };
+                    label = tyr::planning::intern<Kind>(*search.task->repository(), binding, search.builder);
+                const auto labeled = LabeledNode<Kind> { *label, candidate.node() };
                 if (!emit(evaluator.apply(m_workspace, source, labeled, *histories)))
                     return false;
             }

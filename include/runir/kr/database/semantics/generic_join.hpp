@@ -16,7 +16,6 @@
 #include <urd/memory.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
-#include <vector>
 #include <yggdrasil/formalism/free_relations.hpp>
 #include <yggdrasil/formalism/values.hpp>
 
@@ -147,7 +146,7 @@ class GenericJoinWorkspace
     urd::data<GenericJoinPlan> m_plan;
     urd::Store<urd::sequence<detail::GenericJoinTrie>> m_tries;
     urd::Store<urd::sequence<const detail::GenericJoinTrie*>> m_cursors;
-    std::vector<ygg::Value> m_row;  ///< An output row's values, set column by column.
+    urd::Store<urd::sequence<ygg::Value>> m_row;  ///< An output row's values, set column by column.
 
     void enumerate(size_t depth, ygg::FreeScratchRelation& out);
 

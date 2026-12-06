@@ -14,7 +14,8 @@
 #include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
-#include <vector>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -25,17 +26,17 @@ struct builder<runir::kr::ps::icp::Module, C>
 {
     urd::key<runir::kr::ps::icp::Module> index;
     urd::child<runir::kr::ps::ModuleSymbol<runir::kr::IcpFamilyTag>, C> symbol;
-    std::vector<urd::child<runir::kr::dl::Register<runir::kr::dl::ConceptTag>, ::runir::kr::dl::ConstructorRepository>> concept_registers;
-    std::vector<urd::child<runir::kr::dl::Register<runir::kr::dl::RoleTag>, ::runir::kr::dl::ConstructorRepository>> role_registers;
-    std::vector<urd::child<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::ConceptTag>, C>> concept_features;
-    std::vector<urd::child<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::RoleTag>, C>> role_features;
-    std::vector<urd::child<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::BooleanTag>, C>> boolean_features;
-    std::vector<urd::child<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::NumericalTag>, C>> numerical_features;
-    std::vector<urd::child<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::ps::dl::QueryFeature>, C>> query_features;
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::Register<runir::kr::dl::ConceptTag>, ::runir::kr::dl::ConstructorRepository>>> concept_registers;
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::Register<runir::kr::dl::RoleTag>, ::runir::kr::dl::ConstructorRepository>>> role_registers;
+    urd::Store<urd::sequence<urd::child<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::ConceptTag>, C>>> concept_features;
+    urd::Store<urd::sequence<urd::child<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::RoleTag>, C>>> role_features;
+    urd::Store<urd::sequence<urd::child<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::BooleanTag>, C>>> boolean_features;
+    urd::Store<urd::sequence<urd::child<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::dl::NumericalTag>, C>>> numerical_features;
+    urd::Store<urd::sequence<urd::child<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::ps::dl::QueryFeature>, C>>> query_features;
     urd::child<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>, C> entry_memory_state;
-    std::vector<urd::child<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>, C>> memory_states;
-    std::vector<std::vector<urd::child<runir::kr::ps::Rule<runir::kr::IcpFamilyTag>, C>>> memory_transitions;
-    std::vector<urd::builder<runir::kr::ps::icp::ResetPair, C>> reset_pairs;
+    urd::Store<urd::sequence<urd::child<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>, C>>> memory_states;
+    urd::Store<urd::sequence<urd::Store<urd::sequence<urd::child<runir::kr::ps::Rule<runir::kr::IcpFamilyTag>, C>>>>> memory_transitions;
+    urd::Store<urd::sequence<urd::builder<runir::kr::ps::icp::ResetPair, C>>> reset_pairs;
 
     static constexpr auto fields() noexcept
     {

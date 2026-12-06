@@ -29,7 +29,7 @@ void derive(urd::data<Query<QueryRenameTag>>& data, const QueryRepository& repos
     const auto schema = child_columns(data.operand, repository);
     if (data.labels.size() != schema.size())
         throw std::invalid_argument("Columns: renaming must preserve arity.");
-    data.columns.set(schema.begin(), schema.end());
+    data.columns.assign(schema.begin(), schema.end());
     for (size_t i = 0; i < schema.size(); ++i)
         data.columns[i].label = data.labels[i];
     ygg::validate_columns({ data.columns.data(), data.columns.size() });

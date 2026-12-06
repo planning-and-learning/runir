@@ -17,6 +17,7 @@
 #include <tuple>
 #include <type_traits>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -90,7 +91,7 @@ struct data<runir::kr::ps::ext::Rule<Kind>>
     urd::index<runir::kr::dl::Register<runir::kr::ps::ext::RuleCategoryFor<Kind>>> slot;
     runir::kr::ps::EffectList<runir::kr::ExtFamilyTag> effects;
 
-    urd::flat_vector<urd::index<runir::kr::ps::ext::OrderTerm>> order;
+    urd::Store<urd::sequence<urd::index<runir::kr::ps::ext::OrderTerm>>, urd::flat> order;
 
     data() = default;
 
@@ -101,7 +102,7 @@ struct data<runir::kr::ps::ext::Rule<Kind>>
          urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::ps::ext::RuleCategoryFor<Kind>>> feature_,
          urd::index<runir::kr::dl::Register<runir::kr::ps::ext::RuleCategoryFor<Kind>>> slot_,
          runir::kr::ps::EffectList<runir::kr::ExtFamilyTag> effects_,
-         urd::flat_vector<urd::index<runir::kr::ps::ext::OrderTerm>> order_) :
+         urd::Store<urd::sequence<urd::index<runir::kr::ps::ext::OrderTerm>>, urd::flat> order_) :
         index(),
         source(source_),
         target(target_),
@@ -187,7 +188,7 @@ struct data<runir::kr::ps::ext::Rule<runir::kr::ps::ext::DoTag>>
     runir::kr::ps::ConditionList<runir::kr::ExtFamilyTag> conditions;
     runir::kr::ps::EffectList<runir::kr::ExtFamilyTag> effects;
     urd::flat_string action_name;
-    urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::ConceptTag>>> arguments;
+    urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::ConceptTag>>>, urd::flat> arguments;
 
     data() = default;
 
@@ -196,7 +197,7 @@ struct data<runir::kr::ps::ext::Rule<runir::kr::ps::ext::DoTag>>
          runir::kr::ps::ConditionList<runir::kr::ExtFamilyTag> conditions_,
          runir::kr::ps::EffectList<runir::kr::ExtFamilyTag> effects_,
          urd::flat_string action_name_,
-         urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::ConceptTag>>> arguments_) :
+         urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::ConceptTag>>>, urd::flat> arguments_) :
         index(),
         source(source_),
         target(target_),
@@ -288,7 +289,7 @@ struct data<runir::kr::ps::ext::Rule<runir::kr::ps::ext::CallTag>>
     urd::index<runir::kr::ps::MemoryState<runir::kr::ExtFamilyTag>> target;
     runir::kr::ps::ConditionList<runir::kr::ExtFamilyTag> conditions;
     urd::index<runir::kr::ps::ModuleSymbol<runir::kr::ExtFamilyTag>> callee;
-    urd::flat_vector<runir::kr::ps::ext::CallArgument> arguments;
+    urd::Store<urd::sequence<runir::kr::ps::ext::CallArgument>, urd::flat> arguments;
 
     data() = default;
 
@@ -296,7 +297,7 @@ struct data<runir::kr::ps::ext::Rule<runir::kr::ps::ext::CallTag>>
          urd::index<runir::kr::ps::MemoryState<runir::kr::ExtFamilyTag>> target_,
          runir::kr::ps::ConditionList<runir::kr::ExtFamilyTag> conditions_,
          urd::index<runir::kr::ps::ModuleSymbol<runir::kr::ExtFamilyTag>> callee_,
-         urd::flat_vector<runir::kr::ps::ext::CallArgument> arguments_) :
+         urd::Store<urd::sequence<runir::kr::ps::ext::CallArgument>, urd::flat> arguments_) :
         index(),
         source(source_),
         target(target_),

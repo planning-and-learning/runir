@@ -17,7 +17,6 @@
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
-#include <vector>
 
 namespace runir::benchmarks
 {
@@ -31,9 +30,9 @@ namespace
 using Column = urd::index<ygg::Column>;
 
 /// ygg::Columns of type ygg::uint_t with these labels.
-std::vector<ygg::ColumnLayout> cols(std::initializer_list<Column> labels)
+urd::Store<urd::sequence<ygg::ColumnLayout>> cols(std::initializer_list<Column> labels)
 {
-    std::vector<ygg::ColumnLayout> result;
+    urd::Store<urd::sequence<ygg::ColumnLayout>> result;
     for (const auto label : labels)
         result.emplace_back(label, ygg::type_id<ygg::uint_t>);
     return result;

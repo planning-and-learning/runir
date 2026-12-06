@@ -20,6 +20,7 @@
 #include <tuple>
 #include <type_traits>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -59,11 +60,11 @@ struct data<runir::kr::database::Query<runir::kr::database::QueryInputTag>>
 {
     urd::key<runir::kr::database::Query<runir::kr::database::QueryInputTag>> index;
     size_t input_slot = 0;
-    urd::flat_vector<ygg::ColumnLayout> columns;
+    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> columns;
 
     data() = default;
 
-    data(size_t input_slot_, std::span<const ygg::ColumnLayout> columns_) : input_slot(input_slot_) { columns.set(columns_.begin(), columns_.end()); }
+    data(size_t input_slot_, std::span<const ygg::ColumnLayout> columns_) : input_slot(input_slot_) { columns.assign(columns_.begin(), columns_.end()); }
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -83,11 +84,11 @@ template<>
 struct data<runir::kr::database::Query<runir::kr::database::QueryEmptyTag>>
 {
     urd::key<runir::kr::database::Query<runir::kr::database::QueryEmptyTag>> index;
-    urd::flat_vector<ygg::ColumnLayout> columns;
+    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> columns;
 
     data() = default;
 
-    explicit data(std::span<const ygg::ColumnLayout> columns_) { columns.set(columns_.begin(), columns_.end()); }
+    explicit data(std::span<const ygg::ColumnLayout> columns_) { columns.assign(columns_.begin(), columns_.end()); }
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -187,7 +188,7 @@ struct data<runir::kr::database::Query<runir::kr::database::QueryProjectTag>>
 {
     urd::key<runir::kr::database::Query<runir::kr::database::QueryProjectTag>> index;
     urd::index<runir::kr::database::Query<>> operand;
-    urd::flat_vector<urd::index<ygg::Column>> labels;
+    urd::Store<urd::sequence<urd::index<ygg::Column>>, urd::flat> labels;
     urd::data<runir::kr::database::ProjectionPlan> plan;
 
     data() = default;
@@ -197,7 +198,7 @@ struct data<runir::kr::database::Query<runir::kr::database::QueryProjectTag>>
          urd::data<runir::kr::database::ProjectionPlan> plan_) :
         operand(operand_),
         plan(std::move(plan_))
-    { labels.set(labels_.begin(), labels_.end()); }
+    { labels.assign(labels_.begin(), labels_.end()); }
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -221,16 +222,16 @@ struct data<runir::kr::database::Query<runir::kr::database::QueryRenameTag>>
 {
     urd::key<runir::kr::database::Query<runir::kr::database::QueryRenameTag>> index;
     urd::index<runir::kr::database::Query<>> operand;
-    urd::flat_vector<urd::index<ygg::Column>> labels;
-    urd::flat_vector<ygg::ColumnLayout> columns;
+    urd::Store<urd::sequence<urd::index<ygg::Column>>, urd::flat> labels;
+    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> columns;
 
     data() = default;
 
     data(urd::index<runir::kr::database::Query<>> operand_, std::span<const urd::index<ygg::Column>> labels_, std::span<const ygg::ColumnLayout> columns_) :
         operand(operand_)
     {
-        labels.set(labels_.begin(), labels_.end());
-        columns.set(columns_.begin(), columns_.end());
+        labels.assign(labels_.begin(), labels_.end());
+        columns.assign(columns_.begin(), columns_.end());
     }
 
     data(const data& other) = delete;
@@ -348,9 +349,9 @@ template<>
 struct data<runir::kr::database::Query<runir::kr::database::QueryGenericJoinTag>>
 {
     urd::key<runir::kr::database::Query<runir::kr::database::QueryGenericJoinTag>> index;
-    urd::flat_vector<urd::index<runir::kr::database::Query<>>> inputs;
-    urd::flat_vector<urd::index<ygg::Column>> variable_order;
-    urd::flat_vector<urd::index<ygg::Column>> output_order;
+    urd::Store<urd::sequence<urd::index<runir::kr::database::Query<>>>, urd::flat> inputs;
+    urd::Store<urd::sequence<urd::index<ygg::Column>>, urd::flat> variable_order;
+    urd::Store<urd::sequence<urd::index<ygg::Column>>, urd::flat> output_order;
     urd::data<runir::kr::database::GenericJoinPlan> plan;
 
     data() = default;
@@ -362,9 +363,9 @@ struct data<runir::kr::database::Query<runir::kr::database::QueryGenericJoinTag>
          urd::data<runir::kr::database::GenericJoinPlan> plan_) :
         plan(std::move(plan_))
     {
-        inputs.set(inputs_.begin(), inputs_.end());
-        variable_order.set(variable_order_.begin(), variable_order_.end());
-        output_order.set(output_order_.begin(), output_order_.end());
+        inputs.assign(inputs_.begin(), inputs_.end());
+        variable_order.assign(variable_order_.begin(), variable_order_.end());
+        output_order.assign(output_order_.begin(), output_order_.end());
     }
 
     data(const data& other) = delete;

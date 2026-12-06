@@ -18,11 +18,11 @@ urd::data<GenericJoinPlan> make_generic_join_plan(std::span<const urd::Store<urd
 {
     auto plan = urd::data<GenericJoinPlan> {};
     plan.input_columns.resize(inputs.size());
-    plan.variable_order.set(variable_order.begin(), variable_order.end());
+    plan.variable_order.assign(variable_order.begin(), variable_order.end());
     plan.input_keys.resize(inputs.size());
     plan.variable_inputs.resize(variable_order.size());
     for (size_t i = 0; i < inputs.size(); ++i)
-        plan.input_columns[i].set(inputs[i].begin(), inputs[i].end());
+        plan.input_columns[i].assign(inputs[i].begin(), inputs[i].end());
     urd::Store<urd::sequence<ygg::ColumnLayout>> combined;
     for (const auto& input : inputs)
     {
@@ -50,7 +50,7 @@ urd::data<GenericJoinPlan> make_generic_join_plan(std::span<const urd::Store<urd
     urd::Store<urd::sequence<ygg::ColumnLayout>> output;
     for (const auto label : output_order)
         output.push_back(*std::ranges::find(combined, label, &ygg::ColumnLayout::label));
-    plan.output_columns.set(output.begin(), output.end());
+    plan.output_columns.assign(output.begin(), output.end());
     for (size_t depth = 0; depth < variable_order.size(); ++depth)
     {
         const auto label = variable_order[depth];

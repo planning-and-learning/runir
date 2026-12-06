@@ -4,7 +4,7 @@
 #ifndef RUNIR_KR_PS_ICP_DETAIL_RULE_EVALUATION_CRULE_HPP_
 #define RUNIR_KR_PS_ICP_DETAIL_RULE_EVALUATION_CRULE_HPP_
 
-#include "runir/datasets/successors.hpp"
+#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/ps/icp/detail/rule_evaluation/context.hpp"
 #include "tyr/formalism/planning/environment_actions.hpp"
 
@@ -88,7 +88,7 @@ public:
              ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
     bool matches(runir::kr::ps::RuleEvaluationContext<IcpFamilyTag, Kind, void, tyr::planning::SharedStateBuilderView<Kind>, EvaluationPolicy>& context,
                  ProgramStateView<Kind> state,
-                 const runir::datasets::LabeledPlanningNode<Kind, tyr::planning::SharedStateBuilderView<Kind>, Binding>& candidate) const
+                 const LabeledNode<Kind, tyr::planning::OwnedNodeBuilderView<Kind>, Binding>& candidate) const
     {
         const auto memory = state.memory_state();
         const auto source = m_rule.source();
@@ -116,14 +116,14 @@ public:
     template<runir::kr::dl::semantics::EvaluationPolicyConcept<Kind> EvaluationPolicy>
     ProgramStep<IcpFamilyTag, Kind> apply(RuleEvaluationWorkspace<Kind, EvaluationPolicy>& workspace,
                                           ProgramStateView<Kind> source,
-                                          const runir::datasets::LabeledPlanningNode<Kind>& candidate,
+                                          const LabeledNode<Kind>& candidate,
                                           HistoriesView histories) const
     {
         auto target = urd::data<ProgramState<Kind>>(source.program().index(),
                                                     m_rule.target().index(),
                                                     source.registers().index(),
                                                     histories.index(),
-                                                    candidate.node().state().pack().index());
+                                                    candidate.node().state().unpack().pack().index());
         auto step = ProgramStep<IcpFamilyTag, Kind>(ProgramOutcome::APPLIED, workspace.intern(target), workspace.task_context());
         step.rule = m_variant;
         step.planning_successor = candidate.pack(*workspace.task_context()->search_context->state_repository);

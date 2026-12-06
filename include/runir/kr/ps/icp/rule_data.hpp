@@ -14,6 +14,7 @@
 #include <tuple>
 #include <type_traits>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -84,9 +85,9 @@ struct data<runir::kr::ps::icp::Rule<runir::kr::ps::icp::CruleTag>>
     runir::kr::ps::ConditionList<runir::kr::IcpFamilyTag> conditions;
     runir::kr::ps::EffectList<runir::kr::IcpFamilyTag> effects;
     urd::flat_string action_name;
-    urd::flat_vector<urd::flat_string> argument_names;
-    urd::flat_vector<urd::index<runir::kr::ps::icp::XCondition>> xconditions;
-    urd::flat_vector<urd::index<runir::kr::ps::icp::XEffect>> xeffects;
+    urd::Store<urd::sequence<urd::flat_string>, urd::flat> argument_names;
+    urd::Store<urd::sequence<urd::index<runir::kr::ps::icp::XCondition>>, urd::flat> xconditions;
+    urd::Store<urd::sequence<urd::index<runir::kr::ps::icp::XEffect>>, urd::flat> xeffects;
 
     data() = default;
 
@@ -95,9 +96,9 @@ struct data<runir::kr::ps::icp::Rule<runir::kr::ps::icp::CruleTag>>
          runir::kr::ps::ConditionList<runir::kr::IcpFamilyTag> conditions_,
          runir::kr::ps::EffectList<runir::kr::IcpFamilyTag> effects_,
          urd::flat_string action_name_,
-         urd::flat_vector<urd::flat_string> argument_names_,
-         urd::flat_vector<urd::index<runir::kr::ps::icp::XCondition>> xconditions_,
-         urd::flat_vector<urd::index<runir::kr::ps::icp::XEffect>> xeffects_) :
+         urd::Store<urd::sequence<urd::flat_string>, urd::flat> argument_names_,
+         urd::Store<urd::sequence<urd::index<runir::kr::ps::icp::XCondition>>, urd::flat> xconditions_,
+         urd::Store<urd::sequence<urd::index<runir::kr::ps::icp::XEffect>>, urd::flat> xeffects_) :
         index(),
         source(source_),
         target(target_),

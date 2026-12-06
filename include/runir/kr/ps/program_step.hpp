@@ -5,7 +5,7 @@
 #define RUNIR_KR_PS_PROGRAM_STEP_HPP_
 
 #include "runir/datasets/state_graph.hpp"
-#include "runir/datasets/successors.hpp"
+#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/declarations.hpp"
 #include "runir/kr/ps/declarations.hpp"
 
@@ -57,8 +57,8 @@ constexpr std::string_view to_string(ProgramOutcome outcome)
 /// (urd::borrowed_view) has none.
 template<typename Successor, typename Repository>
 concept PackableSuccessor = requires(const Successor& successor, Repository& repository) { successor.pack(repository); };
-static_assert(PackableSuccessor<runir::datasets::LabeledPlanningNode<tyr::GroundTag>, tyr::planning::StateRepository<tyr::GroundTag>>
-              && PackableSuccessor<runir::datasets::LabeledPlanningNode<tyr::LiftedTag>, tyr::planning::StateRepository<tyr::LiftedTag>>);
+static_assert(PackableSuccessor<LabeledNode<tyr::GroundTag>, tyr::planning::StateRepository<tyr::GroundTag>>
+              && PackableSuccessor<LabeledNode<tyr::LiftedTag>, tyr::planning::StateRepository<tyr::LiftedTag>>);
 
 template<ProgramFamilyTag Family, tyr::TaskKind Kind, typename Target = ProgramStateView<Family, Kind>>
 struct ProgramStep

@@ -13,7 +13,8 @@
 #include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
-#include <vector>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -24,20 +25,20 @@ struct builder<runir::kr::ps::ext::Module, C>
 {
     urd::key<runir::kr::ps::ext::Module> index;
     urd::child<runir::kr::ps::ModuleSymbol<runir::kr::ExtFamilyTag>, C> symbol;
-    std::vector<urd::child<runir::kr::dl::Argument<runir::kr::dl::ConceptTag>, ::runir::kr::dl::ConstructorRepository>> concept_arguments;
-    std::vector<urd::child<runir::kr::dl::Argument<runir::kr::dl::RoleTag>, ::runir::kr::dl::ConstructorRepository>> role_arguments;
-    std::vector<urd::child<runir::kr::dl::Argument<runir::kr::dl::BooleanTag>, ::runir::kr::dl::ConstructorRepository>> boolean_arguments;
-    std::vector<urd::child<runir::kr::dl::Argument<runir::kr::dl::NumericalTag>, ::runir::kr::dl::ConstructorRepository>> numerical_arguments;
-    std::vector<urd::child<runir::kr::dl::Register<runir::kr::dl::ConceptTag>, ::runir::kr::dl::ConstructorRepository>> concept_registers;
-    std::vector<urd::child<runir::kr::dl::Register<runir::kr::dl::RoleTag>, ::runir::kr::dl::ConstructorRepository>> role_registers;
-    std::vector<urd::child<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::ConceptTag>, C>> concept_features;
-    std::vector<urd::child<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::RoleTag>, C>> role_features;
-    std::vector<urd::child<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::BooleanTag>, C>> boolean_features;
-    std::vector<urd::child<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::NumericalTag>, C>> numerical_features;
-    std::vector<urd::child<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::ps::dl::QueryFeature>, C>> query_features;
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::Argument<runir::kr::dl::ConceptTag>, ::runir::kr::dl::ConstructorRepository>>> concept_arguments;
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::Argument<runir::kr::dl::RoleTag>, ::runir::kr::dl::ConstructorRepository>>> role_arguments;
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::Argument<runir::kr::dl::BooleanTag>, ::runir::kr::dl::ConstructorRepository>>> boolean_arguments;
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::Argument<runir::kr::dl::NumericalTag>, ::runir::kr::dl::ConstructorRepository>>> numerical_arguments;
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::Register<runir::kr::dl::ConceptTag>, ::runir::kr::dl::ConstructorRepository>>> concept_registers;
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::Register<runir::kr::dl::RoleTag>, ::runir::kr::dl::ConstructorRepository>>> role_registers;
+    urd::Store<urd::sequence<urd::child<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::ConceptTag>, C>>> concept_features;
+    urd::Store<urd::sequence<urd::child<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::RoleTag>, C>>> role_features;
+    urd::Store<urd::sequence<urd::child<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::BooleanTag>, C>>> boolean_features;
+    urd::Store<urd::sequence<urd::child<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::NumericalTag>, C>>> numerical_features;
+    urd::Store<urd::sequence<urd::child<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::ps::dl::QueryFeature>, C>>> query_features;
     urd::child<runir::kr::ps::MemoryState<runir::kr::ExtFamilyTag>, C> entry_memory_state;
-    std::vector<urd::child<runir::kr::ps::MemoryState<runir::kr::ExtFamilyTag>, C>> memory_states;
-    std::vector<std::vector<urd::child<runir::kr::ps::Rule<runir::kr::ExtFamilyTag>, C>>> memory_transitions;
+    urd::Store<urd::sequence<urd::child<runir::kr::ps::MemoryState<runir::kr::ExtFamilyTag>, C>>> memory_states;
+    urd::Store<urd::sequence<urd::Store<urd::sequence<urd::child<runir::kr::ps::Rule<runir::kr::ExtFamilyTag>, C>>>>> memory_transitions;
     urd::flat_string datalog;
 
     static constexpr auto fields() noexcept

@@ -10,6 +10,7 @@
 
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -22,15 +23,15 @@ template<>
 struct data<runir::kr::ps::base::Sketch>
 {
     urd::key<runir::kr::ps::base::Sketch> index;
-    urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::BaseFamilyTag, runir::kr::dl::BooleanTag>>> boolean_features;
-    urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::BaseFamilyTag, runir::kr::dl::NumericalTag>>> numerical_features;
-    urd::flat_vector<urd::index<runir::kr::ps::Rule<runir::kr::BaseFamilyTag>>> rules;
+    urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::BaseFamilyTag, runir::kr::dl::BooleanTag>>>, urd::flat> boolean_features;
+    urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::BaseFamilyTag, runir::kr::dl::NumericalTag>>>, urd::flat> numerical_features;
+    urd::Store<urd::sequence<urd::index<runir::kr::ps::Rule<runir::kr::BaseFamilyTag>>>, urd::flat> rules;
 
     data() = default;
 
-    data(urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::BaseFamilyTag, runir::kr::dl::BooleanTag>>> boolean_features_,
-         urd::flat_vector<urd::index<runir::kr::ps::Feature<runir::kr::BaseFamilyTag, runir::kr::dl::NumericalTag>>> numerical_features_,
-         urd::flat_vector<urd::index<runir::kr::ps::Rule<runir::kr::BaseFamilyTag>>> rules_) :
+    data(urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::BaseFamilyTag, runir::kr::dl::BooleanTag>>>, urd::flat> boolean_features_,
+         urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::BaseFamilyTag, runir::kr::dl::NumericalTag>>>, urd::flat> numerical_features_,
+         urd::Store<urd::sequence<urd::index<runir::kr::ps::Rule<runir::kr::BaseFamilyTag>>>, urd::flat> rules_) :
         index(),
         boolean_features(std::move(boolean_features_)),
         numerical_features(std::move(numerical_features_)),

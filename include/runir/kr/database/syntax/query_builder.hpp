@@ -11,7 +11,8 @@
 #include <urd/elements/children.hpp>
 #include <urd/elements/pack.hpp>
 #include <variant>
-#include <vector>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -32,7 +33,7 @@ struct builder<runir::kr::database::Query<runir::kr::database::QueryInputTag>, C
 {
     urd::key<runir::kr::database::Query<runir::kr::database::QueryInputTag>> index;
     size_t input_slot {};
-    std::vector<ygg::ColumnLayout> columns;
+    urd::Store<urd::sequence<ygg::ColumnLayout>> columns;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"input_slot", &builder::input_slot>, urd::field<"columns", &builder::columns>> {}; }
 };
@@ -42,7 +43,7 @@ template<typename C>
 struct builder<runir::kr::database::Query<runir::kr::database::QueryEmptyTag>, C>
 {
     urd::key<runir::kr::database::Query<runir::kr::database::QueryEmptyTag>> index;
-    std::vector<ygg::ColumnLayout> columns;
+    urd::Store<urd::sequence<ygg::ColumnLayout>> columns;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"columns", &builder::columns>> {}; }
 };
@@ -93,7 +94,7 @@ struct builder<runir::kr::database::Query<runir::kr::database::QueryProjectTag>,
 {
     urd::key<runir::kr::database::Query<runir::kr::database::QueryProjectTag>> index;
     urd::child<runir::kr::database::Query<>, C> operand;
-    std::vector<urd::key<ygg::Column>> labels;
+    urd::Store<urd::sequence<urd::key<ygg::Column>>> labels;
     urd::data<runir::kr::database::ProjectionPlan> plan;
 
     static constexpr auto fields() noexcept
@@ -108,8 +109,8 @@ struct builder<runir::kr::database::Query<runir::kr::database::QueryRenameTag>, 
 {
     urd::key<runir::kr::database::Query<runir::kr::database::QueryRenameTag>> index;
     urd::child<runir::kr::database::Query<>, C> operand;
-    std::vector<urd::key<ygg::Column>> labels;
-    std::vector<ygg::ColumnLayout> columns;
+    urd::Store<urd::sequence<urd::key<ygg::Column>>> labels;
+    urd::Store<urd::sequence<ygg::ColumnLayout>> columns;
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"operand", &builder::operand>, urd::field<"labels", &builder::labels>, urd::field<"columns", &builder::columns>> {}; }
@@ -167,9 +168,9 @@ template<typename C>
 struct builder<runir::kr::database::Query<runir::kr::database::QueryGenericJoinTag>, C>
 {
     urd::key<runir::kr::database::Query<runir::kr::database::QueryGenericJoinTag>> index;
-    std::vector<urd::child<runir::kr::database::Query<>, C>> inputs;
-    std::vector<urd::key<ygg::Column>> variable_order;
-    std::vector<urd::key<ygg::Column>> output_order;
+    urd::Store<urd::sequence<urd::child<runir::kr::database::Query<>, C>>> inputs;
+    urd::Store<urd::sequence<urd::key<ygg::Column>>> variable_order;
+    urd::Store<urd::sequence<urd::key<ygg::Column>>> output_order;
     urd::data<runir::kr::database::GenericJoinPlan> plan;
 
     static constexpr auto fields() noexcept

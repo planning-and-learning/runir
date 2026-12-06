@@ -26,7 +26,6 @@
 #include <string>
 #include <tuple>
 #include <utility>
-#include <vector>
 
 namespace runir::benchmarks
 {
@@ -41,9 +40,9 @@ namespace
 using ColumnIndex = urd::index<ygg::Column>;
 
 /// ygg::Columns of type ygg::uint_t with these labels.
-std::vector<ygg::ColumnLayout> cols(std::initializer_list<ColumnIndex> labels)
+urd::Store<urd::sequence<ygg::ColumnLayout>> cols(std::initializer_list<ColumnIndex> labels)
 {
-    std::vector<ygg::ColumnLayout> result;
+    urd::Store<urd::sequence<ygg::ColumnLayout>> result;
     for (const auto label : labels)
         result.emplace_back(label, ygg::type_id<ygg::uint_t>);
     return result;

@@ -12,6 +12,7 @@
 #include <tuple>
 #include <tyr/formalism/declarations.hpp>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -28,10 +29,10 @@ struct data<runir::kr::dl::grammar::GrammarTag>
     urd::flat_optional<urd::index<runir::kr::dl::grammar::NonTerminal<runir::kr::dl::RoleTag>>> role_start;
     urd::flat_optional<urd::index<runir::kr::dl::grammar::NonTerminal<runir::kr::dl::BooleanTag>>> boolean_start;
     urd::flat_optional<urd::index<runir::kr::dl::grammar::NonTerminal<runir::kr::dl::NumericalTag>>> numerical_start;
-    urd::flat_vector<urd::index<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::ConceptTag>>> concept_derivation_rules;
-    urd::flat_vector<urd::index<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::RoleTag>>> role_derivation_rules;
-    urd::flat_vector<urd::index<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::BooleanTag>>> boolean_derivation_rules;
-    urd::flat_vector<urd::index<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::NumericalTag>>> numerical_derivation_rules;
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::ConceptTag>>>, urd::flat> concept_derivation_rules;
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::RoleTag>>>, urd::flat> role_derivation_rules;
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::BooleanTag>>>, urd::flat> boolean_derivation_rules;
+    urd::Store<urd::sequence<urd::index<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::NumericalTag>>>, urd::flat> numerical_derivation_rules;
     urd::index<::tyr::formalism::Domain> domain;
 
     data() = default;
@@ -40,10 +41,10 @@ struct data<runir::kr::dl::grammar::GrammarTag>
          urd::flat_optional<urd::index<runir::kr::dl::grammar::NonTerminal<runir::kr::dl::RoleTag>>> role_start_,
          urd::flat_optional<urd::index<runir::kr::dl::grammar::NonTerminal<runir::kr::dl::BooleanTag>>> boolean_start_,
          urd::flat_optional<urd::index<runir::kr::dl::grammar::NonTerminal<runir::kr::dl::NumericalTag>>> numerical_start_,
-         urd::flat_vector<urd::index<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::ConceptTag>>> concept_derivation_rules_,
-         urd::flat_vector<urd::index<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::RoleTag>>> role_derivation_rules_,
-         urd::flat_vector<urd::index<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::BooleanTag>>> boolean_derivation_rules_,
-         urd::flat_vector<urd::index<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::NumericalTag>>> numerical_derivation_rules_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::ConceptTag>>>, urd::flat> concept_derivation_rules_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::RoleTag>>>, urd::flat> role_derivation_rules_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::BooleanTag>>>, urd::flat> boolean_derivation_rules_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::grammar::DerivationRule<runir::kr::dl::NumericalTag>>>, urd::flat> numerical_derivation_rules_,
          urd::index<::tyr::formalism::Domain> domain_) :
         index(),
         concept_start(std::move(concept_start_)),

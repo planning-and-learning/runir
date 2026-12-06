@@ -15,7 +15,6 @@
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
-#include <vector>
 #include <yggdrasil/core/config.hpp>
 
 namespace runir
@@ -52,7 +51,7 @@ void describe_fields(Archive& ar, std::type_identity<G> /*type*/)
     ar.field("edges",
              [](const G& value)
              {
-                 auto result = std::vector<std::pair<::runir::VertexIndex, ::runir::VertexIndex>>();
+                 auto result = urd::Store<urd::sequence<std::pair<::runir::VertexIndex, ::runir::VertexIndex>>>();
                  for (const auto e : value.edges())
                      result.emplace_back(value.source(e), value.target(e));
                  return result;

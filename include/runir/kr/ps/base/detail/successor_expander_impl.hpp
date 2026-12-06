@@ -4,11 +4,13 @@
 #ifndef RUNIR_KR_PS_BASE_DETAIL_SUCCESSOR_EXPANDER_IMPL_HPP_
 #define RUNIR_KR_PS_BASE_DETAIL_SUCCESSOR_EXPANDER_IMPL_HPP_
 
-#include "runir/datasets/successors.hpp"
 #include "runir/kr/ps/base/successor_expander_decl.hpp"
 
 #include <functional>
 #include <optional>
+#include <stdexcept>
+#include <tyr/planning/environments/deterministic/successors/successor_builder.hpp>
+#include <tyr/planning/nodes/node_builder.hpp>
 #include <tyr/planning/environments/deterministic/successors/successor_view.hpp>
 #include <tyr/planning/nodes/node_view.hpp>
 #include <tyr/planning/states/state_repository.hpp>
@@ -19,7 +21,8 @@ namespace runir::kr::ps::base
 {
 
 template<tyr::TaskKind Kind, runir::kr::dl::semantics::EvaluationPolicyConcept<Kind> EvaluationPolicy>
-template<std::predicate<runir::datasets::LabeledPlanningNode<Kind>, RuleView> Emit, StopConcept Stop>
+template<std::predicate<const tyr::planning::OwnedSuccessorBuilderView<tyr::DeterministicTag, Kind>&, tyr::formalism::ActionRowView, RuleView> Emit,
+         StopConcept Stop>
 bool SuccessorExpander<Kind, EvaluationPolicy>::for_each_successor(const tyr::planning::SharedStateBuilderView<Kind>& state,
                                                                    SketchSearchStatistics& statistics,
                                                                    const Emit& emit,
@@ -32,8 +35,9 @@ bool SuccessorExpander<Kind, EvaluationPolicy>::for_each_successor(const tyr::pl
     m_rules.begin_source();
     auto& search_context = *m_task_context->search_context;
     auto& generator = *search_context.successor_generator;
-    // Tyr reads a source from a node; policy expansion carries no path metric.
-    const auto node = runir::datasets::node_of<Kind>(state);
+    auto& repository = *search_context.state_repository;
+    // The source is registered: its node holds its key. Policy expansion carries no path metric.
+    const auto node = tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::keyed_node<Kind>(state.pack().index(), 0), &repository);
     // Each successor is generated from the enumeration's evaluation (a generator holds one at a time).
     const auto actions = generator.applicable_actions(node);
 
@@ -41,15 +45,26 @@ bool SuccessorExpander<Kind, EvaluationPolicy>::for_each_successor(const tyr::pl
     {
         if (stop())
             return false;
-        const auto successor = runir::datasets::registered_successor_node<Kind>(search_context, actions, binding);
+        auto generated = tyr::planning::SuccessorBuilder<tyr::DeterministicTag, Kind> {};
+        auto reached = repository.state_builder();
+        reached->parent = state;
+        urd::builder_of(generated.node, repository.builders()).state = std::move(reached);
+        if (!generator.generate_successor(actions, binding, repository, generated))
+            throw std::invalid_argument("SuccessorExpander: an applicable binding's transition cannot happen in the node's state.");
+        repository.find(generated);
+        search_context.axiom_evaluator->extend(generated, repository);
+        const auto successor = Successor(repository.insert(generated), &repository);
         ++statistics.num_generated;
 
-        const auto rule = m_rules.matching_rule(state, successor.state(), stop);
+        const auto rule = m_rules.matching_rule(state, successor.node().state().unpack(), stop);
         if (stop())
             return false;
         if (!rule)
             return true;
-        return emit(LabeledNode { runir::datasets::interned_binding(search_context, binding), successor }, *rule);
+        if constexpr (std::same_as<Kind, tyr::GroundTag>)
+            return emit(successor, binding, *rule);
+        else
+            return emit(successor, search_context.task->repository()->insert(binding, search_context.builder).first, *rule);
     };
 
     return generator.for_each_applicable_action_binding(actions, std::ref(visit_binding));

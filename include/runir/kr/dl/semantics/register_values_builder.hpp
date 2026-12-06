@@ -16,7 +16,8 @@
 #include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
-#include <vector>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -26,9 +27,9 @@ template<typename C>
 struct builder<runir::kr::dl::semantics::RegisterValues, C>
 {
     urd::key<runir::kr::dl::semantics::RegisterValues> index;
-    std::vector<std::optional<urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>>> concept_values;
-    std::vector<std::optional<
-        std::pair<urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>, urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>>>>
+    urd::Store<urd::sequence<std::optional<urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>>>> concept_values;
+    urd::Store<urd::sequence<std::optional<
+        std::pair<urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>, urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>>>>>
         role_values;
 
     static constexpr auto fields() noexcept

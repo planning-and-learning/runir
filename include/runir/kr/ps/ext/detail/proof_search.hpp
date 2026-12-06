@@ -320,7 +320,7 @@ ProgramProofResults<Kind> find_solution(SuccessorExpander<Kind, ExecutionStorage
     const auto& task_context = expander.task_context();
     auto& search = *task_context->search_context;
     // Goals with dynamic parts are judged relative to the task's initial state, also when continuing from a start state.
-    const auto initial_node = runir::datasets::packed_initial_node(search);
+    const auto initial_node = search.state_repository->initial_node(*search.axiom_evaluator);
     const auto start = options.start_state;
     const auto initial = start ? expander.start_state(*start) : expander.initial_state(initial_node.state().unpack());
     using PathPtr = std::shared_ptr<SearchPath<Kind, ExecutionStorage>>;
@@ -351,7 +351,12 @@ ProgramProofResults<Kind> find_solution(SuccessorExpander<Kind, ExecutionStorage
                     if (path->transition)
                         actions.push_back(path->transition->action);
                 std::ranges::reverse(actions);
-                result.plan = runir::datasets::replayed_plan<Kind>(*task_context->search_context, initial_node, actions);
+                auto& search = *task_context->search_context;
+                auto environment =
+                    tyr::planning::Environment<tyr::DeterministicTag, Kind>(search.successor_generator, search.state_repository, search.axiom_evaluator);
+                result.plan = tyr::planning::OwnedPlanBuilderView<tyr::DeterministicTag, Kind>(
+                    tyr::planning::replay_plan<Kind>(environment, initial_node, actions),
+                    search.state_repository.get());
             }
         }
     }

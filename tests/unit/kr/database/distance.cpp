@@ -12,14 +12,13 @@
 #include <gtest/gtest.h>
 #include <limits>
 #include <random>
-#include <set>
 #include <span>
 #include <stdexcept>
 #include <tuple>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
-#include <vector>
+#include <urd/repr/values/std_set.hpp>
 
 namespace runir::tests
 {
@@ -28,9 +27,9 @@ namespace
 using Values = boost::mp11::mp_list<ygg::uint_t>;
 using RelationBuilder = Relation;
 using ColumnIndex = urd::index<ygg::Column>;
-using Vertices = std::set<ygg::uint_t>;
-using Edges = std::set<std::pair<ygg::uint_t, ygg::uint_t>>;
-using Results = std::set<std::array<ygg::uint_t, 3>>;
+using Vertices = urd::Store<urd::set<ygg::uint_t>, urd::sorted>;
+using Edges = urd::Store<urd::set<std::pair<ygg::uint_t, ygg::uint_t>>, urd::sorted>;
+using Results = urd::Store<urd::set<std::array<ygg::uint_t, 3>>, urd::sorted>;
 
 template<ygg::RelationViewConcept<ygg::Schema> V>
 Results rows(const V& input)
@@ -180,7 +179,7 @@ TEST(YggdrasilTests, DatabaseDistancePlansValidateSchemasAndOutputsMustNotAlias)
     EXPECT_THROW((kr::database::make_distance_plan(sources.columns(), sources.columns(), targets.columns(), ColumnIndex(3))), std::invalid_argument);
     EXPECT_THROW((kr::database::make_distance_plan(sources.columns(), edges.columns(), edges.columns(), ColumnIndex(3))), std::invalid_argument);
     EXPECT_THROW((kr::database::make_distance_plan(sources.columns(), edges.columns(), targets.columns(), ColumnIndex(2))), std::invalid_argument);
-    const std::vector<ygg::ColumnLayout> wrong_type { { ColumnIndex(20), ygg::type_id<double> } };
+    const urd::Store<urd::sequence<ygg::ColumnLayout>> wrong_type { { ColumnIndex(20), ygg::type_id<double> } };
     EXPECT_THROW((kr::database::make_distance_plan(sources.columns(), edges.columns(), wrong_type, ColumnIndex(3))), std::invalid_argument);
 
     kr::database::DistanceWorkspace workspace(plan);
@@ -381,7 +380,7 @@ TEST(YggdrasilTests, DatabaseDistanceMixedTupleTypesShareCanonicalVertices)
 {
     const auto schema = [](ygg::uint_t label, size_t tuples)
     {
-        std::vector<ygg::ColumnLayout> result;
+        urd::Store<urd::sequence<ygg::ColumnLayout>> result;
         for (size_t i = 0; i < tuples; ++i)
         {
             result.emplace_back(ColumnIndex(label++), ygg::type_id<ygg::uint_t>);

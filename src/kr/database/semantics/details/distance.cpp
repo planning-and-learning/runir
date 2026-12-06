@@ -105,10 +105,10 @@ urd::data<DistancePlan> make_distance_plan(std::span<const ygg::ColumnLayout> so
     for (const auto columns : { sources, edges, targets })
         ygg::validate_columns(columns);
     auto plan = urd::data<DistancePlan> {};
-    plan.source_columns.set(sources.begin(), sources.end());
-    plan.edge_columns.set(edges.begin(), edges.end());
-    plan.target_columns.set(targets.begin(), targets.end());
-    plan.output_columns.set(edges.begin(), edges.end());
+    plan.source_columns.assign(sources.begin(), sources.end());
+    plan.edge_columns.assign(edges.begin(), edges.end());
+    plan.target_columns.assign(targets.begin(), targets.end());
+    plan.output_columns.assign(edges.begin(), edges.end());
     const auto k = arity(plan);
     if (plan.target_columns.size() != k || plan.edge_columns.size() % 2 != 0 || plan.edge_columns.size() / 2 != k)
         throw std::invalid_argument("Distance: input arities must be k, 2k, k.");

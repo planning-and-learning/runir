@@ -12,10 +12,11 @@
 #include <runir/kr/ps/base/dl/sketch_factory.hpp>
 #include <runir/kr/ps/base/dl/structural_termination.hpp>
 #include <runir/kr/ps/base/repository.hpp>
-#include <set>
 #include <tyr/formalism/planning/parser.hpp>
 #include <vefr/algorithms.hpp>
 #include <yggdrasil/serialization/json.hpp>
+#include <urd/repr/values/std_set.hpp>
+#include <urd/store.hpp>
 
 namespace runir::tests
 {
@@ -23,12 +24,12 @@ namespace runir::tests
 namespace
 {
 
-auto counterexample_rules(const kr::ps::base::dl::SieveStructuralTerminationResult& sieve) -> std::set<urd::index<kr::ps::Rule<kr::BaseFamilyTag>>>
+auto counterexample_rules(const kr::ps::base::dl::SieveStructuralTerminationResult& sieve) -> urd::Store<urd::set<urd::index<kr::ps::Rule<kr::BaseFamilyTag>>>, urd::sorted>
 {
-    auto rules = std::set<urd::index<kr::ps::Rule<kr::BaseFamilyTag>>> {};
+    auto rules = urd::Store<urd::set<urd::index<kr::ps::Rule<kr::BaseFamilyTag>>>, urd::sorted> {};
     for (const auto edge : std::views::iota(std::size_t { 0 }, sieve.counterexample->num_edges()))
         rules.insert(sieve.counterexample->edge_value(edge).index());
-    auto surviving = std::set<urd::index<kr::ps::Rule<kr::BaseFamilyTag>>> {};
+    auto surviving = urd::Store<urd::set<urd::index<kr::ps::Rule<kr::BaseFamilyTag>>>, urd::sorted> {};
     for (const auto rule : sieve.surviving_rules)
         surviving.insert(rule.index());
     EXPECT_EQ(surviving.size(), sieve.surviving_rules.size());
@@ -36,9 +37,9 @@ auto counterexample_rules(const kr::ps::base::dl::SieveStructuralTerminationResu
     return rules;
 }
 
-auto sketch_rules(kr::ps::base::SketchView sketch) -> std::set<urd::index<kr::ps::Rule<kr::BaseFamilyTag>>>
+auto sketch_rules(kr::ps::base::SketchView sketch) -> urd::Store<urd::set<urd::index<kr::ps::Rule<kr::BaseFamilyTag>>>, urd::sorted>
 {
-    auto rules = std::set<urd::index<kr::ps::Rule<kr::BaseFamilyTag>>> {};
+    auto rules = urd::Store<urd::set<urd::index<kr::ps::Rule<kr::BaseFamilyTag>>>, urd::sorted> {};
     for (auto rule : sketch.rules())
         rules.insert(rule.index());
     return rules;

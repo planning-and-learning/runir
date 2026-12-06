@@ -18,9 +18,9 @@ namespace runir::kr::dl
 namespace
 {
 
-urd::flat_vector<urd::index<QueryColumn>> query_columns_from_labels(std::span<const urd::index<ygg::Column>> labels)
+urd::Store<urd::sequence<urd::index<QueryColumn>>, urd::flat> query_columns_from_labels(std::span<const urd::index<ygg::Column>> labels)
 {
-    urd::flat_vector<urd::index<QueryColumn>> columns;
+    urd::Store<urd::sequence<urd::index<QueryColumn>>, urd::flat> columns;
     for (const auto label : labels)
         columns.push_back(urd::index<QueryColumn>(label.value));
     return columns;
@@ -109,7 +109,7 @@ urd::Store<urd::sequence<QueryView<>>> lower(const runir::kr::database::QueryPla
                         auto data = urd::data<Query<QueryProjectTag>>(input.index(), output_order, {});
                         return insert_query(repository, data);
                     }
-                    urd::flat_vector<urd::index<Query<>>> args;
+                    urd::Store<urd::sequence<urd::index<Query<>>>, urd::flat> args;
                     for (const auto input : inputs)
                         args.push_back(child(input).index());
                     auto data = urd::data<Query<QueryGenericJoinTag>>(std::move(args), query_columns_from_labels(node.variable_order()), output_order, {}, {});
@@ -117,7 +117,7 @@ urd::Store<urd::sequence<QueryView<>>> lower(const runir::kr::database::QueryPla
                 }
                 else if constexpr (std::same_as<Tag, runir::kr::database::QueryEmptyTag>)
                 {
-                    urd::flat_vector<urd::index<QueryColumn>> columns;
+                    urd::Store<urd::sequence<urd::index<QueryColumn>>, urd::flat> columns;
                     for (const auto column : node.columns())
                     {
                         if (column.type != ygg::type_id<urd::index<tyr::formalism::Object>>)

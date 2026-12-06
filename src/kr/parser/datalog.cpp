@@ -17,6 +17,9 @@
 #include <stdexcept>
 #include <string_view>
 #include <yggdrasil/core/config.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace runir::kr::parser::datalog
 {
@@ -219,7 +222,7 @@ private:
     }
 
     /// The columns _0, ..., _{arity - 1} of an input query, read positionally.
-    [[nodiscard]] std::vector<urd::child<dl::QueryColumn, dl::ConstructorRepository>> columns(size_t arity) const
+    [[nodiscard]] urd::Store<urd::sequence<urd::child<dl::QueryColumn, dl::ConstructorRepository>>> columns(size_t arity) const
     {
         auto names = urd::Store<urd::sequence<runir::kr::dl::grammar::ast::Identifier>>(arity);
         for (size_t i = 0; i < arity; ++i)
@@ -355,10 +358,10 @@ private:
 
     /// Adds a literal other than an aggregate: an atom, a goal atom, a negated atom or goal atom, a comparison or arithmetic.
     void condition(const xast::DatalogCondition& syntax,
-                   urd::flat_vector<urd::index<ydl::Atom>>& atoms,
-                   urd::flat_vector<urd::index<ydl::Atom>>& negated,
-                   urd::flat_vector<ydl::Comparison>& comparisons,
-                   urd::flat_vector<ydl::Arithmetic>& arithmetic)
+                   urd::Store<urd::sequence<urd::index<ydl::Atom>>, urd::flat>& atoms,
+                   urd::Store<urd::sequence<urd::index<ydl::Atom>>, urd::flat>& negated,
+                   urd::Store<urd::sequence<ydl::Comparison>, urd::flat>& comparisons,
+                   urd::Store<urd::sequence<ydl::Arithmetic>, urd::flat>& arithmetic)
     {
         boost::apply_visitor(
             [&]<typename T>(const T& node)
@@ -417,7 +420,7 @@ private:
     }
 
     /// (count ?n (condition...)), (sum ?n ?v (condition...)), (min ...), (max ...).
-    void aggregate(const xast::DatalogAggregate& syntax, urd::flat_vector<urd::index<ydl::Aggregate>>& aggregates)
+    void aggregate(const xast::DatalogAggregate& syntax, urd::Store<urd::sequence<urd::index<ydl::Aggregate>>, urd::flat>& aggregates)
     {
         using Function = xast::DatalogAggregateFunction;
         if ((syntax.function == Function::COUNT) == syntax.value.has_value())

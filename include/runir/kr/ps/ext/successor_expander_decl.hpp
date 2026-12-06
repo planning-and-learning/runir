@@ -4,7 +4,7 @@
 #ifndef RUNIR_KR_PS_EXT_SUCCESSOR_EXPANDER_DECL_HPP_
 #define RUNIR_KR_PS_EXT_SUCCESSOR_EXPANDER_DECL_HPP_
 
-#include "runir/datasets/successors.hpp"
+#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/declarations.hpp"
 #include "runir/kr/dl/semantics/evaluation_policy.hpp"
 #include "runir/kr/ps/ext/detail/execution_step.hpp"
@@ -67,13 +67,13 @@ public:
     Step apply_choice(S state, const detail::Choice<Category>& choice, ProgramSearchStatistics& statistics);
 
     /// Find the first rule that admits this planning successor; control-only rules do not match planning actions.
-    std::optional<RuleVariantView> matching_rule(ProgramStateView<Kind> state, const runir::datasets::LabeledPlanningNode<Kind>& candidate);
+    std::optional<RuleVariantView> matching_rule(ProgramStateView<Kind> state, const LabeledNode<Kind>& candidate);
 
     /// Apply one rule, using a supplied planning successor for Do, Action, or a Sketch with effects.
     /// Load, Choose, Call, and empty-effect Sketch rules derive their own control transition.
     /// Backtrack emits failure without requiring a planning successor.
     std::optional<Step>
-    apply(StorageStateView<ExecutionStorage> state, RuleVariantView rule, std::optional<runir::datasets::LabeledPlanningNode<Kind>> candidate = std::nullopt);
+    apply(StorageStateView<ExecutionStorage> state, RuleVariantView rule, std::optional<LabeledNode<Kind>> candidate = std::nullopt);
 
 private:
     // Validate borrowed views before evaluating features or modifying the execution repository.

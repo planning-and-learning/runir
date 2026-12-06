@@ -15,13 +15,13 @@
 #include <runir/kr/database/semantics/query_evaluation.hpp>
 #include <runir/kr/database/semantics/relation_view.hpp>
 #include <runir/kr/database/syntax/formatter.hpp>
-#include <set>
 #include <string>
 #include <type_traits>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
 #include <yggdrasil/formalism/relation_view.hpp>
+#include <urd/repr/values/std_set.hpp>
 
 namespace
 {
@@ -75,7 +75,7 @@ urd::Store<urd::sequence<Column>> labels(std::initializer_list<Column> values)
 
 TEST(DatabaseOptimization, CollectsCanonicalTypedDistinctCounts)
 {
-    const std::vector<ygg::ColumnLayout> columns { { x, ygg::type_id<double> }, { y, ygg::type_id<bool> } };
+    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { x, ygg::type_id<double> }, { y, ygg::type_id<bool> } };
     Relation relation(columns);
     relation.insert(std::array { ygg::encode_value(0.0), ygg::encode_value(false) });
     relation.insert(std::array { ygg::encode_value(-0.0), ygg::encode_value(true) });
@@ -88,7 +88,7 @@ TEST(DatabaseOptimization, CollectsCanonicalTypedDistinctCounts)
 
 TEST(DatabaseOptimization, AveragesStatisticsOverSamplesAndWarnsAboutAlwaysEmptyKeys)
 {
-    const std::vector<ygg::ColumnLayout> columns { { x, ygg::type_id<double> }, { y, ygg::type_id<double> } };
+    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { x, ygg::type_id<double> }, { y, ygg::type_id<double> } };
     Relation two(columns), four(columns), empty(columns);
     two.insert(std::array { ygg::encode_value(0.0), ygg::encode_value(0.0) });
     two.insert(std::array { ygg::encode_value(0.0), ygg::encode_value(1.0) });
@@ -276,7 +276,7 @@ TEST(DatabaseOptimization, CostBasedPlanChoosesTheSelectiveSubjoin)
             {
                 if constexpr (std::same_as<Concrete, runir::kr::database::QueryView<runir::kr::database::QueryJoinTag>>)
                 {
-                    std::set<size_t> slots;
+                    urd::Store<urd::set<size_t>, urd::sorted> slots;
                     for (const auto child : { query.left_operand(), query.right_operand() })
                         for (const auto node : runir::kr::database::reachable(std::span<const runir::kr::database::QueryView<>>(&child, 1)))
                             std::visit(
@@ -286,7 +286,7 @@ TEST(DatabaseOptimization, CostBasedPlanChoosesTheSelectiveSubjoin)
                                         slots.insert(leaf.input_slot());
                                 },
                                 node.variant());
-                    found |= slots == std::set<size_t> { 1, 2 };
+                    found |= slots == urd::Store<urd::set<size_t>, urd::sorted> { 1, 2 };
                 }
             },
             plan[PlanId(ygg::to_uint_t(position))].variant());

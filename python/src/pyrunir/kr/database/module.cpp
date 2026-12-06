@@ -14,8 +14,9 @@
 #include <nanobind/stl/vector.h>
 #include <span>
 #include <urd/python/bindings.hpp>
-#include <vector>
 #include <yggdrasil/python/bindings.hpp>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace runir::kr::database
 {
@@ -193,7 +194,7 @@ void bind_scratch_relations(nb::module_& m)
         .def("clear", [](ScratchRelation& relation) { relation.clear(); })
         .def("columns",
              [](const ScratchRelation& relation)
-             { return std::vector<ygg::ColumnLayout>(relation.view().columns().begin(), relation.view().columns().end()); })
+             { return urd::Store<urd::sequence<ygg::ColumnLayout>>(relation.view().columns().begin(), relation.view().columns().end()); })
         .def("size", [](const ScratchRelation& relation) { return relation.view().rows().size(); })
         .def("arity", [](const ScratchRelation& relation) { return relation.view().columns().size(); })
         .def("empty", [](const ScratchRelation& relation) { return relation.view().rows().size() == 0; })

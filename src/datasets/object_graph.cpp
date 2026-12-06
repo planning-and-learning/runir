@@ -10,6 +10,7 @@
 #include <tyr/planning/tasks/ground/task.hpp>
 #include <tyr/planning/tasks/lifted/task.hpp>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/repr/values/indexed.hpp>
 #include <urd/repr/values/unordered_flat_set.hpp>
@@ -36,7 +37,7 @@ private:
     ColorRepository* m_repository;
     /// The objects by vertex: an object's vertex is its position.
     urd::Store<urd::set<ObjectView>, urd::positional> m_objects;
-    urd::Store<urd::sequence<urd::flat_vector<ColorVariant>>> m_vertex_colors;
+    urd::Store<urd::sequence<urd::Store<urd::sequence<ColorVariant>, urd::flat>>> m_vertex_colors;
     urd::Store<urd::set<Edge>> m_edges;
 
     auto get_or_create_vertex(ObjectView object) -> VertexIndex

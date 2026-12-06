@@ -16,6 +16,7 @@
 #include <tyr/formalism/declarations.hpp>
 #include <tyr/formalism/object_view.hpp>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -29,13 +30,13 @@ template<>
 struct data<runir::kr::dl::semantics::RegisterValues>
 {
     urd::key<runir::kr::dl::semantics::RegisterValues> index;
-    urd::flat_vector<urd::flat_optional<urd::index<tyr::formalism::Object>>> concept_values;
-    urd::flat_vector<urd::flat_optional<urd::flat_pair<urd::index<tyr::formalism::Object>, urd::index<tyr::formalism::Object>>>> role_values;
+    urd::Store<urd::sequence<urd::flat_optional<urd::index<tyr::formalism::Object>>>, urd::flat> concept_values;
+    urd::Store<urd::sequence<urd::flat_optional<urd::flat_pair<urd::index<tyr::formalism::Object>, urd::index<tyr::formalism::Object>>>>, urd::flat> role_values;
 
     data() = default;
 
-    data(urd::flat_vector<urd::flat_optional<urd::index<tyr::formalism::Object>>> concept_values_,
-         urd::flat_vector<urd::flat_optional<urd::flat_pair<urd::index<tyr::formalism::Object>, urd::index<tyr::formalism::Object>>>> role_values_) :
+    data(urd::Store<urd::sequence<urd::flat_optional<urd::index<tyr::formalism::Object>>>, urd::flat> concept_values_,
+         urd::Store<urd::sequence<urd::flat_optional<urd::flat_pair<urd::index<tyr::formalism::Object>, urd::index<tyr::formalism::Object>>>>, urd::flat> role_values_) :
         index(),
         concept_values(std::move(concept_values_)),
         role_values(std::move(role_values_))

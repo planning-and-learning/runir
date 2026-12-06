@@ -22,7 +22,6 @@
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
-#include <vector>
 
 namespace runir::kr::database
 {
@@ -31,7 +30,7 @@ namespace runir::kr::database
 /// slots Store); never share it between concurrent or reentrant calls. All buffers retain their capacity.
 struct Workspace
 {
-    std::vector<ygg::Value> row;  ///< An output row's values, built field by field.
+    urd::Store<urd::sequence<ygg::Value>> row;  ///< An output row's values, built field by field.
     urd::Store<urd::map<ygg::hash_t, size_t>, urd::multi, urd::retains> join_index;
 
     Workspace() = default;
@@ -106,7 +105,7 @@ namespace detail
 {
 /// Appends the input's fields to the output row's values.
 template<ygg::RowValues R>
-void copy_fields(std::vector<ygg::Value>& output, const R& input, std::span<const ColumnSlice> fields)
+void copy_fields(urd::Store<urd::sequence<ygg::Value>>& output, const R& input, std::span<const ColumnSlice> fields)
 {
     for (const auto field : fields)
         output.push_back(field_value(input, field.value));

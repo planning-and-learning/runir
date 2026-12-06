@@ -9,6 +9,7 @@
 #include <runir/kr/database/optimization/optimization.hpp>
 #include <urd/repr/maps/unordered_flat_map.hpp>
 #include <urd/store.hpp>
+#include <urd/repr/sequences/sequence.hpp>
 
 namespace
 {
@@ -165,7 +166,7 @@ TEST(DatabaseOptimizationEstimates, BoundedDomainsCapDistinctCounts)
 
 TEST(DatabaseOptimizationEstimates, FactorIdentitySeparatesInputsAndQueries)
 {
-    const std::vector<ygg::ColumnLayout> columns { { x, ygg::type_id<ygg::uint_t> } };
+    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { x, ygg::type_id<ygg::uint_t> } };
     const runir::kr::database::RelationStatistics statistics { 10, { { x, 2 } } };
     const auto input = runir::kr::database::detail::factor(statistics, columns, runir::kr::database::detail::InputFactorIdentity { 7 });
     const auto query = runir::kr::database::detail::factor(statistics, columns, runir::kr::database::detail::QueryFactorIdentity { 7 });

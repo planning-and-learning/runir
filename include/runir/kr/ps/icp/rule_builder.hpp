@@ -13,7 +13,8 @@
 #include <urd/elements/pack.hpp>
 #include <utility>
 #include <variant>
-#include <vector>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -26,10 +27,10 @@ struct builder<runir::kr::ps::icp::Rule<Kind>, C>
     urd::key<runir::kr::ps::icp::Rule<Kind>> index;
     urd::child<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>, C> source;
     urd::child<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>, C> target;
-    std::vector<urd::child_variant<runir::kr::ps::detail::PsConcreteConditionTypes<runir::kr::IcpFamilyTag>, C>> conditions;
+    urd::Store<urd::sequence<urd::child_variant<runir::kr::ps::detail::PsConcreteConditionTypes<runir::kr::IcpFamilyTag>, C>>> conditions;
     urd::child<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::ps::icp::RuleCategoryFor<Kind>>, C> feature;
     urd::child<runir::kr::dl::Register<runir::kr::ps::icp::RuleCategoryFor<Kind>>, ::runir::kr::dl::ConstructorRepository> slot;
-    std::vector<urd::child_variant<runir::kr::ps::detail::PsConcreteEffectTypes<runir::kr::IcpFamilyTag>, C>> effects;
+    urd::Store<urd::sequence<urd::child_variant<runir::kr::ps::detail::PsConcreteEffectTypes<runir::kr::IcpFamilyTag>, C>>> effects;
 
     static constexpr auto fields() noexcept
     {
@@ -49,12 +50,12 @@ struct builder<runir::kr::ps::icp::Rule<runir::kr::ps::icp::CruleTag>, C>
     urd::key<runir::kr::ps::icp::Rule<runir::kr::ps::icp::CruleTag>> index;
     urd::child<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>, C> source;
     urd::child<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>, C> target;
-    std::vector<urd::child_variant<runir::kr::ps::detail::PsConcreteConditionTypes<runir::kr::IcpFamilyTag>, C>> conditions;
-    std::vector<urd::child_variant<runir::kr::ps::detail::PsConcreteEffectTypes<runir::kr::IcpFamilyTag>, C>> effects;
+    urd::Store<urd::sequence<urd::child_variant<runir::kr::ps::detail::PsConcreteConditionTypes<runir::kr::IcpFamilyTag>, C>>> conditions;
+    urd::Store<urd::sequence<urd::child_variant<runir::kr::ps::detail::PsConcreteEffectTypes<runir::kr::IcpFamilyTag>, C>>> effects;
     urd::flat_string action_name;
-    std::vector<urd::flat_string> argument_names;
-    std::vector<urd::child<runir::kr::ps::icp::XCondition, C>> xconditions;
-    std::vector<urd::child<runir::kr::ps::icp::XEffect, C>> xeffects;
+    urd::Store<urd::sequence<urd::flat_string>> argument_names;
+    urd::Store<urd::sequence<urd::child<runir::kr::ps::icp::XCondition, C>>> xconditions;
+    urd::Store<urd::sequence<urd::child<runir::kr::ps::icp::XEffect, C>>> xeffects;
 
     static constexpr auto fields() noexcept
     {

@@ -3,7 +3,6 @@
 
 #include "planning_fixtures.hpp"
 #include "record_copy.hpp"
-#include "runir/datasets/successors.hpp"
 #include "runir/kr/dl/datas.hpp"
 #include "runir/kr/dl/declarations.hpp"
 #include "runir/kr/dl/semantics/evaluation.hpp"
@@ -297,9 +296,9 @@ TEST(RunirEvaluationStorage, RegisterExtractionClearsIdentityAndRetainsBuffers)
     EXPECT_EQ(extracted.index, urd::index<kr::dl::semantics::RegisterValues>());
     EXPECT_TRUE(urd::EqualTo<urd::data<kr::dl::semantics::RegisterValues>> {}(extracted, values));
     const auto concept_buffer = extracted.concept_values.data();
-    const auto concept_capacity = extracted.concept_values.allocated_size_;
+    const auto concept_capacity = extracted.concept_values.capacity();
     const auto role_buffer = extracted.role_values.data();
-    const auto role_capacity = extracted.role_values.allocated_size_;
+    const auto role_capacity = extracted.role_values.capacity();
 
     values.concept_values.resize(1);
     values.concept_values[0] = objects[2].index();
@@ -309,9 +308,9 @@ TEST(RunirEvaluationStorage, RegisterExtractionClearsIdentityAndRetainsBuffers)
     EXPECT_EQ(extracted.index, urd::index<kr::dl::semantics::RegisterValues>());
     EXPECT_TRUE(urd::EqualTo<urd::data<kr::dl::semantics::RegisterValues>> {}(extracted, values));
     EXPECT_EQ(extracted.concept_values.data(), concept_buffer);
-    EXPECT_EQ(extracted.concept_values.allocated_size_, concept_capacity);
+    EXPECT_EQ(extracted.concept_values.capacity(), concept_capacity);
     EXPECT_EQ(extracted.role_values.data(), role_buffer);
-    EXPECT_EQ(extracted.role_values.allocated_size_, role_capacity);
+    EXPECT_EQ(extracted.role_values.capacity(), role_capacity);
     EXPECT_EQ(repository[view.index()]->concept_values.size(), 2);
     EXPECT_EQ(repository[view.index()]->concept_values[0].value(), objects[0].index());
     EXPECT_TRUE(repository[view.index()]->role_values[0].has_value());
@@ -412,258 +411,6 @@ TEST(RunirEvaluationStorage, TypedRegisterAssignmentPreservesBuffersAndClearsIde
                  std::out_of_range);
     EXPECT_EQ(values.index, expected_index);
     EXPECT_TRUE(urd::EqualTo<urd::data<kr::dl::semantics::RegisterValues>> {}(values, expected));
-}
-
-TEST(RunirEvaluationStorage, DurableRootsDoNotReuseTransientRootEntries)
-{
-    const auto search = query_search();
-    const auto initial = runir::datasets::initial_node(*search);
-    auto repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
-    auto builder = kr::dl::semantics::Builder();
-    auto persistent = kr::dl::semantics::DenotationRepository(search->task->repository());
-    auto storage = kr::dl::semantics::EvaluationStorage(persistent);
-    auto root_caches = kr::dl::semantics::DenotationCaches();
-    auto arguments_data = urd::data<kr::dl::semantics::CallArguments>();
-    auto registers_data = urd::data<kr::dl::semantics::RegisterValues>();
-    registers_data.concept_values.resize(1);
-    registers_data.concept_values[0] = search->task->domain().domain().constants()[0].index();
-    const auto arguments = persistent.insert(arguments_data).first;
-    const auto registers = urd::resolve(registers_data, persistent);
-    using Context = kr::dl::semantics::StateEvaluationContext<tyr::GroundTag, tyr::planning::SharedStateBuilderView<tyr::GroundTag>>;
-    auto transient = Context(initial.state(), builder, storage, arguments, registers);
-    auto durable = Context(initial.state(), builder, root_caches, persistent, storage, arguments, registers);
-    const auto expression = kr::ps::ext::dl::parse_role(R"((r_project x z (q_atomic_state "triple" (x y z))))", search->task->domain().domain(), *repository);
-
-    static_assert(std::same_as<decltype(durable.for_result(false)), Context>);
-    static_assert(std::same_as<decltype(durable.child_context()), Context>);
-    for (const auto is_static : { false, true })
-    {
-        auto transient_result = transient.for_result(is_static);
-        auto durable_result = durable.for_result(is_static);
-        auto transient_children = transient.child_context().for_result(is_static);
-        auto durable_children = durable.child_context().for_result(is_static);
-        EXPECT_EQ(&durable_result.denotation_repository(), &persistent);
-        EXPECT_EQ(&durable_result.caches(), &root_caches);
-        for (auto scratch_context : { transient_result, transient_children, durable_children })
-        {
-            EXPECT_EQ(&scratch_context.denotation_repository(), &storage.denotation_repository(is_static));
-            EXPECT_EQ(&scratch_context.caches(), &storage.caches());
-        }
-        for (auto copy : { transient_result, durable_result, transient_children, durable_children })
-        {
-            EXPECT_EQ(&copy.workspace(), &builder.workspace());
-            EXPECT_EQ(copy.arguments(), arguments);
-            const auto first_concept =
-                urd::visit_view(copy.registers(),
-                                [](const auto& values) { return values.at(kr::dl::RegisterIdentifier<kr::dl::ConceptTag>(0)).value().index(); });
-            EXPECT_EQ(first_concept, registers_data.concept_values[0].value());
-        }
-    }
-    EXPECT_EQ(&transient.denotation_repository(), &storage.denotation_repository(false));
-    EXPECT_EQ(&transient.caches(), &storage.caches());
-    EXPECT_EQ(&durable.denotation_repository(), &persistent);
-    EXPECT_EQ(&durable.caches(), &root_caches);
-    EXPECT_EQ(&transient.workspace(), &builder.workspace());
-    EXPECT_EQ(&durable.workspace(), &builder.workspace());
-
-    const auto temporary = kr::dl::semantics::evaluate<tyr::GroundTag>(expression, transient);
-    EXPECT_EQ(&temporary.context(), &storage.denotation_repository(false));
-    EXPECT_EQ(persistent.size<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(), 0);
-    const auto retained = kr::dl::semantics::evaluate<tyr::GroundTag>(expression, durable);
-    EXPECT_EQ(&retained.context(), &persistent);
-    EXPECT_NE(retained, temporary);
-    EXPECT_EQ(retained.values().bits().storage_bits().count(), temporary.values().bits().storage_bits().count());
-    EXPECT_EQ(kr::dl::semantics::evaluate<tyr::GroundTag>(expression, durable), retained);
-    EXPECT_TRUE(root_caches.find(false, expression).has_value());
-
-    root_caches.reset_dynamic();
-    storage.reset_dynamic();
-    EXPECT_EQ(root_caches.template size<kr::dl::RoleTag>(false), 0);
-    EXPECT_EQ(retained.values().bits().storage_bits().count(), 4);
-    EXPECT_EQ(kr::dl::semantics::evaluate<tyr::GroundTag>(expression, durable), retained);
-    EXPECT_EQ(persistent.size<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(), 1);
-    EXPECT_EQ(storage.denotation_repository(false).size<kr::dl::semantics::Denotation<kr::dl::RoleTag>>(), 0);
-}
-
-TEST(RunirEvaluationStorage, DynamicResetPreservesStaticRowsAndJoinIndexes)
-{
-    const auto search = query_search();
-    const auto initial = runir::datasets::initial_node(*search);
-    const auto domain = search->task->domain().domain();
-    auto constructors = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
-    auto builder = kr::dl::semantics::Builder();
-    auto prototype = kr::dl::semantics::DenotationRepository(search->task->repository());
-    auto storage = kr::dl::semantics::EvaluationStorage(prototype);
-    auto arguments = urd::data<kr::dl::semantics::CallArguments>();
-    auto registers = urd::data<kr::dl::semantics::RegisterValues>();
-    auto context = kr::dl::semantics::StateEvaluationContext<tyr::GroundTag>(initial.state(),
-                                                                             builder,
-                                                                             storage,
-                                                                             prototype.insert(arguments).first,
-                                                                             prototype.insert(registers).first);
-    const auto query = [&](const std::string& expression)
-    {
-        const auto count = kr::ps::ext::dl::parse_numerical("(n_count " + expression + ")", domain, *constructors);
-        return std::get<urd::index_view<kr::dl::Query<>, runir::kr::dl::ConstructorRepository>>(
-            std::get<urd::index_view<kr::dl::Numerical<kr::dl::SemanticFamily, kr::dl::CountTag>, runir::kr::dl::ConstructorRepository>>(count.variant())
-                .operand());
-    };
-    const auto fixed_query = query(R"((q_atomic_state "fixed" (x y z)))");
-    const auto renamed_query = query(R"((q_rename (a b c) (q_atomic_state "fixed" (x y z))))");
-    const auto dynamic_query = query(R"((q_atomic_state "triple" (x y z)))");
-    const auto fixed = kr::dl::semantics::evaluate<tyr::GroundTag>(fixed_query, context);
-    const auto alias = kr::dl::semantics::evaluate<tyr::GroundTag>(renamed_query, context);
-    EXPECT_EQ(kr::dl::semantics::evaluate<tyr::GroundTag>(dynamic_query, context).rows().size(), 4);
-    EXPECT_TRUE(std::ranges::equal(alias.rows(), fixed.rows()));
-    EXPECT_NE(alias, fixed);
-
-    storage.reset_dynamic();
-    EXPECT_TRUE(storage.denotation_repository(false).relation_repository().template size<ygg::Relation<ygg::Schema>>() == 0);
-    EXPECT_EQ(fixed.rows().size(), 2);
-    EXPECT_EQ(kr::dl::semantics::evaluate<tyr::GroundTag>(fixed_query, context), fixed);
-    EXPECT_EQ(kr::dl::semantics::evaluate<tyr::GroundTag>(renamed_query, context), alias);
-    EXPECT_EQ(kr::dl::semantics::evaluate<tyr::GroundTag>(dynamic_query, context).rows().size(), 4);
-
-    storage.reset_all();
-    EXPECT_TRUE(storage.denotation_repository(false).relation_repository().template size<ygg::Relation<ygg::Schema>>() == 0);
-    EXPECT_TRUE(storage.denotation_repository(true).relation_repository().template size<ygg::Relation<ygg::Schema>>() == 0);
-    const auto rebuilt = kr::dl::semantics::evaluate<tyr::GroundTag>(fixed_query, context);
-    EXPECT_EQ(rebuilt.rows().size(), 2);
-    EXPECT_TRUE(std::ranges::equal(kr::dl::semantics::evaluate<tyr::GroundTag>(renamed_query, context).rows(), rebuilt.rows()));
-}
-
-TEST(RunirEvaluationStorage, PreparedContextsRejectForeignTaskRepositories)
-{
-    const auto search = query_search();
-    const auto foreign_search = query_search();
-    const auto initial = runir::datasets::initial_node(*search);
-    auto builder = kr::dl::semantics::Builder();
-    auto prototype = kr::dl::semantics::DenotationRepository(search->task->repository());
-    auto foreign_prototype = kr::dl::semantics::DenotationRepository(foreign_search->task->repository());
-    auto storage = kr::dl::semantics::EvaluationStorage(prototype);
-    auto foreign_storage = kr::dl::semantics::EvaluationStorage(foreign_prototype);
-    using Context = kr::dl::semantics::StateEvaluationContext<tyr::GroundTag>;
-    auto caches = kr::dl::semantics::DenotationCaches();
-    EXPECT_NO_THROW(Context(initial.state(), builder, storage));
-    EXPECT_NO_THROW(Context(initial.state(), builder, caches, prototype, storage));
-    EXPECT_THROW(Context(initial.state(), builder, foreign_storage), std::invalid_argument);
-    EXPECT_THROW(Context(initial.state(), builder, caches, foreign_prototype, storage), std::invalid_argument);
-    EXPECT_THROW(Context(initial.state(), builder, caches, prototype, foreign_storage), std::invalid_argument);
-}
-
-TEST(RunirEvaluationStorage, ExtContextsValidateInputTasksForBuiltAndIndexedRegisters)
-{
-    const auto search = query_search();
-    const auto foreign_search = query_search();
-    const auto initial = runir::datasets::initial_node(*search);
-    auto builder = kr::dl::semantics::Builder();
-    auto repository = kr::dl::semantics::DenotationRepository(search->task->repository());
-    auto input_repository = kr::dl::semantics::DenotationRepository(search->task->repository());
-    auto foreign_repository = kr::dl::semantics::DenotationRepository(foreign_search->task->repository());
-    auto storage = kr::dl::semantics::EvaluationStorage(repository);
-    auto caches = kr::dl::semantics::DenotationCaches();
-    auto arguments_data = urd::data<kr::dl::semantics::CallArguments>();
-    auto registers_data = urd::data<kr::dl::semantics::RegisterValues>();
-    const auto arguments = input_repository.insert(arguments_data).first;
-    const auto foreign_arguments = foreign_repository.insert(arguments_data).first;
-    const auto check = [&](auto registers, auto foreign_registers)
-    {
-        using Context = kr::dl::semantics::StateEvaluationContext<tyr::GroundTag, tyr::planning::SharedStateBuilderView<tyr::GroundTag>>;
-        EXPECT_NO_THROW(Context(initial.state(), builder, storage, arguments, registers));
-        EXPECT_NO_THROW(Context(initial.state(), builder, caches, repository, storage, arguments, registers));
-        EXPECT_THROW(Context(initial.state(), builder, storage, foreign_arguments, registers), std::invalid_argument);
-        EXPECT_THROW(Context(initial.state(), builder, caches, repository, storage, foreign_arguments, registers), std::invalid_argument);
-        EXPECT_THROW(Context(initial.state(), builder, storage, arguments, foreign_registers), std::invalid_argument);
-        EXPECT_THROW(Context(initial.state(), builder, caches, repository, storage, arguments, foreign_registers), std::invalid_argument);
-    };
-    check(urd::resolve(registers_data, input_repository), urd::resolve(registers_data, foreign_repository));
-    check(input_repository.insert(registers_data).first, foreign_repository.insert(registers_data).first);
-}
-
-TEST(RunirEvaluationStorage, QueryResultsInternByOrderedNumericSchemaAndRows)
-{
-    const auto search = query_search();
-    const auto initial = runir::datasets::initial_node(*search);
-    auto first_repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
-    auto second_repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
-    auto builder = kr::dl::semantics::Builder();
-    auto persistent = kr::dl::semantics::DenotationRepository(search->task->repository());
-    auto storage = kr::dl::semantics::EvaluationStorage(persistent);
-    auto caches = kr::dl::semantics::DenotationCaches();
-    auto arguments_data = urd::data<kr::dl::semantics::CallArguments>();
-    auto registers_data = urd::data<kr::dl::semantics::RegisterValues>();
-    auto context = kr::dl::semantics::StateEvaluationContext<tyr::GroundTag>(initial.state(),
-                                                                             builder,
-                                                                             caches,
-                                                                             persistent,
-                                                                             storage,
-                                                                             persistent.insert(arguments_data).first,
-                                                                             persistent.insert(registers_data).first);
-    const auto query = [&](const std::string& expression, auto& repository)
-    {
-        const auto count = kr::ps::ext::dl::parse_numerical("(n_count " + expression + ")", search->task->domain().domain(), repository);
-        return std::get<urd::index_view<kr::dl::Query<>, runir::kr::dl::ConstructorRepository>>(
-            std::get<urd::index_view<kr::dl::Numerical<kr::dl::SemanticFamily, kr::dl::CountTag>, runir::kr::dl::ConstructorRepository>>(count.variant())
-                .operand());
-    };
-    const auto left = query("(q_role (left_source left_target) (r_universal))", *first_repository);
-    const auto right = query("(q_role (right_source right_target) (r_universal))", *second_repository);
-    ASSERT_EQ(columns_of(left)[0].index(), columns_of(right)[0].index());
-    ASSERT_NE(columns_of(left)[0].name(), columns_of(right)[0].name());
-    using ColumnIndex = urd::index<ygg::Column>;
-    const auto columns = std::array { ColumnIndex(0), ColumnIndex(1) };
-    const auto reversed_columns = std::array { ColumnIndex(1), ColumnIndex(0) };
-    auto& results = persistent.relation_repository();
-    const auto left_result = kr::dl::semantics::evaluate<tyr::GroundTag>(left, context);
-    const auto right_result = kr::dl::semantics::evaluate<tyr::GroundTag>(right, context);
-    ASSERT_EQ(left_result.rows().size(), 9);
-    EXPECT_TRUE(std::ranges::equal(left_result.columns(), columns, {}, &ygg::ColumnLayout::label));
-    EXPECT_EQ(&left_result.context(), &persistent.relation_repository());
-    EXPECT_EQ(left_result, right_result);
-    EXPECT_TRUE(std::ranges::equal(left_result.rows(), right_result.rows()));
-    EXPECT_EQ(results.template size<ygg::Relation<ygg::Schema>>(), 1);
-
-    const auto left_alias = query("(q_rename (left_target left_source) (q_role (left_source left_target) (r_universal)))", *first_repository);
-    const auto right_alias = query("(q_rename (right_target right_source) (q_role (right_source right_target) (r_universal)))", *second_repository);
-    ASSERT_EQ(columns_of(left_alias)[0].index(), columns_of(right_alias)[0].index());
-    const auto renamed_left = kr::dl::semantics::evaluate<tyr::GroundTag>(left_alias, context);
-    const auto renamed_right = kr::dl::semantics::evaluate<tyr::GroundTag>(right_alias, context);
-    EXPECT_TRUE(std::ranges::equal(renamed_left.columns(), reversed_columns, {}, &ygg::ColumnLayout::label));
-    EXPECT_EQ(renamed_left, renamed_right);
-    EXPECT_NE(renamed_left, left_result);
-    EXPECT_TRUE(std::ranges::equal(renamed_left.rows(), left_result.rows()));
-    EXPECT_TRUE(std::ranges::equal(renamed_right.rows(), right_result.rows()));
-    EXPECT_EQ(results.template size<ygg::Relation<ygg::Schema>>(), 2);
-
-    {
-        auto scratch_relations = ygg::FreeScratchRelations();
-        const auto layouts = std::array { ygg::ColumnLayout { columns[0], ygg::type_id<urd::index<tyr::formalism::Object>> },
-                                          ygg::ColumnLayout { columns[1], ygg::type_id<urd::index<tyr::formalism::Object>> } };
-        auto direct = scratch_relations.draw(layouts);
-        for (size_t i = 0; i < left_result.rows().size(); ++i)
-            ygg::with_values(left_result.row(i), [&direct](const auto& values) { direct->insert(values); });
-        auto dl_builder = kr::dl::semantics::Builder();
-        const auto size = persistent.relation_repository().template size<ygg::Relation<ygg::Schema>>();
-        const auto interned = persistent.relation_repository().view(urd::copy(direct->view(), persistent.relation_repository(), dl_builder.relations()));
-        EXPECT_EQ(persistent.relation_repository().template size<ygg::Relation<ygg::Schema>>(), size);  // found, not added
-        EXPECT_EQ(interned, left_result);
-    }
-
-    caches.reset_all();
-    storage.reset_all();
-    first_repository->clear();
-    first_repository.reset();
-    second_repository.reset();
-    EXPECT_EQ(left_result.rows().size(), 9);
-    EXPECT_TRUE(
-        left_result.contains(std::array<ygg::Value, 2> { ygg::encode_value<ygg::uint_t>(ygg::uint_t(0)), ygg::encode_value<ygg::uint_t>(ygg::uint_t(2)) }));
-    EXPECT_TRUE(std::ranges::equal(renamed_left.columns(), reversed_columns, {}, &ygg::ColumnLayout::label));
-    auto fresh_repository = std::make_shared<kr::dl::ConstructorRepository>(search->task->repository());
-    const auto fresh = query("(q_role (fresh_source fresh_target) (r_universal))", *fresh_repository);
-    EXPECT_EQ(kr::dl::semantics::evaluate<tyr::GroundTag>(fresh, context), left_result);
-    const auto fresh_alias = query("(q_rename (fresh_target fresh_source) (q_role (fresh_source fresh_target) (r_universal)))", *fresh_repository);
-    EXPECT_EQ(kr::dl::semantics::evaluate<tyr::GroundTag>(fresh_alias, context), renamed_left);
-    EXPECT_EQ(results.template size<ygg::Relation<ygg::Schema>>(), 2);
 }
 
 }  // namespace

@@ -22,11 +22,11 @@
 #include <urd/elements/view.hpp>
 #include <urd/kinds.hpp>
 #include <urd/repr/pools/pools.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <urd/tags.hpp>
 #include <utility>
-#include <vector>
 #include <yggdrasil/core/config.hpp>
 
 // A concept's or role's denotation, as tyr's state storages are: its record holds what it denotes (values, its words:
@@ -154,7 +154,7 @@ template<ConceptOrRoleTag Category>
 struct DenotationBitset
 {
     ygg::uint_t num_objects = 0;
-    std::vector<ygg::uint_t> words;
+    urd::Store<urd::sequence<ygg::uint_t>, urd::contiguous> words;
 
     /// Empty over num_objects objects: zero words.
     void initialize(ygg::uint_t num_objects_)
@@ -189,12 +189,12 @@ struct DenotationBitset
 template<ConceptOrRoleTag Category>
 struct DenotationWords
 {
-    urd::flat_vector<ygg::uint_t> words;
+    urd::Store<urd::sequence<ygg::uint_t>, urd::flat> words;
 
     /// The words of built bits (a builder's, written into its record: urd's AssignsBuilt).
     DenotationWords& operator=(const DenotationBitset<Category>& bits)
     {
-        words.set(bits.words.begin(), bits.words.end());
+        words.assign(bits.words.begin(), bits.words.end());
         return *this;
     }
 

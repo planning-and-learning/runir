@@ -21,7 +21,6 @@
 #include <nanobind/stl/variant.h>
 #include <nanobind/stl/vector.h>
 #include <optional>
-#include <runir/datasets/successors.hpp>
 #include <runir/kr/database/syntax/query_repository.hpp>
 #include <runir/kr/dl/repository.hpp>
 #include <runir/kr/dl/semantics/denotation_repository.hpp>
@@ -33,6 +32,7 @@
 #include <runir/kr/ps/ext/formatter.hpp>
 #include <runir/kr/ps/ext/program_executor.hpp>
 #include <runir/kr/ps/ext/repository.hpp>
+#include <runir/kr/ps/labeled_node.hpp>
 #include <runir/kr/task_context.hpp>
 #include <runir/kr/uns/repository.hpp>
 #include <string>
@@ -244,13 +244,13 @@ void bind_execution_types(nb::module_& m, const char* prefix)
         .def(
             "matching_rule",
             [](Expander& self, ProgramStateView<Kind> state, const tyr::planning::SuccessorBuilderView<tyr::DeterministicTag, Kind>& successor)
-            { return self.matching_rule(state, runir::datasets::labeled_planning_node<Kind>(successor)); },
+            { return self.matching_rule(state, LabeledNode<Kind>(successor, self.task_context()->search_context->builder)); },
             "state"_a,
             "successor"_a)
         .def(
             "matching_rule",
             [](Expander& self, ProgramStateView<Kind> state, const tyr::planning::OwnedSuccessorBuilderView<tyr::DeterministicTag, Kind>& successor)
-            { return self.matching_rule(state, runir::datasets::unpacked(successor)); },
+            { return self.matching_rule(state, LabeledNode<Kind>(successor, self.task_context()->search_context->builder)); },
             "state"_a,
             "successor"_a)
         .def(
@@ -261,14 +261,14 @@ void bind_execution_types(nb::module_& m, const char* prefix)
         .def(
             "apply",
             [](Expander& self, StateView state, RuleVariantView rule, const tyr::planning::SuccessorBuilderView<tyr::DeterministicTag, Kind>& successor)
-            { return self.apply(state, rule, runir::datasets::labeled_planning_node<Kind>(successor)); },
+            { return self.apply(state, rule, LabeledNode<Kind>(successor, self.task_context()->search_context->builder)); },
             "state"_a,
             "rule"_a,
             "successor"_a)
         .def(
             "apply",
             [](Expander& self, StateView state, RuleVariantView rule, const tyr::planning::OwnedSuccessorBuilderView<tyr::DeterministicTag, Kind>& successor)
-            { return self.apply(state, rule, runir::datasets::unpacked(successor)); },
+            { return self.apply(state, rule, LabeledNode<Kind>(successor, self.task_context()->search_context->builder)); },
             "state"_a,
             "rule"_a,
             "successor"_a);

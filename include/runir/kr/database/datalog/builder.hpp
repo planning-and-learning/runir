@@ -9,6 +9,8 @@
 
 #include <urd/elements/children.hpp>
 #include <urd/elements/pack.hpp>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -41,7 +43,7 @@ struct builder<runir::kr::database::datalog::Atom, C>
 {
     urd::key<runir::kr::database::datalog::Atom> index;
     urd::child<runir::kr::database::datalog::Relation, C> relation;
-    std::vector<runir::kr::database::datalog::Term> terms;
+    urd::Store<urd::sequence<runir::kr::database::datalog::Term>> terms;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"relation", &builder::relation>, urd::field<"terms", &builder::terms>> {}; }
 };
@@ -54,10 +56,10 @@ struct builder<runir::kr::database::datalog::Aggregate, C>
     runir::kr::database::datalog::AggregateFunction function {};
     ygg::uint_t result {};
     ygg::uint_t value {};
-    std::vector<urd::child<runir::kr::database::datalog::Atom, C>> atoms;
-    std::vector<urd::child<runir::kr::database::datalog::Atom, C>> negated;
-    std::vector<runir::kr::database::datalog::Comparison> comparisons;
-    std::vector<runir::kr::database::datalog::Arithmetic> arithmetic;
+    urd::Store<urd::sequence<urd::child<runir::kr::database::datalog::Atom, C>>> atoms;
+    urd::Store<urd::sequence<urd::child<runir::kr::database::datalog::Atom, C>>> negated;
+    urd::Store<urd::sequence<runir::kr::database::datalog::Comparison>> comparisons;
+    urd::Store<urd::sequence<runir::kr::database::datalog::Arithmetic>> arithmetic;
 
     static constexpr auto fields() noexcept
     {
@@ -77,11 +79,11 @@ struct builder<runir::kr::database::datalog::Rule, C>
 {
     urd::key<runir::kr::database::datalog::Rule> index;
     urd::child<runir::kr::database::datalog::Atom, C> head;
-    std::vector<urd::child<runir::kr::database::datalog::Atom, C>> atoms;
-    std::vector<urd::child<runir::kr::database::datalog::Atom, C>> negated;
-    std::vector<runir::kr::database::datalog::Comparison> comparisons;
-    std::vector<urd::child<runir::kr::database::datalog::Aggregate, C>> aggregates;
-    std::vector<runir::kr::database::datalog::Arithmetic> arithmetic;
+    urd::Store<urd::sequence<urd::child<runir::kr::database::datalog::Atom, C>>> atoms;
+    urd::Store<urd::sequence<urd::child<runir::kr::database::datalog::Atom, C>>> negated;
+    urd::Store<urd::sequence<runir::kr::database::datalog::Comparison>> comparisons;
+    urd::Store<urd::sequence<urd::child<runir::kr::database::datalog::Aggregate, C>>> aggregates;
+    urd::Store<urd::sequence<runir::kr::database::datalog::Arithmetic>> arithmetic;
 
     static constexpr auto fields() noexcept
     {
@@ -99,7 +101,7 @@ template<typename C>
 struct builder<runir::kr::database::datalog::Program, C>
 {
     urd::key<runir::kr::database::datalog::Program> index;
-    std::vector<urd::child<runir::kr::database::datalog::Rule, C>> rules;
+    urd::Store<urd::sequence<urd::child<runir::kr::database::datalog::Rule, C>>> rules;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"rules", &builder::rules>> {}; }
 };

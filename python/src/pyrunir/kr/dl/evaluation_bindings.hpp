@@ -11,11 +11,11 @@
 
 #include <cstddef>
 #include <nanobind/nanobind.h>
-#include <runir/datasets/successors.hpp>
 #include <runir/kr/dl/semantics/denotation_repository.hpp>
 #include <runir/kr/dl/semantics/evaluation_storage.hpp>
 #include <runir/kr/dl/semantics/register_values_view.hpp>
 #include <tyr/planning/states/state_repository.hpp>
+#include <urd/elements/pack.hpp>
 
 namespace runir::kr::python
 {
@@ -59,7 +59,7 @@ void bind_state_evaluation_context(nanobind::module_& m, const char* name)
     constexpr std::size_t sixth_argument = 7;
     constexpr std::size_t seventh_argument = 8;
     cls.def(nb::new_([](const tyr::planning::StateBuilderView<Kind>& state, runir::kr::dl::semantics::Builder& builder, Storage& storage)
-                     { return Context(runir::datasets::shared_state<Kind>(state), builder, storage); }),
+                     { return Context(urd::unpacked(state.pack()), builder, storage); }),
             nb::arg("state"),
             nb::arg("builder"),
             nb::arg("storage"),
@@ -70,7 +70,7 @@ void bind_state_evaluation_context(nanobind::module_& m, const char* name)
                         runir::kr::dl::semantics::Builder& builder,
                         Caches& caches,
                         runir::kr::dl::semantics::DenotationRepository& repository,
-                        Storage& intermediates) { return Context(runir::datasets::shared_state<Kind>(state), builder, caches, repository, intermediates); }),
+                        Storage& intermediates) { return Context(urd::unpacked(state.pack()), builder, caches, repository, intermediates); }),
             nb::arg("state"),
             nb::arg("builder"),
             nb::arg("caches"),
@@ -86,7 +86,7 @@ void bind_state_evaluation_context(nanobind::module_& m, const char* name)
                         Storage& storage,
                         runir::kr::dl::semantics::CallArgumentsView arguments,
                         runir::kr::dl::semantics::RegisterValuesView registers)
-                     { return Context(runir::datasets::shared_state<Kind>(state), builder, storage, arguments, registers); }),
+                     { return Context(urd::unpacked(state.pack()), builder, storage, arguments, registers); }),
             nb::arg("state"),
             nb::arg("builder"),
             nb::arg("storage"),
@@ -104,7 +104,7 @@ void bind_state_evaluation_context(nanobind::module_& m, const char* name)
                         Storage& intermediates,
                         runir::kr::dl::semantics::CallArgumentsView arguments,
                         runir::kr::dl::semantics::RegisterValuesView registers)
-                     { return Context(runir::datasets::shared_state<Kind>(state), builder, caches, repository, intermediates, arguments, registers); }),
+                     { return Context(urd::unpacked(state.pack()), builder, caches, repository, intermediates, arguments, registers); }),
             nb::arg("state"),
             nb::arg("builder"),
             nb::arg("caches"),

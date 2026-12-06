@@ -13,9 +13,9 @@
 #include <runir/kr/database/semantics/query_evaluation.hpp>
 #include <runir/kr/database/semantics/relation_view.hpp>
 #include <runir/kr/database/syntax/query_repository.hpp>
+#include <urd/repr/maps/unordered_flat_map.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
-#include <vector>
 
 namespace
 {
@@ -176,8 +176,7 @@ TEST(DatabaseQuery, InternsValidatedNodesAndCompilesIndependentReachablePlan)
         EXPECT_TRUE(urd::EqualTo<decltype(a)> {}(a, same));
         EXPECT_FALSE(urd::EqualTo<decltype(a)> {}(a, foreign));
         EXPECT_EQ(urd::Hash<decltype(a)> {}(a), urd::Hash<decltype(a)> {}(same));
-        std::unordered_map<runir::kr::database::QueryView<>, int, urd::Hash<runir::kr::database::QueryView<>>, urd::EqualTo<runir::kr::database::QueryView<>>>
-            keys;
+        urd::Store<urd::map<runir::kr::database::QueryView<>, int>> keys;
         keys.emplace(a, 1);
         keys.emplace(same, 2);
         keys.emplace(foreign, 3);
@@ -289,7 +288,7 @@ TEST(DatabaseQuery, IncrementalDagMatchesFullAndExactDeltasForwardBackward)
 TEST(DatabaseQuery, MixedTypesAndConstants)
 {
     using TypedRelation = Relation;
-    const std::vector<ygg::ColumnLayout> schema { { x, ygg::type_id<std::uint32_t> }, { y, ygg::type_id<double> } };
+    const urd::Store<urd::sequence<ygg::ColumnLayout>> schema { { x, ygg::type_id<std::uint32_t> }, { y, ygg::type_id<double> } };
     auto mixed = runir::tests::qb::repository();
     auto input = runir::tests::qb::input(mixed, 0, schema);
     EXPECT_THROW(runir::tests::qb::select_equal(mixed, input, x, y), std::invalid_argument);

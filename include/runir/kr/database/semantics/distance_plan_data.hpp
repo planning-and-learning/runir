@@ -11,6 +11,8 @@
 #include <span>
 #include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
+#include <urd/store.hpp>
 #include <utility>
 
 /// Sources and targets contain k-field vertices; each edge contains two such
@@ -19,17 +21,17 @@
 template<>
 struct urd::data<runir::kr::database::DistancePlan>
 {
-    urd::flat_vector<ygg::ColumnLayout> source_columns;
-    urd::flat_vector<ygg::ColumnLayout> edge_columns;
-    urd::flat_vector<ygg::ColumnLayout> target_columns;
-    urd::flat_vector<ygg::ColumnLayout> output_columns;
+    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> source_columns;
+    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> edge_columns;
+    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> target_columns;
+    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> output_columns;
 
     data() = default;
 
-    data(urd::flat_vector<ygg::ColumnLayout> source_columns_,
-         urd::flat_vector<ygg::ColumnLayout> edge_columns_,
-         urd::flat_vector<ygg::ColumnLayout> target_columns_,
-         urd::flat_vector<ygg::ColumnLayout> output_columns_) :
+    data(urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> source_columns_,
+         urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> edge_columns_,
+         urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> target_columns_,
+         urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> output_columns_) :
         source_columns(std::move(source_columns_)),
         edge_columns(std::move(edge_columns_)),
         target_columns(std::move(target_columns_)),

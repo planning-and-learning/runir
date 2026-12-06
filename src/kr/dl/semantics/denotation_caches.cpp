@@ -10,6 +10,7 @@
 #include <urd/repr/maps/unordered_flat_map.hpp>
 #include <urd/repr/values/unordered_flat_set.hpp>
 #include <urd/store.hpp>
+#include <urd/repr/sequences/sequence.hpp>
 
 namespace runir::kr::dl::semantics
 {
@@ -82,9 +83,9 @@ std::optional<QueryDenotationView> DenotationCaches::find_query(bool is_static, 
 QueryDenotationView DenotationCaches::insert_query(bool is_static, QueryView<> query, QueryDenotationView result)
 { return m_impl->partitions[is_static].queries.emplace(query, result).first->second; }
 
-std::vector<QueryDenotationView> DenotationCaches::queries(bool is_static) const
+urd::Store<urd::sequence<QueryDenotationView>> DenotationCaches::queries(bool is_static) const
 {
-    auto results = std::vector<QueryDenotationView>();
+    auto results = urd::Store<urd::sequence<QueryDenotationView>>();
     for (const auto& [query, result] : m_impl->partitions[is_static].queries)
         results.push_back(result);
     return results;

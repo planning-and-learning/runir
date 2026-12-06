@@ -4,7 +4,7 @@
 #ifndef RUNIR_KR_PS_EXT_DETAIL_RULE_EVALUATION_DO_HPP_
 #define RUNIR_KR_PS_EXT_DETAIL_RULE_EVALUATION_DO_HPP_
 
-#include "runir/datasets/successors.hpp"
+#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/ps/dl/evaluation.hpp"
 #include "runir/kr/ps/ext/compatibility.hpp"
 #include "runir/kr/ps/ext/detail/execution_step.hpp"
@@ -91,7 +91,7 @@ private:
              ExecutionStorageConcept<Kind> Storage,
              urd::ViewOf<ProgramState<Kind>> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
-             tyr::planning::StateBuilderViewConcept<Kind> Candidate>
+             typename Candidate>
     bool do_effects_match(RuleEvaluationContext<ExtFamilyTag, Kind, Storage, PlanningState, EvaluationPolicy>& context,
                           RuleView<DoTag> rule,
                           State state,
@@ -114,7 +114,7 @@ private:
              ExecutionStorageConcept<Kind> Storage,
              urd::ViewOf<ProgramState<Kind>> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
-             tyr::planning::StateBuilderViewConcept<Kind> Candidate,
+             typename Candidate,
              ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
     bool do_rule_matches(RuleEvaluationContext<ExtFamilyTag, Kind, Storage, PlanningState, EvaluationPolicy>& context,
                          DoRuleWorkspace& workspace,
@@ -151,7 +151,7 @@ public:
             return true;
         auto& search = *(*context.task_context)->search_context;
         // Tyr reads a source from a node: one for every binding of this state.
-        const auto planning_node = runir::datasets::node_of<Kind>(planning_state);
+        const auto planning_node = tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::node<Kind>(planning_state), &planning_state.context());
         const auto accept = [&](tyr::planning::ActionBindingView<Kind> binding) { return action_matches_do_arguments(rule, binding, denotations); };
         auto filter = tyr::planning::ActionBindingFilter<Kind> {};
         filter.action = m_action;
@@ -166,12 +166,12 @@ public:
                 return false;
             const auto candidate = context.storage->successor(actions, binding);
             context.environment->reset_target();
-            if (!do_effects_match(context, rule, state, planning_state, candidate.state()))
+            if (!do_effects_match(context, rule, state, planning_state, candidate.state().unpack()))
                 return true;
             if (stop())
                 return false;
             const auto labeled =
-                runir::datasets::LabeledPlanningNode<Kind, typename Storage::PlanningState> { runir::datasets::interned_binding(search, binding), candidate };
+                LabeledNode<Kind, typename Storage::PlanningNode> { tyr::planning::intern<Kind>(*search.task->repository(), binding, search.builder), candidate };
             return emit(detail::planning_step(*context.storage, state, labeled, rule_variant, rule.target(), *context.task_context));
         };
         return search.successor_generator->for_each_applicable_action_binding(actions, std::ref(visit));
@@ -181,14 +181,14 @@ public:
              ExecutionStorageConcept<Kind> Storage,
              urd::ViewOf<ProgramState<Kind>> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
-             tyr::planning::StateBuilderViewConcept<Kind> Candidate,
+             typename Candidate,
              ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
     bool matches(RuleEvaluationContext<ExtFamilyTag, Kind, Storage, PlanningState, EvaluationPolicy>& context,
                  State state,
-                 const runir::datasets::LabeledPlanningNode<Kind, Candidate, Binding>& candidate) const
+                 const LabeledNode<Kind, Candidate, Binding>& candidate) const
     {
         const auto& planning_state = context.planning_state;
-        return do_rule_matches(context, *context.do_workspace, m_rule, state, planning_state, candidate.label(), candidate.node().state());
+        return do_rule_matches(context, *context.do_workspace, m_rule, state, planning_state, candidate.label(), candidate.node().state().unpack());
     }
 };
 

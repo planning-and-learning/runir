@@ -4,7 +4,7 @@
 #ifndef RUNIR_KR_PS_EXT_DETAIL_RULE_EVALUATION_ACTION_HPP_
 #define RUNIR_KR_PS_EXT_DETAIL_RULE_EVALUATION_ACTION_HPP_
 
-#include "runir/datasets/successors.hpp"
+#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/dl/object_rows.hpp"
 #include "runir/kr/ps/dl/evaluation.hpp"
 #include "runir/kr/ps/ext/compatibility.hpp"
@@ -16,6 +16,7 @@
 
 #include <concepts>
 #include <cstddef>
+#include <optional>
 #include <stdexcept>
 #include <tyr/formalism/repository.hpp>
 #include <tyr/planning/environments/deterministic/successors/successor_view.hpp>
@@ -72,17 +73,17 @@ private:
              ExecutionStorageConcept<Kind> Storage,
              urd::ViewOf<ProgramState<Kind>> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
-             tyr::planning::StateBuilderViewConcept<Kind> Candidate>
+             typename Candidate>
     bool effects_hold(RuleEvaluationContext<ExtFamilyTag, Kind, Storage, PlanningState, EvaluationPolicy>& context,
                       State state,
-                      const runir::datasets::PlanningNode<Kind, Candidate>& candidate) const
+                      const Candidate& candidate) const
     {
         context.environment->reset_target();
         auto transition = urd::visit_view(state.module_state(),
                                           [&](const auto& activation)
                                           {
                                               return context.environment->make_dl_transition_context(context.planning_state,
-                                                                                                     candidate.state(),
+                                                                                                     candidate.state().unpack(),
                                                                                                      activation.arguments(),
                                                                                                      activation.registers(),
                                                                                                      activation.registers());
@@ -108,7 +109,7 @@ public:
         auto state_context = context.make_dl_context(state);
         const auto query = evaluate<Kind>(rule.query_feature(), state_context);
         // Tyr reads a source from a node: one for every offer of this state. Policy applicability has no carried path metric.
-        const auto planning_node = runir::datasets::node_of<Kind>(planning_state);
+        const auto planning_node = tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::node<Kind>(planning_state), &planning_state.context());
         auto& search = *(*context.task_context)->search_context;
         for (const auto row : query.rows())
         {
@@ -121,16 +122,24 @@ public:
                                  for (const ygg::Value value : values)
                                      m_offer.values.push_back(value);
                              });
-            const auto offered =
-                runir::datasets::applicable_action_binding(search, planning_node, urd::resolve(m_offer, *planning_state.formalism_repository()));
-            require_applicable(offered.status);
-            // An applicable offer carries its binding.
-            URD_ASSUME(offered.binding.has_value());
-            const auto candidate = context.storage->successor(runir::datasets::actions_for<Kind>(search, planning_node, *offered.binding), *offered.binding);
+            const auto offer = urd::resolve(m_offer, *planning_state.formalism_repository());
+            const auto actions = search.successor_generator->applicable_actions(
+                planning_node,
+                tyr::planning::ActionBindingFilter<Kind> { .action = tyr::planning::action_of(offer), .accept = {}, .stop = {} });
+            require_applicable(search.successor_generator->check_action_binding(actions, offer));
+            // An applicable ground offer names a ground action of the task, interned already; a lifted one is interned
+            // through the context's scratch, so that a warm call allocates nothing.
+            auto binding = std::optional<tyr::formalism::ActionRowView> {};
+            if constexpr (std::same_as<Kind, tyr::GroundTag>)
+                binding = search.task->repository()->find(offer, search.builder);
+            else
+                binding = search.task->repository()->insert(offer, search.builder).first;
+            URD_ASSUME(binding.has_value());
+            const auto candidate = context.storage->successor(actions, *binding);
             // Effects filter the offered transitions, as for Do rules.
             if (!effects_hold(context, state, candidate))
                 continue;
-            const auto labeled = runir::datasets::LabeledPlanningNode<Kind, typename Storage::PlanningState> { *offered.binding, candidate };
+            const auto labeled = LabeledNode<Kind, typename Storage::PlanningNode> { *binding, candidate };
             if (!emit(detail::planning_step(*context.storage, state, labeled, rule_variant, rule.target(), *context.task_context)))
                 return false;
         }
@@ -141,12 +150,12 @@ public:
              ExecutionStorageConcept<Kind> Storage,
              urd::ViewOf<ProgramState<Kind>> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
-             tyr::planning::StateBuilderViewConcept<Kind> Candidate,
+             typename Candidate,
              ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
     bool matches(RuleEvaluationContext<ExtFamilyTag, Kind, Storage, PlanningState, EvaluationPolicy>& context,
                  State state,
                  const tyr::planning::ApplicableActions<Kind>& actions,
-                 const runir::datasets::LabeledPlanningNode<Kind, Candidate, Binding>& candidate) const
+                 const LabeledNode<Kind, Candidate, Binding>& candidate) const
     {
         const auto& planning_state = context.planning_state;
         const auto rule = m_rule;

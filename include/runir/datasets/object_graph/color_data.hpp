@@ -8,6 +8,8 @@
 
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
+#include <urd/store.hpp>
 #include <utility>
 
 namespace urd
@@ -17,11 +19,11 @@ template<>
 struct data<runir::datasets::Color>
 {
     urd::key<runir::datasets::Color> index;
-    urd::flat_vector<runir::datasets::ColorVariant> values;
+    urd::Store<urd::sequence<runir::datasets::ColorVariant>, urd::flat> values;
 
     data() = default;
 
-    explicit data(urd::flat_vector<runir::datasets::ColorVariant> values_) : index(), values(std::move(values_)) {}
+    explicit data(urd::Store<urd::sequence<runir::datasets::ColorVariant>, urd::flat> values_) : index(), values(std::move(values_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
