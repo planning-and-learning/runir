@@ -48,7 +48,9 @@ template<ConceptOrRoleTag Category>
 struct DenotationWords;
 
 using DenotationTypes = boost::mp11::mp_list<Denotation<BooleanTag>, Denotation<NumericalTag>, Denotation<ConceptTag>, Denotation<RoleTag>>;
+static_assert(boost::mp11::mp_is_set<DenotationTypes>::value, "runir::kr::dl::semantics::DenotationTypes: each type once");
 using DenotationRecordTypes = boost::mp11::mp_append<DenotationTypes, boost::mp11::mp_list<RegisterValues, CallArguments>>;
+static_assert(boost::mp11::mp_is_set<DenotationRecordTypes>::value, "runir::kr::dl::semantics::DenotationRecordTypes: each type once");
 
 class Builder;
 class DenotationRepository;

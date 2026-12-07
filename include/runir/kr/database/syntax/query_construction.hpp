@@ -40,12 +40,12 @@ void derive(urd::data<Query<Tag>>& /*data*/, const QueryRepository& /*repository
 }
 
 template<typename Tag>
-    requires boost::mp11::mp_contains<QueryJoinTags, Tag>::value
+    requires boost::mp11::mp_set_contains<QueryJoinTags, Tag>::value
 void derive(urd::data<Query<Tag>>& data, const QueryRepository& repository)
 { data.plan = make_join_plan(child_columns(data.left_operand, repository), child_columns(data.right_operand, repository)); }
 
 template<typename Tag>
-    requires boost::mp11::mp_contains<QuerySetTags, Tag>::value
+    requires boost::mp11::mp_set_contains<QuerySetTags, Tag>::value
 void derive(urd::data<Query<Tag>>& data, const QueryRepository& repository)
 { data.plan = make_set_plan(child_columns(data.left_operand, repository), child_columns(data.right_operand, repository)); }
 

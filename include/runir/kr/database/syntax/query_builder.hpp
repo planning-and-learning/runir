@@ -50,7 +50,7 @@ struct builder<runir::kr::database::Query<runir::kr::database::QueryEmptyTag>, C
 
 /// The builder of Query: its record's members, each the counterpart of its record's.
 template<typename Tag, typename C>
-    requires boost::mp11::mp_contains<runir::kr::database::QueryJoinTags, Tag>::value
+    requires boost::mp11::mp_set_contains<runir::kr::database::QueryJoinTags, Tag>::value
 struct builder<runir::kr::database::Query<Tag>, C>
 {
     urd::key<runir::kr::database::Query<Tag>> index;
@@ -70,7 +70,7 @@ struct builder<runir::kr::database::Query<Tag>, C>
 
 /// The builder of Query: its record's members, each the counterpart of its record's.
 template<typename Tag, typename C>
-    requires boost::mp11::mp_contains<runir::kr::database::QuerySetTags, Tag>::value
+    requires boost::mp11::mp_set_contains<runir::kr::database::QuerySetTags, Tag>::value
 struct builder<runir::kr::database::Query<Tag>, C>
 {
     urd::key<runir::kr::database::Query<Tag>> index;

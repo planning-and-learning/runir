@@ -362,7 +362,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryJoinTag>>
 };
 
 template<typename Tag>
-    requires boost::mp11::mp_contains<runir::kr::dl::QuerySetTags, Tag>::value
+    requires boost::mp11::mp_set_contains<runir::kr::dl::QuerySetTags, Tag>::value
 struct data<runir::kr::dl::Query<Tag>>
 {
     urd::key<runir::kr::dl::Query<Tag>> index;

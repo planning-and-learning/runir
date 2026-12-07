@@ -133,7 +133,7 @@ struct builder<runir::kr::dl::Query<runir::kr::dl::QueryJoinTag>, C>
 
 /// The builder of Query: its record's members, each the counterpart of its record's.
 template<typename Tag, typename C>
-    requires boost::mp11::mp_contains<runir::kr::dl::QuerySetTags, Tag>::value
+    requires boost::mp11::mp_set_contains<runir::kr::dl::QuerySetTags, Tag>::value
 struct builder<runir::kr::dl::Query<Tag>, C>
 {
     urd::key<runir::kr::dl::Query<Tag>> index;

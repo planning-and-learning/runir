@@ -141,19 +141,25 @@ using QueryConstructorTags = boost::mp11::mp_list<QueryInputTag,
                                                   QueryGenericJoinTag,
                                                   QuerySemijoinTag,
                                                   QueryAntijoinTag>;
+static_assert(boost::mp11::mp_is_set<QueryConstructorTags>::value, "runir::kr::database::QueryConstructorTags: each tag once");
 
 /// Query tags grouped by the shape of their records.
 using QueryJoinTags = boost::mp11::mp_list<QueryJoinTag, QuerySemijoinTag, QueryAntijoinTag>;  ///< left_operand, right_operand and a JoinPlan
-using QuerySetTags = boost::mp11::mp_list<QueryUnionTag, QueryDifferenceTag>;                  ///< left_operand, right_operand and a SetPlan
-using QueryBinaryTags = boost::mp11::mp_append<QueryJoinTags, QuerySetTags>;                   ///< left_operand and right_operand
+static_assert(boost::mp11::mp_is_set<QueryJoinTags>::value, "runir::kr::database::QueryJoinTags: each tag once");
+using QuerySetTags = boost::mp11::mp_list<QueryUnionTag, QueryDifferenceTag>;  ///< left_operand, right_operand and a SetPlan
+static_assert(boost::mp11::mp_is_set<QuerySetTags>::value, "runir::kr::database::QuerySetTags: each tag once");
+using QueryBinaryTags = boost::mp11::mp_append<QueryJoinTags, QuerySetTags>;  ///< left_operand and right_operand
+static_assert(boost::mp11::mp_is_set<QueryBinaryTags>::value, "runir::kr::database::QueryBinaryTags: each tag once");
 using QueryUnaryTags = boost::mp11::mp_list<QueryProjectTag, QueryRenameTag, QuerySelectEqualTag, QuerySelectValueTag>;  ///< operand
+static_assert(boost::mp11::mp_is_set<QueryUnaryTags>::value, "runir::kr::database::QueryUnaryTags: each tag once");
 /// The queries with a prepared plan.
 using QueryPlannedTags =
     boost::mp11::mp_append<QueryJoinTags, QuerySetTags, boost::mp11::mp_list<QueryProjectTag, QuerySelectEqualTag, QuerySelectValueTag, QueryGenericJoinTag>>;
+static_assert(boost::mp11::mp_is_set<QueryPlannedTags>::value, "runir::kr::database::QueryPlannedTags: each tag once");
 
 /// Tag void is the type-erased query holding one of the concrete query records.
 template<typename Tag = void>
-    requires(std::is_void_v<Tag> || boost::mp11::mp_contains<QueryConstructorTags, Tag>::value)
+    requires(std::is_void_v<Tag> || boost::mp11::mp_set_contains<QueryConstructorTags, Tag>::value)
 struct Query
 {
     static constexpr std::string_view name = urd::joined_name<"Query", Tag::name>;

@@ -28,7 +28,7 @@ using ygg::diagnostics::context;
 using ygg::diagnostics::keyword;
 
 template<runir::kr::dl::CategoryTag Category, typename Tag>
-inline constexpr bool has_ast_constructor_tag_v = boost::mp11::mp_contains<runir::kr::dl::grammar::ast::AstConstructorTagsT<Category>, Tag>::value;
+inline constexpr bool has_ast_constructor_tag_v = boost::mp11::mp_set_contains<runir::kr::dl::grammar::ast::AstConstructorTagsT<Category>, Tag>::value;
 
 template<bool Enabled, typename Parser>
     requires boost::spirit::x3::traits::is_parser<Parser>::value

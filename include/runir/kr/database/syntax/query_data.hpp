@@ -106,7 +106,7 @@ struct data<runir::kr::database::Query<runir::kr::database::QueryEmptyTag>>
 
 // Prepared schemas and positions are serialized but do not define operator identity.
 template<typename Tag>
-    requires boost::mp11::mp_contains<runir::kr::database::QueryJoinTags, Tag>::value
+    requires boost::mp11::mp_set_contains<runir::kr::database::QueryJoinTags, Tag>::value
 struct data<runir::kr::database::Query<Tag>>
 {
     urd::key<runir::kr::database::Query<Tag>> index;
@@ -145,7 +145,7 @@ struct data<runir::kr::database::Query<Tag>>
 };
 
 template<typename Tag>
-    requires boost::mp11::mp_contains<runir::kr::database::QuerySetTags, Tag>::value
+    requires boost::mp11::mp_set_contains<runir::kr::database::QuerySetTags, Tag>::value
 struct data<runir::kr::database::Query<Tag>>
 {
     urd::key<runir::kr::database::Query<Tag>> index;

@@ -50,17 +50,20 @@ struct NumericalTag
 };
 
 using CategoryTags = boost::mp11::mp_list<ConceptTag, RoleTag, BooleanTag, NumericalTag>;
+static_assert(boost::mp11::mp_is_set<CategoryTags>::value, "runir::kr::dl::CategoryTags: each tag once");
 using ConceptOrRoleTags = boost::mp11::mp_list<ConceptTag, RoleTag>;
+static_assert(boost::mp11::mp_is_set<ConceptOrRoleTags>::value, "runir::kr::dl::ConceptOrRoleTags: each tag once");
 using BooleanOrNumericalTags = boost::mp11::mp_list<BooleanTag, NumericalTag>;
+static_assert(boost::mp11::mp_is_set<BooleanOrNumericalTags>::value, "runir::kr::dl::BooleanOrNumericalTags: each tag once");
 
 template<typename T>
-concept CategoryTag = boost::mp11::mp_contains<CategoryTags, T>::value;
+concept CategoryTag = boost::mp11::mp_set_contains<CategoryTags, T>::value;
 
 template<typename T>
-concept ConceptOrRoleTag = CategoryTag<T> && boost::mp11::mp_contains<ConceptOrRoleTags, T>::value;
+concept ConceptOrRoleTag = CategoryTag<T> && boost::mp11::mp_set_contains<ConceptOrRoleTags, T>::value;
 
 template<typename T>
-concept BooleanOrNumericalTag = CategoryTag<T> && boost::mp11::mp_contains<BooleanOrNumericalTags, T>::value;
+concept BooleanOrNumericalTag = CategoryTag<T> && boost::mp11::mp_set_contains<BooleanOrNumericalTags, T>::value;
 
 /**
  * Truth values
@@ -868,9 +871,11 @@ using QueryConstructorTags = boost::mp11::mp_list<AtomicStateTag<tyr::formalism:
                                                   QueryGenericJoinTag,
                                                   QueryEmptyTag,
                                                   QueryHeadTag>;
+static_assert(boost::mp11::mp_is_set<QueryConstructorTags>::value, "runir::kr::dl::QueryConstructorTags: each tag once");
 
 /// The set operations: left_operand and right_operand of identical columns, and a SetPlan.
 using QuerySetTags = boost::mp11::mp_list<QueryUnionTag, QueryDifferenceTag>;
+static_assert(boost::mp11::mp_is_set<QuerySetTags>::value, "runir::kr::dl::QuerySetTags: each tag once");
 
 using BaseConceptConstructorTags = boost::mp11::mp_list<BotTag,
                                                         TopTag,
@@ -896,6 +901,7 @@ using BaseConceptConstructorTags = boost::mp11::mp_list<BotTag,
                                                         RoleFillersTag,
                                                         OneOfTag,
                                                         NominalTag>;
+static_assert(boost::mp11::mp_is_set<BaseConceptConstructorTags>::value, "runir::kr::dl::BaseConceptConstructorTags: each tag once");
 
 using BaseRoleConstructorTags = boost::mp11::mp_list<UniversalTag,
                                                      AtomicStateTag<tyr::formalism::StaticTag>,
@@ -913,6 +919,7 @@ using BaseRoleConstructorTags = boost::mp11::mp_list<UniversalTag,
                                                      ReflexiveTransitiveClosureTag,
                                                      RestrictionTag,
                                                      IdentityTag>;
+static_assert(boost::mp11::mp_is_set<BaseRoleConstructorTags>::value, "runir::kr::dl::BaseRoleConstructorTags: each tag once");
 
 using BaseBooleanConstructorTags = boost::mp11::mp_list<AtomicStateTag<tyr::formalism::StaticTag>,
                                                         AtomicStateTag<tyr::formalism::FluentTag>,
@@ -921,8 +928,10 @@ using BaseBooleanConstructorTags = boost::mp11::mp_list<AtomicStateTag<tyr::form
                                                         AtomicGoalTag<tyr::formalism::FluentTag>,
                                                         AtomicGoalTag<tyr::formalism::DerivedTag>,
                                                         NonemptyTag>;
+static_assert(boost::mp11::mp_is_set<BaseBooleanConstructorTags>::value, "runir::kr::dl::BaseBooleanConstructorTags: each tag once");
 
 using BaseNumericalConstructorTags = boost::mp11::mp_list<CountTag, DistanceTag>;
+static_assert(boost::mp11::mp_is_set<BaseNumericalConstructorTags>::value, "runir::kr::dl::BaseNumericalConstructorTags: each tag once");
 
 using NumericalBinaryConstructorTags = boost::mp11::mp_list<AddTag, SubTag, MulTag, DivTag, MinTag, MaxTag>;
 using ArithmeticConstructorTags = boost::mp11::mp_append<boost::mp11::mp_list<NumericalConstantTag>, NumericalBinaryConstructorTags>;
@@ -944,38 +953,42 @@ using LogicalConstructorTags = boost::mp11::mp_list<AndTag, OrTag, NotTag>;
 
 /// Every language shares one constructor set; a language's parser rejects what it does not support.
 using ConceptConstructorTags = boost::mp11::mp_append<BaseConceptConstructorTags, boost::mp11::mp_list<RegisterTag, ArgumentTag<ConceptTag>>>;
+static_assert(boost::mp11::mp_is_set<ConceptConstructorTags>::value, "runir::kr::dl::ConceptConstructorTags: each tag once");
 using RoleConstructorTags = boost::mp11::mp_append<BaseRoleConstructorTags, boost::mp11::mp_list<RegisterTag, ArgumentTag<RoleTag>>>;
+static_assert(boost::mp11::mp_is_set<RoleConstructorTags>::value, "runir::kr::dl::RoleConstructorTags: each tag once");
 using BooleanConstructorTags = boost::mp11::mp_append<BaseBooleanConstructorTags,
                                                       ComparisonConstructorTags,
                                                       boost::mp11::mp_list<BooleanConstantTag>,
                                                       LogicalConstructorTags,
                                                       boost::mp11::mp_list<ArgumentTag<BooleanTag>>>;
+static_assert(boost::mp11::mp_is_set<BooleanConstructorTags>::value, "runir::kr::dl::BooleanConstructorTags: each tag once");
 using NumericalConstructorTags =
     boost::mp11::mp_append<BaseNumericalConstructorTags, ArithmeticConstructorTags, boost::mp11::mp_list<ValueTag, ArgumentTag<NumericalTag>>>;
+static_assert(boost::mp11::mp_is_set<NumericalConstructorTags>::value, "runir::kr::dl::NumericalConstructorTags: each tag once");
 
 template<typename T>
-concept ConceptConstructorTag = boost::mp11::mp_contains<ConceptConstructorTags, T>::value;
+concept ConceptConstructorTag = boost::mp11::mp_set_contains<ConceptConstructorTags, T>::value;
 
 template<typename T>
-concept RoleConstructorTag = boost::mp11::mp_contains<RoleConstructorTags, T>::value;
+concept RoleConstructorTag = boost::mp11::mp_set_contains<RoleConstructorTags, T>::value;
 
 template<typename T>
-concept BooleanConstructorTag = boost::mp11::mp_contains<BooleanConstructorTags, T>::value;
+concept BooleanConstructorTag = boost::mp11::mp_set_contains<BooleanConstructorTags, T>::value;
 
 template<typename T>
-concept NumericalConstructorTag = boost::mp11::mp_contains<NumericalConstructorTags, T>::value;
+concept NumericalConstructorTag = boost::mp11::mp_set_contains<NumericalConstructorTags, T>::value;
 
 template<typename T>
-concept BaseConceptConstructorTag = boost::mp11::mp_contains<BaseConceptConstructorTags, T>::value;
+concept BaseConceptConstructorTag = boost::mp11::mp_set_contains<BaseConceptConstructorTags, T>::value;
 
 template<typename T>
-concept BaseRoleConstructorTag = boost::mp11::mp_contains<BaseRoleConstructorTags, T>::value;
+concept BaseRoleConstructorTag = boost::mp11::mp_set_contains<BaseRoleConstructorTags, T>::value;
 
 template<typename T>
-concept BaseBooleanConstructorTag = boost::mp11::mp_contains<BaseBooleanConstructorTags, T>::value;
+concept BaseBooleanConstructorTag = boost::mp11::mp_set_contains<BaseBooleanConstructorTags, T>::value;
 
 template<typename T>
-concept BaseNumericalConstructorTag = boost::mp11::mp_contains<BaseNumericalConstructorTags, T>::value;
+concept BaseNumericalConstructorTag = boost::mp11::mp_set_contains<BaseNumericalConstructorTags, T>::value;
 
 /// The entry of a per-category list (PerCategory in the order of CategoryTags) that belongs to Category.
 template<CategoryTag Category, typename... PerCategory>
@@ -1038,7 +1051,7 @@ concept RoleUnaryTag =
 
 /// Tag is a constructor of Category in Family.
 template<typename Tag, typename Family, typename Category>
-concept ConstructorOf = boost::mp11::mp_contains<typename Family::template Tags<Category>, Tag>::value;
+concept ConstructorOf = boost::mp11::mp_set_contains<typename Family::template Tags<Category>, Tag>::value;
 
 template<typename Family, ConstructorOf<Family, ConceptTag> Tag>
 struct Concept

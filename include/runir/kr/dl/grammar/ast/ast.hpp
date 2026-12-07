@@ -114,16 +114,20 @@ using BaseAstNumericalConstructorTags = boost::mp11::mp_list<runir::kr::dl::Coun
 using AstConceptConstructorTags =
     boost::mp11::mp_append<BaseAstConceptConstructorTags,
                            boost::mp11::mp_list<runir::kr::dl::RegisterTag, runir::kr::dl::ArgumentTag<runir::kr::dl::ConceptTag>>>;
+static_assert(boost::mp11::mp_is_set<AstConceptConstructorTags>::value, "runir::kr::dl::grammar::ast::AstConceptConstructorTags: each tag once");
 using AstRoleConstructorTags =
     boost::mp11::mp_append<BaseAstRoleConstructorTags, boost::mp11::mp_list<runir::kr::dl::RegisterTag, runir::kr::dl::ArgumentTag<runir::kr::dl::RoleTag>>>;
+static_assert(boost::mp11::mp_is_set<AstRoleConstructorTags>::value, "runir::kr::dl::grammar::ast::AstRoleConstructorTags: each tag once");
 using AstBooleanConstructorTags = boost::mp11::mp_append<BaseAstBooleanConstructorTags,
                                                          runir::kr::dl::ComparisonConstructorTags,
                                                          boost::mp11::mp_list<runir::kr::dl::BooleanConstantTag>,
                                                          runir::kr::dl::LogicalConstructorTags,
                                                          boost::mp11::mp_list<runir::kr::dl::ArgumentTag<runir::kr::dl::BooleanTag>>>;
+static_assert(boost::mp11::mp_is_set<AstBooleanConstructorTags>::value, "runir::kr::dl::grammar::ast::AstBooleanConstructorTags: each tag once");
 using AstNumericalConstructorTags = boost::mp11::mp_append<BaseAstNumericalConstructorTags,
                                                            runir::kr::dl::ArithmeticConstructorTags,
                                                            boost::mp11::mp_list<runir::kr::dl::ArgumentTag<runir::kr::dl::NumericalTag>>>;
+static_assert(boost::mp11::mp_is_set<AstNumericalConstructorTags>::value, "runir::kr::dl::grammar::ast::AstNumericalConstructorTags: each tag once");
 
 template<runir::kr::dl::CategoryTag Category>
 struct AstConstructorTags;

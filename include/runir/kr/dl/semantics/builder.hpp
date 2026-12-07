@@ -52,13 +52,13 @@ public:
 
     /// A cleared builder of a record the denotation repository holds.
     template<typename T>
-        requires boost::mp11::mp_contains<DenotationRecordTypes, T>::value
+        requires boost::mp11::mp_set_contains<DenotationRecordTypes, T>::value
     [[nodiscard]] urd::handle<urd::builder<T, DenotationRepository>> builder()
     { return m_records.template checkout<T>(); }
 
     /// A builder of a boolean or numerical denotation holding `value`.
     template<typename T, typename Value>
-        requires boost::mp11::mp_contains<DenotationTypes, T>::value && InitializesFrom<T, Value>
+        requires boost::mp11::mp_set_contains<DenotationTypes, T>::value && InitializesFrom<T, Value>
     [[nodiscard]] urd::handle<urd::builder<T, DenotationRepository>> builder(Value value)
     {
         auto builder = m_records.template checkout<T>();
@@ -69,7 +69,7 @@ public:
     /// An empty builder of a concept's or role's denotation over num_objects objects, its words drawn from this
     /// storage.
     template<typename T>
-        requires boost::mp11::mp_contains<DenotationTypes, T>::value
+        requires boost::mp11::mp_set_contains<DenotationTypes, T>::value
                  && requires(urd::builder<T, DenotationRepository>& built, RecordStorage& records) { semantics::initialize(built, ygg::uint_t { 0 }, records); }
     [[nodiscard]] urd::handle<urd::builder<T, DenotationRepository>> builder(ygg::uint_t num_objects)
     {
@@ -86,7 +86,7 @@ public:
 
     /// A cleared scratch record of a record the denotation repository holds.
     template<typename T>
-        requires boost::mp11::mp_contains<DenotationRecordTypes, T>::value
+        requires boost::mp11::mp_set_contains<DenotationRecordTypes, T>::value
     [[nodiscard]] urd::handle<urd::data<T>> scratch()
     { return m_records.template scratch<T>(); }
 };

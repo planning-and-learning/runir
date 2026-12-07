@@ -28,15 +28,15 @@ public:
     { return self().template member<&urd::record_of<V>::variant>(); }
 
     [[nodiscard]] auto operand() const
-        requires boost::mp11::mp_contains<runir::kr::database::QueryUnaryTags, Tag>::value
+        requires boost::mp11::mp_set_contains<runir::kr::database::QueryUnaryTags, Tag>::value
     { return self().template member<&urd::record_of<V>::operand>(); }
 
     [[nodiscard]] auto left_operand() const
-        requires boost::mp11::mp_contains<runir::kr::database::QueryBinaryTags, Tag>::value
+        requires boost::mp11::mp_set_contains<runir::kr::database::QueryBinaryTags, Tag>::value
     { return self().template member<&urd::record_of<V>::left_operand>(); }
 
     [[nodiscard]] auto right_operand() const
-        requires boost::mp11::mp_contains<runir::kr::database::QueryBinaryTags, Tag>::value
+        requires boost::mp11::mp_set_contains<runir::kr::database::QueryBinaryTags, Tag>::value
     { return self().template member<&urd::record_of<V>::right_operand>(); }
 
     [[nodiscard]] auto input_slot() const
@@ -89,7 +89,7 @@ public:
     }
 
     [[nodiscard]] const auto& plan() const
-        requires boost::mp11::mp_contains<runir::kr::database::QueryPlannedTags, Tag>::value
+        requires boost::mp11::mp_set_contains<runir::kr::database::QueryPlannedTags, Tag>::value
     { return self().template member<&urd::record_of<V>::plan>(); }
 
     [[nodiscard]] std::span<const ygg::ColumnLayout> columns() const
@@ -97,7 +97,7 @@ public:
     {
         if constexpr (std::same_as<Tag, runir::kr::database::QuerySemijoinTag> || std::same_as<Tag, runir::kr::database::QueryAntijoinTag>)
             return plan().left_columns;
-        else if constexpr (boost::mp11::mp_contains<runir::kr::database::QueryPlannedTags, Tag>::value)
+        else if constexpr (boost::mp11::mp_set_contains<runir::kr::database::QueryPlannedTags, Tag>::value)
             return plan().output_columns;
         else
         {
