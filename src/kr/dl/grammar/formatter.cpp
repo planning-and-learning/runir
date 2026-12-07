@@ -4,6 +4,7 @@
 #include "runir/kr/dl/grammar/formatter.hpp"
 
 #include "runir/kr/dl/grammar/constructor_repository.hpp"
+#include "runir/kr/dl/grammar/declarations_instantiations.hpp"
 #include "runir/kr/dl/grammar/derivation_rule_view.hpp"
 #include "runir/kr/dl/grammar/grammar_view.hpp"
 #include "runir/kr/dl/grammar/non_terminal_view.hpp"
@@ -11,6 +12,8 @@
 #include <concepts>
 #include <fmt/format.h>
 #include <string_view>
+#include <tyr/formalism/declarations_instantiations.hpp>
+#include <urd/out_of_line_instantiations.hpp>
 #include <utility>
 #include <variant>
 #include <yggdrasil/formatting/cista_formatters.hpp>
@@ -74,3 +77,7 @@ template struct fmt::formatter<urd::index_view<dg::DerivationRule<dl::ConceptTag
 template struct fmt::formatter<urd::index_view<dg::DerivationRule<dl::RoleTag>, dg::ConstructorRepository>>;
 template struct fmt::formatter<urd::index_view<dg::DerivationRule<dl::BooleanTag>, dg::ConstructorRepository>>;
 template struct fmt::formatter<urd::index_view<dg::DerivationRule<dl::NumericalTag>, dg::ConstructorRepository>>;
+
+// The writers of runir::kr::dl::grammar::ConstructorRepository's builders and their views, and the comparisons and hashes of the builders (urd::out_of_line:
+// runir/kr/dl/grammar/declarations.hpp).
+URD_OUT_OF_LINE(runir::kr::dl::grammar::ConstructorRepository, 58)

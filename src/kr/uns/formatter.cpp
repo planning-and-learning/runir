@@ -3,13 +3,17 @@
 
 #include "runir/kr/uns/formatter.hpp"
 
+#include "runir/kr/dl/declarations_instantiations.hpp"
 #include "runir/kr/ps/feature_view.hpp"
 #include "runir/kr/ps/formatter.hpp"
 #include "runir/kr/uns/classifier_view.hpp"
+#include "runir/kr/uns/declarations_instantiations.hpp"
 #include "runir/kr/uns/repository.hpp"
 
 #include <fmt/format.h>
+#include <tyr/formalism/declarations_instantiations.hpp>
 #include <urd/format.hpp>
+#include <urd/out_of_line_instantiations.hpp>
 #include <variant>
 #include <yggdrasil/formatting/cista_formatters.hpp>
 
@@ -65,3 +69,7 @@ fmt::format_context::iterator fmt::formatter<ru::ClassifierView>::format(const r
     }
     return fmt::format_to(out, "{})", urd::new_line());
 }
+
+// The writers of runir::kr::uns::Repository's builders and their views, and the comparisons and hashes of the builders (urd::out_of_line:
+// runir/kr/uns/declarations.hpp).
+URD_OUT_OF_LINE(runir::kr::uns::Repository, 5)

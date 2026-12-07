@@ -12,6 +12,7 @@
 #include <string_view>
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/flat_containers_decl.hpp>
+#include <urd/elements/out_of_line.hpp>
 
 namespace runir::kr::database
 {
@@ -167,10 +168,22 @@ struct Query<void>
     using storage = urd::interned;
 };
 class QueryPlan;
+/// The erased query record followed by one concrete record per constructor tag.
+using QuerySymbolTypes = boost::mp11::mp_append<boost::mp11::mp_list<Query<>>, boost::mp11::mp_transform<Query, QueryConstructorTags>>;
+
 class QueryRepository;
 template<typename Tag = void>
 using QueryView = urd::index_view<Query<Tag>, QueryRepository>;
 
 }  // namespace runir::kr::database
+
+/// The repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in
+/// src/kr/database/syntax/formatter.cpp: a source writing or comparing a record calls them instead of compiling them for every record
+/// below it (urd/elements/out_of_line.hpp).
+template<>
+struct urd::out_of_line<runir::kr::database::QueryRepository>
+{
+    using kinds = runir::kr::database::QuerySymbolTypes;
+};
 
 #endif

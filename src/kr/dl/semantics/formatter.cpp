@@ -7,8 +7,10 @@
 #include "runir/kr/dl/query_view.hpp"
 #include "runir/kr/dl/register_view.hpp"
 #include "runir/kr/dl/repository.hpp"
+#include "runir/kr/dl/semantics/builder.hpp"
 #include "runir/kr/dl/semantics/call_arguments_view.hpp"
 #include "runir/kr/dl/semantics/constructor_view.hpp"
+#include "runir/kr/dl/semantics/declarations_instantiations.hpp"
 #include "runir/kr/dl/semantics/denotation_repository.hpp"
 #include "runir/kr/dl/semantics/denotation_view.hpp"
 #include "runir/kr/dl/semantics/register_values_view.hpp"
@@ -18,8 +20,10 @@
 #include <fmt/ranges.h>
 #include <runir/kr/database/syntax/formatter.hpp>
 #include <string_view>
+#include <tyr/formalism/declarations_instantiations.hpp>
 #include <tyr/formalism/planning/formatter.hpp>
 #include <urd/format.hpp>
+#include <urd/out_of_line_instantiations.hpp>
 #include <yggdrasil/formatting/cista_formatters.hpp>
 
 namespace dl = runir::kr::dl;
@@ -200,3 +204,7 @@ template struct fmt::formatter<ds::DenotationWords<dl::RoleTag>>;
 template struct fmt::formatter<urd::index_view<ds::Denotation<dl::RoleTag>, ds::DenotationRepository>>;
 template struct fmt::formatter<urd::index_view<ds::Denotation<dl::BooleanTag>, ds::DenotationRepository>>;
 template struct fmt::formatter<urd::index_view<ds::Denotation<dl::NumericalTag>, ds::DenotationRepository>>;
+
+// The writers of runir::kr::dl::semantics::DenotationRepository's builders and their views, and the comparisons and hashes of the builders
+// (urd::out_of_line: runir/kr/dl/semantics/declarations.hpp).
+URD_OUT_OF_LINE(runir::kr::dl::semantics::DenotationRepository, 6)

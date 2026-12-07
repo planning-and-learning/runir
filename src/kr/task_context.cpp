@@ -7,6 +7,7 @@
 #include "runir/kr/dl/semantics/denotation_repository.hpp"
 #include "runir/kr/ps/base/repository.hpp"
 #include "runir/kr/ps/execution_repository.hpp"
+#include "runir/kr/ps/execution_repository_instantiations.hpp"
 #include "runir/kr/ps/ext/execution_data.hpp"
 #include "runir/kr/ps/ext/repository.hpp"
 #include "runir/kr/ps/icp/execution_data.hpp"
@@ -79,11 +80,17 @@ YGG_FORMALISM_BUILDER(, runir::kr::ps::ext::LiftedExecutionBuilder, 14)
 YGG_FORMALISM_BUILDER(, runir::kr::ps::icp::GroundExecutionBuilder, 13)
 YGG_FORMALISM_BUILDER(, runir::kr::ps::icp::LiftedExecutionBuilder, 13)
 YGG_FORMALISM_INTERNING(, runir::kr::ps::ext::ControlBuilder, 0, 8)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::ps::ext::ControlBuilder, 0, 8)
 YGG_FORMALISM_INTERNING(, runir::kr::ps::icp::ControlBuilder, 0, 7)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::ps::icp::ControlBuilder, 0, 7)
 YGG_FORMALISM_INTERNING(, runir::kr::ps::ext::GroundExecutionBuilder, 0, 14)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::ps::ext::GroundExecutionBuilder, 0, 14)
 YGG_FORMALISM_INTERNING(, runir::kr::ps::ext::LiftedExecutionBuilder, 0, 14)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::ps::ext::LiftedExecutionBuilder, 0, 14)
 YGG_FORMALISM_INTERNING(, runir::kr::ps::icp::GroundExecutionBuilder, 0, 13)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::ps::icp::GroundExecutionBuilder, 0, 13)
 YGG_FORMALISM_INTERNING(, runir::kr::ps::icp::LiftedExecutionBuilder, 0, 13)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::ps::icp::LiftedExecutionBuilder, 0, 13)
 // Interning a program state being built, through a view of its builder.
 YGG_FORMALISM_VIEW_INTERNING_OF(, runir::kr::ps::ext::GroundExecutionBuilder, runir::kr::ps::ext::ProgramState<tyr::GroundTag>)
 YGG_FORMALISM_VIEW_INTERNING_OF(, runir::kr::ps::ext::LiftedExecutionBuilder, runir::kr::ps::ext::ProgramState<tyr::LiftedTag>)

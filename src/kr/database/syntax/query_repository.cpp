@@ -5,6 +5,7 @@
 
 #include "runir/kr/database/syntax/query_builder.hpp"
 #include "runir/kr/database/syntax/query_construction.hpp"
+#include "runir/kr/database/syntax/query_repository_instantiations.hpp"
 
 #include <yggdrasil/formalism/builder_instantiations.hpp>
 #include <yggdrasil/formalism/keyed_instantiations.hpp>
@@ -25,3 +26,4 @@ QueryRepository::~QueryRepository() = default;
 YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::database::QueryRepository, 13)
 YGG_FORMALISM_BUILDER(, runir::kr::database::QueryBuilder, 13)
 YGG_FORMALISM_INTERNING(, runir::kr::database::QueryBuilder, 0, 13)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::database::QueryBuilder, 0, 13)

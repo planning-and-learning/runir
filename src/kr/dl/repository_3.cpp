@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 #include "runir/kr/dl/repository_impl.hpp"
+#include "runir/kr/dl/repository_instantiations.hpp"
 
 #include <yggdrasil/formalism/builder_instantiations.hpp>
 #include <yggdrasil/formalism/keyed_instantiations.hpp>
@@ -12,3 +13,4 @@
 YGG_FORMALISM_PART_KEYS(, runir::kr::dl::ConstructorRepository, 0, 95, 114)
 YGG_FORMALISM_BUILDER_TYPES(, runir::kr::dl::Builder, 95, 114)
 YGG_FORMALISM_INTERNING(, runir::kr::dl::Builder, 95, 114)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::dl::Builder, 95, 114)

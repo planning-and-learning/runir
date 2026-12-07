@@ -20,9 +20,6 @@
 namespace runir::kr::database
 {
 /// Interns typed query records. Records are prepared by prepare_for_insert
-/// The erased query record followed by one concrete record per constructor tag.
-using QuerySymbolTypes = boost::mp11::mp_append<boost::mp11::mp_list<Query<>>, boost::mp11::mp_transform<Query, QueryConstructorTags>>;
-
 /// (query_construction.hpp) before insertion; children precede their parents. Each repository has its own number.
 class QueryRepository : public ::ygg::formalism::SymbolContext<QueryRepository, QuerySymbolTypes>
 {

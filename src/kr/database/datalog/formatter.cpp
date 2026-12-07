@@ -3,8 +3,14 @@
 
 #include "runir/kr/database/datalog/formatter.hpp"
 
+#include "runir/kr/database/datalog/builder.hpp"
+#include "runir/kr/database/datalog/construction.hpp"
+#include "runir/kr/database/datalog/declarations_instantiations.hpp"
+#include "runir/kr/database/datalog/repository.hpp"
+
 #include <array>
 #include <string_view>
+#include <urd/out_of_line_instantiations.hpp>
 
 #if YGG_ENABLE_FMT_FORMATTERS
 namespace dl = runir::kr::database::datalog;
@@ -30,3 +36,7 @@ fmt::format_context::iterator fmt::formatter<dl::Arithmetic, char>::format(const
     return fmt::format_to(ctx.out(), "?{} = {} {} {}", arithmetic.result, arithmetic.lhs, names[static_cast<size_t>(arithmetic.operation)], arithmetic.rhs);
 }
 #endif
+
+// The writers of runir::kr::database::datalog::DatalogRepository's builders and their views, and the comparisons and hashes of the builders
+// (urd::out_of_line: runir/kr/database/datalog/declarations.hpp).
+URD_OUT_OF_LINE(runir::kr::database::datalog::DatalogRepository, 5)

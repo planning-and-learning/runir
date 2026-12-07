@@ -40,6 +40,8 @@ add_library(kr SHARED
     domain_context.cpp
     task_context.cpp
     dl/formatter.cpp
+    dl/formatter_0.cpp
+    dl/formatter_1.cpp
     dl/optimization.cpp
     dl/query_construction.cpp
     dl/repository.cpp
@@ -64,6 +66,8 @@ add_library(kr SHARED
     dl/cnf_grammar/generation_state.cpp
     dl/cnf_grammar/translate.cpp
     dl/grammar/constructor_repository.cpp
+    dl/grammar/constructor_repository_0.cpp
+    dl/grammar/constructor_repository_1.cpp
     dl/grammar/formatter.cpp
     dl/grammar/base/grammar_factory.cpp
     dl/grammar/base/parser.cpp
@@ -100,8 +104,15 @@ add_library(kr SHARED
     ps/icp/formatter.cpp
     ps/icp/program_executor.cpp
     ps/formatter.cpp
+    ps/formatter_ext_0.cpp
+    ps/formatter_ext_1.cpp
+    ps/formatter_ext_execution.cpp
+    ps/formatter_icp.cpp
+    ps/formatter_icp_execution.cpp
     ps/repository.cpp
     ps/repository_ext.cpp
+    ps/repository_ext_0.cpp
+    ps/repository_ext_1.cpp
     ps/repository_icp.cpp
     ps/structural_termination.cpp
     ps/structural_termination/incomplete.cpp
@@ -142,7 +153,7 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     # GCC 13's IPA mod/ref pass crashes (segmentation fault) on the builder instantiations of the grammar repositories
     # (the recursion of yggdrasil's insert_child/find_child over their many record kinds), and so does its LTO streamer
     # once the pass is off for them alone: compiled without both.
-    set_source_files_properties(dl/grammar/constructor_repository.cpp dl/cnf_grammar/builder.cpp PROPERTIES COMPILE_OPTIONS "-fno-ipa-modref;-fno-lto")
+    set_source_files_properties(dl/grammar/constructor_repository_0.cpp dl/grammar/constructor_repository_1.cpp dl/cnf_grammar/builder.cpp PROPERTIES COMPILE_OPTIONS "-fno-ipa-modref;-fno-lto")
 endif()
 
 target_compile_features(kr PUBLIC cxx_std_20)

@@ -12,6 +12,7 @@
 #include <type_traits>
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/flat_containers_decl.hpp>
+#include <urd/elements/out_of_line.hpp>
 #include <variant>
 
 namespace runir::kr::dl::grammar
@@ -118,5 +119,14 @@ using DerivationRuleView = urd::index_view<DerivationRule<Category>, Constructor
 using GrammarView = urd::index_view<GrammarTag, ConstructorRepository>;
 
 }  // namespace runir::kr::dl::grammar
+
+/// The repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in
+/// src/kr/dl/grammar/formatter.cpp: a source writing or comparing a record calls them instead of compiling them for every record
+/// below it (urd/elements/out_of_line.hpp).
+template<>
+struct urd::out_of_line<runir::kr::dl::grammar::ConstructorRepository>
+{
+    using kinds = runir::kr::dl::grammar::ConstructorRepositoryTypes;
+};
 
 #endif

@@ -19,6 +19,7 @@
 #include <type_traits>
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/flat_containers_decl.hpp>
+#include <urd/elements/out_of_line.hpp>
 
 namespace runir::kr::ps::ext
 {
@@ -214,5 +215,14 @@ using NumericalFeatureView = urd::index_view<runir::kr::ps::Feature<runir::kr::E
 using QueryFeatureView = urd::index_view<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::ps::dl::QueryFeature>, Repository>;
 
 }  // namespace runir::kr::ps::ext::dl
+
+/// The repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in
+/// src/kr/ps/formatter_ext_{0,1}.cpp: a source writing or comparing a record calls them instead of compiling them for every record
+/// below it (urd/elements/out_of_line.hpp).
+template<>
+struct urd::out_of_line<runir::kr::ps::ext::Repository>
+{
+    using kinds = runir::kr::ps::ext::RepositoryTypes;
+};
 
 #endif

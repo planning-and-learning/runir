@@ -3,7 +3,9 @@
 
 #include "runir/kr/ps/formatter.hpp"
 
+#include "runir/kr/dl/declarations_instantiations.hpp"
 #include "runir/kr/dl/semantics/formatter.hpp"
+#include "runir/kr/ps/base/declarations_instantiations.hpp"
 #include "runir/kr/ps/base/repository.hpp"
 #include "runir/kr/ps/dl/condition_view.hpp"
 #include "runir/kr/ps/dl/effect_view.hpp"
@@ -18,7 +20,9 @@
 #include <fmt/format.h>
 #include <optional>
 #include <string>
+#include <tyr/formalism/declarations_instantiations.hpp>
 #include <urd/format.hpp>
+#include <urd/out_of_line_instantiations.hpp>
 #include <variant>
 #include <yggdrasil/formatting/cista_formatters.hpp>
 
@@ -218,3 +222,7 @@ template struct fmt::formatter<urd::index_view<rp::Feature<rk::UnsFamilyTag, rk:
 template struct fmt::formatter<urd::index_view<rp::ConcreteFeature<rk::UnsFamilyTag, rk::dl::BooleanTag>, runir::kr::uns::Repository>>;
 template struct fmt::formatter<urd::data<rp::ProgramProofEdgeLabel<rk::ExtFamilyTag>>>;
 template struct fmt::formatter<urd::data<rp::ProgramProofEdgeLabel<rk::IcpFamilyTag>>>;
+
+// The writers of runir::kr::ps::base::Repository's builders and their views, and the comparisons and hashes of the builders (urd::out_of_line:
+// runir/kr/ps/base/declarations.hpp).
+URD_OUT_OF_LINE(runir::kr::ps::base::Repository, 16)

@@ -12,6 +12,7 @@
 #include <memory>
 #include <string_view>
 #include <urd/elements/flat_containers_decl.hpp>
+#include <urd/elements/out_of_line.hpp>
 
 namespace runir::kr::ps::base
 {
@@ -64,5 +65,14 @@ using BooleanFeatureView = urd::index_view<runir::kr::ps::Feature<runir::kr::Bas
 using NumericalFeatureView = urd::index_view<runir::kr::ps::Feature<runir::kr::BaseFamilyTag, runir::kr::dl::NumericalTag>, Repository>;
 
 }  // namespace runir::kr::ps::base::dl
+
+/// The repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in
+/// src/kr/ps/formatter.cpp: a source writing or comparing a record calls them instead of compiling them for every record
+/// below it (urd/elements/out_of_line.hpp).
+template<>
+struct urd::out_of_line<runir::kr::ps::base::Repository>
+{
+    using kinds = runir::kr::ps::base::RepositoryTypes;
+};
 
 #endif

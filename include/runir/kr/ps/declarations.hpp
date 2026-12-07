@@ -14,6 +14,7 @@
 #include <tyr/planning/states/state_view_concepts.hpp>
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/flat_containers_decl.hpp>
+#include <urd/elements/out_of_line.hpp>
 
 namespace runir::kr::ps
 {
@@ -155,5 +156,20 @@ struct ProgramProofEdgeLabel
     using storage = urd::interned;
 };
 }  // namespace runir::kr::ps
+
+/// A family's control and execution repositories' builders, of their kinds, are written (as are their views), compared
+/// and hashed out of line, in src/kr/ps/formatter_ext_0.cpp and src/kr/ps/formatter_icp.cpp: a source writing or
+/// comparing a record calls them instead of compiling them for every record below it (urd/elements/out_of_line.hpp).
+template<runir::kr::ps::ProgramFamilyTag Family>
+struct urd::out_of_line<runir::kr::ps::ControlRepository<Family>>
+{
+    using kinds = typename runir::kr::ps::FamilyTypes<Family>::ControlRepositoryTypes;
+};
+
+template<runir::kr::ps::ProgramFamilyTag Family, tyr::TaskKind Kind>
+struct urd::out_of_line<runir::kr::ps::ExecutionRepository<Family, Kind>>
+{
+    using kinds = typename runir::kr::ps::FamilyTypes<Family>::template ExecutionRepositoryTypes<Kind>;
+};
 
 #endif

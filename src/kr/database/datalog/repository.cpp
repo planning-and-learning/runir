@@ -5,6 +5,7 @@
 
 #include "runir/kr/database/datalog/builder.hpp"
 #include "runir/kr/database/datalog/construction.hpp"
+#include "runir/kr/database/datalog/repository_instantiations.hpp"
 
 #include <yggdrasil/formalism/builder_instantiations.hpp>
 #include <yggdrasil/formalism/keyed_instantiations.hpp>
@@ -24,3 +25,4 @@ DatalogRepository::~DatalogRepository() = default;
 YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::database::datalog::DatalogRepository, 5)
 YGG_FORMALISM_BUILDER(, runir::kr::database::datalog::DatalogBuilder, 5)
 YGG_FORMALISM_INTERNING(, runir::kr::database::datalog::DatalogBuilder, 0, 5)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::database::datalog::DatalogBuilder, 0, 5)

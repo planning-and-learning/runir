@@ -14,6 +14,7 @@
 #include <tuple>
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/index.hpp>
+#include <urd/elements/out_of_line.hpp>
 
 /// Stratified Datalog over relations of object columns, with aggregates, evaluated by evaluator.hpp.
 namespace runir::kr::database::datalog
@@ -184,5 +185,14 @@ struct Arithmetic
     { return urd::Members<&Arithmetic::operation, &Arithmetic::lhs, &Arithmetic::rhs, &Arithmetic::result> {}; }
 };
 }  // namespace runir::kr::database::datalog
+
+/// The repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in
+/// src/kr/database/datalog/formatter.cpp: a source writing or comparing a record calls them instead of compiling them for every record
+/// below it (urd/elements/out_of_line.hpp).
+template<>
+struct urd::out_of_line<runir::kr::database::datalog::DatalogRepository>
+{
+    using kinds = runir::kr::database::datalog::DatalogSymbolTypes;
+};
 
 #endif

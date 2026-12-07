@@ -18,6 +18,7 @@
 #include <tyr/planning/declarations.hpp>
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/flat_containers_decl.hpp>
+#include <urd/elements/out_of_line.hpp>
 
 namespace runir::kr::ps::icp
 {
@@ -153,5 +154,14 @@ using NumericalFeatureView = urd::index_view<ps::Feature<IcpFamilyTag, runir::kr
 using QueryFeatureView = urd::index_view<ps::Feature<IcpFamilyTag, ps::dl::QueryFeature>, Repository>;
 
 }
+
+/// The repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in
+/// src/kr/ps/formatter_icp.cpp: a source writing or comparing a record calls them instead of compiling them for every record
+/// below it (urd/elements/out_of_line.hpp).
+template<>
+struct urd::out_of_line<runir::kr::ps::icp::Repository>
+{
+    using kinds = runir::kr::ps::icp::RepositoryTypes;
+};
 
 #endif

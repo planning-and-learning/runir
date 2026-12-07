@@ -3,12 +3,18 @@
 
 #include "runir/kr/dl/grammar/constructor_repository.hpp"
 
+#include <boost/mp11.hpp>
+#include <cstddef>
 #include <yggdrasil/formalism/builder_instantiations.hpp>
-#include <yggdrasil/formalism/keyed_instantiations.hpp>
 #include <yggdrasil/formalism/symbol_context_impl.hpp>
 #include <yggdrasil/formalism/symbol_context_instantiations.hpp>
 
-// The repository's symbols, which the library's other sources only declare (yggdrasil/formalism/symbol_context.hpp).
-YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::dl::grammar::ConstructorRepository, 58)
-YGG_FORMALISM_BUILDER(, runir::kr::dl::grammar::Builder, 58)
-YGG_FORMALISM_INTERNING(, runir::kr::dl::grammar::Builder, 0, 58)
+// The repository's symbols and its builder, which the library's other sources only declare
+// (yggdrasil/formalism/symbol_context.hpp, builder.hpp): their construction here, a range of the symbols' keys and the
+// builder's types in each of constructor_repository_{0,1}.cpp, so that no one source holds them all (brokkr's template
+// rule T5). The count the sources' ranges cover: the repository's symbols and its builder's types alike.
+constexpr auto kind_count = std::size_t { 58 };
+static_assert(boost::mp11::mp_size<ygg::formalism::detail::SymbolContextOf<runir::kr::dl::grammar::ConstructorRepository>::SymbolTypes>::value == kind_count);
+static_assert(boost::mp11::mp_size<runir::kr::dl::grammar::Builder::Types>::value == kind_count);
+YGG_FORMALISM_SYMBOL_CONTEXT_MEMBERS(, runir::kr::dl::grammar::ConstructorRepository)
+YGG_FORMALISM_BUILDER_MEMBERS(, runir::kr::dl::grammar::Builder)

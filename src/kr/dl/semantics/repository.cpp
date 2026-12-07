@@ -3,6 +3,7 @@
 
 #include "runir/kr/dl/semantics/builder.hpp"
 #include "runir/kr/dl/semantics/denotation_repository.hpp"
+#include "runir/kr/dl/semantics/denotation_repository_instantiations.hpp"
 
 #include <cassert>
 #include <memory>
@@ -57,4 +58,6 @@ YGG_FORMALISM_PART(, runir::kr::dl::semantics::DenotationRepository, 2, 1)
 YGG_FORMALISM_BUILDER(, runir::kr::dl::semantics::RecordStorage, 6)
 YGG_FORMALISM_BUILDER(, runir::kr::dl::semantics::RelationStorage, 4)
 YGG_FORMALISM_INTERNING(, runir::kr::dl::semantics::RecordStorage, 0, 6)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::dl::semantics::RecordStorage, 0, 6)
 YGG_FORMALISM_INTERNING(, runir::kr::dl::semantics::RelationStorage, 0, 4)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::dl::semantics::RelationStorage, 0, 4)

@@ -3,6 +3,13 @@
 
 #include "runir/kr/database/syntax/formatter.hpp"
 
+#include "runir/kr/database/declarations_instantiations.hpp"
+#include "runir/kr/database/syntax/query_builder.hpp"
+#include "runir/kr/database/syntax/query_construction.hpp"
+#include "runir/kr/database/syntax/query_repository.hpp"
+
+#include <urd/out_of_line_instantiations.hpp>
+
 namespace runir::kr::database
 {
 namespace
@@ -48,3 +55,7 @@ fmt::format_context::iterator fmt::formatter<runir::kr::database::QueryPlan>::fo
 fmt::format_context::iterator fmt::formatter<runir::kr::database::ColumnSlice>::format(runir::kr::database::ColumnSlice slice, fmt::format_context& ctx) const
 { return fmt::format_to(ctx.out(), "{}", slice.value); }
 #endif
+
+// The writers of runir::kr::database::QueryRepository's builders and their views, and the comparisons and hashes of the builders
+// (urd::out_of_line: runir/kr/database/declarations.hpp).
+URD_OUT_OF_LINE(runir::kr::database::QueryRepository, 13)

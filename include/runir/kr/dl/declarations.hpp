@@ -15,6 +15,7 @@
 #include <tyr/formalism/declarations.hpp>
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/flat_containers_decl.hpp>
+#include <urd/elements/out_of_line.hpp>
 #include <urd/elements/view_decl.hpp>
 
 namespace runir::kr::dl
@@ -1231,6 +1232,15 @@ struct urd::resolution<urd::index<runir::kr::dl::ArgumentSlot<Category>>> : urd:
     static const urd::index<runir::kr::dl::ArgumentSlot<Category>>& of(const urd::index<runir::kr::dl::ArgumentSlot<Category>>& at,
                                                                        const C& /*context*/) noexcept
     { return at; }  // NOLINT(bugprone-return-const-ref-from-parameter): the member lives in the record
+};
+
+/// The constructor repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in
+/// src/kr/dl/formatter.cpp: a source writing or comparing a record calls them instead of compiling them for every record
+/// below it (urd/elements/out_of_line.hpp).
+template<>
+struct urd::out_of_line<runir::kr::dl::ConstructorRepository>
+{
+    using kinds = runir::kr::dl::ConstructorRepositoryTypes;
 };
 
 #endif
