@@ -10,9 +10,9 @@
 #include <optional>
 #include <urd/elements/children.hpp>
 #include <urd/elements/pack.hpp>
-#include <variant>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
+#include <variant>
 
 namespace urd
 {

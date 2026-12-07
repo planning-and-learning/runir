@@ -12,9 +12,9 @@
 #include <stdexcept>
 #include <tuple>
 #include <tyr/planning/environments/deterministic/algorithms/astar_eager.hpp>
+#include <tyr/planning/environments/deterministic/environment.hpp>
 #include <tyr/planning/heuristics/blind.hpp>
 #include <tyr/planning/strategies/goal.hpp>
-#include <tyr/planning/environments/deterministic/environment.hpp>
 #include <tyr/planning/successors/successor_generator.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/repr/values/dense_set.hpp>

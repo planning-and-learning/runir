@@ -4,10 +4,10 @@
 #ifndef RUNIR_KR_PS_EXT_DETAIL_RULE_EVALUATION_SKETCH_HPP_
 #define RUNIR_KR_PS_EXT_DETAIL_RULE_EVALUATION_SKETCH_HPP_
 
-#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/ps/ext/compatibility.hpp"
 #include "runir/kr/ps/ext/detail/execution_step.hpp"
 #include "runir/kr/ps/ext/detail/rule_evaluation/context.hpp"
+#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/ps/rule_evaluator_concepts.hpp"
 
 #include <cassert>

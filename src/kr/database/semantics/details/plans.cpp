@@ -73,8 +73,7 @@ urd::data<SetPlan> make_set_plan(std::span<const ygg::ColumnLayout> left, std::s
     return plan;
 }
 
-urd::data<SelectEqualPlan>
-make_select_equal_plan(std::span<const ygg::ColumnLayout> input, urd::index<ygg::Column> left, urd::index<ygg::Column> right)
+urd::data<SelectEqualPlan> make_select_equal_plan(std::span<const ygg::ColumnLayout> input, urd::index<ygg::Column> left, urd::index<ygg::Column> right)
 {
     auto plan = urd::data<SelectEqualPlan> {};
     plan.left_position = column_position(input, left);
@@ -86,8 +85,7 @@ make_select_equal_plan(std::span<const ygg::ColumnLayout> input, urd::index<ygg:
     return plan;
 }
 
-urd::data<SelectValuePlan>
-make_select_value_plan(std::span<const ygg::ColumnLayout> input, urd::index<ygg::Column> column, ygg::TypeId type, ygg::Value value)
+urd::data<SelectValuePlan> make_select_value_plan(std::span<const ygg::ColumnLayout> input, urd::index<ygg::Column> column, ygg::TypeId type, ygg::Value value)
 {
     auto plan = urd::data<SelectValuePlan> {};
     plan.position = column_position(input, column);

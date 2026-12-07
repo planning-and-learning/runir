@@ -26,12 +26,10 @@ urd::data<JoinPlan> make_join_plan(std::span<const ygg::ColumnLayout> left, std:
 urd::data<SetPlan> make_set_plan(std::span<const ygg::ColumnLayout> left, std::span<const ygg::ColumnLayout> right);
 
 /// Selects the rows of `input` whose columns `left` and `right` (of the same type) hold equal values.
-urd::data<SelectEqualPlan>
-make_select_equal_plan(std::span<const ygg::ColumnLayout> input, urd::index<ygg::Column> left, urd::index<ygg::Column> right);
+urd::data<SelectEqualPlan> make_select_equal_plan(std::span<const ygg::ColumnLayout> input, urd::index<ygg::Column> left, urd::index<ygg::Column> right);
 
 /// Selects the rows of `input` whose column `column` holds `value` (canonical, encode_value) of type `type`, the column's.
-urd::data<SelectValuePlan>
-make_select_value_plan(std::span<const ygg::ColumnLayout> input, urd::index<ygg::Column> column, ygg::TypeId type, ygg::Value value);
+urd::data<SelectValuePlan> make_select_value_plan(std::span<const ygg::ColumnLayout> input, urd::index<ygg::Column> column, ygg::TypeId type, ygg::Value value);
 
 /// Joins inputs of the columns `inputs`, enumerating their variables in `variable_order`, its output in `output_order`.
 urd::data<GenericJoinPlan> make_generic_join_plan(std::span<const urd::Store<urd::sequence<ygg::ColumnLayout>>> inputs,

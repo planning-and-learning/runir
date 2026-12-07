@@ -25,7 +25,8 @@ struct data<runir::kr::dl::grammar::DerivationRule<Category>>
     urd::Store<urd::sequence<runir::kr::dl::grammar::ConstructorOrNonTerminal<Category>>, urd::flat> rhs;
     data() = default;
 
-    data(urd::index<runir::kr::dl::grammar::NonTerminal<Category>> lhs_, urd::Store<urd::sequence<runir::kr::dl::grammar::ConstructorOrNonTerminal<Category>>, urd::flat> rhs_) :
+    data(urd::index<runir::kr::dl::grammar::NonTerminal<Category>> lhs_,
+         urd::Store<urd::sequence<runir::kr::dl::grammar::ConstructorOrNonTerminal<Category>>, urd::flat> rhs_) :
         index(),
         lhs(std::move(lhs_)),
         rhs(std::move(rhs_))

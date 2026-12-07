@@ -6,11 +6,11 @@
 
 #include "runir/kr/database/syntax/operator_builder.hpp"
 #include "runir/kr/database/syntax/query.hpp"
-#include <urd/elements/canonical.hpp>
 
 #include <algorithm>
 #include <concepts>
 #include <span>
+#include <urd/elements/canonical.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <vector>

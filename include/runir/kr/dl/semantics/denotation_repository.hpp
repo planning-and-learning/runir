@@ -103,7 +103,7 @@ public:
     using KeyedRepository::insert;
     using KeyedRepository::view;
     using NestsBase::get;
-    using NestsBase::get_ptr;
+    using NestsBase::pointer;
 
     [[nodiscard]] const auto& relation_repository() const noexcept { return m_relation_repository; }
 

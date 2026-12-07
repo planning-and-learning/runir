@@ -751,9 +751,10 @@ TEST(YggdrasilTests, DatabaseWarmedChangingJoinReusesStorageAcrossNovelKeysAndCo
 TEST(YggdrasilTests, DatabaseWarmedMixedWidthTuplesAndOperationsRetainStorage)
 {
     const urd::Store<urd::sequence<ygg::ColumnLayout>> left_columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
-                                                        { ColumnIndex(2), ygg::type_id<double> },
-                                                        { ColumnIndex(3), ygg::type_id<bool> } };
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> right_columns { { ColumnIndex(2), ygg::type_id<double> }, { ColumnIndex(4), ygg::type_id<ygg::uint_t> } };
+                                                                      { ColumnIndex(2), ygg::type_id<double> },
+                                                                      { ColumnIndex(3), ygg::type_id<bool> } };
+    const urd::Store<urd::sequence<ygg::ColumnLayout>> right_columns { { ColumnIndex(2), ygg::type_id<double> },
+                                                                       { ColumnIndex(4), ygg::type_id<ygg::uint_t> } };
     Relation left_operand(left_columns), right_operand(right_columns);
     const auto joining = kr::database::make_join_plan(left_operand.columns(), right_operand.columns());
     const auto projecting = kr::database::make_projection_plan(joining.output_columns, std::array { ColumnIndex(2), ColumnIndex(3) });

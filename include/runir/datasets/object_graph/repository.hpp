@@ -61,7 +61,7 @@ public:
 
     using Base::view;
     using NestsBase::get;
-    using NestsBase::get_ptr;
+    using NestsBase::pointer;
 
     template<typename T>
     std::optional<urd::index_view<T, ColorRepository>> find(const urd::data<T>& data) const noexcept

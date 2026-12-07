@@ -5,13 +5,13 @@
 #define RUNIR_KR_PS_EXT_DETAIL_SUCCESSOR_EXPANDER_IMPL_HPP_
 
 #include "runir/datasets/state_graph.hpp"
-#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/ps/dl/evaluation.hpp"
 #include "runir/kr/ps/ext/compatibility.hpp"
 #include "runir/kr/ps/ext/detail/execution_step.hpp"
 #include "runir/kr/ps/ext/detail/rule_evaluation/context.hpp"
 #include "runir/kr/ps/ext/detail/rule_evaluators.hpp"
 #include "runir/kr/ps/ext/successor_expander_decl.hpp"
+#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/task_context.hpp"
 
 #include <algorithm>
@@ -112,9 +112,8 @@ auto SuccessorExpander<Kind, ExecutionStorage, EvaluationPolicy>::apply_choice(S
 }
 
 template<tyr::TaskKind Kind, ExecutionStorageConcept<Kind> ExecutionStorage, runir::kr::dl::semantics::EvaluationPolicyConcept<Kind> EvaluationPolicy>
-std::optional<RuleVariantView>
-SuccessorExpander<Kind, ExecutionStorage, EvaluationPolicy>::matching_rule(ProgramStateView<Kind> state,
-                                                                           const LabeledNode<Kind>& candidate)
+std::optional<RuleVariantView> SuccessorExpander<Kind, ExecutionStorage, EvaluationPolicy>::matching_rule(ProgramStateView<Kind> state,
+                                                                                                          const LabeledNode<Kind>& candidate)
 {
     validate_source(state);
     validate_planning_state(candidate.node().state().unpack());
@@ -128,8 +127,7 @@ SuccessorExpander<Kind, ExecutionStorage, EvaluationPolicy>::matching_rule(Progr
 template<tyr::TaskKind Kind, ExecutionStorageConcept<Kind> ExecutionStorage, runir::kr::dl::semantics::EvaluationPolicyConcept<Kind> EvaluationPolicy>
 auto SuccessorExpander<Kind, ExecutionStorage, EvaluationPolicy>::apply(StorageStateView<ExecutionStorage> state,
                                                                         RuleVariantView rule,
-                                                                        std::optional<LabeledNode<Kind>> candidate)
-    -> std::optional<Step>
+                                                                        std::optional<LabeledNode<Kind>> candidate) -> std::optional<Step>
 {
     validate_source(state);
     if (candidate)

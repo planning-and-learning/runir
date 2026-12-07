@@ -13,10 +13,10 @@
 #include <runir/kr/ps/base/dl/structural_termination.hpp>
 #include <runir/kr/ps/base/repository.hpp>
 #include <tyr/formalism/planning/parser.hpp>
-#include <vefr/algorithms.hpp>
-#include <yggdrasil/serialization/json.hpp>
 #include <urd/repr/values/std_set.hpp>
 #include <urd/store.hpp>
+#include <vefr/algorithms.hpp>
+#include <yggdrasil/serialization/json.hpp>
 
 namespace runir::tests
 {
@@ -24,7 +24,8 @@ namespace runir::tests
 namespace
 {
 
-auto counterexample_rules(const kr::ps::base::dl::SieveStructuralTerminationResult& sieve) -> urd::Store<urd::set<urd::index<kr::ps::Rule<kr::BaseFamilyTag>>>, urd::sorted>
+auto counterexample_rules(const kr::ps::base::dl::SieveStructuralTerminationResult& sieve)
+    -> urd::Store<urd::set<urd::index<kr::ps::Rule<kr::BaseFamilyTag>>>, urd::sorted>
 {
     auto rules = urd::Store<urd::set<urd::index<kr::ps::Rule<kr::BaseFamilyTag>>>, urd::sorted> {};
     for (const auto edge : std::views::iota(std::size_t { 0 }, sieve.counterexample->num_edges()))

@@ -51,7 +51,8 @@ struct data<runir::kr::dl::cnf_grammar::Grammar>
          urd::Store<urd::sequence<urd::index<runir::kr::dl::cnf_grammar::SubstitutionRule<runir::kr::dl::ConceptTag>>>, urd::flat> concept_substitution_rules_,
          urd::Store<urd::sequence<urd::index<runir::kr::dl::cnf_grammar::SubstitutionRule<runir::kr::dl::RoleTag>>>, urd::flat> role_substitution_rules_,
          urd::Store<urd::sequence<urd::index<runir::kr::dl::cnf_grammar::SubstitutionRule<runir::kr::dl::BooleanTag>>>, urd::flat> boolean_substitution_rules_,
-         urd::Store<urd::sequence<urd::index<runir::kr::dl::cnf_grammar::SubstitutionRule<runir::kr::dl::NumericalTag>>>, urd::flat> numerical_substitution_rules_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::cnf_grammar::SubstitutionRule<runir::kr::dl::NumericalTag>>>, urd::flat>
+             numerical_substitution_rules_,
          urd::index<::tyr::formalism::Domain> domain_) :
         index(),
         concept_start(std::move(concept_start_)),

@@ -54,8 +54,8 @@ void expect_delta(const kr::database::incremental::Delta& actual, const Relation
 TEST(YggdrasilTests, DatabaseTypedProjectionConsolidatesWitnessesAndUndoesMixedChanges)
 {
     const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
-                                                   { ColumnIndex(2), ygg::type_id<double> },
-                                                   { ColumnIndex(3), ygg::type_id<bool> } };
+                                                                 { ColumnIndex(2), ygg::type_id<double> },
+                                                                 { ColumnIndex(3), ygg::type_id<bool> } };
     RelationBuilder input(columns);
     input.insert(std::array { ygg::encode_value(static_cast<ygg::uint_t>(1)), ygg::encode_value(1.5), ygg::encode_value(true) });
     input.insert(std::array { ygg::encode_value(static_cast<ygg::uint_t>(2)), ygg::encode_value(1.5), ygg::encode_value(true) });
@@ -96,11 +96,11 @@ TEST(YggdrasilTests, DatabaseTypedProjectionConsolidatesWitnessesAndUndoesMixedC
 TEST(YggdrasilTests, DatabaseTypedJoinUpdatesBothInputsAndRepairsCompactedIndexes)
 {
     const urd::Store<urd::sequence<ygg::ColumnLayout>> left_columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
-                                                        { ColumnIndex(2), ygg::type_id<double> },
-                                                        { ColumnIndex(3), ygg::type_id<bool> } };
+                                                                      { ColumnIndex(2), ygg::type_id<double> },
+                                                                      { ColumnIndex(3), ygg::type_id<bool> } };
     const urd::Store<urd::sequence<ygg::ColumnLayout>> right_columns { { ColumnIndex(3), ygg::type_id<bool> },
-                                                         { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
-                                                         { ColumnIndex(4), ygg::type_id<double> } };
+                                                                       { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
+                                                                       { ColumnIndex(4), ygg::type_id<double> } };
     RelationBuilder left_operand(left_columns);
     RelationBuilder right_operand(right_columns);
     left_operand.insert(std::array { ygg::encode_value(static_cast<ygg::uint_t>(1)), ygg::encode_value(1.5), ygg::encode_value(true) });

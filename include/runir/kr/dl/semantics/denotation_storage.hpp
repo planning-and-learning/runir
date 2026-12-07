@@ -206,7 +206,7 @@ struct DenotationWords
 
     static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 
-    static constexpr auto cista_members() noexcept { return urd::Members<&DenotationWords::words> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<DenotationWords>(); }
 };
 
 /// The pool of a denotation repository's denotations of Category: each record packed as one row (its num_objects, then

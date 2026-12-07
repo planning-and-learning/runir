@@ -32,7 +32,11 @@ struct data<runir::kr::ps::icp::Histories>
 
     data() = default;
 
-    data(urd::Store<urd::sequence<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>>>, urd::flat> concepts_) : index(), concepts(std::move(concepts_)) {}
+    data(urd::Store<urd::sequence<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>>>, urd::flat> concepts_) :
+        index(),
+        concepts(std::move(concepts_))
+    {
+    }
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

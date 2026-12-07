@@ -32,10 +32,10 @@
 #include <runir/kr/ps/feature_view.hpp>
 #include <string>
 #include <tyr/planning/successors/successor_generator.hpp>
-#include <yggdrasil/serialization/json.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/repr/values/std_set.hpp>
 #include <urd/store.hpp>
+#include <yggdrasil/serialization/json.hpp>
 
 namespace runir::tests
 {

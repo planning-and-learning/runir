@@ -4,11 +4,11 @@
 #ifndef RUNIR_KR_PS_EXT_DETAIL_RULE_EVALUATION_DO_HPP_
 #define RUNIR_KR_PS_EXT_DETAIL_RULE_EVALUATION_DO_HPP_
 
-#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/ps/dl/evaluation.hpp"
 #include "runir/kr/ps/ext/compatibility.hpp"
 #include "runir/kr/ps/ext/detail/execution_step.hpp"
 #include "runir/kr/ps/ext/detail/rule_evaluation/context.hpp"
+#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/ps/rule_evaluator_concepts.hpp"
 
 #include <algorithm>
@@ -171,7 +171,8 @@ public:
             if (stop())
                 return false;
             const auto labeled =
-                LabeledNode<Kind, typename Storage::PlanningNode> { tyr::planning::intern<Kind>(*search.task->repository(), binding, search.builder), candidate };
+                LabeledNode<Kind, typename Storage::PlanningNode> { tyr::planning::intern<Kind>(*search.task->repository(), binding, search.builder),
+                                                                    candidate };
             return emit(detail::planning_step(*context.storage, state, labeled, rule_variant, rule.target(), *context.task_context));
         };
         return search.successor_generator->for_each_applicable_action_binding(actions, std::ref(visit));

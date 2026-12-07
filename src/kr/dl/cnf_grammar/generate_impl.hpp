@@ -30,7 +30,7 @@ GenerateResultsFor generate(GrammarView grammar,
                             runir::kr::dl::semantics::DenotationRepository& denotation_repository,
                             const GenerateOptions& options)
 {
-    const auto& planning_repository = output_repository.get_ptr<tyr::formalism::Repository>();
+    const auto& planning_repository = output_repository.pointer<tyr::formalism::Repository>();
     const auto root = [](const tyr::formalism::Repository* layer)
     {
         while (layer->parent() != nullptr)

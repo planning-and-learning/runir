@@ -45,7 +45,8 @@ struct GrammarTarget
     /// A grammar constructor is not interned: it is its concrete constructor, read as a child (a builder's field
     /// takes it as it is).
     template<runir::kr::dl::CategoryTag Category>
-    using ParsedConstructor = urd::child_variant<runir::kr::dl::RecordTypes<runir::kr::dl::grammar::GrammarFamily, Category>, runir::kr::dl::grammar::ConstructorRepository>;
+    using ParsedConstructor =
+        urd::child_variant<runir::kr::dl::RecordTypes<runir::kr::dl::grammar::GrammarFamily, Category>, runir::kr::dl::grammar::ConstructorRepository>;
 };
 
 template<typename Context, typename Tag>

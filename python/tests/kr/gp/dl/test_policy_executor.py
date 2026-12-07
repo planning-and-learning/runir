@@ -11,6 +11,7 @@ from pytyr.formalism import PlanningDomain, RowActionVariantLifted
 from pytyr.planning.ground import (
     OwnedNodeBuilderView as Node,
     State,
+    StateBuilderView,
 )
 from pytyr.planning.ground.deterministic import SuccessorBuilderView as PackedLabeledNode
 
@@ -44,6 +45,13 @@ from pyrunir.kr.ps.base.dl import (
     parse_sketch,
 )
 from pyrunir.kr.uns.dl import ClassifierFactory, parse_classifier
+
+
+def _registered(step: PackedLabeledNode) -> object:
+    """The index of the state of `step`'s node: a successor's node holds a state being built."""
+    state = step.node().state()
+    assert isinstance(state, StateBuilderView)
+    return state.pack().index()
 
 
 def test_base_proof_properties_keep_the_graph_and_sketch_alive(
@@ -116,8 +124,8 @@ def _check_successor_callbacks(
     generated = len(expected)
     assert statistics.num_generated == generated
     # An emitted successor is tyr's, its node's state registered: its index.
-    emitted = [(str(step.label()), step.node().state().pack().index()) for step, _ in actual]
-    assert Counter(emitted) == Counter((str(step.label()), step.node().state().pack().index()) for step in accepted)
+    emitted = [(str(step.label()), _registered(step)) for step, _ in actual]
+    assert Counter(emitted) == Counter((str(step.label()), _registered(step)) for step in accepted)
     assert all(expander.matching_rule(state, step.node().state().unpack()) == rule for step, rule in actual)
     first_accepted = next(
         i for i, step in enumerate(expected) if step.node().state().pack().index() != state.pack().index()

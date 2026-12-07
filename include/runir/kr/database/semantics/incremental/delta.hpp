@@ -32,11 +32,7 @@ struct Delta
     urd::handle<ygg::FreeScratchRelation> added;
     urd::handle<ygg::FreeScratchRelation> removed;
 
-    Delta(ygg::FreeScratchRelations& scratch, std::span<const ygg::ColumnLayout> columns) :
-        added(scratch.draw(columns)),
-        removed(scratch.draw(columns))
-    {
-    }
+    Delta(ygg::FreeScratchRelations& scratch, std::span<const ygg::ColumnLayout> columns) : added(scratch.draw(columns)), removed(scratch.draw(columns)) {}
 
     // Clears the relations its handles own: a change of its own, not const.
     // NOLINTNEXTLINE(readability-make-member-function-const)

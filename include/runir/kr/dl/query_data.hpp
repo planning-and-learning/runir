@@ -636,7 +636,8 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryEmptyTag>>
 
     data() = default;
 
-    data(urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_, urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema_) :
+    data(urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
+         urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema_) :
         index(),
         columns(std::move(columns_)),
         schema(std::move(schema_))
@@ -709,7 +710,10 @@ struct data<runir::kr::dl::DatalogProgram>
 
     data() = default;
 
-    data(ygg::uint_t program_, urd::Store<urd::sequence<urd::index<runir::kr::dl::Query<>>>, urd::flat> inputs_, urd::Store<urd::sequence<ygg::uint_t>, urd::flat> outputs_, bool is_static_) :
+    data(ygg::uint_t program_,
+         urd::Store<urd::sequence<urd::index<runir::kr::dl::Query<>>>, urd::flat> inputs_,
+         urd::Store<urd::sequence<ygg::uint_t>, urd::flat> outputs_,
+         bool is_static_) :
         index(),
         program(program_),
         inputs(std::move(inputs_)),

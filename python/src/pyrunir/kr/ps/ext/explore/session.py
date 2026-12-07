@@ -126,6 +126,15 @@ _Item = TypeVar("_Item")
 _Result = TypeVar("_Result")
 
 
+def _action_of(successor: lifted.deterministic.SuccessorBuilderView) -> lifted.ActionTransitionBuilderView:
+    """The action transition `successor` is by: a classical search's steps are actions, any other is an error."""
+    transition = successor.label().variant()
+    if not isinstance(transition, lifted.ActionTransitionBuilderView):
+        msg = f"an explored step is an action, not {type(transition).__name__}"
+        raise TypeError(msg)
+    return transition
+
+
 def resident_mib() -> float:
     """Resident memory of this process (Linux); 0 where /proc is unavailable."""
     try:
@@ -719,7 +728,11 @@ class Session:
             rule = expander.matching_rule(program_state, successor)
             after = self._state_values(task_context, successor.node().state().unpack(), module_state)
             steps.append(
-                Step(str(successor.label().variant().binding()), None if rule is None else rule.symbol(), deltas(before, after))
+                Step(
+                    str(_action_of(successor).binding()),
+                    None if rule is None else rule.symbol(),
+                    deltas(before, after),
+                )
             )
         return steps
 
@@ -736,9 +749,9 @@ class Session:
         )
         state = self._search(ref.task, prove=ref.proof).graph.vertex_value(ref.vertex).program_state.state().unpack()
         options = gbfs_lazy.Options()
-        options.start_node = lifted.NodeBuilder(state=state.pack().index(), metric=0.0, total_cost=0.0, total_time=0.0).view(
-            search.state_repository
-        )
+        options.start_node = lifted.NodeBuilder(
+            state=state.pack().index(), metric=0.0, total_cost=0.0, total_time=0.0
+        ).view(search.state_repository)
         options.search_budget = SearchBudget(
             max_num_states=budget.max_states, max_time=timedelta(seconds=budget.max_seconds)
         )
@@ -758,7 +771,7 @@ class Session:
             before = self._state_values(task_context, source, module_state)
             for successor in found.plan.successors():
                 after = self._state_values(task_context, successor.node().state().unpack(), module_state)
-                steps.append(Step(str(successor.label().variant().binding()), "", deltas(before, after)))
+                steps.append(Step(str(_action_of(successor).binding()), "", deltas(before, after)))
                 before = after
         return Plan(ref, found.status.name.lower(), tuple(steps))
 

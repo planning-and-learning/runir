@@ -4,7 +4,6 @@
 #ifndef RUNIR_KR_PS_EXT_DETAIL_RULE_EVALUATION_ACTION_HPP_
 #define RUNIR_KR_PS_EXT_DETAIL_RULE_EVALUATION_ACTION_HPP_
 
-#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/dl/object_rows.hpp"
 #include "runir/kr/ps/dl/evaluation.hpp"
 #include "runir/kr/ps/ext/compatibility.hpp"
@@ -12,6 +11,7 @@
 #include "runir/kr/ps/ext/detail/rule_evaluation/context.hpp"
 #include "runir/kr/ps/ext/repository.hpp"
 #include "runir/kr/ps/ext/rule_view.hpp"
+#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/ps/rule_evaluator_concepts.hpp"
 
 #include <concepts>
@@ -74,9 +74,8 @@ private:
              urd::ViewOf<ProgramState<Kind>> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
              typename Candidate>
-    bool effects_hold(RuleEvaluationContext<ExtFamilyTag, Kind, Storage, PlanningState, EvaluationPolicy>& context,
-                      State state,
-                      const Candidate& candidate) const
+    bool
+    effects_hold(RuleEvaluationContext<ExtFamilyTag, Kind, Storage, PlanningState, EvaluationPolicy>& context, State state, const Candidate& candidate) const
     {
         context.environment->reset_target();
         auto transition = urd::visit_view(state.module_state(),

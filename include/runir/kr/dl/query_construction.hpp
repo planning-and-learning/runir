@@ -168,8 +168,7 @@ inline urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> lifted_columns(si
 {
     urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> columns;
     for (size_t i = 0; i < arity; ++i)
-        columns.push_back(
-            ygg::ColumnLayout { urd::index<ygg::Column>(static_cast<std::uint32_t>(i)), ygg::type_id<urd::index<tyr::formalism::Object>> });
+        columns.push_back(ygg::ColumnLayout { urd::index<ygg::Column>(static_cast<std::uint32_t>(i)), ygg::type_id<urd::index<tyr::formalism::Object>> });
     return columns;
 }
 

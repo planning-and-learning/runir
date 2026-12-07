@@ -53,7 +53,8 @@ struct data<runir::kr::ps::icp::Module>
          urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::IcpFamilyTag, runir::kr::ps::dl::QueryFeature>>>, urd::flat> query_features_,
          urd::index<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>> entry_memory_state_,
          urd::Store<urd::sequence<urd::index<runir::kr::ps::MemoryState<runir::kr::IcpFamilyTag>>>, urd::flat> memory_states_,
-         urd::Store<urd::sequence<urd::Store<urd::sequence<urd::index<runir::kr::ps::Rule<runir::kr::IcpFamilyTag>>>, urd::flat>>, urd::flat> memory_transitions_,
+         urd::Store<urd::sequence<urd::Store<urd::sequence<urd::index<runir::kr::ps::Rule<runir::kr::IcpFamilyTag>>>, urd::flat>>, urd::flat>
+             memory_transitions_,
          urd::Store<urd::sequence<urd::data<runir::kr::ps::icp::ResetPair>>, urd::flat> reset_pairs_) :
         index(),
         symbol(symbol_),

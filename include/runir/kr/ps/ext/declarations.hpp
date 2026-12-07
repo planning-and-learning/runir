@@ -15,6 +15,7 @@
 #include <concepts>
 #include <cstdint>
 #include <memory>
+#include <string_view>
 #include <type_traits>
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/flat_containers_decl.hpp>
@@ -33,6 +34,9 @@ enum class OrderDirection : std::uint8_t
     MIN,
     MAX,
 };
+
+/// Its name as a program writes it: what it is formatted and serialized as.
+constexpr std::string_view to_string(OrderDirection direction) noexcept { return direction == OrderDirection::MIN ? "min" : "max"; }
 
 // Rules
 

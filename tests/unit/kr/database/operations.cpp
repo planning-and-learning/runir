@@ -21,9 +21,9 @@
 #include <urd/elements/clone.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
+#include <urd/repr/values/std_set.hpp>
 #include <urd/store.hpp>
 #include <utility>
-#include <urd/repr/values/std_set.hpp>
 
 namespace runir::tests
 {

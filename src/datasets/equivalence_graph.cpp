@@ -16,10 +16,10 @@
 #include <stdexcept>
 #include <tuple>
 #include <tyr/planning/environments/deterministic/algorithms/astar_eager.hpp>
+#include <tyr/planning/environments/deterministic/environment.hpp>
 #include <tyr/planning/heuristics/blind.hpp>
 #include <tyr/planning/strategies/goal.hpp>
 #include <tyr/planning/strategies/pruning.hpp>
-#include <tyr/planning/environments/deterministic/environment.hpp>
 #include <tyr/planning/successors/successor_generator.hpp>
 #include <urd/config.hpp>
 #include <urd/repr/maps/index_map.hpp>
@@ -311,7 +311,8 @@ auto generate_equivalence_graph(TaskSearchContextList<Kind>& contexts, Policy& p
     {
         auto& context = *contexts[state_graph_index];
         auto heuristic = tyr::planning::BlindHeuristic<Kind> {};
-        auto environment = tyr::planning::Environment<tyr::DeterministicTag, Kind>(context.successor_generator, context.state_repository, context.axiom_evaluator);
+        auto environment =
+            tyr::planning::Environment<tyr::DeterministicTag, Kind>(context.successor_generator, context.state_repository, context.axiom_evaluator);
         const auto initial_node = context.state_repository->initial_node(*context.axiom_evaluator);
         auto coordinator = std::make_shared<EquivalenceCoordinator<Kind, Policy>>(state_graph_index, policy);
         auto event_handler = std::make_shared<EquivalenceGraphEventHandler<Kind, Policy>>(coordinator, initial_node.state().unpack());

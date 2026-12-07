@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_PS_ICP_DETAIL_RULE_EVALUATION_CONTEXT_HPP_
 #define RUNIR_KR_PS_ICP_DETAIL_RULE_EVALUATION_CONTEXT_HPP_
 
-#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/ps/icp/detail/rule_evaluation/workspace.hpp"
+#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/ps/rule_evaluator_concepts.hpp"
 
 #include <tyr/planning/environments/deterministic/successors/successor_view.hpp>
@@ -26,8 +26,7 @@ struct RuleEvaluationContext<IcpFamilyTag, Kind, void, tyr::planning::SharedStat
     auto make_dl_context(icp::ProgramStateView<Kind> source) { return workspace->environment().make_dl_context(planning_state, source.registers()); }
 
     template<ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
-    auto make_dl_transition_context(icp::ProgramStateView<Kind> source,
-                                    const LabeledNode<Kind, tyr::planning::OwnedNodeBuilderView<Kind>, Binding>& candidate)
+    auto make_dl_transition_context(icp::ProgramStateView<Kind> source, const LabeledNode<Kind, tyr::planning::OwnedNodeBuilderView<Kind>, Binding>& candidate)
     { return workspace->environment().make_dl_transition_context(planning_state, candidate.node().state().unpack(), source.registers(), source.registers()); }
 
     /// Loading registers leaves the planning state unchanged.

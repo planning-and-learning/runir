@@ -11,10 +11,10 @@
 #include <nanobind/stl/optional.h>
 #include <nanobind/stl/vector.h>
 #include <optional>
-#include <string>
 #include <runir/kr/dl/semantics/denotation_repository.hpp>
 #include <runir/kr/dl/semantics/denotation_view.hpp>
 #include <runir/kr/dl/semantics/formatter.hpp>
+#include <string>
 #include <tyr/formalism/object_view.hpp>
 #include <urd/python/bindings.hpp>
 #include <urd/python/containers/bitset_span.hpp>

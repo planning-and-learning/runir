@@ -26,18 +26,16 @@ concept IndexedDataView = std::constructible_from<urd::index<Entity>, ygg::uint_
                           && std::totally_ordered<urd::data<Entity>> && std::totally_ordered<View<Entity>>;
 
 template<typename Entity, typename Concrete>
-concept FeatureContract = IndexedDataView<Entity> && std::same_as<decltype(urd::data<Entity>::variant), urd::flat_variant<urd::index<Concrete>>>
-                          && requires(urd::data<Entity>& data, const View<Entity>& view) {
-                                 data.index;
-                                 data.variant;
-                                 {
-                                     ::cista::to_tuple(std::as_const(data))
-                                 } -> std::same_as<std::tuple<const urd::index<Entity>&, const decltype(urd::data<Entity>::variant)&>>;
-                                 requires std::same_as<std::remove_cvref_t<std::tuple_element_t<0, urd::identity_t<urd::data<Entity>>>>,
-                                                       decltype(urd::data<Entity>::variant)>;
-                                 view.index();
-                                 view.variant();
-                             };
+concept FeatureContract =
+    IndexedDataView<Entity> && std::same_as<decltype(urd::data<Entity>::variant), urd::flat_variant<urd::index<Concrete>>>
+    && requires(urd::data<Entity>& data, const View<Entity>& view) {
+           data.index;
+           data.variant;
+           { ::cista::to_tuple(std::as_const(data)) } -> std::same_as<std::tuple<const urd::index<Entity>&, const decltype(urd::data<Entity>::variant)&>>;
+           requires std::same_as<std::remove_cvref_t<std::tuple_element_t<0, urd::identity_t<urd::data<Entity>>>>, decltype(urd::data<Entity>::variant)>;
+           view.index();
+           view.variant();
+       };
 
 template<typename Entity, typename Expression>
 concept ConcreteFeatureContract =

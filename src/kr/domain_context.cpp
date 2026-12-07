@@ -20,9 +20,9 @@ DomainContextPtr DomainContext::create(const tyr::formalism::PlanningDomain& dom
 
 DomainContext::DomainContext(const tyr::formalism::PlanningDomain& domain) :
     ext_repository(std::make_shared<runir::kr::ps::ext::Repository>(std::make_shared<runir::kr::dl::ConstructorRepository>(domain.repository()))),
-    base_repository(std::make_shared<runir::kr::ps::base::Repository>(ext_repository->get_ptr<runir::kr::dl::ConstructorRepository>())),
-    icp_repository(std::make_shared<runir::kr::ps::icp::Repository>(ext_repository->get_ptr<runir::kr::dl::ConstructorRepository>())),
-    uns_repository(std::make_shared<runir::kr::uns::Repository>(ext_repository->get_ptr<runir::kr::dl::ConstructorRepository>()))
+    base_repository(std::make_shared<runir::kr::ps::base::Repository>(ext_repository->pointer<runir::kr::dl::ConstructorRepository>())),
+    icp_repository(std::make_shared<runir::kr::ps::icp::Repository>(ext_repository->pointer<runir::kr::dl::ConstructorRepository>())),
+    uns_repository(std::make_shared<runir::kr::uns::Repository>(ext_repository->pointer<runir::kr::dl::ConstructorRepository>()))
 {
 }
 

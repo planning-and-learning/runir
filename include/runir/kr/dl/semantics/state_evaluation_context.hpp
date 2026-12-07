@@ -130,7 +130,7 @@ private:
         m_registers(registers),
         m_arguments(arguments)
     {
-        if (storage.denotation_repository(false).template get_ptr<tyr::formalism::Repository>() != m_state.formalism_repository())
+        if (storage.denotation_repository(false).template pointer<tyr::formalism::Repository>() != m_state.formalism_repository())
             throw std::invalid_argument("Evaluation requires a result repository for the same planning task.");
     }
 

@@ -58,7 +58,8 @@ struct data<runir::kr::ps::ext::Module>
          urd::Store<urd::sequence<urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::ps::dl::QueryFeature>>>, urd::flat> query_features_,
          urd::index<runir::kr::ps::MemoryState<runir::kr::ExtFamilyTag>> entry_memory_state_,
          urd::Store<urd::sequence<urd::index<runir::kr::ps::MemoryState<runir::kr::ExtFamilyTag>>>, urd::flat> memory_states_,
-         urd::Store<urd::sequence<urd::Store<urd::sequence<urd::index<runir::kr::ps::Rule<runir::kr::ExtFamilyTag>>>, urd::flat>>, urd::flat> memory_transitions_,
+         urd::Store<urd::sequence<urd::Store<urd::sequence<urd::index<runir::kr::ps::Rule<runir::kr::ExtFamilyTag>>>, urd::flat>>, urd::flat>
+             memory_transitions_,
          urd::flat_string datalog_) :
         index(),
         symbol(symbol_),

@@ -29,8 +29,7 @@ concept FeatureContract =
            data.index;
            data.variant;
            { ::cista::to_tuple(std::as_const(data)) } -> std::same_as<std::tuple<const urd::index<Entity>&, const decltype(urd::data<Entity>::variant)&>>;
-           requires std::same_as<std::remove_cvref_t<std::tuple_element_t<0, urd::identity_t<urd::data<Entity>>>>,
-                                 decltype(urd::data<Entity>::variant)>;
+           requires std::same_as<std::remove_cvref_t<std::tuple_element_t<0, urd::identity_t<urd::data<Entity>>>>, decltype(urd::data<Entity>::variant)>;
            view.index();
            view.variant();
        };

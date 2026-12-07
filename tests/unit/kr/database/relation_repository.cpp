@@ -752,9 +752,9 @@ TEST(YggdrasilTests, DatabaseMixedWidthRowsPreserveTypedValuesAndResolveIndices)
     Repository entities;
     const auto entity = insert_columns(entities, { ColumnIndex(11) }).first;
     const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { ColumnIndex(4), ygg::type_id<ygg::uint_t> },
-                                                              { ColumnIndex(9), ygg::type_id<double> },
-                                                              { ColumnIndex(2), ygg::type_id<bool> },
-                                                              { ColumnIndex(7), ygg::type_id<ygg::uint_t> } };
+                                                                 { ColumnIndex(9), ygg::type_id<double> },
+                                                                 { ColumnIndex(2), ygg::type_id<bool> },
+                                                                 { ColumnIndex(7), ygg::type_id<ygg::uint_t> } };
     ASSERT_EQ(columns.size(), 4);
 
     Repository rows;
@@ -766,8 +766,7 @@ TEST(YggdrasilTests, DatabaseMixedWidthRowsPreserveTypedValuesAndResolveIndices)
     const auto verify = [&](const auto& view)
     {
         const auto layout = view.columns();
-        const auto at = [&](ColumnIndex label)
-        { return static_cast<size_t>(std::ranges::find(layout, label, &ygg::ColumnLayout::label) - layout.begin()); };
+        const auto at = [&](ColumnIndex label) { return static_cast<size_t>(std::ranges::find(layout, label, &ygg::ColumnLayout::label) - layout.begin()); };
         urd::visit_view(view.row(0),
                         [&](const auto& row)
                         {
@@ -848,9 +847,9 @@ TEST(YggdrasilTests, DatabaseTypedSchemaRejectsMalformedMetadataBeforeMutation)
 TEST(YggdrasilTests, DatabaseBuiltinCodecsPreserveSignedAndWideValues)
 {
     const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { ColumnIndex(0), ygg::type_id<uint32_t> }, { ColumnIndex(1), ygg::type_id<int32_t> },
-                                                              { ColumnIndex(2), ygg::type_id<uint64_t> }, { ColumnIndex(3), ygg::type_id<int64_t> },
-                                                              { ColumnIndex(4), ygg::type_id<float> },    { ColumnIndex(5), ygg::type_id<double> },
-                                                              { ColumnIndex(6), ygg::type_id<bool> } };
+                                                                 { ColumnIndex(2), ygg::type_id<uint64_t> }, { ColumnIndex(3), ygg::type_id<int64_t> },
+                                                                 { ColumnIndex(4), ygg::type_id<float> },    { ColumnIndex(5), ygg::type_id<double> },
+                                                                 { ColumnIndex(6), ygg::type_id<bool> } };
     Relation relation(columns);
     const auto values = std::array { ygg::encode_value(std::numeric_limits<uint32_t>::max()),
                                      ygg::encode_value(std::numeric_limits<int32_t>::min()),
@@ -875,7 +874,7 @@ TEST(YggdrasilTests, DatabaseBuiltinCodecsPreserveSignedAndWideValues)
 TEST(YggdrasilTests, HomogeneousRowsRoundTripThroughReusableBuffers)
 {
     const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { ColumnIndex(1), ygg::type_id<std::uint64_t> },
-                                                              { ColumnIndex(2), ygg::type_id<std::uint64_t> } };
+                                                                 { ColumnIndex(2), ygg::type_id<std::uint64_t> } };
     const auto values = urd::Store<urd::sequence<std::uint64_t>> { 4, 9 };
     auto encoded = urd::Store<urd::sequence<ygg::Value>>();
     for (const auto value : values)

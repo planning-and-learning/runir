@@ -8,7 +8,7 @@ from typing import TypeAlias
 import pytest
 from fixture_utils import read_fixture
 from pypddl.formalism import ParserOptions
-from pytyr.formalism import Parser
+from pytyr.formalism import Parser, RowActionVariantLifted
 from pytyr.planning import ground, lifted
 from pyyggdrasil.execution import ExecutionContext
 
@@ -110,7 +110,12 @@ def test_search_statistics_count_generation_before_filtering_and_deduplication(t
     target = greedy.graph.vertex_value(greedy.graph.target(edge))
     assert _same_state(greedy.plan.start_node().state(), source.state)
     assert _same_state(step.node().state(), target.state)
-    assert step.label().variant().binding() == greedy.graph.edge_value(edge).action
+    variant = step.label().variant()
+    assert isinstance(variant, (ground.ActionTransitionBuilderView, lifted.ActionTransitionBuilderView))
+    # A plan's successor is labeled by its interned binding, as the graph's edge is.
+    binding = variant.binding()
+    assert isinstance(binding, RowActionVariantLifted)
+    assert binding == greedy.graph.edge_value(edge).action
     assert target.is_goal
     assert greedy.plan.cost() == step.node().metric()
 

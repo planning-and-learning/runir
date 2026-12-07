@@ -217,17 +217,17 @@ from pyrunir._pyrunir.kr.dl.semantics import (
     ConceptSemanticOneOfIndex as ConceptSemanticOneOfIndex,
     ConceptSemanticQualifiedAtLeastNumberRestriction as ConceptSemanticQualifiedAtLeastNumberRestriction,
     ConceptSemanticQualifiedAtLeastNumberRestrictionBuilder as ConceptSemanticQualifiedAtLeastNumberRestrictionBuilder,
-    ConceptSemanticQualifiedAtLeastNumberRestrictionBuilderView as ConceptSemanticQualifiedAtLeastNumberRestrictionBuilderView,
+    ConceptSemanticQualifiedAtLeastNumberRestrictionBuilderView as ConceptSemanticQualifiedAtLeastNumberRestrictionBuilderView,  # noqa: E501  # a re-export alias cannot wrap
     ConceptSemanticQualifiedAtLeastNumberRestrictionData as ConceptSemanticQualifiedAtLeastNumberRestrictionData,
     ConceptSemanticQualifiedAtLeastNumberRestrictionIndex as ConceptSemanticQualifiedAtLeastNumberRestrictionIndex,
     ConceptSemanticQualifiedAtMostNumberRestriction as ConceptSemanticQualifiedAtMostNumberRestriction,
     ConceptSemanticQualifiedAtMostNumberRestrictionBuilder as ConceptSemanticQualifiedAtMostNumberRestrictionBuilder,
-    ConceptSemanticQualifiedAtMostNumberRestrictionBuilderView as ConceptSemanticQualifiedAtMostNumberRestrictionBuilderView,
+    ConceptSemanticQualifiedAtMostNumberRestrictionBuilderView as ConceptSemanticQualifiedAtMostNumberRestrictionBuilderView,  # noqa: E501  # a re-export alias cannot wrap
     ConceptSemanticQualifiedAtMostNumberRestrictionData as ConceptSemanticQualifiedAtMostNumberRestrictionData,
     ConceptSemanticQualifiedAtMostNumberRestrictionIndex as ConceptSemanticQualifiedAtMostNumberRestrictionIndex,
     ConceptSemanticQualifiedExactNumberRestriction as ConceptSemanticQualifiedExactNumberRestriction,
     ConceptSemanticQualifiedExactNumberRestrictionBuilder as ConceptSemanticQualifiedExactNumberRestrictionBuilder,
-    ConceptSemanticQualifiedExactNumberRestrictionBuilderView as ConceptSemanticQualifiedExactNumberRestrictionBuilderView,
+    ConceptSemanticQualifiedExactNumberRestrictionBuilderView as ConceptSemanticQualifiedExactNumberRestrictionBuilderView,  # noqa: E501  # a re-export alias cannot wrap
     ConceptSemanticQualifiedExactNumberRestrictionData as ConceptSemanticQualifiedExactNumberRestrictionData,
     ConceptSemanticQualifiedExactNumberRestrictionIndex as ConceptSemanticQualifiedExactNumberRestrictionIndex,
     ConceptSemanticRegister as ConceptSemanticRegister,

@@ -8,8 +8,8 @@
 
 #include <algorithm>
 #include <tyr/planning/environments/deterministic/environment.hpp>
-#include <tyr/planning/environments/deterministic/plans/plans.hpp>
 #include <tyr/planning/environments/deterministic/plans/plan_view.hpp>
+#include <tyr/planning/environments/deterministic/plans/plans.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 
@@ -20,7 +20,10 @@ namespace runir::kr::ps::detail
 /// excluded. `parent(node)` is the node's parent, or nullptr at the root.
 template<tyr::TaskKind Kind, typename Node, typename Parent>
 tyr::planning::OwnedPlanBuilderView<tyr::DeterministicTag, Kind>
-extract_total_ordered_plan(const Node& goal, Parent parent, const std::type_identity_t<tyr::planning::NodeBuilderView<Kind>>& initial_node, runir::kr::TaskContext<Kind>& context)
+extract_total_ordered_plan(const Node& goal,
+                           Parent parent,
+                           const std::type_identity_t<tyr::planning::NodeBuilderView<Kind>>& initial_node,
+                           runir::kr::TaskContext<Kind>& context)
 {
     auto actions = urd::Store<urd::sequence<tyr::formalism::ActionRowView>> {};
     for (const Node* node = &goal; const Node* next = parent(*node); node = next)

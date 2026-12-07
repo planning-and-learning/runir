@@ -46,10 +46,8 @@ public:
     /// A transition a search generated, by its binding (interned).
     void record(const tyr::planning::NodeBuilderView<Kind>& source, tyr::formalism::ActionRowView binding, const tyr::planning::NodeBuilderView<Kind>& target)
     {
-        m_transitions.push_back(StateGraphTransition<Kind> { source.state().unpack().pack(),
-                                                             target.state().unpack().pack(),
-                                                             binding,
-                                                             target.metric() - source.metric() });
+        m_transitions.push_back(
+            StateGraphTransition<Kind> { source.state().unpack().pack(), target.state().unpack().pack(), binding, target.metric() - source.metric() });
     }
 
     const auto& get_transitions() const noexcept { return m_transitions; }

@@ -7,13 +7,13 @@
 #include <concepts>
 #include <stdexcept>
 #include <tyr/formalism/planning/declarations.hpp>
+#include <tyr/formalism/repository.hpp>
 #include <tyr/planning/declarations.hpp>
 #include <tyr/planning/environments/deterministic/successors/successor_builder.hpp>
 #include <tyr/planning/environments/deterministic/successors/successor_view.hpp>
 #include <tyr/planning/nodes/node_builder.hpp>
 #include <tyr/planning/nodes/node_view.hpp>
 #include <tyr/planning/states/state_repository.hpp>
-#include <tyr/formalism/repository.hpp>
 #include <tyr/planning/successors/transition_builder.hpp>
 #include <tyr/planning/successors/transition_view.hpp>
 #include <urd/elements/child.hpp>

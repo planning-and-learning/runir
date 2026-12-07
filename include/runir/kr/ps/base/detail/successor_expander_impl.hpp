@@ -10,8 +10,8 @@
 #include <optional>
 #include <stdexcept>
 #include <tyr/planning/environments/deterministic/successors/successor_builder.hpp>
-#include <tyr/planning/nodes/node_builder.hpp>
 #include <tyr/planning/environments/deterministic/successors/successor_view.hpp>
+#include <tyr/planning/nodes/node_builder.hpp>
 #include <tyr/planning/nodes/node_view.hpp>
 #include <tyr/planning/states/state_repository.hpp>
 #include <tyr/planning/successors/successor_generator.hpp>

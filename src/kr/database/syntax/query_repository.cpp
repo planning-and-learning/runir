@@ -7,9 +7,9 @@
 #include "runir/kr/database/syntax/query_construction.hpp"
 
 #include <yggdrasil/formalism/builder_instantiations.hpp>
-#include <yggdrasil/formalism/relation_repository.hpp>  // the free relations its queries read are viewed here, where every held part is defined
 #include <yggdrasil/formalism/keyed_instantiations.hpp>
 #include <yggdrasil/formalism/layer.hpp>
+#include <yggdrasil/formalism/relation_repository.hpp>  // the free relations its queries read are viewed here, where every held part is defined
 #include <yggdrasil/formalism/symbol_context_impl.hpp>
 #include <yggdrasil/formalism/symbol_context_instantiations.hpp>
 

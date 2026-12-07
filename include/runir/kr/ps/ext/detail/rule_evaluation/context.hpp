@@ -4,9 +4,9 @@
 #ifndef RUNIR_KR_PS_EXT_DETAIL_RULE_EVALUATION_CONTEXT_HPP_
 #define RUNIR_KR_PS_EXT_DETAIL_RULE_EVALUATION_CONTEXT_HPP_
 
-#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/ps/ext/evaluation_environment.hpp"
 #include "runir/kr/ps/ext/execution_storage.hpp"
+#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/ps/rule_evaluator_concepts.hpp"
 
 #include <tyr/planning/environments/deterministic/successors/successor_view.hpp>
@@ -50,9 +50,7 @@ struct RuleEvaluationContext<runir::kr::ExtFamilyTag, Kind, Storage, PlanningSta
 
     /// From this context's planning state to a candidate's (its storage's successor: of another state type, where this
     /// one is registered and the storage builds its successors).
-    template<urd::ViewOf<ext::ProgramState<Kind>> State,
-             typename Candidate,
-             ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
+    template<urd::ViewOf<ext::ProgramState<Kind>> State, typename Candidate, ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
     auto make_dl_transition_context(State state, const LabeledNode<Kind, Candidate, Binding>& candidate)
     {
         environment->select_source(state);

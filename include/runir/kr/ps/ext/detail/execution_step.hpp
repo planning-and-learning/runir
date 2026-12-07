@@ -5,12 +5,12 @@
 #define RUNIR_KR_PS_EXT_DETAIL_EXECUTION_STEP_HPP_
 
 #include "runir/datasets/state_graph.hpp"
-#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/declarations.hpp"
 #include "runir/kr/dl/semantics/denotation_view.hpp"
 #include "runir/kr/ps/ext/execution_storage.hpp"
 #include "runir/kr/ps/ext/execution_view.hpp"
 #include "runir/kr/ps/ext/program_executor_data.hpp"
+#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/ps/program_step.hpp"
 #include "runir/kr/ps/rule_variant_view.hpp"
 #include "runir/kr/task_context.hpp"

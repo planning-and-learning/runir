@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_PS_ICP_DETAIL_RULE_EVALUATION_CRULE_HPP_
 #define RUNIR_KR_PS_ICP_DETAIL_RULE_EVALUATION_CRULE_HPP_
 
-#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/ps/icp/detail/rule_evaluation/context.hpp"
+#include "runir/kr/ps/labeled_node.hpp"
 #include "tyr/formalism/planning/environment_actions.hpp"
 
 #include <tyr/formalism/planning/action_view.hpp>

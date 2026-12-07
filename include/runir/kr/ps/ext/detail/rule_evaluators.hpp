@@ -4,7 +4,6 @@
 #ifndef RUNIR_KR_PS_EXT_DETAIL_RULE_EVALUATORS_HPP_
 #define RUNIR_KR_PS_EXT_DETAIL_RULE_EVALUATORS_HPP_
 
-#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/ps/ext/compatibility.hpp"
 #include "runir/kr/ps/ext/detail/execution_step.hpp"
 #include "runir/kr/ps/ext/detail/rule_evaluation/action.hpp"
@@ -18,6 +17,7 @@
 #include "runir/kr/ps/ext/evaluation_environment.hpp"
 #include "runir/kr/ps/ext/execution_storage.hpp"
 #include "runir/kr/ps/ext/program_view.hpp"
+#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/ps/rule_evaluator_concepts.hpp"
 #include "runir/kr/task_context.hpp"
 #include "tyr/formalism/planning/environment_actions.hpp"
@@ -266,8 +266,7 @@ public:
             if (stop())
                 return false;
             const auto candidate = context.storage->successor(actions, binding);
-            const auto borrowed_candidate =
-                LabeledNode<Kind, typename Storage::PlanningNode, tyr::planning::ActionBindingView<Kind>> { binding, candidate };
+            const auto borrowed_candidate = LabeledNode<Kind, typename Storage::PlanningNode, tyr::planning::ActionBindingView<Kind>> { binding, candidate };
             context.environment->reset_target();
             auto label = std::optional<tyr::formalism::ActionRowView> {};
             for (const auto& evaluator : m_sketch_rules)
@@ -307,7 +306,9 @@ public:
         // A candidate given from outside an enumeration: its binding is checked with an evaluation of its own.
         const auto& search = *(*context.task_context)->search_context;
         const auto node = tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::node<Kind>(context.planning_state), &context.planning_state.context());
-        const auto actions = search.successor_generator->applicable_actions(node, tyr::planning::ActionBindingFilter<Kind> { .action = tyr::planning::action_of(candidate.label()), .accept = {}, .stop = {} });
+        const auto actions = search.successor_generator->applicable_actions(
+            node,
+            tyr::planning::ActionBindingFilter<Kind> { .action = tyr::planning::action_of(candidate.label()), .accept = {}, .stop = {} });
         for (const auto rule : source_rules(state))
         {
             const auto matched = with_rule(rule,
@@ -344,8 +345,17 @@ public:
                                      if (!candidate)
                                          return {};
                                      const auto& search = *(*context.task_context)->search_context;
-                                     const auto node = tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::node<Kind>(context.planning_state), &context.planning_state.context());
-                                     if (!matches(evaluator, context, state, search.successor_generator->applicable_actions(node, tyr::planning::ActionBindingFilter<Kind> { .action = tyr::planning::action_of(candidate->label()), .accept = {}, .stop = {} }), *candidate))
+                                     const auto node = tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::node<Kind>(context.planning_state),
+                                                                                                 &context.planning_state.context());
+                                     if (!matches(evaluator,
+                                                  context,
+                                                  state,
+                                                  search.successor_generator->applicable_actions(
+                                                      node,
+                                                      tyr::planning::ActionBindingFilter<Kind> { .action = tyr::planning::action_of(candidate->label()),
+                                                                                                 .accept = {},
+                                                                                                 .stop = {} }),
+                                                  *candidate))
                                          return {};
                                      return detail::planning_step(*context.storage, state, *candidate, rule, evaluator.rule().target(), *context.task_context);
                                  }

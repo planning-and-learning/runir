@@ -16,9 +16,9 @@
 #include <stdexcept>
 #include <tuple>
 #include <urd/repr/sequences/sequence.hpp>
+#include <urd/repr/values/std_set.hpp>
 #include <urd/store.hpp>
 #include <utility>
-#include <urd/repr/values/std_set.hpp>
 
 namespace runir::tests
 {

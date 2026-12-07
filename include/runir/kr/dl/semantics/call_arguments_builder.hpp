@@ -11,10 +11,10 @@
 #include <optional>
 #include <urd/elements/children.hpp>
 #include <urd/elements/pack.hpp>
-#include <utility>
-#include <variant>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
+#include <utility>
+#include <variant>
 
 namespace urd
 {
@@ -26,7 +26,8 @@ struct builder<runir::kr::dl::semantics::CallArguments, C>
     urd::key<runir::kr::dl::semantics::CallArguments> index;
     urd::Store<urd::sequence<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>, ::runir::kr::dl::semantics::DenotationRepository>>>
         concept_arguments;
-    urd::Store<urd::sequence<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::RoleTag>, ::runir::kr::dl::semantics::DenotationRepository>>> role_arguments;
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::RoleTag>, ::runir::kr::dl::semantics::DenotationRepository>>>
+        role_arguments;
     urd::Store<urd::sequence<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::BooleanTag>, ::runir::kr::dl::semantics::DenotationRepository>>>
         boolean_arguments;
     urd::Store<urd::sequence<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::NumericalTag>, ::runir::kr::dl::semantics::DenotationRepository>>>

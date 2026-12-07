@@ -17,10 +17,10 @@
 #include <tyr/planning/states/state_repository.hpp>
 #include <urd/elements/children.hpp>
 #include <urd/elements/pack.hpp>
-#include <utility>
-#include <variant>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
+#include <utility>
+#include <variant>
 
 namespace urd
 {
@@ -30,7 +30,8 @@ template<typename C>
 struct builder<runir::kr::ps::icp::Histories, C>
 {
     urd::key<runir::kr::ps::icp::Histories> index;
-    urd::Store<urd::sequence<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>, ::runir::kr::dl::semantics::DenotationRepository>>> concepts;
+    urd::Store<urd::sequence<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>, ::runir::kr::dl::semantics::DenotationRepository>>>
+        concepts;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"concepts", &builder::concepts>> {}; }
 };

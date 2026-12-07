@@ -8,8 +8,8 @@
 #include <runir/kr/database/optimization/details/estimation.hpp>
 #include <runir/kr/database/optimization/optimization.hpp>
 #include <urd/repr/maps/unordered_flat_map.hpp>
-#include <urd/store.hpp>
 #include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace
 {

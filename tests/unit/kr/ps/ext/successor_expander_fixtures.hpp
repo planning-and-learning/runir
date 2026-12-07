@@ -37,8 +37,8 @@
 #include <string>
 #include <type_traits>
 #include <tyr/planning/successors/successor_generator.hpp>
-#include <urd/repr/sequences/sequence.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
+#include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
 

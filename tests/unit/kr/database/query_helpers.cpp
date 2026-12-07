@@ -11,14 +11,12 @@ ygg::FreeScratchRelations& scratch()
     return relations;
 }
 
-ygg::FreeRelationBuilderView borrow(const Relation& relation)
-{ return relation.view(); }
+ygg::FreeRelationBuilderView borrow(const Relation& relation) { return relation.view(); }
 }  // namespace runir::tests
 
 namespace runir::tests::qb
 {
-kr::database::QueryRepository repository()
-{ return kr::database::QueryRepository(); }
+kr::database::QueryRepository repository() { return kr::database::QueryRepository(); }
 
 kr::database::QueryBuilder& builder()
 {
@@ -60,36 +58,29 @@ kr::database::QueryView<> empty(kr::database::QueryRepository& repository, std::
 kr::database::QueryView<> empty(kr::database::QueryRepository& repository, std::initializer_list<urd::index<ygg::Column>> columns)
 { return empty(repository, std::span<const urd::index<ygg::Column>>(columns)); }
 
-kr::database::QueryView<>
-join(kr::database::QueryRepository& repository, kr::database::QueryView<> left_operand, kr::database::QueryView<> right_operand)
+kr::database::QueryView<> join(kr::database::QueryRepository& repository, kr::database::QueryView<> left_operand, kr::database::QueryView<> right_operand)
 { return binary<kr::database::QueryJoinTag>(repository, left_operand, right_operand); }
 
-kr::database::QueryView<>
-union_(kr::database::QueryRepository& repository, kr::database::QueryView<> left_operand, kr::database::QueryView<> right_operand)
+kr::database::QueryView<> union_(kr::database::QueryRepository& repository, kr::database::QueryView<> left_operand, kr::database::QueryView<> right_operand)
 { return binary<kr::database::QueryUnionTag>(repository, left_operand, right_operand); }
 
-kr::database::QueryView<>
-difference(kr::database::QueryRepository& repository, kr::database::QueryView<> left_operand, kr::database::QueryView<> right_operand)
+kr::database::QueryView<> difference(kr::database::QueryRepository& repository, kr::database::QueryView<> left_operand, kr::database::QueryView<> right_operand)
 { return binary<kr::database::QueryDifferenceTag>(repository, left_operand, right_operand); }
 
-kr::database::QueryView<>
-semijoin(kr::database::QueryRepository& repository, kr::database::QueryView<> left_operand, kr::database::QueryView<> right_operand)
+kr::database::QueryView<> semijoin(kr::database::QueryRepository& repository, kr::database::QueryView<> left_operand, kr::database::QueryView<> right_operand)
 { return binary<kr::database::QuerySemijoinTag>(repository, left_operand, right_operand); }
 
-kr::database::QueryView<>
-antijoin(kr::database::QueryRepository& repository, kr::database::QueryView<> left_operand, kr::database::QueryView<> right_operand)
+kr::database::QueryView<> antijoin(kr::database::QueryRepository& repository, kr::database::QueryView<> left_operand, kr::database::QueryView<> right_operand)
 { return binary<kr::database::QueryAntijoinTag>(repository, left_operand, right_operand); }
 
-kr::database::QueryView<>
-project(kr::database::QueryRepository& repository, kr::database::QueryView<> arg, std::span<const urd::index<ygg::Column>> labels)
+kr::database::QueryView<> project(kr::database::QueryRepository& repository, kr::database::QueryView<> arg, std::span<const urd::index<ygg::Column>> labels)
 { return relabel<kr::database::QueryProjectTag>(repository, arg, labels); }
 
 kr::database::QueryView<>
 project(kr::database::QueryRepository& repository, kr::database::QueryView<> arg, std::initializer_list<urd::index<ygg::Column>> labels)
 { return project(repository, arg, std::span<const urd::index<ygg::Column>>(labels)); }
 
-kr::database::QueryView<>
-rename(kr::database::QueryRepository& repository, kr::database::QueryView<> arg, std::span<const urd::index<ygg::Column>> labels)
+kr::database::QueryView<> rename(kr::database::QueryRepository& repository, kr::database::QueryView<> arg, std::span<const urd::index<ygg::Column>> labels)
 { return relabel<kr::database::QueryRenameTag>(repository, arg, labels); }
 
 kr::database::QueryView<>
@@ -118,9 +109,9 @@ select_encoded(kr::database::QueryRepository& repository, kr::database::QueryVie
 }
 
 kr::database::QueryView<> generic_join(kr::database::QueryRepository& repository,
-                                              std::span<const kr::database::QueryView<>> inputs,
-                                              std::span<const urd::index<ygg::Column>> variable_order,
-                                              std::span<const urd::index<ygg::Column>> output_order)
+                                       std::span<const kr::database::QueryView<>> inputs,
+                                       std::span<const urd::index<ygg::Column>> variable_order,
+                                       std::span<const urd::index<ygg::Column>> output_order)
 {
     auto data = kr::database::checkout<kr::database::Query<kr::database::QueryGenericJoinTag>>(builder());
     for (const auto input : inputs)
@@ -131,9 +122,9 @@ kr::database::QueryView<> generic_join(kr::database::QueryRepository& repository
 }
 
 kr::database::QueryView<> generic_join(kr::database::QueryRepository& repository,
-                                              std::initializer_list<kr::database::QueryView<>> inputs,
-                                              std::initializer_list<urd::index<ygg::Column>> variable_order,
-                                              std::initializer_list<urd::index<ygg::Column>> output_order)
+                                       std::initializer_list<kr::database::QueryView<>> inputs,
+                                       std::initializer_list<urd::index<ygg::Column>> variable_order,
+                                       std::initializer_list<urd::index<ygg::Column>> output_order)
 {
     return generic_join(repository,
                         std::span<const kr::database::QueryView<>>(inputs),
@@ -144,8 +135,7 @@ kr::database::QueryView<> generic_join(kr::database::QueryRepository& repository
 
 namespace runir::tests::ops
 {
-urd::Store<urd::sequence<ygg::ColumnLayout>> cols(std::initializer_list<urd::index<ygg::Column>> labels)
-{ return qb::columns_of(labels); }
+urd::Store<urd::sequence<ygg::ColumnLayout>> cols(std::initializer_list<urd::index<ygg::Column>> labels) { return qb::columns_of(labels); }
 
 std::pair<ygg::FreeRelationView, bool>
 intern_relation(ygg::FreeRelationRepository& repository, urd::data<ygg::Relation<ygg::Schema>>& relation, std::span<const ygg::ColumnLayout> labels)
@@ -156,8 +146,7 @@ intern_relation(ygg::FreeRelationRepository& repository, urd::data<ygg::Relation
     return repository.insert(relation);
 }
 
-std::pair<ygg::FreeRelationView, bool> intern(ygg::FreeRelationRepository& repository, const Relation& source)
-{ return intern(repository, source.view()); }
+std::pair<ygg::FreeRelationView, bool> intern(ygg::FreeRelationRepository& repository, const Relation& source) { return intern(repository, source.view()); }
 
 ygg::FreeRelationView rename(ygg::FreeRelationRepository& repository, ygg::FreeRelationView source, std::span<const ygg::ColumnLayout> labels)
 {

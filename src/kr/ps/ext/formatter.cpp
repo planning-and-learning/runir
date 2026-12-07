@@ -37,7 +37,7 @@ namespace rp = runir::kr::ps;
 namespace re = runir::kr::ps::ext;
 
 fmt::format_context::iterator fmt::formatter<re::OrderDirection>::format(re::OrderDirection value, fmt::format_context& context) const
-{ return fmt::format_to(context.out(), "{}", value == re::OrderDirection::MIN ? "min" : "max"); }
+{ return fmt::format_to(context.out(), "{}", to_string(value)); }
 
 template<re::RuleKind Kind>
 fmt::format_context::iterator fmt::formatter<re::RuleView<Kind>>::format(const re::RuleView<Kind>& value, fmt::format_context& context) const

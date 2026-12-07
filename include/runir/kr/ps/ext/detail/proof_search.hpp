@@ -354,9 +354,9 @@ ProgramProofResults<Kind> find_solution(SuccessorExpander<Kind, ExecutionStorage
                 auto& search = *task_context->search_context;
                 auto environment =
                     tyr::planning::Environment<tyr::DeterministicTag, Kind>(search.successor_generator, search.state_repository, search.axiom_evaluator);
-                result.plan = tyr::planning::OwnedPlanBuilderView<tyr::DeterministicTag, Kind>(
-                    tyr::planning::replay_plan<Kind>(environment, initial_node, actions),
-                    search.state_repository.get());
+                result.plan =
+                    tyr::planning::OwnedPlanBuilderView<tyr::DeterministicTag, Kind>(tyr::planning::replay_plan<Kind>(environment, initial_node, actions),
+                                                                                     search.state_repository.get());
             }
         }
     }

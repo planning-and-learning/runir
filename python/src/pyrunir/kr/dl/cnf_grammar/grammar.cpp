@@ -13,6 +13,7 @@
 #include <runir/kr/dl/cnf_grammar/grammar_view.hpp>
 #include <tyr/formalism/repository.hpp>
 #include <urd/python/bindings.hpp>
+#include <yggdrasil/formatting/formatter.hpp>
 
 namespace runir::kr::dl
 {

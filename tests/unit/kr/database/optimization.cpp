@@ -18,10 +18,10 @@
 #include <string>
 #include <type_traits>
 #include <urd/repr/sequences/sequence.hpp>
+#include <urd/repr/values/std_set.hpp>
 #include <urd/store.hpp>
 #include <utility>
 #include <yggdrasil/formalism/relation_view.hpp>
-#include <urd/repr/values/std_set.hpp>
 
 namespace
 {

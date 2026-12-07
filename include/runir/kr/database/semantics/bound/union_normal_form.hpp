@@ -55,9 +55,9 @@ struct QueryVariable
 /// only filters rows once its outer variables are bound (relational algebra is safe-range).
 struct UnionNormalForm
 {
-    urd::Store<urd::sequence<QueryVariable>> variables;                                                ///< The variables, one value each in a frame.
+    urd::Store<urd::sequence<QueryVariable>> variables;                                     ///< The variables, one value each in a frame.
     urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::ColumnLayout>>>> input_columns;  ///< The schema of each input slot.
-    urd::Store<urd::sequence<uint32_t>> output;                                                        ///< The variable of each of the query's columns.
+    urd::Store<urd::sequence<uint32_t>> output;                                             ///< The variable of each of the query's columns.
     urd::Store<urd::sequence<ConjunctiveBranch>> branches;
 };
 

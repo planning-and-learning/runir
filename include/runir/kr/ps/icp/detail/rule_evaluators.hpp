@@ -4,9 +4,9 @@
 #ifndef RUNIR_KR_PS_ICP_DETAIL_RULE_EVALUATORS_HPP_
 #define RUNIR_KR_PS_ICP_DETAIL_RULE_EVALUATORS_HPP_
 
-#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/ps/icp/detail/rule_evaluation/crule.hpp"
 #include "runir/kr/ps/icp/detail/rule_evaluation/load.hpp"
+#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/ps/rule_evaluator_concepts.hpp"
 
 #include <algorithm>
@@ -60,7 +60,8 @@ class RuleEvaluators
         auto& environment = m_workspace.environment();
         auto source_context = context.make_dl_context(source);
         // Tyr reads a source from a node: one for every binding of this state.
-        const auto source_node = tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::node<Kind>(context.planning_state), &context.planning_state.context());
+        const auto source_node =
+            tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::node<Kind>(context.planning_state), &context.planning_state.context());
         auto filter = tyr::planning::ActionBindingFilter<Kind> {};
         filter.action = action;
         // Each successor is generated from the enumeration's evaluation (a generator holds one at a time).
@@ -89,9 +90,7 @@ class RuleEvaluators
             if (auto& registered = tyr::planning::state_of(generated); registered.index.is_none())
                 repository.insert(registered);
             const auto node = tyr::planning::OwnedNodeBuilderView<Kind>(std::exchange(urd::built(generated.node), {}), &repository);
-            const auto candidate =
-                LabeledNode<Kind, tyr::planning::OwnedNodeBuilderView<Kind>, tyr::planning::ActionBindingView<Kind>> { binding,
-                                                                                                                                                  node };
+            const auto candidate = LabeledNode<Kind, tyr::planning::OwnedNodeBuilderView<Kind>, tyr::planning::ActionBindingView<Kind>> { binding, node };
             environment.reset_target();
             auto transition = context.make_dl_transition_context(source, candidate);
             auto histories = std::optional<HistoriesView> {};

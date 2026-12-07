@@ -50,7 +50,8 @@ public:
     {
         // syntactic_complexity() where it is defined: a stored view's (index_view).
         if constexpr (urd::Indexed<V>)
-            return urd::Functions<urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::ps::ext::syntactic_complexity)>, urd::function<"find_module", &view_mixin::template find_module<runir::kr::ps::ext::ModuleSymbolView>, urd::arg<"symbol">>> {};
+            return urd::Functions<urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::ps::ext::syntactic_complexity)>,
+                                  urd::function<"find_module", &view_mixin::template find_module<runir::kr::ps::ext::ModuleSymbolView>, urd::arg<"symbol">>> {};
         else
             return urd::Functions<urd::function<"find_module", &view_mixin::template find_module<runir::kr::ps::ext::ModuleSymbolView>, urd::arg<"symbol">>> {};
     }

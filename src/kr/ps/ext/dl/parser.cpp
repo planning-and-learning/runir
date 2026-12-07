@@ -42,9 +42,9 @@
 #include <urd/repr/values/std_set.hpp>
 #include <urd/store.hpp>
 #include <utility>
+#include <variant>
 #include <vector>
 #include <yggdrasil/core/config.hpp>
-#include <variant>
 
 namespace runir::kr::ps::ext::dl
 {
@@ -461,11 +461,15 @@ auto parse_call_argument(
         boolean_features,
     const urd::Store<urd::map<std::string, urd::index<runir::kr::ps::Feature<runir::kr::ExtFamilyTag, runir::kr::dl::NumericalTag>>>, urd::stable_refs>&
         numerical_features,
-    const runir::kr::parser::DiagnosticContext& diagnostics) -> urd::child_variant<boost::mp11::mp_transform_q<boost::mp11::mp_bind_front<runir::kr::ps::Feature, runir::kr::ExtFamilyTag>, runir::kr::dl::CategoryTags>, Repository>
+    const runir::kr::parser::DiagnosticContext& diagnostics)
+    -> urd::child_variant<boost::mp11::mp_transform_q<boost::mp11::mp_bind_front<runir::kr::ps::Feature, runir::kr::ExtFamilyTag>, runir::kr::dl::CategoryTags>,
+                          Repository>
 {
     const auto& name = expression.symbol.text;
     auto matches = 0;
-    auto result = urd::child_variant<boost::mp11::mp_transform_q<boost::mp11::mp_bind_front<runir::kr::ps::Feature, runir::kr::ExtFamilyTag>, runir::kr::dl::CategoryTags>, Repository> {};
+    auto result = urd::child_variant<
+        boost::mp11::mp_transform_q<boost::mp11::mp_bind_front<runir::kr::ps::Feature, runir::kr::ExtFamilyTag>, runir::kr::dl::CategoryTags>,
+        Repository> {};
     if (const auto it = concept_features.find(name); it != concept_features.end())
     {
         urd::assign(result, repository.view(it->second));
@@ -615,7 +619,10 @@ void validate_do_action(tyr::formalism::DomainView domain, const ast::DoRule& ru
     if (!action)
         diagnostics.throw_at(rule.action, runir::kr::UndefinedSymbolError("action in domain '" + domain.name().str() + "'", rule.action.text));
 
-    const auto arity = std::visit([](const auto& alternative) { return tyr::formalism::visit_instantaneous(alternative, [](const auto& instantaneous) { return instantaneous.original_arity(); }); }, action->variant());
+    const auto arity =
+        std::visit([](const auto& alternative)
+                   { return tyr::formalism::visit_instantaneous(alternative, [](const auto& instantaneous) { return instantaneous.original_arity(); }); },
+                   action->variant());
     if (rule.arguments.size() != arity)
         diagnostics.throw_at(rule.action, runir::kr::ArityMismatchError("action " + rule.action.text, arity, rule.arguments.size()));
 }
@@ -675,7 +682,8 @@ auto parse_binding_rule(
     if constexpr (std::same_as<Category, runir::kr::dl::ConceptTag>)
     {
         data->feature = repository.view(require_feature(concept_features, rule.feature, diagnostics));
-        data->slot = repository.get<runir::kr::dl::ConstructorRepository>().view(require_register(references.concept_registers.by_name, rule.slot, diagnostics));
+        data->slot =
+            repository.get<runir::kr::dl::ConstructorRepository>().view(require_register(references.concept_registers.by_name, rule.slot, diagnostics));
     }
     else
     {
@@ -1117,7 +1125,22 @@ ModuleView lower_module(const ast::Module& ast,
         const auto source = require_memory_state(memory_states, transition.source, diagnostics);
         const auto target = transition.target ? std::optional(require_memory_state(memory_states, *transition.target, diagnostics)) : std::nullopt;
         for (const auto& rule : transition.rules)
-            urd::append(parsed_transition, parse_rule(repository, *builders.ps, rule, source, target, domain, module_symbols, concept_features, role_features, boolean_features, numerical_features, query_features, references, transition.symbol.text, diagnostics));
+            urd::append(parsed_transition,
+                        parse_rule(repository,
+                                   *builders.ps,
+                                   rule,
+                                   source,
+                                   target,
+                                   domain,
+                                   module_symbols,
+                                   concept_features,
+                                   role_features,
+                                   boolean_features,
+                                   numerical_features,
+                                   query_features,
+                                   references,
+                                   transition.symbol.text,
+                                   diagnostics));
     }
 
     return intern(repository, *builders.ps, *data);

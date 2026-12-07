@@ -16,8 +16,8 @@
 #include <memory>
 #include <tyr/planning/declarations.hpp>
 #include <urd/config.hpp>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/view.hpp>
 #include <utility>
 #include <yggdrasil/core/config.hpp>
@@ -68,7 +68,7 @@ public:
     using Base::insert;
     using Base::view;
     using NestsBase::get;
-    using NestsBase::get_ptr;
+    using NestsBase::pointer;
 };
 
 }  // namespace runir::kr::ps

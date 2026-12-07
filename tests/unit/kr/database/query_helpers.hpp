@@ -19,13 +19,13 @@
 #include <stdexcept>
 #include <type_traits>
 #include <urd/repr/maps/unordered_flat_map.hpp>
+#include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
 #include <yggdrasil/formalism/builder_impl.hpp>  // the tests' own storage, RelationRecords, is no library's
 #include <yggdrasil/formalism/canonicalization.hpp>
 #include <yggdrasil/formalism/free_relations.hpp>
 #include <yggdrasil/formalism/scratch_relation.hpp>
-#include <urd/repr/sequences/sequence.hpp>
 
 /// The scratch relations of the tests, and a relation drawn from them: what the tests build, read and pass as an
 /// operation's output (it converts to the ygg::FreeScratchRelation it holds). Its rows are in tuple order.
@@ -114,7 +114,8 @@ struct Change
 template<typename R>
 urd::Store<urd::sequence<ygg::Value>> values_of(const R& row)
 {
-    return ygg::with_values(row, [](const auto& values) { return urd::Store<urd::sequence<ygg::Value>>(std::ranges::begin(values), std::ranges::end(values)); });
+    return ygg::with_values(row,
+                            [](const auto& values) { return urd::Store<urd::sequence<ygg::Value>>(std::ranges::begin(values), std::ranges::end(values)); });
 }
 
 /// Where a relation's row holds its values (a scratch relation's rows are row builders, held in their slots; a stored
@@ -178,20 +179,16 @@ kr::database::QueryView<> binary(kr::database::QueryRepository& repository, kr::
     return kr::database::insert_query(repository, builder(), *data);
 }
 
-kr::database::QueryView<>
-join(kr::database::QueryRepository& repository, kr::database::QueryView<> left_operand, kr::database::QueryView<> right_operand);
+kr::database::QueryView<> join(kr::database::QueryRepository& repository, kr::database::QueryView<> left_operand, kr::database::QueryView<> right_operand);
 
-kr::database::QueryView<>
-union_(kr::database::QueryRepository& repository, kr::database::QueryView<> left_operand, kr::database::QueryView<> right_operand);
+kr::database::QueryView<> union_(kr::database::QueryRepository& repository, kr::database::QueryView<> left_operand, kr::database::QueryView<> right_operand);
 
 kr::database::QueryView<>
 difference(kr::database::QueryRepository& repository, kr::database::QueryView<> left_operand, kr::database::QueryView<> right_operand);
 
-kr::database::QueryView<>
-semijoin(kr::database::QueryRepository& repository, kr::database::QueryView<> left_operand, kr::database::QueryView<> right_operand);
+kr::database::QueryView<> semijoin(kr::database::QueryRepository& repository, kr::database::QueryView<> left_operand, kr::database::QueryView<> right_operand);
 
-kr::database::QueryView<>
-antijoin(kr::database::QueryRepository& repository, kr::database::QueryView<> left_operand, kr::database::QueryView<> right_operand);
+kr::database::QueryView<> antijoin(kr::database::QueryRepository& repository, kr::database::QueryView<> left_operand, kr::database::QueryView<> right_operand);
 
 template<typename Tag>
 kr::database::QueryView<> relabel(kr::database::QueryRepository& repository, kr::database::QueryView<> arg, std::span<const urd::index<ygg::Column>> labels)
@@ -202,14 +199,12 @@ kr::database::QueryView<> relabel(kr::database::QueryRepository& repository, kr:
     return kr::database::insert_query(repository, builder(), *data);
 }
 
-kr::database::QueryView<>
-project(kr::database::QueryRepository& repository, kr::database::QueryView<> arg, std::span<const urd::index<ygg::Column>> labels);
+kr::database::QueryView<> project(kr::database::QueryRepository& repository, kr::database::QueryView<> arg, std::span<const urd::index<ygg::Column>> labels);
 
 kr::database::QueryView<>
 project(kr::database::QueryRepository& repository, kr::database::QueryView<> arg, std::initializer_list<urd::index<ygg::Column>> labels);
 
-kr::database::QueryView<>
-rename(kr::database::QueryRepository& repository, kr::database::QueryView<> arg, std::span<const urd::index<ygg::Column>> labels);
+kr::database::QueryView<> rename(kr::database::QueryRepository& repository, kr::database::QueryView<> arg, std::span<const urd::index<ygg::Column>> labels);
 
 kr::database::QueryView<>
 rename(kr::database::QueryRepository& repository, kr::database::QueryView<> arg, std::initializer_list<urd::index<ygg::Column>> labels);
@@ -233,14 +228,14 @@ kr::database::QueryView<> select_value(kr::database::QueryRepository& repository
 }
 
 kr::database::QueryView<> generic_join(kr::database::QueryRepository& repository,
-                                              std::span<const kr::database::QueryView<>> inputs,
-                                              std::span<const urd::index<ygg::Column>> variable_order,
-                                              std::span<const urd::index<ygg::Column>> output_order = {});
+                                       std::span<const kr::database::QueryView<>> inputs,
+                                       std::span<const urd::index<ygg::Column>> variable_order,
+                                       std::span<const urd::index<ygg::Column>> output_order = {});
 
 kr::database::QueryView<> generic_join(kr::database::QueryRepository& repository,
-                                              std::initializer_list<kr::database::QueryView<>> inputs,
-                                              std::initializer_list<urd::index<ygg::Column>> variable_order,
-                                              std::initializer_list<urd::index<ygg::Column>> output_order = {});
+                                       std::initializer_list<kr::database::QueryView<>> inputs,
+                                       std::initializer_list<urd::index<ygg::Column>> variable_order,
+                                       std::initializer_list<urd::index<ygg::Column>> output_order = {});
 }  // namespace runir::tests::qb
 
 /// Test-only evaluation of one operation: its plan built from the inputs' columns, into a new output of the plan's

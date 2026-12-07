@@ -62,7 +62,7 @@ public:
     using Base::insert;
     using Base::view;
     using NestsBase::get;
-    using NestsBase::get_ptr;
+    using NestsBase::pointer;
 };
 
 }  // namespace runir::kr::ps

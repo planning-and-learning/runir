@@ -16,10 +16,10 @@
 #include <runir/kr/database/datalog/evaluator.hpp>
 #include <stdexcept>
 #include <string_view>
-#include <yggdrasil/core/config.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
+#include <yggdrasil/core/config.hpp>
 
 namespace runir::kr::parser::datalog
 {

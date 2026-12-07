@@ -14,9 +14,9 @@
 #include <nanobind/stl/vector.h>
 #include <span>
 #include <urd/python/bindings.hpp>
-#include <yggdrasil/python/bindings.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
+#include <yggdrasil/python/bindings.hpp>
 
 namespace runir::kr::database
 {

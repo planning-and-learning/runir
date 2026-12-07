@@ -8,9 +8,9 @@
 
 #include <boost/mp11.hpp>
 #include <concepts>
-#include <type_traits>
 #include <span>
 #include <tuple>
+#include <type_traits>
 #include <urd/elements/children.hpp>
 #include <urd/elements/flat_containers.hpp>
 

@@ -30,14 +30,15 @@ using ControlBuilder = ygg::formalism::BasicBuilderStorage<ControlRepository, Co
 /// activation, its frames; its planning state and its storages, in the state repository).
 template<tyr::TaskKind Kind>
 struct ExecutionBuilders :
-    boost::mp11::mp_apply<
-        ygg::formalism::Builders,
-        boost::mp11::mp_append<
-            ExecutionRepositoryTypes<Kind>,
-            ControlRepositoryTypes,
-            runir::kr::dl::semantics::DenotationRecordTypes,
-            boost::mp11::
-                mp_list<tyr::planning::State<Kind>, tyr::planning::FactStorage<Kind>, tyr::planning::AtomStorage<Kind>, tyr::planning::NumericStorage<Kind>, tyr::planning::Timeline>>>
+    boost::mp11::mp_apply<ygg::formalism::Builders,
+                          boost::mp11::mp_append<ExecutionRepositoryTypes<Kind>,
+                                                 ControlRepositoryTypes,
+                                                 runir::kr::dl::semantics::DenotationRecordTypes,
+                                                 boost::mp11::mp_list<tyr::planning::State<Kind>,
+                                                                      tyr::planning::FactStorage<Kind>,
+                                                                      tyr::planning::AtomStorage<Kind>,
+                                                                      tyr::planning::NumericStorage<Kind>,
+                                                                      tyr::planning::Timeline>>>
 {
 };
 

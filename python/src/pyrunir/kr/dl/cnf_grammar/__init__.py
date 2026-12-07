@@ -120,18 +120,18 @@ from pyrunir._pyrunir.kr.dl.cnf_grammar import (
     ConceptCnfGrammarOneOfData as ConceptCnfGrammarOneOfData,
     ConceptCnfGrammarOneOfIndex as ConceptCnfGrammarOneOfIndex,
     ConceptCnfGrammarQualifiedAtLeastNumberRestriction as ConceptCnfGrammarQualifiedAtLeastNumberRestriction,
-    ConceptCnfGrammarQualifiedAtLeastNumberRestrictionBuilder as ConceptCnfGrammarQualifiedAtLeastNumberRestrictionBuilder,
-    ConceptCnfGrammarQualifiedAtLeastNumberRestrictionBuilderView as ConceptCnfGrammarQualifiedAtLeastNumberRestrictionBuilderView,
+    ConceptCnfGrammarQualifiedAtLeastNumberRestrictionBuilder as ConceptCnfGrammarQualifiedAtLeastNumberRestrictionBuilder,  # noqa: E501  # a re-export alias cannot wrap
+    ConceptCnfGrammarQualifiedAtLeastNumberRestrictionBuilderView as ConceptCnfGrammarQualifiedAtLeastNumberRestrictionBuilderView,  # noqa: E501  # a re-export alias cannot wrap
     ConceptCnfGrammarQualifiedAtLeastNumberRestrictionData as ConceptCnfGrammarQualifiedAtLeastNumberRestrictionData,
     ConceptCnfGrammarQualifiedAtLeastNumberRestrictionIndex as ConceptCnfGrammarQualifiedAtLeastNumberRestrictionIndex,
     ConceptCnfGrammarQualifiedAtMostNumberRestriction as ConceptCnfGrammarQualifiedAtMostNumberRestriction,
-    ConceptCnfGrammarQualifiedAtMostNumberRestrictionBuilder as ConceptCnfGrammarQualifiedAtMostNumberRestrictionBuilder,
-    ConceptCnfGrammarQualifiedAtMostNumberRestrictionBuilderView as ConceptCnfGrammarQualifiedAtMostNumberRestrictionBuilderView,
+    ConceptCnfGrammarQualifiedAtMostNumberRestrictionBuilder as ConceptCnfGrammarQualifiedAtMostNumberRestrictionBuilder,  # noqa: E501  # a re-export alias cannot wrap
+    ConceptCnfGrammarQualifiedAtMostNumberRestrictionBuilderView as ConceptCnfGrammarQualifiedAtMostNumberRestrictionBuilderView,  # noqa: E501  # a re-export alias cannot wrap
     ConceptCnfGrammarQualifiedAtMostNumberRestrictionData as ConceptCnfGrammarQualifiedAtMostNumberRestrictionData,
     ConceptCnfGrammarQualifiedAtMostNumberRestrictionIndex as ConceptCnfGrammarQualifiedAtMostNumberRestrictionIndex,
     ConceptCnfGrammarQualifiedExactNumberRestriction as ConceptCnfGrammarQualifiedExactNumberRestriction,
     ConceptCnfGrammarQualifiedExactNumberRestrictionBuilder as ConceptCnfGrammarQualifiedExactNumberRestrictionBuilder,
-    ConceptCnfGrammarQualifiedExactNumberRestrictionBuilderView as ConceptCnfGrammarQualifiedExactNumberRestrictionBuilderView,
+    ConceptCnfGrammarQualifiedExactNumberRestrictionBuilderView as ConceptCnfGrammarQualifiedExactNumberRestrictionBuilderView,  # noqa: E501  # a re-export alias cannot wrap
     ConceptCnfGrammarQualifiedExactNumberRestrictionData as ConceptCnfGrammarQualifiedExactNumberRestrictionData,
     ConceptCnfGrammarQualifiedExactNumberRestrictionIndex as ConceptCnfGrammarQualifiedExactNumberRestrictionIndex,
     ConceptCnfGrammarRoleFillers as ConceptCnfGrammarRoleFillers,

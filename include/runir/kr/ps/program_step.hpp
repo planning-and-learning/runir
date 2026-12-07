@@ -5,9 +5,9 @@
 #define RUNIR_KR_PS_PROGRAM_STEP_HPP_
 
 #include "runir/datasets/state_graph.hpp"
-#include "runir/kr/ps/labeled_node.hpp"
 #include "runir/kr/declarations.hpp"
 #include "runir/kr/ps/declarations.hpp"
+#include "runir/kr/ps/labeled_node.hpp"
 
 #include <cstdint>
 #include <optional>

@@ -6,8 +6,8 @@
 
 #include <string_view>
 #include <tyr/declarations.hpp>
-#include <urd/elements/index.hpp>
 #include <urd/elements/concepts.hpp>
+#include <urd/elements/index.hpp>
 
 namespace runir::datasets
 {

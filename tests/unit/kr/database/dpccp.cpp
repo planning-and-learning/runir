@@ -6,10 +6,10 @@
 #include <array>
 #include <gtest/gtest.h>
 #include <random>
-#include <urd/repr/sequences/sequence.hpp>
-#include <urd/store.hpp>
 #include <urd/repr/maps/std_map.hpp>
+#include <urd/repr/sequences/sequence.hpp>
 #include <urd/repr/values/std_set.hpp>
+#include <urd/store.hpp>
 
 namespace runir::tests
 {

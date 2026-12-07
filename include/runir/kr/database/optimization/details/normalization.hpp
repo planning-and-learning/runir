@@ -100,8 +100,7 @@ class Normalizer
     {
         urd::Store<urd::sequence<urd::index<ygg::Column>>> labels;
         for (const auto& column : columns_of(arg))
-            if (std::ranges::find(columns, column.label) != columns.end()
-                || std::ranges::find(extra, column.label, &ygg::ColumnLayout::label) != extra.end())
+            if (std::ranges::find(columns, column.label) != columns.end() || std::ranges::find(extra, column.label, &ygg::ColumnLayout::label) != extra.end())
                 labels.push_back(column.label);
         return labels;
     }

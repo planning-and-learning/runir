@@ -162,7 +162,8 @@ lower_module(const ast::Module& module, tyr::formalism::DomainView domain, Repos
                 else if constexpr (std::same_as<Concrete, ast::QueryFeature>)
                 {
                     const auto expression = parse(concrete.expression, domain, context);
-                    urd::append(data->query_features, repository.view(make_feature<ps::dl::QueryFeature>(repository, builder, expression.index(), concrete.symbol.text)));
+                    urd::append(data->query_features,
+                                repository.view(make_feature<ps::dl::QueryFeature>(repository, builder, expression.index(), concrete.symbol.text)));
                 }
                 else
                 {
@@ -229,7 +230,13 @@ lower_module(const ast::Module& module, tyr::formalism::DomainView domain, Repos
                             }
                         if (!action)
                             diagnostics.throw_at(concrete.action, UndefinedSymbolError("action", concrete.action.text));
-                        const auto arity = std::visit([](const auto& alternative) { return tyr::formalism::visit_instantaneous(alternative, [](const auto& instantaneous) { return instantaneous.original_arity(); }); }, action->variant());
+                        const auto arity = std::visit(
+                            [](const auto& alternative)
+                            {
+                                return tyr::formalism::visit_instantaneous(alternative,
+                                                                           [](const auto& instantaneous) { return instantaneous.original_arity(); });
+                            },
+                            action->variant());
                         if (concrete.arguments.size() != arity)
                             diagnostics.throw_at(concrete.action, ArityMismatchError("action " + concrete.action.text, arity, concrete.arguments.size()));
                         rule->action_name = concrete.action.text;
@@ -283,12 +290,14 @@ lower_module(const ast::Module& module, tyr::formalism::DomainView domain, Repos
                         if constexpr (std::same_as<Category, runir::kr::dl::ConceptTag>)
                         {
                             rule->feature = repository.view(require_feature(concepts, concrete.feature, diagnostics));
-                            rule->slot = repository.get<runir::kr::dl::ConstructorRepository>().view( require(references.concept_registers.by_name, concrete.slot, "concept register", diagnostics));
+                            rule->slot = repository.get<runir::kr::dl::ConstructorRepository>().view(
+                                require(references.concept_registers.by_name, concrete.slot, "concept register", diagnostics));
                         }
                         else
                         {
                             rule->feature = repository.view(require_feature(roles, concrete.feature, diagnostics));
-                            rule->slot = repository.get<runir::kr::dl::ConstructorRepository>().view( require(references.role_registers.by_name, concrete.slot, "role register", diagnostics));
+                            rule->slot = repository.get<runir::kr::dl::ConstructorRepository>().view(
+                                require(references.role_registers.by_name, concrete.slot, "role register", diagnostics));
                         }
                         urd::assign(variant->variant, intern(repository, builder, *rule));
                     }

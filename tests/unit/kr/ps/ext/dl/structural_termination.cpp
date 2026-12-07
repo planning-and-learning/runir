@@ -21,11 +21,11 @@
 #include <string>
 #include <tyr/formalism/planning/parser.hpp>
 #include <urd/repr/sequences/sequence.hpp>
+#include <urd/repr/values/std_set.hpp>
 #include <urd/repr/values/unordered_flat_set.hpp>
 #include <urd/store.hpp>
 #include <utility>
 #include <vefr/algorithms.hpp>
-#include <urd/repr/values/std_set.hpp>
 
 namespace runir::tests
 {

@@ -161,8 +161,10 @@ class Interpreter
     }
 
     template<typename Atoms>
-    void
-    enumerate(const Atoms& atoms, size_t i, const urd::Store<urd::map<uint_t, uint_t>, urd::sorted>& assignment, const std::function<void(const urd::Store<urd::map<uint_t, uint_t>, urd::sorted>&)>& f) const
+    void enumerate(const Atoms& atoms,
+                   size_t i,
+                   const urd::Store<urd::map<uint_t, uint_t>, urd::sorted>& assignment,
+                   const std::function<void(const urd::Store<urd::map<uint_t, uint_t>, urd::sorted>&)>& f) const
     {
         if (i == atoms.size())
             return f(assignment);
@@ -175,7 +177,8 @@ class Interpreter
     }
 
     template<typename Negated>
-    [[nodiscard]] bool passes(const Negated& negated, std::span<const dl::Comparison> comparisons, const urd::Store<urd::map<uint_t, uint_t>, urd::sorted>& assignment) const
+    [[nodiscard]] bool
+    passes(const Negated& negated, std::span<const dl::Comparison> comparisons, const urd::Store<urd::map<uint_t, uint_t>, urd::sorted>& assignment) const
     {
         for (const auto& comparison : comparisons)
             if (!comparison.holds(value(comparison.lhs, assignment).value(), value(comparison.rhs, assignment).value()))
@@ -390,8 +393,8 @@ struct Fixture
                      cycle = p.relation(18, 2), sums = p.relation(19, 3), ascending = p.relation(20, 2), sparse = p.relation(21, 2), gaps = p.relation(22, 2),
                      doubled = p.relation(23, 2), dist = p.weighted(24, 2), costly = p.weighted(25, 2), wide = p.weighted(26, 2), far = p.relation(27, 1);
     urd::Store<urd::sequence<dl::RelationView>> outputs { tc,     tc2,       odd,     even,     unreachable, loops, from3,    distinct, into2,
-                                            degree, edges,     largest, smallest, weight,      reach, isolated, triangle, cycle,
-                                            sums,   ascending, sparse,  gaps,     doubled,     dist,  costly,   wide,     far };
+                                                          degree, edges,     largest, smallest, weight,      reach, isolated, triangle, cycle,
+                                                          sums,   ascending, sparse,  gaps,     doubled,     dist,  costly,   wide,     far };
     dl::ProgramView program = make();
 
     dl::ProgramView make()
