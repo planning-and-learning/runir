@@ -139,9 +139,9 @@ endif()
 
 # Dependencies
 
-set(RUNIR_YGGDRASIL_REQUIRED_VERSION 0.14.0)
-set(RUNIR_TYR_REQUIRED_VERSION 0.12.0)
-set(RUNIR_VEFR_REQUIRED_VERSION 0.5.0)
+set(RUNIR_YGGDRASIL_REQUIRED_VERSION 0.15.0)
+set(RUNIR_TYR_REQUIRED_VERSION 0.13.0)
+set(RUNIR_VEFR_REQUIRED_VERSION 0.6.0)
 
 brokkr_find_python_native_prefix(pyurd URD_PREFIX)
 brokkr_find_python_native_prefix(pyurd_native URD_NATIVE_PREFIX)

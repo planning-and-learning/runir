@@ -48,25 +48,6 @@ auto query_search_context()
     return make_lifted_context(directory / "domain.pddl", directory / "task.pddl");
 }
 
-/// Rules over the fixture: reachability from the markers along edges, the out-degree of reached objects, the reached
-/// objects without a marker, and the first object of the triples that hold and are goals.
-constexpr auto heads_text = R"(
-(:module (:symbol entry) (:arguments) (:registers) (:entry m0) (:memory m0)
-  (:datalog
-    (:rule (reach ?x) (marker ?x))
-    (:rule (reach ?y) (reach ?x) (edge ?x ?y))
-    (:rule (degree ?x ?n) (reach ?x) (count ?n ((edge ?x ?y))))
-    (:rule (unmarked ?x) (reach ?x) (not (marker ?x)))
-    (:rule (achieved ?x) (triple ?x ?y ?z) (goal triple ?x ?y ?z)))
-  (:features
-    (:numerical (:symbol reached) (:expression (n_count (q_head reach (x)))))
-    (:numerical (:symbol degrees) (:expression (n_count (q_head degree (x n)))))
-    (:numerical (:symbol plain) (:expression (n_count (q_head unmarked (x)))))
-    (:numerical (:symbol total) (:expression (n_add reached plain)))
-    (:boolean (:symbol done) (:expression (b_nonempty (q_head achieved (x))))))
-  (:rules))
-)";
-
 /// The expression of a module feature.
 template<typename Feature>
 auto expression_of(Feature feature)

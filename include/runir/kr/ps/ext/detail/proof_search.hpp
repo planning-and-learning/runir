@@ -351,7 +351,6 @@ ProgramProofResults<Kind> find_solution(SuccessorExpander<Kind, ExecutionStorage
                     if (path->transition)
                         actions.push_back(path->transition->action);
                 std::ranges::reverse(actions);
-                auto& search = *task_context->search_context;
                 auto environment =
                     tyr::planning::Environment<tyr::DeterministicTag, Kind>(search.successor_generator, search.state_repository, search.axiom_evaluator);
                 result.plan =
