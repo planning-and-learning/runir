@@ -171,7 +171,7 @@ public:
             if (stop())
                 return false;
             const auto labeled =
-                LabeledNode<Kind, typename Storage::PlanningNode> { tyr::planning::intern<Kind>(*search.task->repository(), binding, search.builder),
+                LabeledNode<Kind, typename Storage::PlanningNode> { tyr::planning::intern(*search.task->repository(), binding, search.builder),
                                                                     candidate };
             return emit(detail::planning_step(*context.storage, state, labeled, rule_variant, rule.target(), *context.task_context));
         };

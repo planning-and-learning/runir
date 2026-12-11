@@ -65,54 +65,26 @@ void bind_feature_evaluation(nb::module_& m)
         nb::keep_alive<0, 2>());
 }
 
-/// The Python type of one candidate binding: an object, or a pair of objects for a role.
-template<typename Value>
-struct BindingType
-{
-    using type = nb::typed<nb::object, Value>;
-};
-
-template<typename First, typename Second>
-struct BindingType<std::pair<First, Second>>
-{
-    using type = nb::typed<nb::tuple, First, Second>;
-};
-
 template<runir::kr::dl::CategoryTag Category>
 void bind_choice(nb::module_& m, const char* name)
 {
     using Choice = detail::Choice<Category>;
-    using Value = runir::kr::dl::semantics::DenotationElementView<Category>;
-    // A binding of a concept choice is an object; one of a role choice is a pair of objects.
-    using Binding = typename BindingType<Value>::type;
-    const auto binding = [](const Value& value, nb::handle owner) -> Binding
-    {
-        if constexpr (std::same_as<Category, runir::kr::dl::ConceptTag>)
-            return nb::borrow<Binding>(nb::cast(value, nb::rv_policy::reference_internal, owner));
-        else
-            return nb::borrow<Binding>(nb::make_tuple(nb::cast(value.first, nb::rv_policy::reference_internal, owner),
-                                                      nb::cast(value.second, nb::rv_policy::reference_internal, owner)));
-    };
+    // A binding of a concept choice is an object; one of a role choice is a pair of objects (a tuple): each read from the
+    // choice, which it keeps alive.
     nb::class_<Choice>(m, name)
         .def_prop_ro("rule", &Choice::rule, nb::keep_alive<0, 1>())
-        .def_prop_ro("bindings",
-                     [binding](nb::handle owner)
-                     {
-                         nb::typed<nb::list, Binding> result;
-                         for (const auto& value : nb::cast<const Choice&>(owner).bindings())
-                             result.append(binding(value, owner));
-                         return result;
-                     })
+        .def_prop_ro("bindings", nb::overload_cast<>(&Choice::bindings, nb::const_), nb::rv_policy::reference_internal)
         .def("exhausted", &Choice::exhausted)
         .def("count", &Choice::count)
-        .def("current",
-             [binding](nb::handle owner)
-             {
-                 const auto& self = nb::cast<const Choice&>(owner);
-                 if (self.exhausted())
-                     throw nb::index_error("Choice is exhausted.");
-                 return binding(self.current(), owner);
-             })
+        .def(
+            "current",
+            [](const Choice& self) -> const auto&
+            {
+                if (self.exhausted())
+                    throw nb::index_error("Choice is exhausted.");
+                return self.current();
+            },
+            nb::rv_policy::reference_internal)
         .def("advance",
              [](Choice& self)
              {

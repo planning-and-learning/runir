@@ -110,7 +110,7 @@ class RuleEvaluators
                 if (stop())
                     return false;
                 if (!label)
-                    label = tyr::planning::intern<Kind>(*search.task->repository(), binding, search.builder);
+                    label = tyr::planning::intern(*search.task->repository(), binding, search.builder);
                 const auto labeled = LabeledNode<Kind> { *label, candidate.node() };
                 if (!emit(evaluator.apply(m_workspace, source, labeled, *histories)))
                     return false;

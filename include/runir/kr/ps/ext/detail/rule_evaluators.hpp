@@ -278,7 +278,7 @@ public:
                 if (stop())
                     return false;
                 if (!label)
-                    label = tyr::planning::intern<Kind>(*m_task_context->search_context->task->repository(), binding, m_task_context->search_context->builder);
+                    label = tyr::planning::intern(*m_task_context->search_context->task->repository(), binding, m_task_context->search_context->builder);
                 const auto labeled = LabeledNode<Kind, typename Storage::PlanningNode> { *label, candidate };
                 if (!emit(detail::planning_step(*context.storage, state, labeled, evaluator.get_variant(), evaluator.rule().target(), *context.task_context)))
                     return false;
@@ -308,7 +308,7 @@ public:
         const auto node = tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::node<Kind>(context.planning_state), &context.planning_state.context());
         const auto actions = search.successor_generator->applicable_actions(
             node,
-            tyr::planning::ActionBindingFilter<Kind> { .action = tyr::planning::action_of(candidate.label()), .accept = {}, .stop = {} });
+            tyr::planning::ActionBindingFilter<Kind> { .action = tyr::formalism::action_of(candidate.label()), .accept = {}, .stop = {} });
         for (const auto rule : source_rules(state))
         {
             const auto matched = with_rule(rule,
@@ -352,7 +352,7 @@ public:
                                                   state,
                                                   search.successor_generator->applicable_actions(
                                                       node,
-                                                      tyr::planning::ActionBindingFilter<Kind> { .action = tyr::planning::action_of(candidate->label()),
+                                                      tyr::planning::ActionBindingFilter<Kind> { .action = tyr::formalism::action_of(candidate->label()),
                                                                                                  .accept = {},
                                                                                                  .stop = {} }),
                                                   *candidate))

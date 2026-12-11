@@ -124,7 +124,7 @@ public:
             const auto offer = urd::resolve(m_offer, *planning_state.formalism_repository());
             const auto actions = search.successor_generator->applicable_actions(
                 planning_node,
-                tyr::planning::ActionBindingFilter<Kind> { .action = tyr::planning::action_of(offer), .accept = {}, .stop = {} });
+                tyr::planning::ActionBindingFilter<Kind> { .action = tyr::formalism::action_of(offer), .accept = {}, .stop = {} });
             require_applicable(search.successor_generator->check_action_binding(actions, offer));
             // An applicable ground offer names a ground action of the task, interned already; a lifted one is interned
             // through the context's scratch, so that a warm call allocates nothing.
