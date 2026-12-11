@@ -38,11 +38,11 @@ inline void bind_query_statistics(nanobind::module_& m)
     nb::class_<Sampler>(m, "QueryStatisticsSampler")
         .def(
             "add",
-            [](Sampler& sampler, GroundContext& context) { sampler.template add<tyr::GroundTag>(context); },
+            &Sampler::template add<tyr::GroundTag, GroundContext>,
             nb::arg("context"))
         .def(
             "add",
-            [](Sampler& sampler, LiftedContext& context) { sampler.template add<tyr::LiftedTag>(context); },
+            &Sampler::template add<tyr::LiftedTag, LiftedContext>,
             nb::arg("context"))
         .def("finish",
              [](const Sampler& sampler)

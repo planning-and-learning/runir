@@ -65,13 +65,12 @@ void bind_distance(nb::module_& m)
     urd::python::bind_data<DistancePlan>(m);
     m.def(
         "make_distance_plan",
-        [](ColumnIndices source_columns, ColumnIndices edge_columns, ColumnIndices target_columns, Column distance_column)
-        { return make_distance_plan(source_columns, edge_columns, target_columns, distance_column); },
+        &make_distance_plan,
         nb::arg("source_columns"),
         nb::arg("edge_columns"),
         nb::arg("target_columns"),
         nb::arg("distance_column"));
-    m.def("arity", [](const urd::data<DistancePlan>& plan) { return arity(plan); }, nb::arg("plan"));
+    m.def("arity", &arity, nb::arg("plan"));
 
     nb::class_<DistanceWorkspace>(m, "DistanceWorkspace", "Scratch storage of distance for one plan's vertex size; reuse one, never concurrently.")
         .def(nb::init<const urd::data<DistancePlan>&>(), nb::arg("plan"))

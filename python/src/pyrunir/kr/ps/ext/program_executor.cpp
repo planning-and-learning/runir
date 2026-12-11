@@ -115,7 +115,7 @@ void bind_execution_types(nb::module_& m, const char* prefix)
         .def(nb::init<runir::kr::TaskContext<Kind>&, ProgramView>(), "task_context"_a, "program"_a, nb::keep_alive<1, 2>(), nb::keep_alive<1, 3>())
         .def(
             "make_dl_context",
-            [](Environment& self, StateView state) { return self.make_dl_context(state); },
+            &Environment::template make_dl_context<StateView>,
             "program_state"_a,
             nb::keep_alive<0, 1>(),
             nb::keep_alive<0, 2>())
@@ -199,15 +199,13 @@ void bind_execution_types(nb::module_& m, const char* prefix)
             "stop"_a)
         .def(
             "apply_choice",
-            [](Expander& self, StateView state, const detail::Choice<runir::kr::dl::ConceptTag>& choice, ProgramSearchStatistics& statistics)
-            { return self.apply_choice(state, choice, statistics); },
+            &Expander::template apply_choice<runir::kr::dl::ConceptTag, StateView>,
             "state"_a,
             "choice"_a,
             "statistics"_a)
         .def(
             "apply_choice",
-            [](Expander& self, StateView state, const detail::Choice<runir::kr::dl::RoleTag>& choice, ProgramSearchStatistics& statistics)
-            { return self.apply_choice(state, choice, statistics); },
+            &Expander::template apply_choice<runir::kr::dl::RoleTag, StateView>,
             "state"_a,
             "choice"_a,
             "statistics"_a)
@@ -279,16 +277,14 @@ void bind_program_executor(nb::module_& m)
 
     m.def(
         "find_ground_solution",
-        [](runir::kr::TaskContextPtr<tyr::GroundTag> task_context, ProgramView program, const ProgramSearchOptions<tyr::GroundTag>& options)
-        { return find_solution(std::move(task_context), program, options); },
+        &find_solution<tyr::GroundTag>,
         nb::call_guard<nb::gil_scoped_release>(),
         "task_context"_a,
         "program"_a,
         "options"_a);
     m.def(
         "find_lifted_solution",
-        [](runir::kr::TaskContextPtr<tyr::LiftedTag> task_context, ProgramView program, const ProgramSearchOptions<tyr::LiftedTag>& options)
-        { return find_solution(std::move(task_context), program, options); },
+        &find_solution<tyr::LiftedTag>,
         nb::call_guard<nb::gil_scoped_release>(),
         "task_context"_a,
         "program"_a,

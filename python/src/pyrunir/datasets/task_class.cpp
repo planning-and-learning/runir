@@ -38,9 +38,8 @@ void bind_task_class_for_kind(nb::module_& m, const char* prefix)
     urd::python::add_comparison(task_class);
 
     nb::class_<TaskSearchContextT>(m, (std::string(prefix) + "TaskSearchContext").c_str())  //
-        .def(nb::new_([]() { return TaskSearchContextT::create(); }))
-        .def(nb::new_([](tyr::planning::TaskPtr<Kind> task, ygg::ExecutionContextPtr execution_context)
-                      { return TaskSearchContextT::create(std::move(task), std::move(execution_context)); }),
+        .def(nb::new_(nb::overload_cast<>(&TaskSearchContextT::create)))
+        .def(nb::new_(nb::overload_cast<tyr::planning::TaskPtr<Kind>, ygg::ExecutionContextPtr>(&TaskSearchContextT::create)),
              "task"_a,
              "execution_context"_a)
         .def_rw("task", &TaskSearchContextT::task)

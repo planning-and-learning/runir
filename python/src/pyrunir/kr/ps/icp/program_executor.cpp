@@ -85,7 +85,7 @@ void bind_execution_types(nb::module_& m, const char* prefix)
         .def(nb::init<runir::kr::TaskContext<Kind>&, ProgramView>(), "task_context"_a, "program"_a, nb::keep_alive<1, 2>(), nb::keep_alive<1, 3>())
         .def(
             "make_dl_context",
-            [](Environment& self, StateView state) { return self.make_dl_context(state); },
+            nb::overload_cast<StateView>(&Environment::make_dl_context),
             "program_state"_a,
             nb::keep_alive<0, 1>(),
             nb::keep_alive<0, 2>())
@@ -183,8 +183,7 @@ void bind_program_executor(nb::module_& m)
 
     m.def(
         "find_ground_solution",
-        [](const runir::kr::TaskContextPtr<tyr::GroundTag>& task_context, ProgramView program, const ProgramSearchOptions<tyr::GroundTag>& options)
-        { return find_solution(task_context, program, options); },
+        &find_solution<tyr::GroundTag>,
         nb::call_guard<nb::gil_scoped_release>(),
         "task_context"_a,
         "program"_a,
@@ -192,8 +191,7 @@ void bind_program_executor(nb::module_& m)
         nb::keep_alive<0, 2>());
     m.def(
         "find_lifted_solution",
-        [](const runir::kr::TaskContextPtr<tyr::LiftedTag>& task_context, ProgramView program, const ProgramSearchOptions<tyr::LiftedTag>& options)
-        { return find_solution(task_context, program, options); },
+        &find_solution<tyr::LiftedTag>,
         nb::call_guard<nb::gil_scoped_release>(),
         "task_context"_a,
         "program"_a,

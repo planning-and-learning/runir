@@ -135,7 +135,7 @@ inline void bind_evaluation_storage(nanobind::module_& m)
         .def(nb::init<const runir::kr::dl::semantics::DenotationRepository&>(), nb::arg("prototype"))
         .def(
             "caches",
-            [](Storage& self) -> Caches& { return self.caches(); },
+            nb::overload_cast<>(&Storage::caches),
             nb::rv_policy::reference_internal)
         .def("reset_dynamic", &Storage::reset_dynamic)
         .def("reset_all", &Storage::reset_all);

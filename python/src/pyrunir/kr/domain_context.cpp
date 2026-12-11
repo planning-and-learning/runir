@@ -20,19 +20,10 @@ void bind_domain_context(nb::module_& m)
     using namespace nb::literals;
     nb::class_<DomainContext>(m, "DomainContext")
         .def(nb::new_(&DomainContext::create), "planning_domain"_a)
-        .def_prop_ro(
-            "base_repository",
-            [](DomainContext& self) -> auto& { return *self.base_repository; },
-            nb::rv_policy::reference_internal)
-        .def_prop_ro(
-            "ext_repository",
-            [](DomainContext& self) -> auto& { return *self.ext_repository; },
-            nb::rv_policy::reference_internal)
-        .def_prop_ro(
-            "icp_repository",
-            [](DomainContext& self) -> auto& { return *self.icp_repository; },
-            nb::rv_policy::reference_internal)
-        .def_prop_ro("uns_repository", [](DomainContext& self) -> auto& { return *self.uns_repository; }, nb::rv_policy::reference_internal);
+        .def_ro("base_repository", &DomainContext::base_repository)
+        .def_ro("ext_repository", &DomainContext::ext_repository)
+        .def_ro("icp_repository", &DomainContext::icp_repository)
+        .def_ro("uns_repository", &DomainContext::uns_repository);
 }
 
 }  // namespace runir::kr

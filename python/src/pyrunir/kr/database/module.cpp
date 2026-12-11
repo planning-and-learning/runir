@@ -14,6 +14,7 @@
 #include <nanobind/stl/vector.h>
 #include <span>
 #include <urd/python/bindings.hpp>
+#include <urd/python/ranges.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <yggdrasil/python/bindings.hpp>
@@ -40,14 +41,14 @@ void bind_plans(nb::module_& m)
     urd::python::bind_data<GenericJoinPlan>(m);
     m.def(
         "make_projection_plan",
-        [](ColumnIndices input, urd::Store<urd::sequence<Column>> labels) { return make_projection_plan(input, labels); },
+        &make_projection_plan,
         nb::arg("input"),
         nb::arg("labels"));
-    m.def("make_join_plan", [](ColumnIndices left, ColumnIndices right) { return make_join_plan(left, right); }, nb::arg("left"), nb::arg("right"));
-    m.def("make_set_plan", [](ColumnIndices left, ColumnIndices right) { return make_set_plan(left, right); }, nb::arg("left"), nb::arg("right"));
+    m.def("make_join_plan", &make_join_plan, nb::arg("left"), nb::arg("right"));
+    m.def("make_set_plan", &make_set_plan, nb::arg("left"), nb::arg("right"));
     m.def(
         "make_select_equal_plan",
-        [](ColumnIndices input, Column left, Column right) { return make_select_equal_plan(input, left, right); },
+        &make_select_equal_plan,
         nb::arg("input"),
         nb::arg("left"),
         nb::arg("right"));
@@ -132,9 +133,9 @@ void bind_binary(nb::module_& m)
             nb::arg("out"),
             nb::arg("workspace"));
     };
-    bind_join("join", [](auto&&... args) { join(args...); }, false);
-    bind_join("semijoin", [](auto&&... args) { semijoin(args...); }, true);
-    bind_join("antijoin", [](auto&&... args) { antijoin(args...); }, true);
+    bind_join("join", &join<L, R>, false);
+    bind_join("semijoin", &semijoin<L, R>, true);
+    bind_join("antijoin", &antijoin<L, R>, true);
     const auto bind_set = [&m](const char* name, auto operation)
     {
         m.def(
@@ -150,8 +151,8 @@ void bind_binary(nb::module_& m)
             nb::arg("plan"),
             nb::arg("out"));
     };
-    bind_set("union", [](auto&&... args) { union_(args...); });
-    bind_set("difference", [](auto&&... args) { difference(args...); });
+    bind_set("union", &union_<L, R>);
+    bind_set("difference", &difference<L, R>);
 }
 
 /// The relations the operations write and the evaluators draw: each a builder with a repository of its own rows.
@@ -176,7 +177,7 @@ void bind_scratch_relations(nb::module_& m)
             nb::arg("columns"))
         .def(
             "initialize",
-            [](ScratchRelation& relation, ColumnIndices columns) { relation.initialize(columns); },
+            &ScratchRelation::initialize,
             nb::arg("columns"))
         .def(
             "rename",
@@ -189,12 +190,10 @@ void bind_scratch_relations(nb::module_& m)
             "Its position in tuple order.")
         .def(
             "erase",
-            [](ScratchRelation& relation, std::span<const ygg::Value> values) { return relation.erase(values); },
+            &ScratchRelation::template erase<std::span<const ygg::Value>>,
             nb::arg("values"))
-        .def("clear", [](ScratchRelation& relation) { relation.clear(); })
-        .def("columns",
-             [](const ScratchRelation& relation)
-             { return urd::Store<urd::sequence<ygg::ColumnLayout>>(relation.view().columns().begin(), relation.view().columns().end()); })
+        .def("clear", &ScratchRelation::clear)
+        .def("columns", [](const ScratchRelation& relation) { return relation.view().columns(); })
         .def("size", [](const ScratchRelation& relation) { return relation.view().rows().size(); })
         .def("arity", [](const ScratchRelation& relation) { return relation.view().columns().size(); })
         .def("empty", [](const ScratchRelation& relation) { return relation.view().rows().size() == 0; })

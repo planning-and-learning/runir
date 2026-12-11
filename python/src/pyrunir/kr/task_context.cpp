@@ -28,27 +28,12 @@ void bind_task_context_for_kind(nb::module_& m, const char* prefix)
 
     nb::class_<TaskContextT>(m, (std::string(prefix) + "TaskContext").c_str())
         .def(nb::new_(&TaskContextT::create), "domain_context"_a, "search_context"_a)
-        .def_prop_ro(
-            "domain_context",
-            [](TaskContextT& self) -> auto& { return *self.domain_context; },
-            nb::rv_policy::reference_internal)
-        .def_prop_ro(
-            "search_context",
-            [](TaskContextT& self) -> auto& { return *self.search_context; },
-            nb::rv_policy::reference_internal)
-        .def_prop_ro(
-            "dl_builder",
-            [](TaskContextT& self) -> auto& { return self.dl_builder; },
-            nb::rv_policy::reference_internal)
-        .def_prop_ro(
-            "dl_denotation_repository",
-            [](TaskContextT& self) -> auto& { return *self.dl_denotation_repository; },
-            nb::rv_policy::reference_internal)
-        .def_prop_ro(
-            "execution_repository",
-            [](TaskContextT& self) -> auto& { return *self.execution_repository; },
-            nb::rv_policy::reference_internal)
-        .def_prop_ro("execution_builder", [](TaskContextT& self) -> auto& { return self.execution_builder; }, nb::rv_policy::reference_internal);
+        .def_ro("domain_context", &TaskContextT::domain_context)
+        .def_ro("search_context", &TaskContextT::search_context)
+        .def_ro("dl_builder", &TaskContextT::dl_builder)
+        .def_ro("dl_denotation_repository", &TaskContextT::dl_denotation_repository)
+        .def_ro("execution_repository", &TaskContextT::execution_repository)
+        .def_ro("execution_builder", &TaskContextT::execution_builder);
 }
 
 }  // namespace

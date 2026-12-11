@@ -59,7 +59,7 @@ void bind_semantics_repositories(nb::module_& m)
                            .def("layer", &DenotationRepository::layer)
                            .def(
                                "relation_repository",
-                               [](DenotationRepository& self) -> auto& { return self.relation_repository(); },
+                               nb::overload_cast<>(&DenotationRepository::relation_repository),
                                nb::rv_policy::reference_internal)
                            .def(
                                "object",

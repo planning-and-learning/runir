@@ -10,6 +10,9 @@
 
 #include <boost/mp11/algorithm.hpp>
 #include <nanobind/stl/pair.h>
+#include <span>
+#include <urd/python/bindings.hpp>
+#include <urd/python/ranges.hpp>
 #include <urd/python/sequences/sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
@@ -48,8 +51,8 @@ void bind_datalog(nb::module_& m)
     term.def_static("variable", &datalog::Term::variable, "variable"_a)
         .def_static("constant", &datalog::Term::constant, "object"_a)
         .def("is_variable", &datalog::Term::is_variable)
-        .def_ro("value", &datalog::Term::value)
-        .def("__eq__", [](const datalog::Term& lhs, const datalog::Term& rhs) { return lhs == rhs; }, nb::is_operator());
+        .def_ro("value", &datalog::Term::value);
+    urd::python::add_comparison(term);
 
     auto comparison = nb::class_<datalog::Comparison>(m, "DatalogComparison", "lhs kind rhs, ordered as uint_t (the largest value is infinity).");
     nb::enum_<datalog::Comparison::Kind>(m, "DatalogComparisonKind")
@@ -58,10 +61,7 @@ void bind_datalog(nb::module_& m)
         .value("LESS", datalog::Comparison::Kind::LESS)
         .value("LESS_EQUAL", datalog::Comparison::Kind::LESS_EQUAL);
     comparison
-        .def(
-            "__init__",
-            [](datalog::Comparison* self, datalog::Comparison::Kind kind, datalog::Term lhs, datalog::Term rhs)
-            { new (self) datalog::Comparison { kind, lhs, rhs }; },
+        .def(nb::init<datalog::Comparison::Kind, datalog::Term, datalog::Term>(),
             "kind"_a,
             "lhs"_a,
             "rhs"_a)
@@ -79,10 +79,7 @@ void bind_datalog(nb::module_& m)
         .value("MIN", datalog::Arithmetic::Operation::MIN)
         .value("MAX", datalog::Arithmetic::Operation::MAX);
     arithmetic
-        .def(
-            "__init__",
-            [](datalog::Arithmetic* self, datalog::Arithmetic::Operation operation, datalog::Term lhs, datalog::Term rhs, ygg::uint_t result)
-            { new (self) datalog::Arithmetic { operation, lhs, rhs, result }; },
+        .def(nb::init<datalog::Arithmetic::Operation, datalog::Term, datalog::Term, ygg::uint_t>(),
             "operation"_a,
             "lhs"_a,
             "rhs"_a,
@@ -109,13 +106,7 @@ void bind_datalog(nb::module_& m)
                                  "DatalogEvaluator",
                                  "Evaluate a program's relations rule by rule (semi-naive), and maintain them under input changes (counting, "
                                  "Delete and Rederive). Its results are drawn from the scratch relations. Static input slots are read once.");
-        cls.def(
-               "__init__",
-               [](E* self,
-                  ygg::FreeScratchRelations& scratch,
-                  datalog::ProgramView program,
-                  const Sequence<datalog::RelationView>& outputs,
-                  const Sequence<size_t>& static_slots) { new (self) E(scratch, program, outputs, static_slots); },
+        cls.def(nb::init<ygg::FreeScratchRelations&, datalog::ProgramView, std::span<const datalog::RelationView>, std::span<const size_t>>(),
                "scratch"_a,
                "program"_a,
                "outputs"_a,
@@ -124,13 +115,13 @@ void bind_datalog(nb::module_& m)
                nb::keep_alive<1, 3>())
             .def(
                 "result",
-                [](const E& evaluator, size_t output) { return evaluator.result(output); },
+                &E::result,
                 "output"_a = 0,
                 nb::keep_alive<0, 1>(),
                 "Borrowed result; the next evaluate, initialize or update invalidates it.")
             .def(
                 "delta",
-                [](const E& evaluator, size_t output) -> const incremental::Delta& { return evaluator.delta(output); },
+                &E::delta,
                 "output"_a = 0,
                 nb::rv_policy::reference_internal)
             .def("memory_usage", &E::memory_usage);
