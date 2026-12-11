@@ -83,7 +83,13 @@ void bind_execution_types(nb::module_& m, const char* prefix)
 
     nb::class_<Environment>(m, (std::string(prefix) + "EvaluationEnvironment").c_str())
         .def(nb::init<runir::kr::TaskContext<Kind>&, ProgramView>(), "task_context"_a, "program"_a, nb::keep_alive<1, 2>(), nb::keep_alive<1, 3>())
-        .def("make_dl_context", nb::overload_cast<StateView>(&Environment::make_dl_context), "program_state"_a, nb::keep_alive<0, 1>(), nb::keep_alive<0, 2>())
+        // A lambda: make_dl_context returns its evaluation policy's context (auto), which GCC cannot deduce through overload_cast.
+        .def(
+            "make_dl_context",
+            [](Environment& self, StateView state) { return self.make_dl_context(state); },
+            "program_state"_a,
+            nb::keep_alive<0, 1>(),
+            nb::keep_alive<0, 2>())
         .def("reset_source", &Environment::reset_source)
         .def("reset_target", &Environment::reset_target)
         .def("dl_caches", &Environment::dl_caches, nb::rv_policy::reference_internal)

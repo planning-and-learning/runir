@@ -87,9 +87,9 @@ public:
 
     [[nodiscard]] RuleVariantView rule() const noexcept { return m_rule; }
 
-    auto& bindings() noexcept { return *m_bindings; }
+    runir::kr::dl::semantics::DenotationElementViewList<Category>& bindings() noexcept { return *m_bindings; }
 
-    [[nodiscard]] const auto& bindings() const noexcept { return *m_bindings; }
+    [[nodiscard]] const runir::kr::dl::semantics::DenotationElementViewList<Category>& bindings() const noexcept { return *m_bindings; }
 
     [[nodiscard]] bool exhausted() const noexcept { return m_position == bindings().size(); }
 
