@@ -36,14 +36,8 @@ inline void bind_query_statistics(nanobind::module_& m)
     using GroundContext = runir::kr::dl::semantics::StateEvaluationContext<tyr::GroundTag>;
     using LiftedContext = runir::kr::dl::semantics::StateEvaluationContext<tyr::LiftedTag>;
     nb::class_<Sampler>(m, "QueryStatisticsSampler")
-        .def(
-            "add",
-            &Sampler::template add<tyr::GroundTag, GroundContext>,
-            nb::arg("context"))
-        .def(
-            "add",
-            &Sampler::template add<tyr::LiftedTag, LiftedContext>,
-            nb::arg("context"))
+        .def("add", &Sampler::template add<tyr::GroundTag, GroundContext>, nb::arg("context"))
+        .def("add", &Sampler::template add<tyr::LiftedTag, LiftedContext>, nb::arg("context"))
         .def("finish",
              [](const Sampler& sampler)
              {

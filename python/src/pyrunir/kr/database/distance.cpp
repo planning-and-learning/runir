@@ -63,13 +63,7 @@ void bind_inputs(nb::class_<incremental::DistanceEvaluator>& evaluator, nb::modu
 void bind_distance(nb::module_& m)
 {
     urd::python::bind_data<DistancePlan>(m);
-    m.def(
-        "make_distance_plan",
-        &make_distance_plan,
-        nb::arg("source_columns"),
-        nb::arg("edge_columns"),
-        nb::arg("target_columns"),
-        nb::arg("distance_column"));
+    m.def("make_distance_plan", &make_distance_plan, nb::arg("source_columns"), nb::arg("edge_columns"), nb::arg("target_columns"), nb::arg("distance_column"));
     m.def("arity", &arity, nb::arg("plan"));
 
     nb::class_<DistanceWorkspace>(m, "DistanceWorkspace", "Scratch storage of distance for one plan's vertex size; reuse one, never concurrently.")

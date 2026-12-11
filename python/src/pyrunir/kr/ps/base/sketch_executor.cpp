@@ -117,22 +117,20 @@ void bind_sketch_executor(nb::module_& m)
             "source_state"_a,
             "target_state"_a);
 
-    m.def(
-        "find_ground_solution",
-        &find_solution<tyr::GroundTag>,
-        nb::call_guard<nb::gil_scoped_release>(),
-        nb::keep_alive<0, 2>(),
-        "task_context"_a,
-        "sketch"_a,
-        "options"_a);
-    m.def(
-        "find_lifted_solution",
-        &find_solution<tyr::LiftedTag>,
-        nb::call_guard<nb::gil_scoped_release>(),
-        nb::keep_alive<0, 2>(),
-        "task_context"_a,
-        "sketch"_a,
-        "options"_a);
+    m.def("find_ground_solution",
+          &find_solution<tyr::GroundTag>,
+          nb::call_guard<nb::gil_scoped_release>(),
+          nb::keep_alive<0, 2>(),
+          "task_context"_a,
+          "sketch"_a,
+          "options"_a);
+    m.def("find_lifted_solution",
+          &find_solution<tyr::LiftedTag>,
+          nb::call_guard<nb::gil_scoped_release>(),
+          nb::keep_alive<0, 2>(),
+          "task_context"_a,
+          "sketch"_a,
+          "options"_a);
 }
 
 }  // namespace runir::kr::ps::base

@@ -15,9 +15,7 @@ namespace runir::kr::uns
 void bind_repository(nb::module_& /*m*/, RepositoryBinding& repository)
 {
     using namespace nb::literals;
-    repository
-        .def(nb::init<runir::kr::dl::ConstructorRepositoryPtr>(),
-             "dl_repository"_a)
+    repository.def(nb::init<runir::kr::dl::ConstructorRepositoryPtr>(), "dl_repository"_a)
         .def("clear", &Repository::clear)
         .def("layer", &Repository::layer)
         .def("dl_repository", &Repository::template get<runir::kr::dl::ConstructorRepository>, nb::rv_policy::reference_internal);

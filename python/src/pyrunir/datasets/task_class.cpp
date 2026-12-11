@@ -39,9 +39,7 @@ void bind_task_class_for_kind(nb::module_& m, const char* prefix)
 
     nb::class_<TaskSearchContextT>(m, (std::string(prefix) + "TaskSearchContext").c_str())  //
         .def(nb::new_(nb::overload_cast<>(&TaskSearchContextT::create)))
-        .def(nb::new_(nb::overload_cast<tyr::planning::TaskPtr<Kind>, ygg::ExecutionContextPtr>(&TaskSearchContextT::create)),
-             "task"_a,
-             "execution_context"_a)
+        .def(nb::new_(nb::overload_cast<tyr::planning::TaskPtr<Kind>, ygg::ExecutionContextPtr>(&TaskSearchContextT::create)), "task"_a, "execution_context"_a)
         .def_rw("task", &TaskSearchContextT::task)
         .def_rw("execution_context", &TaskSearchContextT::execution_context)
         .def_rw("axiom_evaluator", &TaskSearchContextT::axiom_evaluator)

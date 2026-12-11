@@ -39,19 +39,10 @@ void bind_plans(nb::module_& m)
     urd::python::bind_data<SelectEqualPlan>(m);
     urd::python::bind_data<SelectValuePlan>(m);
     urd::python::bind_data<GenericJoinPlan>(m);
-    m.def(
-        "make_projection_plan",
-        &make_projection_plan,
-        nb::arg("input"),
-        nb::arg("labels"));
+    m.def("make_projection_plan", &make_projection_plan, nb::arg("input"), nb::arg("labels"));
     m.def("make_join_plan", &make_join_plan, nb::arg("left"), nb::arg("right"));
     m.def("make_set_plan", &make_set_plan, nb::arg("left"), nb::arg("right"));
-    m.def(
-        "make_select_equal_plan",
-        &make_select_equal_plan,
-        nb::arg("input"),
-        nb::arg("left"),
-        nb::arg("right"));
+    m.def("make_select_equal_plan", &make_select_equal_plan, nb::arg("input"), nb::arg("left"), nb::arg("right"));
     m.def(
         "make_select_value_plan",
         [](ColumnIndices input, Column column, ygg::TypeId type, nb::handle value)
@@ -175,10 +166,7 @@ void bind_scratch_relations(nb::module_& m)
                 self->initialize(columns);
             },
             nb::arg("columns"))
-        .def(
-            "initialize",
-            &ScratchRelation::initialize,
-            nb::arg("columns"))
+        .def("initialize", &ScratchRelation::initialize, nb::arg("columns"))
         .def(
             "rename",
             [](ScratchRelation& relation, ColumnIndices columns) { relation.relation.rename(relation.rows, columns); },
@@ -188,10 +176,7 @@ void bind_scratch_relations(nb::module_& m)
             [](ScratchRelation& relation, std::span<const ygg::Value> values) { return relation.insert(values).first; },
             nb::arg("values"),
             "Its position in tuple order.")
-        .def(
-            "erase",
-            &ScratchRelation::template erase<std::span<const ygg::Value>>,
-            nb::arg("values"))
+        .def("erase", &ScratchRelation::template erase<std::span<const ygg::Value>>, nb::arg("values"))
         .def("clear", &ScratchRelation::clear)
         .def("columns", [](const ScratchRelation& relation) { return relation.view().columns(); })
         .def("size", [](const ScratchRelation& relation) { return relation.view().rows().size(); })

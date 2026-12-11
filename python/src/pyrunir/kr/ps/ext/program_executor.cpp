@@ -113,12 +113,7 @@ void bind_execution_types(nb::module_& m, const char* prefix)
 
     nb::class_<Environment>(m, (std::string(prefix) + "EvaluationEnvironment").c_str())
         .def(nb::init<runir::kr::TaskContext<Kind>&, ProgramView>(), "task_context"_a, "program"_a, nb::keep_alive<1, 2>(), nb::keep_alive<1, 3>())
-        .def(
-            "make_dl_context",
-            &Environment::template make_dl_context<StateView>,
-            "program_state"_a,
-            nb::keep_alive<0, 1>(),
-            nb::keep_alive<0, 2>())
+        .def("make_dl_context", &Environment::template make_dl_context<StateView>, "program_state"_a, nb::keep_alive<0, 1>(), nb::keep_alive<0, 2>())
         .def("reset_source", &Environment::reset_source)
         .def("reset_target", &Environment::reset_target)
         .def("dl_caches", &Environment::dl_caches, nb::rv_policy::reference_internal)
@@ -197,18 +192,8 @@ void bind_execution_types(nb::module_& m, const char* prefix)
             "statistics"_a,
             "emit"_a,
             "stop"_a)
-        .def(
-            "apply_choice",
-            &Expander::template apply_choice<runir::kr::dl::ConceptTag, StateView>,
-            "state"_a,
-            "choice"_a,
-            "statistics"_a)
-        .def(
-            "apply_choice",
-            &Expander::template apply_choice<runir::kr::dl::RoleTag, StateView>,
-            "state"_a,
-            "choice"_a,
-            "statistics"_a)
+        .def("apply_choice", &Expander::template apply_choice<runir::kr::dl::ConceptTag, StateView>, "state"_a, "choice"_a, "statistics"_a)
+        .def("apply_choice", &Expander::template apply_choice<runir::kr::dl::RoleTag, StateView>, "state"_a, "choice"_a, "statistics"_a)
         // A planning successor comes from Python as tyr holds one: a successor's labeled node (its label interned, its state
         // registered), or a step's packed one.
         .def(
@@ -275,20 +260,8 @@ void bind_program_executor(nb::module_& m)
     bind_execution_types<tyr::GroundTag>(m, "Ground");
     bind_execution_types<tyr::LiftedTag>(m, "Lifted");
 
-    m.def(
-        "find_ground_solution",
-        &find_solution<tyr::GroundTag>,
-        nb::call_guard<nb::gil_scoped_release>(),
-        "task_context"_a,
-        "program"_a,
-        "options"_a);
-    m.def(
-        "find_lifted_solution",
-        &find_solution<tyr::LiftedTag>,
-        nb::call_guard<nb::gil_scoped_release>(),
-        "task_context"_a,
-        "program"_a,
-        "options"_a);
+    m.def("find_ground_solution", &find_solution<tyr::GroundTag>, nb::call_guard<nb::gil_scoped_release>(), "task_context"_a, "program"_a, "options"_a);
+    m.def("find_lifted_solution", &find_solution<tyr::LiftedTag>, nb::call_guard<nb::gil_scoped_release>(), "task_context"_a, "program"_a, "options"_a);
 }
 
 }  // namespace runir::kr::ps::ext

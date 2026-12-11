@@ -60,11 +60,7 @@ void bind_datalog(nb::module_& m)
         .value("NOT_EQUAL", datalog::Comparison::Kind::NOT_EQUAL)
         .value("LESS", datalog::Comparison::Kind::LESS)
         .value("LESS_EQUAL", datalog::Comparison::Kind::LESS_EQUAL);
-    comparison
-        .def(nb::init<datalog::Comparison::Kind, datalog::Term, datalog::Term>(),
-            "kind"_a,
-            "lhs"_a,
-            "rhs"_a)
+    comparison.def(nb::init<datalog::Comparison::Kind, datalog::Term, datalog::Term>(), "kind"_a, "lhs"_a, "rhs"_a)
         .def_ro("kind", &datalog::Comparison::kind)
         .def_ro("lhs", &datalog::Comparison::lhs)
         .def_ro("rhs", &datalog::Comparison::rhs);
@@ -78,12 +74,7 @@ void bind_datalog(nb::module_& m)
         .value("DIVIDE", datalog::Arithmetic::Operation::DIVIDE)
         .value("MIN", datalog::Arithmetic::Operation::MIN)
         .value("MAX", datalog::Arithmetic::Operation::MAX);
-    arithmetic
-        .def(nb::init<datalog::Arithmetic::Operation, datalog::Term, datalog::Term, ygg::uint_t>(),
-            "operation"_a,
-            "lhs"_a,
-            "rhs"_a,
-            "result"_a)
+    arithmetic.def(nb::init<datalog::Arithmetic::Operation, datalog::Term, datalog::Term, ygg::uint_t>(), "operation"_a, "lhs"_a, "rhs"_a, "result"_a)
         .def_ro("operation", &datalog::Arithmetic::operation)
         .def_ro("lhs", &datalog::Arithmetic::lhs)
         .def_ro("rhs", &datalog::Arithmetic::rhs)
@@ -107,23 +98,14 @@ void bind_datalog(nb::module_& m)
                                  "Evaluate a program's relations rule by rule (semi-naive), and maintain them under input changes (counting, "
                                  "Delete and Rederive). Its results are drawn from the scratch relations. Static input slots are read once.");
         cls.def(nb::init<ygg::FreeScratchRelations&, datalog::ProgramView, std::span<const datalog::RelationView>, std::span<const size_t>>(),
-               "scratch"_a,
-               "program"_a,
-               "outputs"_a,
-               "static_slots"_a = Sequence<size_t> {},
-               nb::keep_alive<1, 2>(),
-               nb::keep_alive<1, 3>())
-            .def(
-                "result",
-                &E::result,
-                "output"_a = 0,
-                nb::keep_alive<0, 1>(),
-                "Borrowed result; the next evaluate, initialize or update invalidates it.")
-            .def(
-                "delta",
-                &E::delta,
-                "output"_a = 0,
-                nb::rv_policy::reference_internal)
+                "scratch"_a,
+                "program"_a,
+                "outputs"_a,
+                "static_slots"_a = Sequence<size_t> {},
+                nb::keep_alive<1, 2>(),
+                nb::keep_alive<1, 3>())
+            .def("result", &E::result, "output"_a = 0, nb::keep_alive<0, 1>(), "Borrowed result; the next evaluate, initialize or update invalidates it.")
+            .def("delta", &E::delta, "output"_a = 0, nb::rv_policy::reference_internal)
             .def("memory_usage", &E::memory_usage);
         bind_inputs<ygg::FreeRelationBuilderView>(cls);
         bind_inputs<ygg::FreeRelationView>(cls);

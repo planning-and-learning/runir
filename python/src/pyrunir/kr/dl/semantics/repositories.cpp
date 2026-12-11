@@ -57,10 +57,7 @@ void bind_semantics_repositories(nb::module_& m)
                                          { return std::make_shared<DenotationRepository>(planning_domain.repository()); }),
                                 nb::arg("planning_domain"))
                            .def("layer", &DenotationRepository::layer)
-                           .def(
-                               "relation_repository",
-                               nb::overload_cast<>(&DenotationRepository::relation_repository),
-                               nb::rv_policy::reference_internal)
+                           .def("relation_repository", nb::overload_cast<>(&DenotationRepository::relation_repository), nb::rv_policy::reference_internal)
                            .def(
                                "object",
                                [](const DenotationRepository& self, urd::index<tyr::formalism::Object> index) -> tyr::formalism::ObjectView
