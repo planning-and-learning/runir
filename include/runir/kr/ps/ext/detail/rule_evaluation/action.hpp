@@ -121,7 +121,7 @@ public:
                                  for (const ygg::Value value : values)
                                      m_offer.values.push_back(value);
                              });
-            const auto offer = urd::resolve(m_offer, *planning_state.formalism_repository());
+            const auto offer = urd::resolve(m_offer, *planning_state.context().task()->repository());
             const auto actions = search.successor_generator->applicable_actions(
                 planning_node,
                 tyr::planning::ActionBindingFilter<Kind> { .action = tyr::formalism::action_of(offer), .accept = {}, .stop = {} });

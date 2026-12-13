@@ -9,12 +9,14 @@
 #include <fmt/format.h>
 #include <gtest/gtest.h>
 #include <iostream>
+#include <memory>
 #include <runir/datasets/equivalence_graph.hpp>
 #include <runir/datasets/formatter.hpp>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <tyr/planning/tasks/ground/task.hpp>
+#include <tyr/planning/tasks/lifted/task.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -112,6 +114,26 @@ TEST_P(EquivalenceGraphTest, MatchesExpectedProperties)
     {
         EXPECT_EQ(result.state_graph_results.front().graph->num_vertices(), result.graph->num_vertices());
     }
+}
+
+TEST(EquivalenceGraphTest, RetainsStateRepositoriesBeyondTheSearchContexts)
+{
+    const auto check = []<tyr::TaskKind Kind>(datasets::TaskSearchContextPtr<Kind> context)
+    {
+        const auto repository = std::weak_ptr(context->state_repository);
+        auto result = datasets::EquivalenceGraphConstructionResult<Kind> {};
+        {
+            auto colors = datasets::ColorRepository(context->task->domain().repository());
+            auto contexts = datasets::TaskSearchContextList<Kind> { std::move(context) };
+            result = datasets::generate_equivalence_graph(contexts, datasets::EquivalenceGraphGenerationOptions {}, colors);
+        }
+        ASSERT_FALSE(repository.expired());
+        ASSERT_EQ(result.state_graph_results.size(), 1);
+        EXPECT_EQ(result.state_graph_results.front().state_repository, repository.lock());
+    };
+    const auto root = benchmark_path("classical/tests/gripper");
+    check(make_gripper_ground_context());
+    check(make_lifted_context(root / "domain.pddl", root / "test-1.pddl"));
 }
 
 TEST(EquivalenceGraphTest, RejectsUnsupportedPolicyMode)

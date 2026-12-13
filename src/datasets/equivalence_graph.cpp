@@ -325,7 +325,7 @@ auto generate_equivalence_graph(TaskSearchContextList<Kind>& contexts, Policy& p
         const auto result = tyr::planning::astar_eager::find_solution(environment, heuristic, options);
         auto state_graph =
             build_state_graph(context, state_graph_index, *coordinator, event_handler->get_events(), equivalence, representatives, equivalence_edges);
-        state_graph_results.push_back(StateGraphGenerationResult<Kind> { std::move(state_graph), result.status });
+        state_graph_results.push_back(StateGraphGenerationResult<Kind> { std::move(state_graph), result.status, context.state_repository });
     }
 
     return {

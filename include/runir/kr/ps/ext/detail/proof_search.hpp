@@ -70,7 +70,7 @@ ProofStatus depth_first_search(SuccessorExpander<Kind, ExecutionStorage, Evaluat
     auto& search = *task_context->search_context;
     const bool and_backtracking = options.and_backtracking && !options.universal;
     const auto stopwatch = options.max_time ? std::optional<ygg::CountdownWatch>(*options.max_time) : std::nullopt;
-    auto goal_strategy = tyr::planning::ConjunctiveGoalStrategy<Kind>(search.task);
+    auto goal_strategy = tyr::planning::ConjunctiveGoalStrategy<Kind>(search.axiom_evaluator);
     const bool static_goal = goal_strategy.is_static_goal_satisfied(*search.task);
     auto stack = urd::Store<urd::sequence<Frame>> {};
     auto successors = urd::Store<urd::sequence<Step>> {};

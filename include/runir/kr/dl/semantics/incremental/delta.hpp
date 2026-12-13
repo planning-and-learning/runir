@@ -160,7 +160,7 @@ template<tyr::TaskKind Kind,
          RegisterValuesViewConcept TargetRegisters>
 void Delta::assign(const Source& source, SourceRegisters source_registers, const Target& target, TargetRegisters target_registers)
 {
-    const auto* repository = source.formalism_repository().get();
+    const auto* repository = source.context().task()->repository().get();
     if (&source_registers.context().template get<tyr::formalism::Repository>() != repository
         || &target_registers.context().template get<tyr::formalism::Repository>() != repository)
         throw std::invalid_argument("Feature delta requires registers for the same planning task.");

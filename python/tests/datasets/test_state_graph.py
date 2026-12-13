@@ -172,6 +172,25 @@ def test_generate_ground_equivalence_graph_exposes_owned_result_graphs(
     assert list(forward_graph.neighbours(source))
 
 
+def test_equivalence_graph_state_keeps_its_result_alive(ground_gripper_search_context: GroundTaskSearchContext) -> None:
+    options = EquivalenceGraphGenerationOptions()
+    options.state_graph_options = _state_graph_options()
+    contexts = [ground_gripper_search_context]
+    references = sys.getrefcount(contexts)
+    result = generate_ground_equivalence_graph(contexts, options, ColorRepository(ground_gripper_search_context.task))
+    assert sys.getrefcount(contexts) == references
+
+    references = sys.getrefcount(result)
+    graph = result.get_state_graph_result(0).graph
+    state = graph.vertex_value(next(iter(graph.vertices()))).state
+    del graph
+    gc.collect()
+    assert sys.getrefcount(result) > references
+    del state
+    gc.collect()
+    assert sys.getrefcount(result) == references
+
+
 def test_object_graph_color_repository_can_be_reused(ground_gripper_search_context: GroundTaskSearchContext) -> None:
     options = EquivalenceGraphGenerationOptions()
     options.policy_mode = EquivalencePolicyMode.GI

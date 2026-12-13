@@ -57,7 +57,6 @@ void bind_equivalence_graph_generation_for_kind(nb::module_& m, const char* clas
           "contexts"_a,
           "options"_a,
           "color_repository"_a,
-          nb::keep_alive<0, 1>(),
           nb::keep_alive<0, 3>());
 }
 

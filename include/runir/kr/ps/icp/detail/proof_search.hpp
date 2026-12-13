@@ -39,7 +39,7 @@ auto search(const TaskContextPtr<Kind>& task, ProgramView program, const Program
     auto expander = SuccessorExpander<Kind>(task, program);
     const auto initial_node = planning.state_repository->initial_node(*planning.axiom_evaluator);
     const auto initial = expander.initial_state(initial_node.state().unpack());
-    auto goal_strategy = tyr::planning::ConjunctiveGoalStrategy<Kind>(planning.task);
+    auto goal_strategy = tyr::planning::ConjunctiveGoalStrategy<Kind>(planning.axiom_evaluator);
     const auto static_goal = goal_strategy.is_static_goal_satisfied(*planning.task);
     const auto watch = options.max_time ? std::optional<ygg::CountdownWatch>(*options.max_time) : std::nullopt;
     const auto stop = [&]() { return watch && watch->has_finished(); };

@@ -81,7 +81,7 @@ template<tyr::formalism::FactKind Fact>
 template<tyr::TaskKind Kind, tyr::planning::StateBuilderViewConcept<Kind> State>
 void AtomicQueryEvaluator<Fact>::initialize(const State& state)
 {
-    if (!state.formalism_repository()->contains(m_predicate))
+    if (!state.context().task()->repository()->contains(m_predicate))
         throw std::invalid_argument("Incremental atomic query: predicate does not belong to the task repository.");
     m_initialized = false;
     m_result->clear();

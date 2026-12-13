@@ -21,7 +21,7 @@ void on_demand_head(urd::index_view<Query<QueryHeadTag>, C> constructor, Context
 {
     const auto program = constructor.program();
     auto& workspace = context.workspace();
-    auto& feature = workspace.datalog_feature(context.state().formalism_repository(),
+    auto& feature = workspace.datalog_feature(context.state().context().task()->repository(),
                                               constructor.context(),
                                               program.index().value,
                                               [&] { return make_datalog_feature(workspace.scratch(), program); });

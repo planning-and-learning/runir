@@ -159,7 +159,7 @@ auto create_object_graph(tyr::planning::StateBuilderView<Kind> state, ColorRepos
             layer = layer->parent();
         return layer;
     };
-    if (root(state.formalism_repository().get()) != root(&repository.get<tyr::formalism::Repository>()))
+    if (root(state.context().task()->repository().get()) != root(&repository.get<tyr::formalism::Repository>()))
         throw std::invalid_argument("State and ColorRepository use different planning repositories.");
 
     auto context = ObjectGraphConstructionContext(repository);

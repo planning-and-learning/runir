@@ -19,6 +19,7 @@
 #include <tyr/formalism/declarations.hpp>
 #include <tyr/formalism/planning/declarations.hpp>
 #include <tyr/formalism/repository.hpp>
+#include <tyr/planning/declarations.hpp>
 #include <tyr/planning/environments/deterministic/algorithms/declarations.hpp>
 #include <urd/elements/concepts.hpp>
 #include <urd/repr/graphs/csr_graph.hpp>
@@ -138,6 +139,7 @@ struct StateGraphGenerationResult
 {
     std::unique_ptr<StateGraph<Kind>> graph;
     tyr::planning::SearchStatus status = tyr::planning::SearchStatus::IN_PROGRESS;
+    tyr::planning::StateRepositoryPtr<Kind> state_repository;  ///< The vertex labels borrow their states from this repository.
 };
 
 template<tyr::TaskKind Kind>

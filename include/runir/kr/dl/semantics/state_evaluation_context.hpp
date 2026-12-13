@@ -95,7 +95,7 @@ private:
 
     void validate_inputs() const
     {
-        const auto* repository = m_state.formalism_repository().get();
+        const auto* repository = m_state.context().task()->repository().get();
         if (m_arguments && detail::get_formalism_repository(m_arguments->context()) != repository)
             throw std::invalid_argument("Evaluation requires arguments for the same planning task.");
         if (&urd::visit_view(m_registers,
@@ -108,7 +108,7 @@ private:
     /// Retains computed roots in an existing repository while children use reusable storage.
     void select_roots(DenotationCaches& caches, DenotationRepository& repository)
     {
-        if (detail::get_formalism_repository(repository) != m_state.formalism_repository().get())
+        if (detail::get_formalism_repository(repository) != m_state.context().task()->repository().get())
             throw std::invalid_argument("Evaluation requires a result repository for the same planning task.");
         m_caches = &caches;
         m_denotations = { &repository, &repository };
@@ -130,7 +130,7 @@ private:
         m_registers(registers),
         m_arguments(arguments)
     {
-        if (storage.denotation_repository(false).template pointer<tyr::formalism::Repository>() != m_state.formalism_repository())
+        if (storage.denotation_repository(false).template pointer<tyr::formalism::Repository>() != m_state.context().task()->repository())
             throw std::invalid_argument("Evaluation requires a result repository for the same planning task.");
     }
 

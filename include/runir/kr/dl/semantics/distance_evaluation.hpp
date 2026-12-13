@@ -89,7 +89,7 @@ ygg::uint_t on_demand_distance(NumericalView<DistanceTag> constructor, Context& 
         [&]<typename Edges>(Edges edges) -> ygg::uint_t
         {
             auto& feature = context.workspace().distance_feature(
-                context.state().formalism_repository(),
+                context.state().context().task()->repository(),
                 constructor.context(),
                 static_cast<ygg::uint_t>(constructor.index().value),
                 [&]

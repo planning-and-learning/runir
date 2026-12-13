@@ -82,7 +82,7 @@ auto generate_state_graph_result(TaskSearchContext<Kind>& context, const StateGr
 
     const auto result = tyr::planning::astar_eager::find_solution(environment, heuristic, options);
 
-    return { detail::build_state_graph(*event_handler, *context.state_repository), result.status };
+    return { detail::build_state_graph(*event_handler, *context.state_repository), result.status, context.state_repository };
 }
 
 template<tyr::TaskKind Kind>
@@ -93,7 +93,7 @@ template<tyr::TaskKind Kind>
 auto annotate_state_graph(TaskSearchContext<Kind>& context, const StateGraph<Kind>& graph, StateGraphCostMode cost_mode)
     -> std::unique_ptr<AnnotatedStateGraph<Kind>>
 {
-    auto goal_strategy = tyr::planning::ConjunctiveGoalStrategy<Kind>(context.task);
+    auto goal_strategy = tyr::planning::ConjunctiveGoalStrategy<Kind>(context.axiom_evaluator);
     const auto static_goal_satisfied = goal_strategy.is_static_goal_satisfied(*context.task);
     const auto initial_node = context.state_repository->initial_node(*context.axiom_evaluator);
     const auto initial_state = initial_node.state().unpack();
