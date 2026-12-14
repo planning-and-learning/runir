@@ -15,8 +15,8 @@
 #include <cstddef>
 #include <optional>
 #include <ranges>
-#include <runir/kr/database/semantics/incremental/generic_join.hpp>
-#include <runir/kr/database/semantics/incremental/query.hpp>
+#include <runir/kr/datalog/semantics/incremental/generic_join.hpp>
+#include <runir/kr/datalog/semantics/incremental/query.hpp>
 #include <span>
 #include <tuple>
 #include <urd/repr/sequences/sequence.hpp>
@@ -30,9 +30,9 @@ namespace runir::kr::dl::semantics::incremental::detail
 using ObjectIndex = urd::index<tyr::formalism::Object>;
 
 /// A maintained query result with the last update's exact delta.
-struct QueryValue : runir::kr::database::incremental::detail::QueryValue
+struct QueryValue : runir::kr::datalog::incremental::detail::QueryValue
 {
-    using runir::kr::database::incremental::detail::QueryValue::QueryValue;
+    using runir::kr::datalog::incremental::detail::QueryValue::QueryValue;
 
     ygg::FreeScratchRelation& clear()
     {
@@ -65,7 +65,7 @@ struct QueryStaticEvaluator : QueryValue
         this->m_delta.clear();
     }
 
-    void update(EvaluationGraph<Kind>&, const Delta&, runir::kr::database::Workspace&) {}
+    void update(EvaluationGraph<Kind>&, const Delta&, runir::kr::datalog::Workspace&) {}
 };
 
 template<tyr::TaskKind Kind, tyr::formalism::FactKind Fact>
@@ -77,7 +77,7 @@ struct QueryAtomicEvaluator : AtomicQueryEvaluator<Fact>
     void initialize(EvaluationGraph<Kind>&, Context& context)
     { AtomicQueryEvaluator<Fact>::template initialize<Kind>(context.state()); }
 
-    void update(EvaluationGraph<Kind>&, const Delta& delta, runir::kr::database::Workspace&)
+    void update(EvaluationGraph<Kind>&, const Delta& delta, runir::kr::datalog::Workspace&)
     {
         if constexpr (std::same_as<Fact, tyr::formalism::FluentTag>)
             AtomicQueryEvaluator<Fact>::update(delta.added.fluent_atoms, delta.removed.fluent_atoms);
@@ -87,26 +87,26 @@ struct QueryAtomicEvaluator : AtomicQueryEvaluator<Fact>
 };
 
 template<tyr::TaskKind Kind>
-struct QueryProjectionEvaluator : runir::kr::database::incremental::ProjectionEvaluator
+struct QueryProjectionEvaluator : runir::kr::datalog::incremental::ProjectionEvaluator
 {
     QueryEvaluationIndex argument;
 
-    QueryProjectionEvaluator(ygg::FreeScratchRelations& scratch, QueryEvaluationIndex argument_, const urd::data<runir::kr::database::ProjectionPlan>& plan) :
-        runir::kr::database::incremental::ProjectionEvaluator(scratch, plan),
+    QueryProjectionEvaluator(ygg::FreeScratchRelations& scratch, QueryEvaluationIndex argument_, const urd::data<runir::kr::datalog::ProjectionPlan>& plan) :
+        runir::kr::datalog::incremental::ProjectionEvaluator(scratch, plan),
         argument(argument_)
     {
     }
 
     template<StateEvaluationContextConcept<Kind> Context>
     void initialize(EvaluationGraph<Kind>& graph, Context& context)
-    { runir::kr::database::incremental::ProjectionEvaluator::initialize(graph.result(argument), context.workspace().database_workspace()); }
+    { runir::kr::datalog::incremental::ProjectionEvaluator::initialize(graph.result(argument), context.workspace().database_workspace()); }
 
-    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::database::Workspace& workspace)
-    { runir::kr::database::incremental::ProjectionEvaluator::update(graph.change(argument).change(), workspace); }
+    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::datalog::Workspace& workspace)
+    { runir::kr::datalog::incremental::ProjectionEvaluator::update(graph.change(argument).change(), workspace); }
 };
 
 template<tyr::TaskKind Kind>
-struct QueryJoinEvaluator : runir::kr::database::incremental::JoinEvaluator
+struct QueryJoinEvaluator : runir::kr::datalog::incremental::JoinEvaluator
 {
     QueryEvaluationIndex lhs;
     QueryEvaluationIndex rhs;
@@ -114,8 +114,8 @@ struct QueryJoinEvaluator : runir::kr::database::incremental::JoinEvaluator
     QueryJoinEvaluator(ygg::FreeScratchRelations& scratch,
                        QueryEvaluationIndex lhs_,
                        QueryEvaluationIndex rhs_,
-                       const urd::data<runir::kr::database::JoinPlan>& plan) :
-        runir::kr::database::incremental::JoinEvaluator(scratch, plan),
+                       const urd::data<runir::kr::datalog::JoinPlan>& plan) :
+        runir::kr::datalog::incremental::JoinEvaluator(scratch, plan),
         lhs(lhs_),
         rhs(rhs_)
     {
@@ -123,21 +123,21 @@ struct QueryJoinEvaluator : runir::kr::database::incremental::JoinEvaluator
 
     template<StateEvaluationContextConcept<Kind> Context>
     void initialize(EvaluationGraph<Kind>& graph, Context& context)
-    { runir::kr::database::incremental::JoinEvaluator::initialize(graph.result(lhs), graph.result(rhs), context.workspace().database_workspace()); }
+    { runir::kr::datalog::incremental::JoinEvaluator::initialize(graph.result(lhs), graph.result(rhs), context.workspace().database_workspace()); }
 
-    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::database::Workspace& workspace)
-    { runir::kr::database::incremental::JoinEvaluator::update(graph.change(lhs).change(), graph.change(rhs).change(), workspace); }
+    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::datalog::Workspace& workspace)
+    { runir::kr::datalog::incremental::JoinEvaluator::update(graph.change(lhs).change(), graph.change(rhs).change(), workspace); }
 };
 
 template<tyr::TaskKind Kind>
-struct QueryGenericJoinEvaluator : runir::kr::database::incremental::GenericJoinEvaluator
+struct QueryGenericJoinEvaluator : runir::kr::datalog::incremental::GenericJoinEvaluator
 {
     urd::Store<urd::sequence<QueryEvaluationIndex>> args;
 
     QueryGenericJoinEvaluator(ygg::FreeScratchRelations& scratch,
                               urd::Store<urd::sequence<QueryEvaluationIndex>> args_,
-                              const urd::data<runir::kr::database::GenericJoinPlan>& plan) :
-        runir::kr::database::incremental::GenericJoinEvaluator(scratch, plan),
+                              const urd::data<runir::kr::datalog::GenericJoinPlan>& plan) :
+        runir::kr::datalog::incremental::GenericJoinEvaluator(scratch, plan),
         args(std::move(args_))
     {
     }
@@ -145,13 +145,13 @@ struct QueryGenericJoinEvaluator : runir::kr::database::incremental::GenericJoin
     template<StateEvaluationContextConcept<Kind> Context>
     void initialize(EvaluationGraph<Kind>& graph, Context&)
     {
-        runir::kr::database::incremental::GenericJoinEvaluator::initialize(
+        runir::kr::datalog::incremental::GenericJoinEvaluator::initialize(
             args | std::views::transform([&](QueryEvaluationIndex arg) { return graph.result(arg); }));
     }
 
-    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::database::Workspace&)
+    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::datalog::Workspace&)
     {
-        runir::kr::database::incremental::GenericJoinEvaluator::update(
+        runir::kr::datalog::incremental::GenericJoinEvaluator::update(
             args | std::views::transform([&](QueryEvaluationIndex arg) { return graph.change(arg).change(); }));
     }
 };
@@ -181,7 +181,7 @@ struct QueryFromDenotationEvaluator : QueryValue
     void initialize(EvaluationGraph<Kind>& graph, Context&)
     { semantics::detail::insert_denotation_rows<Category>(graph.result(argument), this->clear()); }
 
-    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::database::Workspace&)
+    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::datalog::Workspace&)
     {
         this->m_delta.clear();
         const auto& child_delta = graph.change(argument);
@@ -233,7 +233,7 @@ struct QueryFromScalarEvaluator : QueryValue
         this->m_delta.clear();
     }
 
-    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::database::Workspace&)
+    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::datalog::Workspace&)
     {
         this->m_delta.clear();
         const auto next = read(graph);
@@ -298,7 +298,7 @@ struct QuerySetCombinationEvaluator : QueryValue
             evaluate_rows(graph, graph.result(rhs), emit);
     }
 
-    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::database::Workspace&)
+    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::datalog::Workspace&)
     {
         this->m_delta.clear();
         const auto [left_added, left_removed] = graph.change(lhs).change();
@@ -353,7 +353,7 @@ struct QuerySelectionEvaluator : QueryValue
         evaluate_rows(graph.result(argument), [&output](auto row) { ygg::with_values(row, [&output](const auto& values) { output.insert(values); }); });
     }
 
-    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::database::Workspace&)
+    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::datalog::Workspace&)
     {
         this->m_delta.clear();
         const auto [added, removed] = graph.change(argument).change();

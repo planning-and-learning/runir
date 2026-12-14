@@ -1,0 +1,406 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
+#ifndef RUNIR_KR_POLICY_DECLARATIONS_HPP_
+#define RUNIR_KR_POLICY_DECLARATIONS_HPP_
+
+#include "runir/kr/declarations.hpp"
+#include "runir/kr/dl/declarations.hpp"
+#include "runir/kr/dl/semantics/declarations.hpp"
+#include "runir/kr/dl/semantics/register_values_view_concepts.hpp"
+#include "runir/kr/policy/dl/declarations.hpp"
+#include "runir/kr/uns/declarations.hpp"
+
+#include <boost/mp11.hpp>
+#include <concepts>
+#include <cstdint>
+#include <memory>
+#include <string_view>
+#include <tyr/planning/states/state_view_concepts.hpp>
+#include <type_traits>
+#include <urd/elements/concepts.hpp>
+#include <urd/elements/flat_containers_decl.hpp>
+#include <urd/elements/out_of_line.hpp>
+#include <urd/store_decl.hpp>
+
+namespace runir::kr::policy
+{
+
+// Features, conditions and effects
+
+template<typename FeatureTag>
+struct Feature
+{
+    static constexpr std::string_view name = urd::joined_name<"Feature", FeatureTag::name>;
+    using storage = urd::interned;
+};
+
+template<typename FeatureTag>
+struct ConcreteFeature
+{
+    static constexpr std::string_view name = urd::joined_name<"ConcreteFeature", FeatureTag::name>;
+    using storage = urd::interned;
+};
+
+template<typename FeatureTag, typename ObservationTag>
+struct ConcreteCondition
+{
+    static constexpr std::string_view name = urd::joined_name<"ConcreteCondition", FeatureTag::name, ObservationTag::name>;
+    using storage = urd::interned;
+};
+
+template<typename FeatureTag, typename ObservationTag>
+struct ConcreteEffect
+{
+    static constexpr std::string_view name = urd::joined_name<"ConcreteEffect", FeatureTag::name, ObservationTag::name>;
+    using storage = urd::interned;
+};
+
+/// The feature categories a policy names features of.
+using FeatureCategories = boost::mp11::
+    mp_list<runir::kr::dl::ConceptTag, runir::kr::dl::RoleTag, runir::kr::dl::BooleanTag, runir::kr::dl::NumericalTag, runir::kr::policy::dl::QueryFeature>;
+
+/// The features of every category, then their concrete (DL) features.
+using FeatureTypes =
+    boost::mp11::mp_append<boost::mp11::mp_transform<Feature, FeatureCategories>, boost::mp11::mp_transform<ConcreteFeature, FeatureCategories>>;
+
+using ConditionTypes = boost::mp11::mp_list<ConcreteCondition<runir::kr::dl::BooleanTag, runir::kr::policy::dl::Positive>,
+                                            ConcreteCondition<runir::kr::dl::BooleanTag, runir::kr::policy::dl::Negative>,
+                                            ConcreteCondition<runir::kr::dl::NumericalTag, runir::kr::policy::dl::EqualZero>,
+                                            ConcreteCondition<runir::kr::dl::NumericalTag, runir::kr::policy::dl::GreaterZero>>;
+
+using EffectTypes = boost::mp11::mp_list<ConcreteEffect<runir::kr::dl::BooleanTag, runir::kr::policy::dl::Positive>,
+                                         ConcreteEffect<runir::kr::dl::BooleanTag, runir::kr::policy::dl::Negative>,
+                                         ConcreteEffect<runir::kr::dl::BooleanTag, runir::kr::policy::dl::Unchanged>,
+                                         ConcreteEffect<runir::kr::dl::NumericalTag, runir::kr::policy::dl::Increases>,
+                                         ConcreteEffect<runir::kr::dl::NumericalTag, runir::kr::policy::dl::Decreases>,
+                                         ConcreteEffect<runir::kr::dl::NumericalTag, runir::kr::policy::dl::Unchanged>>;
+
+using CoreTypes = boost::mp11::mp_append<FeatureTypes, ConditionTypes, EffectTypes>;
+
+/// A condition or effect: one of the concrete records. Stored as it is, not interned.
+using ConditionVariant = urd::index_variant<ConditionTypes>;
+using ConditionList = urd::Store<urd::sequence<ConditionVariant>, urd::flat>;
+using EffectVariant = urd::index_variant<EffectTypes>;
+using EffectList = urd::Store<urd::sequence<EffectVariant>, urd::flat>;
+
+// Transition evaluation
+
+namespace dl
+{
+template<tyr::TaskKind Kind,
+         tyr::planning::StateBuilderViewConcept<Kind> S = tyr::planning::SharedStateBuilderView<Kind>,
+         runir::kr::dl::semantics::RegisterValuesViewConcept R = runir::kr::dl::semantics::RegisterValuesView>
+class TransitionEvaluationContext;
+}
+
+// Repositories
+
+template<typename Derived, typename RepositoryTypes>
+class BasicRepository;
+
+/// Whether R is a repository of records that names their types (BasicRepository): what the record optimizer and collector
+/// walk (optimization.hpp).
+template<typename R>
+concept RecordRepository = requires { typename R::RepositoryTypes; };
+
+/// A task's records of a program's control that hold no planning state (activations, frames, histories), whatever the
+/// task's kind; its execution repository refers into it (execution_declarations.hpp).
+class ControlRepository;
+using ControlRepositoryPtr = std::shared_ptr<ControlRepository>;
+
+template<tyr::TaskKind Kind>
+class ExecutionRepository;
+
+template<tyr::TaskKind Kind>
+using ExecutionRepositoryPtr = std::shared_ptr<ExecutionRepository<Kind>>;
+
+// Programs: modules over memory states, executed on program states.
+
+/// Whether a rule (its view) leads to a target memory state. Every rule does but the guards (Backtrack, below).
+template<typename RuleView>
+inline constexpr bool transition_rule = true;
+
+/// A named rule of one of the rule kinds (ConcreteRuleTypes, below): what a module lists.
+struct RuleVariant
+{
+    static constexpr auto name = "RuleVariant";
+    using storage = urd::interned;
+};
+
+struct MemoryState
+{
+    static constexpr auto name = "MemoryState";
+    using storage = urd::interned;
+};
+
+struct ModuleSymbol
+{
+    static constexpr auto name = "ModuleSymbol";
+    using storage = urd::interned;
+};
+
+/// The labels of its proof graphs' vertices and edges (records: data<...>, the graph's elements).
+template<tyr::TaskKind Kind>
+struct ProgramProofVertexLabel
+{
+    static constexpr std::string_view name = urd::joined_name<"ProgramProofVertexLabel", Kind::name>;
+    using storage = urd::interned;
+};
+
+struct ProgramProofEdgeLabel
+{
+    static constexpr auto name = "ProgramProofEdgeLabel";
+    using storage = urd::interned;
+};
+
+
+struct OrderTerm
+{
+    using storage = urd::interned;
+    static constexpr auto name = "OrderTerm";
+};
+
+enum class OrderDirection : std::uint8_t
+{
+    MIN,
+    MAX,
+};
+
+/// Its name as a program writes it: what it is formatted and serialized as.
+constexpr std::string_view to_string(OrderDirection direction) noexcept { return direction == OrderDirection::MIN ? "min" : "max"; }
+
+// Indexical rules (docs/concept-policies.rst)
+
+/// A concept rule's test of an object's membership in a concept feature in the source state.
+struct XCondition
+{
+    using storage = urd::interned;
+    static constexpr auto name = "XCondition";
+};
+
+/// A concept rule's test of a change of an object's membership in a concept feature across the transition.
+struct XEffect
+{
+    using storage = urd::interned;
+    static constexpr auto name = "XEffect";
+};
+
+/// `(:prec before after)` of a module's `:reset-spo`: a change of `after` clears `before`'s history.
+struct ResetPair
+{
+    using storage = urd::interned;
+    static constexpr auto name = "ResetPair";
+};
+
+enum class ConditionOperation : std::uint8_t
+{
+    BELONGS,
+    NOT_BELONGS
+};
+
+enum class EffectOperation : std::uint8_t
+{
+    ENTER,
+    EXIT
+};
+
+constexpr std::string_view to_string(ConditionOperation operation) noexcept { return operation == ConditionOperation::BELONGS ? "belongs" : "not-belongs"; }
+
+constexpr std::string_view to_string(EffectOperation operation) noexcept { return operation == EffectOperation::ENTER ? "enter" : "exit"; }
+
+// Rules
+
+/// A policy rule: exactly one planning transition (s, s') whose source satisfies its conditions and whose pair
+/// satisfies its effects (none: any transition).
+struct PolicyTag
+{
+    static constexpr auto name = "Policy";
+    static constexpr auto keyword = "policy";
+};
+
+/// A control rule: a memory move without a planning step, where its conditions hold.
+struct ControlTag
+{
+    static constexpr auto name = "Control";
+    static constexpr auto keyword = "control";
+};
+
+template<runir::kr::dl::CategoryTag CategoryT>
+struct LoadTag
+{
+    static constexpr std::string_view name = urd::joined_name<"Load", CategoryT::name>;
+    using Category = CategoryT;
+    static constexpr auto keyword = "load";
+};
+
+template<runir::kr::dl::CategoryTag CategoryT>
+struct ChooseTag
+{
+    static constexpr std::string_view name = urd::joined_name<"Choose", CategoryT::name>;
+    using Category = CategoryT;
+    static constexpr auto keyword = "choose";
+};
+
+struct DoTag
+{
+    static constexpr auto name = "Do";
+    static constexpr auto keyword = "do";
+};
+
+struct ActionTag
+{
+    static constexpr auto name = "Action";
+    static constexpr auto keyword = "action";
+};
+
+struct CallTag
+{
+    static constexpr auto name = "Call";
+    static constexpr auto keyword = "call";
+};
+
+struct BacktrackTag
+{
+    static constexpr auto name = "Backtrack";
+    static constexpr auto keyword = "backtrack";
+};
+
+/// A concept rule: one planning transition by an action schema, its original parameters bound by position, with
+/// membership tests (`:xconditions`, `:xeffects`) and history admission (docs/concept-policies.rst).
+struct CruleTag
+{
+    static constexpr auto name = "Crule";
+    static constexpr auto keyword = "crule";
+};
+
+template<typename T>
+concept BindingRuleKind = std::same_as<T, LoadTag<runir::kr::dl::ConceptTag>> || std::same_as<T, LoadTag<runir::kr::dl::RoleTag>>
+                          || std::same_as<T, ChooseTag<runir::kr::dl::ConceptTag>> || std::same_as<T, ChooseTag<runir::kr::dl::RoleTag>>;
+
+template<typename T>
+concept RuleKind = BindingRuleKind<T> || std::same_as<T, PolicyTag> || std::same_as<T, ControlTag> || std::same_as<T, DoTag> || std::same_as<T, CallTag>
+                   || std::same_as<T, ActionTag> || std::same_as<T, BacktrackTag> || std::same_as<T, CruleTag>;
+
+/// A rule that leads to a target memory state: every rule but a Backtrack guard, which has none (docs/proof-search.rst).
+template<typename T>
+concept TransitionRuleKind = RuleKind<T> && !std::same_as<T, BacktrackTag>;
+
+/// A rule with effects: the binding rules, Policy, Do, Action and Crule.
+template<typename T>
+concept EffectRuleKind =
+    BindingRuleKind<T> || std::same_as<T, PolicyTag> || std::same_as<T, DoTag> || std::same_as<T, ActionTag> || std::same_as<T, CruleTag>;
+
+/// DL category bound by a rule tag.
+template<BindingRuleKind Tag>
+using RuleCategoryFor = typename Tag::Category;
+
+template<RuleKind Kind>
+struct Rule
+{
+    static constexpr std::string_view name = urd::joined_name<"Rule", Kind::name>;
+    using storage = urd::interned;
+};
+
+struct Module
+{
+    using storage = urd::interned;
+    static constexpr auto name = "Module";
+};
+
+struct Program
+{
+    using storage = urd::interned;
+    static constexpr auto name = "Program";
+};
+
+using LoadRuleTypes = boost::mp11::mp_list<Rule<LoadTag<runir::kr::dl::ConceptTag>>, Rule<LoadTag<runir::kr::dl::RoleTag>>>;
+using ChooseRuleTypes = boost::mp11::mp_list<Rule<ChooseTag<runir::kr::dl::ConceptTag>>, Rule<ChooseTag<runir::kr::dl::RoleTag>>>;
+using ConcreteRuleTypes = boost::mp11::mp_append<LoadRuleTypes,
+                                                 boost::mp11::mp_transform<Rule, boost::mp11::mp_list<PolicyTag, ControlTag, DoTag, CallTag>>,
+                                                 ChooseRuleTypes,
+                                                 boost::mp11::mp_transform<Rule, boost::mp11::mp_list<ActionTag, BacktrackTag, CruleTag>>>;
+using RuleTypes = boost::mp11::mp_append<boost::mp11::mp_list<RuleVariant>, ConcreteRuleTypes>;
+/// A call rule's argument: a feature of any category.
+using CallArgument =
+    urd::index_variant<boost::mp11::mp_transform<Feature, runir::kr::dl::CategoryTags>>;
+using ProgramTypes = boost::mp11::mp_list<MemoryState, ModuleSymbol, Module, Program, OrderTerm>;
+using IndexicalTypes = boost::mp11::mp_list<XCondition, XEffect>;
+/// Its kinds: the policy language's, and the unsolvability classifiers' (uns/declarations.hpp).
+using RepositoryTypes =
+    boost::mp11::mp_append<CoreTypes, RuleTypes, ProgramTypes, IndexicalTypes, runir::kr::uns::ClassifierTypes>;
+/// The policy language's records (repository.hpp).
+class Repository;
+using RepositoryPtr = std::shared_ptr<Repository>;
+
+template<typename FeatureTag>
+using FeatureView = urd::index_view<Feature<FeatureTag>, Repository>;
+
+using ConceptRegisterView = urd::index_view<runir::kr::dl::Register<runir::kr::dl::ConceptTag>, runir::kr::dl::ConstructorRepository>;
+using RoleRegisterView = urd::index_view<runir::kr::dl::Register<runir::kr::dl::RoleTag>, runir::kr::dl::ConstructorRepository>;
+using OrderTermView = urd::index_view<OrderTerm, Repository>;
+using MemoryStateView = urd::index_view<MemoryState, Repository>;
+using ModuleSymbolView = urd::index_view<ModuleSymbol, Repository>;
+using ModuleView = urd::index_view<Module, Repository>;
+using ProgramView = urd::index_view<Program, Repository>;
+using XConditionView = urd::index_view<XCondition, Repository>;
+using XEffectView = urd::index_view<XEffect, Repository>;
+using ResetPairView = urd::borrowed_view<ResetPair, Repository>;
+using RuleVariantView = urd::index_view<RuleVariant, Repository>;
+
+template<RuleKind Kind>
+using RuleView = urd::index_view<Rule<Kind>, Repository>;
+
+/// The kind of a rule, or of its view.
+template<typename T>
+struct rule_kind;
+
+template<RuleKind Kind>
+struct rule_kind<Rule<Kind>>
+{
+    using type = Kind;
+};
+
+template<RuleKind Kind, typename C>
+struct rule_kind<urd::index_view<Rule<Kind>, C>>
+{
+    using type = Kind;
+};
+
+template<typename T>
+using rule_kind_t = typename rule_kind<std::remove_cvref_t<T>>::type;
+
+template<typename R>
+concept LoadRuleView = std::same_as<R, RuleView<LoadTag<runir::kr::dl::ConceptTag>>> || std::same_as<R, RuleView<LoadTag<runir::kr::dl::RoleTag>>>;
+
+template<typename R>
+concept ChooseRuleView = std::same_as<R, RuleView<ChooseTag<runir::kr::dl::ConceptTag>>> || std::same_as<R, RuleView<ChooseTag<runir::kr::dl::RoleTag>>>;
+
+template<typename R>
+concept BindingRuleView = LoadRuleView<R> || ChooseRuleView<R>;
+
+/// The guards: a Backtrack rule leads to no target memory state.
+template<RuleKind Kind, typename C>
+inline constexpr bool transition_rule<urd::index_view<Rule<Kind>, C>> = TransitionRuleKind<Kind>;
+
+}  // namespace runir::kr::policy
+
+namespace runir::kr::policy::dl
+{
+
+using BooleanFeatureView = urd::index_view<runir::kr::policy::Feature<runir::kr::dl::BooleanTag>, Repository>;
+using NumericalFeatureView = urd::index_view<runir::kr::policy::Feature<runir::kr::dl::NumericalTag>, Repository>;
+using QueryFeatureView = urd::index_view<runir::kr::policy::Feature<runir::kr::policy::dl::QueryFeature>, Repository>;
+
+}  // namespace runir::kr::policy::dl
+
+/// The repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in
+/// src/kr/policy/formatter_{0,1}.cpp: a source writing or comparing a record calls them instead of compiling them for every record
+/// below it (urd/elements/out_of_line.hpp).
+template<>
+struct urd::out_of_line<runir::kr::policy::Repository>
+{
+    using kinds = runir::kr::policy::RepositoryTypes;
+};
+
+#endif

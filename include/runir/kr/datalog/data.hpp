@@ -1,0 +1,226 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
+#ifndef RUNIR_KR_DATALOG_DATA_HPP_
+#define RUNIR_KR_DATALOG_DATA_HPP_
+
+#include "runir/kr/datalog/declarations.hpp"
+#include "runir/kr/datalog/formatter.hpp"
+
+#include <cstddef>
+#include <span>
+#include <string_view>
+#include <urd/elements/flat_containers.hpp>
+#include <urd/elements/index.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
+#include <urd/store.hpp>
+#include <utility>
+
+namespace urd
+{
+template<>
+struct data<runir::kr::datalog::Relation>
+{
+    urd::key<runir::kr::datalog::Relation> index;
+    /// A derived relation's id is its relation in the compiled program.
+    size_t id = 0;
+    size_t arity = 0;
+    /// Whether it is an input relation, read from input slot `input_slot`; a cleared record is derived.
+    bool input = false;
+    size_t input_slot = 0;
+    urd::flat_string name;
+    /// A derived relation whose last column is a weight: per row of the other columns, the least derivable weight.
+    bool weighted = false;
+
+    data() = default;
+
+    data(size_t id_, size_t arity_, bool input_, size_t input_slot_, urd::flat_string name_, bool weighted_) :
+        id(id_),
+        arity(arity_),
+        input(input_),
+        input_slot(input_slot_),
+        name(std::move(name_)),
+        weighted(weighted_)
+    {
+    }
+
+    data(const data& other) = delete;
+    data& operator=(const data& other) = delete;
+    data(data&& other) noexcept = default;
+    data& operator=(data&& other) noexcept = default;
+    ~data() = default;
+
+    static constexpr auto fields() noexcept
+    {
+        return urd::Fields<urd::field<"id", &data::id>,
+                           urd::field<"arity", &data::arity>,
+                           urd::field<"input", &data::input>,
+                           urd::field<"input_slot", &data::input_slot>,
+                           urd::field<"name", &data::name>,
+                           urd::field<"weighted", &data::weighted>> {};
+    }
+
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+
+    [[nodiscard]] urd::key<runir::kr::datalog::Relation> key() const noexcept { return urd::key<runir::kr::datalog::Relation>(index); }
+};
+
+template<>
+struct data<runir::kr::datalog::Atom>
+{
+    urd::key<runir::kr::datalog::Atom> index;
+    urd::index<runir::kr::datalog::Relation> relation;
+    urd::Store<urd::sequence<runir::kr::datalog::Term>, urd::flat> terms;
+
+    data() = default;
+
+    data(urd::index<runir::kr::datalog::Relation> relation_, urd::Store<urd::sequence<runir::kr::datalog::Term>, urd::flat> terms_) :
+        relation(relation_),
+        terms(std::move(terms_))
+    {
+    }
+
+    data(const data& other) = delete;
+    data& operator=(const data& other) = delete;
+    data(data&& other) = default;
+    data& operator=(data&& other) = default;
+    ~data() = default;
+
+    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"relation", &data::relation>, urd::field<"terms", &data::terms>> {}; }
+
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+
+    [[nodiscard]] urd::key<runir::kr::datalog::Atom> key() const noexcept { return urd::key<runir::kr::datalog::Atom>(index); }
+};
+
+template<>
+struct data<runir::kr::datalog::Aggregate>
+{
+    urd::key<runir::kr::datalog::Aggregate> index;
+    runir::kr::datalog::AggregateFunction function = runir::kr::datalog::AggregateFunction::COUNT;
+    /// The variable that receives the aggregate, fresh in the enclosing rule.
+    ygg::uint_t result = 0;
+    /// The aggregated variable of SUM, MIN and MAX; COUNT counts the body's distinct variable assignments.
+    ygg::uint_t value = 0;
+    urd::Store<urd::sequence<urd::index<runir::kr::datalog::Atom>>, urd::flat> atoms;
+    urd::Store<urd::sequence<urd::index<runir::kr::datalog::Atom>>, urd::flat> negated;
+    urd::Store<urd::sequence<runir::kr::datalog::Comparison>, urd::flat> comparisons;
+    /// In order; each may read the atoms' variables and the earlier results.
+    urd::Store<urd::sequence<runir::kr::datalog::Arithmetic>, urd::flat> arithmetic;
+
+    data() = default;
+
+    data(runir::kr::datalog::AggregateFunction function_,
+         ygg::uint_t result_,
+         ygg::uint_t value_,
+         urd::Store<urd::sequence<urd::index<runir::kr::datalog::Atom>>, urd::flat> atoms_,
+         urd::Store<urd::sequence<urd::index<runir::kr::datalog::Atom>>, urd::flat> negated_,
+         urd::Store<urd::sequence<runir::kr::datalog::Comparison>, urd::flat> comparisons_,
+         urd::Store<urd::sequence<runir::kr::datalog::Arithmetic>, urd::flat> arithmetic_) :
+        function(function_),
+        result(result_),
+        value(value_),
+        atoms(std::move(atoms_)),
+        negated(std::move(negated_)),
+        comparisons(std::move(comparisons_)),
+        arithmetic(std::move(arithmetic_))
+    {
+    }
+
+    data(const data& other) = delete;
+    data& operator=(const data& other) = delete;
+    data(data&& other) = default;
+    data& operator=(data&& other) = default;
+    ~data() = default;
+
+    static constexpr auto fields() noexcept
+    {
+        return urd::Fields<urd::field<"function", &data::function>,
+                           urd::field<"result", &data::result>,
+                           urd::field<"value", &data::value>,
+                           urd::field<"atoms", &data::atoms>,
+                           urd::field<"negated", &data::negated>,
+                           urd::field<"comparisons", &data::comparisons>,
+                           urd::field<"arithmetic", &data::arithmetic>> {};
+    }
+
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+
+    [[nodiscard]] urd::key<runir::kr::datalog::Aggregate> key() const noexcept { return urd::key<runir::kr::datalog::Aggregate>(index); }
+};
+
+template<>
+struct data<runir::kr::datalog::Rule>
+{
+    urd::key<runir::kr::datalog::Rule> index;
+    urd::index<runir::kr::datalog::Atom> head;
+    urd::Store<urd::sequence<urd::index<runir::kr::datalog::Atom>>, urd::flat> atoms;
+    urd::Store<urd::sequence<urd::index<runir::kr::datalog::Atom>>, urd::flat> negated;
+    urd::Store<urd::sequence<runir::kr::datalog::Comparison>, urd::flat> comparisons;
+    urd::Store<urd::sequence<urd::index<runir::kr::datalog::Aggregate>>, urd::flat> aggregates;
+    /// In order, after the aggregates; each may read the variables bound before it.
+    urd::Store<urd::sequence<runir::kr::datalog::Arithmetic>, urd::flat> arithmetic;
+
+    data() = default;
+
+    data(urd::index<runir::kr::datalog::Atom> head_,
+         urd::Store<urd::sequence<urd::index<runir::kr::datalog::Atom>>, urd::flat> atoms_,
+         urd::Store<urd::sequence<urd::index<runir::kr::datalog::Atom>>, urd::flat> negated_,
+         urd::Store<urd::sequence<runir::kr::datalog::Comparison>, urd::flat> comparisons_,
+         urd::Store<urd::sequence<urd::index<runir::kr::datalog::Aggregate>>, urd::flat> aggregates_,
+         urd::Store<urd::sequence<runir::kr::datalog::Arithmetic>, urd::flat> arithmetic_) :
+        head(head_),
+        atoms(std::move(atoms_)),
+        negated(std::move(negated_)),
+        comparisons(std::move(comparisons_)),
+        aggregates(std::move(aggregates_)),
+        arithmetic(std::move(arithmetic_))
+    {
+    }
+
+    data(const data& other) = delete;
+    data& operator=(const data& other) = delete;
+    data(data&& other) = default;
+    data& operator=(data&& other) = default;
+    ~data() = default;
+
+    static constexpr auto fields() noexcept
+    {
+        return urd::Fields<urd::field<"head", &data::head>,
+                           urd::field<"atoms", &data::atoms>,
+                           urd::field<"negated", &data::negated>,
+                           urd::field<"comparisons", &data::comparisons>,
+                           urd::field<"aggregates", &data::aggregates>,
+                           urd::field<"arithmetic", &data::arithmetic>> {};
+    }
+
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+
+    [[nodiscard]] urd::key<runir::kr::datalog::Rule> key() const noexcept { return urd::key<runir::kr::datalog::Rule>(index); }
+};
+
+template<>
+struct data<runir::kr::datalog::Program>
+{
+    urd::key<runir::kr::datalog::Program> index;
+    urd::Store<urd::sequence<urd::index<runir::kr::datalog::Rule>>, urd::flat> rules;
+
+    data() = default;
+
+    data(urd::Store<urd::sequence<urd::index<runir::kr::datalog::Rule>>, urd::flat> rules_) : rules(std::move(rules_)) {}
+
+    data(const data& other) = delete;
+    data& operator=(const data& other) = delete;
+    data(data&& other) = default;
+    data& operator=(data&& other) = default;
+    ~data() = default;
+
+    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"rules", &data::rules>> {}; }
+
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+
+    [[nodiscard]] urd::key<runir::kr::datalog::Program> key() const noexcept { return urd::key<runir::kr::datalog::Program>(index); }
+};
+}  // namespace urd
+
+#endif

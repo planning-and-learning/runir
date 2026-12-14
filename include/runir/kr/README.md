@@ -1,42 +1,36 @@
 # Template dimensions
 
 Runir separates the policy representation from the language used to express its
-features. A policy family selects the policy vocabulary and its execution
-semantics. All policy families share one DL constructor set; each language's
+features. One policy language (`policy`) holds the features, conditions,
+effects, rules, modules and programs, and its repository also holds the
+unsolvability classifiers (`uns`). Both share one DL constructor set; each
 parser rejects the constructors it does not support.
 
-## Policy family and feature language
+## Features and feature language
 
-The tags are declared in [declarations.hpp](declarations.hpp).
-[PsFamilyTraits](ps/family_traits.hpp) specifies each policy family's feature
-categories and condition/effect types.
+The policy records are declared in [declarations.hpp](policy/declarations.hpp),
+which lists the feature categories (`FeatureCategories`) and the condition and
+effect types (`ConditionTypes`, `EffectTypes`).
 
-| Policy family | Representation | Named feature categories |
+| Language | Representation | Named feature categories |
 | --- | --- | --- |
-| `BaseFamilyTag` | Sketches (`ps::base`) | Boolean, numerical |
-| `ExtFamilyTag` | Module programs (`ps::ext`) | Concept, role, Boolean, numerical, query |
-| `IcpFamilyTag` | Indexical concept policies (`ps::icp`) | Concept, role, Boolean, numerical, query |
-| `UnsFamilyTag` | Unsolvability classifiers (`uns`) | Boolean |
+| Policies | Module programs (`policy`) | Concept, role, Boolean, numerical, query |
+| Unsolvability classifiers | DNFs over Boolean features (`uns`) | Boolean |
 
-`UnsFamilyTag` participates in the shared feature infrastructure but does not
-define another policy executor. Its condition and effect inventories are empty.
-Its Boolean features may contain numerical, concept, and role expressions.
-
-ICP shares the Ext feature categories while retaining its own policy types,
-repository, rules, and execution history. Sharing DL expressions does not imply
-sharing an execution model or a particular repository instance.
+A classifier's Boolean features are the policy language's, in the same
+repository; they may contain numerical, concept, and role expressions.
 
 At the policy layer, the main feature types are:
 
 ```cpp
-ps::Feature<Family, FeatureTag>
-ps::ConcreteFeature<Family, FeatureTag>
+policy::Feature<FeatureTag>
+policy::ConcreteFeature<FeatureTag>
 ```
 
 `Feature` wraps the concrete feature. There is one feature language: its
 expressions include DL constructors and relational queries.
 
-[FeatureExpression](ps/dl/feature_data.hpp) maps a concrete feature to an expression:
+[FeatureExpression](policy/dl/feature_data.hpp) maps a concrete feature to an expression:
 
 | Policy `FeatureTag` | Expression type in `kr::dl` |
 | --- | --- |
@@ -44,15 +38,10 @@ expressions include DL constructors and relational queries.
 | `kr::dl::RoleTag` | `Constructor<RoleTag>` |
 | `kr::dl::BooleanTag` | `Constructor<BooleanTag>` |
 | `kr::dl::NumericalTag` | `Constructor<NumericalTag>` |
-| `ps::dl::QueryFeature` | `Query<>` |
+| `policy::dl::QueryFeature` | `Query<>` |
 
-This mapping describes expression types; the policy family inventory determines
-which named features belong in its default repository. Generic records and views
-are constrained by their semantics, not by that inventory. For example, a Base
-role feature or an Uns numerical feature can be stored in a custom repository
-with the DL repository. DL feature categories and valid condition/effect
-observation pairs have explicit concepts; the storage context `C` remains
-generic.
+DL feature categories and valid condition/effect observation pairs have explicit
+concepts; the storage context `C` of a view remains generic.
 
 ## Category and constructor
 
@@ -64,9 +53,7 @@ comparisons.
 
 | Language | Registers | Call arguments |
 | --- | --- | --- |
-| Module programs (`ps::ext`) | yes | yes |
-| Indexical concept policies (`ps::icp`) | yes | no |
-| Sketches (`ps::base`) | no | no |
+| Module programs (`policy`) | yes | yes |
 | Unsolvability classifiers (`uns`) | no | no |
 
 Every language accepts the other constructors. A rejected constructor is a parse
@@ -95,29 +82,24 @@ the generated constructors into the DL repository.
 
 ## Evaluation and storage
 
-State evaluation is independent of the policy family; transition evaluation uses
-the policy family:
-
 ```cpp
-// Type composition for a lifted ICP numerical feature.
+// Type composition for a lifted policy numerical feature.
 namespace kr = runir::kr;
-using Family = kr::IcpFamilyTag;
 
-using Feature = kr::ps::ConcreteFeature<Family, kr::dl::NumericalTag>;
+using Feature = kr::policy::ConcreteFeature<kr::dl::NumericalTag>;
 using StateContext = kr::dl::semantics::StateEvaluationContext<tyr::LiftedTag>;
-using TransitionContext = kr::ps::dl::TransitionEvaluationContext<Family, tyr::LiftedTag>;
+using TransitionContext = kr::policy::dl::TransitionEvaluationContext<tyr::LiftedTag>;
 ```
 
-[TransitionEvaluationContext](ps/dl/transition_evaluation_context.hpp) contains
+[TransitionEvaluationContext](policy/dl/transition_evaluation_context.hpp) contains
 source and target state contexts borrowing separate caches. A state context can
 carry register values and call arguments; evaluating a register or argument
-expression without them throws. ICP history belongs to policy execution, not to
-the DL context.
+expression without them throws. The histories of indexical modules belong to policy
+execution, not to the DL context.
 
-[BasicRepository](ps/repository.hpp) refers to a DL repository; a
-[DomainContext](domain_context.hpp) shares one DL repository between all
-languages. Its policy storage combines the shared feature inventory with the
-family's rules and program types.
+The [policy repository](policy/repository.hpp) refers to a DL repository; a
+[DomainContext](domain_context.hpp) holds one policy repository over the
+domain's DL repository.
 
 The index/data/view pattern is a separate representation choice:
 
@@ -126,19 +108,17 @@ The index/data/view pattern is a separate representation choice:
 - `urd::data<T>` is its stored record.
 - `urd::index_view<T, C>` combines the handle with a repository context.
 
-The view parameter `C` identifies the storage context; it is not another policy
-or feature-language dimension.
+The view parameter `C` identifies the storage context; it is not a feature-language
+dimension.
 
 ## Other tag parameters
 
 | Parameter | Purpose |
 | --- | --- |
-| `tyr::TaskKind Kind` | Selects ground or lifted planning (`GroundTag`, `LiftedTag`), independently of the policy family. |
+| `tyr::TaskKind Kind` | Selects ground or lifted planning (`GroundTag`, `LiftedTag`). |
 | `tyr::formalism::FactKind` | Selects static, fluent, or derived facts for atomic state/goal constructors. Compound-expression staticness is tracked by `is_static()`, not by a separate template family. |
 | `ObservationTag` | Selects Boolean or numerical conditions/effects, such as `Positive`, `EqualZero`, or `Decreases`. Valid pairs depend on the feature category and condition/effect inventory. |
-| Rule tag | Selects a family's concrete rule body. Shared feature types do not imply shared rule semantics. |
+| Rule tag | Selects a concrete rule body (`policy::Rule<Kind>`). |
 
-Use the weakest constraint required by the implementation: a default
-repository's inventory does not define every valid generic instantiation.
-Family-specific data and execution behavior remain specialized where their
-semantics differ.
+Use the weakest constraint required by the implementation: the repository's
+inventory does not define every valid generic instantiation.

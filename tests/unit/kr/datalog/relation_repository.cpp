@@ -1,0 +1,938 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
+#include "query_helpers.hpp"
+#include "runir/kr/datalog/semantics/operations.hpp"
+#include "runir/kr/datalog/semantics/relation_view.hpp"
+
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <cista/serialization.h>
+#include <cmath>
+#include <concepts>
+#include <cstring>
+#include <gtest/gtest.h>
+#include <iterator>
+#include <limits>
+#include <optional>
+#include <ranges>
+#include <span>
+#include <stdexcept>
+#include <string>
+#include <tuple>
+#include <type_traits>
+#include <urd/elements/equal_to.hpp>
+#include <urd/elements/hash.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
+#include <utility>
+#include <yggdrasil/formalism/free_relations.hpp>
+#include <yggdrasil/formalism/relation_repository.hpp>
+
+namespace runir::tests
+{
+/// The Schema of these column types, inserted into `repository` as any record.
+template<std::ranges::input_range Types>
+static urd::index<ygg::Schema> insert_schema(ygg::FreeRelationRepository& repository, const Types& types)
+{
+    auto schema = urd::data<ygg::Schema>();
+    schema.column_types.assign(std::ranges::begin(types), std::ranges::end(types));
+    return repository.insert(schema).first.index();
+}
+
+using Values = boost::mp11::mp_list<ygg::uint_t>;
+using ColumnIndex = urd::index<ygg::Column>;
+
+namespace
+{
+template<typename T = ygg::uint_t, typename... Args>
+auto cells(Args... values)
+{ return std::array<ygg::Value, sizeof...(Args)> { ygg::encode_value(T(values))... }; }
+
+template<typename T>
+auto packed(std::span<const T> values)
+{
+    urd::Store<urd::sequence<ygg::Value>> result(values.size());
+    for (size_t i = 0; i < values.size(); ++i)
+        result[i] = ygg::encode_value(values[i]);
+    return result;
+}
+
+/// Whether two row views read the same stored row (the same storage), or have the same values.
+template<typename L, typename R>
+bool same_storage(const L& lhs, const R& rhs)
+{ return lhs.values().data() == rhs.values().data() && lhs.values().first_bit() == rhs.values().first_bit(); }
+
+template<typename L, typename R>
+bool same_values(const L& lhs, const R& rhs)
+{ return std::ranges::equal(values_of(lhs), values_of(rhs)); }
+
+using RelationTag = ygg::Relation<ygg::Schema>;
+using RelationBuilder = Relation;
+using Repository = ygg::FreeRelationRepository;
+using BuilderView = ygg::FreeRelationBuilderView;
+using DataView = urd::borrowed_view<RelationTag, Repository>;
+using IndexView = urd::index_view<RelationTag, Repository>;
+using ColumnsIndex = urd::index<ygg::Columns>;
+using RowBuilderView = ygg::RowBuilderView<ygg::Schema, ygg::FreeRelationRepository>;
+using LayerRowView = ygg::RowView<ygg::Schema, Repository>;
+using ColumnsIndexView = urd::index_view<ygg::Columns, Repository>;
+
+static_assert(!ygg::RelationViewConcept<int, ygg::Schema>);
+static_assert(std::same_as<IndexView, ygg::FreeRelationView>);
+static_assert(ygg::RelationViewConcept<BuilderView, ygg::Schema>);
+static_assert(!ygg::RelationViewConcept<RelationBuilder, ygg::Schema>);
+static_assert(ygg::RelationViewConcept<DataView, ygg::Schema>);  // a record's borrowed view reads as an interned one
+static_assert(ygg::RelationViewConcept<IndexView, ygg::Schema>);
+
+static_assert(std::ranges::random_access_range<decltype(std::declval<const IndexView&>().rows())>);
+static_assert(std::ranges::borrowed_range<decltype(std::declval<const BuilderView&>().rows())>);
+static_assert(std::ranges::borrowed_range<decltype(std::declval<const IndexView&>().rows())>);
+static_assert(std::same_as<Repository::SymbolTypes, boost::mp11::mp_list<ygg::Columns, RelationTag>>);
+static_assert(::ygg::formalism::SupportsSymbol<Repository, ygg::Columns>);
+static_assert(::ygg::formalism::SupportsSymbol<Repository, RelationTag>);
+static_assert(!::ygg::formalism::SupportsSymbol<Repository, ygg::Column>);
+
+static_assert(urd::ChildView<decltype(std::declval<const BuilderView&>().row(0))>);  // a row child, in one of its forms
+static_assert(std::same_as<decltype(std::declval<const DataView&>().row(0)), LayerRowView>);
+static_assert(std::same_as<decltype(std::declval<const IndexView&>().row(0)), LayerRowView>);
+static_assert(std::same_as<decltype(std::declval<const IndexView&>().row(0).values()), ygg::PackedRow<ygg::Schema>>);
+static_assert(ygg::RowViewConcept<RowBuilderView, ygg::Schema> && ygg::RowViewConcept<LayerRowView, ygg::Schema>);
+
+static_assert(::ygg::formalism::HasRows<Repository, ygg::Schema>);
+static_assert(std::same_as<decltype(std::declval<const IndexView&>().index()), urd::index<RelationTag>>);
+static_assert(!std::is_trivially_copyable_v<urd::data<RelationTag>>);
+static_assert(!std::is_copy_constructible_v<RelationBuilder>);
+static_assert(std::is_copy_constructible_v<IndexView>);
+static_assert(std::same_as<decltype(urd::data<RelationTag>::layout), ColumnsIndex>);
+static_assert(std::same_as<std::ranges::range_value_t<decltype(urd::data<RelationTag>::rows)>, urd::key<ygg::Schema, ygg::Row<ygg::Schema>>>);
+static_assert(!std::is_convertible_v<ygg::uint_t, ColumnsIndex>);
+static_assert(!std::is_convertible_v<ColumnsIndex, ygg::uint_t>);
+static_assert(sizeof(ColumnsIndex) == sizeof(ygg::uint_t));
+static_assert(std::is_trivially_copyable_v<ColumnsIndex>);
+static_assert(std::same_as<decltype(std::declval<const ColumnsIndexView&>().index()), ColumnsIndex>);
+
+template<typename T, typename L, typename R>
+concept CanJoinRelations =
+    requires(const L& left_operand, const R& right_operand, const urd::data<kr::datalog::JoinPlan>& plan, Relation& out, kr::datalog::Workspace& workspace) {
+        kr::datalog::join(left_operand, right_operand, plan, out, workspace);
+    };
+
+static_assert(CanJoinRelations<ygg::uint_t, BuilderView, DataView>);  // a record's borrowed view reads as an interned one
+static_assert(CanJoinRelations<ygg::uint_t, IndexView, BuilderView>);
+static_assert(!CanJoinRelations<ygg::uint_t, IndexView, RelationBuilder>);
+
+template<typename ViewType>
+void expect_rows(const ViewType& view, std::initializer_list<std::initializer_list<ygg::uint_t>> rows)
+{
+    if constexpr (requires { view.rows(); })
+        ASSERT_EQ(std::ranges::size(view.rows()), rows.size());
+    else
+        ASSERT_EQ(view.size(), rows.size());  // a builder: its own size
+    for (const auto& row : rows)
+        EXPECT_TRUE(view.contains(packed(std::span<const ygg::uint_t>(row.begin(), row.size()))) && view.arity() == row.size());
+}
+
+/// The columns record of these columns.
+urd::data<ygg::Columns> columns_record(std::span<const ygg::ColumnLayout> columns)
+{
+    auto record = urd::data<ygg::Columns>();
+    record.values.assign(columns.begin(), columns.end());
+    return record;
+}
+
+/// Interns columns of these labels (each uint_t).
+auto insert_columns(Repository& repository, std::initializer_list<ColumnIndex> labels)
+{
+    auto columns = columns_record(runir::tests::ops::cols(labels));
+    return repository.insert(columns);
+}
+
+/// The columns relabeled.
+urd::Store<urd::sequence<ygg::ColumnLayout>> relabeled(std::span<const ygg::ColumnLayout> columns, std::initializer_list<ColumnIndex> labels)
+{
+    auto result = urd::Store<urd::sequence<ygg::ColumnLayout>>(columns.begin(), columns.end());
+    const auto new_labels = std::span<const ColumnIndex>(labels);
+    for (size_t i = 0; i < result.size(); ++i)
+        result[i].label = new_labels[i];
+    return result;
+}
+
+/// The relations a repository holds.
+size_t relation_count(const Repository& repository) { return repository.template size<RelationTag>(); }
+}  // namespace
+
+TEST(YggdrasilTests, DatalogColumnsInternOrderedSchemasThroughDataAndIndexViews)
+{
+    Repository repository;
+    const auto expected = runir::tests::ops::cols({ ColumnIndex(8), ColumnIndex(3) });
+    auto record = columns_record(expected);
+    const auto [original, created] = repository.insert(record);
+    ASSERT_TRUE(created);
+    EXPECT_EQ(repository.view(original.index()).index(), original.index());
+
+    urd::data<ygg::Columns> pending;
+    pending.values.assign(expected.begin(), expected.end());
+    const auto index_view = repository.view(original.index());
+    EXPECT_TRUE(std::ranges::equal(index_view.values(), expected));
+    EXPECT_EQ(index_view.values().data(), repository[original.index()]->values.data());
+
+    pending.index = urd::index<ygg::Columns>(99);
+    const auto [duplicate, duplicate_created] = repository.insert(pending);
+    EXPECT_FALSE(duplicate_created);
+    EXPECT_EQ(pending.index, original.index());
+    EXPECT_TRUE(urd::EqualTo<ColumnsIndexView> {}(original, duplicate));
+    EXPECT_EQ(urd::Hash<ColumnsIndexView> {}(original), urd::Hash<ColumnsIndexView> {}(duplicate));
+    ASSERT_TRUE(repository.find(pending));
+    EXPECT_EQ(repository.find(pending).value().index(), original.index());
+
+    const auto reversed = runir::tests::ops::cols({ ColumnIndex(3), ColumnIndex(8) });
+    auto reversed_record = columns_record(reversed);
+    const auto [other_order, order_created] = repository.insert(reversed_record);
+    EXPECT_TRUE(order_created);
+    EXPECT_NE(other_order.index(), original.index());
+
+    RelationBuilder rows(expected);
+    rows.insert(cells(10, 20));
+    const auto relation = runir::tests::ops::intern(repository, rows).first;
+    const auto joining = kr::datalog::make_join_plan(relation.columns(), relation.columns());
+    const auto projecting = kr::datalog::make_projection_plan(relation.columns(), std::array { ColumnIndex(3), ColumnIndex(8) });
+    auto output = std::optional<Relation>(std::in_place, relation.columns());
+    kr::datalog::Workspace workspace;
+    kr::datalog::join(relation, relation, joining, *output, workspace);
+    expect_rows(*output, { { 10, 20 } });
+    output->initialize(reversed);
+    kr::datalog::project(relation, projecting, *output, workspace);
+    expect_rows(*output, { { 20, 10 } });
+    const auto projected = runir::tests::ops::projected(relation, { ColumnIndex(8), ColumnIndex(3) });
+    expect_rows(projected, { { 10, 20 } });
+    EXPECT_TRUE(std::ranges::equal(original.values(), expected));
+    EXPECT_TRUE(std::ranges::equal(other_order.values(), reversed));
+}
+
+TEST(YggdrasilTests, DatalogRelationRepositoryInternsRowsWithOrderedSchemas)
+{
+    Repository repository;
+    RelationBuilder builder { runir::tests::ops::cols({ ColumnIndex(3), ColumnIndex(8) }) };
+    builder.insert(cells(10, 11));
+    builder.insert(cells(20, 21));
+    const auto [first, created] = runir::tests::ops::intern(repository, builder);
+    ASSERT_TRUE(created);
+
+    const auto [duplicate, duplicate_created] = runir::tests::ops::intern(repository, builder);
+    EXPECT_FALSE(duplicate_created);
+    EXPECT_TRUE(urd::EqualTo<IndexView> {}(first, duplicate));
+    EXPECT_EQ(urd::Hash<IndexView> {}(first), urd::Hash<IndexView> {}(duplicate));
+
+    const auto reordered_columns = runir::tests::ops::cols({ ColumnIndex(8), ColumnIndex(3) });
+    builder.rename(reordered_columns);
+    const auto [other_schema, schema_created] = runir::tests::ops::intern(repository, builder);
+    EXPECT_TRUE(schema_created);
+    EXPECT_NE(first.index(), other_schema.index());
+    EXPECT_TRUE(same_storage(first.row(0), other_schema.row(0)));
+    EXPECT_EQ(first.columns()[0].label, ColumnIndex(3));
+    EXPECT_EQ(first.columns()[1].label, ColumnIndex(8));
+
+    const auto original_columns = runir::tests::ops::cols({ ColumnIndex(3), ColumnIndex(8) });
+    builder.initialize(original_columns);
+    builder.insert(cells(20, 21));
+    builder.insert(cells(10, 11));
+    const auto [other_order, order_created] = runir::tests::ops::intern(repository, builder);
+    EXPECT_FALSE(order_created);
+    EXPECT_EQ(first.index(), other_order.index());
+    expect_rows(first, { { 10, 11 }, { 20, 21 } });
+    expect_rows(other_order, { { 10, 11 }, { 20, 21 } });
+    EXPECT_EQ(relation_count(repository), 2);
+}
+
+TEST(YggdrasilTests, DatalogRelationRepositoryDistinguishesNullaryTruthAndEmptySchemas)
+{
+    Repository repository;
+    RelationBuilder nullary;
+    const auto false_view = runir::tests::ops::intern(repository, nullary).first;
+    nullary.insert(cells());
+    const auto true_view = runir::tests::ops::intern(repository, nullary).first;
+    EXPECT_NE(false_view.index(), true_view.index());
+    EXPECT_EQ(false_view.columns().size(), 0);
+    EXPECT_EQ(true_view.columns().size(), 0);
+    EXPECT_TRUE(false_view.rows().empty());
+    EXPECT_EQ(true_view.rows().size(), 1);
+    EXPECT_TRUE(true_view.contains(cells()));
+
+    RelationBuilder unary { runir::tests::ops::cols({ ColumnIndex(5) }) };
+    const auto empty_unary = runir::tests::ops::intern(repository, unary).first;
+    RelationBuilder binary { runir::tests::ops::cols({ ColumnIndex(5), ColumnIndex(6) }) };
+    const auto empty_binary = runir::tests::ops::intern(repository, binary).first;
+    EXPECT_NE(empty_unary.index(), false_view.index());
+    EXPECT_NE(empty_binary.index(), empty_unary.index());
+    EXPECT_EQ(empty_unary.columns().size(), 1);
+    EXPECT_EQ(empty_binary.columns().size(), 2);
+
+    // Rows of other column types lie in other pools (schemas): their (empty) row sets are separate storage.
+    EXPECT_NE(false_view, empty_unary);
+}
+
+TEST(YggdrasilTests, DatalogRelationRepositorySharesRowsAcrossOverlappingRelations)
+{
+    Repository repository;
+    RelationBuilder builder { runir::tests::ops::cols({ ColumnIndex(1), ColumnIndex(2) }) };
+    builder.insert(cells(10, 11));
+    builder.insert(cells(20, 21));
+    const auto first = runir::tests::ops::intern(repository, builder).first;
+    builder.clear();
+    builder.insert(cells(30, 31));
+    builder.insert(cells(20, 21));
+    const auto second = runir::tests::ops::intern(repository, builder).first;
+
+    EXPECT_NE(first.index(), second.index());
+    EXPECT_EQ(repository[first.index()]->pool, repository[second.index()]->pool);  // one pool
+    EXPECT_EQ(repository.size<ygg::Row<ygg::Schema>>(repository[first.index()]->pool), 3);
+    EXPECT_EQ(repository.size<RelationTag>(), 2);
+    EXPECT_TRUE(first.contains(cells(20, 21)));
+    EXPECT_TRUE(second.contains(cells(20, 21)));
+    EXPECT_TRUE(same_storage(first.row(1), second.row(0)));
+    EXPECT_FALSE(first.contains(cells(30, 31)));
+    EXPECT_FALSE(second.contains(cells(10, 11)));
+
+    RelationBuilder difference_builder { runir::tests::ops::cols({ ColumnIndex(1), ColumnIndex(2) }) };
+    kr::datalog::difference(second, first, kr::datalog::make_set_plan(second.columns(), first.columns()), difference_builder);
+    expect_rows(difference_builder, { { 30, 31 } });
+}
+
+TEST(YggdrasilTests, DatalogRelationViewsMixBuildersDataAndInternedIndicesInOperations)
+{
+    Repository repository;
+    RelationBuilder left_operand { runir::tests::ops::cols({ ColumnIndex(1), ColumnIndex(2) }) };
+    left_operand.insert(cells(4, 40));
+    left_operand.insert(cells(5, 50));
+    RelationBuilder right_operand { runir::tests::ops::cols({ ColumnIndex(1), ColumnIndex(3) }) };
+    right_operand.insert(cells(4, 400));
+    right_operand.insert(cells(6, 600));
+    const auto right_view = runir::tests::ops::intern(repository, right_operand).first;
+    const auto& right_data = *repository[right_view.index()];
+    const auto left_builder_view = left_operand.view();
+    const auto right_data_view = urd::resolve(right_data, repository);
+    const auto right_index_view = repository.view(right_view.index());
+    // The record holds its row ids, so it is not trivially copyable: its view is borrowed.
+    static_assert(!std::is_trivially_copyable_v<urd::data<RelationTag>>);
+    EXPECT_TRUE(std::ranges::equal(
+        right_data_view.rows(),
+        right_index_view.rows(),
+        {},
+        [](const auto& row) { return row.index(); },
+        [](const auto& row) { return row.index(); }));
+    EXPECT_TRUE(kr::datalog::reads(left_builder_view, left_operand));
+    EXPECT_EQ(&right_index_view.context(), &repository);
+    const auto check_access = [](const auto& view)
+    {
+        EXPECT_TRUE(view.contains(cells(4, 400)));
+        EXPECT_FALSE(view.contains(cells(4, 401)));
+        EXPECT_FALSE(view.contains(cells(4)));  // not one value per column
+    };
+    check_access(right_data_view);
+    check_access(right_index_view);
+
+    kr::datalog::Workspace workspace;
+    RelationBuilder joined { runir::tests::ops::cols({ ColumnIndex(1), ColumnIndex(2), ColumnIndex(3) }) };
+    const auto joining = kr::datalog::make_join_plan(left_operand.columns(), right_operand.columns());
+    kr::datalog::join(left_builder_view, right_index_view, joining, joined, workspace);
+    expect_rows(joined, { { 4, 40, 400 } });
+
+    RelationBuilder projected { runir::tests::ops::cols({ ColumnIndex(3) }) };
+    kr::datalog::project(right_index_view, kr::datalog::make_projection_plan(right_operand.columns(), std::array { ColumnIndex(3) }), projected, workspace);
+    expect_rows(projected, { { 400 }, { 600 } });
+    RelationBuilder selected { runir::tests::ops::cols({ ColumnIndex(1), ColumnIndex(3) }) };
+    kr::datalog::select(right_index_view, [](const auto& row) { return ygg::decode_value<ygg::uint_t>(value_of(row, 0)) == 4; }, selected);
+    expect_rows(selected, { { 4, 400 } });
+    const auto sets = kr::datalog::make_set_plan(right_operand.columns(), right_operand.columns());
+    kr::datalog::union_(right_index_view, right_index_view, sets, selected);
+    expect_rows(selected, { { 4, 400 }, { 6, 600 } });
+    kr::datalog::difference(right_index_view, right_index_view, sets, selected);
+    EXPECT_TRUE(selected.empty());
+
+    const auto labels = runir::tests::ops::cols({ ColumnIndex(1), ColumnIndex(30) });
+    const auto renamed = runir::tests::ops::rename(repository, right_index_view, labels);
+    EXPECT_NE(renamed, right_index_view);  // another relation over the same rows
+    EXPECT_TRUE(std::ranges::equal(
+        renamed.rows(),
+        right_index_view.rows(),
+        {},
+        [](const auto& row) { return row.index(); },
+        [](const auto& row) { return row.index(); }));
+    RelationBuilder renamed_projection { runir::tests::ops::cols({ ColumnIndex(30) }) };
+    const auto to_30 = kr::datalog::make_projection_plan(labels, std::array { ColumnIndex(30) });
+    kr::datalog::project(renamed, to_30, renamed_projection, workspace);
+    expect_rows(renamed_projection, { { 400 }, { 600 } });
+
+    right_operand.rename(labels);
+    const auto borrowed = right_operand.view();
+    static_assert(ygg::RelationViewConcept<decltype(borrowed), ygg::Schema>);
+    EXPECT_TRUE(kr::datalog::reads(borrowed, right_operand));
+    kr::datalog::project(borrowed, to_30, renamed_projection, workspace);
+    expect_rows(renamed_projection, { { 400 }, { 600 } });
+}
+
+TEST(YggdrasilTests, DatalogInternedRowsOutliveBuilderReuseAndRenamesShareStorage)
+{
+    Repository repository;
+    const auto pair = runir::tests::ops::cols({ ColumnIndex(1), ColumnIndex(2) });
+    auto builder = std::optional<Relation>(std::in_place, pair);
+    builder->insert(cells(7, 70));
+    builder->insert(cells(8, 80));
+    const auto original = runir::tests::ops::intern(repository, *builder).first;
+    builder.reset();
+    builder.emplace(runir::tests::ops::cols({ ColumnIndex(4), ColumnIndex(5) }));
+    builder->insert(cells(99, 100));
+    expect_rows(original, { { 7, 70 }, { 8, 80 } });
+
+    const auto renamed = [&]()
+    {
+        const auto temporary_columns = runir::tests::ops::cols({ ColumnIndex(4), ColumnIndex(5) });
+        return runir::tests::ops::rename(repository, original, temporary_columns);
+    }();
+    const auto renamed_columns = runir::tests::ops::cols({ ColumnIndex(4), ColumnIndex(5) });
+    EXPECT_NE(original.index(), renamed.index());
+    EXPECT_TRUE(same_storage(original.row(0), renamed.row(0)));
+    EXPECT_NE(original, renamed);  // another relation over the same rows
+    EXPECT_FALSE(kr::datalog::reads(original, *builder));
+    EXPECT_TRUE(std::ranges::equal(renamed.columns(), renamed_columns));
+    EXPECT_TRUE(urd::EqualTo<IndexView> {}(runir::tests::ops::rename(repository, original, renamed_columns), renamed));
+    expect_rows(renamed, { { 7, 70 }, { 8, 80 } });
+
+    RelationBuilder probe { runir::tests::ops::cols({ ColumnIndex(4), ColumnIndex(6) }) };
+    probe.insert(cells(7, 700));
+    RelationBuilder joined { runir::tests::ops::cols({ ColumnIndex(4), ColumnIndex(5), ColumnIndex(6) }) };
+    auto plan = kr::datalog::make_join_plan(renamed.columns(), probe.columns());
+    kr::datalog::Workspace workspace;
+    kr::datalog::join(renamed, probe.view(), plan, joined, workspace);
+    expect_rows(joined, { { 7, 70, 700 } });
+}
+
+TEST(YggdrasilTests, DatalogRelationRepositoryViewsKeepRepositoryIdentity)
+{
+    Repository first_repository;
+    Repository second_repository;
+    RelationBuilder builder { runir::tests::ops::cols({ ColumnIndex(1) }) };
+    builder.insert(cells(12));
+    const auto first = runir::tests::ops::intern(first_repository, builder).first;
+    const auto second = runir::tests::ops::intern(second_repository, builder).first;
+    EXPECT_EQ(first.index(), second.index());
+    EXPECT_NE(first_repository.layer(), second_repository.layer());
+    EXPECT_FALSE(urd::EqualTo<IndexView> {}(first, second));
+
+    auto data = urd::data<RelationTag>();
+    data.pool = first_repository[first.index()]->pool;
+    data.layout = first.layout().index();
+    for (const auto row : first.rows())
+        data.rows.push_back(row.index());
+    const auto original_hash = urd::Hash<urd::data<RelationTag>> {}(data);
+    data.index = urd::index<RelationTag>(123);
+    EXPECT_EQ(urd::Hash<urd::data<RelationTag>> {}(data), original_hash);
+    EXPECT_TRUE(urd::EqualTo<urd::data<RelationTag>> {}(data, *first_repository[first.index()]));
+    const auto bytes = cista::serialize(data);
+    auto relocated = bytes;
+    const auto* round_trip = cista::deserialize<urd::data<RelationTag>>(relocated);
+    EXPECT_EQ(round_trip->index, data.index);
+    EXPECT_TRUE(urd::EqualTo<urd::data<RelationTag>> {}(*round_trip, data));
+}
+
+TEST(YggdrasilTests, DatalogRelationRepositoryInternsCanonicalEncodings)
+{
+    Repository repository;
+    const auto columns = runir::tests::qb::columns_of<double>({ ColumnIndex(1), ColumnIndex(2) });
+    const double first_nan = std::bit_cast<double>(uint64_t { 0x7ff8000000000001 });
+    const double second_nan = std::bit_cast<double>(uint64_t { 0xfff8000000000042 });
+    Relation first { columns };
+    first.insert(std::array { ygg::encode_value(-0.0), ygg::encode_value(1.0) });
+    first.insert(std::array { ygg::encode_value(first_nan), ygg::encode_value(2.0) });
+    Relation equivalent { columns };
+    equivalent.insert(std::array { ygg::encode_value(second_nan), ygg::encode_value(2.0) });
+    equivalent.insert(std::array { ygg::encode_value(0.0), ygg::encode_value(1.0) });
+    const auto [original, created] = runir::tests::ops::intern(repository, first);
+    const auto [duplicate, duplicate_created] = runir::tests::ops::intern(repository, equivalent);
+    EXPECT_TRUE(created);
+    EXPECT_FALSE(duplicate_created);
+    EXPECT_EQ(original.index(), duplicate.index());
+    EXPECT_TRUE(same_storage(original.row(0), duplicate.row(0)));
+    EXPECT_FALSE(std::signbit(ygg::decode_value<double>(value_of(original.row(0), 0))));
+    EXPECT_EQ(relation_count(repository), 1);
+}
+
+TEST(YggdrasilTests, DatalogRelationRepositoryRejectsInvalidRelabelingAndForeignRename)
+{
+    Repository repository;
+    Repository foreign_repository;
+    RelationBuilder builder { runir::tests::ops::cols({ ColumnIndex(1), ColumnIndex(2) }) };
+    builder.insert(cells(10, 20));
+    builder.insert(cells(30, 40));
+    const auto original = runir::tests::ops::intern(repository, builder).first;
+    const std::array duplicate_schema { ygg::ColumnLayout { ColumnIndex(1), ygg::type_id<std::uint32_t> },
+                                        ygg::ColumnLayout { ColumnIndex(1), ygg::type_id<std::uint32_t> } };
+    EXPECT_THROW(builder.rename(duplicate_schema), std::invalid_argument);
+    EXPECT_THROW(builder.initialize(duplicate_schema), std::invalid_argument);
+    EXPECT_TRUE(std::ranges::equal(builder.columns(), original.columns()));
+    expect_rows(builder, { { 10, 20 }, { 30, 40 } });
+
+    const auto foreign = runir::tests::ops::intern(foreign_repository, builder).first;
+    ASSERT_EQ(foreign.index(), original.index());
+    const auto unary = runir::tests::ops::cols({ ColumnIndex(1) });
+    EXPECT_THROW(runir::tests::ops::rename(repository, original, unary), std::invalid_argument);
+    const std::array duplicate_columns { ygg::ColumnLayout { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
+                                         ygg::ColumnLayout { ColumnIndex(1), ygg::type_id<ygg::uint_t> } };
+    EXPECT_THROW(runir::tests::ops::rename(repository, original, std::span<const ygg::ColumnLayout>(duplicate_columns)), std::invalid_argument);
+    const urd::Store<urd::sequence<ygg::ColumnLayout>> retyped { { ColumnIndex(1), ygg::type_id<double> }, { ColumnIndex(2), ygg::type_id<ygg::uint_t> } };
+    EXPECT_THROW(runir::tests::ops::rename(repository, original, retyped), std::invalid_argument);
+    EXPECT_EQ(relation_count(repository), 1);
+    EXPECT_EQ(original.columns()[0].label, ColumnIndex(1));
+    EXPECT_EQ(original.columns()[1].label, ColumnIndex(2));
+    expect_rows(original, { { 10, 20 }, { 30, 40 } });
+}
+
+TEST(YggdrasilTests, DatalogConversionsRemapStoredIdentityAndReuseMutableStorage)
+{
+    Repository source_repository;
+    Repository target_repository;
+    RelationBuilder source_builder { runir::tests::ops::cols({ ColumnIndex(7), ColumnIndex(3) }) };
+    source_builder.insert(cells(4, 5));
+    source_builder.insert(cells(1, 2));
+    const auto source = runir::tests::ops::intern(source_repository, source_builder).first;
+    RelationBuilder seed { runir::tests::ops::cols({ ColumnIndex(99) }) };
+    seed.insert(cells(77));
+    (void) runir::tests::ops::intern(target_repository, seed);
+
+    const auto [target, created] = runir::tests::ops::intern(target_repository, source);
+    EXPECT_TRUE(created);
+    EXPECT_EQ(&target.context(), &target_repository);
+    EXPECT_NE(target.layout().index(), source.layout().index());
+    EXPECT_NE(target_repository[target.index()]->pool, source_repository[source.index()]->pool);  // the target's second schema: the seed's came first
+    EXPECT_TRUE(std::ranges::equal(target.columns(), source.columns()));
+    expect_rows(target, { { 4, 5 }, { 1, 2 } });
+    EXPECT_FALSE(same_storage(target.row(0), source.row(0)));
+    EXPECT_FALSE(runir::tests::ops::intern(target_repository, source).second);
+    const auto [same, same_created] = runir::tests::ops::intern(target_repository, target);
+    EXPECT_FALSE(same_created);
+    EXPECT_EQ(same.index(), target.index());
+
+    auto output_handle = std::optional<Relation>(std::in_place, runir::tests::ops::cols({ ColumnIndex(3), ColumnIndex(7) }));
+    auto& output = *output_handle;
+    output.insert(cells(99, 88));
+    kr::datalog::assign(output, source);
+    EXPECT_TRUE(std::ranges::equal(output.columns(), source.columns()));
+    expect_rows(output, { { 4, 5 }, { 1, 2 } });
+    const auto capacity = output.memory_usage();
+    const auto* columns_storage = output.columns().data();
+    const auto canonical = runir::tests::ops::intern(source_repository, output).first;
+    EXPECT_EQ(&kr::datalog::assign(output, target), &output.get());
+    EXPECT_EQ(output.memory_usage(), capacity);
+    EXPECT_EQ(output.columns().data(), columns_storage);
+    expect_rows(output, { { 4, 5 }, { 1, 2 } });
+
+    const auto first_row = record_of(output.view().row(0));
+    (void) runir::tests::ops::intern(source_repository, output);
+    EXPECT_EQ(&kr::datalog::assign(output, borrow(output)), &output.get());
+    EXPECT_EQ(record_of(output.view().row(0)), first_row);
+    (void) runir::tests::ops::intern(source_repository, output);
+    EXPECT_EQ(&kr::datalog::assign(output, output.view()), &output.get());
+    EXPECT_EQ(record_of(output.view().row(0)), first_row);
+    EXPECT_EQ(output.columns().data(), columns_storage);
+    EXPECT_EQ(output.memory_usage(), capacity);
+    expect_rows(output, { { 4, 5 }, { 1, 2 } });
+
+    // A changed arity replaces storage; row values follow the source's column order.
+    kr::datalog::assign(seed, borrow(source_builder));
+    EXPECT_TRUE(std::ranges::equal(seed.columns(), source.columns()));
+    expect_rows(seed, { { 4, 5 }, { 1, 2 } });
+
+    RelationBuilder empty { runir::tests::ops::cols({ ColumnIndex(9), ColumnIndex(8) }) };
+    kr::datalog::assign(output, borrow(empty));
+    EXPECT_TRUE(output.empty());
+    EXPECT_TRUE(std::ranges::equal(output.columns(), empty.columns()));
+    EXPECT_EQ(output.memory_usage(), capacity);
+    expect_rows(canonical, { { 4, 5 }, { 1, 2 } });
+
+    RelationBuilder nullary;
+    kr::datalog::assign(seed, borrow(nullary));
+    EXPECT_EQ(seed.columns().size(), 0);
+    EXPECT_TRUE(seed.empty());
+    nullary.insert(cells());
+    kr::datalog::assign(seed, borrow(nullary));
+    EXPECT_EQ(seed.columns().size(), 0);
+    expect_rows(seed, { {} });
+
+    source_repository.clear();
+    source_builder.clear();
+    expect_rows(target, { { 4, 5 }, { 1, 2 } });
+}
+
+TEST(YggdrasilTests, DatalogRelationIteratorsSupportRandomAccessThroughTemporaryViews)
+{
+    Repository repository;
+    auto builder = RelationBuilder(runir::tests::ops::cols({ ColumnIndex(0) }));
+    builder.insert(cells(10));
+    builder.insert(cells(20));
+    builder.insert(cells(30));
+    const auto stored = runir::tests::ops::intern(repository, builder).first;
+    const auto check = [](auto view)
+    {
+        using V = decltype(view);
+        using Iterator = std::ranges::iterator_t<decltype(view.rows())>;
+        static_assert(std::random_access_iterator<Iterator>);
+        static_assert(std::same_as<typename std::iterator_traits<Iterator>::pointer, void>);
+        EXPECT_EQ(Iterator {}, Iterator {});
+        const auto begin = V(view).rows().begin();
+        const auto end = V(view).rows().end();
+        EXPECT_EQ(end - begin, 3);
+        EXPECT_EQ(begin - end, -3);
+        EXPECT_EQ(std::ranges::distance(begin, end), 3);
+        EXPECT_LT(begin, end);
+        EXPECT_LE(begin, begin);
+        EXPECT_GT(end, begin);
+        EXPECT_GE(end, end);
+        EXPECT_NE(begin, end);
+        auto it = begin;
+        const auto copy = it;
+        EXPECT_EQ(it++, copy);
+        EXPECT_TRUE(same_values((*copy), view.row(0)));
+        EXPECT_TRUE(same_values((*it), view.row(1)));
+        EXPECT_EQ(++it, begin + 2);
+        EXPECT_EQ(it--, begin + 2);
+        EXPECT_EQ(--it, begin);
+        it += 3;
+        EXPECT_EQ(it, end);
+        it += -2;
+        EXPECT_EQ(it, 1 + begin);
+        it -= -1;
+        EXPECT_EQ(it, end - 1);
+        it -= 2;
+        EXPECT_EQ(it, begin);
+        EXPECT_TRUE(same_values((end[-1]), view.row(2)));
+        EXPECT_TRUE(same_values(((begin + 1)[-1]), view.row(0)));
+    };
+    check(builder.view());
+    check(urd::resolve(*repository[stored.index()], repository));
+    check(repository.view(stored.index()));
+
+    auto nullary = RelationBuilder {};
+    const auto check_empty = [](auto view)
+    {
+        EXPECT_EQ(view.rows().begin(), view.rows().end());
+        EXPECT_EQ(view.rows().end() - view.rows().begin(), 0);
+    };
+    const auto empty = runir::tests::ops::intern(repository, nullary).first;
+    check_empty(nullary.view());
+    check_empty(urd::resolve(*repository[empty.index()], repository));
+    check_empty(repository.view(empty.index()));
+    nullary.insert(cells());
+    const auto unit = runir::tests::ops::intern(repository, nullary).first;
+    const auto check_unit = [](auto view)
+    {
+        using V = decltype(view);
+        const auto it = V(view).rows().end() - 1;
+        EXPECT_EQ(values_of(*it).size(), 0);
+        EXPECT_EQ(it + 1, view.rows().end());
+    };
+    check_unit(nullary.view());
+    check_unit(urd::resolve(*repository[unit.index()], repository));
+    check_unit(repository.view(unit.index()));
+}
+
+namespace
+{
+/// Columns store indices as uint_t; their owner resolves them.
+template<typename Repository>
+auto resolve_in(ygg::uint_t value, const Repository& repository)
+{ return urd::resolve(ColumnsIndex(value), repository); }
+}
+
+TEST(YggdrasilTests, TypedRelationRowsLeaveIndicesOfOtherRepositoriesRaw)
+{
+    Repository entities;
+    const auto first = insert_columns(entities, { ColumnIndex(7) }).first;
+    const auto second = insert_columns(entities, { ColumnIndex(9) }).first;
+    const auto first_value = first.index().value;
+    const auto second_value = second.index().value;
+    Repository rows;
+    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> }, { ColumnIndex(2), ygg::type_id<ygg::uint_t> } };
+    auto builder = Relation(columns);
+    builder.insert(std::array { ygg::encode_value(first_value), ygg::encode_value(second_value) });
+    const auto published = runir::tests::ops::intern(rows, builder).first;
+    const auto index_view = rows.view(published.index());
+    const auto data_view = urd::resolve(*rows[published.index()], rows);
+    // Even in the repository that owns the values, a row leaves them raw.
+    const auto builder_view = builder.view();
+    static_assert(ygg::RelationViewConcept<decltype(index_view), ygg::Schema>);
+    static_assert(std::same_as<decltype(value_of(index_view.row(0), 0)), ygg::Value>);
+    static_assert(std::same_as<decltype(value_of(builder_view.row(0), 0)), ygg::Value>);
+    const auto check = [&](const auto& view)
+    {
+        ASSERT_EQ(view.rows().size(), 1);
+        EXPECT_EQ(ygg::decode_value<ygg::uint_t>(value_of(view.row(0), 0)), first_value);
+        // Rows of interned relations name values owned elsewhere; callers resolve them explicitly.
+        EXPECT_EQ(resolve_in(ygg::decode_value<ygg::uint_t>(value_of(view.row(0), 0)), entities), first);
+        EXPECT_EQ(resolve_in(ygg::decode_value<ygg::uint_t>(value_of(view.row(0), 1)), entities), second);
+        size_t count = 0;
+        for (auto objects : view.rows())
+        {
+            EXPECT_EQ(resolve_in(ygg::decode_value<ygg::uint_t>(value_of(objects, 0)), entities), first);
+            EXPECT_EQ(resolve_in(ygg::decode_value<ygg::uint_t>(value_of(objects, 1)), entities), second);
+            ++count;
+        }
+        EXPECT_EQ(count, 1);
+    };
+    check(index_view);
+    check(data_view);
+    check(builder_view);
+    const auto iterator = index_view.rows().begin();
+    EXPECT_EQ(ygg::decode_value<ygg::uint_t>((*iterator).value(1)), second_value);
+
+    const auto labels = relabeled(index_view.columns(), { ColumnIndex(3), ColumnIndex(4) });
+    const auto renamed = runir::tests::ops::rename(rows, index_view, labels);
+    static_assert(std::same_as<decltype(renamed), decltype(index_view)>);
+    EXPECT_EQ(&renamed.context(), &rows);
+    EXPECT_TRUE(
+        std::ranges::equal(renamed.rows(), index_view.rows(), {}, [](const auto& row) { return row.index(); }, [](const auto& row) { return row.index(); }));
+    EXPECT_EQ(ygg::decode_value<ygg::uint_t>(value_of(renamed.row(0), 0)), first_value);
+    Repository other_rows;
+    EXPECT_THROW(runir::tests::ops::rename(other_rows, index_view, labels), std::out_of_range);  // its pool is not declared there
+
+    const urd::Store<urd::sequence<ygg::ColumnLayout>> probe_columns { { ColumnIndex(2), ygg::type_id<ygg::uint_t> } };
+    auto probe = Relation(probe_columns);
+    probe.insert(std::array { ygg::encode_value(second_value) });
+    auto joined = runir::tests::ops::joined(index_view, probe.view());
+    EXPECT_TRUE(joined.contains(std::array { ygg::encode_value(first_value), ygg::encode_value(second_value) }));
+    auto projected = runir::tests::ops::projected(index_view, { ColumnIndex(2) });
+    EXPECT_TRUE(projected.contains(std::array { ygg::encode_value(second_value) }));
+    auto assigned = Relation();
+    kr::datalog::assign(assigned, index_view);
+    EXPECT_TRUE(assigned.contains(std::array { ygg::encode_value(first_value), ygg::encode_value(second_value) }));
+    const auto copied = runir::tests::ops::intern(other_rows, index_view).first;
+    EXPECT_TRUE(copied.contains(std::array { ygg::encode_value(first_value), ygg::encode_value(second_value) }));
+
+    auto truth = Relation();
+    truth.insert(cells<ygg::uint_t>());
+    const auto truth_view = truth.view();
+    EXPECT_EQ(values_of(*truth_view.rows().begin()).size(), 0);
+    EXPECT_EQ(std::ranges::distance(truth_view.rows()), 1);
+    truth.clear();
+    EXPECT_EQ(truth_view.rows().begin(), truth_view.rows().end());
+}
+
+namespace
+{
+template<typename Destination, typename Source>
+concept CanAssignColumns = requires(Destination& destination, const Source& source) { kr::datalog::assign(destination, source); };
+
+struct UnsupportedColumn
+{
+    void* pointer;
+};
+
+static_assert(ygg::ColumnValueType<ygg::uint_t> && ygg::ColumnValueType<double> && ygg::ColumnValueType<bool>
+              && ygg::ColumnValueType<urd::index<ygg::formalism::Object>>);
+static_assert(!ygg::ColumnValueType<ColumnsIndex> && !ygg::ColumnValueType<const ygg::uint_t> && !ygg::ColumnValueType<UnsupportedColumn>);
+static_assert(ygg::type_id<std::uint32_t> == ygg::TypeId { 0 } && ygg::type_id<bool> == ygg::TypeId { 6 }
+              && ygg::type_id<urd::index<ygg::formalism::Object>> == ygg::TypeId { 7 });
+static_assert(ygg::column_bits(ygg::type_id<bool>) == 1 && ygg::column_bits(ygg::type_id<double>) == 64
+              && ygg::column_bits(ygg::type_id<urd::index<ygg::formalism::Object>>) == 32);
+}
+
+TEST(YggdrasilTests, ColumnValuesDecodeFromTheirBits)
+{
+    for (const auto value :
+         { ygg::ColumnValue(std::int32_t { -3 }), ygg::ColumnValue(-0.0f), ygg::ColumnValue(true), ygg::ColumnValue(urd::index<ygg::formalism::Object>(9)) })
+        EXPECT_EQ(ygg::decode(ygg::encode(value), static_cast<ygg::TypeId>(value.index())), value);
+    EXPECT_EQ(ygg::encode(ygg::ColumnValue(std::int32_t { -1 })), 0xffffffffu);
+    EXPECT_THROW((void) ygg::decode(0, static_cast<ygg::TypeId>(std::variant_size_v<ygg::ColumnValue>)), std::invalid_argument);
+}
+
+TEST(YggdrasilTests, DatalogMixedWidthRowsPreserveTypedValuesAndResolveIndices)
+{
+    Repository entities;
+    const auto entity = insert_columns(entities, { ColumnIndex(11) }).first;
+    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { ColumnIndex(4), ygg::type_id<ygg::uint_t> },
+                                                                 { ColumnIndex(9), ygg::type_id<double> },
+                                                                 { ColumnIndex(2), ygg::type_id<bool> },
+                                                                 { ColumnIndex(7), ygg::type_id<ygg::uint_t> } };
+    ASSERT_EQ(columns.size(), 4);
+
+    Repository rows;
+    Relation builder(columns);
+    const auto tuple =
+        std::array { ygg::encode_value(ygg::uint_t { 42 }), ygg::encode_value(1.25), ygg::encode_value(true), ygg::encode_value(entity.index().value) };
+    builder.insert(tuple);
+    const auto stored = runir::tests::ops::intern(rows, builder).first;
+    const auto verify = [&](const auto& view)
+    {
+        const auto layout = view.columns();
+        const auto at = [&](ColumnIndex label) { return static_cast<size_t>(std::ranges::find(layout, label, &ygg::ColumnLayout::label) - layout.begin()); };
+        urd::visit_view(view.row(0),
+                        [&](const auto& row)
+                        {
+                            EXPECT_EQ(ygg::decode_value<ygg::uint_t>(row.value(at(ColumnIndex(4)))), 42);
+                            EXPECT_DOUBLE_EQ(ygg::decode_value<double>(row.value(at(ColumnIndex(9)))), 1.25);
+                            // Typed reads, in every row form (a builder's reads its relation's column types too).
+                            EXPECT_EQ(row.type(at(ColumnIndex(9))), ygg::type_id<double>);
+                            EXPECT_DOUBLE_EQ(std::get<double>(row.get(at(ColumnIndex(9)))), 1.25);
+                            EXPECT_EQ(std::get<ygg::uint_t>(row.get(at(ColumnIndex(7)))), entity.index().value);
+                            EXPECT_DOUBLE_EQ(row.template get<double>(at(ColumnIndex(9))), 1.25);
+                            EXPECT_THROW((void) row.template get<float>(at(ColumnIndex(9))), std::invalid_argument);
+                            EXPECT_THROW((void) row.template get<urd::index<ygg::formalism::Object>>(), std::invalid_argument);  // mixed columns
+                            EXPECT_TRUE(ygg::decode_value<bool>(row.value(at(ColumnIndex(2)))));
+                            EXPECT_EQ(resolve_in(ygg::decode_value<ygg::uint_t>(row.value(at(ColumnIndex(7)))), entities), entity);
+                            EXPECT_EQ(at(ColumnIndex(99)), layout.size());
+                        });
+    };
+    verify(builder.view());
+    verify(urd::resolve(*rows[stored.index()], rows));
+    verify(rows.view(stored.index()));
+    EXPECT_EQ(ColumnsIndex(ygg::decode_value<ygg::uint_t>(value_of(borrow(builder).row(0), 3))), entity.index());
+    EXPECT_TRUE(stored.contains(tuple));
+
+    urd::data<ygg::Columns> data;
+    data.values.assign(columns.begin(), columns.end());
+    auto data_bytes = cista::serialize(data);
+    const auto* restored_data = cista::deserialize<urd::data<ygg::Columns>>(data_bytes);
+    EXPECT_TRUE(std::ranges::equal(restored_data->values, columns));
+}
+
+TEST(YggdrasilTests, DatalogFloatingPointRowsInternCanonicalNaNsAndSignedZero)
+{
+    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { ColumnIndex(1), ygg::type_id<double> }, { ColumnIndex(2), ygg::type_id<bool> } };
+    Relation builder(columns);
+    const double first_nan = std::bit_cast<double>(uint64_t { 0x7ff8000000000001 });
+    const double second_nan = std::bit_cast<double>(uint64_t { 0xfff8000000000042 });
+    EXPECT_EQ(builder.insert(std::array { ygg::encode_value(-0.0), ygg::encode_value(false) }), 0);
+    EXPECT_EQ(builder.insert(std::array { ygg::encode_value(0.0), ygg::encode_value(false) }), 0);
+    EXPECT_EQ(builder.insert(std::array { ygg::encode_value(first_nan), ygg::encode_value(true) }), 1);
+    EXPECT_EQ(builder.insert(std::array { ygg::encode_value(second_nan), ygg::encode_value(true) }), 1);
+    EXPECT_EQ(builder.size(), 2);
+    EXPECT_FALSE(std::signbit(ygg::decode_value<double>(value_of(borrow(builder).row(0), 0))));
+    EXPECT_TRUE(std::isnan(ygg::decode_value<double>(value_of(borrow(builder).row(1), 0))));
+
+    Repository repository;
+    const auto first = runir::tests::ops::intern(repository, builder).first;
+    builder.clear();
+    builder.insert(std::array { ygg::encode_value(second_nan), ygg::encode_value(true) });
+    builder.insert(std::array { ygg::encode_value(+0.0), ygg::encode_value(false) });
+    const auto [second, created] = runir::tests::ops::intern(repository, builder);
+    EXPECT_FALSE(created);
+    EXPECT_EQ(first.index(), second.index());
+    EXPECT_TRUE(second.contains(std::array { ygg::encode_value(first_nan), ygg::encode_value(true) }));
+
+    const auto invalid = std::array { ygg::encode_value(+0.0), ygg::encode_value(false) };
+    const auto truncated = std::span<const ygg::Value>(invalid).first(invalid.size() - 1);
+    EXPECT_THROW(builder.insert(truncated), std::invalid_argument);
+    EXPECT_FALSE(builder.contains(truncated));
+    EXPECT_EQ(builder.size(), 2);
+}
+
+TEST(YggdrasilTests, DatalogTypedSchemaRejectsMalformedMetadataBeforeMutation)
+{
+    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> }, { ColumnIndex(2), ygg::type_id<double> } };
+    Relation relation(columns);
+    relation.insert(std::array { ygg::encode_value(ygg::uint_t { 7 }), ygg::encode_value(3.25) });
+    auto invalid = urd::Store<urd::sequence<ygg::ColumnLayout>>(columns.begin(), columns.end());
+    invalid[1].label = invalid[0].label;
+    EXPECT_THROW(relation.initialize(std::span(invalid)), std::invalid_argument);
+    invalid.assign(columns.begin(), columns.end());
+    invalid[1].type = ygg::TypeId { 99 };
+    EXPECT_THROW(relation.initialize(std::span(invalid)), std::invalid_argument);
+    EXPECT_THROW(relation.insert(std::array { ygg::encode_value(3.25), ygg::encode_value(ygg::uint_t { 7 }) }), std::out_of_range);  // too wide
+    ASSERT_EQ(relation.size(), 1);
+    EXPECT_TRUE(relation.contains(std::array { ygg::encode_value(ygg::uint_t { 7 }), ygg::encode_value(3.25) }));
+}
+
+TEST(YggdrasilTests, DatalogBuiltinCodecsPreserveSignedAndWideValues)
+{
+    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { ColumnIndex(0), ygg::type_id<uint32_t> }, { ColumnIndex(1), ygg::type_id<int32_t> },
+                                                                 { ColumnIndex(2), ygg::type_id<uint64_t> }, { ColumnIndex(3), ygg::type_id<int64_t> },
+                                                                 { ColumnIndex(4), ygg::type_id<float> },    { ColumnIndex(5), ygg::type_id<double> },
+                                                                 { ColumnIndex(6), ygg::type_id<bool> } };
+    Relation relation(columns);
+    const auto values = std::array { ygg::encode_value(std::numeric_limits<uint32_t>::max()),
+                                     ygg::encode_value(std::numeric_limits<int32_t>::min()),
+                                     ygg::encode_value(std::numeric_limits<uint64_t>::max()),
+                                     ygg::encode_value(std::numeric_limits<int64_t>::min()),
+                                     ygg::encode_value(1.25F),
+                                     ygg::encode_value(std::numeric_limits<double>::infinity()),
+                                     ygg::encode_value(true) };
+    relation.insert(values);
+    const auto row = borrow(relation).row(0);
+    EXPECT_EQ(value_of(row, 0), std::get<0>(values));
+    EXPECT_EQ(value_of(row, 1), std::get<1>(values));
+    EXPECT_EQ(value_of(row, 2), std::get<2>(values));
+    EXPECT_EQ(value_of(row, 3), std::get<3>(values));
+    EXPECT_FLOAT_EQ(ygg::decode_value<float>(value_of(row, 4)), 1.25F);
+    EXPECT_EQ(ygg::decode_value<double>(value_of(row, 5)), std::numeric_limits<double>::infinity());
+    EXPECT_TRUE(ygg::decode_value<bool>(value_of(row, 6)));
+    EXPECT_EQ(relation.insert(values_of(row)), 0);
+    EXPECT_TRUE(relation.contains(values));
+}
+
+TEST(YggdrasilTests, HomogeneousRowsRoundTripThroughReusableBuffers)
+{
+    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { ColumnIndex(1), ygg::type_id<std::uint64_t> },
+                                                                 { ColumnIndex(2), ygg::type_id<std::uint64_t> } };
+    const auto values = urd::Store<urd::sequence<std::uint64_t>> { 4, 9 };
+    auto encoded = urd::Store<urd::sequence<ygg::Value>>();
+    for (const auto value : values)
+        encoded.push_back(ygg::encode_value(value));
+    EXPECT_EQ(encoded.size(), columns.size());
+
+    auto stored = Relation(columns);
+    stored.insert(encoded);
+    const auto row = borrow(stored).row(0);
+    for (size_t c = 0; c < values.size(); ++c)
+        EXPECT_EQ(ygg::decode_value<std::uint64_t>(value_of(row, c)), values[c]);
+
+    auto relation = Relation(columns);
+    relation.insert(std::array { ygg::encode_value(std::uint64_t { 4 }), ygg::encode_value(std::uint64_t { 9 }) });
+    EXPECT_TRUE(relation.contains(encoded));
+}
+
+TEST(YggdrasilTests, DatalogPoolsKeepTheirSchema)
+{
+    // A free relation's pool is keyed by its Schema, whose record stores its column types: the widths of its pool.
+    const auto unsigned_types = std::array { ygg::type_id<ygg::uint_t>, ygg::type_id<ygg::uint_t> };
+    const auto double_types = std::array { ygg::type_id<double>, ygg::type_id<double> };
+    auto repository = ygg::FreeRelationRepository();
+    const auto key = insert_schema(repository, unsigned_types);
+    const auto other = insert_schema(repository, double_types);
+    EXPECT_EQ(insert_schema(repository, unsigned_types), key);  // interned once
+    EXPECT_NE(other, key);
+    EXPECT_TRUE(std::ranges::equal(repository.at(key)->column_types, unsigned_types));
+    EXPECT_EQ(repository.size<ygg::Row<ygg::Schema>>(key), 0U);  // no pool before its first row
+    auto row = urd::data<ygg::Row<ygg::Schema>>(key, urd::Store<urd::sequence<ygg::Value>, urd::flat> { 1, 2 });
+    EXPECT_TRUE(repository.insert(row).second);
+    auto wrong = urd::data<ygg::Row<ygg::Schema>>(key, urd::Store<urd::sequence<ygg::Value>, urd::flat> { 1, 2, 3 });
+    EXPECT_THROW((void) repository.insert(wrong), std::invalid_argument);  // checked against its column types
+    {
+        auto child = ygg::FreeRelationRepository(&repository);
+        EXPECT_TRUE(std::ranges::equal(child.at(key)->column_types, unsigned_types));  // the parent's Schema
+        EXPECT_FALSE(child.insert(row).second);                                        // and the parent's row
+    }
+    repository.clear();  // the rows go, the Schema stays
+    EXPECT_TRUE(std::ranges::equal(repository.at(key)->column_types, unsigned_types));
+    EXPECT_EQ(repository.size<ygg::Row<ygg::Schema>>(key), 0U);
+    EXPECT_TRUE(repository.insert(row).second);
+}
+
+TEST(YggdrasilTests, DatalogScratchRelationsAreReadThroughNumberedRepositoriesOfTheirOwn)
+{
+    RelationBuilder first(runir::tests::ops::cols({ ColumnIndex(1) }));
+    RelationBuilder second;
+    const Repository layer;
+    const auto number = first.view().context().layer();
+    EXPECT_NE(number, second.view().context().layer());
+    EXPECT_NE(number, layer.layer());
+    first.insert(cells(1));
+    first.clear();
+    first.initialize(runir::tests::ops::cols({ ColumnIndex(1), ColumnIndex(2) }));
+    EXPECT_EQ(first.view().context().layer(), number);
+    first.insert(cells(3, 4));
+    urd::visit_view(borrow(first).row(0), [&](const auto& row) { EXPECT_EQ(row.context().layer(), number); });
+}
+
+}  // namespace runir::tests

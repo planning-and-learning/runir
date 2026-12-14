@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Dominik Drexler
 # SPDX-License-Identifier: AGPL-3.0-only
 
-"""Knowledge representation: description logics, policy sketches and unsolvability classifiers."""
+"""Knowledge representation: description logics, policies and unsolvability classifiers."""
 
 from pyyggdrasil.diagnostics import (
     ParseError as ParseError,
@@ -18,8 +18,8 @@ from pyrunir._pyrunir.kr import (
     UndefinedSymbolError as UndefinedSymbolError,
 )
 from pyrunir.kr import (
-    database as database,
+    datalog as datalog,
     dl as dl,
-    ps as ps,
+    policy as policy,
     uns as uns,
 )

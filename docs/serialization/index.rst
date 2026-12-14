@@ -35,7 +35,7 @@ remain numbers, and absent optional values become ``null``. To store native text
 Types that cannot be registered, including graphs and some native owners, must be projected through their supported
 components or converted to text explicitly. Structural-termination policy graphs are not serialized yet.
 
-Extended modules expose their named query features through ``query_features``. An ``ActionRule`` stores ``action_name``
+Policy modules expose their named query features through ``query_features``. An ``ActionRule`` stores ``action_name``
 and ``query_feature`` alongside its memory endpoints, conditions, and effects. Query feature expressions use the
 existing query serializers; see :doc:`query features and Action rules <../action-rules>`.
 
@@ -55,9 +55,9 @@ declaration order:
 
 .. code:: python
 
-   from pyrunir.kr.ps import base
+   from pyrunir.kr import policy
 
-   assert list(base.Rule.Fields.__members__) == ["symbol", "conditions", "effects"]
+   assert list(policy.RulePolicy.Fields.__members__) == ["source", "target", "conditions", "effects"]
 
 These are the record's fields. A type described beside its declaration names its columns there, as a state graph's edge
 label does:
@@ -88,8 +88,8 @@ this registration omits effects:
 
    dictionaries = Dictionaries()
    dictionaries.register_table(
-       base.Rule, "rules", "r",
-       fields=[base.Rule.Fields.symbol, base.Rule.Fields.conditions],
+       policy.RulePolicy, "rules", "r",
+       fields=[policy.RulePolicy.Fields.source, policy.RulePolicy.Fields.target, policy.RulePolicy.Fields.conditions],
    )
 
 A selection from another type's ``Fields`` enum is rejected at registration. String selections remain available,
@@ -106,9 +106,10 @@ schema is unchanged. For example, keep rule conditions and effects as native tex
 
    dictionaries = Dictionaries()
    dictionaries.register_table(
-       base.Rule, "rules", "r",
+       policy.RulePolicy, "rules", "r",
        project=lambda rule: {
-           "symbol": rule.symbol(),
+           "source": rule.source().name(),
+           "target": rule.target().name(),
            "conditions": [str(condition) for condition in rule.conditions()],
            "effects": [str(effect) for effect in rule.effects()],
        },

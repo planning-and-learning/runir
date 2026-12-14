@@ -33,7 +33,7 @@ struct CountEvaluator
         value.set(ygg::to_uint_t(std::visit([&](auto index) { return graph.cardinality(index); }, child)));
     }
 
-    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::database::Workspace&)
+    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::datalog::Workspace&)
     {
         value.set(std::visit(
             [&](auto index)
@@ -60,7 +60,7 @@ struct ValueEvaluator
     void initialize(EvaluationGraph<Kind>& graph, Context&)
     { value.set(semantics::detail::least_value(graph.result(child))); }
 
-    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::database::Workspace&)
+    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::datalog::Workspace&)
     {
         const auto [added, removed] = graph.change(child).change();
         if (!added.rows().empty() || !removed.rows().empty())

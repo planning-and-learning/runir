@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_UNS_SYNTACTIC_COMPLEXITY_HPP_
 #define RUNIR_KR_UNS_SYNTACTIC_COMPLEXITY_HPP_
 
-#include "runir/kr/ps/feature_view.hpp"
-#include "runir/kr/ps/syntactic_complexity.hpp"
+#include "runir/kr/policy/feature_view.hpp"
+#include "runir/kr/policy/syntactic_complexity.hpp"
 #include "runir/kr/uns/classifier_view.hpp"
 
 #include <cstddef>
@@ -19,7 +19,7 @@ std::size_t syntactic_complexity(const urd::index_view<Classifier, C>& view)
 {
     auto result = std::size_t { 0 };
     for (auto feature : view.features())
-        result += runir::kr::ps::syntactic_complexity(feature);
+        result += runir::kr::policy::syntactic_complexity(feature);
     return result;
 }
 

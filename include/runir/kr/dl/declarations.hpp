@@ -370,7 +370,7 @@ template<typename T>
 inline constexpr bool is_atomic_goal_tag_v = IsAtomicGoalTag<T>::value;
 
 /**
- * Ext family constructors
+ * Constructors of the policy language: registers and call arguments
  */
 
 template<CategoryTag Category>

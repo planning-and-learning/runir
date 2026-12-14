@@ -16,7 +16,7 @@ namespace runir::kr::dl::semantics::detail
 
 EvaluationWorkspace& workspace(Builder& builder) noexcept { return builder.workspace(); }
 
-runir::kr::database::Workspace& database_workspace(EvaluationWorkspace& workspace) noexcept { return workspace.database_workspace(); }
+runir::kr::datalog::Workspace& database_workspace(EvaluationWorkspace& workspace) noexcept { return workspace.database_workspace(); }
 
 const tyr::formalism::Repository* get_formalism_repository(const DenotationRepository& repository) noexcept
 { return &repository.get<tyr::formalism::Repository>(); }
@@ -36,10 +36,10 @@ void throw_unbound_register(size_t index, size_t count)
 void throw_unbound_argument(size_t index, size_t count)
 {
     throw std::invalid_argument("DL evaluation: argument " + std::to_string(index) + " is not bound; the evaluation context binds " + std::to_string(count)
-                                + " arguments of its category (only ext programs bind arguments).");
+                                + " arguments of its category (only policy programs bind arguments).");
 }
 
 void throw_unbound_arguments()
-{ throw std::invalid_argument("DL evaluation: the evaluation context binds no call arguments (only ext programs bind arguments)."); }
+{ throw std::invalid_argument("DL evaluation: the evaluation context binds no call arguments (only policy programs bind arguments)."); }
 
 }  // namespace runir::kr::dl::semantics::detail

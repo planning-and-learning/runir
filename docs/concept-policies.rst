@@ -1,12 +1,15 @@
 Indexical concept policies
 ==========================
 
-``runir::kr::ps::icp`` and ``pyrunir.kr.ps.icp`` implement a separate policy family: one module with memory states,
-registers, Load rules and concept rules. Features use the DL language with concept and role registers and queries.
-Boolean and numerical conditions and effects mean what they mean in Ext.
+Indexical concept policies are part of the policy language (``runir::kr::policy``, ``pyrunir.kr.policy``): a module
+with a ``(:reset-spo ...)`` section is *indexical*, and any module can use concept rules (``crule``). Their features,
+conditions and effects are the policy language's; an indexical module adds histories of its concept features, which
+admit or reject its transitions.
 
-A program is one module with empty module arguments, at most four concept registers and four role registers, and a
-reset specification after its rules. The family has no module calls and no structural termination analysis.
+Structural termination has no analysis for them: ``structural_termination`` throws ``std::invalid_argument`` (Python:
+``ValueError``) for a module that is indexical or has a concept rule, and so does ``find_solution`` unless
+``ProgramSearchOptions::throw_on_cycle`` is set, which instead throws when the search reaches a state on its current
+path.
 
 Rules
 -----
@@ -47,47 +50,44 @@ the resulting feature change:
 
 Role Loads use ``(:role feature)`` and ``(:register (:role register))``. Load effects compare the source and target
 register assignments in the same planning state; concept-rule effects compare the source and target planning states
-with unchanged registers. Missing or empty ``:effects`` constrain nothing. An enabled Load from an empty denotation is
-an explicit failing alternative; rejected action candidates contribute no successor.
+with unchanged registers. Missing or empty ``:effects`` constrain nothing. A Load from an empty denotation has no
+successor, as everywhere in the policy language; rejected action candidates contribute no successor either.
 
 Histories and resets
 --------------------
 
-Each declared concept has a history, initially empty, of the objects that entered it.
+In an indexical module each concept feature has a history, initially empty, of the objects that entered it.
 
-1. For a candidate transition, compute the objects that newly enter each concept, from the planning state and the
-   register assignment. Reject the transition if one of them is already in that concept's source history. This holds
-   for Loads and concept rules.
+1. For a candidate transition within the module (a Load, Choose, Policy, Do, Action or concept rule), compute the
+   objects that newly enter each concept feature, from the planning state and the register assignment. Reject the
+   transition if one of them is already in that feature's source history.
 2. After admission, add the entries to the histories, then apply the resets.
 
-A module ends with ``(:reset-spo ...)``, which may be empty. ``(:prec C D)`` means that any change to ``D``, an entry
-or an exit, clears ``C``'s history. Precedence is transitive and must be acyclic. A reset overrides the history
-additions of the same transition, but cannot make a forbidden re-entry admissible, because admission checks the
-source histories.
+A module's rules may be followed by ``(:reset-spo ...)``, which may be empty and makes the module indexical.
+``(:prec C D)`` means that any change to ``D``, an entry or an exit, clears ``C``'s history. Precedence is transitive
+and must be acyclic. A reset overrides the history additions of the same transition, but cannot make a forbidden
+re-entry admissible, because admission checks the source histories.
 
-Memory, registers, histories and the planning state all belong to an execution state's identity, so two
-configurations with the same planning state can have different legal successors.
+Histories belong to a module activation, like its registers: a Control rule keeps them (it changes no feature), a
+call starts the callee with empty histories, and a return restores the caller's. A module that is not indexical has
+none, and its concept rules require no progress. Memory, registers, histories and the planning state all belong to a
+program state's identity, so two states with the same planning state can have different legal successors.
 
 Python execution
 ----------------
 
 .. code:: python
 
-   from pyrunir.kr.ps import icp
+   from pyrunir.kr import policy
 
-   program = icp.dl.parse_program(
-       description, planning_domain, task_context.domain_context.icp_repository
+   program = policy.dl.parse_program(
+       description, planning_domain, task_context.domain_context.policy_repository
    )
-   options = icp.GroundProgramSearchOptions()
-   options.universal = False
-   result = icp.find_ground_solution(task_context, program, options)
+   options = policy.GroundProgramSearchOptions()
+   options.throw_on_cycle = True
+   result = policy.find_ground_solution(task_context, program, options)
 
-Use the ``Lifted`` options and ``find_lifted_solution`` for lifted tasks.
-
-- ``universal=False`` follows the first admitted outcome in canonical rule and binding order, without backtracking,
-  so a rollout can fail although another alternative would succeed. Success returns a plan; Load transitions
-  contribute no planning actions.
-- ``universal=True`` explores every reachable outcome and reports a proof graph, dead ends, open states and cycles.
-  A reachable cycle fails universal execution even when it has a goal exit.
-- Goals terminate before any rule is applied. Time and state limits bound both modes; the state limit counts complete
-  ICP configurations, including the initial one.
+Use the ``Lifted`` options and ``find_lifted_solution`` for lifted tasks. Search is the policy language's
+(:doc:`proof-search`): ``universal=False`` returns a plan on success, Load transitions contributing no planning
+actions; ``universal=True`` explores every reachable outcome and reports a proof graph, dead ends and open states.
+Goals terminate before any rule is applied, and time and state limits bound both modes.

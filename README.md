@@ -19,7 +19,8 @@ Runir is the learning and representation layer for the planning-and-learning eco
 - Graphs: runir's state, equivalence, object, proof and policy graphs are urd graphs with their labels beside them; searches, shortest paths, strongly connected components, color refinement, Weisfeiler-Leman certificates and nauty canonical forms come from [vefr](https://github.com/planning-and-learning/vefr), whose Python functions (`pyvefr`) take runir's graphs too.
 - `runir::datasets`: task classes, per-task search contexts, state graphs, annotated state graphs, object graphs, and equivalence graphs built from policies such as identity or graph-isomorphism reduction.
 - `runir::kr::dl`: description-logic constructors, grammars, CNF grammars, denotations, evaluation, parsing, formatting, and grammar factories.
-- `runir::kr::ps`: rule-based generalized policies over typed features, conditions, effects, policy parsing, policy factories, and policy execution on annotated state graphs.
+- `runir::kr::policy`: rule-based generalized policies (programs of modules) over typed features, conditions, effects, policy parsing, policy factories, and policy execution on annotated state graphs.
+- `runir::kr::uns`: unsolvability classifiers over the policy language's Boolean features.
 - `pyrunir`: Python bindings for the same components with stubs.
 
 The native CMake package exports `runir::core` as the aggregate target and component targets such as `runir::datasets` and `runir::kr`. The Python package is `pyrunir`.
@@ -140,13 +141,12 @@ Runir is designed for experiments where a learning system needs structured acces
 4. Build or parse a generalized policy over those features.
 5. Execute the policy on examples and inspect failures or counterexamples.
 
-Extended policies support [query features and Action rules](https://planning-and-learning.github.io/runir/action-rules.html)
+Policies support [query features and Action rules](https://planning-and-learning.github.io/runir/action-rules.html)
 for selecting complete action tuples and checking declared effect contracts.
 Their [proof search](https://planning-and-learning.github.io/runir/proof-search.html) combines lazy Choose exploration with incremental AND/OR success propagation.
 See [KR evaluation storage](https://planning-and-learning.github.io/runir/kr-evaluation.html) for result bindings, view lifetimes, and internal rule evaluators.
 
-[Indexical concept policies](https://planning-and-learning.github.io/runir/concept-policies.html) are available as the separate
-`icp` family, with Ext features, Load and Crule effects, concept histories, and
-greedy or universal execution.
+[Indexical concept policies](https://planning-and-learning.github.io/runir/concept-policies.html) are part of the
+policy language: concept rules, and modules with concept histories (a `:reset-spo` section).
 
 This keeps low-level planning mechanics in Tyr while giving learning code a high-level, typed interface for representations, abstractions, and policy evaluation.

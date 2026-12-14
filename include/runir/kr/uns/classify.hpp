@@ -5,7 +5,7 @@
 #define RUNIR_KR_UNS_CLASSIFY_HPP_
 
 #include "runir/kr/dl/semantics/evaluation_context.hpp"
-#include "runir/kr/ps/dl/evaluation.hpp"
+#include "runir/kr/policy/dl/evaluation.hpp"
 #include "runir/kr/uns/classifier_view.hpp"
 
 #include <tyr/planning/declarations.hpp>
@@ -25,7 +25,7 @@ bool classify(urd::index_view<runir::kr::uns::Classifier, C> classifier, Context
         bool satisfied = true;
         for (auto literal : clause.literals())
         {
-            const bool value = std::visit([&](auto feature) { return runir::kr::ps::evaluate<Kind>(feature, context).value(); }, literal.feature());
+            const bool value = std::visit([&](auto feature) { return runir::kr::policy::evaluate<Kind>(feature, context).value(); }, literal.feature());
             if (literal.polarity() ? !value : value)
             {
                 satisfied = false;

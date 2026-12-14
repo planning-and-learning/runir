@@ -1,0 +1,27 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
+#ifndef RUNIR_KR_POLICY_XEFFECT_VIEW_HPP_
+#define RUNIR_KR_POLICY_XEFFECT_VIEW_HPP_
+
+#include "runir/kr/policy/feature_view.hpp"
+#include "runir/kr/policy/xeffect_data.hpp"
+
+namespace urd
+{
+template<typename V>
+struct view_mixin<runir::kr::policy::XEffect, V>
+{
+private:
+    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+
+public:
+    auto operation() const noexcept { return self().template member<&urd::record_of<V>::operation>(); }
+
+    auto object() const noexcept { return self().template member<&urd::record_of<V>::object>(); }
+
+    auto feature() const noexcept { return self().template member<&urd::record_of<V>::feature>(); }
+};
+}  // namespace urd
+
+#endif

@@ -118,7 +118,7 @@ struct builder<runir::kr::dl::Query<runir::kr::dl::QueryJoinTag>, C>
     urd::child<runir::kr::dl::Query<>, C> left_operand;
     urd::child<runir::kr::dl::Query<>, C> right_operand;
     urd::Store<urd::sequence<urd::child<runir::kr::dl::QueryColumn, C>>> columns;
-    urd::data<runir::kr::database::JoinPlan> plan;
+    urd::data<runir::kr::datalog::JoinPlan> plan;
 
     static constexpr auto fields() noexcept
     {
@@ -140,7 +140,7 @@ struct builder<runir::kr::dl::Query<Tag>, C>
     urd::child<runir::kr::dl::Query<>, C> left_operand;
     urd::child<runir::kr::dl::Query<>, C> right_operand;
     urd::Store<urd::sequence<urd::child<runir::kr::dl::QueryColumn, C>>> columns;
-    urd::data<runir::kr::database::SetPlan> plan;
+    urd::data<runir::kr::datalog::SetPlan> plan;
 
     static constexpr auto fields() noexcept
     {
@@ -160,7 +160,7 @@ struct builder<runir::kr::dl::Query<runir::kr::dl::QueryProjectTag>, C>
     urd::key<runir::kr::dl::Query<runir::kr::dl::QueryProjectTag>> index;
     urd::child<runir::kr::dl::Query<>, C> operand;
     urd::Store<urd::sequence<urd::child<runir::kr::dl::QueryColumn, C>>> columns;
-    urd::data<runir::kr::database::ProjectionPlan> plan;
+    urd::data<runir::kr::datalog::ProjectionPlan> plan;
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"operand", &builder::operand>, urd::field<"columns", &builder::columns>, urd::field<"plan", &builder::plan>> {}; }
@@ -192,7 +192,7 @@ struct builder<runir::kr::dl::Query<runir::kr::dl::QuerySelectEqualTag>, C>
     urd::child<runir::kr::dl::QueryColumn, C> left_column;
     urd::child<runir::kr::dl::QueryColumn, C> right_column;
     urd::Store<urd::sequence<urd::child<runir::kr::dl::QueryColumn, C>>> columns;
-    urd::data<runir::kr::database::SelectEqualPlan> plan;
+    urd::data<runir::kr::datalog::SelectEqualPlan> plan;
 
     static constexpr auto fields() noexcept
     {
@@ -215,7 +215,7 @@ struct builder<runir::kr::dl::Query<runir::kr::dl::QuerySelectValueTag>, C>
     urd::child<runir::kr::dl::QueryColumn, C> column;
     urd::child<tyr::formalism::Object, ::tyr::formalism::Repository> object;
     urd::Store<urd::sequence<urd::child<runir::kr::dl::QueryColumn, C>>> columns;
-    urd::data<runir::kr::database::SelectValuePlan> plan;
+    urd::data<runir::kr::datalog::SelectValuePlan> plan;
 
     static constexpr auto fields() noexcept
     {
@@ -238,7 +238,7 @@ struct builder<runir::kr::dl::Query<runir::kr::dl::QueryGenericJoinTag>, C>
     urd::Store<urd::sequence<urd::child<runir::kr::dl::QueryColumn, C>>> variable_order;
     urd::Store<urd::sequence<urd::child<runir::kr::dl::QueryColumn, C>>> output_order;
     urd::Store<urd::sequence<urd::child<runir::kr::dl::QueryColumn, C>>> columns;
-    urd::data<runir::kr::database::GenericJoinPlan> plan;
+    urd::data<runir::kr::datalog::GenericJoinPlan> plan;
 
     static constexpr auto fields() noexcept
     {
@@ -272,7 +272,7 @@ struct builder<runir::kr::dl::QueryProjection<Category>, C>
     urd::key<runir::kr::dl::QueryProjection<Category>> index;
     urd::child<runir::kr::dl::Query<>, C> operand;
     urd::Store<urd::sequence<urd::child<runir::kr::dl::QueryColumn, C>>> columns;
-    urd::data<runir::kr::database::ProjectionPlan> plan;
+    urd::data<runir::kr::datalog::ProjectionPlan> plan;
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"operand", &builder::operand>, urd::field<"columns", &builder::columns>, urd::field<"plan", &builder::plan>> {}; }

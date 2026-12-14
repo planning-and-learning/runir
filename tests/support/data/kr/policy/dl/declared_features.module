@@ -1,0 +1,30 @@
+(:module
+    (:symbol declared_features)
+    (:arguments)
+    (:registers)
+    (:entry m0)
+    (:memory m0)
+    (:features
+        (:numerical
+            (:symbol n_balls)
+            (:expression (n_count (c_atomic_state "ball")))
+        )
+        (:numerical
+            (:symbol n_held)
+            (:expression (n_count (r_atomic_state "carry")))
+        )
+    )
+    (:rules
+        (:rule
+            (:symbol hold)
+            (:expression
+                (:source-memory m0)
+                (:target-memory m0)
+                (:policy
+                    (:conditions (greater_zero n_balls))
+                    (:effects (increases n_held))
+                )
+            )
+        )
+    )
+)

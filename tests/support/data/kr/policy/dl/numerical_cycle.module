@@ -1,0 +1,47 @@
+(:module
+    (:symbol numerical_cycle)
+    (:arguments)
+    (:registers)
+    (:entry m0)
+    (:memory m0)
+    (:features
+        (:numerical
+            (:symbol n1)
+            (:expression
+                (n_count
+                    (c_atomic_state
+                        "ball"))
+            )
+        )
+    )
+    (:rules
+        (:rule
+            (:symbol auto6)
+            (:expression
+                (:source-memory m0)
+                (:target-memory m0)
+                (:policy
+                    (:conditions
+                        (greater_zero n1)
+                    )
+                    (:effects
+                        (decreases n1)
+                    )
+                )
+            )
+        )
+        (:rule
+            (:symbol auto7)
+            (:expression
+                (:source-memory m0)
+                (:target-memory m0)
+                (:policy
+                    (:conditions)
+                    (:effects
+                        (increases n1)
+                    )
+                )
+            )
+        )
+    )
+)

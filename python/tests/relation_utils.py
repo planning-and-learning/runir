@@ -9,7 +9,7 @@ from typing import Any
 from pyyggdrasil import formalism
 from pyyggdrasil.formalism import ObjectIndex
 
-from pyrunir.kr import database
+from pyrunir.kr import datalog
 
 
 def labels(columns: Iterable[formalism.ColumnLayout]) -> list[formalism.ColumnIndex]:
@@ -17,7 +17,7 @@ def labels(columns: Iterable[formalism.ColumnLayout]) -> list[formalism.ColumnIn
     return [column.label for column in columns]
 
 
-def insert(builder: database.ScratchRelation, values: Sequence[Any]) -> int:
+def insert(builder: datalog.ScratchRelation, values: Sequence[Any]) -> int:
     """Inserts `values`, each encoded by the type of its column."""
     return builder.insert([formalism.encode(v, c.type) for v, c in zip(values, builder.columns(), strict=True)])
 
@@ -43,7 +43,7 @@ def tuples(relation: Any) -> list[tuple[object, ...]]:  # noqa: ANN401
 # `relation` is any of the forms the docstring names; the bindings give them no common base.
 def intern(repository: formalism.RelationRepository, relation: Any) -> tuple[formalism.RelationSchema, bool]:  # noqa: ANN401
     """Interns `relation` (a builder, a borrowed or an interned relation of any repository) in `repository`."""
-    if isinstance(relation, database.ScratchRelation):
+    if isinstance(relation, datalog.ScratchRelation):
         relation = relation.view()
     columns = relation.columns()
     pool = repository.insert(formalism.SchemaData([column.type for column in columns]))[0].index()

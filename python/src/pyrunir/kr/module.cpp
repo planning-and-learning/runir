@@ -3,9 +3,9 @@
 
 #include "module.hpp"
 
-#include "pyrunir/kr/database/module.hpp"
+#include "pyrunir/kr/datalog/module.hpp"
 #include "pyrunir/kr/dl/module.hpp"
-#include "pyrunir/kr/ps/module.hpp"
+#include "pyrunir/kr/policy/module.hpp"
 #include "pyrunir/kr/uns/module.hpp"
 #include "pyrunir/module.hpp"
 #include "runir/kr/errors.hpp"
@@ -34,17 +34,22 @@ void bind_module_definitions(nb::module_& m)
     bind_domain_context(m);
     bind_task_context(m);
 
-    auto database = m.def_submodule("database", "Relational operations, queries and their evaluation.");
-    runir::kr::database::bind_module_definitions(database);
+    auto datalog = m.def_submodule("datalog", "Relational operations, queries and their evaluation, and stratified Datalog.");
+    runir::kr::datalog::bind_module_definitions(datalog);
 
     auto dl = m.def_submodule("dl");
     runir::kr::dl::bind_module_definitions(dl);
 
-    auto ps = m.def_submodule("ps");
-    runir::kr::ps::bind_module_definitions(ps);
+    // The policy language, then the classifiers of its repository, whose types its serialization and the execution
+    // serialization use.
+    auto policy = m.def_submodule("policy");
+    runir::kr::policy::bind_module_definitions(policy);
 
     auto uns = m.def_submodule("uns");
     runir::kr::uns::bind_module_definitions(uns);
+
+    runir::kr::policy::bind_serialization();
+    runir::kr::policy::bind_execution_serialization();
 }
 
 }  // namespace runir::kr

@@ -4,17 +4,17 @@
 #include "runir/kr/uns/dl/classifier_factory.hpp"
 
 #include "runir/kr/uns/classifier_data.hpp"
-#include "runir/kr/uns/repository.hpp"
+#include "runir/kr/policy/repository.hpp"
 
 #include <string>
 
 namespace runir::kr::uns::dl
 {
 
-ClassifierView ClassifierFactory::create_empty(Repository& repository)
+ClassifierView ClassifierFactory::create_empty(runir::kr::policy::Repository& repository)
 {
-    auto builder = runir::kr::uns::Builder {};
-    auto data = runir::kr::uns::checkout<runir::kr::uns::Classifier>(builder);
+    auto builder = runir::kr::policy::Builder {};
+    auto data = runir::kr::policy::checkout<runir::kr::uns::Classifier>(builder);
     data->symbol = "c0";
     return repository.insert(*data, builder).first;
 }

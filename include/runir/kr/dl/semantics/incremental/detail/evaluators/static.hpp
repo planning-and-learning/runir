@@ -34,7 +34,7 @@ struct StaticEvaluator
         }
     }
 
-    void update(EvaluationGraph<Kind>&, const Delta&, runir::kr::database::Workspace&) {}
+    void update(EvaluationGraph<Kind>&, const Delta&, runir::kr::datalog::Workspace&) {}
 };
 
 }  // namespace runir::kr::dl::semantics::incremental::detail

@@ -12,8 +12,8 @@
 #include <charconv>
 #include <concepts>
 #include <memory>
-#include <runir/kr/database/datalog/construction.hpp>
-#include <runir/kr/database/datalog/evaluator.hpp>
+#include <runir/kr/datalog/construction.hpp>
+#include <runir/kr/datalog/evaluator.hpp>
 #include <stdexcept>
 #include <string_view>
 #include <urd/repr/sequences/flat_sequence.hpp>
@@ -25,7 +25,7 @@ namespace runir::kr::parser::datalog
 {
 
 namespace dl = runir::kr::dl;
-namespace ydl = runir::kr::database::datalog;
+namespace ydl = runir::kr::datalog;
 
 void FeatureResolver::declare(const ast::Identifier& name, std::function<FeatureReference()> parse)
 {
@@ -60,13 +60,13 @@ std::optional<FeatureReference> FeatureResolver::resolve(const ast::Identifier& 
 namespace
 {
 
-namespace xast = runir::kr::ps::ext::dl::ast;
+namespace xast = runir::kr::policy::dl::ast;
 namespace constructors = runir::kr::parser::constructors;
 
-class ProgramBuilder
+class ProgramTranslator
 {
 public:
-    ProgramBuilder(tyr::formalism::DomainView domain,
+    ProgramTranslator(tyr::formalism::DomainView domain,
                    dl::ConstructorRepository& repository,
                    dl::Builder& builder,
                    FeatureResolver& features,
@@ -178,7 +178,7 @@ private:
     urd::Store<urd::map<std::string, ygg::uint_t>, urd::sorted> m_variables;
     urd::Store<urd::sequence<urd::index<ydl::Rule>>> m_rules;
 
-    ydl::DatalogRepository& datalog() { return m_context.repository().get_datalog_repository(); }
+    ydl::ProgramRepository& datalog() { return m_context.repository().get_program_repository(); }
 
     /// A variable, a number (digits), or an object constant.
     ydl::Term term(const ast::Identifier& name)
@@ -491,7 +491,7 @@ DatalogSection::DatalogSection(const DatalogRules* rules,
 void DatalogSection::build(const ast::Identifier& reference)
 {
     m_building = true;
-    auto builder = ProgramBuilder(m_domain, *m_repository, *m_builder, *m_features, *m_references, m_arities, m_weighted, *m_diagnostics);
+    auto builder = ProgramTranslator(m_domain, *m_repository, *m_builder, *m_features, *m_references, m_arities, m_weighted, *m_diagnostics);
     for (const auto& rule : *m_rules)
         builder.add_rule(rule);
     m_programs = builder.finish(reference, m_read_heads);

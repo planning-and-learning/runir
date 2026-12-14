@@ -22,7 +22,7 @@ namespace runir::kr::dl::semantics
 namespace detail
 {
 /// Defined in the library, so that the policy does not need the definition of EvaluationWorkspace.
-runir::kr::database::Workspace& database_workspace(EvaluationWorkspace& workspace) noexcept;
+runir::kr::datalog::Workspace& database_workspace(EvaluationWorkspace& workspace) noexcept;
 }
 
 /// Preserve the ordinary memoized, interned evaluation contexts.
@@ -172,13 +172,6 @@ concept EvaluationPolicyConcept =
            { policy.make_source_context(context) } -> EvaluationContextConcept<Kind>;
            { policy.make_target_context(context) } -> EvaluationContextConcept<Kind>;
        };
-
-template<tyr::TaskKind Kind>
-#if RUNIR_DELTA_EVALUATION
-using DefaultEvaluationPolicy = DeltaEvaluationPolicy<Kind>;
-#else
-using DefaultEvaluationPolicy = FullEvaluationPolicy<Kind>;
-#endif
 
 }  // namespace runir::kr::dl::semantics
 

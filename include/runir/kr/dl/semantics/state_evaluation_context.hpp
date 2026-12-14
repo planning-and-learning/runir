@@ -223,7 +223,7 @@ auto register_value(const Context& context, RegisterIdentifier<Category> identif
                            });
 }
 
-/// The value of a call argument, which only ext programs bind.
+/// The value of a call argument, which only policy programs bind.
 template<CategoryTag Category, typename Context>
 auto argument_value(const Context& context, ArgumentIdentifier<Category> identifier)
 {

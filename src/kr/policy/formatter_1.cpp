@@ -1,0 +1,30 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
+// The formatters of every type the records' fields hold, as policy/formatter_feature.cpp sees them: the writers below write each
+// field as the library's other sources would.
+#include "runir/kr/dl/declarations_instantiations.hpp"
+#include "runir/kr/dl/semantics/formatter.hpp"
+#include "runir/kr/policy/dl/condition_view.hpp"
+#include "runir/kr/policy/dl/effect_view.hpp"
+#include "runir/kr/policy/dl/feature_view.hpp"
+#include "runir/kr/policy/declarations_instantiations.hpp"
+#include "runir/kr/policy/repository.hpp"
+#include "runir/kr/policy/feature_view.hpp"
+#include "runir/kr/policy/formatter.hpp"
+#include "runir/kr/policy/proof_status.hpp"
+#include "runir/kr/uns/formatter.hpp"
+
+#include <boost/mp11.hpp>
+#include <tyr/formalism/declarations_instantiations.hpp>
+#include <urd/format.hpp>
+#include <urd/out_of_line_instantiations.hpp>
+#include <yggdrasil/formatting/cista_formatters.hpp>
+
+// The writers of runir::kr::policy::Repository's builders and their views, and the comparisons and hashes of the builders,
+// of its kinds 21 to 42 of 42 (urd::out_of_line: runir/kr/policy/declarations.hpp), split over two sources so that no
+// one source writes them all (brokkr's template rule T5).
+// The number of the repository's kinds, which the two halves cover.
+// NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
+static_assert(boost::mp11::mp_size<urd::out_of_line<runir::kr::policy::Repository>::kinds>::value == 42);
+URD_OUT_OF_LINE_KINDS(runir::kr::policy::Repository, 21, 42)

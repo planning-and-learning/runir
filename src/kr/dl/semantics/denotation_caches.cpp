@@ -4,7 +4,7 @@
 #include "runir/kr/dl/semantics/denotation_caches.hpp"
 
 #include <array>
-#include <runir/kr/database/semantics/relation_view.hpp>
+#include <runir/kr/datalog/semantics/relation_view.hpp>
 #include <tuple>
 #include <urd/repr/maps/std_map.hpp>
 #include <urd/repr/maps/unordered_flat_map.hpp>

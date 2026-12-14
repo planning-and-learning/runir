@@ -9,10 +9,11 @@ from fixture_utils import load_fixture, read_fixture
 from pytyr.formalism import PlanningDomain
 
 from pyrunir.datasets import GroundTaskSearchContext
-from pyrunir.kr import DomainContext, GroundTaskContext, SemanticError, uns
+from pyrunir.kr import DomainContext, GroundTaskContext, SemanticError, policy
 from pyrunir.kr.dl import semantics
 from pyrunir.kr.uns import classify
-from pyrunir.kr.uns.dl import ConcreteFeatureUnsBoolean, FeatureUnsBoolean, parse_classifier
+from pyrunir.kr.policy.dl import ConcreteFeatureBoolean, FeatureBoolean
+from pyrunir.kr.uns.dl import parse_classifier
 
 
 class ClassifierFixture(TypedDict):
@@ -38,25 +39,25 @@ def test_classifier_fixture(
     if case["valid"]:
         symbol = case.get("symbol")
         assert isinstance(symbol, str)
-        classifier = parse_classifier(description, gripper_planning_domain, domain_context.uns_repository)
+        classifier = parse_classifier(description, gripper_planning_domain, domain_context.policy_repository)
         assert classifier.symbol() == symbol
         for feature in classifier.features():
-            assert isinstance(feature, FeatureUnsBoolean)
+            assert isinstance(feature, FeatureBoolean)
             concrete = feature.variant()
-            assert isinstance(concrete, ConcreteFeatureUnsBoolean)
+            assert isinstance(concrete, ConcreteFeatureBoolean)
             assert feature.variant().feature() == concrete.feature()
             assert feature.variant().symbol() == concrete.symbol()
         for clause in classifier.clauses():
             for literal in clause.literals():
-                assert isinstance(literal.feature(), FeatureUnsBoolean)
-        assert str(parse_classifier(str(classifier), gripper_planning_domain, domain_context.uns_repository)) == str(
+                assert isinstance(literal.feature(), FeatureBoolean)
+        assert str(parse_classifier(str(classifier), gripper_planning_domain, domain_context.policy_repository)) == str(
             classifier
         )
     else:
         error = case.get("error")
         assert isinstance(error, str)
         with pytest.raises(SemanticError, match=re.escape(error)):
-            parse_classifier(description, gripper_planning_domain, domain_context.uns_repository)
+            parse_classifier(description, gripper_planning_domain, domain_context.policy_repository)
 
 
 def test_classifier_and_features_use_the_context_cache(
@@ -69,12 +70,11 @@ def test_classifier_and_features_use_the_context_cache(
     storage = semantics.EvaluationStorage(task.dl_denotation_repository)
     context = semantics.GroundStateEvaluationContext(state, task.dl_builder, storage)
     classifier = parse_classifier(
-        read_fixture("kr/uns/always.classifier"), gripper_planning_domain, domain.uns_repository
+        read_fixture("kr/uns/always.classifier"), gripper_planning_domain, domain.policy_repository
     )
     feature = classifier.features()[0]
 
     assert classify(classifier, context) is True
-    assert uns.dl.evaluate(feature, context).value() is True
-    assert uns.dl.evaluate(feature.variant(), context).value() is True
+    assert policy.evaluate(feature, context).value() is True
     storage.reset_all()
     assert classify(classifier, context) is True

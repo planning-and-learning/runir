@@ -14,7 +14,7 @@
 #include "runir/kr/dl/semantics/state_evaluation_context.hpp"
 
 #include <concepts>
-#include <runir/kr/database/semantics/incremental/projection.hpp>
+#include <runir/kr/datalog/semantics/incremental/projection.hpp>
 #include <span>
 
 namespace runir::kr::dl::semantics::incremental::detail
@@ -24,10 +24,10 @@ template<tyr::TaskKind Kind, CategoryTag Category>
 struct ProjectionEvaluator
 {
     QueryEvaluationIndex child;
-    runir::kr::database::incremental::ProjectionEvaluator operation;
+    runir::kr::datalog::incremental::ProjectionEvaluator operation;
     DenotationState<Category> value;
 
-    ProjectionEvaluator(ygg::FreeScratchRelations& scratch, QueryEvaluationIndex child_, const urd::data<runir::kr::database::ProjectionPlan>& plan) :
+    ProjectionEvaluator(ygg::FreeScratchRelations& scratch, QueryEvaluationIndex child_, const urd::data<runir::kr::datalog::ProjectionPlan>& plan) :
         child(child_),
         operation(scratch, plan)
     {
@@ -66,7 +66,7 @@ struct ProjectionEvaluator
             set_row(builder, rows.row(i), true);
     }
 
-    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::database::Workspace& workspace)
+    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::datalog::Workspace& workspace)
     {
         operation.update(graph.change(child).change(), workspace);
         const auto [added, removed] = operation.delta().change();

@@ -57,7 +57,7 @@ struct builder<runir::kr::dl::Numerical<runir::kr::dl::SemanticFamily, runir::kr
     runir::kr::dl::vertex_child_t<runir::kr::dl::SemanticFamily, C> sources;
     runir::kr::dl::edge_child_t<runir::kr::dl::SemanticFamily, C> edges;
     runir::kr::dl::vertex_child_t<runir::kr::dl::SemanticFamily, C> targets;
-    urd::data<runir::kr::database::DistancePlan> plan;
+    urd::data<runir::kr::datalog::DistancePlan> plan;
 
     static constexpr auto fields() noexcept
     {

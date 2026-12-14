@@ -69,7 +69,7 @@ void prepare(urd::data<Numerical<SemanticFamily, DistanceTag>>& data, const Cons
     const auto sources = columns(data.sources);
     const auto edges = columns(data.edges);
     const auto targets = columns(data.targets);
-    data.plan = runir::kr::database::make_distance_plan({ sources.data(), sources.size() },
+    data.plan = runir::kr::datalog::make_distance_plan({ sources.data(), sources.size() },
                                                         { edges.data(), edges.size() },
                                                         { targets.data(), targets.size() },
                                                         distance_column);
@@ -77,9 +77,9 @@ void prepare(urd::data<Numerical<SemanticFamily, DistanceTag>>& data, const Cons
 
 void prepare(urd::data<DatalogProgram>& data, const ConstructorRepository& repository)
 {
-    const auto& datalog = repository.get_datalog_repository();
+    const auto& datalog = repository.get_program_repository();
     auto arities = urd::Store<urd::sequence<std::optional<size_t>>>(data.inputs.size());
-    const auto read = [&](runir::kr::database::datalog::RelationView relation)
+    const auto read = [&](runir::kr::datalog::RelationView relation)
     {
         if (!relation.input())
             return;
@@ -93,7 +93,7 @@ void prepare(urd::data<DatalogProgram>& data, const ConstructorRepository& repos
         for (const auto atom : range)
             read(atom.relation());
     };
-    for (const auto rule : datalog.view(urd::index<runir::kr::database::datalog::Program>(data.program)).rules())
+    for (const auto rule : datalog.view(urd::index<runir::kr::datalog::Program>(data.program)).rules())
     {
         atoms(rule.atoms());
         atoms(rule.negated());

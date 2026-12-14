@@ -11,9 +11,9 @@
 #include <cista/containers/variant.h>
 #include <cstddef>
 #include <optional>
-#include <runir/kr/database/datalog/declarations.hpp>
-#include <runir/kr/database/semantics/generic_join_plan_data.hpp>
-#include <runir/kr/database/semantics/plan_data.hpp>
+#include <runir/kr/datalog/declarations.hpp>
+#include <runir/kr/datalog/semantics/generic_join_plan_data.hpp>
+#include <runir/kr/datalog/semantics/plan_data.hpp>
 #include <tuple>
 #include <tyr/formalism/declarations.hpp>
 #include <urd/elements/flat_containers.hpp>
@@ -323,14 +323,14 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryJoinTag>>
     urd::index<runir::kr::dl::Query<>> left_operand {};
     urd::index<runir::kr::dl::Query<>> right_operand {};
     urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
-    urd::data<runir::kr::database::JoinPlan> plan {};
+    urd::data<runir::kr::datalog::JoinPlan> plan {};
 
     data() = default;
 
     data(urd::index<runir::kr::dl::Query<>> left_operand_,
          urd::index<runir::kr::dl::Query<>> right_operand_,
          urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
-         urd::data<runir::kr::database::JoinPlan> plan_) :
+         urd::data<runir::kr::datalog::JoinPlan> plan_) :
         index(),
         left_operand(left_operand_),
         right_operand(right_operand_),
@@ -369,14 +369,14 @@ struct data<runir::kr::dl::Query<Tag>>
     urd::index<runir::kr::dl::Query<>> left_operand {};
     urd::index<runir::kr::dl::Query<>> right_operand {};
     urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
-    urd::data<runir::kr::database::SetPlan> plan {};
+    urd::data<runir::kr::datalog::SetPlan> plan {};
 
     data() = default;
 
     data(urd::index<runir::kr::dl::Query<>> left_operand_,
          urd::index<runir::kr::dl::Query<>> right_operand_,
          urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
-         urd::data<runir::kr::database::SetPlan> plan_) :
+         urd::data<runir::kr::datalog::SetPlan> plan_) :
         index(),
         left_operand(left_operand_),
         right_operand(right_operand_),
@@ -412,13 +412,13 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryProjectTag>>
     urd::key<runir::kr::dl::Query<runir::kr::dl::QueryProjectTag>> index;
     urd::index<runir::kr::dl::Query<>> operand {};
     urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
-    urd::data<runir::kr::database::ProjectionPlan> plan {};
+    urd::data<runir::kr::datalog::ProjectionPlan> plan {};
 
     data() = default;
 
     data(urd::index<runir::kr::dl::Query<>> operand_,
          urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
-         urd::data<runir::kr::database::ProjectionPlan> plan_) :
+         urd::data<runir::kr::datalog::ProjectionPlan> plan_) :
         index(),
         operand(operand_),
         columns(std::move(columns_)),
@@ -488,7 +488,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QuerySelectEqualTag>>
     urd::index<runir::kr::dl::QueryColumn> left_column {};
     urd::index<runir::kr::dl::QueryColumn> right_column {};
     urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
-    urd::data<runir::kr::database::SelectEqualPlan> plan {};
+    urd::data<runir::kr::datalog::SelectEqualPlan> plan {};
 
     data() = default;
 
@@ -496,7 +496,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QuerySelectEqualTag>>
          urd::index<runir::kr::dl::QueryColumn> left_column_,
          urd::index<runir::kr::dl::QueryColumn> right_column_,
          urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
-         urd::data<runir::kr::database::SelectEqualPlan> plan_) :
+         urd::data<runir::kr::datalog::SelectEqualPlan> plan_) :
         index(),
         operand(operand_),
         left_column(left_column_),
@@ -537,7 +537,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QuerySelectValueTag>>
     urd::index<runir::kr::dl::QueryColumn> column {};
     urd::index<tyr::formalism::Object> object {};
     urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
-    urd::data<runir::kr::database::SelectValuePlan> plan {};
+    urd::data<runir::kr::datalog::SelectValuePlan> plan {};
 
     data() = default;
 
@@ -545,7 +545,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QuerySelectValueTag>>
          urd::index<runir::kr::dl::QueryColumn> column_,
          urd::index<tyr::formalism::Object> object_,
          urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
-         urd::data<runir::kr::database::SelectValuePlan> plan_) :
+         urd::data<runir::kr::datalog::SelectValuePlan> plan_) :
         index(),
         operand(operand_),
         column(column_),
@@ -586,7 +586,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryGenericJoinTag>>
     urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> variable_order {};
     urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> output_order {};
     urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
-    urd::data<runir::kr::database::GenericJoinPlan> plan {};
+    urd::data<runir::kr::datalog::GenericJoinPlan> plan {};
 
     data() = default;
 
@@ -594,7 +594,7 @@ struct data<runir::kr::dl::Query<runir::kr::dl::QueryGenericJoinTag>>
          urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> variable_order_,
          urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> output_order_,
          urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
-         urd::data<runir::kr::database::GenericJoinPlan> plan_) :
+         urd::data<runir::kr::datalog::GenericJoinPlan> plan_) :
         index(),
         args(std::move(args_)),
         variable_order(std::move(variable_order_)),
@@ -666,13 +666,13 @@ struct data<runir::kr::dl::QueryProjection<Category>>
     urd::key<runir::kr::dl::QueryProjection<Category>> index;
     urd::index<runir::kr::dl::Query<>> operand {};
     urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns {};
-    urd::data<runir::kr::database::ProjectionPlan> plan {};
+    urd::data<runir::kr::datalog::ProjectionPlan> plan {};
 
     data() = default;
 
     data(urd::index<runir::kr::dl::Query<>> operand_,
          urd::Store<urd::sequence<urd::index<runir::kr::dl::QueryColumn>>, urd::flat> columns_,
-         urd::data<runir::kr::database::ProjectionPlan> plan_) :
+         urd::data<runir::kr::datalog::ProjectionPlan> plan_) :
         index(),
         operand(operand_),
         columns(std::move(columns_)),
@@ -696,7 +696,7 @@ struct data<runir::kr::dl::QueryProjection<Category>>
     [[nodiscard]] urd::key<runir::kr::dl::QueryProjection<Category>> key() const noexcept { return urd::key<runir::kr::dl::QueryProjection<Category>>(index); }
 };
 
-/// A Datalog program over the repository's DatalogRepository whose input slot s reads the rows of inputs[s].
+/// A Datalog program over the repository's ProgramRepository whose input slot s reads the rows of inputs[s].
 template<>
 struct data<runir::kr::dl::DatalogProgram>
 {

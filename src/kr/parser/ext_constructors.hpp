@@ -44,7 +44,7 @@ struct ModuleReferences
     datalog::DatalogSection* datalog = nullptr;
 };
 
-/// What a language binds: sketches and classifiers bind neither registers nor arguments, ICP programs only registers.
+/// What a language binds: classifiers bind neither registers nor arguments.
 struct LanguageCapabilities
 {
     const char* language;
@@ -52,7 +52,7 @@ struct LanguageCapabilities
     bool arguments;
 };
 
-inline constexpr auto all_capabilities = LanguageCapabilities { "Ext module DL expressions", true, true };
+inline constexpr auto all_capabilities = LanguageCapabilities { "policy module DL expressions", true, true };
 
 class ConstructorContext
 {

@@ -11,7 +11,7 @@
 #include <cstddef>
 #include <memory>
 #include <ranges>
-#include <runir/kr/database/declarations.hpp>
+#include <runir/kr/datalog/declarations.hpp>
 #include <span>
 #include <tyr/formalism/declarations.hpp>
 #include <urd/elements/concepts.hpp>

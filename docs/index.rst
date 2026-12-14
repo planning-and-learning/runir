@@ -29,7 +29,7 @@ The rules the planning-and-learning libraries share are documented in
    :maxdepth: 2
    :caption: Database
 
-   database
+   relational-algebra
    incremental-relations
 
 .. toctree::

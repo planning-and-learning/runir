@@ -41,7 +41,7 @@ struct ScalarBinaryEvaluator
     void initialize(EvaluationGraph<Kind>& graph, Context&)
     { refresh(graph); }
 
-    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::database::Workspace&) { refresh(graph); }
+    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::datalog::Workspace&) { refresh(graph); }
 };
 
 template<tyr::TaskKind Kind>
@@ -56,7 +56,7 @@ struct LogicalNotEvaluator
     void initialize(EvaluationGraph<Kind>& graph, Context&)
     { value.set(!graph.result(child).value()); }
 
-    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::database::Workspace&) { value.set(!graph.result(child).value()); }
+    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::datalog::Workspace&) { value.set(!graph.result(child).value()); }
 };
 
 }  // namespace runir::kr::dl::semantics::incremental::detail

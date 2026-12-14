@@ -9,12 +9,12 @@
 #include <gtest/gtest.h>
 #include <runir/kr/dl/repository.hpp>
 #include <runir/kr/errors.hpp>
-#include <runir/kr/ps/formatter.hpp>
+#include <runir/kr/policy/formatter.hpp>
 #include <runir/kr/uns/classifier_data.hpp>
 #include <runir/kr/uns/classifier_view.hpp>
 #include <runir/kr/uns/dl/parser.hpp>
 #include <runir/kr/uns/formatter.hpp>
-#include <runir/kr/uns/repository.hpp>
+#include <runir/kr/policy/repository.hpp>
 #include <runir/kr/uns/syntactic_complexity.hpp>
 #include <string>
 #include <tyr/formalism/planning/parser.hpp>
@@ -27,7 +27,7 @@ namespace
 {
 
 template<typename Entity>
-using View = urd::index_view<Entity, kr::uns::Repository>;
+using View = urd::index_view<Entity, kr::policy::Repository>;
 
 template<typename Entity>
 concept IndexedDataView = std::constructible_from<urd::index<Entity>, ygg::uint_t> && std::totally_ordered<urd::index<Entity>>
@@ -69,12 +69,12 @@ struct Fixture
 {
     tyr::formalism::PlanningDomain planning_domain;
     kr::dl::ConstructorRepositoryPtr dl_repository;
-    kr::uns::RepositoryPtr repository;
+    kr::policy::RepositoryPtr repository;
 
     Fixture() :
         planning_domain(tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain()),
         dl_repository(std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository())),
-        repository(std::make_shared<kr::uns::Repository>(dl_repository))
+        repository(std::make_shared<kr::policy::Repository>(dl_repository))
     {
     }
 
@@ -109,7 +109,7 @@ TEST(RunirTests, UnsClassifierParsesAndFormats)
 
     const auto feature = classifier.features().front();
     const auto concrete_complexity = std::visit([](auto concrete) { return kr::dl::semantics::syntactic_complexity(concrete.feature()); }, feature.variant());
-    EXPECT_EQ(kr::ps::syntactic_complexity(feature), concrete_complexity);
+    EXPECT_EQ(kr::policy::syntactic_complexity(feature), concrete_complexity);
     EXPECT_EQ(concrete_complexity, kr::dl::semantics::syntactic_complexity(std::visit([](auto concrete) { return concrete.feature(); }, feature.variant())));
     EXPECT_EQ(kr::uns::syntactic_complexity(classifier), 7);
     auto empty_data = urd::data<kr::uns::Classifier>(std::string("empty"), {}, {});

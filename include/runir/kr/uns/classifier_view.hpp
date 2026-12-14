@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_UNS_CLASSIFIER_VIEW_HPP_
 #define RUNIR_KR_UNS_CLASSIFIER_VIEW_HPP_
 
-#include "runir/kr/ps/dl/feature_view.hpp"
-#include "runir/kr/ps/feature_view.hpp"
+#include "runir/kr/policy/dl/feature_view.hpp"
+#include "runir/kr/policy/feature_view.hpp"
 #include "runir/kr/uns/classifier_data.hpp"
 
 #include <cstddef>

@@ -10,7 +10,7 @@
 #include <boost/mp11.hpp>
 #include <cassert>
 #include <memory>
-#include <runir/kr/database/datalog/repository.hpp>
+#include <runir/kr/datalog/repository.hpp>
 #include <tyr/formalism/declarations.hpp>
 #include <urd/config.hpp>
 #include <urd/elements/flat_containers.hpp>
@@ -35,7 +35,7 @@ class BasicConstructorRepository :
 
 private:
     /// The rules of the repository's DatalogPrograms.
-    std::unique_ptr<runir::kr::database::datalog::DatalogRepository> m_datalog_repository;
+    std::unique_ptr<runir::kr::datalog::ProgramRepository> m_program_repository;
     size_t m_index;
 
     /// Constructed only as its Derived, which forwards to it (a CRTP base, not a class of its own).
@@ -46,7 +46,7 @@ private:
     explicit BasicConstructorRepository(std::shared_ptr<const tyr::formalism::Repository> planning_repository) :
         Base(),
         NestsBase(std::move(planning_repository)),
-        m_datalog_repository(std::make_unique<runir::kr::database::datalog::DatalogRepository>()),
+        m_program_repository(std::make_unique<runir::kr::datalog::ProgramRepository>()),
         m_index(ygg::next_layer())
     { this->clear(); }
 
@@ -60,9 +60,9 @@ public:
     /// The repository's number, as urd's views ask of a context.
     [[nodiscard]] std::size_t layer() const noexcept { return m_index; }
 
-    [[nodiscard]] const runir::kr::database::datalog::DatalogRepository& get_datalog_repository() const noexcept { return *m_datalog_repository; }
+    [[nodiscard]] const runir::kr::datalog::ProgramRepository& get_program_repository() const noexcept { return *m_program_repository; }
 
-    [[nodiscard]] runir::kr::database::datalog::DatalogRepository& get_datalog_repository() noexcept { return *m_datalog_repository; }
+    [[nodiscard]] runir::kr::datalog::ProgramRepository& get_program_repository() noexcept { return *m_program_repository; }
 
     using Base::find;
     using Base::insert;

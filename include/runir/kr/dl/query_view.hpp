@@ -9,7 +9,7 @@
 #include <concepts>
 #include <cstddef>
 #include <ranges>
-#include <runir/kr/database/datalog/repository.hpp>
+#include <runir/kr/datalog/repository.hpp>
 #include <type_traits>
 #include <tyr/formalism/object_view.hpp>
 #include <tyr/formalism/predicate_view.hpp>
@@ -112,12 +112,12 @@ public:
         requires std::same_as<Tag, runir::kr::dl::QueryHeadTag>
     { return self().template member<&urd::record_of<V>::program>(); }
 
-    /// The head relation in the repository's DatalogRepository.
+    /// The head relation in the repository's ProgramRepository.
     auto relation() const noexcept
         requires std::same_as<Tag, runir::kr::dl::QueryHeadTag>
     {
-        return self().context().get_datalog_repository().view(
-            urd::index<runir::kr::database::datalog::Relation>(self().template member<&urd::record_of<V>::relation>()));
+        return self().context().get_program_repository().view(
+            urd::index<runir::kr::datalog::Relation>(self().template member<&urd::record_of<V>::relation>()));
     }
 
     auto columns() const noexcept
@@ -159,21 +159,21 @@ private:
     [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
 
 public:
-    /// The program's rules, in the repository's DatalogRepository.
+    /// The program's rules, in the repository's ProgramRepository.
     auto program() const noexcept
     {
-        return self().context().get_datalog_repository().view(
-            urd::index<runir::kr::database::datalog::Program>(self().template member<&urd::record_of<V>::program>()));
+        return self().context().get_program_repository().view(
+            urd::index<runir::kr::datalog::Program>(self().template member<&urd::record_of<V>::program>()));
     }
 
     auto inputs() const noexcept { return self().template member<&urd::record_of<V>::inputs>(); }
 
-    /// The heads that features read, in the repository's DatalogRepository.
+    /// The heads that features read, in the repository's ProgramRepository.
     auto outputs() const noexcept
     {
         return self().template member<&urd::record_of<V>::outputs>()
-               | std::views::transform([repository = &self().context().get_datalog_repository()](ygg::uint_t relation)
-                                       { return repository->view(urd::index<runir::kr::database::datalog::Relation>(relation)); });
+               | std::views::transform([repository = &self().context().get_program_repository()](ygg::uint_t relation)
+                                       { return repository->view(urd::index<runir::kr::datalog::Relation>(relation)); });
     }
 
     [[nodiscard]] bool is_static() const noexcept { return self().template member<&urd::record_of<V>::is_static>(); }

@@ -67,7 +67,7 @@ struct AtomicEvaluator
         }
     }
 
-    void update(EvaluationGraph<Kind>&, const Delta& delta, runir::kr::database::Workspace&)
+    void update(EvaluationGraph<Kind>&, const Delta& delta, runir::kr::datalog::Workspace&)
     {
         if constexpr (std::same_as<Fact, tyr::formalism::FluentTag>)
             update_atoms(delta.added.fluent_atoms, delta.removed.fluent_atoms);

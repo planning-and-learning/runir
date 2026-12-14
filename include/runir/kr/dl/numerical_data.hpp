@@ -6,7 +6,7 @@
 
 #include "runir/kr/dl/boolean_data.hpp"
 
-#include <runir/kr/database/semantics/distance_plan_data.hpp>
+#include <runir/kr/datalog/semantics/distance_plan_data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <yggdrasil/core/config.hpp>
@@ -81,14 +81,14 @@ struct data<runir::kr::dl::Numerical<runir::kr::dl::SemanticFamily, runir::kr::d
     runir::kr::dl::SemanticFamily::Vertex sources;
     runir::kr::dl::SemanticFamily::Edge edges;
     runir::kr::dl::SemanticFamily::Vertex targets;
-    urd::data<runir::kr::database::DistancePlan> plan {};
+    urd::data<runir::kr::datalog::DistancePlan> plan {};
 
     data() = default;
 
     data(runir::kr::dl::SemanticFamily::Vertex sources_,
          runir::kr::dl::SemanticFamily::Edge edges_,
          runir::kr::dl::SemanticFamily::Vertex targets_,
-         urd::data<runir::kr::database::DistancePlan> plan_) :
+         urd::data<runir::kr::datalog::DistancePlan> plan_) :
         index(),
         sources(std::move(sources_)),
         edges(std::move(edges_)),

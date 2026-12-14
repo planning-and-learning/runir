@@ -18,7 +18,7 @@
 #include <concepts>
 #include <fmt/format.h>
 #include <fmt/ranges.h>
-#include <runir/kr/database/syntax/formatter.hpp>
+#include <runir/kr/datalog/syntax/formatter.hpp>
 #include <string_view>
 #include <tyr/formalism/declarations_instantiations.hpp>
 #include <tyr/formalism/planning/formatter.hpp>

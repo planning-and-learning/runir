@@ -1,0 +1,44 @@
+(:module
+    (:symbol floortile)
+    (:arguments)
+    (:registers)
+    (:entry m0)
+    (:memory m0)
+    (:features
+        (:boolean
+            (:symbol v)
+            (:expression
+                (b_nonempty
+                    (c_atomic_state
+                        "at-robby"))
+            )
+        )
+        (:numerical
+            (:symbol g)
+            (:expression
+                (n_count
+                    (c_atomic_state
+                        "ball"))
+            )
+        )
+    )
+    (:rules
+        (:rule
+            (:symbol auto5)
+            (:expression
+                (:source-memory m0)
+                (:target-memory m0)
+                (:policy
+                    (:conditions
+                        (positive v)
+                        (greater_zero g)
+                    )
+                    (:effects
+                        (decreases g)
+                        (unchanged v)
+                    )
+                )
+            )
+        )
+    )
+)

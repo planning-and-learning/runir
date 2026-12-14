@@ -1,0 +1,49 @@
+(:module
+    (:symbol oscillator)
+    (:arguments)
+    (:registers)
+    (:entry m0)
+    (:memory m0)
+    (:features
+        (:boolean
+            (:symbol b1)
+            (:expression
+                (b_nonempty
+                    (c_atomic_state
+                        "at-robby"))
+            )
+        )
+    )
+    (:rules
+        (:rule
+            (:symbol auto1)
+            (:expression
+                (:source-memory m0)
+                (:target-memory m0)
+                (:policy
+                    (:conditions
+                        (negative b1)
+                    )
+                    (:effects
+                        (positive b1)
+                    )
+                )
+            )
+        )
+        (:rule
+            (:symbol auto2)
+            (:expression
+                (:source-memory m0)
+                (:target-memory m0)
+                (:policy
+                    (:conditions
+                        (positive b1)
+                    )
+                    (:effects
+                        (negative b1)
+                    )
+                )
+            )
+        )
+    )
+)

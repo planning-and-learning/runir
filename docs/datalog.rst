@@ -1,10 +1,10 @@
 Datalog programs in policies
 ============================
 
-A module (``ps::ext``) may define relations by stratified Datalog rules in a ``:datalog`` section, placed after
-``:memory`` and before ``:features``; sketches (``ps::base``) have no such section. Features read a rule head with the
-query constructor ``q_head``. Rules are evaluated by tyr's ``runir::kr::database::datalog::Evaluator`` (tyr's
-``docs/database.rst``, section *Datalog*).
+A module (``policy``) may define relations by stratified Datalog rules in a ``:datalog`` section, placed after
+``:memory`` and before ``:features``. Features read a rule head with the
+query constructor ``q_head``. Rules are evaluated by ``runir::kr::datalog::Evaluator``
+(:doc:`relational-algebra`, section *Datalog*).
 
 .. code:: text
 
@@ -35,9 +35,9 @@ atoms' values only with ``+`` and ``max`` and uses those values nowhere else; a 
    (:rule (dist ?y (min ?v)) (dist ?x ?w) (edge ?x ?y) (= ?v (+ ?w 1)))
    (:rule (to-target (min ?w)) (dist ?x ?w) (target ?x))
 
-Other rules read such a head like any relation, its least value as its last column. Which of these programs tyr
+Other rules read such a head like any relation, its least value as its last column. Which of these programs runir
 searches goal-directed instead of evaluating completely, and how distances and must-pass objects are written as rules,
-tyr's ``docs/database.rst`` states (*Weighted strata and goal searches*).
+:doc:`relational-algebra` states (*Weighted strata and goal searches*).
 
 ``(:rule HEAD LITERAL...)``, the head an atom over distinct variables. Literals:
 
@@ -94,7 +94,7 @@ Evaluation
 ----------
 
 Each head that a feature reads has its own ``dl::DatalogProgram`` record, with that head as its one output, so that
-reading a head evaluates only the strata it depends on: the section's rules in the repository's ``DatalogRepository``
+reading a head evaluates only the strata it depends on: the section's rules in the repository's ``ProgramRepository``
 and one input query per input slot (an atomic state or goal query for a predicate, ``q_concept`` / ``q_role`` for a
 concept or role feature, the query of a query feature), an empty query (``q_empty``) for the slots the head does not
 depend on. Each relation carries its name (a head's name, or a description of an input), which ``q_head`` prints and

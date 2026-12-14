@@ -19,7 +19,6 @@ from pyrunir._pyrunir.kr.uns import (
     ClassifierLiteralBuilderView as ClassifierLiteralBuilderView,
     ClassifierLiteralData as ClassifierLiteralData,
     ClassifierLiteralIndex as ClassifierLiteralIndex,
-    Repository as Repository,
     classify as classify,
     collect_query_statistics as collect_query_statistics,
     optimize as optimize,

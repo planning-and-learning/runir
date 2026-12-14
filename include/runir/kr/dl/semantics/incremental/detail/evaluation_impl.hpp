@@ -43,7 +43,7 @@ template<ConceptOrRoleTag Category>
 { return node(index).delta(); }
 
 template<tyr::TaskKind Kind>
-const runir::kr::database::incremental::Delta& EvaluationGraph<Kind>::change(QueryEvaluationIndex index) const
+const runir::kr::datalog::incremental::Delta& EvaluationGraph<Kind>::change(QueryEvaluationIndex index) const
 { return node(index).delta(); }
 
 template<tyr::TaskKind Kind>
@@ -132,7 +132,7 @@ QueryEvaluationIndex EvaluationGraph<Kind>::prepare(QueryView<> expression)
 
 template<tyr::TaskKind Kind>
 template<StateEvaluationContextConcept<Kind> Context>
-void IncrementalEvaluation<Kind>::demand(ygg::uint_t index, Context& context, const Delta* delta, runir::kr::database::Workspace* workspace)
+void IncrementalEvaluation<Kind>::demand(ygg::uint_t index, Context& context, const Delta* delta, runir::kr::datalog::Workspace* workspace)
 {
     if (m_nodes.at(index).epoch == m_epoch)
         return;

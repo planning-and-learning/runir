@@ -1,7 +1,7 @@
 Query features and Action rules
 ===============================
 
-Extended modules can declare named query features and use their rows as action parameter tuples. A query can preserve
+Policy modules can declare named query features and use their rows as action parameter tuples. A query can preserve
 relationships between parameters, such as an edge's source and target, without a Cartesian product of separate concept
 denotations.
 
@@ -57,7 +57,7 @@ Structural termination treats an Action rule as a Do rule with the same conditio
 Enumeration and search
 ----------------------
 
-Ext ``find_solution`` requires a structurally terminating program (:doc:`proof-search`); direct successor-expander
+``policy.find_solution`` requires a structurally terminating program (:doc:`proof-search`); direct successor-expander
 calls do not.
 
 ``SuccessorExpander::for_each_successor(state, statistics, emit, stop)`` visits the immediate outcomes of a
@@ -91,13 +91,13 @@ The default ``StateMemorization.ALL`` expands each program state at most once an
 Python access
 -------------
 
-Module evaluation uses the ``ext.ProgramStateGround`` or ``ext.ProgramStateLifted`` values the successor expander
+Module evaluation uses the ``policy.ProgramStateGround`` or ``policy.ProgramStateLifted`` values the successor expander
 produces, with the matching ``GroundEvaluationEnvironment`` or ``LiftedEvaluationEnvironment``.
 
 **Expanding.** ``expander.initial_state(planning_state)`` takes a Tyr planning state, such as
 ``initial_node.state()``. ``expander.for_each_successor(state, statistics, emit, stop)`` checks the
 :ref:`Backtrack guards <backtrack-rules>` and then emits in natural order, with a constructible
-``ext.ProgramSearchStatistics``. Do not reenter the expander from its callback.
+``policy.ProgramSearchStatistics``. Do not reenter the expander from its callback.
 
 - A **choice** has ``rule``, ``bindings``, ``current()``, ``advance()``, ``exhausted()`` and ``count()``. After
   enumeration returns, ``expander.apply_choice(state, choice, statistics)`` applies the current binding; advance the
@@ -108,20 +108,20 @@ produces, with the matching ``GroundEvaluationEnvironment`` or ``LiftedEvaluatio
 - ``matching_rule(state, successor)`` and ``apply(state, rule, successor)`` accept a Tyr labeled successor.
 - Expansion uses states without accumulated metrics; a successful plan gets them when Tyr replays its actions.
 
-**Evaluating features.** ``module.query_features()`` returns the named ``ext.dl.QueryFeature`` values,
+**Evaluating features.** ``module.query_features()`` returns the named ``policy.dl.QueryFeature`` values,
 ``ActionRule.query_feature()`` the rule's selector, and ``feature.get_expression().columns()`` its schema.
 ``environment.make_dl_context(program_state)`` creates a context that borrows the state's registers and arguments, and
-``ext.evaluate(feature, state_context)`` returns the feature's denotation: Boolean and numerical ones give their value
+``policy.evaluate(feature, state_context)`` returns the feature's denotation: Boolean and numerical ones give their value
 through ``.get_value()``, concept and role ones give their objects (or object pairs) through ``.views()``.
 
 .. code:: python
 
-   from pyrunir.kr.ps import ext
+   from pyrunir.kr import policy
 
    feature = module.query_features()[0]
    columns = tuple(column.name() for column in feature.get_expression().columns())
    state_context = environment.make_dl_context(program_state)
-   relation = ext.evaluate(feature, state_context)
+   relation = policy.evaluate(feature, state_context)
    snapshot = tuple(tuple(row) for row in relation)
 
 ``relation`` is an interned ``pyyggdrasil.formalism.RelationView`` with ``index()``, ``columns()``, ``arity()``,

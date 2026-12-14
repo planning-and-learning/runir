@@ -4,7 +4,7 @@
 #include "fixtures.hpp"
 
 #include <gtest/gtest.h>
-#include <runir/kr/database/syntax/query_repository.hpp>
+#include <runir/kr/datalog/syntax/query_repository.hpp>
 #include <runir/kr/dl/repository.hpp>
 #include <runir/kr/dl/semantics/denotation_repository.hpp>
 #include <runir/kr/dl/semantics/syntactic_complexity.hpp>

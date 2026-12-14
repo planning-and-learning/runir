@@ -1,9 +1,9 @@
 Incremental relations
 =====================
 
-The C++ interfaces in ``runir/kr/database/semantics/incremental/`` maintain projection and natural join under changes,
+The C++ interfaces in ``runir/kr/datalog/semantics/incremental/`` maintain projection and natural join under changes,
 including joins where both inputs change. They use the typed schemas, packed rows, ``urd::builder<Relation<Schema>>``
-and views of the full operations (:doc:`database`); publishing results in a repository is optional.
+and views of the full operations (:doc:`relational-algebra`); publishing results in a repository is optional.
 
 Projection
 ----------
@@ -11,7 +11,7 @@ Projection
 .. code:: cpp
 
    using namespace ygg;
-   using namespace runir::kr::database;
+   using namespace runir::kr::datalog;
 
    Repository repository;
    const std::array columns { ColumnLayout { urd::index<Column>(0), type_id<uint_t> },
@@ -113,8 +113,8 @@ before any mutation of their source, including erasure.
 Tests and benchmarks
 --------------------
 
-The ``runir_kr_database_incremental`` tests compare the complete results and the exact output deltas after every update
-with the full operations. With ``RUNIR_BUILD_BENCHMARKS``, ``database_incremental_benchmark`` compares full evaluation
+The ``runir_kr_datalog_incremental`` tests compare the complete results and the exact output deltas after every update
+with the full operations. With ``RUNIR_BUILD_BENCHMARKS``, ``datalog_incremental_benchmark`` compares full evaluation
 with incremental maintenance for projection and for joins with one or both inputs changing.
 
 References

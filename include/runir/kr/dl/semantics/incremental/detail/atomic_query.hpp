@@ -14,9 +14,9 @@
 #include <algorithm>
 #include <concepts>
 #include <cstddef>
-#include <runir/kr/database/semantics/incremental/delta.hpp>
-#include <runir/kr/database/semantics/incremental/join.hpp>
-#include <runir/kr/database/semantics/incremental/projection.hpp>
+#include <runir/kr/datalog/semantics/incremental/delta.hpp>
+#include <runir/kr/datalog/semantics/incremental/join.hpp>
+#include <runir/kr/datalog/semantics/incremental/projection.hpp>
 #include <span>
 #include <stdexcept>
 #include <tyr/planning/states/state_view_concepts.hpp>
@@ -41,7 +41,7 @@ class AtomicQueryEvaluator
     tyr::formalism::PredicateView<Fact> m_predicate;
     bool m_initialized = false;
     urd::handle<ygg::FreeScratchRelation> m_result;
-    runir::kr::database::incremental::Delta m_delta;
+    runir::kr::datalog::incremental::Delta m_delta;
     urd::Store<urd::sequence<ygg::Value>> m_row;
 
 public:
@@ -61,9 +61,9 @@ public:
 
     [[nodiscard]] ygg::FreeRelationBuilderView result() const&& = delete;
 
-    [[nodiscard]] const runir::kr::database::incremental::Delta& delta() const& noexcept { return m_delta; }
+    [[nodiscard]] const runir::kr::datalog::incremental::Delta& delta() const& noexcept { return m_delta; }
 
-    [[nodiscard]] const runir::kr::database::incremental::Delta& delta() const&& = delete;
+    [[nodiscard]] const runir::kr::datalog::incremental::Delta& delta() const&& = delete;
 };
 
 template<tyr::formalism::FactKind Fact>

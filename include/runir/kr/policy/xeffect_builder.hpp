@@ -1,0 +1,38 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
+#ifndef RUNIR_KR_POLICY_XEFFECT_BUILDER_HPP_
+#define RUNIR_KR_POLICY_XEFFECT_BUILDER_HPP_
+
+#include "runir/kr/dl/declarations.hpp"
+#include "runir/kr/dl/register_data.hpp"
+#include "runir/kr/policy/xeffect_data.hpp"
+#include "runir/kr/policy/xeffect_view.hpp"
+
+#include <optional>
+#include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
+#include <utility>
+#include <variant>
+#include <vector>
+
+namespace urd
+{
+
+/// The builder of XEffect: its record's members, each the counterpart of its record's.
+template<typename C>
+struct builder<runir::kr::policy::XEffect, C>
+{
+    urd::key<runir::kr::policy::XEffect> index;
+    runir::kr::policy::EffectOperation operation {};
+    std::variant<runir::kr::policy::ArgumentPosition, urd::child<runir::kr::dl::Register<runir::kr::dl::ConceptTag>, ::runir::kr::dl::ConstructorRepository>>
+        object;
+    urd::child<runir::kr::policy::Feature<runir::kr::dl::ConceptTag>, C> feature;
+
+    static constexpr auto fields() noexcept
+    { return urd::Fields<urd::field<"operation", &builder::operation>, urd::field<"object", &builder::object>, urd::field<"feature", &builder::feature>> {}; }
+};
+
+}  // namespace urd
+
+#endif

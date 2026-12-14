@@ -6,14 +6,13 @@
 #include "bindings.hpp"
 #include "pyrunir/module.hpp"
 
-#include <runir/kr/uns/repository.hpp>
+#include <runir/kr/policy/repository.hpp>
 
 namespace runir::kr::uns::dl
 {
 
-void bind_module_definitions(nb::module_& m, RepositoryBinding& repository)
+void bind_module_definitions(nb::module_& m)
 {
-    bind_boolean_feature(m, repository);
     bind_parser(m);
     bind_classifier_factory(m);
 }

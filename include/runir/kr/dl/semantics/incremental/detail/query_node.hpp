@@ -52,12 +52,12 @@ public:
 
     template<StateEvaluationContextConcept<Kind> Context>
     void initialize(EvaluationGraph<Kind>& graph, Context& context);
-    void update(EvaluationGraph<Kind>& graph, const Delta& delta, runir::kr::database::Workspace& workspace);
+    void update(EvaluationGraph<Kind>& graph, const Delta& delta, runir::kr::datalog::Workspace& workspace);
 
     [[nodiscard]] std::span<const ygg::uint_t> get_dependencies() const noexcept { return m_dependencies; }
 
     [[nodiscard]] ygg::FreeRelationBuilderView result() const;
-    [[nodiscard]] const runir::kr::database::incremental::Delta& delta() const;
+    [[nodiscard]] const runir::kr::datalog::incremental::Delta& delta() const;
 
 private:
     using Operation = std::variant<QueryStaticEvaluator<Kind>,
@@ -97,7 +97,7 @@ void QueryNode<Kind>::initialize(EvaluationGraph<Kind>& graph, Context& context)
 }
 
 template<tyr::TaskKind Kind>
-void QueryNode<Kind>::update(EvaluationGraph<Kind>& graph, const Delta& delta, runir::kr::database::Workspace& workspace)
+void QueryNode<Kind>::update(EvaluationGraph<Kind>& graph, const Delta& delta, runir::kr::datalog::Workspace& workspace)
 {
     std::visit([&](auto& operation) { operation.update(graph, delta, workspace); }, m_operation);
 }
@@ -109,7 +109,7 @@ ygg::FreeRelationBuilderView QueryNode<Kind>::result() const
 }
 
 template<tyr::TaskKind Kind>
-const runir::kr::database::incremental::Delta& QueryNode<Kind>::delta() const
+const runir::kr::datalog::incremental::Delta& QueryNode<Kind>::delta() const
 {
     return std::visit([](const auto& operation) -> const auto& { return operation.delta(); }, m_operation);
 }

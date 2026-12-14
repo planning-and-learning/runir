@@ -1,0 +1,71 @@
+(:module
+    (:symbol barman)
+    (:arguments)
+    (:registers)
+    (:entry m0)
+    (:memory m0)
+    (:features
+        (:boolean
+            (:symbol c1)
+            (:expression (b_nonempty (c_atomic_state "at-robby")))
+        )
+        (:boolean
+            (:symbol c2)
+            (:expression (b_nonempty (c_atomic_state "free")))
+        )
+        (:numerical
+            (:symbol g)
+            (:expression (n_count (c_atomic_state "ball")))
+        )
+        (:numerical
+            (:symbol u)
+            (:expression (n_count (c_atomic_state "room")))
+        )
+    )
+    (:rules
+        (:rule
+            (:symbol auto4)
+            (:expression
+                (:source-memory m0)
+                (:target-memory m0)
+                (:policy
+                    (:conditions (negative c1))
+                    (:effects (positive c1) (unchanged c2) (unchanged g))
+                )
+            )
+        )
+        (:rule
+            (:symbol auto5)
+            (:expression
+                (:source-memory m0)
+                (:target-memory m0)
+                (:policy
+                    (:conditions (positive c1) (negative c2))
+                    (:effects (unchanged g) (positive c2) (unchanged c1))
+                )
+            )
+        )
+        (:rule
+            (:symbol auto6)
+            (:expression
+                (:source-memory m0)
+                (:target-memory m0)
+                (:policy
+                    (:conditions (greater_zero u))
+                    (:effects (unchanged c2) (unchanged g) (unchanged c1) (decreases u))
+                )
+            )
+        )
+        (:rule
+            (:symbol auto7)
+            (:expression
+                (:source-memory m0)
+                (:target-memory m0)
+                (:policy
+                    (:conditions (greater_zero g))
+                    (:effects (decreases g) (unchanged u))
+                )
+            )
+        )
+    )
+)

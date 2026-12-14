@@ -14,7 +14,7 @@
 #include <boost/preprocessor/repetition/repeat.hpp>
 #include <boost/preprocessor/tuple/elem.hpp>
 #include <cstddef>
-#include <runir/kr/database/syntax/query_repository.hpp>
+#include <runir/kr/datalog/syntax/query_repository.hpp>
 
 namespace runir::kr::dl::semantics
 {
@@ -82,8 +82,8 @@ namespace runir::kr::dl::semantics::incremental
     template void IncrementalEvaluation<Kind>::demand<StateEvaluationContext<Kind>>(ygg::uint_t,                      \
                                                                                     StateEvaluationContext<Kind>&,    \
                                                                                     const Delta*,                     \
-                                                                                    runir::kr::database::Workspace*); \
-    template void IncrementalEvaluation<Kind>::demand<BuilderContext<Kind>>(ygg::uint_t, BuilderContext<Kind>&, const Delta*, runir::kr::database::Workspace*);
+                                                                                    runir::kr::datalog::Workspace*); \
+    template void IncrementalEvaluation<Kind>::demand<BuilderContext<Kind>>(ygg::uint_t, BuilderContext<Kind>&, const Delta*, runir::kr::datalog::Workspace*);
 // NOLINTEND(cppcoreguidelines-macro-usage,bugprone-macro-parentheses)
 
 RUNIR_INCREMENTAL_EVALUATION(tyr::GroundTag)

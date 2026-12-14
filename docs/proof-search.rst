@@ -1,17 +1,23 @@
 Program proof search
 ====================
 
-Ext ``find_solution`` requires a structurally terminating whole program. It checks this before execution and raises
+``policy.find_solution`` requires a structurally terminating whole program. It checks this before execution and raises
 ``std::invalid_argument`` (``ValueError`` in Python) when termination is not established; a resource limit of the
 structural analysis is an error too, not a certificate. This holds for grounded and lifted execution, universal or
 not.
 
+``throw_on_cycle`` (default ``false``) skips this check, for programs the analysis cannot prove terminating. The
+search then raises ``std::runtime_error`` (``RuntimeError`` in Python) when it reaches a state already on its current
+path. A program whose states never repeat, such as one with unbounded recursion, is not caught; bound it with
+``max_time`` or ``max_num_states``. NONE and CHOICE intern the states of the current path for the comparison.
+
 With this precondition, concrete execution has no cycles, and results are computed in depth-first postorder:
 
-- One ``depth_first_search`` (``include/runir/kr/ps/ext/detail/proof_search.hpp``) handles greedy execution,
+- One ``depth_first_search`` (``include/runir/kr/policy/detail/proof_search.hpp``) handles greedy execution,
   backtracking and universal proofs in every storage mode.
-- ``SearchStorage<Kind, StateMemorization>`` (``detail/search_storage.hpp``) specializes admission, memoization and
-  retained transitions per mode. The mode is selected once at the entry point; the search checks none at run time.
+- One ``SearchStorage<Kind>`` (``detail/search_storage.hpp``) does admission, memoization and retained transitions;
+  ``ProgramSearchOptions::state_memorization`` selects the mode at run time. The search always expands with a
+  transient execution storage: ``ALL`` interns each admitted state once, its path carries the interned view.
 - Pooled ``SearchPath`` records (``detail/search_path.hpp``) keep the active prefixes and the selected witnesses.
 
 The diagnostic graph and the optional plan are constructed afterward. Failed alternatives do not invalidate a
@@ -20,12 +26,12 @@ successful Choose.
 Feature evaluation
 ------------------
 
-``RUNIR_DELTA_EVALUATION`` (default ``ON``) selects ``DeltaEvaluationPolicy<Kind>`` for Base, Ext and ICP proof search
-and for UNS classification during search; ``-DRUNIR_DELTA_EVALUATION=OFF`` selects ``FullEvaluationPolicy<Kind>`` with
-memoized, interned results. Both live in ``runir::kr::dl::semantics`` and satisfy
+``ProgramSearchOptions::evaluation`` selects the evaluation for policy proof search and for UNS classification
+during search: ``FeatureEvaluation::DELTA`` (the default) ``DeltaEvaluationPolicy<Kind>``, ``FeatureEvaluation::FULL``
+``FullEvaluationPolicy<Kind>`` with memoized, interned results. Both live in ``runir::kr::dl::semantics`` and satisfy
 ``EvaluationPolicyConcept<Policy, Kind>``; C++ expanders can also name a policy explicitly.
 
-Delta evaluation prepares separate source and target graphs from the feature catalogs of the sketch, module or
+Delta evaluation prepares separate source and target graphs from the feature catalogs of the module or
 classifier; every rule feature must be declared in its catalog. It keeps input snapshots, computes the state and
 register differences between evaluations, and reuses result buffers across forward steps and backtracking.
 
@@ -65,9 +71,9 @@ State memorization and returned paths
 
 .. code:: python
 
-   options = ext.LiftedProgramSearchOptions()
-   options.state_memorization = ext.StateMemorization.CHOICE
-   result = ext.find_lifted_solution(task_context, program, options)
+   options = policy.LiftedProgramSearchOptions()
+   options.state_memorization = policy.StateMemorization.CHOICE
+   result = policy.find_lifted_solution(task_context, program, options)
 
 The modes change neither the AND/OR semantics nor the state and control data needed for execution and backtracking.
 
@@ -130,6 +136,31 @@ a failed or empty Choose does not rule out another continuation from the same so
 alternatives in all modes. The search order is unchanged: ordinary successors in reverse emission order, then Choose
 rules in reverse emission order. Enumeration is eager, so all admitted ordinary siblings count toward the state budget
 even if an earlier one succeeds.
+
+.. _policy-and-control-rules:
+
+Policy and Control rules
+------------------------
+
+A Policy rule permits exactly one planning transition: one from a state where its conditions hold, to a successor whose
+pair with it satisfies its effects. Without effects it permits every transition from such a state. A Control rule moves
+to its target memory state without a planning step, where its conditions hold; the planning state, registers and
+arguments stay as they are.
+
+.. code:: lisp
+
+   (:rule (:symbol deliver)
+     (:expression
+       (:source-memory m0) (:target-memory m0)
+       (:policy (:conditions (greater_zero packages_left)) (:effects (decreases packages_left)))))
+   (:rule (:symbol to-trucks)
+     (:expression
+       (:source-memory m0) (:target-memory m1)
+       (:control (:conditions (equal_zero packages_left)))))
+
+Both rules may have empty conditions; a Policy rule may have empty effects. Structural termination analysis models a
+Policy rule's unmentioned features as unconstrained and every feature of a Control rule as unchanged: a cycle of
+Control rules alone never terminates.
 
 .. _backtrack-rules:
 
@@ -198,5 +229,5 @@ An optional trailing ``(:order (min feature) (max feature) ...)`` ranks the admi
 - Admitted bindings are collected eagerly, also for unordered choices; successor states are constructed only for
   attempted bindings.
 
-Numerical constants and ``n_add``, ``n_sub``, ``n_mul``, ``n_div``, ``n_min`` and ``n_max`` are available in Ext with
+Numerical constants and ``n_add``, ``n_sub``, ``n_mul``, ``n_div``, ``n_min`` and ``n_max`` are available in policies with
 the Uns arithmetic semantics.

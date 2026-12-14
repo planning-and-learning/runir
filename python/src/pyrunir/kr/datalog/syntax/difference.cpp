@@ -1,0 +1,12 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
+#include "bindings.hpp"
+#include "pyrunir/kr/dl/conversions.hpp"
+#include "pyrunir/module.hpp"
+
+namespace runir::kr::datalog
+{
+void bind_query_difference(nb::module_& m, QueryRepositoryBinding& repository) { bind_query_operation<QueryDifferenceTag>(m, repository); }
+
+}  // namespace runir::kr::datalog

@@ -1,9 +1,9 @@
 Exploring Choose rules
 ======================
 
-``pyrunir.kr.ps.ext.explore`` answers, for an Ext program on a set of lifted tasks, the questions that decide whether
+``pyrunir.kr.policy.explore`` answers, for a policy program on a set of lifted tasks, the questions that decide whether
 a Choose rule is needed: which bindings fail, which feature separates successful from failed bindings, and whether a
-Load would do. ``pyrunir.kr.ps.ext.explore.server`` serves the same API as an MCP server
+Load would do. ``pyrunir.kr.policy.explore.server`` serves the same API as an MCP server
 (``pip install pyrunir[mcp]``).
 
 Session
@@ -11,7 +11,7 @@ Session
 
 .. code:: python
 
-   from pyrunir.kr.ps.ext.explore import Budget, Session, SessionOptions
+   from pyrunir.kr.policy.explore import Budget, Session, SessionOptions
 
    options = SessionOptions(budget=Budget(max_states=100_000, max_seconds=10.0))
    session = Session(domain_path, program_text, task_paths, options=options)
@@ -91,7 +91,7 @@ MCP server
 
 ::
 
-   python -m pyrunir.kr.ps.ext.explore.server [--domain domain.pddl] [--program module-program.txt]
+   python -m pyrunir.kr.policy.explore.server [--domain domain.pddl] [--program module-program.txt]
        [--tasks 'problems/*.pddl'] [--max-states N] [--max-seconds S] [--total-seconds S] [--workers N]
 
 There is one session per server process. ``open(workspace, program=None)`` loads the files relative to the workspace

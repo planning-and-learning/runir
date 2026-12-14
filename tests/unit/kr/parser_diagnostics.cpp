@@ -11,15 +11,12 @@
 #include <runir/kr/dl/grammar/parser/parser.hpp>
 #include <runir/kr/domain_context.hpp>
 #include <runir/kr/errors.hpp>
-#include <runir/kr/ps/base/dl/parser.hpp>
-#include <runir/kr/ps/base/dl/parser/parser.hpp>
-#include <runir/kr/ps/base/repository.hpp>
-#include <runir/kr/ps/ext/dl/parser.hpp>
-#include <runir/kr/ps/ext/dl/parser/parser.hpp>
-#include <runir/kr/ps/ext/repository.hpp>
+#include <runir/kr/policy/dl/parser.hpp>
+#include <runir/kr/policy/dl/parser/parser.hpp>
+#include <runir/kr/policy/repository.hpp>
 #include <runir/kr/uns/dl/parser.hpp>
 #include <runir/kr/uns/dl/parser/parser.hpp>
-#include <runir/kr/uns/repository.hpp>
+
 #include <string>
 #include <tuple>
 #include <typeinfo>
@@ -165,20 +162,15 @@ void check_dl_expression_diagnostics()
 
 }  // namespace
 
-TEST(RunirTests, ParserDiagnosticsCoverSketchModuleAndClassifier)
+TEST(RunirTests, ParserDiagnosticsCoverModuleAndClassifier)
 {
-    const auto sketch = std::string("(:sketch (:features) (:rules))");
     const auto module_ = std::string("(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) (:features) (:rules))");
     const auto classifier = std::string("(:classifier (:symbol c) (:features) (:expression (or)))");
-    const auto parse_sketch = kr::ps::base::dl::parser::parse_sketch_ast;
-    const auto parse_module = [](const std::string& source) { return kr::ps::ext::dl::parser::parse_module_ast(source); };
+    const auto parse_module = [](const std::string& source) { return kr::policy::dl::parser::parse_module_ast(source); };
     const auto parse_classifier = kr::uns::dl::parser::parse_classifier_ast;
 
-    EXPECT_NO_THROW(parse_sketch("; )\n" + sketch + " ; ("));
     EXPECT_NO_THROW(parse_module("; )\n" + module_ + " ; ("));
     EXPECT_NO_THROW(parse_classifier("; )\n" + classifier + " ; ("));
-    expect_diagnostic(parse_sketch, sketch.substr(0, sketch.size() - 1), "sketch", sketch.size() - 1, 0);
-    expect_diagnostic(parse_sketch, sketch + ")", "sketch", sketch.size(), 0);
     expect_diagnostic(parse_module, module_.substr(0, module_.size() - 1), "module", module_.size() - 1, 0);
     expect_diagnostic(parse_module, module_ + ")", "module", module_.size(), 0);
     expect_diagnostic(parse_classifier, classifier.substr(0, classifier.size() - 1), "classifier", classifier.size() - 1, 0);
@@ -221,25 +213,25 @@ TEST(RunirTests, LookupErrorsPreserveIdentifierSpansAcrossLanguages)
         };
         check(std::string(prefix).append("((c_0 ").append(expression).append("))"),
               [&](const auto& source) { static_cast<void>(kr::dl::grammar::parse_grammar(source, domain, *grammar_repository)); });
-        check(std::string(prefix).append("(:sketch (:features ").append(feature).append(") (:rules))"),
-              [&](const auto& source) { static_cast<void>(kr::ps::base::dl::parse_sketch(source, domain, *context->base_repository)); });
         check(std::string(prefix)
                   .append("(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) (:features ")
                   .append(feature)
                   .append(") (:rules))"),
-              [&](const auto& source) { static_cast<void>(kr::ps::ext::dl::parse_module(source, domain, *context->ext_repository)); });
+              [&](const auto& source) { static_cast<void>(kr::policy::dl::parse_module(source, domain, *context->policy_repository)); });
         check(std::string(prefix).append("(:classifier (:symbol c) (:features ").append(feature).append(") (:expression (or)))"),
-              [&](const auto& source) { static_cast<void>(kr::uns::dl::parse_classifier(source, domain, *context->uns_repository)); });
+              [&](const auto& source) { static_cast<void>(kr::uns::dl::parse_classifier(source, domain, *context->policy_repository)); });
     }
 }
 
 TEST(RunirTests, ParserDiagnosticsPreserveTheInnermostContext)
 {
-    const auto source = std::string("; UTF-8: é )\n(:sketch (:features (:boolean (:symbol b) (:expression (b_nonempty (c_top))");
-    expect_diagnostic(kr::ps::base::dl::parser::parse_sketch_ast, source, ":expression", source.size(), source.find("(:expression"));
+    const auto parse_module = [](const std::string& module_text) { return kr::policy::dl::parser::parse_module_ast(module_text); };
+    const auto source = std::string("; UTF-8: é )\n(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) "
+                                    "(:features (:boolean (:symbol b) (:expression (b_nonempty (c_top))");
+    expect_diagnostic(parse_module, source, ":expression", source.size(), source.find("(:expression"));
 
     const auto program = std::string("(:program (:entry root)");
-    expect_diagnostic([](const std::string& program_text) { return kr::ps::ext::dl::parser::parse_program_ast(program_text); },
+    expect_diagnostic([](const std::string& program_text) { return kr::policy::dl::parser::parse_program_ast(program_text); },
                       program,
                       "program",
                       program.size(),
@@ -249,10 +241,9 @@ TEST(RunirTests, ParserDiagnosticsPreserveTheInnermostContext)
 
 TEST(RunirTests, ParserDiagnosticsKeepUnrecognizedSectionsAtTheirParent)
 {
-    const auto sketch = std::string("(:sketch (:unknown))");
-    expect_diagnostic(kr::ps::base::dl::parser::parse_sketch_ast, sketch, "sketch", sketch.find("(:unknown"), 0, ":features");
+    const auto parse_module = [](const std::string& source) { return kr::policy::dl::parser::parse_module_ast(source); };
     const auto module_ = std::string("(:module (:unknown))");
-    expect_diagnostic([](const std::string& source) { return kr::ps::ext::dl::parser::parse_module_ast(source); },
+    expect_diagnostic(parse_module,
                       module_,
                       "module",
                       module_.find("(:unknown"),
@@ -261,17 +252,19 @@ TEST(RunirTests, ParserDiagnosticsKeepUnrecognizedSectionsAtTheirParent)
     const auto classifier = std::string("(:classifier (:unknown))");
     expect_diagnostic(kr::uns::dl::parser::parse_classifier_ast, classifier, "classifier", classifier.find("(:unknown"), 0, ":symbol");
 
-    const auto unopened = std::string("(:sketch (:features (:boolean (:symbol b) (:unknown))))");
-    expect_diagnostic(kr::ps::base::dl::parser::parse_sketch_ast,
+    const auto features = std::string("(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) (:features ");
+    const auto unopened = features + "(:boolean (:symbol b) (:unknown))))";
+    expect_diagnostic(parse_module,
                       unopened,
                       "boolean feature",
                       unopened.find("(:unknown"),
                       unopened.find("(:boolean"),
                       ":expression");
-    const auto entered = std::string("(:sketch (:features (:boolean (:symbol))))");
-    expect_diagnostic(kr::ps::base::dl::parser::parse_sketch_ast, entered, ":symbol", entered.find(')'), entered.find("(:symbol"), "identifier");
-    const auto keyword_prefix = std::string("(:sketch (:features (:boolean (:symbolic b))))");
-    expect_diagnostic(kr::ps::base::dl::parser::parse_sketch_ast,
+    const auto entered = features + "(:boolean (:symbol))))";
+    const auto entered_symbol = entered.find("(:symbol", features.size());
+    expect_diagnostic(parse_module, entered, ":symbol", entered.find(')', entered_symbol), entered_symbol, "identifier");
+    const auto keyword_prefix = features + "(:boolean (:symbolic b))))";
+    expect_diagnostic(parse_module,
                       keyword_prefix,
                       "boolean feature",
                       keyword_prefix.find("(:symbolic"),
@@ -281,7 +274,7 @@ TEST(RunirTests, ParserDiagnosticsKeepUnrecognizedSectionsAtTheirParent)
 
 TEST(RunirTests, ParserDiagnosticsNameRequiredModuleListsAndDelimiters)
 {
-    const auto parse_module = [](const std::string& source) { return kr::ps::ext::dl::parser::parse_module_ast(source); };
+    const auto parse_module = [](const std::string& source) { return kr::policy::dl::parser::parse_module_ast(source); };
     const auto prefix = std::string("(:module (:symbol m) (:arguments) (:registers) (:entry s) ");
     const auto memory = prefix + "(:memory) (:features) (:rules))";
     expect_diagnostic(parse_module, memory, ":memory", memory.find(')', memory.find("(:memory")), memory.find("(:memory"), "one or more memory states");
@@ -319,10 +312,10 @@ TEST(RunirTests, ParserDiagnosticOutlivesInputAndErrorHandler)
 {
     const auto diagnostic = []
     {
-        const auto source = std::string("(:sketch (:features) (:rules)");
+        const auto source = std::string("(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) (:features) (:rules)");
         try
         {
-            static_cast<void>(kr::ps::base::dl::parser::parse_sketch_ast(source));
+            static_cast<void>(kr::policy::dl::parser::parse_module_ast(source));
         }
         catch (const ygg::diagnostics::ParseError& error)
         {
@@ -331,8 +324,8 @@ TEST(RunirTests, ParserDiagnosticOutlivesInputAndErrorHandler)
         throw std::logic_error("expected parse error");
     }();
     ASSERT_TRUE(diagnostic.location.has_value());
-    EXPECT_EQ(diagnostic.location.value().source()->text(), "(:sketch (:features) (:rules)");
-    EXPECT_NE(ygg::diagnostics::format_diagnostic(diagnostic).find("sketch starts here"), std::string::npos);
+    EXPECT_EQ(diagnostic.location.value().source()->text(), "(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) (:features) (:rules)");
+    EXPECT_NE(ygg::diagnostics::format_diagnostic(diagnostic).find("module starts here"), std::string::npos);
 }
 
 }  // namespace runir::tests

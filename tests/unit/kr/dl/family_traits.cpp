@@ -6,15 +6,10 @@
 #include <runir/kr/dl/cnf_grammar/generate.hpp>
 #include <runir/kr/dl/grammar/constructor_repository.hpp>
 #include <runir/kr/dl/repository.hpp>
-#include <runir/kr/ps/base/repository.hpp>
-#include <runir/kr/ps/execution_repository.hpp>
-#include <runir/kr/ps/ext/execution_data.hpp>
-#include <runir/kr/ps/ext/execution_view.hpp>
-#include <runir/kr/ps/ext/repository.hpp>
-#include <runir/kr/ps/icp/execution_data.hpp>
-#include <runir/kr/ps/icp/execution_view.hpp>
-#include <runir/kr/ps/icp/repository.hpp>
-#include <runir/kr/uns/repository.hpp>
+#include <runir/kr/policy/execution_repository.hpp>
+#include <runir/kr/policy/execution_data.hpp>
+#include <runir/kr/policy/execution_view.hpp>
+#include <runir/kr/policy/repository.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 

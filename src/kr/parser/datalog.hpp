@@ -8,11 +8,11 @@
 #include "runir/kr/dl/repository.hpp"
 #include "runir/kr/parser/ast.hpp"
 #include "runir/kr/parser/diagnostics.hpp"
-#include "runir/kr/ps/ext/dl/ast/ast.hpp"
+#include "runir/kr/policy/dl/ast/ast.hpp"
 
 #include <functional>
 #include <optional>
-#include <runir/kr/database/datalog/declarations.hpp>
+#include <runir/kr/datalog/declarations.hpp>
 #include <string>
 #include <tyr/formalism/repository.hpp>
 #include <urd/elements/flat_containers.hpp>
@@ -41,7 +41,7 @@ using FeatureReference = std::variant<urd::index<runir::kr::dl::Constructor<runi
 struct HeadReference
 {
     urd::index<runir::kr::dl::DatalogProgram> program;
-    urd::index<runir::kr::database::datalog::Relation> relation;
+    urd::index<runir::kr::datalog::Relation> relation;
 };
 
 /// Features by name, each parsed at its first reference: a feature that reaches itself through references is an error.
@@ -66,7 +66,7 @@ private:
     urd::Store<urd::sequence<std::string>> m_stack;
 };
 
-using DatalogRules = urd::Store<urd::sequence<runir::kr::ps::ext::dl::ast::DatalogRule>>;
+using DatalogRules = urd::Store<urd::sequence<runir::kr::policy::dl::ast::DatalogRule>>;
 
 /// The :datalog section of a module: rules that read domain predicates, goal atoms ((goal p t...)), the module's
 /// registers and arguments, and features, built at the first q_head into one program per head that features read. A
@@ -103,9 +103,9 @@ private:
     urd::Store<urd::map<std::string, size_t>, urd::sorted> m_arities;
     bool m_building = false;
     bool m_built = false;
-    /// Per head that a feature reads, its program (ProgramBuilder::finish).
+    /// Per head that a feature reads, its program (ProgramTranslator::finish).
     urd::Store<urd::map<std::string, urd::index<runir::kr::dl::DatalogProgram>>, urd::sorted> m_programs;
-    urd::Store<urd::map<std::string, urd::index<runir::kr::database::datalog::Relation>>> m_heads;
+    urd::Store<urd::map<std::string, urd::index<runir::kr::datalog::Relation>>> m_heads;
 
     void build(const ast::Identifier& reference);
 };

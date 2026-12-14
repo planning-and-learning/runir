@@ -14,8 +14,8 @@
 #include <gtest/gtest.h>
 #include <limits>
 #include <optional>
-#include <runir/kr/database/semantics/operations.hpp>
-#include <runir/kr/database/syntax/query_repository.hpp>
+#include <runir/kr/datalog/semantics/operations.hpp>
+#include <runir/kr/datalog/syntax/query_repository.hpp>
 #include <runir/kr/dl/object_rows.hpp>
 #include <runir/kr/dl/query_data.hpp>
 #include <runir/kr/dl/query_view.hpp>
@@ -26,7 +26,7 @@
 #include <runir/kr/dl/semantics/evaluation.hpp>
 #include <runir/kr/dl/semantics/evaluation_storage.hpp>
 #include <runir/kr/dl/semantics/state_evaluation_context.hpp>
-#include <runir/kr/ps/ext/dl/parser.hpp>
+#include <runir/kr/policy/dl/parser.hpp>
 #include <stdexcept>
 #include <string>
 #include <tuple>
@@ -99,7 +99,7 @@ auto query_search_context()
 
 auto parse_query(const std::string& expression, tyr::formalism::DomainView domain, kr::dl::ConstructorRepository& repository)
 {
-    const auto count = kr::ps::ext::dl::parse_numerical("(n_count " + expression + ")", domain, repository);
+    const auto count = kr::policy::dl::parse_numerical("(n_count " + expression + ")", domain, repository);
     return std::get<urd::index_view<kr::dl::Query<>, runir::kr::dl::ConstructorRepository>>(
         std::get<urd::index_view<kr::dl::Numerical<kr::dl::SemanticFamily, kr::dl::CountTag>, runir::kr::dl::ConstructorRepository>>(count.variant())
             .operand());
@@ -288,13 +288,13 @@ void check_cached_queries()
                              left_operand->insert(std::array<ygg::Value, 2> { ygg::encode_value<ygg::uint_t>(static_cast<ygg::uint_t>(30)),
                                                                               ygg::encode_value<ygg::uint_t>(static_cast<ygg::uint_t>(40)) });
                              right_operand->insert(std::array<ygg::Value, 1> { ygg::encode_value<ygg::uint_t>(static_cast<ygg::uint_t>(20)) });
-                             runir::kr::database::Workspace scratch;
-                             runir::kr::database::join(left_operand->view(), right_operand->view(), decoded.plan, *result, scratch);
+                             runir::kr::datalog::Workspace scratch;
+                             runir::kr::datalog::join(left_operand->view(), right_operand->view(), decoded.plan, *result, scratch);
                              EXPECT_EQ(result->view().rows().size(), 1);
                              EXPECT_TRUE(result->view().contains(std::array<ygg::Value, 2> { ygg::encode_value<ygg::uint_t>(ygg::uint_t(10)),
                                                                                              ygg::encode_value<ygg::uint_t>(ygg::uint_t(20)) }));
                          });
-    const auto slice_position = [](const runir::kr::database::ColumnSlice& slice) { return slice.value; };
+    const auto slice_position = [](const runir::kr::datalog::ColumnSlice& slice) { return slice.value; };
     const auto check_projection_plan = [&](auto& data, auto positions)
     {
         const auto concrete = repo.insert(data).first;
@@ -311,8 +311,8 @@ void check_cached_queries()
                                      row.emplace_back(10 + i);
                                  urd::Store<urd::sequence<ygg::Value>> bytes;
                                  input->insert(kr::dl::encode_object_row(row, bytes));
-                                 runir::kr::database::Workspace scratch;
-                                 runir::kr::database::project(input->view(), decoded.plan, *result, scratch);
+                                 runir::kr::datalog::Workspace scratch;
+                                 runir::kr::datalog::project(input->view(), decoded.plan, *result, scratch);
                                  ASSERT_EQ(result->view().rows().size(), 1);
                                  for (size_t i = 0; i < positions.size(); ++i)
                                      EXPECT_EQ(ObjectIndex(ygg::decode_value<ygg::uint_t>(ygg::value_of(result->view().row(0), i))),
@@ -468,8 +468,8 @@ void check_query_cache_across_bindings()
     const auto c = domain.constants()[2];
     auto persistent_memo = kr::dl::semantics::DenotationCaches {};
     auto persistent = persistent_context(context, persistent_memo, denotations, storage);
-    const auto a_set = kr::dl::semantics::evaluate<Kind>(kr::ps::ext::dl::parse_concept(R"((c_nominal "a"))", domain, *repository), persistent);
-    const auto b_set = kr::dl::semantics::evaluate<Kind>(kr::ps::ext::dl::parse_concept(R"((c_nominal "b"))", domain, *repository), persistent);
+    const auto a_set = kr::dl::semantics::evaluate<Kind>(kr::policy::dl::parse_concept(R"((c_nominal "a"))", domain, *repository), persistent);
+    const auto b_set = kr::dl::semantics::evaluate<Kind>(kr::policy::dl::parse_concept(R"((c_nominal "b"))", domain, *repository), persistent);
     auto argument_values = urd::data<kr::dl::semantics::CallArguments>();
     argument_values.concept_arguments.push_back(a_set.index());
     const auto make_bound = [&]
@@ -485,7 +485,7 @@ void check_query_cache_across_bindings()
     auto bound = make_bound();
     const auto fixed = parse_query(R"((q_atomic_state "fixed" (x y z)))", domain, *repository);
     const auto register_count =
-        kr::ps::ext::dl::parse_numerical(R"((n_count (q_join (q_atomic_state "fixed" (x y z)) (q_concept x (c_register 0)))))", domain, *repository);
+        kr::policy::dl::parse_numerical(R"((n_count (q_join (q_atomic_state "fixed" (x y z)) (q_concept x (c_register 0)))))", domain, *repository);
     const auto argument = parse_query(R"((q_join (q_atomic_state "fixed" (x y z)) (q_concept x (c_argument 0))))", domain, *repository);
     const auto role_register = parse_query(R"((q_join (q_atomic_state "fixed" (x y z)) (q_role (x y) (r_register 0))))", domain, *repository);
     const auto register_rhs = parse_query(R"((q_join (q_concept z (c_register 0)) (q_atomic_state "fixed" (x y z))))", domain, *repository);
@@ -625,8 +625,8 @@ ygg::uint_t reference_distance(kr::dl::ConstructorView<kr::dl::NumericalTag> num
                 const auto targets = relation(concrete.targets(), plan.target_columns);
                 auto scratch = ygg::FreeScratchRelations();
                 auto distances = scratch.draw(plan.output_columns);
-                auto workspace = runir::kr::database::DistanceWorkspace(plan);
-                return runir::kr::database::min_distance(sources, edges, targets, plan, *distances, workspace);
+                auto workspace = runir::kr::datalog::DistanceWorkspace(plan);
+                return runir::kr::datalog::min_distance(sources, edges, targets, plan, *distances, workspace);
             }
             else
                 throw std::logic_error("reference_distance expects n_distance");
@@ -690,17 +690,17 @@ TEST(RunirQueries, StaticnessIsInferredAndSerializedWithoutChangingIdentity)
     {
         SCOPED_TRACE(description);
         check_metadata(parse_query(description, domain, *repository), expected);
-        check_metadata(kr::ps::ext::dl::parse_numerical("(n_count " + description + ")", domain, *repository), expected);
+        check_metadata(kr::policy::dl::parse_numerical("(n_count " + description + ")", domain, *repository), expected);
     }
-    EXPECT_TRUE(kr::ps::ext::dl::parse_concept("(c_project x " + fixed + ")", domain, *repository).is_static());
-    EXPECT_FALSE(kr::ps::ext::dl::parse_concept("(c_project x " + triple + ")", domain, *repository).is_static());
-    EXPECT_TRUE(kr::ps::ext::dl::parse_role(R"((r_reflexive_transitive_closure (r_atomic_state "edge")))", domain, *repository).is_static());
-    EXPECT_FALSE(kr::ps::ext::dl::parse_role(R"((r_reflexive_transitive_closure (r_register 0)))", domain, *repository).is_static());
-    EXPECT_TRUE(kr::ps::ext::dl::parse_boolean("(b_nonempty " + fixed + ")", domain, *repository).is_static());
-    EXPECT_TRUE(kr::ps::ext::dl::parse_boolean("(b_nonempty (q_generic_join (x y z) (x y z) " + fixed + " " + fixed + "))", domain, *repository).is_static());
-    EXPECT_FALSE(kr::ps::ext::dl::parse_boolean("(b_nonempty (q_generic_join (x y z) (x y z) " + fixed + " " + triple + "))", domain, *repository).is_static());
-    EXPECT_TRUE(kr::ps::ext::dl::parse_boolean("(b_nonempty (q_empty (x)))", domain, *repository).is_static());
-    EXPECT_FALSE(kr::ps::ext::dl::parse_boolean("(b_nonempty " + triple + ")", domain, *repository).is_static());
+    EXPECT_TRUE(kr::policy::dl::parse_concept("(c_project x " + fixed + ")", domain, *repository).is_static());
+    EXPECT_FALSE(kr::policy::dl::parse_concept("(c_project x " + triple + ")", domain, *repository).is_static());
+    EXPECT_TRUE(kr::policy::dl::parse_role(R"((r_reflexive_transitive_closure (r_atomic_state "edge")))", domain, *repository).is_static());
+    EXPECT_FALSE(kr::policy::dl::parse_role(R"((r_reflexive_transitive_closure (r_register 0)))", domain, *repository).is_static());
+    EXPECT_TRUE(kr::policy::dl::parse_boolean("(b_nonempty " + fixed + ")", domain, *repository).is_static());
+    EXPECT_TRUE(kr::policy::dl::parse_boolean("(b_nonempty (q_generic_join (x y z) (x y z) " + fixed + " " + fixed + "))", domain, *repository).is_static());
+    EXPECT_FALSE(kr::policy::dl::parse_boolean("(b_nonempty (q_generic_join (x y z) (x y z) " + fixed + " " + triple + "))", domain, *repository).is_static());
+    EXPECT_TRUE(kr::policy::dl::parse_boolean("(b_nonempty (q_empty (x)))", domain, *repository).is_static());
+    EXPECT_FALSE(kr::policy::dl::parse_boolean("(b_nonempty " + triple + ")", domain, *repository).is_static());
 }
 
 TEST(RunirQueries, CachedRenameSharesRowsWithoutChangingSchemasAndHandlesNullaryJoins)

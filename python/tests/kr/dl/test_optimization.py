@@ -7,21 +7,22 @@ from pytyr.formalism import PlanningDomain
 from pyrunir.datasets import GroundTaskSearchContext
 from pyrunir.kr import DomainContext, GroundTaskContext
 from pyrunir.kr.dl import semantics
-from pyrunir.kr.ps import base
-from pyrunir.kr.ps.base.dl import FeatureBaseNumerical, parse_sketch
+from pyrunir.kr.policy import dl
+from pyrunir.kr.policy.dl import FeatureNumerical
 
 _AT = '(q_atomic_state "at" (ball room))'
 _AT_ROBBY = '(q_concept room (c_atomic_state "at-robby"))'
 _BALL = '(q_concept ball (c_atomic_state "ball"))'
 
 
-def _feature(expression: str, domain: PlanningDomain, context: DomainContext) -> FeatureBaseNumerical:
-    sketch = parse_sketch(
-        f"(:sketch (:features (:numerical (:symbol value) (:expression {expression}))) (:rules))",
+def _feature(expression: str, domain: PlanningDomain, context: DomainContext) -> FeatureNumerical:
+    module = dl.parse_module(
+        "(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) "
+        f"(:features (:numerical (:symbol value) (:expression {expression}))) (:rules))",
         domain,
-        context.base_repository,
+        context.policy_repository,
     )
-    return sketch.numerical_features()[0]
+    return module.numerical_features()[0]
 
 
 @pytest.mark.parametrize(
@@ -47,14 +48,14 @@ def test_optimized_features_evaluate_like_originals(
 
     feature = _feature(expression, gripper_planning_domain, domain)
     original = feature.variant().feature()
-    statistics = base.dl.collect_query_statistics(feature, [context])
+    statistics = dl.collect_query_statistics(feature, [context])
     assert isinstance(statistics, semantics.QueryStatistics)
     assert statistics.objects is not None
     assert statistics.num_leaves() > 0
 
     for optimized_feature in (
-        base.dl.optimize(feature, domain.base_repository),
-        base.dl.optimize(feature, domain.base_repository, statistics),
+        dl.optimize(feature, domain.policy_repository),
+        dl.optimize(feature, domain.policy_repository, statistics),
     ):
         assert optimized_feature.variant().symbol() == feature.variant().symbol()
         optimized = optimized_feature.variant().feature()
@@ -62,7 +63,7 @@ def test_optimized_features_evaluate_like_originals(
         # The optimized expression prints as valid syntax that parses back to itself.
         assert _feature(str(optimized), gripper_planning_domain, domain).variant().feature() == optimized
 
-    dl_repository = domain.base_repository.dl_repository()
+    dl_repository = domain.policy_repository.dl_repository()
     assert (
         semantics.evaluate(semantics.optimize(original, dl_repository), context).value()
         == semantics.evaluate(original, context).value()
@@ -76,7 +77,7 @@ def test_optimized_features_evaluate_like_originals(
     )
 
 
-def _count_arg_variant(feature: FeatureBaseNumerical) -> object:
+def _count_arg_variant(feature: FeatureNumerical) -> object:
     count = feature.variant().feature().variant()
     assert isinstance(count, semantics.NumericalSemanticCount)
     return count.operand().variant()

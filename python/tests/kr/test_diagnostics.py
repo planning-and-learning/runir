@@ -9,26 +9,28 @@ from pyyggdrasil.diagnostics import Diagnostic, format_diagnostic
 
 from pyrunir.kr import DuplicateDefinitionError, ParseError, SemanticError
 from pyrunir.kr.dl.semantics import ConstructorRepository
-from pyrunir.kr.ps.base import Repository
-from pyrunir.kr.ps.base.dl import parse_sketch
+from pyrunir.kr.policy import Repository
+from pyrunir.kr.policy.dl import parse_module
+
+_HEAD = "(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) "
 
 
 @pytest.mark.parametrize("suffix", ["", ")"])
 def test_parser_rejects_missing_and_extra_closes_with_owned_context(
     gripper_planning_domain: PlanningDomain, suffix: str
 ) -> None:
-    source = "; UTF-8 é, ignored )\n(:sketch (:features) (:rules)" + suffix
+    source = "; UTF-8 é, ignored )\n" + _HEAD + "(:features) (:rules)" + suffix
     if suffix:
         source += ")"
     repository = Repository(ConstructorRepository(gripper_planning_domain))
     with pytest.raises(ParseError) as raised:
-        parse_sketch(source, gripper_planning_domain, repository)
+        parse_module(source, gripper_planning_domain, repository)
 
     error = raised.value
     assert isinstance(error, SemanticError)
     diagnostic = error.diagnostic
     assert isinstance(diagnostic, Diagnostic)
-    assert "while parsing sketch" in diagnostic.message
+    assert "while parsing module" in diagnostic.message
     location = diagnostic.location
     assert location is not None
     expected = len(source.encode("utf-8")) - bool(suffix)
@@ -36,22 +38,22 @@ def test_parser_rejects_missing_and_extra_closes_with_owned_context(
     assert location.source.text == source
     assert len(diagnostic.notes) == 1
     note = diagnostic.notes[0]
-    assert note.message == "sketch starts here"
+    assert note.message == "module starts here"
     assert note.location is not None
-    assert note.location.begin == len(source[: source.index("(:sketch")].encode("utf-8"))
+    assert note.location.begin == len(source[: source.index("(:module")].encode("utf-8"))
     assert note.location.source is location.source
     assert str(error) == format_diagnostic(diagnostic)
 
     del error, raised, source, repository
     gc.collect()
-    assert "(:sketch" in location.source.text
-    assert "sketch starts here" in format_diagnostic(diagnostic)
+    assert "(:module" in location.source.text
+    assert "module starts here" in format_diagnostic(diagnostic)
 
 
 def test_parser_preserves_semicolon_comments(gripper_planning_domain: PlanningDomain) -> None:
-    source = "(:sketch\n; )\n (:features) (:rules)) ; ("
+    source = "(:module\n; )\n (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) (:features) (:rules)) ; ("
     repository = Repository(ConstructorRepository(gripper_planning_domain))
-    parse_sketch(source, gripper_planning_domain, repository)
+    parse_module(source, gripper_planning_domain, repository)
 
 
 @pytest.mark.parametrize(
@@ -65,10 +67,10 @@ def test_parser_preserves_semicolon_comments(gripper_planning_domain: PlanningDo
 def test_constructor_error_belongs_to_deepest_recognized_parent(
     gripper_planning_domain: PlanningDomain, expression: str, owner: str, unexpected: str
 ) -> None:
-    source = f"(:sketch (:features (:boolean (:symbol b) (:expression (b_nonempty {expression})))) (:rules))"
+    source = _HEAD + f"(:features (:boolean (:symbol b) (:expression (b_nonempty {expression})))) (:rules))"
     repository = Repository(ConstructorRepository(gripper_planning_domain))
     with pytest.raises(ParseError) as raised:
-        parse_sketch(source, gripper_planning_domain, repository)
+        parse_module(source, gripper_planning_domain, repository)
     diagnostic = raised.value.diagnostic
     assert diagnostic.message.endswith(f"while parsing {owner}")
     assert diagnostic.location is not None
@@ -102,10 +104,10 @@ def test_constructor_expectations_use_complete_readable_messages(
     expected: str,
     unexpected: str,
 ) -> None:
-    source = f"(:sketch (:features (:boolean (:symbol b) (:expression (b_nonempty {expression})))) (:rules))"
+    source = _HEAD + f"(:features (:boolean (:symbol b) (:expression (b_nonempty {expression})))) (:rules))"
     repository = Repository(ConstructorRepository(gripper_planning_domain))
     with pytest.raises(ParseError) as raised:
-        parse_sketch(source, gripper_planning_domain, repository)
+        parse_module(source, gripper_planning_domain, repository)
     diagnostic = raised.value.diagnostic
     assert diagnostic.message == f"Expected {expected} while parsing {owner}"
     assert diagnostic.location is not None
@@ -123,10 +125,10 @@ def test_constructor_expectations_use_complete_readable_messages(
 @pytest.mark.parametrize(
     ("source", "message"),
     [
-        ("(:sketch (:unknown))", "Expected :features while parsing sketch"),
-        ("(:sketch (:features) (:unknown))", "Expected :rules while parsing sketch"),
+        ("(:module (:unknown))", "Expected :symbol while parsing module"),
+        (_HEAD + "(:features) (:unknown))", "Expected :rules while parsing module"),
         (
-            "(:sketch (:features (:boolean (:unknown))))",
+            _HEAD + "(:features (:boolean (:unknown))))",
             "Expected :symbol while parsing boolean feature",
         ),
     ],
@@ -136,7 +138,7 @@ def test_missing_sections_have_complete_readable_messages(
 ) -> None:
     repository = Repository(ConstructorRepository(gripper_planning_domain))
     with pytest.raises(ParseError) as raised:
-        parse_sketch(source, gripper_planning_domain, repository)
+        parse_module(source, gripper_planning_domain, repository)
     assert raised.value.diagnostic.message == message
     assert raised.value.diagnostic.location is not None
     assert raised.value.diagnostic.location.begin == source.index("(:unknown")
@@ -144,13 +146,13 @@ def test_missing_sections_have_complete_readable_messages(
 
 def test_semantic_error_retains_exact_identifier_span(gripper_planning_domain: PlanningDomain) -> None:
     source = (
-        "(:sketch (:features) (:rules "
-        "(:rule (:symbol same) (:expression (:conditions) (:effects))) "
-        "(:rule (:symbol same) (:expression (:conditions) (:effects)))))"
+        _HEAD + "(:features) (:rules "
+        "(:rule (:symbol same) (:expression (:source-memory s) (:target-memory s) (:control (:conditions)))) "
+        "(:rule (:symbol same) (:expression (:source-memory s) (:target-memory s) (:control (:conditions))))))"
     )
     repository = Repository(ConstructorRepository(gripper_planning_domain))
     with pytest.raises(DuplicateDefinitionError, match="Duplicate rule definition: same") as raised:
-        parse_sketch(source, gripper_planning_domain, repository)
+        parse_module(source, gripper_planning_domain, repository)
     diagnostic = raised.value.diagnostic
     location = diagnostic.location
     assert location is not None

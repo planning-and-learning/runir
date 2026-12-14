@@ -28,11 +28,11 @@ Distance evaluation
 -------------------
 
 ``n_distance`` is the minimum distance from any source to any target over the edges, or ``uint_t``'s maximum if no
-target is reachable. Its value equals ``runir::kr::database::min_distance`` over the fully evaluated arguments.
+target is reachable. Its value equals ``runir::kr::datalog::min_distance`` over the fully evaluated arguments.
 
-**Role edges** are a relation. Full evaluation searches it with ``runir::kr::database::MinDistance``. Incremental
+**Role edges** are a relation. Full evaluation searches it with ``runir::kr::datalog::MinDistance``. Incremental
 evaluation maintains per-source distances over the materialized edges
-(``runir::kr::database::incremental::SourceMinDistance``, Ramalingam & Reps).
+(``runir::kr::datalog::incremental::SourceMinDistance``, Ramalingam & Reps).
 
 **Query edges** are never materialized:
 
@@ -41,8 +41,8 @@ evaluation maintains per-source distances over the materialized edges
   an antijoin, P ⋈ ¬R = P ▷ R, so identities and complements never become rows. The same translator serves the query
   optimizer, without this rewrite.
 - yggdrasil evaluates the edges on demand with some columns bound: a vertex's successors, its predecessors, or one
-  edge. Full evaluation uses ``runir::kr::database::MinDistance``, which computes from the current state alone.
-  Incremental evaluation uses ``runir::kr::database::incremental::MinDistance``, which keeps its search tree across
+  edge. Full evaluation uses ``runir::kr::datalog::MinDistance``, which computes from the current state alone.
+  Incremental evaluation uses ``runir::kr::datalog::incremental::MinDistance``, which keeps its search tree across
   states. Their headers describe the method: A\* with a backward frontier grown under Pohl's cardinality rule, and
   GAA*/MPGAA\* learning, path reuse and repair while the targets stay the same.
 - runir supplies the slots' relations in the current state. In incremental evaluation they are nodes of the
@@ -52,7 +52,7 @@ evaluation maintains per-source distances over the materialized edges
 h(v) = maxᵢ hᵢ(v[i]) over one database per vertex column i.
 
 - Each database is built from the relaxation of the translated edge query projected onto (i, k + i), with only the
-  static slots known (``runir::kr::database::relax``, with its translation table in
+  static slots known (``runir::kr::datalog::relax``, with its translation table in
   ``syntax/translations/relaxation.hpp``). Relaxing each projection eliminates the other variables early, as
   projections of pattern databases do.
 - The relaxation is evaluated once by yggdrasil (``optimize`` + ``QueryEvaluator``) over the static rows. A static
@@ -97,7 +97,7 @@ Storage and lifetime
    value = semantics.evaluate(expression, context)
 
 Use ``LiftedStateEvaluationContext`` for lifted states; C++ constructors take the same arguments in the same order.
-Contexts for sketches and classifiers omit ``arguments`` and ``registers``, and evaluating a register or argument
+Contexts for classifiers omit ``arguments`` and ``registers``, and evaluating a register or argument
 expression in them throws. Arguments and registers must come from the state's planning repository, which is checked
 when the context is constructed. ``for_result(is_static)`` returns a context for the current result's static or
 dynamic repository, and ``child_context()`` one for the intermediate storage; both borrow the same inputs.
@@ -173,9 +173,8 @@ contexts themselves.
 Rule evaluators
 ---------------
 
-Each policy family constructs ``detail::RuleEvaluators`` for a task and its sketch or program. Base, Ext and ICP
-evaluators live under their ``detail/rule_evaluation/`` directories, with the aggregate dispatch in
-``detail/rule_evaluators.hpp``. Rule instances hold their bound rule views and resolved metadata; the aggregate owns
+The policy language constructs ``detail::RuleEvaluators`` for a task and its program. Its evaluators live under
+``detail/rule_evaluation/``, with the aggregate dispatch in ``detail/rule_evaluators.hpp``. Rule instances hold their bound rule views and resolved metadata; the aggregate owns
 the shared workspaces and scratch buffers.
 
 **Interface.** A rule evaluator emits results through ``emit(context, source, emit, stop)`` and checks a supplied
@@ -185,32 +184,31 @@ returning whether to stop. Matching takes Tyr's ``LabeledNode<Kind, State, Bindi
 need not be published. Callbacks must not reenter their expander or planning generator.
 
 **Contexts.** ``RuleEvaluationContext`` is specialized per family and task kind in each
-``detail/rule_evaluation/context.hpp``. Contexts borrow execution services; Ext and ICP keep one prepared source
+``detail/rule_evaluation/context.hpp``. Contexts borrow execution services; the policy context keeps one prepared source
 planning view per evaluation, whose backing storage must stay alive. Feature evaluation and compatibility checks use
 ``StateEvaluationContextConcept<Context, Kind>``, and C++ calls name the kind: ``is_compatible_with<Kind>``,
 ``all_compatible<Kind>``, ``classify<Kind>``. Conditions take a state context or the source of a transition context;
 effects take its source and target.
 
-**Execution storage.** Ext's context storage and the successor expander's storage satisfy
+**Execution storage.** The policy context storage and the successor expander's storage satisfy
 ``ExecutionStorageConcept<Storage, Kind>``. ``StoredState`` is the returned state handle (an interned program state
 view or a pooled builder handle) and ``StateView`` the borrowed view used for evaluation. A rule creates a successor
-with ``storage.store(planning_state, module, memory, registers, arguments, call_stack)``. Applicability checks are in
+with ``storage.store(planning_state, module, memory, registers, arguments, histories, call_stack)``; the histories
+after a transition within an indexical module come from ``rule_evaluation/histories.hpp`` (:doc:`concept-policies`). Applicability checks are in
 ``compatibility.hpp``, the register-binding helpers of Load and Choose in ``rule_evaluation/binding.hpp``, and the
 execution-step helpers in ``detail/execution_step.hpp``.
 
 **Bindings and labels.** Planning candidates use Tyr's borrowed binding enumeration, valid throughout the callback.
 ``successor`` returns an unlabeled planning node; its label is interned only after a rule admits the transition
-(including ICP's history admission), and grouped rules share it. Retained steps and graph edges carry indexed
+(including an indexical module's history admission), and grouped rules share it. Retained steps and graph edges carry indexed
 bindings. Action rules read borrowed object spans from query rows.
 
 **Order.**
 
-- Base selects the first compatible rule for each planning successor.
-- Ext checks Backtrack guards before emitting any ordinary outcome; a match emits only a terminal failure. Otherwise
-  it keeps natural rule order, deferring effect-bearing Sketch rules into one binding-major enumeration. Action
-  applicability and effect validation are lazy, for visited tuples only.
-- ICP keeps natural rule order for greedy execution and groups applicable crules by action for universal execution;
-  grouped crules share one planning candidate and one admitted history update per binding.
+- Policy search checks Backtrack guards before emitting any ordinary outcome; a match emits only a terminal failure. Otherwise
+  it keeps natural rule order, deferring Policy rules into one binding-major enumeration. Action
+  applicability and effect validation are lazy, for visited tuples only. A concept rule enumerates its action's
+  bindings as a Do rule does, filtered by its x-conditions.
 
-Order and repetitions of rule occurrences are preserved. Pending Ext Choose obligations own pooled binding lists that
+Order and repetitions of rule occurrences are preserved. Pending Choose obligations own pooled binding lists that
 survive child evaluation resets. Scratch capacity grows when a wider or deeper operation first needs it.

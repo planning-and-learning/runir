@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "name": "policy_duplicate_feature",
+      "parser": "module",
+      "file": "kr/policy/parser/policy_duplicate_feature.module",
+      "error": "Duplicate feature definition: same"
+    },
+    {
+      "name": "policy_duplicate_rule",
+      "parser": "module",
+      "file": "kr/policy/parser/policy_duplicate_rule.module",
+      "error": "Duplicate rule definition: same"
+    },
+    {
+      "name": "entry_arguments",
+      "parser": "program",
+      "file": "kr/policy/parser/entry_arguments.program",
+      "error": "Module program entry must not declare formal arguments: root"
+    }
+  ]
+}

@@ -13,9 +13,8 @@ from relation_utils import rename, values
 from pyrunir.datasets import GroundTaskSearchContext
 from pyrunir.kr import DomainContext, GroundTaskContext, UndefinedSymbolError
 from pyrunir.kr.dl import semantics
-from pyrunir.kr.ps.base import Sketch
-from pyrunir.kr.ps.base.dl import parse_sketch
-from pyrunir.kr.ps.ext.dl import parse_program
+from pyrunir.kr.policy import Module
+from pyrunir.kr.policy.dl import parse_module, parse_program
 from pyrunir.kr.uns.dl import parse_classifier
 
 
@@ -50,35 +49,25 @@ def _concept_query(expression: semantics.ConstructorConcept) -> semantics.Query:
     return variant.operand()
 
 
-def _sketch(expression: str, category: str, domain: PlanningDomain, context: DomainContext) -> Sketch:
-    return parse_sketch(
-        f"(:sketch (:features (:{category} (:symbol value) (:expression {expression}))) (:rules))",
+_MODULE_HEAD = "(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) "
+
+
+def _module(expression: str, category: str, domain: PlanningDomain, context: DomainContext) -> Module:
+    return parse_module(
+        _MODULE_HEAD + f"(:features (:{category} (:symbol value) (:expression {expression}))) (:rules))",
         domain,
-        context.base_repository,
+        context.policy_repository,
     )
 
 
-@pytest.mark.parametrize("family", ["base", "ext", "uns"])
+@pytest.mark.parametrize("family", ["policy", "uns"])
 def test_nested_query_owner_round_trip_bindings_complexity_and_serialization(
     gripper_planning_domain: PlanningDomain, ground_gripper_search_context: GroundTaskSearchContext, family: str
 ) -> None:
     context = DomainContext(gripper_planning_domain)
     source = '(b_nonempty (q_project (ball) (q_atomic_state "at" (ball room))))'
     feature = f"(:boolean (:symbol value) (:expression {source}))"
-    if family == "base":
-        owner = parse_sketch(
-            "".join(
-                (
-                    f"(:sketch (:features {feature}) (:rules ",
-                    "(:rule (:symbol keep) (:expression ",
-                    "(:conditions (positive value)) (:effects (unchanged value))))))",
-                )
-            ),
-            gripper_planning_domain,
-            context.base_repository,
-        )
-        expression = owner.boolean_features()[0].variant().feature()
-    elif family == "ext":
+    if family == "policy":
         owner = parse_program(
             "".join(
                 (
@@ -87,14 +76,14 @@ def test_nested_query_owner_round_trip_bindings_complexity_and_serialization(
                 )
             ),
             gripper_planning_domain,
-            context.ext_repository,
+            context.policy_repository,
         )
         expression = owner.entry_mod().boolean_features()[0].variant().feature()
     else:
         owner = parse_classifier(
             f"(:classifier (:symbol root) (:features {feature}) (:expression (or (and value))))",
             gripper_planning_domain,
-            context.uns_repository,
+            context.policy_repository,
         )
         expression = owner.features()[0].variant().feature()
 
@@ -106,7 +95,7 @@ def test_nested_query_owner_round_trip_bindings_complexity_and_serialization(
             task.dl_denotation_repository.insert(semantics.CallArgumentsData())[0],
             task.dl_denotation_repository.insert(semantics.RegisterValuesData())[0],
         )
-        if family == "ext"
+        if family == "policy"
         else ()
     )
     evaluation_context = semantics.GroundStateEvaluationContext(state, task.dl_builder, storage, *bindings)
@@ -144,13 +133,10 @@ def test_nested_query_owner_round_trip_bindings_complexity_and_serialization(
     formatted = str(owner)
     assert source in formatted
     fresh_context = DomainContext(gripper_planning_domain)
-    if family == "base":
-        reparsed = parse_sketch(formatted, gripper_planning_domain, fresh_context.base_repository)
-        assert len(reparsed.rules()) == 1
-    elif family == "ext":
-        reparsed = parse_program(formatted, gripper_planning_domain, fresh_context.ext_repository)
+    if family == "policy":
+        reparsed = parse_program(formatted, gripper_planning_domain, fresh_context.policy_repository)
     else:
-        reparsed = parse_classifier(formatted, gripper_planning_domain, fresh_context.uns_repository)
+        reparsed = parse_classifier(formatted, gripper_planning_domain, fresh_context.policy_repository)
     assert str(reparsed) == formatted
 
     assert str(expression) == source
@@ -211,10 +197,10 @@ _NAMED_QUERY_PROGRAM = """(:program (:entry root)
 
 def test_query_program_round_trip_preserves_named_references(gripper_planning_domain: PlanningDomain) -> None:
     context = DomainContext(gripper_planning_domain)
-    program = parse_program(_NAMED_QUERY_PROGRAM, gripper_planning_domain, context.ext_repository)
+    program = parse_program(_NAMED_QUERY_PROGRAM, gripper_planning_domain, context.policy_repository)
     formatted = str(program)
     fresh_context = DomainContext(gripper_planning_domain)
-    reparsed = parse_program(formatted, gripper_planning_domain, fresh_context.ext_repository)
+    reparsed = parse_program(formatted, gripper_planning_domain, fresh_context.policy_repository)
 
     assert str(reparsed) == formatted
     assert reparsed.entry_mod().symbol().name() == "root"
@@ -250,7 +236,7 @@ def test_query_program_rejects_undefined_named_references(
     source = _NAMED_QUERY_PROGRAM.replace(reference, missing)
     context = DomainContext(gripper_planning_domain)
     with pytest.raises(UndefinedSymbolError, match=f"Undefined {kind}: missing") as raised:
-        parse_program(source, gripper_planning_domain, context.ext_repository)
+        parse_program(source, gripper_planning_domain, context.policy_repository)
     assert raised.value.diagnostic.location is not None
     assert raised.value.diagnostic.location.begin == source.index("missing")
 
@@ -280,7 +266,7 @@ def test_query_count_evaluation(
     state = search.state_repository.initial_state(search.axiom_evaluator)
     storage = semantics.EvaluationStorage(task.dl_denotation_repository)
     context = semantics.GroundStateEvaluationContext(state, task.dl_builder, storage)
-    owner = _sketch(f"(n_count {query})", "numerical", gripper_planning_domain, domain)
+    owner = _module(f"(n_count {query})", "numerical", gripper_planning_domain, domain)
     expression = owner.numerical_features()[0].variant().feature()
     assert semantics.evaluate(expression, context).value() == expected
     assert str(expression) == f"(n_count {query})"
@@ -314,7 +300,7 @@ def test_query_distance_evaluation(
     state = search.state_repository.initial_state(search.axiom_evaluator)
     storage = semantics.EvaluationStorage(task.dl_denotation_repository)
     context = semantics.GroundStateEvaluationContext(state, task.dl_builder, storage)
-    owner = _sketch(expression, "numerical", gripper_planning_domain, domain)
+    owner = _module(expression, "numerical", gripper_planning_domain, domain)
     feature = owner.numerical_features()[0].variant().feature()
     assert semantics.evaluate(feature, context).value() == expected
     assert str(feature) == expression
@@ -330,17 +316,17 @@ def test_concept_and_role_projection_bindings(
     storage = semantics.EvaluationStorage(task.dl_denotation_repository)
     context = semantics.GroundStateEvaluationContext(state, task.dl_builder, storage)
     atom = '(q_atomic_state "at" (ball room))'
-    owner = parse_sketch(
+    owner = parse_module(
         "".join(
             (
-                "(:sketch (:features ",
+                _MODULE_HEAD + "(:features ",
                 f"(:numerical (:symbol balls) (:expression (n_count (c_project ball {atom})))) ",
                 f"(:numerical (:symbol reverse) (:expression (n_count (r_project room ball {atom})))) ",
                 f"(:boolean (:symbol any) (:expression (b_nonempty {atom})))) (:rules))",
             )
         ),
         gripper_planning_domain,
-        domain.base_repository,
+        domain.policy_repository,
     )
     features = {feature.variant().symbol(): feature.variant().feature() for feature in owner.numerical_features()}
     concept = _numerical_arg(features["balls"])
@@ -430,11 +416,11 @@ def test_query_column_retains_owner_after_list_and_repository_scope(
     assert column.name() == expected
 
 
-def test_native_ext_query_construction_derives_schema_and_evaluates(
+def test_native_policy_query_construction_derives_schema_and_evaluates(
     gripper_planning_domain: PlanningDomain, ground_gripper_search_context: GroundTaskSearchContext
 ) -> None:
     domain = DomainContext(gripper_planning_domain)
-    repository = domain.ext_repository.dl_repository()
+    repository = domain.policy_repository.dl_repository()
     count = '(n_count (q_join (q_atomic_state "at" (ball room)) (q_concept room (c_atomic_state "at-robby"))))'
     program = parse_program(
         "".join(
@@ -444,7 +430,7 @@ def test_native_ext_query_construction_derives_schema_and_evaluates(
             )
         ),
         gripper_planning_domain,
-        domain.ext_repository,
+        domain.policy_repository,
     )
     expression = program.entry_mod().numerical_features()[0].variant().feature()
     query_arg = _numerical_arg(expression)

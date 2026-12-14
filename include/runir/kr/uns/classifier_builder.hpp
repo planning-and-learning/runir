@@ -23,7 +23,7 @@ template<typename C>
 struct builder<runir::kr::uns::ClassifierLiteral, C>
 {
     urd::key<runir::kr::uns::ClassifierLiteral> index;
-    std::variant<urd::child<runir::kr::ps::Feature<runir::kr::UnsFamilyTag, runir::kr::dl::BooleanTag>, C>> feature;
+    std::variant<urd::child<runir::kr::policy::Feature<runir::kr::dl::BooleanTag>, C>> feature;
     bool polarity {};
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &builder::feature>, urd::field<"polarity", &builder::polarity>> {}; }
@@ -45,7 +45,7 @@ struct builder<runir::kr::uns::Classifier, C>
 {
     urd::key<runir::kr::uns::Classifier> index;
     urd::flat_string symbol;
-    urd::Store<urd::sequence<urd::child<runir::kr::ps::Feature<runir::kr::UnsFamilyTag, runir::kr::dl::BooleanTag>, C>>> features;
+    urd::Store<urd::sequence<urd::child<runir::kr::policy::Feature<runir::kr::dl::BooleanTag>, C>>> features;
     urd::Store<urd::sequence<urd::child<runir::kr::uns::ClassifierClause, C>>> clauses;
 
     static constexpr auto fields() noexcept

@@ -23,13 +23,11 @@
 #include <runir/kr/dl/semantics/state_evaluation_context.hpp>
 #include <runir/kr/domain_context.hpp>
 #include <runir/kr/errors.hpp>
-#include <runir/kr/ps/base/dl/parser.hpp>
-#include <runir/kr/ps/base/repository.hpp>
-#include <runir/kr/ps/ext/dl/parser.hpp>
-#include <runir/kr/ps/ext/formatter.hpp>
-#include <runir/kr/ps/ext/module_view.hpp>
-#include <runir/kr/ps/ext/repository.hpp>
-#include <runir/kr/ps/feature_view.hpp>
+#include <runir/kr/policy/dl/parser.hpp>
+#include <runir/kr/policy/formatter.hpp>
+#include <runir/kr/policy/module_view.hpp>
+#include <runir/kr/policy/repository.hpp>
+#include <runir/kr/policy/feature_view.hpp>
 #include <string>
 #include <tyr/planning/successors/successor_generator.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -90,12 +88,12 @@ TEST(RunirTests, DatalogHeadFeaturesPrintAsTheyAreWritten)
     const auto search = query_search_context();
     const auto domain_context = kr::DomainContext::create(search->task->domain());
     const auto domain = search->task->domain().domain();
-    const auto module_ = kr::ps::ext::dl::parse_module(module_text, domain, *domain_context->ext_repository);
+    const auto module_ = kr::policy::dl::parse_module(module_text, domain, *domain_context->policy_repository);
     const auto printed = fmt::format("{}", module_);
     for (const auto* head : { "(:head next)", "(:head pair)", "(:head any-next)", "(:head next-count)" })
         EXPECT_NE(printed.find(head), std::string::npos) << head << " in\n" << printed;
     EXPECT_NE(printed.find("(q_head pair (x y))"), std::string::npos) << printed;
-    const auto reparsed = kr::ps::ext::dl::parse_module(printed, domain, *domain_context->ext_repository);
+    const auto reparsed = kr::policy::dl::parse_module(printed, domain, *domain_context->policy_repository);
     EXPECT_EQ(fmt::format("{}", reparsed), printed);
 }
 
@@ -106,10 +104,10 @@ TEST(RunirTests, DatalogRejectsInvalidPrograms)
     const auto parse = [&](const std::string& datalog, const std::string& features)
     {
         const auto domain_context = kr::DomainContext::create(search->task->domain());
-        return kr::ps::ext::dl::parse_module("(:module (:symbol m) (:arguments) (:registers) (:entry m0) (:memory m0) (:datalog " + datalog + ") (:features "
+        return kr::policy::dl::parse_module("(:module (:symbol m) (:arguments) (:registers) (:entry m0) (:memory m0) (:datalog " + datalog + ") (:features "
                                                  + features + ") (:rules))",
                                              domain,
-                                             *domain_context->ext_repository);
+                                             *domain_context->policy_repository);
     };
     const auto read = std::string("(:numerical (:symbol f) (:expression (n_count (q_head r (x)))))");
     EXPECT_THROW(parse("(:rule (r ?x) (unknown ?x))", read), kr::UndefinedSymbolError);
@@ -136,10 +134,6 @@ TEST(RunirTests, DatalogRejectsInvalidPrograms)
     EXPECT_THROW(parse("(:rule (r ?x) (marker ?x))", "(:role (:symbol f) (:head r))"), kr::InvalidExpressionError);
     EXPECT_THROW(parse("(:rule (r ?x ?y) (edge ?x ?y))", "(:concept (:symbol f) (:head r))"), kr::InvalidExpressionError);
     EXPECT_NO_THROW(parse("(:rule (r) (marker ?x)) (:rule (n (min 1)) (r))", "(:boolean (:symbol f) (:head r)) (:numerical (:symbol g) (:head n))"));
-    // Sketches have no :datalog section, so q_head and feature names are not supported there.
-    const auto domain_context = kr::DomainContext::create(search->task->domain());
-    EXPECT_THROW(kr::ps::base::dl::parse_sketch("(:sketch (:features " + read + ") (:rules))", domain, *domain_context->base_repository),
-                 kr::InvalidExpressionError);
 }
 
 namespace

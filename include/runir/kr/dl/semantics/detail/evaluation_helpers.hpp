@@ -22,7 +22,7 @@
 #include <cassert>
 #include <concepts>
 #include <limits>
-#include <runir/kr/database/semantics/distance.hpp>
+#include <runir/kr/datalog/semantics/distance.hpp>
 #include <stdexcept>
 #include <type_traits>
 #include <tyr/formalism/conjunctive_condition_view.hpp>

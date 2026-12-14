@@ -42,7 +42,7 @@ endif()
 # that they do not take every parallel slot at the same time.
 set(RUNIR_PYTHON_COMPILE_JOBS "" CACHE STRING "Most pyrunir translation units compiled at once (Ninja); empty: no limit.")
 brokkr_limit_compile_jobs(_pyrunir JOBS "${RUNIR_PYTHON_COMPILE_JOBS}")
-# Batched merged below the heaviest TU; kr/dl/semantics, kr/ps/ext, kr/ps/ext/dl and kr/ps/icp exceed it merged, their
+# Batched merged below the heaviest TU; kr/dl/semantics, kr/policy and kr/policy/dl exceed it merged, their
 # sources sharing too little, and so do the serialization hooks and conversions of each directory (serialization*.cpp,
 # conversions.cpp: compiled alone).
 brokkr_unity_directories(
@@ -51,11 +51,8 @@ brokkr_unity_directories(
     DIRECTORIES
         pyrunir/datasets
         pyrunir/kr
-        pyrunir/kr/database/syntax
+        pyrunir/kr/datalog/syntax
         pyrunir/kr/dl
-        pyrunir/kr/ps/base
-        pyrunir/kr/ps/base/dl
-        pyrunir/kr/ps/icp/dl
         pyrunir/kr/uns
         pyrunir/kr/uns/dl
 )
@@ -109,23 +106,18 @@ brokkr_install_python_files(
         pyrunir/py.typed
         pyrunir/datasets/__init__.py
         pyrunir/kr/__init__.py
-        pyrunir/kr/database/__init__.py
+        pyrunir/kr/datalog/__init__.py
         pyrunir/kr/dl/__init__.py
         pyrunir/kr/dl/semantics/__init__.py
         pyrunir/kr/dl/grammar/__init__.py
         pyrunir/kr/dl/cnf_grammar/__init__.py
-        pyrunir/kr/ps/__init__.py
-        pyrunir/kr/ps/base/__init__.py
-        pyrunir/kr/ps/icp/__init__.py
-        pyrunir/kr/ps/icp/dl/__init__.py
-        pyrunir/kr/ps/ext/__init__.py
-        pyrunir/kr/ps/ext/dl/__init__.py
-        pyrunir/kr/ps/ext/explore/__init__.py
-        pyrunir/kr/ps/ext/explore/graph.py
-        pyrunir/kr/ps/ext/explore/results.py
-        pyrunir/kr/ps/ext/explore/session.py
-        pyrunir/kr/ps/ext/explore/server.py
-        pyrunir/kr/ps/base/dl/__init__.py
+        pyrunir/kr/policy/__init__.py
+        pyrunir/kr/policy/dl/__init__.py
+        pyrunir/kr/policy/explore/__init__.py
+        pyrunir/kr/policy/explore/graph.py
+        pyrunir/kr/policy/explore/results.py
+        pyrunir/kr/policy/explore/session.py
+        pyrunir/kr/policy/explore/server.py
         pyrunir/kr/uns/__init__.py
         pyrunir/kr/uns/dl/__init__.py
 )

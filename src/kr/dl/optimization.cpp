@@ -36,47 +36,47 @@ QueryView<> insert_query(ConstructorRepository& repository, urd::data<Query<Tag>
 }
 
 /// Inserts the runir counterparts of a plan's nodes; input slots map back to leaves. Returns the roots in plan order.
-urd::Store<urd::sequence<QueryView<>>> lower(const runir::kr::database::QueryPlan& plan, std::span<const QueryView<>> leaves, ConstructorRepository& repository)
+urd::Store<urd::sequence<QueryView<>>> lower(const runir::kr::datalog::QueryPlan& plan, std::span<const QueryView<>> leaves, ConstructorRepository& repository)
 {
-    using YggIndex = urd::index<runir::kr::database::Query<>>;
+    using YggIndex = urd::index<runir::kr::datalog::Query<>>;
     urd::Store<urd::map<YggIndex, QueryView<>>, urd::dense> lowered;
     lowered.reserve(plan.node_count());
     const auto lowered_at = [&](YggIndex index) { return lowered.at(index); };
-    const auto child = [&](runir::kr::database::QueryView<> node) { return lowered_at(node.index()); };
+    const auto child = [&](runir::kr::datalog::QueryView<> node) { return lowered_at(node.index()); };
     for (size_t i = 0; i < plan.node_count(); ++i)
     {
         const auto index = YggIndex(static_cast<ygg::uint_t>(i));
         const auto query = std::visit(
-            [&]<typename Tag>(runir::kr::database::QueryView<Tag> node) -> QueryView<>
+            [&]<typename Tag>(runir::kr::datalog::QueryView<Tag> node) -> QueryView<>
             {
-                if constexpr (std::same_as<Tag, runir::kr::database::QueryInputTag>)
+                if constexpr (std::same_as<Tag, runir::kr::datalog::QueryInputTag>)
                     return leaves[node.input_slot()];
-                else if constexpr (std::same_as<Tag, runir::kr::database::QueryJoinTag>)
+                else if constexpr (std::same_as<Tag, runir::kr::datalog::QueryJoinTag>)
                 {
                     auto data = urd::data<Query<QueryJoinTag>>(child(node.left_operand()).index(), child(node.right_operand()).index(), {}, {});
                     return insert_query(repository, data);
                 }
-                else if constexpr (std::same_as<Tag, runir::kr::database::QueryUnionTag>)
+                else if constexpr (std::same_as<Tag, runir::kr::datalog::QueryUnionTag>)
                 {
                     auto data = urd::data<Query<QueryUnionTag>>(child(node.left_operand()).index(), child(node.right_operand()).index(), {}, {});
                     return insert_query(repository, data);
                 }
-                else if constexpr (std::same_as<Tag, runir::kr::database::QueryDifferenceTag>)
+                else if constexpr (std::same_as<Tag, runir::kr::datalog::QueryDifferenceTag>)
                 {
                     auto data = urd::data<Query<QueryDifferenceTag>>(child(node.left_operand()).index(), child(node.right_operand()).index(), {}, {});
                     return insert_query(repository, data);
                 }
-                else if constexpr (std::same_as<Tag, runir::kr::database::QueryProjectTag>)
+                else if constexpr (std::same_as<Tag, runir::kr::datalog::QueryProjectTag>)
                 {
                     auto data = urd::data<Query<QueryProjectTag>>(child(node.operand()).index(), query_columns_from_labels(node.labels()), {});
                     return insert_query(repository, data);
                 }
-                else if constexpr (std::same_as<Tag, runir::kr::database::QueryRenameTag>)
+                else if constexpr (std::same_as<Tag, runir::kr::datalog::QueryRenameTag>)
                 {
                     auto data = urd::data<Query<QueryRenameTag>>(child(node.operand()).index(), query_columns_from_labels(node.labels()), {});
                     return insert_query(repository, data);
                 }
-                else if constexpr (std::same_as<Tag, runir::kr::database::QuerySelectEqualTag>)
+                else if constexpr (std::same_as<Tag, runir::kr::datalog::QuerySelectEqualTag>)
                 {
                     auto data = urd::data<Query<QuerySelectEqualTag>>(child(node.operand()).index(),
                                                                       urd::index<QueryColumn>(node.left_column().value),
@@ -85,7 +85,7 @@ urd::Store<urd::sequence<QueryView<>>> lower(const runir::kr::database::QueryPla
                                                                       {});
                     return insert_query(repository, data);
                 }
-                else if constexpr (std::same_as<Tag, runir::kr::database::QuerySelectValueTag>)
+                else if constexpr (std::same_as<Tag, runir::kr::datalog::QuerySelectValueTag>)
                 {
                     auto data = urd::data<Query<QuerySelectValueTag>>(child(node.operand()).index(),
                                                                       urd::index<QueryColumn>(node.column().value),
@@ -94,7 +94,7 @@ urd::Store<urd::sequence<QueryView<>>> lower(const runir::kr::database::QueryPla
                                                                       {});
                     return insert_query(repository, data);
                 }
-                else if constexpr (std::same_as<Tag, runir::kr::database::QueryGenericJoinTag>)
+                else if constexpr (std::same_as<Tag, runir::kr::datalog::QueryGenericJoinTag>)
                 {
                     const auto inputs = node.inputs();
                     if (inputs.empty())
@@ -115,7 +115,7 @@ urd::Store<urd::sequence<QueryView<>>> lower(const runir::kr::database::QueryPla
                     auto data = urd::data<Query<QueryGenericJoinTag>>(std::move(args), query_columns_from_labels(node.variable_order()), output_order, {}, {});
                     return insert_query(repository, data);
                 }
-                else if constexpr (std::same_as<Tag, runir::kr::database::QueryEmptyTag>)
+                else if constexpr (std::same_as<Tag, runir::kr::datalog::QueryEmptyTag>)
                 {
                     urd::Store<urd::sequence<urd::index<QueryColumn>>, urd::flat> columns;
                     for (const auto column : node.columns())
@@ -223,9 +223,9 @@ RecordView<Numerical<SemanticFamily, DistanceTag>> QueryOptimizer::rewrite(Recor
 {
     using Data = urd::data<Numerical<SemanticFamily, DistanceTag>>;
     auto data = Data();
-    data.sources = optimize_argument<decltype(Data::sources)>(view.sources(), runir::kr::database::Evaluation::full);
-    data.edges = optimize_argument<decltype(Data::edges)>(view.edges(), runir::kr::database::Evaluation::bound);
-    data.targets = optimize_argument<decltype(Data::targets)>(view.targets(), runir::kr::database::Evaluation::full);
+    data.sources = optimize_argument<decltype(Data::sources)>(view.sources(), runir::kr::datalog::Evaluation::full);
+    data.edges = optimize_argument<decltype(Data::edges)>(view.edges(), runir::kr::datalog::Evaluation::bound);
+    data.targets = optimize_argument<decltype(Data::targets)>(view.targets(), runir::kr::datalog::Evaluation::full);
     return m_repository->insert(data).first;
 }
 
@@ -243,7 +243,7 @@ RecordView<DatalogProgram> QueryOptimizer::rewrite(RecordView<DatalogProgram> vi
     return m_repository->insert(data).first;
 }
 
-QueryView<> QueryOptimizer::optimize_root(QueryView<> root, const std::optional<Labels>& required, runir::kr::database::Evaluation evaluation)
+QueryView<> QueryOptimizer::optimize_root(QueryView<> root, const std::optional<Labels>& required, runir::kr::datalog::Evaluation evaluation)
 {
     // Keyed as asked: no required labels (every column) and none required (no column) are different queries.
     const auto key = std::tuple { root, required, evaluation };
@@ -253,7 +253,7 @@ QueryView<> QueryOptimizer::optimize_root(QueryView<> root, const std::optional<
     auto translated = translator.translate(root);
     if (required)
         translated = translator.project(translated, *required);
-    auto statistics = runir::kr::database::Statistics();
+    auto statistics = runir::kr::datalog::Statistics();
     statistics.objects = m_statistics->objects;
     const auto slot_leaves = translator.leaves(root.context());
     auto leaves = urd::Store<urd::sequence<QueryView<>>>();
@@ -265,8 +265,8 @@ QueryView<> QueryOptimizer::optimize_root(QueryView<> root, const std::optional<
         // Leaves are not optimized themselves, but their concept/role arguments may hold queries.
         leaves.push_back(memoized(leaf));
     }
-    const auto plan = runir::kr::database::optimize(std::span<const runir::kr::database::QueryView<>>(&translated, 1),
-                                                    std::span<const runir::kr::database::Evaluation>(&evaluation, 1),
+    const auto plan = runir::kr::datalog::optimize(std::span<const runir::kr::datalog::QueryView<>>(&translated, 1),
+                                                    std::span<const runir::kr::datalog::Evaluation>(&evaluation, 1),
                                                     statistics);
     const auto result = lower(plan, leaves, *m_repository).front();
     m_optimized.emplace(key, result);

@@ -9,7 +9,7 @@
 #include <boost/mp11/algorithm.hpp>
 #include <nanobind/stl/variant.h>
 #include <nanobind/stl/vector.h>
-#include <runir/kr/database/syntax/formatter.hpp>
+#include <runir/kr/datalog/syntax/formatter.hpp>
 #include <runir/kr/dl/formatter.hpp>
 #include <runir/kr/dl/record_view.hpp>
 #include <runir/kr/dl/repository.hpp>
