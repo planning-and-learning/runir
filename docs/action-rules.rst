@@ -108,7 +108,7 @@ produces, with the matching ``GroundEvaluationEnvironment`` or ``LiftedEvaluatio
 - ``matching_rule(state, successor)`` and ``apply(state, rule, successor)`` accept a Tyr labeled successor.
 - Expansion uses states without accumulated metrics; a successful plan gets them when Tyr replays its actions.
 
-**Evaluating features.** ``module.query_features()`` returns the named ``policy.dl.QueryFeature`` values,
+**Evaluating features.** ``module.query_features()`` returns the named ``features.FeatureQuery`` values,
 ``ActionRule.query_feature()`` the rule's selector, and ``feature.get_expression().columns()`` its schema.
 ``environment.make_dl_context(program_state)`` creates a context that borrows the state's registers and arguments, and
 ``policy.evaluate(feature, state_context)`` returns the feature's denotation: Boolean and numerical ones give their value

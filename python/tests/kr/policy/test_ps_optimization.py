@@ -10,13 +10,13 @@ from pytyr.planning.ground import SharedStateBuilderView
 from pyyggdrasil.execution import ExecutionContext
 
 from pyrunir.datasets import GroundTaskSearchContext, LiftedTaskSearchContext
-from pyrunir.kr import DomainContext, GroundTaskContext, LiftedTaskContext, uns
+from pyrunir.kr import DomainContext, GroundTaskContext, LiftedTaskContext, classifier
 from pyrunir.kr.dl import semantics
 from pyrunir.kr import policy
 from pyrunir.kr.policy import ProofStatus
-from pyrunir.kr.policy.dl import parse_module, parse_program
-from pyrunir.kr.uns import classify
-from pyrunir.kr.uns.dl import parse_classifier
+from pyrunir.kr.policy import parse_module, parse_program
+from pyrunir.kr.classifier import classify
+from pyrunir.kr.classifier import parse_classifier
 
 # Optimization replans a generic join over two atoms as a binary join, so every object below changes.
 _LOCATED = (
@@ -179,10 +179,10 @@ def test_indexical_program(kind: str) -> None:
     task = lifted.Task(parser.parse_task(directory / "test-1.pddl", ParserOptions()))
     execution = ExecutionContext(1)
     domain = DomainContext(parser.domain())
-    program = policy.dl.parse_program(_INDEXICAL_PROGRAM, parser.domain(), domain.policy_repository)
+    program = policy.parse_program(_INDEXICAL_PROGRAM, parser.domain(), domain.policy_repository)
     optimized = policy.optimize(program, domain.policy_repository)
     assert optimized != program
-    assert policy.dl.parse_program(str(optimized), parser.domain(), domain.policy_repository) == optimized
+    assert policy.parse_program(str(optimized), parser.domain(), domain.policy_repository) == optimized
     if kind == "Ground":
         ground_context = GroundTaskContext(
             domain, GroundTaskSearchContext(task.instantiate_ground_task(execution).task, execution)
@@ -204,7 +204,7 @@ def test_indexical_program(kind: str) -> None:
     assert statuses == [ProofStatus.SUCCESS] * 2
 
 
-def test_uns_classifier(
+def test_classifier(
     gripper_planning_domain: PlanningDomain, ground_gripper_search_context: GroundTaskSearchContext
 ) -> None:
     domain, task, state = _ground(gripper_planning_domain, ground_gripper_search_context)
@@ -215,13 +215,13 @@ def test_uns_classifier(
         f"(:classifier (:symbol root) (:features (:boolean (:symbol located) (:expression (b_nonempty {_LOCATED})))) "
         "(:expression (or (and located))))"
     )
-    classifier = parse_classifier(source, gripper_planning_domain, domain.policy_repository)
-    statistics = uns.collect_query_statistics(classifier, [context])
+    parsed = parse_classifier(source, gripper_planning_domain, domain.policy_repository)
+    statistics = classifier.collect_query_statistics(parsed, [context])
     assert statistics.num_leaves() == 2
     for optimized in (
-        uns.optimize(classifier, domain.policy_repository),
-        uns.optimize(classifier, domain.policy_repository, statistics),
+        classifier.optimize(parsed, domain.policy_repository),
+        classifier.optimize(parsed, domain.policy_repository, statistics),
     ):
-        assert optimized != classifier
+        assert optimized != parsed
         assert parse_classifier(str(optimized), gripper_planning_domain, domain.policy_repository) == optimized
-        assert classify(optimized, context) == classify(classifier, context)
+        assert classify(optimized, context) == classify(parsed, context)

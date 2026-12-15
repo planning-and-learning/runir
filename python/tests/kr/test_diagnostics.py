@@ -10,7 +10,7 @@ from pyyggdrasil.diagnostics import Diagnostic, format_diagnostic
 from pyrunir.kr import DuplicateDefinitionError, ParseError, SemanticError
 from pyrunir.kr.dl.semantics import ConstructorRepository
 from pyrunir.kr.policy import Repository
-from pyrunir.kr.policy.dl import parse_module
+from pyrunir.kr.policy import parse_module
 
 _HEAD = "(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) "
 

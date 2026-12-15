@@ -6,16 +6,15 @@
 #include <boost/variant/get.hpp>
 #include <gtest/gtest.h>
 #include <optional>
-#include <runir/kr/dl/grammar/constructor_repository.hpp>
-#include <runir/kr/dl/grammar/parser.hpp>
-#include <runir/kr/dl/grammar/parser/parser.hpp>
+#include <runir/kr/dl/syntax/grammar/constructor_repository.hpp>
+#include <runir/kr/dl/syntax/grammar/parser.hpp>
 #include <runir/kr/domain_context.hpp>
 #include <runir/kr/errors.hpp>
-#include <runir/kr/policy/dl/parser.hpp>
-#include <runir/kr/policy/dl/parser/parser.hpp>
-#include <runir/kr/policy/repository.hpp>
-#include <runir/kr/uns/dl/parser.hpp>
-#include <runir/kr/uns/dl/parser/parser.hpp>
+#include <runir/kr/policy/syntax/ast/ast.hpp>
+#include <runir/kr/policy/syntax/parser.hpp>
+#include <runir/kr/policy/syntax/repository.hpp>
+#include <runir/kr/classifier/syntax/ast/ast.hpp>
+#include <runir/kr/classifier/syntax/parser.hpp>
 
 #include <string>
 #include <tuple>
@@ -166,8 +165,8 @@ TEST(RunirTests, ParserDiagnosticsCoverModuleAndClassifier)
 {
     const auto module_ = std::string("(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) (:features) (:rules))");
     const auto classifier = std::string("(:classifier (:symbol c) (:features) (:expression (or)))");
-    const auto parse_module = [](const std::string& source) { return kr::policy::dl::parser::parse_module_ast(source); };
-    const auto parse_classifier = kr::uns::dl::parser::parse_classifier_ast;
+    const auto parse_module = [](const std::string& source) { return kr::policy::parser::parse_module_ast(source); };
+    const auto parse_classifier = kr::classifier::parser::parse_classifier_ast;
 
     EXPECT_NO_THROW(parse_module("; )\n" + module_ + " ; ("));
     EXPECT_NO_THROW(parse_classifier("; )\n" + classifier + " ; ("));
@@ -217,21 +216,21 @@ TEST(RunirTests, LookupErrorsPreserveIdentifierSpansAcrossLanguages)
                   .append("(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) (:features ")
                   .append(feature)
                   .append(") (:rules))"),
-              [&](const auto& source) { static_cast<void>(kr::policy::dl::parse_module(source, domain, *context->policy_repository)); });
+              [&](const auto& source) { static_cast<void>(kr::policy::parse_module(source, domain, *context->policy_repository)); });
         check(std::string(prefix).append("(:classifier (:symbol c) (:features ").append(feature).append(") (:expression (or)))"),
-              [&](const auto& source) { static_cast<void>(kr::uns::dl::parse_classifier(source, domain, *context->policy_repository)); });
+              [&](const auto& source) { static_cast<void>(kr::classifier::parse_classifier(source, domain, *context->policy_repository)); });
     }
 }
 
 TEST(RunirTests, ParserDiagnosticsPreserveTheInnermostContext)
 {
-    const auto parse_module = [](const std::string& module_text) { return kr::policy::dl::parser::parse_module_ast(module_text); };
+    const auto parse_module = [](const std::string& module_text) { return kr::policy::parser::parse_module_ast(module_text); };
     const auto source = std::string("; UTF-8: é )\n(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) "
                                     "(:features (:boolean (:symbol b) (:expression (b_nonempty (c_top))");
     expect_diagnostic(parse_module, source, ":expression", source.size(), source.find("(:expression"));
 
     const auto program = std::string("(:program (:entry root)");
-    expect_diagnostic([](const std::string& program_text) { return kr::policy::dl::parser::parse_program_ast(program_text); },
+    expect_diagnostic([](const std::string& program_text) { return kr::policy::parser::parse_program_ast(program_text); },
                       program,
                       "program",
                       program.size(),
@@ -241,7 +240,7 @@ TEST(RunirTests, ParserDiagnosticsPreserveTheInnermostContext)
 
 TEST(RunirTests, ParserDiagnosticsKeepUnrecognizedSectionsAtTheirParent)
 {
-    const auto parse_module = [](const std::string& source) { return kr::policy::dl::parser::parse_module_ast(source); };
+    const auto parse_module = [](const std::string& source) { return kr::policy::parser::parse_module_ast(source); };
     const auto module_ = std::string("(:module (:unknown))");
     expect_diagnostic(parse_module,
                       module_,
@@ -250,7 +249,7 @@ TEST(RunirTests, ParserDiagnosticsKeepUnrecognizedSectionsAtTheirParent)
                       0,
                       ":symbol");
     const auto classifier = std::string("(:classifier (:unknown))");
-    expect_diagnostic(kr::uns::dl::parser::parse_classifier_ast, classifier, "classifier", classifier.find("(:unknown"), 0, ":symbol");
+    expect_diagnostic(kr::classifier::parser::parse_classifier_ast, classifier, "classifier", classifier.find("(:unknown"), 0, ":symbol");
 
     const auto features = std::string("(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) (:features ");
     const auto unopened = features + "(:boolean (:symbol b) (:unknown))))";
@@ -274,7 +273,7 @@ TEST(RunirTests, ParserDiagnosticsKeepUnrecognizedSectionsAtTheirParent)
 
 TEST(RunirTests, ParserDiagnosticsNameRequiredModuleListsAndDelimiters)
 {
-    const auto parse_module = [](const std::string& source) { return kr::policy::dl::parser::parse_module_ast(source); };
+    const auto parse_module = [](const std::string& source) { return kr::policy::parser::parse_module_ast(source); };
     const auto prefix = std::string("(:module (:symbol m) (:arguments) (:registers) (:entry s) ");
     const auto memory = prefix + "(:memory) (:features) (:rules))";
     expect_diagnostic(parse_module, memory, ":memory", memory.find(')', memory.find("(:memory")), memory.find("(:memory"), "one or more memory states");
@@ -315,7 +314,7 @@ TEST(RunirTests, ParserDiagnosticOutlivesInputAndErrorHandler)
         const auto source = std::string("(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) (:features) (:rules)");
         try
         {
-            static_cast<void>(kr::policy::dl::parser::parse_module_ast(source));
+            static_cast<void>(kr::policy::parser::parse_module_ast(source));
         }
         catch (const ygg::diagnostics::ParseError& error)
         {

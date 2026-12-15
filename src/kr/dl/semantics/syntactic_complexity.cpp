@@ -3,7 +3,7 @@
 
 #include "runir/kr/dl/semantics/syntactic_complexity.hpp"
 
-#include "runir/kr/dl/repository.hpp"
+#include "runir/kr/dl/syntax/repository.hpp"
 
 #include <cstddef>
 #include <variant>

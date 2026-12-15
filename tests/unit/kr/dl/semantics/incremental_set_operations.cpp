@@ -6,7 +6,7 @@
 #include <array>
 #include <gtest/gtest.h>
 #include <random>
-#include <runir/kr/dl/semantics/incremental/detail/set_operations.hpp>
+#include "runir/kr/dl/semantics/incremental/evaluation_detail.hpp"
 #include <string>
 #include <tyr/formalism/object_data.hpp>
 #include <tyr/formalism/repository.hpp>

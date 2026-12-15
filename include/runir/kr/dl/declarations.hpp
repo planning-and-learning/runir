@@ -429,7 +429,7 @@ template<CategoryTag Category>
 using ArgumentIdentifier = urd::index<ArgumentSlot<Category>>;
 
 /**
- * Uns family constructors
+ * Algebra and relational constructors: comparisons, constants, arithmetic, logic, projections and queries
  */
 
 struct ComparisonTagMarker
@@ -1046,7 +1046,7 @@ concept RoleUnaryTag =
  * Tag>. A family names, as members, the constructor tags of each category (Tags<Category>) and how a record stores its
  * operands: Operand<Category> for a concept/role/boolean/numerical operand, Argument for the operand of count and
  * nonempty, Vertex and Edge for those of distance. SemanticFamily is below; GrammarFamily and CnfGrammarFamily are
- * declared with their non-terminals (grammar/declarations.hpp, cnf_grammar/declarations.hpp).
+ * declared with their non-terminals (syntax/grammar/declarations.hpp, syntax/cnf_grammar/declarations.hpp).
  */
 
 /// Tag is a constructor of Category in Family.
@@ -1196,7 +1196,7 @@ using ConstructorRepositoryTypes =
                            QueryTypes,
                            boost::mp11::mp_list<Query<>, QueryColumn, QueryProjection<ConceptTag>, QueryProjection<RoleTag>, DatalogProgram>>;
 
-/// The constructor repository of ConstructorRepositoryTypes (dl/repository.hpp), a class of its own.
+/// The constructor repository of ConstructorRepositoryTypes (dl/syntax/repository.hpp), a class of its own.
 class ConstructorRepository;
 
 using ConstructorRepositoryPtr = std::shared_ptr<ConstructorRepository>;
@@ -1248,7 +1248,7 @@ struct urd::resolution<urd::index<runir::kr::dl::ArgumentSlot<Category>>> : urd:
 };
 
 /// The constructor repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in
-/// src/kr/dl/formatter.cpp: a source writing or comparing a record calls them instead of compiling them for every record
+/// src/kr/dl/syntax/formatter.cpp: a source writing or comparing a record calls them instead of compiling them for every record
 /// below it (urd/elements/out_of_line.hpp).
 template<>
 struct urd::out_of_line<runir::kr::dl::ConstructorRepository>

@@ -8,8 +8,8 @@
 #include "runir/kr/dl/semantics/builder.hpp"
 #include "runir/kr/dl/semantics/declarations.hpp"
 #include "runir/kr/domain_context.hpp"
-#include "runir/kr/policy/execution_declarations.hpp"
-#include "runir/kr/policy/execution_repository_types.hpp"
+#include "runir/kr/policy/semantics/execution_declarations.hpp"
+#include "runir/kr/policy/semantics/execution_repository_types.hpp"
 
 #include <memory>
 

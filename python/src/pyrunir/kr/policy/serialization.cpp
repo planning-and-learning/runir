@@ -5,17 +5,17 @@
 
 #include "module.hpp"
 
-#include <runir/kr/dl/query_view.hpp>
-#include <runir/kr/dl/record_view.hpp>
-#include <runir/kr/policy/execution_view.hpp>
-#include <runir/kr/policy/formatter.hpp>
-#include <runir/kr/policy/repository.hpp>
-#include <runir/kr/policy/reset_pair_view.hpp>
-#include <runir/kr/policy/xcondition_view.hpp>
-#include <runir/kr/policy/xeffect_view.hpp>
-#include <runir/kr/uns/classifier_view.hpp>
-#include <runir/kr/uns/formatter.hpp>
-#include <runir/kr/policy/program_proof_graph.hpp>
+#include <runir/kr/dl/syntax/query_view.hpp>
+#include <runir/kr/dl/syntax/record_view.hpp>
+#include <runir/kr/policy/semantics/execution_view.hpp>
+#include <runir/kr/policy/syntax/formatter.hpp>
+#include <runir/kr/policy/syntax/repository.hpp>
+#include <runir/kr/policy/syntax/reset_pair_view.hpp>
+#include <runir/kr/policy/syntax/xcondition_view.hpp>
+#include <runir/kr/policy/syntax/xeffect_view.hpp>
+#include <runir/kr/classifier/syntax/classifier_view.hpp>
+#include <runir/kr/classifier/syntax/formatter.hpp>
+#include <runir/kr/policy/semantics/program_proof_graph.hpp>
 #include <tyr/formalism/planning/formatter.hpp>
 #include <tyr/planning/states/state_view.hpp>
 

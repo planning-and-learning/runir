@@ -9,7 +9,7 @@
 
 #include "pyrunir/module.hpp"
 
-#include <runir/kr/dl/cnf_grammar/constructor_repository.hpp>
+#include <runir/kr/dl/syntax/cnf_grammar/constructor_repository.hpp>
 #include <urd/python/conversion_instantiations.hpp>
 #include <yggdrasil/formalism/symbol_context_instantiations.hpp>
 

@@ -3,19 +3,19 @@
 
 #include "bindings.hpp"
 #include "pyrunir/kr/dl/conversions.hpp"
-#include "pyrunir/kr/policy/dl/optimization_bindings.hpp"
+#include "pyrunir/kr/features/dl/optimization_bindings.hpp"
 #include "pyrunir/kr/policy/conversions.hpp"
 #include "pyrunir/module.hpp"
 
 #include <nanobind/stl/vector.h>
-#include <runir/kr/datalog/syntax/query_repository.hpp>
-#include <runir/kr/dl/repository.hpp>
+#include <runir/kr/relational/syntax/query_repository.hpp>
+#include <runir/kr/dl/syntax/repository.hpp>
 #include <runir/kr/dl/semantics/denotation_repository.hpp>
-#include <runir/kr/policy/formatter.hpp>
-#include <runir/kr/policy/module_data.hpp>
-#include <runir/kr/policy/module_view.hpp>
-#include <runir/kr/policy/repository.hpp>
-#include <runir/kr/policy/syntactic_complexity.hpp>
+#include <runir/kr/policy/syntax/formatter.hpp>
+#include <runir/kr/policy/syntax/module_data.hpp>
+#include <runir/kr/policy/syntax/module_view.hpp>
+#include <runir/kr/policy/syntax/repository.hpp>
+#include <runir/kr/policy/syntax/syntactic_complexity.hpp>
 #include <urd/python/bindings.hpp>
 #include <urd/python/sequences/sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>

@@ -3,14 +3,14 @@
 
 #include "runir/kr/task_context.hpp"
 
-#include "runir/kr/dl/repository.hpp"
+#include "runir/kr/dl/syntax/repository.hpp"
 #include "runir/kr/dl/semantics/denotation_repository.hpp"
-#include "runir/kr/policy/execution_repository.hpp"
-#include "runir/kr/policy/execution_repository_instantiations.hpp"
-#include "runir/kr/policy/execution_data.hpp"
-#include "runir/kr/policy/repository.hpp"
+#include "runir/kr/policy/semantics/execution_repository.hpp"
+#include "runir/kr/policy/semantics/execution_repository_instantiations.hpp"
+#include "runir/kr/policy/semantics/execution_data.hpp"
+#include "runir/kr/policy/syntax/repository.hpp"
 
-#include <runir/kr/datalog/syntax/query_repository.hpp>
+#include <runir/kr/relational/syntax/query_repository.hpp>
 #include <stdexcept>
 #include <tyr/planning/states/state_builder.hpp>
 #include <tyr/planning/tasks/ground/task.hpp>

@@ -3,18 +3,18 @@
 
 #include "runir/kr/dl/semantics/evaluation.hpp"
 
-#include "runir/kr/dl/datas.hpp"
+#include "runir/kr/dl/syntax/datas.hpp"
 #include "runir/kr/dl/declarations.hpp"
 #include "runir/kr/dl/semantics/denotation_repository.hpp"
-#include "runir/kr/dl/semantics/detail/evaluation_impl.hpp"
-#include "runir/kr/dl/semantics/incremental/detail/evaluation_impl.hpp"
+#include "runir/kr/dl/semantics/evaluation_impl.hpp"
+#include "runir/kr/dl/semantics/incremental/evaluation_impl.hpp"
 #include "runir/kr/dl/semantics/state_evaluation_context.hpp"
 
 #include <boost/mp11/algorithm.hpp>
 #include <boost/preprocessor/repetition/repeat.hpp>
 #include <boost/preprocessor/tuple/elem.hpp>
 #include <cstddef>
-#include <runir/kr/datalog/syntax/query_repository.hpp>
+#include <runir/kr/relational/syntax/query_repository.hpp>
 
 namespace runir::kr::dl::semantics
 {
@@ -82,8 +82,8 @@ namespace runir::kr::dl::semantics::incremental
     template void IncrementalEvaluation<Kind>::demand<StateEvaluationContext<Kind>>(ygg::uint_t,                      \
                                                                                     StateEvaluationContext<Kind>&,    \
                                                                                     const Delta*,                     \
-                                                                                    runir::kr::datalog::Workspace*); \
-    template void IncrementalEvaluation<Kind>::demand<BuilderContext<Kind>>(ygg::uint_t, BuilderContext<Kind>&, const Delta*, runir::kr::datalog::Workspace*);
+                                                                                    runir::kr::relational::Workspace*); \
+    template void IncrementalEvaluation<Kind>::demand<BuilderContext<Kind>>(ygg::uint_t, BuilderContext<Kind>&, const Delta*, runir::kr::relational::Workspace*);
 // NOLINTEND(cppcoreguidelines-macro-usage,bugprone-macro-parentheses)
 
 RUNIR_INCREMENTAL_EVALUATION(tyr::GroundTag)

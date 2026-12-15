@@ -6,7 +6,7 @@
 // The writers, comparisons and hashes kept out of line (urd::out_of_line: declarations.hpp) for the builders of
 // runir::kr::policy::Repository, instantiated in runir's kr/policy/formatter_0.cpp, formatter_1.cpp: included by every source that defines such writers
 // and writes these builders, so that it calls them instead of instantiating them once more (brokkr's template rules T3, T16).
-#include "runir/kr/policy/repository.hpp"
+#include "runir/kr/policy/syntax/repository.hpp"
 
 #include <urd/out_of_line_instantiations.hpp>
 

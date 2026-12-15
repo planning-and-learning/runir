@@ -15,32 +15,32 @@ namespace runir::kr::dl::semantics::heuristics
 {
 
 std::optional<EdgeAbstraction> abstract_edges(dl::detail::QueryTranslator& translator,
-                                              runir::kr::datalog::QueryView<> edges,
+                                              runir::kr::relational::QueryView<> edges,
                                               std::span<const ygg::ColumnLayout> from,
                                               std::span<const ygg::ColumnLayout> to)
 {
     const auto k = from.size();
-    auto projections = urd::Store<urd::sequence<runir::kr::datalog::QueryView<>>>();
+    auto projections = urd::Store<urd::sequence<runir::kr::relational::QueryView<>>>();
     for (size_t i = 0; i < k; ++i)
         projections.push_back(translator.project(edges, std::array { from[i].label, to[i].label }));
     const auto& slots = translator.get_slots();
     const auto relaxation = translator.relax(projections, [&](size_t slot) { return slots[slot].is_static; });
 
-    auto roots = urd::Store<urd::sequence<runir::kr::datalog::QueryView<>>>();
+    auto roots = urd::Store<urd::sequence<runir::kr::relational::QueryView<>>>();
     auto patterns = urd::Store<urd::sequence<size_t>>();
     for (size_t i = 0; i < k; ++i)
-        if (const auto& relaxed = relaxation.queries[i]; relaxed && runir::kr::datalog::columns_of(*relaxed).size() == 2)
+        if (const auto& relaxed = relaxation.queries[i]; relaxed && runir::kr::relational::columns_of(*relaxed).size() == 2)
         {
             roots.push_back(*relaxed);
             patterns.push_back(i);
         }
     if (roots.empty())
         return std::nullopt;
-    return EdgeAbstraction { runir::kr::datalog::compile_plan(roots), std::move(patterns), relaxation.slots };
+    return EdgeAbstraction { runir::kr::relational::compile_plan(roots), std::move(patterns), relaxation.slots };
 }
 
 std::optional<EdgeAbstraction>
-abstract_edges(dl::detail::QueryTranslator& translator, runir::kr::datalog::QueryView<> edges, const urd::data<runir::kr::datalog::DistancePlan>& plan)
+abstract_edges(dl::detail::QueryTranslator& translator, runir::kr::relational::QueryView<> edges, const urd::data<runir::kr::relational::DistancePlan>& plan)
 {
     const auto columns = std::span<const ygg::ColumnLayout>(plan.edge_columns);
     return abstract_edges(translator, edges, columns.first(arity(plan)), columns.subspan(arity(plan)));

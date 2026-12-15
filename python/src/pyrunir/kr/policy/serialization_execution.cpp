@@ -4,10 +4,10 @@
 #include "module.hpp"
 #include "pyrunir/kr/dl/serialization.hpp"
 
-#include <runir/kr/dl/query_view.hpp>
-#include <runir/kr/dl/record_view.hpp>
-#include <runir/kr/policy/execution_view.hpp>
-#include <runir/kr/policy/formatter.hpp>
+#include <runir/kr/dl/syntax/query_view.hpp>
+#include <runir/kr/dl/syntax/record_view.hpp>
+#include <runir/kr/policy/semantics/execution_view.hpp>
+#include <runir/kr/policy/syntax/formatter.hpp>
 #include <tyr/formalism/planning/formatter.hpp>
 #include <tyr/formalism/planning/planning_domain.hpp>
 #include <tyr/formalism/planning/planning_task.hpp>

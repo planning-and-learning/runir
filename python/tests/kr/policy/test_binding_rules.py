@@ -9,20 +9,21 @@ from pytyr.formalism import PlanningDomain
 from pyyggdrasil.serialization import Dictionaries
 
 from pyrunir.kr import DomainContext
+from pyrunir.kr import features
 from pyrunir.kr import policy
-from pyrunir.kr.policy.dl import parse_module
+from pyrunir.kr.policy import parse_module
 
 BindingRule: TypeAlias = policy.RuleLoadConcept | policy.RuleLoadRole | policy.RuleChooseConcept | policy.RuleChooseRole
 BindingRuleData: TypeAlias = (
     policy.RuleLoadConceptData | policy.RuleLoadRoleData | policy.RuleChooseConceptData | policy.RuleChooseRoleData
 )
 EffectIndex: TypeAlias = (
-    policy.dl.ConcreteEffectBooleanPositiveIndex
-    | policy.dl.ConcreteEffectBooleanNegativeIndex
-    | policy.dl.ConcreteEffectBooleanUnchangedIndex
-    | policy.dl.ConcreteEffectNumericalIncreasesIndex
-    | policy.dl.ConcreteEffectNumericalDecreasesIndex
-    | policy.dl.ConcreteEffectNumericalUnchangedIndex
+    policy.ConcreteEffectBooleanPositiveIndex
+    | policy.ConcreteEffectBooleanNegativeIndex
+    | policy.ConcreteEffectBooleanUnchangedIndex
+    | policy.ConcreteEffectNumericalIncreasesIndex
+    | policy.ConcreteEffectNumericalDecreasesIndex
+    | policy.ConcreteEffectNumericalUnchangedIndex
 )
 RULE_TYPES = {
     ("concept", "load"): policy.RuleLoadConcept,
@@ -117,7 +118,7 @@ def test_binding_rules_parse_construct_and_serialize(
     dictionaries.register_table(rule_type, "bindings", "r", fields=("source", "target", "effects"))
     dictionaries.register_table(policy.MemoryState, "memory", "m")
     dictionaries.register_table(
-        policy.dl.ConcreteEffectNumericalIncreases,
+        policy.ConcreteEffectNumericalIncreases,
         "effects",
         "e",
         project=lambda effect: {"text": str(effect)},
@@ -132,7 +133,7 @@ def test_binding_rules_parse_construct_and_serialize(
         }
     ]
     effects_table = [{"text": str(effect)} for effect in rule.effects()]
-    assert dictionaries.table(policy.dl.ConcreteEffectNumericalIncreases) == effects_table
+    assert dictionaries.table(policy.ConcreteEffectNumericalIncreases) == effects_table
 
 
 @pytest.mark.parametrize(("category", "expression"), [("concept", "c_top"), ("role", "r_universal")])
@@ -171,13 +172,13 @@ def test_choose_order_data_and_serialization(
     assert not _interns_to(repository, rule, None, list(reversed(values[:2])))
     dictionaries = Dictionaries()
     dictionaries.register_table(
-        policy.dl.FeatureBoolean,
+        features.FeatureBoolean,
         "booleans",
         "b",
         project=lambda f: {"symbol": f.variant().symbol()},
     )
     dictionaries.register_table(
-        policy.dl.FeatureNumerical,
+        features.FeatureNumerical,
         "numericals",
         "n",
         project=lambda f: {"symbol": f.variant().symbol()},

@@ -5,8 +5,8 @@
 #define RUNIR_SRC_KR_PARSER_RESOLUTION_HPP_
 
 #include "runir/kr/errors.hpp"
-#include "runir/kr/parser/ast.hpp"
-#include "runir/kr/parser/diagnostics.hpp"
+#include "runir/kr/dl/syntax/grammar/ast/ast.hpp"
+#include <yggdrasil/diagnostics/x3.hpp>
 
 #include <cstddef>
 #include <optional>
@@ -21,10 +21,10 @@ namespace runir::kr::parser
 
 template<tyr::formalism::FactKind T>
 auto require_predicate(tyr::formalism::DomainView domain,
-                       const ast::Identifier& name,
+                       const runir::kr::dl::grammar::ast::Identifier& name,
                        size_t arity,
                        const char* constructor_name,
-                       const DiagnosticContext& diagnostics)
+                       const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
     for (auto predicate : domain.template predicates<T>())
     {
@@ -39,10 +39,10 @@ auto require_predicate(tyr::formalism::DomainView domain,
 
 template<typename Make>
 auto resolve_predicate(tyr::formalism::DomainView domain,
-                       const ast::Identifier& name,
+                       const runir::kr::dl::grammar::ast::Identifier& name,
                        size_t arity,
                        const char* constructor_name,
-                       const DiagnosticContext& diagnostics,
+                       const ygg::diagnostics::DiagnosticContext& diagnostics,
                        Make make)
 {
     if (auto predicate = require_predicate<tyr::formalism::StaticTag>(domain, name, arity, constructor_name, diagnostics))
@@ -55,7 +55,7 @@ auto resolve_predicate(tyr::formalism::DomainView domain,
     diagnostics.throw_at(name, UndefinedSymbolError("predicate", name.text));
 }
 
-inline tyr::formalism::ObjectView require_object(tyr::formalism::DomainView domain, const ast::Identifier& name, const DiagnosticContext& diagnostics)
+inline tyr::formalism::ObjectView require_object(tyr::formalism::DomainView domain, const runir::kr::dl::grammar::ast::Identifier& name, const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
     for (auto object : domain.constants())
         if (object.name() == name.text)
@@ -68,7 +68,7 @@ inline tyr::formalism::ObjectView require_object(tyr::formalism::DomainView doma
 template<typename Identifier>
 void append_objects(tyr::formalism::DomainView domain,
                     const urd::Store<urd::sequence<Identifier>>& names,
-                    const DiagnosticContext& diagnostics,
+                    const ygg::diagnostics::DiagnosticContext& diagnostics,
                     urd::Store<urd::sequence<urd::child<tyr::formalism::Object, tyr::formalism::Repository>>>& result)
 {
     result.reserve(result.size() + names.size());

@@ -7,9 +7,9 @@
 #include <nanobind/stl/shared_ptr.h>
 #include <runir/kr/dl/semantics/denotation_repository.hpp>
 #include <runir/kr/domain_context.hpp>
-#include <runir/kr/policy/execution_repository.hpp>
-#include <runir/kr/policy/execution_data.hpp>
-#include <runir/kr/policy/repository.hpp>
+#include <runir/kr/policy/semantics/execution_repository.hpp>
+#include <runir/kr/policy/semantics/execution_data.hpp>
+#include <runir/kr/policy/syntax/repository.hpp>
 #include <runir/kr/task_context.hpp>
 
 namespace runir::kr

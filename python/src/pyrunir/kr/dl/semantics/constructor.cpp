@@ -9,14 +9,14 @@
 #include <nanobind/stl/variant.h>
 #include <pyrunir/kr/dl/evaluation_bindings.hpp>
 #include <pyrunir/kr/dl/optimization_bindings.hpp>
-#include <runir/kr/datalog/syntax/formatter.hpp>
-#include <runir/kr/datalog/syntax/query_repository.hpp>
-#include <runir/kr/dl/repository.hpp>
+#include <runir/kr/relational/syntax/formatter.hpp>
+#include <runir/kr/relational/syntax/query_repository.hpp>
+#include <runir/kr/dl/syntax/repository.hpp>
 #include <runir/kr/dl/semantics/constructor_view.hpp>
 #include <runir/kr/dl/semantics/denotation_repository.hpp>
 #include <runir/kr/dl/semantics/formatter.hpp>
 #include <runir/kr/dl/semantics/syntactic_complexity.hpp>
-#include <runir/kr/policy/repository.hpp>
+#include <runir/kr/policy/syntax/repository.hpp>
 #include <urd/python/bindings.hpp>
 
 namespace runir::kr::dl

@@ -13,14 +13,14 @@
 #include <nanobind/stl/vector.h>
 #include <optional>
 #include <pyrunir/kr/dl/evaluation_bindings.hpp>
-#include <runir/kr/datalog/syntax/query_repository.hpp>
-#include <runir/kr/dl/repository.hpp>
+#include <runir/kr/relational/syntax/query_repository.hpp>
+#include <runir/kr/dl/syntax/repository.hpp>
 #include <runir/kr/dl/semantics/builder.hpp>
 #include <runir/kr/dl/semantics/call_arguments_view.hpp>
 #include <runir/kr/dl/semantics/denotation_repository.hpp>
 #include <runir/kr/dl/semantics/formatter.hpp>
 #include <runir/kr/dl/semantics/register_values_view.hpp>
-#include <runir/kr/policy/repository.hpp>
+#include <runir/kr/policy/syntax/repository.hpp>
 #include <tyr/formalism/planning/planning_domain.hpp>
 #include <tyr/planning/tasks/ground/task.hpp>
 #include <tyr/planning/tasks/lifted/task.hpp>

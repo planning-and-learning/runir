@@ -5,8 +5,8 @@
 #define RUNIR_KR_DL_SEMANTICS_SYNTACTIC_COMPLEXITY_HPP_
 
 #include "runir/kr/dl/declarations.hpp"
-#include "runir/kr/dl/query_view.hpp"
-#include "runir/kr/dl/record_view.hpp"
+#include "runir/kr/dl/syntax/query_view.hpp"
+#include "runir/kr/dl/syntax/record_view.hpp"
 #include "runir/kr/dl/semantics/call_arguments_view.hpp"
 #include "runir/kr/dl/semantics/constructor_view.hpp"
 #include "runir/kr/dl/semantics/denotation_view.hpp"

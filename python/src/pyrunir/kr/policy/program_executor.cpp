@@ -5,7 +5,7 @@
 #include "pyrunir/kr/policy/bindings.hpp"
 #include "pyrunir/kr/policy/conversions.hpp"
 #include "pyrunir/module.hpp"
-#include "runir/kr/dl/datas.hpp"
+#include "runir/kr/dl/syntax/datas.hpp"
 #include "runir/kr/dl/declarations.hpp"
 #include "runir/kr/dl/semantics/evaluation.hpp"
 #include "runir/kr/dl/semantics/state_evaluation_context.hpp"
@@ -21,18 +21,18 @@
 #include <nanobind/stl/variant.h>
 #include <nanobind/stl/vector.h>
 #include <optional>
-#include <runir/kr/datalog/syntax/query_repository.hpp>
-#include <runir/kr/dl/repository.hpp>
+#include <runir/kr/relational/syntax/query_repository.hpp>
+#include <runir/kr/dl/syntax/repository.hpp>
 #include <runir/kr/dl/semantics/denotation_repository.hpp>
 #include <runir/kr/dl/semantics/evaluation_policy.hpp>
-#include <runir/kr/policy/dl/declarations.hpp>
-#include <runir/kr/policy/dl/evaluation.hpp>
-#include <runir/kr/policy/detail/successor_expander_impl.hpp>
-#include <runir/kr/policy/evaluation_environment.hpp>
-#include <runir/kr/policy/formatter.hpp>
-#include <runir/kr/policy/program_executor.hpp>
-#include <runir/kr/policy/repository.hpp>
-#include <runir/kr/policy/labeled_node.hpp>
+#include <runir/kr/features/declarations.hpp>
+#include <runir/kr/features/dl/semantics/evaluation.hpp>
+#include "runir/kr/policy/semantics/successor_expander_impl.hpp"
+#include <runir/kr/policy/semantics/evaluation_environment.hpp>
+#include <runir/kr/policy/syntax/formatter.hpp>
+#include <runir/kr/policy/semantics/program_executor.hpp>
+#include <runir/kr/policy/syntax/repository.hpp>
+#include <runir/kr/policy/semantics/labeled_node.hpp>
 #include <runir/kr/task_context.hpp>
 #include <string>
 #include <tyr/planning/declarations.hpp>
@@ -49,16 +49,16 @@ namespace runir::kr::policy
 namespace
 {
 
-template<tyr::TaskKind Kind, runir::kr::policy::dl::FeatureTag FeatureTag>
+template<tyr::TaskKind Kind, runir::kr::features::FeatureTag FeatureTag>
 void bind_feature_evaluation(nb::module_& m)
 {
     using namespace nb::literals;
-    using FeatureView = urd::index_view<runir::kr::policy::Feature<FeatureTag>, Repository>;
+    using FeatureView = urd::index_view<runir::kr::features::Feature<FeatureTag>, Repository>;
     using Context = runir::kr::dl::semantics::StateEvaluationContext<Kind>;
 
     m.def(
         "evaluate",
-        [](const FeatureView& feature, Context& context) { return runir::kr::policy::evaluate<Kind>(feature, context); },
+        [](const FeatureView& feature, Context& context) { return runir::kr::features::evaluate<Kind>(feature, context); },
         "feature"_a,
         "context"_a,
         nb::keep_alive<0, 2>());
@@ -122,7 +122,7 @@ void bind_execution_types(nb::module_& m, const char* prefix)
     bind_feature_evaluation<Kind, runir::kr::dl::RoleTag>(m);
     bind_feature_evaluation<Kind, runir::kr::dl::BooleanTag>(m);
     bind_feature_evaluation<Kind, runir::kr::dl::NumericalTag>(m);
-    bind_feature_evaluation<Kind, runir::kr::policy::dl::QueryFeature>(m);
+    bind_feature_evaluation<Kind, runir::kr::features::QueryFeature>(m);
 
     // The control records (no task kind) are bound once, before the kinds (bind_program_executor). The planning state
     // of a program state: the registered state, not the index its record holds.

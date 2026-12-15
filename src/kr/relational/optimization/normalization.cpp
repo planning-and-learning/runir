@@ -1,0 +1,32 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
+#include "kr/relational/optimization/normalization.hpp"
+
+namespace runir::kr::relational::detail
+{
+QueryView<> Normalizer::project(QueryView<> arg, std::span<const urd::index<ygg::Column>> columns)
+{
+    if (std::ranges::equal(columns_of(arg), columns, {}, &ygg::ColumnLayout::label))
+        return arg;
+    if (is<QueryProjectTag>(arg))
+        return project(as<QueryProjectTag>(arg).operand(), columns);
+    if (is<QueryUnionTag>(arg))
+    {
+        const auto operation = as<QueryUnionTag>(arg);
+        return union_(project(operation.left_operand(), columns), project(operation.right_operand(), columns));
+    }
+    if (is<QueryRenameTag>(arg))
+    {
+        const auto operation = as<QueryRenameTag>(arg);
+        const auto inner = inverse(operation, columns);
+        return rename(project(operation.operand(), inner), columns);
+    }
+    // Into the left operand of a semijoin or antijoin, keeping the labels it shares with the right operand.
+    if (is<QuerySemijoinTag>(arg))
+        return project_filter_join<QuerySemijoinTag>(arg, columns);
+    if (is<QueryAntijoinTag>(arg))
+        return project_filter_join<QueryAntijoinTag>(arg, columns);
+    return finish_project(arg, columns);
+}
+}

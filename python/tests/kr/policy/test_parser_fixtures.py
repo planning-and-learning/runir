@@ -10,7 +10,6 @@ from pytyr.formalism import PlanningDomain
 from pyrunir.kr import SemanticError
 from pyrunir.kr.dl import ConstructorRepository as DlRepository
 from pyrunir.kr import policy
-from pyrunir.kr.policy import dl
 
 
 class ParserFixture(TypedDict):
@@ -28,9 +27,9 @@ def _parse(case: ParserFixture, description: str, domain: PlanningDomain) -> Non
     """Parse ``description`` with the parser that ``case`` names."""
     repository = policy.Repository(DlRepository(domain))
     if case["parser"] == "module":
-        dl.parse_module(description, domain, repository)
+        policy.parse_module(description, domain, repository)
     else:
-        dl.parse_program(description, domain, repository)
+        policy.parse_program(description, domain, repository)
 
 
 @pytest.mark.parametrize("case", CASES, ids=[case["name"] for case in CASES])

@@ -16,8 +16,9 @@ from pyyggdrasil.serialization import Dictionaries
 from pyrunir.datasets import GroundTaskSearchContext, StateGraphEdgeLabelData
 from pyrunir.kr import DomainContext, GroundTaskContext
 from pyrunir.kr.dl import semantics
+from pyrunir.kr import features
 from pyrunir.kr import policy
-from pyrunir.kr.policy.dl import parse_module, parse_program
+from pyrunir.kr.policy import parse_module, parse_program
 
 
 def _is_row(value: object) -> TypeGuard[dict[str, object]]:
@@ -157,7 +158,7 @@ def test_rule_text_requires_an_explicit_projection(gripper_planning_domain: form
         },
     )
     dictionaries.register_table(
-        policy.dl.ConcreteFeatureNumerical,
+        features.dl.ConcreteFeatureNumerical,
         "features",
         "f",
         project=lambda value: {"symbol": value.symbol(), "feature": str(value.feature())},
@@ -172,9 +173,9 @@ def test_rule_text_requires_an_explicit_projection(gripper_planning_domain: form
             "effects": [str(effect) for effect in policy_rule.effects()],
         }
     ]
-    assert dictionaries.table(policy.dl.ConcreteFeatureNumerical) == []
+    assert dictionaries.table(features.dl.ConcreteFeatureNumerical) == []
     assert dictionaries.serialize(feature) == "f0"
-    assert dictionaries.table(policy.dl.ConcreteFeatureNumerical) == [
+    assert dictionaries.table(features.dl.ConcreteFeatureNumerical) == [
         {
             "symbol": feature.symbol(),
             "feature": str(feature.feature()),

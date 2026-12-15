@@ -10,9 +10,9 @@
 
 #include "pyrunir/module.hpp"
 
-#include <runir/kr/policy/control_repository.hpp>
-#include <runir/kr/policy/control_view.hpp>
-#include <runir/kr/policy/repository.hpp>
+#include <runir/kr/policy/semantics/control_repository.hpp>
+#include <runir/kr/policy/semantics/control_view.hpp>
+#include <runir/kr/policy/syntax/repository.hpp>
 #include <urd/python/conversion_instantiations.hpp>
 #include <yggdrasil/formalism/symbol_context_instantiations.hpp>
 

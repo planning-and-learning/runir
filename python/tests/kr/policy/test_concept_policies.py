@@ -27,6 +27,7 @@ from policy_execution_utils import (
 )
 from pyrunir.datasets import GroundTaskSearchContext, LiftedTaskSearchContext
 from pyrunir.kr import DomainContext, GroundTaskContext, LiftedTaskContext
+from pyrunir.kr import features
 from pyrunir.kr import policy
 from pyrunir.kr.dl.semantics import DenotationConcept, GroundStateEvaluationContext, LiftedStateEvaluationContext
 from pyrunir.kr.policy import ProofStatus
@@ -94,7 +95,7 @@ def context_and_program(kind: str, source: str = PROGRAM) -> tuple[TaskContext, 
         context = GroundTaskContext(domain, GroundTaskSearchContext(task.instantiate_ground_task(execution).task, execution))
     else:
         context = LiftedTaskContext(domain, LiftedTaskSearchContext(task, execution))
-    return context, policy.dl.parse_program(source, parser.domain(), domain.policy_repository)
+    return context, policy.parse_program(source, parser.domain(), domain.policy_repository)
 
 
 def search_options(context: TaskContext) -> SearchOptions:
@@ -130,7 +131,7 @@ def collect_steps(context: TaskContext, program: policy.Program, state: ProgramS
 def test_search_and_round_trip(kind: str, *, universal: bool) -> None:
     context, program = context_and_program(kind)
     domain = context.search_context.task.formalism_task().domain()
-    assert policy.dl.parse_program(str(program), domain, context.domain_context.policy_repository) == program
+    assert policy.parse_program(str(program), domain, context.domain_context.policy_repository) == program
     assert program.entry_mod().indexical()
     options = search_options(context)
     options.universal = universal
@@ -154,11 +155,11 @@ def test_indexical_programs_require_throw_on_cycle(kind: str) -> None:
 
 
 Feature = (
-    policy.dl.FeatureConcept
-    | policy.dl.FeatureRole
-    | policy.dl.FeatureBoolean
-    | policy.dl.FeatureNumerical
-    | policy.dl.FeatureQuery
+    features.FeatureConcept
+    | features.FeatureRole
+    | features.FeatureBoolean
+    | features.FeatureNumerical
+    | features.FeatureQuery
 )
 
 
@@ -191,7 +192,7 @@ def test_feature_complexity_uses_the_shared_dl_language() -> None:
     assert module.syntactic_complexity() == total
     assert program.syntactic_complexity() == total
     domain = context.search_context.task.formalism_task().domain()
-    assert policy.dl.parse_program(str(program), domain, context.domain_context.policy_repository) == program
+    assert policy.parse_program(str(program), domain, context.domain_context.policy_repository) == program
 
 
 def check_loaded_features(
@@ -289,7 +290,7 @@ def test_serialization_fields_and_program_projection() -> None:
     (condition,) = pick.xconditions()
     dictionaries = Dictionaries()
     dictionaries.register_table(policy.XCondition, "conditions", "x")
-    dictionaries.register_table(policy.dl.FeatureConcept, "features", "f", fields=())
+    dictionaries.register_table(features.FeatureConcept, "features", "f", fields=())
     assert dictionaries.serialize(condition) == "x0"
     assert dictionaries.table(policy.XCondition) == [
         {

@@ -7,7 +7,7 @@
 #include "runir/kr/dl/semantics/incremental/evaluation_decl.hpp"
 
 #ifdef RUNIR_HEADER_INSTANTIATION
-#include "runir/kr/dl/semantics/incremental/detail/evaluation_impl.hpp"
+#include "runir/kr/dl/semantics/incremental/evaluation_impl.hpp"
 #endif
 
 #endif

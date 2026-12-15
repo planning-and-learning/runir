@@ -5,17 +5,17 @@
 #define RUNIR_KR_DL_TRANSLATIONS_YGG_QUERY_HPP_
 
 #include "runir/kr/dl/declarations.hpp"
-#include "runir/kr/dl/query_construction.hpp"
-#include "runir/kr/dl/query_view.hpp"
-#include "runir/kr/dl/repository.hpp"
+#include "runir/kr/dl/syntax/query_construction.hpp"
+#include "runir/kr/dl/syntax/query_view.hpp"
+#include "runir/kr/dl/syntax/repository.hpp"
 
 #include <algorithm>
 #include <boost/mp11.hpp>
 #include <concepts>
 #include <cstdint>
 #include <optional>
-#include <runir/kr/datalog/syntax/query.hpp>
-#include <runir/kr/datalog/syntax/translations/relaxation.hpp>
+#include <runir/kr/relational/syntax/query.hpp>
+#include <runir/kr/relational/syntax/translations/relaxation.hpp>
 #include <span>
 #include <stdexcept>
 #include <urd/repr/maps/std_map.hpp>
@@ -80,7 +80,7 @@ inline constexpr bool is_query_leaf_tag_v =
 class QueryTranslator
 {
     using DlQuery = QueryView<>;
-    using YggQuery = runir::kr::datalog::QueryView<>;
+    using YggQuery = runir::kr::relational::QueryView<>;
     using Label = urd::index<ygg::Column>;
 
 public:
@@ -98,10 +98,10 @@ public:
     YggQuery project(YggQuery query, std::span<const Label> labels);
 
     /// The relaxations of translated queries whose input slots are known only where `known(slot)` holds
-    /// (runir::kr::datalog::relax); built in this translator's repository.
+    /// (runir::kr::relational::relax); built in this translator's repository.
     template<std::predicate<size_t> Known>
-    runir::kr::datalog::Relaxation relax(std::span<const YggQuery> roots, Known&& known)
-    { return runir::kr::datalog::relax(roots, std::forward<Known>(known), m_repository, m_builder); }
+    runir::kr::relational::Relaxation relax(std::span<const YggQuery> roots, Known&& known)
+    { return runir::kr::relational::relax(roots, std::forward<Known>(known), m_repository, m_builder); }
 
     /// The expression of each input slot, by slot.
     [[nodiscard]] const urd::Store<urd::sequence<QuerySlot>>& get_slots() const noexcept { return m_slots; }
@@ -111,13 +111,13 @@ public:
 
 private:
     template<typename Tag>
-    YggQuery insert(urd::builder<runir::kr::datalog::Query<Tag>, runir::kr::datalog::QueryRepository>& built)
-    { return runir::kr::datalog::insert_query(m_repository, m_builder, built); }
+    YggQuery insert(urd::builder<runir::kr::relational::Query<Tag>, runir::kr::relational::QueryRepository>& built)
+    { return runir::kr::relational::insert_query(m_repository, m_builder, built); }
 
     template<typename Tag>
     YggQuery binary(YggQuery lhs, YggQuery rhs)
     {
-        auto out = runir::kr::datalog::checkout<runir::kr::datalog::Query<Tag>>(m_builder);
+        auto out = runir::kr::relational::checkout<runir::kr::relational::Query<Tag>>(m_builder);
         out->left_operand = lhs;
         out->right_operand = rhs;
         return insert(*out);
@@ -126,7 +126,7 @@ private:
     template<typename Tag>
     YggQuery unary(YggQuery arg, std::span<const Label> labels)
     {
-        auto out = runir::kr::datalog::checkout<runir::kr::datalog::Query<Tag>>(m_builder);
+        auto out = runir::kr::relational::checkout<runir::kr::relational::Query<Tag>>(m_builder);
         out->operand = arg;
         out->labels.assign(labels.begin(), labels.end());
         return insert(*out);
@@ -147,8 +147,8 @@ private:
     template<typename Tag>
     YggQuery translate_concrete(DlQuery query, QueryView<Tag> concrete);
 
-    runir::kr::datalog::QueryRepository m_repository;
-    runir::kr::datalog::QueryBuilder m_builder;
+    runir::kr::relational::QueryRepository m_repository;
+    runir::kr::relational::QueryBuilder m_builder;
     bool m_rewrite_complements;
     urd::Store<urd::map<DlQuery, YggQuery>> m_translated;
     urd::Store<urd::map<DlQuery, YggQuery>> m_arguments;  ///< The slot of each complemented leaf's argument.

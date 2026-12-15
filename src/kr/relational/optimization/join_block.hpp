@@ -1,0 +1,38 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
+#ifndef RUNIR_KR_SRC_RELATIONAL_OPTIMIZATION_JOIN_BLOCK_HPP_
+#define RUNIR_KR_SRC_RELATIONAL_OPTIMIZATION_JOIN_BLOCK_HPP_
+
+#include "runir/kr/relational/syntax/operator_builder.hpp"
+#include "runir/kr/relational/syntax/query.hpp"
+
+#include <algorithm>
+#include <concepts>
+#include <span>
+#include <urd/elements/canonical.hpp>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
+#include <vector>
+
+namespace runir::kr::relational::detail
+{
+/// A natural join of atoms whose output keeps the required variables: atom_1 ⋈ … ⋈ atom_n.
+/// Atoms are planned operands; columns with equal labels are join variables.
+struct JoinBlock
+{
+    urd::Store<urd::sequence<QueryView<>>> atoms;
+    /// The output variables as a sorted set.
+    urd::Store<urd::sequence<urd::index<ygg::Column>>> required;
+};
+
+urd::Store<urd::sequence<urd::index<ygg::Column>>> variables(QueryView<> query);
+
+/// R ⋉ S, written R ⋈ π_common(S) with the existing operators, as Yannakakis' semijoin programs use it.
+QueryView<> semijoin(OperatorBuilder& build, QueryView<> left_operand, QueryView<> right_operand);
+
+/// The atoms' variables ordered by label.
+urd::Store<urd::sequence<urd::index<ygg::Column>>> variable_order(std::span<const QueryView<>> atoms);
+}  // namespace runir::kr::relational::detail
+
+#endif

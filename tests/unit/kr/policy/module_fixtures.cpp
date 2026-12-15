@@ -5,8 +5,8 @@
 
 #include "fixtures.hpp"
 
-#include <runir/kr/dl/repository.hpp>
-#include <runir/kr/policy/repository.hpp>
+#include <runir/kr/dl/syntax/repository.hpp>
+#include <runir/kr/policy/syntax/repository.hpp>
 #include <yggdrasil/serialization/json.hpp>
 
 namespace runir::tests

@@ -4,9 +4,11 @@
 #include "module.hpp"
 
 #include "pyrunir/kr/datalog/module.hpp"
+#include "pyrunir/kr/relational/module.hpp"
 #include "pyrunir/kr/dl/module.hpp"
+#include "pyrunir/kr/features/module.hpp"
 #include "pyrunir/kr/policy/module.hpp"
-#include "pyrunir/kr/uns/module.hpp"
+#include "pyrunir/kr/classifier/module.hpp"
 #include "pyrunir/module.hpp"
 #include "runir/kr/errors.hpp"
 
@@ -34,7 +36,10 @@ void bind_module_definitions(nb::module_& m)
     bind_domain_context(m);
     bind_task_context(m);
 
-    auto datalog = m.def_submodule("datalog", "Relational operations, queries and their evaluation, and stratified Datalog.");
+    auto relational = m.def_submodule("relational", "Relational operations, queries and their evaluation.");
+    runir::kr::relational::bind_module_definitions(relational);
+
+    auto datalog = m.def_submodule("datalog", "Stratified Datalog programs and their evaluator.");
     runir::kr::datalog::bind_module_definitions(datalog);
 
     auto dl = m.def_submodule("dl");
@@ -45,8 +50,12 @@ void bind_module_definitions(nb::module_& m)
     auto policy = m.def_submodule("policy");
     runir::kr::policy::bind_module_definitions(policy);
 
-    auto uns = m.def_submodule("uns");
-    runir::kr::uns::bind_module_definitions(uns);
+    // The features, records of the policy repository: inserted through its binding.
+    auto features = m.def_submodule("features");
+    runir::kr::features::bind_module_definitions(features);
+
+    auto classifier = m.def_submodule("classifier");
+    runir::kr::classifier::bind_module_definitions(classifier);
 
     runir::kr::policy::bind_serialization();
     runir::kr::policy::bind_execution_serialization();

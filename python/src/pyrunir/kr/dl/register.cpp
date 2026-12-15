@@ -6,9 +6,9 @@
 #include "pyrunir/module.hpp"
 
 #include <boost/mp11/algorithm.hpp>
-#include <runir/kr/dl/register_data.hpp>
-#include <runir/kr/dl/register_view.hpp>
-#include <runir/kr/dl/repository.hpp>
+#include <runir/kr/dl/syntax/register_data.hpp>
+#include <runir/kr/dl/syntax/register_view.hpp>
+#include <runir/kr/dl/syntax/repository.hpp>
 #include <runir/kr/dl/semantics/formatter.hpp>
 #include <urd/python/bindings.hpp>
 

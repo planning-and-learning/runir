@@ -11,7 +11,7 @@ namespace runir::kr::datalog
 
 namespace nb = nanobind;
 
-/// The relational operations, plans, queries and their evaluation over pyyggdrasil.formalism's free relations.
+/// Stratified Datalog programs and their evaluator over pyyggdrasil.formalism's free relations.
 void bind_module_definitions(nb::module_& m);
 
 }  // namespace runir::kr::datalog

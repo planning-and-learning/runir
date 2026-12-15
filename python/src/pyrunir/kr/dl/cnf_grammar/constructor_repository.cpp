@@ -6,7 +6,7 @@
 
 #include <memory>
 #include <nanobind/stl/shared_ptr.h>
-#include <runir/kr/dl/cnf_grammar/constructor_repository.hpp>
+#include <runir/kr/dl/syntax/cnf_grammar/constructor_repository.hpp>
 #include <tyr/formalism/planning/planning_domain.hpp>
 
 namespace runir::kr::dl

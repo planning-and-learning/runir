@@ -5,8 +5,8 @@
 #define RUNIR_SEMANTICS_CONSTRUCTOR_VIEW_HPP_
 
 #include "runir/kr/dl/declarations.hpp"
-#include "runir/kr/dl/query_view.hpp"
-#include "runir/kr/dl/record_view.hpp"
+#include "runir/kr/dl/syntax/query_view.hpp"
+#include "runir/kr/dl/syntax/record_view.hpp"
 
 #include <cstddef>
 #include <tuple>

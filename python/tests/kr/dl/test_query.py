@@ -14,8 +14,8 @@ from pyrunir.datasets import GroundTaskSearchContext
 from pyrunir.kr import DomainContext, GroundTaskContext, UndefinedSymbolError
 from pyrunir.kr.dl import semantics
 from pyrunir.kr.policy import Module
-from pyrunir.kr.policy.dl import parse_module, parse_program
-from pyrunir.kr.uns.dl import parse_classifier
+from pyrunir.kr.policy import parse_module, parse_program
+from pyrunir.kr.classifier import parse_classifier
 
 
 def _row_values(rows: formalism.RelationSchema) -> list[int]:
@@ -60,7 +60,7 @@ def _module(expression: str, category: str, domain: PlanningDomain, context: Dom
     )
 
 
-@pytest.mark.parametrize("family", ["policy", "uns"])
+@pytest.mark.parametrize("family", ["policy", "classifier"])
 def test_nested_query_owner_round_trip_bindings_complexity_and_serialization(
     gripper_planning_domain: PlanningDomain, ground_gripper_search_context: GroundTaskSearchContext, family: str
 ) -> None:

@@ -8,7 +8,7 @@
 
 #include <algorithm>
 #include <cstdint>
-#include <runir/kr/datalog/evaluator.hpp>
+#include <runir/kr/datalog/semantics/evaluator.hpp>
 #include <stdexcept>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>

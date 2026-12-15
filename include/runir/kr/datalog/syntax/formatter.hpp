@@ -5,41 +5,39 @@
 #define RUNIR_KR_DATALOG_SYNTAX_FORMATTER_HPP_
 
 #include "runir/formatter.hpp"
-#include "runir/kr/datalog/syntax/query.hpp"
-#include "yggdrasil/formalism/formatter.hpp"
-#include "yggdrasil/formatting/formatter.hpp"
+#include "runir/kr/datalog/declarations.hpp"
 
-#include <fmt/ranges.h>
-#include <iterator>
-#include <ranges>
-#include <string>
-#include <urd/format.hpp>
-#include <urd/repr/sequences/sequence.hpp>
-#include <urd/store.hpp>
-#include <vector>
-
-namespace runir::kr::datalog
-{
-/// The plan as text: each node by its number, its operation, children and columns (an input its slot, a generic join its
-/// variable order), then its roots.
-std::string explain(const QueryPlan& plan);
-}  // namespace runir::kr::datalog
+#include <fmt/format.h>
 
 #if YGG_ENABLE_FMT_FORMATTERS
 namespace fmt
 {
-/// A query plan, as explain writes it.
+/// COUNT, SUM, MIN or MAX.
 template<>
-struct formatter<runir::kr::datalog::QueryPlan, char> : runir::detail::without_format_spec
+struct formatter<runir::kr::datalog::AggregateFunction, char> : runir::detail::without_format_spec
 {
-    fmt::format_context::iterator format(const runir::kr::datalog::QueryPlan& plan, fmt::format_context& ctx) const;
+    fmt::format_context::iterator format(runir::kr::datalog::AggregateFunction function, fmt::format_context& ctx) const;
 };
 
-/// A field's column position: its number.
+/// A variable as ?n, a constant as its value.
 template<>
-struct formatter<runir::kr::datalog::ColumnSlice, char> : runir::detail::without_format_spec
+struct formatter<runir::kr::datalog::Term, char> : runir::detail::without_format_spec
 {
-    fmt::format_context::iterator format(runir::kr::datalog::ColumnSlice slice, fmt::format_context& ctx) const;
+    fmt::format_context::iterator format(const runir::kr::datalog::Term& term, fmt::format_context& ctx) const;
+};
+
+/// lhs op rhs.
+template<>
+struct formatter<runir::kr::datalog::Comparison, char> : runir::detail::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::kr::datalog::Comparison& comparison, fmt::format_context& ctx) const;
+};
+
+/// ?result = lhs op rhs.
+template<>
+struct formatter<runir::kr::datalog::Arithmetic, char> : runir::detail::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::kr::datalog::Arithmetic& arithmetic, fmt::format_context& ctx) const;
 };
 }  // namespace fmt
 #endif

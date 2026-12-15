@@ -4,7 +4,7 @@
 #ifndef PYRUNIR_KR_DL_EVALUATION_BINDINGS_HPP_
 #define PYRUNIR_KR_DL_EVALUATION_BINDINGS_HPP_
 
-#include "runir/kr/dl/datas.hpp"
+#include "runir/kr/dl/syntax/datas.hpp"
 #include "runir/kr/dl/declarations.hpp"
 #include "runir/kr/dl/semantics/evaluation.hpp"
 #include "runir/kr/dl/semantics/state_evaluation_context.hpp"

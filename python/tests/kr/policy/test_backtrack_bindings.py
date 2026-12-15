@@ -7,7 +7,7 @@ from pyyggdrasil.serialization import Dictionaries
 
 from pyrunir.kr import DomainContext
 from pyrunir.kr import policy
-from pyrunir.kr.policy.dl import parse_module
+from pyrunir.kr.policy import parse_module
 
 
 @pytest.mark.parametrize(
@@ -55,7 +55,7 @@ def test_backtrack_rule_construct_format_and_serialize(
     dictionaries.register_table(policy.RuleBacktrack, "backtrack", "r")
     dictionaries.register_table(policy.MemoryState, "memory", "m")
     dictionaries.register_table(
-        policy.dl.ConcreteConditionBooleanPositive,
+        policy.ConcreteConditionBooleanPositive,
         "conditions",
         "c",
         project=lambda condition: {"text": str(condition)},
@@ -63,6 +63,6 @@ def test_backtrack_rule_construct_format_and_serialize(
     assert dictionaries.serialize(variant) == "v0"
     assert dictionaries.table(policy.RuleVariant) == [{"symbol": "reject", "variant": "r0"}]
     assert dictionaries.table(policy.RuleBacktrack) == [{"source": "m0", "conditions": ["c0"] if conditions else []}]
-    assert dictionaries.table(policy.dl.ConcreteConditionBooleanPositive) == (
+    assert dictionaries.table(policy.ConcreteConditionBooleanPositive) == (
         [{"text": "(positive bad)"}] if conditions else []
     )

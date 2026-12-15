@@ -4,9 +4,9 @@
 #include "module.hpp"
 #include "pyrunir/kr/dl/serialization.hpp"
 
-#include <runir/kr/dl/query_view.hpp>
-#include <runir/kr/dl/record_view.hpp>
-#include <runir/kr/dl/repository.hpp>
+#include <runir/kr/dl/syntax/query_view.hpp>
+#include <runir/kr/dl/syntax/record_view.hpp>
+#include <runir/kr/dl/syntax/repository.hpp>
 
 namespace runir::kr::dl
 {

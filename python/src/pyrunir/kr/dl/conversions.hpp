@@ -9,7 +9,7 @@
 
 #include "pyrunir/module.hpp"
 
-#include <runir/kr/dl/repository.hpp>
+#include <runir/kr/dl/syntax/repository.hpp>
 #include <urd/python/conversion_instantiations.hpp>
 #include <yggdrasil/formalism/symbol_context_instantiations.hpp>
 

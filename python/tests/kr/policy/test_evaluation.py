@@ -45,8 +45,8 @@ from pyrunir.kr.dl.semantics import (
 )
 from pyrunir.kr import policy
 from pyrunir.kr.policy import ProofStatus
-from pyrunir.kr.policy.dl import parse_program
-from pyrunir.kr.uns.dl import parse_classifier
+from pyrunir.kr.policy import parse_program
+from pyrunir.kr.classifier import parse_classifier
 
 SearchOptions: TypeAlias = policy.GroundProgramSearchOptions | policy.LiftedProgramSearchOptions
 ProofResults: TypeAlias = policy.GroundProgramProofResults | policy.LiftedProgramProofResults
@@ -741,7 +741,7 @@ def test_initial_goal_classifier_and_zero_time_results(
     options = _options(kind)
     options.universal = universal
     options.classifier = parse_classifier(
-        read_fixture("kr/uns/always.classifier"),
+        read_fixture("kr/classifier/always.classifier"),
         parser.domain(),
         domain.policy_repository,
     )

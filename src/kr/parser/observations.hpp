@@ -4,12 +4,12 @@
 #ifndef RUNIR_KR_PARSER_OBSERVATIONS_HPP_
 #define RUNIR_KR_PARSER_OBSERVATIONS_HPP_
 
-#include "runir/kr/parser/diagnostics.hpp"
-#include "runir/kr/policy/dl/ast/ast.hpp"
-#include "runir/kr/policy/dl/condition_data.hpp"
-#include "runir/kr/policy/dl/condition_view.hpp"
-#include "runir/kr/policy/dl/effect_data.hpp"
-#include "runir/kr/policy/dl/effect_view.hpp"
+#include <yggdrasil/diagnostics/x3.hpp>
+#include "runir/kr/policy/syntax/ast/ast.hpp"
+#include "runir/kr/policy/syntax/condition_data.hpp"
+#include "runir/kr/policy/syntax/condition_view.hpp"
+#include "runir/kr/policy/syntax/effect_data.hpp"
+#include "runir/kr/policy/syntax/effect_view.hpp"
 
 #include <boost/variant/apply_visitor.hpp>
 #include <concepts>
@@ -27,9 +27,9 @@ namespace runir::kr::parser::observations
 {
 
 template<typename FeatureTag>
-auto require_feature(const urd::Store<urd::map<std::string, urd::index<runir::kr::policy::Feature<FeatureTag>>>, urd::stable_refs>& features,
-                     const runir::kr::parser::ast::Identifier& name,
-                     const runir::kr::parser::DiagnosticContext& diagnostics)
+auto require_feature(const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<FeatureTag>>>, urd::stable_refs>& features,
+                     const runir::kr::dl::grammar::ast::Identifier& name,
+                     const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
     const auto it = features.find(name.text);
     if (it == features.end())
@@ -38,7 +38,7 @@ auto require_feature(const urd::Store<urd::map<std::string, urd::index<runir::kr
 }
 
 template<typename FeatureTag, typename ObservationTag, typename Repository, typename Builder>
-auto make_condition(Repository& repository, Builder& builder, urd::index<runir::kr::policy::Feature<FeatureTag>> feature)
+auto make_condition(Repository& repository, Builder& builder, urd::index<runir::kr::features::Feature<FeatureTag>> feature)
 {
     auto concrete_data = builder.template checkout<runir::kr::policy::ConcreteCondition<FeatureTag, ObservationTag>>();
     concrete_data->feature = feature;
@@ -47,7 +47,7 @@ auto make_condition(Repository& repository, Builder& builder, urd::index<runir::
 }
 
 template<typename FeatureTag, typename ObservationTag, typename Repository, typename Builder>
-auto make_effect(Repository& repository, Builder& builder, urd::index<runir::kr::policy::Feature<FeatureTag>> feature)
+auto make_effect(Repository& repository, Builder& builder, urd::index<runir::kr::features::Feature<FeatureTag>> feature)
 {
     auto concrete_data = builder.template checkout<runir::kr::policy::ConcreteEffect<FeatureTag, ObservationTag>>();
     concrete_data->feature = feature;
@@ -59,38 +59,38 @@ template<typename Repository, typename Builder>
 auto parse_condition(
     Repository& repository,
     Builder& builder,
-    const runir::kr::policy::dl::ast::Condition& condition,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::policy::Feature<runir::kr::dl::BooleanTag>>>, urd::stable_refs>& boolean_features,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::policy::Feature<runir::kr::dl::NumericalTag>>>, urd::stable_refs>& numerical_features,
-    const runir::kr::parser::DiagnosticContext& diagnostics)
+    const runir::kr::policy::ast::Condition& condition,
+    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::dl::BooleanTag>>>, urd::stable_refs>& boolean_features,
+    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::dl::NumericalTag>>>, urd::stable_refs>& numerical_features,
+    const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
     return boost::apply_visitor(
         [&]<typename Observation>([[maybe_unused]] const Observation& observation)
         {
-            if constexpr (std::same_as<Observation, runir::kr::policy::dl::ast::Positive>)
+            if constexpr (std::same_as<Observation, runir::kr::policy::ast::Positive>)
             {
-                return make_condition<runir::kr::dl::BooleanTag, runir::kr::policy::dl::Positive>(
+                return make_condition<runir::kr::dl::BooleanTag, runir::kr::policy::Positive>(
                     repository,
                     builder,
                     require_feature(boolean_features, condition.feature, diagnostics));
             }
-            else if constexpr (std::same_as<Observation, runir::kr::policy::dl::ast::Negative>)
+            else if constexpr (std::same_as<Observation, runir::kr::policy::ast::Negative>)
             {
-                return make_condition<runir::kr::dl::BooleanTag, runir::kr::policy::dl::Negative>(
+                return make_condition<runir::kr::dl::BooleanTag, runir::kr::policy::Negative>(
                     repository,
                     builder,
                     require_feature(boolean_features, condition.feature, diagnostics));
             }
-            else if constexpr (std::same_as<Observation, runir::kr::policy::dl::ast::EqualZero>)
+            else if constexpr (std::same_as<Observation, runir::kr::policy::ast::EqualZero>)
             {
-                return make_condition<runir::kr::dl::NumericalTag, runir::kr::policy::dl::EqualZero>(
+                return make_condition<runir::kr::dl::NumericalTag, runir::kr::policy::EqualZero>(
                     repository,
                     builder,
                     require_feature(numerical_features, condition.feature, diagnostics));
             }
-            else if constexpr (std::same_as<Observation, runir::kr::policy::dl::ast::GreaterZero>)
+            else if constexpr (std::same_as<Observation, runir::kr::policy::ast::GreaterZero>)
             {
-                return make_condition<runir::kr::dl::NumericalTag, runir::kr::policy::dl::GreaterZero>(
+                return make_condition<runir::kr::dl::NumericalTag, runir::kr::policy::GreaterZero>(
                     repository,
                     builder,
                     require_feature(numerical_features, condition.feature, diagnostics));
@@ -103,47 +103,47 @@ template<typename Repository, typename Builder>
 auto parse_effect(
     Repository& repository,
     Builder& builder,
-    const runir::kr::policy::dl::ast::Effect& effect,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::policy::Feature<runir::kr::dl::BooleanTag>>>, urd::stable_refs>& boolean_features,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::policy::Feature<runir::kr::dl::NumericalTag>>>, urd::stable_refs>& numerical_features,
-    const runir::kr::parser::DiagnosticContext& diagnostics)
+    const runir::kr::policy::ast::Effect& effect,
+    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::dl::BooleanTag>>>, urd::stable_refs>& boolean_features,
+    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::dl::NumericalTag>>>, urd::stable_refs>& numerical_features,
+    const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
     return boost::apply_visitor(
         [&]<typename Observation>([[maybe_unused]] const Observation& observation)
         {
-            if constexpr (std::same_as<Observation, runir::kr::policy::dl::ast::Positive>)
+            if constexpr (std::same_as<Observation, runir::kr::policy::ast::Positive>)
             {
-                return make_effect<runir::kr::dl::BooleanTag, runir::kr::policy::dl::Positive>(repository,
+                return make_effect<runir::kr::dl::BooleanTag, runir::kr::policy::Positive>(repository,
                                                                                            builder,
                                                                                            require_feature(boolean_features, effect.feature, diagnostics));
             }
-            else if constexpr (std::same_as<Observation, runir::kr::policy::dl::ast::Negative>)
+            else if constexpr (std::same_as<Observation, runir::kr::policy::ast::Negative>)
             {
-                return make_effect<runir::kr::dl::BooleanTag, runir::kr::policy::dl::Negative>(repository,
+                return make_effect<runir::kr::dl::BooleanTag, runir::kr::policy::Negative>(repository,
                                                                                            builder,
                                                                                            require_feature(boolean_features, effect.feature, diagnostics));
             }
-            else if constexpr (std::same_as<Observation, runir::kr::policy::dl::ast::Unchanged>)
+            else if constexpr (std::same_as<Observation, runir::kr::policy::ast::Unchanged>)
             {
                 if (boolean_features.contains(effect.feature.text) && numerical_features.contains(effect.feature.text))
                     diagnostics.throw_at(effect.feature, runir::kr::InvalidExpressionError("Ambiguous feature \"" + effect.feature.text + "\"."));
                 if (boolean_features.contains(effect.feature.text))
-                    return make_effect<runir::kr::dl::BooleanTag, runir::kr::policy::dl::Unchanged>(repository,
+                    return make_effect<runir::kr::dl::BooleanTag, runir::kr::policy::Unchanged>(repository,
                                                                                                 builder,
                                                                                                 require_feature(boolean_features, effect.feature, diagnostics));
-                return make_effect<runir::kr::dl::NumericalTag, runir::kr::policy::dl::Unchanged>(repository,
+                return make_effect<runir::kr::dl::NumericalTag, runir::kr::policy::Unchanged>(repository,
                                                                                               builder,
                                                                                               require_feature(numerical_features, effect.feature, diagnostics));
             }
-            else if constexpr (std::same_as<Observation, runir::kr::policy::dl::ast::Increases>)
+            else if constexpr (std::same_as<Observation, runir::kr::policy::ast::Increases>)
             {
-                return make_effect<runir::kr::dl::NumericalTag, runir::kr::policy::dl::Increases>(repository,
+                return make_effect<runir::kr::dl::NumericalTag, runir::kr::policy::Increases>(repository,
                                                                                               builder,
                                                                                               require_feature(numerical_features, effect.feature, diagnostics));
             }
-            else if constexpr (std::same_as<Observation, runir::kr::policy::dl::ast::Decreases>)
+            else if constexpr (std::same_as<Observation, runir::kr::policy::ast::Decreases>)
             {
-                return make_effect<runir::kr::dl::NumericalTag, runir::kr::policy::dl::Decreases>(repository,
+                return make_effect<runir::kr::dl::NumericalTag, runir::kr::policy::Decreases>(repository,
                                                                                               builder,
                                                                                               require_feature(numerical_features, effect.feature, diagnostics));
             }
@@ -155,10 +155,10 @@ template<typename Repository, typename Builder>
 void append_conditions(
     Repository& repository,
     Builder& builder,
-    const urd::Store<urd::sequence<runir::kr::policy::dl::ast::Condition>>& observations,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::policy::Feature<runir::kr::dl::BooleanTag>>>, urd::stable_refs>& boolean_features,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::policy::Feature<runir::kr::dl::NumericalTag>>>, urd::stable_refs>& numerical_features,
-    const runir::kr::parser::DiagnosticContext& diagnostics,
+    const urd::Store<urd::sequence<runir::kr::policy::ast::Condition>>& observations,
+    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::dl::BooleanTag>>>, urd::stable_refs>& boolean_features,
+    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::dl::NumericalTag>>>, urd::stable_refs>& numerical_features,
+    const ygg::diagnostics::DiagnosticContext& diagnostics,
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, Repository>>>& result)
 {
     result.reserve(result.size() + observations.size());
@@ -170,10 +170,10 @@ template<typename Repository, typename Builder>
 void append_effects(
     Repository& repository,
     Builder& builder,
-    const urd::Store<urd::sequence<runir::kr::policy::dl::ast::Effect>>& observations,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::policy::Feature<runir::kr::dl::BooleanTag>>>, urd::stable_refs>& boolean_features,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::policy::Feature<runir::kr::dl::NumericalTag>>>, urd::stable_refs>& numerical_features,
-    const runir::kr::parser::DiagnosticContext& diagnostics,
+    const urd::Store<urd::sequence<runir::kr::policy::ast::Effect>>& observations,
+    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::dl::BooleanTag>>>, urd::stable_refs>& boolean_features,
+    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::dl::NumericalTag>>>, urd::stable_refs>& numerical_features,
+    const ygg::diagnostics::DiagnosticContext& diagnostics,
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, Repository>>>& result)
 {
     result.reserve(result.size() + observations.size());

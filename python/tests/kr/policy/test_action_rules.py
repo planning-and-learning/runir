@@ -35,8 +35,9 @@ from relation_utils import rename, values
 from pyrunir.datasets import GroundTaskSearchContext, LiftedTaskSearchContext
 from pyrunir.kr import ArityMismatchError, DomainContext, GroundTaskContext, LiftedTaskContext, UndefinedSymbolError
 from pyrunir.kr.dl import semantics
+from pyrunir.kr import features
 from pyrunir.kr import policy
-from pyrunir.kr.policy import dl
+from pyrunir.kr.features import dl
 
 # A planning successor: a successor's labeled node, or a step's packed one.
 Successor: TypeAlias = (
@@ -191,7 +192,7 @@ def _runtime(
     kind: str, source: str | None = None
 ) -> tuple[TaskContext, policy.Program, Expander, ProgramState, EvaluationEnvironment]:
     task_context, domain = _context(kind)
-    program = dl.parse_program(source or _program(), domain, task_context.domain_context.policy_repository)
+    program = policy.parse_program(source or _program(), domain, task_context.domain_context.policy_repository)
     expander = make_expander(task_context, program)
     state = initial_program_state(expander, initial_node(task_context).state().unpack())
     environment = make_environment(task_context, program)
@@ -202,7 +203,7 @@ def _runtime(
 def test_expander_rejects_foreign_states_programs_and_candidates(kind: str) -> None:
     task_context, domain = _context(kind)
     repository = task_context.domain_context.policy_repository
-    program = dl.parse_program(_program(), domain, repository)
+    program = policy.parse_program(_program(), domain, repository)
     expander = make_expander(task_context, program)
     planning_state = initial_node(task_context).state().unpack()
     state = initial_program_state(expander, planning_state)
@@ -210,7 +211,7 @@ def test_expander_rejects_foreign_states_programs_and_candidates(kind: str) -> N
     successor = _successor(step)
     rule = _rule(step)
     _foreign_context, foreign_program, foreign_expander, foreign_state, _foreign_environment = _runtime(kind)
-    other_program = dl.parse_program(_program(effects=""), domain, repository)
+    other_program = policy.parse_program(_program(effects=""), domain, repository)
     other_expander = make_expander(task_context, other_program)
     other_state = initial_program_state(other_expander, planning_state)
 
@@ -238,12 +239,12 @@ def test_expander_rejects_foreign_states_programs_and_candidates(kind: str) -> N
 def test_action_and_query_feature_bindings_round_trip_and_serialize() -> None:
     task_context, domain = _context("lifted")
     repository = task_context.domain_context.policy_repository
-    program = dl.parse_program(_program(), domain, repository)
+    program = policy.parse_program(_program(), domain, repository)
     module = program.entry_mod()
     feature = module.query_features()[0]
     variant = module.memory_transitions()[0][0]
     rule = variant.variant()
-    assert isinstance(feature, dl.FeatureQuery)
+    assert isinstance(feature, features.FeatureQuery)
     assert isinstance(feature.variant(), dl.ConcreteFeatureQuery)
     assert isinstance(rule, policy.RuleAction)
     assert rule.query_feature() == feature
@@ -253,13 +254,13 @@ def test_action_and_query_feature_bindings_round_trip_and_serialize() -> None:
         "to",
     ]
     assert feature.syntactic_complexity() > 0
-    assert str(dl.parse_program(str(program), domain, repository)) == str(program)
+    assert str(policy.parse_program(str(program), domain, repository)) == str(program)
 
     concrete = dl.ConcreteFeatureQueryData()
     concrete.symbol = feature.variant().symbol()
     concrete.feature = feature.variant().feature().index()
     assert repository.insert(concrete)[0] == feature.variant()
-    wrapped = dl.FeatureQueryData()
+    wrapped = features.FeatureQueryData()
     wrapped.variant = feature.variant().index()
     assert repository.insert(wrapped)[0] == feature
     data = policy.RuleActionData()
@@ -278,7 +279,7 @@ def test_action_and_query_feature_bindings_round_trip_and_serialize() -> None:
     dictionaries.register_table(policy.RuleVariant, "rules", "r")
     dictionaries.register_table(policy.RuleAction, "actions", "a", fields=("action_name", "query_feature"))
     dictionaries.register_table(
-        dl.FeatureQuery,
+        features.FeatureQuery,
         "queries",
         "q",
         project=lambda value: {
@@ -288,7 +289,7 @@ def test_action_and_query_feature_bindings_round_trip_and_serialize() -> None:
     )
     assert dictionaries.serialize(variant) == "r0"
     assert dictionaries.table(policy.RuleAction) == [{"action_name": "move", "query_feature": "q0"}]
-    assert dictionaries.table(dl.FeatureQuery) == [{"symbol": "selected", "expression": QUERY}]
+    assert dictionaries.table(features.FeatureQuery) == [{"symbol": "selected", "expression": QUERY}]
 
 
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
@@ -457,13 +458,13 @@ def test_action_effects_filter_transitions(kind: str) -> None:
 def test_action_parser_rejects_incomplete_binding_schema(query: str) -> None:
     task_context, domain = _context("lifted")
     with pytest.raises(ArityMismatchError):
-        dl.parse_program(_program(query=query), domain, task_context.domain_context.policy_repository)
+        policy.parse_program(_program(query=query), domain, task_context.domain_context.policy_repository)
 
 
 def test_action_parser_rejects_undefined_query_feature() -> None:
     task_context, domain = _context("lifted")
     with pytest.raises(UndefinedSymbolError):
-        dl.parse_program(
+        policy.parse_program(
             _program().replace("(:query selected)", "(:query missing)"),
             domain,
             task_context.domain_context.policy_repository,
@@ -473,8 +474,8 @@ def test_action_parser_rejects_undefined_query_feature() -> None:
 @pytest.mark.parametrize("preprocessing", [False, True])
 def test_action_structural_counterexample_retains_query_rule(preprocessing: bool) -> None:
     task_context, domain = _context("lifted")
-    program = dl.parse_program(_program(), domain, task_context.domain_context.policy_repository)
-    result = dl.structural_termination(program.entry_mod(), use_incomplete_preprocessing=preprocessing)
+    program = policy.parse_program(_program(), domain, task_context.domain_context.policy_repository)
+    result = policy.structural_termination(program.entry_mod(), use_incomplete_preprocessing=preprocessing)
     assert not result.is_terminating()
     sieve_result = result.sieve_result
     assert sieve_result is not None
@@ -593,7 +594,7 @@ def test_action_query_preserves_correlated_parameter_tuples(kind: str, tmp_path:
         )
     else:
         task_context = LiftedTaskContext(domain, LiftedTaskSearchContext(task, execution))
-    program = dl.parse_program(
+    program = policy.parse_program(
         """(:program (:entry root)
       (:module (:symbol root) (:arguments) (:registers)
         (:entry m0) (:memory m0 m1)

@@ -11,8 +11,9 @@ from pytyr.formalism import PlanningDomain
 from pyrunir.datasets import GroundTaskClass
 from pyrunir.kr import DomainContext
 from pyrunir.kr.dl import ConstructorRepository as DlRepository
+from pyrunir.kr import features
 from pyrunir.kr import policy
-from pyrunir.kr.uns import dl as uns_dl
+from pyrunir.kr.classifier import parse_classifier
 
 
 def test_policy_repository_constructs_programmatically(gripper_planning_domain: PlanningDomain) -> None:
@@ -26,16 +27,16 @@ def test_policy_repository_constructs_programmatically(gripper_planning_domain: 
 
 def test_classifier_features_construct_programmatically(gripper_planning_domain: PlanningDomain) -> None:
     repository = DomainContext(gripper_planning_domain).policy_repository
-    classifier = uns_dl.parse_classifier(
-        read_fixture("kr/uns/positive.classifier"), gripper_planning_domain, repository
+    classifier = parse_classifier(
+        read_fixture("kr/classifier/positive.classifier"), gripper_planning_domain, repository
     )
     feature = classifier.features()[0]
-    concrete_data = policy.dl.ConcreteFeatureBooleanData()
+    concrete_data = features.dl.ConcreteFeatureBooleanData()
     concrete_data.feature = feature.variant().feature().index()
     concrete_data.symbol = feature.variant().symbol()
     concrete = repository.insert(concrete_data)[0]
     assert concrete == feature.variant()
-    data = policy.dl.FeatureBooleanData()
+    data = features.FeatureBooleanData()
     data.variant = concrete.index()
     assert repository.insert(data)[0] == feature
 
@@ -63,62 +64,62 @@ def _check_observation(insert: Callable[[], tuple[_Observation[FeatureT], bool]]
 
 def _check_policy(domain: PlanningDomain) -> None:
     repository = DomainContext(domain).policy_repository
-    module = policy.dl.parse_module(f"{_MODULE})", domain, repository)
+    module = policy.parse_module(f"{_MODULE})", domain, repository)
     (boolean,) = module.boolean_features()
     (numerical,) = module.numerical_features()
     assert boolean.variant().feature() == boolean.variant().feature()
     assert boolean.variant().feature() == boolean.variant().feature()
     concrete_boolean = repository.insert(
         record(
-            policy.dl.ConcreteFeatureBooleanData,
+            features.dl.ConcreteFeatureBooleanData,
             feature=boolean.variant().feature().index(),
             symbol=boolean.variant().symbol(),
         )
     )[0]
     assert concrete_boolean == boolean.variant()
-    assert repository.insert(record(policy.dl.FeatureBooleanData, variant=concrete_boolean.index()))[0] == boolean
+    assert repository.insert(record(features.FeatureBooleanData, variant=concrete_boolean.index()))[0] == boolean
     assert numerical.variant().feature() == numerical.variant().feature()
     assert numerical.variant().feature() == numerical.variant().feature()
     concrete_numerical = repository.insert(
         record(
-            policy.dl.ConcreteFeatureNumericalData,
+            features.dl.ConcreteFeatureNumericalData,
             feature=numerical.variant().feature().index(),
             symbol=numerical.variant().symbol(),
         )
     )[0]
     assert concrete_numerical == numerical.variant()
-    assert repository.insert(record(policy.dl.FeatureNumericalData, variant=concrete_numerical.index()))[0] == numerical
+    assert repository.insert(record(features.FeatureNumericalData, variant=concrete_numerical.index()))[0] == numerical
 
     b, n = boolean.index(), numerical.index()
     _check_observation(
-        lambda: repository.insert(record(policy.dl.ConcreteConditionBooleanPositiveData, feature=b)), boolean
+        lambda: repository.insert(record(policy.ConcreteConditionBooleanPositiveData, feature=b)), boolean
     )
     _check_observation(
-        lambda: repository.insert(record(policy.dl.ConcreteConditionBooleanNegativeData, feature=b)), boolean
+        lambda: repository.insert(record(policy.ConcreteConditionBooleanNegativeData, feature=b)), boolean
     )
     _check_observation(
-        lambda: repository.insert(record(policy.dl.ConcreteConditionNumericalEqualZeroData, feature=n)), numerical
+        lambda: repository.insert(record(policy.ConcreteConditionNumericalEqualZeroData, feature=n)), numerical
     )
     _check_observation(
-        lambda: repository.insert(record(policy.dl.ConcreteConditionNumericalGreaterZeroData, feature=n)), numerical
+        lambda: repository.insert(record(policy.ConcreteConditionNumericalGreaterZeroData, feature=n)), numerical
     )
     _check_observation(
-        lambda: repository.insert(record(policy.dl.ConcreteEffectBooleanPositiveData, feature=b)), boolean
+        lambda: repository.insert(record(policy.ConcreteEffectBooleanPositiveData, feature=b)), boolean
     )
     _check_observation(
-        lambda: repository.insert(record(policy.dl.ConcreteEffectBooleanNegativeData, feature=b)), boolean
+        lambda: repository.insert(record(policy.ConcreteEffectBooleanNegativeData, feature=b)), boolean
     )
     _check_observation(
-        lambda: repository.insert(record(policy.dl.ConcreteEffectBooleanUnchangedData, feature=b)), boolean
+        lambda: repository.insert(record(policy.ConcreteEffectBooleanUnchangedData, feature=b)), boolean
     )
     _check_observation(
-        lambda: repository.insert(record(policy.dl.ConcreteEffectNumericalIncreasesData, feature=n)), numerical
+        lambda: repository.insert(record(policy.ConcreteEffectNumericalIncreasesData, feature=n)), numerical
     )
     _check_observation(
-        lambda: repository.insert(record(policy.dl.ConcreteEffectNumericalDecreasesData, feature=n)), numerical
+        lambda: repository.insert(record(policy.ConcreteEffectNumericalDecreasesData, feature=n)), numerical
     )
     _check_observation(
-        lambda: repository.insert(record(policy.dl.ConcreteEffectNumericalUnchangedData, feature=n)), numerical
+        lambda: repository.insert(record(policy.ConcreteEffectNumericalUnchangedData, feature=n)), numerical
     )
 
 
@@ -130,7 +131,7 @@ def test_policy_module_role_features_and_program_modules_construct_programmatica
     gripper_planning_domain: PlanningDomain,
 ) -> None:
     repository = DomainContext(gripper_planning_domain).policy_repository
-    parsed_module = policy.dl.parse_module(
+    parsed_module = policy.parse_module(
         """(:module (:symbol main) (:arguments) (:registers) (:entry m0) (:memory m0)
           (:features (:role (:symbol carrying) (:expression (r_atomic_state "carry")))) (:rules))""",
         gripper_planning_domain,
@@ -152,7 +153,7 @@ def test_policy_module_role_features_and_program_modules_construct_programmatica
     program = repository.insert(program_data)[0]
     assert program.entry_mod() == module
     assert list(program.modules()) == [module]
-    assert policy.dl.parse_program(str(program), gripper_planning_domain, repository) == program
+    assert policy.parse_program(str(program), gripper_planning_domain, repository) == program
 
 
 def test_data_rich_comparison_is_bound() -> None:

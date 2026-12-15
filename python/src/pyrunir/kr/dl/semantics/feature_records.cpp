@@ -9,10 +9,10 @@
 #include <boost/mp11/algorithm.hpp>
 #include <nanobind/stl/variant.h>
 #include <nanobind/stl/vector.h>
-#include <runir/kr/datalog/syntax/formatter.hpp>
-#include <runir/kr/dl/formatter.hpp>
-#include <runir/kr/dl/record_view.hpp>
-#include <runir/kr/dl/repository.hpp>
+#include <runir/kr/relational/syntax/formatter.hpp>
+#include <runir/kr/dl/syntax/formatter.hpp>
+#include <runir/kr/dl/syntax/record_view.hpp>
+#include <runir/kr/dl/syntax/repository.hpp>
 #include <runir/kr/dl/semantics/formatter.hpp>
 #include <runir/kr/dl/semantics/syntactic_complexity.hpp>
 #include <tyr/formalism/repository.hpp>

@@ -6,7 +6,7 @@
 
 #include "kr/parser/constructors.hpp"
 #include "kr/parser/datalog.hpp"
-#include "runir/kr/parser/diagnostics.hpp"
+#include <yggdrasil/diagnostics/x3.hpp>
 
 #include <string>
 #include <unordered_map>
@@ -58,7 +58,7 @@ class ConstructorContext
 {
     runir::kr::dl::ConstructorRepository* m_repository;
     runir::kr::dl::Builder* m_builder;
-    const runir::kr::parser::DiagnosticContext* m_diagnostics;
+    const ygg::diagnostics::DiagnosticContext* m_diagnostics;
     const ModuleReferences* m_references;
     LanguageCapabilities m_capabilities;
 
@@ -68,7 +68,7 @@ public:
 
     ConstructorContext(runir::kr::dl::ConstructorRepository& repository,
                        runir::kr::dl::Builder& builder,
-                       const runir::kr::parser::DiagnosticContext& diagnostics,
+                       const ygg::diagnostics::DiagnosticContext& diagnostics,
                        const ModuleReferences* references,
                        LanguageCapabilities capabilities = all_capabilities) noexcept :
         m_repository(&repository),
@@ -83,7 +83,7 @@ public:
 
     [[nodiscard]] runir::kr::dl::Builder& builder() const noexcept { return *m_builder; }
 
-    [[nodiscard]] const runir::kr::parser::DiagnosticContext& diagnostics() const noexcept { return *m_diagnostics; }
+    [[nodiscard]] const ygg::diagnostics::DiagnosticContext& diagnostics() const noexcept { return *m_diagnostics; }
 
     [[nodiscard]] const ModuleReferences* references() const noexcept { return m_references; }
 
@@ -91,7 +91,7 @@ public:
 };
 
 /// The feature a bare name refers to.
-inline datalog::FeatureReference resolve_feature(const runir::kr::parser::ast::Identifier& name, const ConstructorContext& context)
+inline datalog::FeatureReference resolve_feature(const runir::kr::dl::grammar::ast::Identifier& name, const ConstructorContext& context)
 {
     const auto* references = context.references();
     if (!references || !references->features)

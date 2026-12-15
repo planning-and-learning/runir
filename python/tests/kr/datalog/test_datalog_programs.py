@@ -9,8 +9,9 @@ from pyyggdrasil import formalism
 from relation_utils import insert, tuples
 
 from pyrunir.kr import datalog as db
+from pyrunir.kr import relational
 
-SCRATCH = db.ScratchRelations()
+SCRATCH = relational.ScratchRelations()
 Rows = set[tuple[int, ...]]
 RecordT = TypeVar("RecordT")
 
@@ -23,8 +24,8 @@ def record(kind: type[RecordT], **fields: object) -> RecordT:
     return data
 
 
-def relation(arity: int, values: Iterable[tuple[int, ...]] = ()) -> db.ScratchRelation:
-    result = db.ScratchRelation(
+def relation(arity: int, values: Iterable[tuple[int, ...]] = ()) -> relational.ScratchRelation:
+    result = relational.ScratchRelation(
         [formalism.ColumnLayout(formalism.ColumnIndex(i), formalism.ColumnType.UINT32) for i in range(arity)]
     )
     for value in values:
@@ -32,7 +33,7 @@ def relation(arity: int, values: Iterable[tuple[int, ...]] = ()) -> db.ScratchRe
     return result
 
 
-def borrow(value: db.ScratchRelation) -> formalism.RelationSchemaBuilderView:
+def borrow(value: relational.ScratchRelation) -> formalism.RelationSchemaBuilderView:
     return value.view()
 
 

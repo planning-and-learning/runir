@@ -16,7 +16,7 @@ namespace runir::kr::dl::semantics
 {
 
 /// The edges of one n_distance: the input slots of its translated edge query and a yggdrasil min-distance evaluator
-/// over them (runir::kr::datalog::MinDistance in full evaluation, runir::kr::datalog::incremental::MinDistance in incremental
+/// over them (runir::kr::relational::MinDistance in full evaluation, runir::kr::relational::incremental::MinDistance in incremental
 /// evaluation), and for k > 1 query edges the abstraction its pattern database heuristic is built from.
 template<typename Distance>
 struct DistanceFeature

@@ -5,9 +5,9 @@
 #define PYRUNIR_KR_DL_SERIALIZATION_HPP_
 
 #include <boost/mp11.hpp>
-#include <runir/kr/dl/constructor_data.hpp>
+#include <runir/kr/dl/syntax/constructor_data.hpp>
 #include <runir/kr/dl/declarations.hpp>
-#include <runir/kr/dl/query_data.hpp>
+#include <runir/kr/dl/syntax/query_data.hpp>
 #include <type_traits>
 #include <urd/elements/view.hpp>
 #include <yggdrasil/python/serialization.hpp>

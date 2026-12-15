@@ -54,6 +54,7 @@ from pyrunir.kr.policy import (
     LiftedProgramSearchOptions,
     LiftedSuccessorExpander,
     Module,
+    ModulePolicyGraph,
     ModuleState,
     Program,
     ProgramSearchStatistics,
@@ -65,17 +66,18 @@ from pyrunir.kr.policy import (
     StateMemorization,
     evaluate,
     find_lifted_solution,
+    parse_program,
+    structural_termination,
 )
-from pyrunir.kr.policy.dl import (
+from pyrunir.kr.features import (
     FeatureBoolean,
     FeatureConcept,
     FeatureNumerical,
-    ModulePolicyGraph,
+)
+from pyrunir.kr.features.dl import (
     parse_boolean,
     parse_concept,
     parse_numerical,
-    parse_program,
-    structural_termination,
 )
 from pyrunir.kr.policy.explore.graph import (
     atom_text,

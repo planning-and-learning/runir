@@ -5,10 +5,9 @@
 #define RUNIR_SRC_KR_PARSER_DATALOG_HPP_
 
 #include "runir/kr/dl/declarations.hpp"
-#include "runir/kr/dl/repository.hpp"
-#include "runir/kr/parser/ast.hpp"
-#include "runir/kr/parser/diagnostics.hpp"
-#include "runir/kr/policy/dl/ast/ast.hpp"
+#include "runir/kr/dl/syntax/repository.hpp"
+#include <yggdrasil/diagnostics/x3.hpp>
+#include "runir/kr/policy/syntax/ast/ast.hpp"
 
 #include <functional>
 #include <optional>
@@ -48,10 +47,10 @@ struct HeadReference
 class FeatureResolver
 {
 public:
-    explicit FeatureResolver(const DiagnosticContext& diagnostics) : m_diagnostics(&diagnostics) {}
+    explicit FeatureResolver(const ygg::diagnostics::DiagnosticContext& diagnostics) : m_diagnostics(&diagnostics) {}
 
-    void declare(const ast::Identifier& name, std::function<FeatureReference()> parse);
-    std::optional<FeatureReference> resolve(const ast::Identifier& name);
+    void declare(const runir::kr::dl::grammar::ast::Identifier& name, std::function<FeatureReference()> parse);
+    std::optional<FeatureReference> resolve(const runir::kr::dl::grammar::ast::Identifier& name);
 
 private:
     struct Entry
@@ -61,12 +60,12 @@ private:
         bool in_progress = false;
     };
 
-    const DiagnosticContext* m_diagnostics;
+    const ygg::diagnostics::DiagnosticContext* m_diagnostics;
     urd::Store<urd::map<std::string, Entry>> m_entries;
     urd::Store<urd::sequence<std::string>> m_stack;
 };
 
-using DatalogRules = urd::Store<urd::sequence<runir::kr::policy::dl::ast::DatalogRule>>;
+using DatalogRules = urd::Store<urd::sequence<runir::kr::policy::ast::DatalogRule>>;
 
 /// The :datalog section of a module: rules that read domain predicates, goal atoms ((goal p t...)), the module's
 /// registers and arguments, and features, built at the first q_head into one program per head that features read. A
@@ -81,13 +80,13 @@ public:
                    runir::kr::dl::Builder& builder,
                    FeatureResolver& features,
                    const ext_constructors::ModuleReferences& references,
-                   const DiagnosticContext& diagnostics);
+                   const ygg::diagnostics::DiagnosticContext& diagnostics);
 
     [[nodiscard]] bool defines(const std::string& name) const { return m_arities.contains(name); }
 
-    std::optional<HeadReference> head(const ast::Identifier& name);
+    std::optional<HeadReference> head(const runir::kr::dl::grammar::ast::Identifier& name);
     /// Builds the program if no feature read a head, so that every rule is checked; `reference` locates errors.
-    void validate(const ast::Identifier& reference);
+    void validate(const runir::kr::dl::grammar::ast::Identifier& reference);
 
 private:
     const DatalogRules* m_rules;
@@ -99,7 +98,7 @@ private:
     runir::kr::dl::Builder* m_builder;
     FeatureResolver* m_features;
     const ext_constructors::ModuleReferences* m_references;
-    const DiagnosticContext* m_diagnostics;
+    const ygg::diagnostics::DiagnosticContext* m_diagnostics;
     urd::Store<urd::map<std::string, size_t>, urd::sorted> m_arities;
     bool m_building = false;
     bool m_built = false;
@@ -107,7 +106,7 @@ private:
     urd::Store<urd::map<std::string, urd::index<runir::kr::dl::DatalogProgram>>, urd::sorted> m_programs;
     urd::Store<urd::map<std::string, urd::index<runir::kr::datalog::Relation>>> m_heads;
 
-    void build(const ast::Identifier& reference);
+    void build(const runir::kr::dl::grammar::ast::Identifier& reference);
 };
 
 }  // namespace runir::kr::parser::datalog

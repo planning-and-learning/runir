@@ -5,9 +5,9 @@
 #include "pyrunir/kr/dl/conversions.hpp"
 
 #include <boost/mp11/algorithm.hpp>
-#include <runir/kr/dl/cnf_grammar/constructor_repository.hpp>
-#include <runir/kr/dl/cnf_grammar/formatter.hpp>
-#include <runir/kr/dl/cnf_grammar/non_terminal_view.hpp>
+#include <runir/kr/dl/syntax/cnf_grammar/constructor_repository.hpp>
+#include <runir/kr/dl/syntax/cnf_grammar/formatter.hpp>
+#include <runir/kr/dl/syntax/cnf_grammar/non_terminal_view.hpp>
 #include <urd/python/bindings.hpp>
 
 namespace runir::kr::dl

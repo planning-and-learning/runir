@@ -3,10 +3,10 @@
 
 #include "runir/kr/dl/semantics/formatter.hpp"
 
-#include "runir/kr/dl/argument_view.hpp"
-#include "runir/kr/dl/query_view.hpp"
-#include "runir/kr/dl/register_view.hpp"
-#include "runir/kr/dl/repository.hpp"
+#include "runir/kr/dl/syntax/argument_view.hpp"
+#include "runir/kr/dl/syntax/query_view.hpp"
+#include "runir/kr/dl/syntax/register_view.hpp"
+#include "runir/kr/dl/syntax/repository.hpp"
 #include "runir/kr/dl/semantics/builder.hpp"
 #include "runir/kr/dl/semantics/call_arguments_view.hpp"
 #include "runir/kr/dl/semantics/constructor_view.hpp"
@@ -18,7 +18,7 @@
 #include <concepts>
 #include <fmt/format.h>
 #include <fmt/ranges.h>
-#include <runir/kr/datalog/syntax/formatter.hpp>
+#include <runir/kr/relational/syntax/formatter.hpp>
 #include <string_view>
 #include <tyr/formalism/declarations_instantiations.hpp>
 #include <tyr/formalism/planning/formatter.hpp>

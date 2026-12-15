@@ -7,7 +7,7 @@
 
 #include <cassert>
 #include <memory>
-#include <runir/kr/datalog/syntax/query_repository.hpp>
+#include <runir/kr/relational/syntax/query_repository.hpp>
 #include <utility>
 #include <yggdrasil/formalism/builder_instantiations.hpp>
 #include <yggdrasil/formalism/keyed_impl.hpp>

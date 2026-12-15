@@ -6,7 +6,7 @@
 
 #include "runir/formatter.hpp"
 #include "runir/kr/dl/declarations.hpp"
-#include "runir/kr/dl/formatter.hpp"
+#include "runir/kr/dl/syntax/formatter.hpp"
 #include "runir/kr/dl/semantics/declarations.hpp"
 
 #include <fmt/format.h>

@@ -5,9 +5,9 @@
 #define RUNIR_SRC_KR_PARSER_CONSTRUCTORS_HPP_
 
 #include "kr/parser/resolution.hpp"
-#include "runir/kr/dl/grammar/ast/ast.hpp"
-#include "runir/kr/dl/grammar/constructor_repository.hpp"
-#include "runir/kr/dl/repository.hpp"
+#include "runir/kr/dl/syntax/grammar/ast/ast.hpp"
+#include "runir/kr/dl/syntax/grammar/constructor_repository.hpp"
+#include "runir/kr/dl/syntax/repository.hpp"
 
 #include <boost/spirit/home/x3/support/ast/variant.hpp>
 #include <boost/variant/apply_visitor.hpp>

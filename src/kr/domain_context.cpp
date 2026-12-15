@@ -3,11 +3,11 @@
 
 #include "runir/kr/domain_context.hpp"
 
-#include "runir/kr/dl/repository.hpp"
+#include "runir/kr/dl/syntax/repository.hpp"
 #include "runir/kr/dl/semantics/denotation_repository.hpp"
-#include "runir/kr/policy/repository.hpp"
+#include "runir/kr/policy/syntax/repository.hpp"
 
-#include <runir/kr/datalog/syntax/query_repository.hpp>
+#include <runir/kr/relational/syntax/query_repository.hpp>
 #include <tyr/formalism/planning/planning_domain.hpp>
 
 namespace runir::kr

@@ -31,32 +31,39 @@ A component is a directory of ``include/runir/`` and, where it is bound, the dir
      - ``include/runir/kr/``
      - ``pyrunir.kr``
      - What the knowledge representations share: the domain and task contexts (``declarations.hpp``), the errors,
-       and one header per language that includes it (``dl.hpp``, ``policy.hpp``, ``uns.hpp``).
+       and one header per language that includes it (``dl.hpp``, ``policy.hpp``, ``classifier.hpp``).
    * - kr/datalog
      - ``include/runir/kr/datalog/``
      - ``pyrunir.kr.datalog``
-     - Relations and queries over them: relational algebra, its evaluation, full, bound and incremental, query
-       optimization, minimum distances, and stratified Datalog. :doc:`relational-algebra`, :doc:`incremental-relations`.
+     - Stratified Datalog with aggregates: its programs, their repository and the evaluator, which evaluates them over
+       the relational component. :doc:`relational-algebra`.
    * - kr/dl
      - ``include/runir/kr/dl/``
      - ``pyrunir.kr.dl``
      - The description logic: its constructors (concepts, roles, booleans, numericals, queries) and their repository,
        grammars and CNF grammars over them, and their semantics: denotations and evaluation, in full and
        incrementally.
-   * - kr/parser
-     - ``include/runir/kr/parser/``
-     - not bound
-     - What the languages' parsers share: the AST's identifiers, the parser configuration, diagnostics.
+   * - kr/features
+     - ``include/runir/kr/features/``
+     - ``pyrunir.kr.features``
+     - The features of the policy language and the classifiers: a feature of a category holds a concrete feature of
+       one feature language (``dl/``: description logics), its evaluation, complexity, formatter and the registers it
+       reads. Records of the policy repository.
+   * - kr/relational
+     - ``include/runir/kr/relational/``
+     - ``pyrunir.kr.relational``
+     - Relations and queries over them: relational algebra, its evaluation, full, bound and incremental, query
+       optimization, minimum distances by A*. :doc:`relational-algebra`, :doc:`incremental-relations`.
    * - kr/policy
      - ``include/runir/kr/policy/``
      - ``pyrunir.kr.policy``
-     - The policy language: features, conditions and effects, modules, programs, their rules and executions, the
+     - The policy language: conditions and effects over features, modules, programs, their rules and executions, the
        executor, and the repository that also holds the classifiers. :doc:`action-rules`, :doc:`proof-search`,
        :doc:`concept-policies`.
-   * - kr/uns
-     - ``include/runir/kr/uns/``
-     - ``pyrunir.kr.uns``
-     - Unsolvability classifiers over states: a DNF over literals of the policy language's boolean features,
+   * - kr/classifier
+     - ``include/runir/kr/classifier/``
+     - ``pyrunir.kr.classifier``
+     - Classifiers over states: a DNF over literals of the policy language's boolean features,
        records of the policy repository, evaluated on a state.
 
 Beside the components, ``include/runir/`` has two headers: ``runir.hpp`` includes everything, and ``formatter.hpp``
@@ -69,22 +76,29 @@ Axes of kr
 Three axes order the directories of ``kr/``. Each is a template argument in the code and, where it has one, a
 directory.
 
-**The feature language is a directory.** The policy language's records are written for any feature language; a
-feature holds a concrete feature, which today is always a description-logic one. ``dl/`` inside ``policy/`` and
-``uns/`` holds what needs DL features: the concrete features, conditions and effects and their evaluation in a
-transition, the parsers (``ast/``, ``parser/``), the factories, the structural termination and the formatter of its
-results.
+**The feature language is a directory of features.** ``features/`` combines the feature languages: a feature holds
+a concrete feature of one language in ``FeatureLanguages`` (``features/declarations.hpp``), and what a feature does
+(evaluate, its complexity, its formatter, whether it reads a register) visits its concrete feature. Each language is
+a directory of ``features/`` with its concrete features and their evaluation, optimization and parser:
+``features/dl/`` (``DescriptionLogicTag``) today. The languages do not know each other; ``policy/`` and
+``classifier/`` know only ``features/``: conditions, effects, the module and program parser (``syntax/ast/`` and
+``syntax/parser.hpp``; the Spirit X3 grammars are in ``src/``), the module factory and the structural termination are
+in ``policy/``, the classifier parser and factory in ``classifier/``.
 
 **The constructor family is a directory of dl.** The description logic's constructor records are written once, a
 template over a constructor family ``F``, and each of three families has a directory and a repository of its own:
-``SemanticFamily`` (``dl/``: operands are constructors), ``GrammarFamily`` (``dl/grammar/``: operands are grammar
-symbols, a non-terminal or a constructor) and ``CnfGrammarFamily`` (``dl/cnf_grammar/``: operands are non-terminals).
-Their repositories share a base in ``dl/detail/``.
+``SemanticFamily`` (``dl/syntax/``: operands are constructors), ``GrammarFamily`` (``dl/syntax/grammar/``: operands
+are grammar symbols, a non-terminal or a constructor) and ``CnfGrammarFamily`` (``dl/syntax/cnf_grammar/``: operands
+are non-terminals). Their repositories share a base in ``dl/syntax/repository_detail.hpp``.
 
-**Syntax and semantics are directories.** Records are at a component's root (``dl/``) or in ``syntax/``
-(``datalog/syntax/``), what they mean is in ``semantics/``. Inside ``semantics/``, full evaluation is at the root,
-``incremental/`` maintains results while the state changes, and ``bound/`` evaluates a query with some of its columns
-given; ``translations/`` translates between languages (``dl/translations/``: a DL expression into a query).
+**Syntax and semantics are directories.** A component's ``declarations.hpp`` (and its out-of-line instantiation list,
+``declarations_instantiations.hpp``) is the only header at its root. Its records, their repository, construction,
+canonicalization, formatter and parser are in ``syntax/``; what they mean is in ``semantics/``; rewrites of the syntax
+driven by statistics of evaluation are in ``optimization/``; ``policy/analysis/`` analyzes programs without executing
+them (structural termination). Inside ``semantics/``, full evaluation is at the root, ``incremental/`` maintains
+results while the state changes, and ``bound/`` evaluates a query with some of its columns given; ``translations/``
+translates between languages (``dl/translations/``: a DL expression into a query). A feature language in
+``features/`` (``features/dl/``) has the same directories.
 
 The task kind of tyr (``tyr::GroundTag``, ``tyr::LiftedTag``) is no directory: what depends on it
 (``TaskContext<Kind>``, the execution repositories, the executors) is a template over ``Kind``, instantiated per kind
@@ -92,7 +106,9 @@ in the library, and in Python the kind is a prefix of the class name (``GroundTa
 ``LiftedExecutionRepository``).
 
 A record ``<name>`` is the three files ``<name>_data.hpp``, ``<name>_builder.hpp`` and ``<name>_view.hpp``, side by
-side. ``detail/`` (``details/`` in ``datalog/``, beside the Datalog evaluator's ``detail/``) holds what the component's headers use and a user does not.
+side. What a header's public names are built from and a user does not name is in ``<name>_detail.hpp`` beside that
+``<name>.hpp``, its instantiated definitions in ``<name>_impl.hpp``; what only the library's sources use is in ``src/``
+(the Datalog evaluator's program, strata and tables, the query optimizer's steps, the parsers' grammars).
 
 Headers
 -------
@@ -104,54 +120,53 @@ Headers
    │   ├── equivalence_policies/       which states are equivalent: identity, graph isomorphism of object graphs
    │   └── object_graph/               the colors of an object graph's objects, by predicate, and their repository
    └── kr/                             the domain and task contexts, the errors
-       ├── detail/                     a key for a record of any type
-       ├── parser/                     the parsers' shared AST, configuration and diagnostics
-       ├── datalog/                    relations, queries and stratified Datalog (with aggregates) and its evaluator
-       │   ├── detail/                 the compiled Datalog program, its strata and tables, the rule executor
-       │   ├── syntax/                 queries: their records, repository and construction
-       │   │   └── translations/       relaxations of a query over inputs of which only some are known
-       │   ├── semantics/              evaluating plans: the operations, generic join, distances
-       │   │   ├── details/
-       │   │   ├── bound/              a query evaluated with some of its columns given
-       │   │   ├── search/             A* and its search tree, for the minimum distance
-       │   │   └── incremental/        results maintained while their inputs change
-       │   │       ├── details/
-       │   │       ├── bound/
-       │   │       └── search/
-       │   └── optimization/           how a query is planned: statistics, and the plan of each root
-       │       └── details/            normalization, join blocks, DPccp, cardinality estimation and cost
-       ├── dl/                         the constructors (SemanticFamily) and their repository
-       │   ├── detail/                 the base of the three constructor repositories
-       │   ├── grammar/                grammars over the constructors (GrammarFamily), and their factory
-       │   │   ├── ast/
-       │   │   └── parser/             the full DL syntax
-       │   ├── cnf_grammar/            CNF grammars (CnfGrammarFamily): translated from a grammar, generating features
+       ├── datalog/                    stratified Datalog (with aggregates)
+       │   ├── syntax/                 programs and their repository
+       │   └── semantics/              the evaluator
+       ├── dl/                         the description logic
+       │   ├── syntax/                 the constructors (SemanticFamily) and their repository
+       │   │   ├── grammar/            grammars over the constructors (GrammarFamily), and their factory
+       │   │   │   └── ast/            the full DL syntax
+       │   │   └── cnf_grammar/        CNF grammars (CnfGrammarFamily): translated from a grammar, generating features
        │   ├── semantics/              denotations and their repository, evaluation in full
-       │   │   ├── detail/
        │   │   ├── distance/           the edges of one n_distance
        │   │   ├── heuristics/         a pattern database per vertex column, for n_distance
        │   │   └── incremental/        evaluation by deltas: the graph of prepared feature nodes
-       │   │       └── detail/
-       │   │           └── evaluators/ one evaluator per kind of constructor
+       │   ├── optimization/           the queries of a constructor, replanned
        │   └── translations/           a DL expression as a yggdrasil query
-       ├── policy/                     the policy language: features, rule variants, memory states, modules, programs,
-       │   │                           their executions and executor, proof graphs, the repository
-       │   ├── detail/                 the proof search, its nodes, paths, storage and search space, the rule evaluators
-       │   │   └── rule_evaluation/    one per rule kind (action, backtrack, call, choose, control, crule, do, load,
-       │   │                           policy), and the histories of indexical modules
-       │   └── dl/                     with DL features: concrete features, conditions and effects, parser, module
-       │       │                       factory, structural termination
-       │       ├── ast/
-       │       └── parser/
-       └── uns/                        unsolvability classifiers (records of the policy repository), their evaluation
-           └── dl/                     with DL features: parser, classifier factory
-               ├── ast/
-               └── parser/
+       ├── features/                   features over the feature languages
+       │   ├── syntax/                 their records, complexity, formatter and the registers they read
+       │   ├── semantics/              their evaluation
+       │   └── dl/                     DL features
+       │       ├── syntax/             concrete features, the parser of DL feature expressions
+       │       ├── semantics/          their evaluation
+       │       └── optimization/       their queries, replanned
+       ├── relational/                 relations and queries
+       │   ├── syntax/                 queries: their records, repository and construction
+       │   │   └── translations/       relaxations of a query over inputs of which only some are known
+       │   ├── semantics/              evaluating plans: the operations, generic join, distances
+       │   │   ├── bound/              a query evaluated with some of its columns given
+       │   │   ├── search/             A* and its search tree, for the minimum distance
+       │   │   └── incremental/        results maintained while their inputs change
+       │   │       ├── bound/
+       │   │       └── search/
+       │   └── optimization/           how a query is planned: statistics, and the plan of each root
+       ├── policy/                     the policy language
+       │   ├── syntax/                 rule variants, memory states, modules, programs, the repository, the parser
+       │   │   └── ast/                the module and program syntax tree
+       │   ├── semantics/              executions and the executor, the successor expander, proof graphs, the transition
+       │   │                           context
+       │   ├── optimization/           the queries of a program, replanned
+       │   └── analysis/               structural termination
+       └── classifier/                 classifiers (records of the policy repository)
+           ├── syntax/                 records, parser and factory
+           │   └── ast/
+           └── semantics/              their evaluation on a state
 
-``policy/`` has its records (``feature_*``, ``rule_*``, ``module_*``, ``program_*``, ``execution_*``), its
-``repository.hpp``, ``canonicalization.hpp``, ``syntactic_complexity.hpp`` and ``formatter.hpp``, its executor and
-successor expander, ``detail/`` for the proof search and the evaluation of its rules, and ``dl/`` for what needs its
-features to be DL ones.
+``policy/syntax/`` has its records (``condition_*``, ``effect_*``, ``rule_*``, ``module_*``, ``program_*``), its
+``repository.hpp``, ``canonicalization.hpp``, ``syntactic_complexity.hpp`` and ``formatter.hpp``;
+``policy/semantics/`` the execution records (``execution_*``), the executor and the successor expander
+(``program_executor_detail.hpp``: the proof search; ``successor_expander_detail.hpp``: the evaluation of its rules).
 
 Python
 ------
@@ -161,13 +176,13 @@ A directory with an ``__init__.py`` is the module of its path: ``python/src/pyru
 it mirrors a header directory, its ``<name>.cpp`` files bind that directory's headers, ``bindings.hpp`` declares the
 binders, and ``module.cpp`` defines the module, calls them, and defines the submodules. ``python/src/module.cpp`` is
 the extension's entry point, ``pyrunir/module.cpp`` defines ``datasets`` and ``kr`` in it. A directory that only binds
-has no ``__init__.py``: its binders bind into the module above it (``kr/datalog/syntax/`` into
-``pyrunir.kr.datalog``) or are helpers that modules elsewhere include (``kr/policy/dl/binding_utils.hpp``). A module's stubs are generated
+has no ``__init__.py``: its binders bind into the module above it (``kr/relational/syntax/`` into
+``pyrunir.kr.relational``) or are helpers that modules elsewhere include (``kr/features/dl/optimization_bindings.hpp``). A module's stubs are generated
 at install; only ``pyrunir/__init__.pyi`` is written by hand.
 
 A header directory that is not in the tree below has no directory of bindings: what is bound of it is bound in the
-module of a directory above it (``kr/datalog/`` and ``kr/datalog/semantics/incremental/`` in
-``pyrunir.kr.datalog``), and some are not bound at all (``kr/parser/``, ``datasets/object_graph/``).
+module of a directory above it (``kr/relational/semantics/incremental/`` in
+``pyrunir.kr.relational``), and some are not bound at all (``datasets/object_graph/``).
 ``pyrunir.kr.policy.explore`` is documented in :doc:`explore`.
 
 .. code-block:: text
@@ -175,17 +190,18 @@ module of a directory above it (``kr/datalog/`` and ``kr/datalog/semantics/incre
    python/src/pyrunir/                 pyrunir
    ├── datasets/                       pyrunir.datasets
    └── kr/                             pyrunir.kr: the contexts and the errors
-       ├── datalog/                    pyrunir.kr.datalog: queries, their evaluation and optimization, Datalog
-       │   └── syntax/                 binds: one source per query operation
+       ├── datalog/                    pyrunir.kr.datalog: Datalog programs and their evaluator
        ├── dl/                         pyrunir.kr.dl
        │   ├── grammar/                pyrunir.kr.dl.grammar
        │   ├── cnf_grammar/            pyrunir.kr.dl.cnf_grammar
        │   └── semantics/              pyrunir.kr.dl.semantics
+       ├── features/                   pyrunir.kr.features
+       │   └── dl/                     pyrunir.kr.features.dl: the DL features, their optimization and parser
+       ├── relational/                 pyrunir.kr.relational: queries, their evaluation and optimization
+       │   └── syntax/                 binds: one source per query operation
        ├── policy/                     pyrunir.kr.policy, with the proof and termination statuses
-       │   ├── dl/                     pyrunir.kr.policy.dl
        │   └── explore/                pyrunir.kr.policy.explore: Python only, explores a program
-       └── uns/                        pyrunir.kr.uns
-           └── dl/                     pyrunir.kr.uns.dl
+       └── classifier/                 pyrunir.kr.classifier
 
 Sources, tests and benchmarks
 -----------------------------
@@ -194,19 +210,18 @@ Sources, tests and benchmarks
 a test and a benchmark are in the directory of the header they belong to, a Python test in the directory of the
 module it tests.
 
-- A source of one task kind has the kind in its name, not a directory: ``src/kr/policy/program_executor_ground.cpp``
-  and ``program_executor_lifted.cpp``, ``src/kr/dl/cnf_grammar/generate_ground.cpp`` and ``generate_lifted.cpp``. A
-  repository whose instantiations are many is split into numbered sources (``src/kr/dl/repository_0.cpp`` to
+- A source of one task kind has the kind in its name, not a directory: ``src/kr/policy/semantics/program_executor_ground.cpp``
+  and ``program_executor_lifted.cpp``, ``src/kr/dl/syntax/cnf_grammar/generate_ground.cpp`` and ``generate_lifted.cpp``. A
+  repository whose instantiations are many is split into numbered sources (``src/kr/dl/syntax/repository_0.cpp`` to
   ``repository_3.cpp``).
 - A header that only the sources use is in ``src/``, in the directory of the sources that include it
-  (``src/kr/parser/``, ``src/kr/dl/cnf_grammar/generator.hpp``, ``src/datasets/state_graph_fragment.hpp``). So
-  ``src/`` has directories the headers lack: ``src/kr/policy/structural_termination/`` (the Sieve, the policy graph and
-  its SCC refinement forest, which the modules' structural termination uses), its counterpart
-  ``src/kr/policy/dl/structural_termination/``, and
-  ``src/kr/dl/grammar/base/`` (the grammar parser and factory).
+  (``src/kr/parser/``, ``src/kr/dl/syntax/cnf_grammar/generator.hpp``, ``src/datasets/state_graph_fragment.hpp``). So
+  ``src/`` has directories the headers lack: ``src/kr/policy/analysis/structural_termination/`` (the Sieve, the policy graph and
+  its SCC refinement forest, and the analysis of a module's records), and
+  ``src/kr/dl/syntax/grammar/base/`` (the grammar parser and factory).
 - ``tests/support/`` has the fixtures the tests share, ``tests/support/data/`` the inputs and expected outputs by
   component (``tests/support/data/kr/policy/``), and ``tests/support/generators/`` the scripts that write them.
-- ``benchmarks/kr/datalog/`` measures the datalog component: queries, distances and incremental evaluation.
+- ``benchmarks/kr/relational/semantics/`` measures the relational component: queries, distances and incremental evaluation.
 - ``exe/state_graph.cpp`` is a program that prints the state graph of a PDDL task.
 
 Checks

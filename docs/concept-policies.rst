@@ -80,7 +80,7 @@ Python execution
 
    from pyrunir.kr import policy
 
-   program = policy.dl.parse_program(
+   program = policy.parse_program(
        description, planning_domain, task_context.domain_context.policy_repository
    )
    options = policy.GroundProgramSearchOptions()

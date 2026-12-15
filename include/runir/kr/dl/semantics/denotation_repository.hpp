@@ -15,7 +15,7 @@
 #include <cassert>
 #include <cstddef>
 #include <memory>
-#include <runir/kr/datalog/semantics/relation_view.hpp>
+#include <runir/kr/relational/semantics/relation_view.hpp>
 #include <tuple>
 #include <type_traits>
 #include <tyr/formalism/declarations.hpp>

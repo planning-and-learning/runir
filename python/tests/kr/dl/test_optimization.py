@@ -7,8 +7,9 @@ from pytyr.formalism import PlanningDomain
 from pyrunir.datasets import GroundTaskSearchContext
 from pyrunir.kr import DomainContext, GroundTaskContext
 from pyrunir.kr.dl import semantics
-from pyrunir.kr.policy import dl
-from pyrunir.kr.policy.dl import FeatureNumerical
+from pyrunir.kr import policy
+from pyrunir.kr.features import dl
+from pyrunir.kr.features import FeatureNumerical
 
 _AT = '(q_atomic_state "at" (ball room))'
 _AT_ROBBY = '(q_concept room (c_atomic_state "at-robby"))'
@@ -16,7 +17,7 @@ _BALL = '(q_concept ball (c_atomic_state "ball"))'
 
 
 def _feature(expression: str, domain: PlanningDomain, context: DomainContext) -> FeatureNumerical:
-    module = dl.parse_module(
+    module = policy.parse_module(
         "(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) "
         f"(:features (:numerical (:symbol value) (:expression {expression}))) (:rules))",
         domain,

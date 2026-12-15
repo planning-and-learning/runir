@@ -13,12 +13,12 @@ path. A program whose states never repeat, such as one with unbounded recursion,
 
 With this precondition, concrete execution has no cycles, and results are computed in depth-first postorder:
 
-- One ``depth_first_search`` (``include/runir/kr/policy/detail/proof_search.hpp``) handles greedy execution,
+- One ``depth_first_search`` (``include/runir/kr/policy/semantics/program_executor_detail.hpp``) handles greedy execution,
   backtracking and universal proofs in every storage mode.
-- One ``SearchStorage<Kind>`` (``detail/search_storage.hpp``) does admission, memoization and retained transitions;
+- One ``SearchStorage<Kind>`` (``program_executor_detail.hpp``) does admission, memoization and retained transitions;
   ``ProgramSearchOptions::state_memorization`` selects the mode at run time. The search always expands with a
   transient execution storage: ``ALL`` interns each admitted state once, its path carries the interned view.
-- Pooled ``SearchPath`` records (``detail/search_path.hpp``) keep the active prefixes and the selected witnesses.
+- Pooled ``SearchPath`` records (``program_executor_detail.hpp``) keep the active prefixes and the selected witnesses.
 
 The diagnostic graph and the optional plan are constructed afterward. Failed alternatives do not invalidate a
 successful Choose.

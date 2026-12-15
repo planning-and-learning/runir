@@ -1,8 +1,8 @@
 Relational algebra
 ==================
 
-``<runir/kr/datalog/semantics/operations.hpp>`` provides header-only set operations in
-``runir::kr::datalog``. Each takes its inputs, a plan built from their columns, an output builder and, where it
+``<runir/kr/relational/semantics/operations.hpp>`` provides header-only set operations in
+``runir::kr::relational``. Each takes its inputs, a plan built from their columns, an output builder and, where it
 needs scratch storage, a ``Workspace``. Relations have runtime columns and rows packed by their widths (urd's rows of
 unsigned columns, ``urd::by_column_widths``); the relation model (columns, schemas, row sets, relations) is yggdrasil
 formalism's. Columns of different types need no tag or variant per cell. Nullary relations and runtime arities are
@@ -30,9 +30,9 @@ representation, not a portable wire format.
 
 .. code:: cpp
 
-   #include <runir/kr/datalog/semantics/operations.hpp>
+   #include <runir/kr/relational/semantics/operations.hpp>
 
-   using namespace runir::kr::datalog;
+   using namespace runir::kr::relational;
    const urd::index<Column> source(0), target(1), distance(2);
 
    const std::array<ColumnLayout, 3> columns { ColumnLayout { source, type_id<std::uint32_t> },
@@ -181,7 +181,7 @@ builders are read through, and return their results as ``RelationBuilderView``\ 
 keyed by column widths. A slot goes back with its last owner and keeps its row storage, so it is reused only for
 columns of equal widths. Builders are never interned, and the layer must outlive them.
 
-``runir::kr::datalog::Repository`` is a yggdrasil formalism repository layer whose symbols are the relation model:
+``ygg::FreeRelationRepository`` (``yggdrasil/formalism/free_relations.hpp``) is a yggdrasil formalism repository layer whose symbols are the relation model:
 ``Schema`` (the column types), ``Columns`` (labels and types) and ``Relation<Schema>`` (``{pool, columns, rows}``,
 rows as sorted row ids). Rows are interned per schema, in one pool of the layer each, so relations of the same column
 types share rows, and relations with identical columns and rows share identity regardless of insertion order.
@@ -220,7 +220,7 @@ onto no columns yields true.
 Incremental evaluation
 ----------------------
 
-``datalog/semantics/incremental/projection.hpp``, ``join.hpp`` and ``semijoin.hpp`` retain current results and maintain the
+``relational/semantics/incremental/projection.hpp``, ``join.hpp`` and ``semijoin.hpp`` retain current results and maintain the
 added and removed rows, in the same typed schemas and rows:
 
 - Projection tracks witnesses; replacing a witness without changing membership produces no output delta.
@@ -276,19 +276,19 @@ The bindings expose the library types directly:
 - **Lifetimes.** Rows, views and schemas keep their Python owners alive; clearing an owner still invalidates them.
 
 Run the native tests with ``ctest --test-dir <build> -R '^runir_kr_datalog_' --output-on-failure``; the Python tests
-are in ``python/tests/kr/datalog/``.
+are in ``python/tests/kr/relational/``.
 
 Tuple distances
 ---------------
 
-``<runir/kr/datalog/semantics/distance.hpp>`` computes directed, unweighted shortest-path distances between
+``<runir/kr/relational/semantics/distance.hpp>`` computes directed, unweighted shortest-path distances between
 tuple-valued vertices. Sources and targets have ``k`` columns; an edge has ``2k``, its source tuple first. All four
 vertex positions must have the same field types in the same order; their labels may differ.
 
 .. code:: cpp
 
    using namespace ygg;
-   using namespace runir::kr::datalog;
+   using namespace runir::kr::relational;
    const auto value = [](uint_t v) { return encode_value(v); };
    const auto column = [](std::uint32_t label) { return ColumnLayout { urd::index<Column>(label), type_id<uint_t> }; };
    const std::array source_columns { column(10) }, edge_columns { column(1), column(2) }, target_columns { column(20) };
@@ -327,7 +327,7 @@ exceeding the supported vertex count throws.
 Incremental distance
 ~~~~~~~~~~~~~~~~~~~~
 
-``<runir/kr/datalog/semantics/incremental/distance.hpp>`` maintains the distances under changes:
+``<runir/kr/relational/semantics/incremental/distance.hpp>`` maintains the distances under changes:
 
 .. code:: cpp
 
@@ -390,7 +390,7 @@ historical vertex count; adjacency, tuple bytes, heaps, the output and its delta
 includes retained pool chunks and excludes the plan and the caller's inputs.
 
 The ``runir_kr_datalog_distance`` tests compare full and incremental evaluation with an independent pairwise search.
-With ``RUNIR_BUILD_BENCHMARKS``, ``datalog_distance_benchmark`` compares them for tuple arities 1, 2, 4 and 8; an
+With ``RUNIR_BUILD_BENCHMARKS``, ``relational_distance_benchmark`` compares them for tuple arities 1, 2, 4 and 8; an
 update iteration measures one forward batch and its undo (``updates_per_iteration = 2``).
 
 Minimum distance
@@ -453,7 +453,7 @@ targets)`` takes one ``(added, removed)`` tuple per input.
 Query graphs and optimization
 -----------------------------
 
-``<runir/kr/datalog/syntax/query_repository.hpp>`` adds an interned relational query graph that captures
+``<runir/kr/relational/syntax/query_repository.hpp>`` adds an interned relational query graph that captures
 no input rows. Input-slot numbers identify the bindings at evaluation time; repeated references to a slot use the same
 input relation.
 
@@ -481,15 +481,15 @@ queries shared, and preserves the root order and the ordered, typed output schem
 and ``roots()`` give its shape; indexing by a root query index returns a ``QueryView``. Row enumeration order is not
 guaranteed.
 
-Include ``<runir/kr/datalog/syntax/formatter.hpp>`` to format a plan with ``fmt::format("{}", plan)``,
+Include ``<runir/kr/relational/syntax/formatter.hpp>`` to format a plan with ``fmt::format("{}", plan)``,
 ``ygg::to_string(plan)`` or ``explain(plan)`` (Python: ``plan.explain()``). The ``fmt::formatter`` follows
 ``YGG_ENABLE_FMT_FORMATTERS``; ``explain()`` is always available.
 
-``<runir/kr/datalog/optimization/optimization.hpp>`` plans the roots from what is known about the data:
+``<runir/kr/relational/optimization/optimization.hpp>`` plans the roots from what is known about the data:
 
 .. code:: cpp
 
-   using namespace runir::kr::datalog;
+   using namespace runir::kr::relational;
    QueryRepository repository;
    QueryBuilder<> builder;
    const auto input = [&](size_t slot, const auto& relation)
@@ -601,7 +601,7 @@ Evaluators
 Evaluators differ along two independent axes: what they return, the whole result (*full*, the default) or answers to
 lookups with some output columns given (*bound*); and whether they follow input changes (*incremental*) or evaluate
 the current inputs only (*one-shot*, the default). A namespace exists only for a non-default mode, its directory under
-``<runir/kr/datalog/semantics/>`` has the same name, and the class is always ``QueryEvaluator``:
+``<runir/kr/relational/semantics/>`` has the same name, and the class is always ``QueryEvaluator``:
 
 .. list-table::
    :header-rows: 1
@@ -708,7 +708,7 @@ Query handles keep their repository alive; compiled plans and evaluators are ind
 numbers, an unused slot takes an empty ``Relation()``. Dictionary-valued statistics fields are converted by value:
 replace the field to change entries.
 
-``datalog_query_benchmark`` separates optimizer time from execution and compares full and incremental evaluation of
+``relational_query_benchmark`` separates optimizer time from execution and compares full and incremental evaluation of
 the original plan and of the plans from structure and from statistics.
 
 Datalog
@@ -733,7 +733,7 @@ evaluator over relations of object columns, with aggregates and weighted relatio
   atoms' weights and other terms, and uses those weights nowhere else, so that the weight functions are non-decreasing
   and superior; weighted and unweighted relations are not recursive together;
 - a program: rules, stratified by the strongly connected components of their dependencies
-  (``detail/stratification.hpp``).
+  (``src/kr/datalog/semantics/stratification.hpp``).
 
 Evaluation
 ~~~~~~~~~~
@@ -744,7 +744,7 @@ per input slot; its results (``result(i)``, columns labeled 0, …, arity − 1)
 ``scratch``, and ``delta(i)`` is an output's exact change by the last update.
 
 - Only the strata the outputs depend on are evaluated, and only the inputs they read are read (``reads(slot)``); each
-  stratum is one object of its kind (``detail/strata.hpp``: plain, recursive, aggregate or weighted), which owns the
+  stratum is one object of its kind (``src/kr/datalog/semantics/strata.hpp``: plain, recursive, aggregate or weighted), which owns the
   state it maintains. Static input slots are read once.
 - Each rule is an index nested-loop join, planned once per literal that reads a change, with the most bound literal
   next. A table's row sets (current, added, removed, frontier) are urd pools of ``uint_t`` rows with an index
@@ -762,7 +762,7 @@ Weighted strata and goal searches
 
 A stratum of weighted relations is evaluated by Knuth's lightest derivation algorithm [Knuth77, as stated in FM07 §3]:
 rows settle in order of weight from a priority queue, each expanded by the rules that read it with the settled rows.
-The evaluator recognizes shapes of such strata and searches them instead (``detail/goal_search.hpp``); these criteria
+The evaluator recognizes shapes of such strata and searches them instead (``src/kr/datalog/semantics/goal_search.hpp``); these criteria
 decide the search, the results are the same:
 
 1. **Goals.** If only goals read the stratum (rules of later strata with a ``min`` head over one atom of its relation,

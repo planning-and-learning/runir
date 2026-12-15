@@ -4,7 +4,7 @@
 #include <fmt/format.h>
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/string.h>
-#include <runir/kr/uns.hpp>
+#include <runir/kr/classifier.hpp>
 #include <runir/runir.hpp>
 #include <string>
 #include <tuple>

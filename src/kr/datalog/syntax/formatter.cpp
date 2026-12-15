@@ -3,59 +3,40 @@
 
 #include "runir/kr/datalog/syntax/formatter.hpp"
 
+#include "runir/kr/datalog/syntax/builder.hpp"
+#include "runir/kr/datalog/syntax/construction.hpp"
 #include "runir/kr/datalog/declarations_instantiations.hpp"
-#include "runir/kr/datalog/syntax/query_builder.hpp"
-#include "runir/kr/datalog/syntax/query_construction.hpp"
-#include "runir/kr/datalog/syntax/query_repository.hpp"
+#include "runir/kr/datalog/syntax/repository.hpp"
 
+#include <array>
+#include <string_view>
 #include <urd/out_of_line_instantiations.hpp>
 
-namespace runir::kr::datalog
-{
-namespace
-{
-template<typename OutputIt>
-OutputIt format_query_plan(OutputIt out, const QueryPlan& plan)
-{
-    // Plain values, so explanations do not depend on the optional public formatters.
-    const auto value = [](auto index) { return index.value; };
-    for (size_t id = 0; id < plan.node_count(); ++id)
-        std::visit(
-            [&]<typename Tag>(QueryView<Tag> operation)
-            {
-                urd::Store<urd::sequence<ygg::uint_t>> children;
-                for_each_child(operation, [&](QueryView<> child) { children.push_back(child.index().value); });
-                const auto columns =
-                    operation.columns()
-                    | std::views::transform([](const ygg::ColumnLayout& column) { return fmt::format("{}:{}", column.label.value, column.type); });
-                out = fmt::format_to(out, "{}: {}({}) columns=[{}]", id, Tag::operation, fmt::join(children, ","), fmt::join(columns, ","));
-                if constexpr (std::same_as<Tag, QueryInputTag>)
-                    out = fmt::format_to(out, " slot={}", operation.input_slot());
-                if constexpr (std::same_as<Tag, QueryGenericJoinTag>)
-                    out = fmt::format_to(out, " variables=[{}]", fmt::join(operation.variable_order() | std::views::transform(value), ","));
-                out = fmt::format_to(out, "\n");
-            },
-            plan[urd::index<Query<>>(ygg::to_uint_t(id))].variant());
-    return fmt::format_to(out, "roots=[{}]\n", fmt::join(plan.roots() | std::views::transform(value), ","));
-}
-}  // namespace
-
-std::string explain(const QueryPlan& plan)
-{
-    fmt::memory_buffer out;
-    format_query_plan(std::back_inserter(out), plan);
-    return fmt::to_string(out);
-}
-}
-
 #if YGG_ENABLE_FMT_FORMATTERS
-fmt::format_context::iterator fmt::formatter<runir::kr::datalog::QueryPlan>::format(const runir::kr::datalog::QueryPlan& plan, fmt::format_context& ctx) const
-{ return runir::kr::datalog::format_query_plan(ctx.out(), plan); }
+namespace dl = runir::kr::datalog;
 
-fmt::format_context::iterator fmt::formatter<runir::kr::datalog::ColumnSlice>::format(runir::kr::datalog::ColumnSlice slice, fmt::format_context& ctx) const
-{ return fmt::format_to(ctx.out(), "{}", slice.value); }
+fmt::format_context::iterator fmt::formatter<dl::AggregateFunction, char>::format(dl::AggregateFunction function, fmt::format_context& ctx) const
+{
+    static constexpr auto names = std::array<std::string_view, 4> { "COUNT", "SUM", "MIN", "MAX" };
+    return fmt::format_to(ctx.out(), "{}", names[static_cast<size_t>(function)]);
+}
+
+fmt::format_context::iterator fmt::formatter<dl::Term, char>::format(const dl::Term& term, fmt::format_context& ctx) const
+{ return term.is_variable() ? fmt::format_to(ctx.out(), "?{}", term.value) : fmt::format_to(ctx.out(), "{}", term.value); }
+
+fmt::format_context::iterator fmt::formatter<dl::Comparison, char>::format(const dl::Comparison& comparison, fmt::format_context& ctx) const
+{
+    static constexpr auto names = std::array<std::string_view, 4> { "=", "!=", "<", "<=" };
+    return fmt::format_to(ctx.out(), "{} {} {}", comparison.lhs, names[static_cast<size_t>(comparison.kind)], comparison.rhs);
+}
+
+fmt::format_context::iterator fmt::formatter<dl::Arithmetic, char>::format(const dl::Arithmetic& arithmetic, fmt::format_context& ctx) const
+{
+    static constexpr auto names = std::array<std::string_view, 6> { "+", "-", "*", "/", "min", "max" };
+    return fmt::format_to(ctx.out(), "?{} = {} {} {}", arithmetic.result, arithmetic.lhs, names[static_cast<size_t>(arithmetic.operation)], arithmetic.rhs);
+}
 #endif
 
-// The writers of runir::kr::datalog::QueryRepository's builders and their views, and the comparisons and hashes of the builders
+// The writers of runir::kr::datalog::ProgramRepository's builders and their views, and the comparisons and hashes of the builders
 // (urd::out_of_line: runir/kr/datalog/declarations.hpp).
-URD_OUT_OF_LINE(runir::kr::datalog::QueryRepository, 13)
+URD_OUT_OF_LINE(runir::kr::datalog::ProgramRepository, 5)

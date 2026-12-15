@@ -4,14 +4,13 @@
 #include "module.hpp"
 
 #include "bindings.hpp"
-#include "pyrunir/kr/policy/dl/module.hpp"
 #include "pyrunir/kr/policy/program_bindings.hpp"
 #include "pyrunir/module.hpp"
 
-#include <runir/kr/policy/dl/incomplete_structural_termination_data.hpp>
-#include <runir/kr/policy/formatter.hpp>
-#include <runir/kr/policy/proof_status.hpp>
-#include <runir/kr/policy/repository.hpp>
+#include <runir/kr/policy/analysis/incomplete_structural_termination_data.hpp>
+#include <runir/kr/policy/syntax/formatter.hpp>
+#include <runir/kr/policy/semantics/proof_status.hpp>
+#include <runir/kr/policy/syntax/repository.hpp>
 
 namespace runir::kr::policy
 {
@@ -23,9 +22,9 @@ void bind_module_definitions(nb::module_& m)
         .value("FAILURE", ProofStatus::FAILURE)
         .value("OUT_OF_TIME", ProofStatus::OUT_OF_TIME)
         .value("OUT_OF_STATES", ProofStatus::OUT_OF_STATES);
-    nb::enum_<dl::IncompleteStructuralTerminationStatus>(m, "IncompleteStructuralTerminationStatus")
-        .value("TERMINATING", dl::IncompleteStructuralTerminationStatus::TERMINATING)
-        .value("UNKNOWN", dl::IncompleteStructuralTerminationStatus::UNKNOWN);
+    nb::enum_<runir::kr::policy::IncompleteStructuralTerminationStatus>(m, "IncompleteStructuralTerminationStatus")
+        .value("TERMINATING", runir::kr::policy::IncompleteStructuralTerminationStatus::TERMINATING)
+        .value("UNKNOWN", runir::kr::policy::IncompleteStructuralTerminationStatus::UNKNOWN);
 
     auto repository = RepositoryBinding(m, "Repository");
     runir::kr::python::bind_program_records(m, repository);
@@ -35,8 +34,11 @@ void bind_module_definitions(nb::module_& m)
     runir::kr::python::bind_repository(m, repository);
     bind_program_executor(m);
 
-    auto dl = m.def_submodule("dl");
-    runir::kr::policy::dl::bind_module_definitions(dl, repository);
+    bind_conditions(m, repository);
+    bind_effects(m, repository);
+    bind_module_factory(m);
+    bind_parser(m);
+    bind_structural_termination(m);
 }
 
 }  // namespace runir::kr::policy

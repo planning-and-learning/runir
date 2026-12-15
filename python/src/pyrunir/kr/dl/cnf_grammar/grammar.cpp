@@ -8,9 +8,9 @@
 
 #include <boost/mp11/algorithm.hpp>
 #include <nanobind/stl/string.h>
-#include <runir/kr/dl/cnf_grammar/constructor_repository.hpp>
-#include <runir/kr/dl/cnf_grammar/formatter.hpp>
-#include <runir/kr/dl/cnf_grammar/grammar_view.hpp>
+#include <runir/kr/dl/syntax/cnf_grammar/constructor_repository.hpp>
+#include <runir/kr/dl/syntax/cnf_grammar/formatter.hpp>
+#include <runir/kr/dl/syntax/cnf_grammar/grammar_view.hpp>
 #include <tyr/formalism/repository.hpp>
 #include <urd/python/bindings.hpp>
 #include <yggdrasil/formatting/formatter.hpp>

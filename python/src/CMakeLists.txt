@@ -42,19 +42,18 @@ endif()
 # that they do not take every parallel slot at the same time.
 set(RUNIR_PYTHON_COMPILE_JOBS "" CACHE STRING "Most pyrunir translation units compiled at once (Ninja); empty: no limit.")
 brokkr_limit_compile_jobs(_pyrunir JOBS "${RUNIR_PYTHON_COMPILE_JOBS}")
-# Batched merged below the heaviest TU; kr/dl/semantics, kr/policy and kr/policy/dl exceed it merged, their
-# sources sharing too little, and so do the serialization hooks and conversions of each directory (serialization*.cpp,
-# conversions.cpp: compiled alone).
+# Batched merged below the heaviest TU; kr/dl/semantics and kr/policy exceed it merged, their sources sharing too
+# little (kr/features and kr/features/dl are not batched either), and so do the serialization hooks and conversions of
+# each directory (serialization*.cpp, conversions.cpp: compiled alone).
 brokkr_unity_directories(
     _pyrunir
     ENABLED ${RUNIR_UNITY_BUILD}
     DIRECTORIES
         pyrunir/datasets
         pyrunir/kr
-        pyrunir/kr/datalog/syntax
+        pyrunir/kr/relational/syntax
         pyrunir/kr/dl
-        pyrunir/kr/uns
-        pyrunir/kr/uns/dl
+        pyrunir/kr/classifier
 )
 file(GLOB_RECURSE PYRUNIR_SERIALIZATION_SOURCES CONFIGURE_DEPENDS "pyrunir/kr/*serialization*.cpp" "pyrunir/kr/*conversions.cpp")
 set_source_files_properties(${PYRUNIR_SERIALIZATION_SOURCES} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
@@ -111,15 +110,16 @@ brokkr_install_python_files(
         pyrunir/kr/dl/semantics/__init__.py
         pyrunir/kr/dl/grammar/__init__.py
         pyrunir/kr/dl/cnf_grammar/__init__.py
+        pyrunir/kr/features/__init__.py
+        pyrunir/kr/features/dl/__init__.py
         pyrunir/kr/policy/__init__.py
-        pyrunir/kr/policy/dl/__init__.py
         pyrunir/kr/policy/explore/__init__.py
         pyrunir/kr/policy/explore/graph.py
         pyrunir/kr/policy/explore/results.py
         pyrunir/kr/policy/explore/session.py
         pyrunir/kr/policy/explore/server.py
-        pyrunir/kr/uns/__init__.py
-        pyrunir/kr/uns/dl/__init__.py
+        pyrunir/kr/relational/__init__.py
+        pyrunir/kr/classifier/__init__.py
 )
 
 brokkr_install_provider_env(

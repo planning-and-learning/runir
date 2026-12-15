@@ -22,7 +22,7 @@ namespace runir::kr::dl::semantics
 namespace detail
 {
 /// Defined in the library, so that the policy does not need the definition of EvaluationWorkspace.
-runir::kr::datalog::Workspace& database_workspace(EvaluationWorkspace& workspace) noexcept;
+runir::kr::relational::Workspace& database_workspace(EvaluationWorkspace& workspace) noexcept;
 }
 
 /// Preserve the ordinary memoized, interned evaluation contexts.

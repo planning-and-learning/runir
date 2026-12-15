@@ -2,211 +2,116 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 #include "module.hpp"
-
-#include "bindings.hpp"
+#include "pyrunir/kr/dl/conversions.hpp"
 #include "pyrunir/module.hpp"
-#include "runir/kr/datalog/semantics/operations.hpp"
-#include "runir/kr/datalog/semantics/plan_construction.hpp"
-#include "runir/kr/datalog/syntax/formatter.hpp"
-#include "yggdrasil/formalism/scratch_relation.hpp"
+#include "runir/kr/datalog/syntax/construction.hpp"
+#include "runir/kr/datalog/semantics/evaluator.hpp"
+#include "runir/kr/relational/semantics/relation_view.hpp"
+#include "yggdrasil/formalism/free_relations.hpp"
+#include "yggdrasil/python/bindings.hpp"
+#include "yggdrasil/python/relations.hpp"
 
-#include <initializer_list>
-#include <nanobind/stl/vector.h>
+#include <boost/mp11/algorithm.hpp>
+#include <nanobind/stl/pair.h>
 #include <span>
 #include <urd/python/bindings.hpp>
 #include <urd/python/ranges.hpp>
+#include <urd/python/sequences/sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
-#include <yggdrasil/python/bindings.hpp>
+#include <utility>
 
 namespace runir::kr::datalog
 {
-
 namespace
 {
+template<typename T>
+using Sequence = urd::Store<urd::sequence<T>>;
 
-/// The plans, built from their inputs' columns (validated there), and the scratch storage of the operations.
-void bind_plans(nb::module_& m)
+template<typename Input>
+void bind_inputs(nb::class_<datalog::Evaluator>& cls)
 {
-    nb::class_<Workspace>(m, "Workspace", "Scratch storage of the relational operations; reuse one, never concurrently.")
-        .def(nb::init<>())
-        .def("memory_usage", &Workspace::memory_usage);
-    // The plans: records (bind_data), each made from its inputs' columns by its make_* function.
-    ygg::bind_unsigned_integer<ColumnSlice>(m, "ColumnSlice");
-    urd::python::bind_data<ProjectionPlan>(m);
-    urd::python::bind_data<JoinPlan>(m);
-    urd::python::bind_data<SetPlan>(m);
-    urd::python::bind_data<SelectEqualPlan>(m);
-    urd::python::bind_data<SelectValuePlan>(m);
-    urd::python::bind_data<GenericJoinPlan>(m);
-    m.def("make_projection_plan", &make_projection_plan, nb::arg("input"), nb::arg("labels"));
-    m.def("make_join_plan", &make_join_plan, nb::arg("left"), nb::arg("right"));
-    m.def("make_set_plan", &make_set_plan, nb::arg("left"), nb::arg("right"));
-    m.def("make_select_equal_plan", &make_select_equal_plan, nb::arg("input"), nb::arg("left"), nb::arg("right"));
-    m.def(
-        "make_select_value_plan",
-        [](ColumnIndices input, Column column, ygg::TypeId type, nb::handle value)
-        { return make_select_value_plan(input, column, type, ygg::encode(ygg::cast_value(value, type))); },
-        nb::arg("input"),
-        nb::arg("column"),
-        nb::arg("type"),
-        nb::arg("value"));
+    using Inputs = Sequence<Input>;
+    using Changes = Sequence<std::pair<Input, Input>>;
+    cls.def("evaluate", &datalog::Evaluator::template evaluate<Inputs>, nb::arg("inputs"))
+        .def("initialize", &datalog::Evaluator::template initialize<Inputs>, nb::arg("inputs"))
+        .def("update", &datalog::Evaluator::template update<Changes>, nb::arg("changes"), "One exact (added, removed) pair per input slot.");
 }
 
-/// The operations of one input relation type.
-template<typename V>
-void bind_unary(nb::module_& m)
-{
-    m.def(
-        "project",
-        [](const V& input, const urd::data<ProjectionPlan>& plan, ScratchRelation& out, Workspace& workspace)
-        {
-            require_columns(input.columns(), plan.input_columns);
-            require_columns(out.view().columns(), plan.output_columns);
-            project(input, plan, out, workspace);
-        },
-        nb::arg("input"),
-        nb::arg("plan"),
-        nb::arg("out"),
-        nb::arg("workspace"));
-    m.def(
-        "select_equal_columns",
-        [](const V& input, const urd::data<SelectEqualPlan>& plan, ScratchRelation& out)
-        {
-            require_columns(input.columns(), plan.output_columns);
-            require_columns(out.view().columns(), plan.output_columns);
-            select_equal_columns(input, plan, out);
-        },
-        nb::arg("input"),
-        nb::arg("plan"),
-        nb::arg("out"));
-    m.def(
-        "select_equal_value",
-        [](const V& input, const urd::data<SelectValuePlan>& plan, ScratchRelation& out)
-        {
-            require_columns(input.columns(), plan.output_columns);
-            require_columns(out.view().columns(), plan.output_columns);
-            select_equal_value(input, plan, out);
-        },
-        nb::arg("input"),
-        nb::arg("plan"),
-        nb::arg("out"));
-    m.def(
-        "assign",
-        [](nb::typed<nb::handle, ScratchRelation> destination, const V& source)
-        {
-            assign(nb::cast<ScratchRelation&>(destination), source);
-            return destination;
-        },
-        nb::arg("destination"),
-        nb::arg("source"));
-}
-
-/// The operations of one pair of input relation types.
-template<typename L, typename R>
-void bind_binary(nb::module_& m)
-{
-    const auto bind_join = [&m](const char* name, auto operation, bool output_is_left)
-    {
-        m.def(
-            name,
-            [operation,
-             output_is_left](const L& left_operand, const R& right_operand, const urd::data<JoinPlan>& plan, ScratchRelation& out, Workspace& workspace)
-            {
-                require_columns(left_operand.columns(), plan.left_columns);
-                require_columns(right_operand.columns(), plan.right_columns);
-                require_columns(out.view().columns(), output_is_left ? plan.left_columns : plan.output_columns);
-                operation(left_operand, right_operand, plan, out, workspace);
-            },
-            nb::arg("left_operand"),
-            nb::arg("right_operand"),
-            nb::arg("plan"),
-            nb::arg("out"),
-            nb::arg("workspace"));
-    };
-    bind_join("join", &join<L, R>, false);
-    bind_join("semijoin", &semijoin<L, R>, true);
-    bind_join("antijoin", &antijoin<L, R>, true);
-    const auto bind_set = [&m](const char* name, auto operation)
-    {
-        m.def(
-            name,
-            [operation](const L& left_operand, const R& right_operand, const urd::data<SetPlan>& plan, ScratchRelation& out)
-            {
-                for (const auto columns : { left_operand.columns(), right_operand.columns(), out.view().columns() })
-                    require_columns(columns, plan.output_columns);
-                operation(left_operand, right_operand, plan, out);
-            },
-            nb::arg("left_operand"),
-            nb::arg("right_operand"),
-            nb::arg("plan"),
-            nb::arg("out"));
-    };
-    bind_set("union", &union_<L, R>);
-    bind_set("difference", &difference<L, R>);
-}
-
-/// The relations the operations write and the evaluators draw: each a builder with a repository of its own rows.
-void bind_scratch_relations(nb::module_& m)
-{
-    nb::class_<ScratchRelation>(m, "ScratchRelation", "A relation being built, its rows in tuple order in a repository of its own: an operation's output.")
-        .def(
-            "__init__",
-            [](ScratchRelation* self)
-            {
-                new (self) ScratchRelation();
-                self->initialize(std::span<const ygg::ColumnLayout>());
-            },
-            "The nullary relation, empty.")
-        .def(
-            "__init__",
-            [](ScratchRelation* self, ColumnIndices columns)
-            {
-                new (self) ScratchRelation();
-                self->initialize(columns);
-            },
-            nb::arg("columns"))
-        .def("initialize", &ScratchRelation::initialize, nb::arg("columns"))
-        .def(
-            "rename",
-            [](ScratchRelation& relation, ColumnIndices columns) { relation.relation.rename(relation.rows, columns); },
-            nb::arg("columns"))
-        .def(
-            "insert",
-            [](ScratchRelation& relation, std::span<const ygg::Value> values) { return relation.insert(values).first; },
-            nb::arg("values"),
-            "Its position in tuple order.")
-        .def("erase", &ScratchRelation::template erase<std::span<const ygg::Value>>, nb::arg("values"))
-        .def("clear", &ScratchRelation::clear)
-        .def("columns", [](const ScratchRelation& relation) { return relation.view().columns(); })
-        .def("size", [](const ScratchRelation& relation) { return relation.view().rows().size(); })
-        .def("arity", [](const ScratchRelation& relation) { return relation.view().columns().size(); })
-        .def("empty", [](const ScratchRelation& relation) { return relation.view().rows().size() == 0; })
-        .def("__len__", [](const ScratchRelation& relation) { return relation.view().rows().size(); })
-        .def(
-            "contains",
-            [](const ScratchRelation& relation, std::span<const ygg::Value> values) { return relation.view().contains(values); },
-            nb::arg("values"))
-        .def("view", &ScratchRelation::view, nb::keep_alive<0, 1>(), "Its builder, read through its repository; the next change invalidates the view.");
-    nb::class_<ygg::FreeScratchRelations>(m, "ScratchRelations", "The scratch relations an evaluator draws; they must outlive it.").def(nb::init<>());
-}
 }  // namespace
 
 void bind_module_definitions(nb::module_& m)
 {
-    bind_scratch_relations(m);
-    bind_plans(m);
-    bind_unary<ygg::FreeRelationView>(m);
-    bind_unary<ygg::FreeRelationBuilderView>(m);
-    bind_binary<ygg::FreeRelationView, ygg::FreeRelationView>(m);
-    bind_binary<ygg::FreeRelationView, ygg::FreeRelationBuilderView>(m);
-    bind_binary<ygg::FreeRelationBuilderView, ygg::FreeRelationView>(m);
-    bind_binary<ygg::FreeRelationBuilderView, ygg::FreeRelationBuilderView>(m);
-    bind_queries(m);
-    bind_optimization(m);
-    bind_evaluation(m);
-    bind_distance(m);
-    bind_datalog(m);
-}
+    using namespace nb::literals;
 
+    nb::enum_<datalog::AggregateFunction>(m, "DatalogAggregateFunction")
+        .value("COUNT", datalog::AggregateFunction::COUNT)
+        .value("SUM", datalog::AggregateFunction::SUM)
+        .value("MIN", datalog::AggregateFunction::MIN)
+        .value("MAX", datalog::AggregateFunction::MAX);
+
+    auto term = nb::class_<datalog::Term>(m, "DatalogTerm", "A variable, numbered within its rule, or an object constant.");
+    term.def_static("variable", &datalog::Term::variable, "variable"_a)
+        .def_static("constant", &datalog::Term::constant, "object"_a)
+        .def("is_variable", &datalog::Term::is_variable)
+        .def_ro("value", &datalog::Term::value);
+    urd::python::add_comparison(term);
+
+    auto comparison = nb::class_<datalog::Comparison>(m, "DatalogComparison", "lhs kind rhs, ordered as uint_t (the largest value is infinity).");
+    nb::enum_<datalog::Comparison::Kind>(m, "DatalogComparisonKind")
+        .value("EQUAL", datalog::Comparison::Kind::EQUAL)
+        .value("NOT_EQUAL", datalog::Comparison::Kind::NOT_EQUAL)
+        .value("LESS", datalog::Comparison::Kind::LESS)
+        .value("LESS_EQUAL", datalog::Comparison::Kind::LESS_EQUAL);
+    comparison.def(nb::init<datalog::Comparison::Kind, datalog::Term, datalog::Term>(), "kind"_a, "lhs"_a, "rhs"_a)
+        .def_ro("kind", &datalog::Comparison::kind)
+        .def_ro("lhs", &datalog::Comparison::lhs)
+        .def_ro("rhs", &datalog::Comparison::rhs);
+
+    auto arithmetic =
+        nb::class_<datalog::Arithmetic>(m, "DatalogArithmetic", "result = lhs operation rhs over saturating numbers; the largest value is infinity.");
+    nb::enum_<datalog::Arithmetic::Operation>(m, "DatalogArithmeticOperation")
+        .value("ADD", datalog::Arithmetic::Operation::ADD)
+        .value("SUBTRACT", datalog::Arithmetic::Operation::SUBTRACT)
+        .value("MULTIPLY", datalog::Arithmetic::Operation::MULTIPLY)
+        .value("DIVIDE", datalog::Arithmetic::Operation::DIVIDE)
+        .value("MIN", datalog::Arithmetic::Operation::MIN)
+        .value("MAX", datalog::Arithmetic::Operation::MAX);
+    arithmetic.def(nb::init<datalog::Arithmetic::Operation, datalog::Term, datalog::Term, ygg::uint_t>(), "operation"_a, "lhs"_a, "rhs"_a, "result"_a)
+        .def_ro("operation", &datalog::Arithmetic::operation)
+        .def_ro("lhs", &datalog::Arithmetic::lhs)
+        .def_ro("rhs", &datalog::Arithmetic::rhs)
+        .def_ro("result", &datalog::Arithmetic::result);
+
+    auto repository =
+        nb::class_<datalog::ProgramRepository>(m, "ProgramRepository", "Interns validated Datalog relations, atoms, aggregates, rules and programs.");
+    repository.def(nb::init<>());
+    // Each Datalog record: bind_record, and ProgramRepository.insert of the record, prepared first (prepare_for_insert).
+    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, datalog::ProgramSymbolTypes>>(
+        [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/)
+        {
+            urd::python::bind_record<T, datalog::ProgramRepository>(m);
+            ygg::bind_insert<T>(repository);
+        });
+
+    {
+        using E = datalog::Evaluator;
+        auto cls = nb::class_<E>(m,
+                                 "DatalogEvaluator",
+                                 "Evaluate a program's relations rule by rule (semi-naive), and maintain them under input changes (counting, "
+                                 "Delete and Rederive). Its results are drawn from the scratch relations. Static input slots are read once.");
+        cls.def(nb::init<ygg::FreeScratchRelations&, datalog::ProgramView, std::span<const datalog::RelationView>, std::span<const size_t>>(),
+                "scratch"_a,
+                "program"_a,
+                "outputs"_a,
+                "static_slots"_a = Sequence<size_t> {},
+                nb::keep_alive<1, 2>(),
+                nb::keep_alive<1, 3>())
+            .def("result", &E::result, "output"_a = 0, nb::keep_alive<0, 1>(), "Borrowed result; the next evaluate, initialize or update invalidates it.")
+            .def("delta", &E::delta, "output"_a = 0, nb::rv_policy::reference_internal)
+            .def("memory_usage", &E::memory_usage);
+        bind_inputs<ygg::FreeRelationBuilderView>(cls);
+        bind_inputs<ygg::FreeRelationView>(cls);
+    }
+}
 }  // namespace runir::kr::datalog

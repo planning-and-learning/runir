@@ -7,10 +7,10 @@
 #include <nanobind/stl/chrono.h>
 #include <nanobind/stl/optional.h>
 #include <nanobind/stl/vector.h>
-#include <runir/kr/dl/cnf_grammar/constructor_repository.hpp>
-#include <runir/kr/dl/cnf_grammar/generate.hpp>
-#include <runir/kr/dl/datas.hpp>
-#include <runir/kr/dl/repository.hpp>
+#include <runir/kr/dl/syntax/cnf_grammar/constructor_repository.hpp>
+#include <runir/kr/dl/syntax/cnf_grammar/generate.hpp>
+#include <runir/kr/dl/syntax/datas.hpp>
+#include <runir/kr/dl/syntax/repository.hpp>
 #include <runir/kr/dl/semantics/denotation_repository.hpp>
 #include <tyr/planning/states/state_repository.hpp>
 

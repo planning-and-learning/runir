@@ -12,8 +12,8 @@
 #include <charconv>
 #include <concepts>
 #include <memory>
-#include <runir/kr/datalog/construction.hpp>
-#include <runir/kr/datalog/evaluator.hpp>
+#include <runir/kr/datalog/syntax/construction.hpp>
+#include <runir/kr/datalog/semantics/evaluator.hpp>
 #include <stdexcept>
 #include <string_view>
 #include <urd/repr/sequences/flat_sequence.hpp>
@@ -27,13 +27,13 @@ namespace runir::kr::parser::datalog
 namespace dl = runir::kr::dl;
 namespace ydl = runir::kr::datalog;
 
-void FeatureResolver::declare(const ast::Identifier& name, std::function<FeatureReference()> parse)
+void FeatureResolver::declare(const runir::kr::dl::grammar::ast::Identifier& name, std::function<FeatureReference()> parse)
 {
     if (!m_entries.emplace(name.text, Entry { std::move(parse), std::nullopt, false }).second)
         m_diagnostics->throw_at(name, DuplicateDefinitionError("feature", name.text));
 }
 
-std::optional<FeatureReference> FeatureResolver::resolve(const ast::Identifier& name)
+std::optional<FeatureReference> FeatureResolver::resolve(const runir::kr::dl::grammar::ast::Identifier& name)
 {
     const auto it = m_entries.find(name.text);
     if (it == m_entries.end())
@@ -60,7 +60,7 @@ std::optional<FeatureReference> FeatureResolver::resolve(const ast::Identifier& 
 namespace
 {
 
-namespace xast = runir::kr::policy::dl::ast;
+namespace xast = runir::kr::policy::ast;
 namespace constructors = runir::kr::parser::constructors;
 
 class ProgramTranslator
@@ -73,7 +73,7 @@ public:
                    const ext_constructors::ModuleReferences& references,
                    const urd::Store<urd::map<std::string, size_t>, urd::sorted>& arities,
                    const urd::Store<urd::set<std::string>, urd::sorted>& weighted,
-                   const DiagnosticContext& diagnostics) :
+                   const ygg::diagnostics::DiagnosticContext& diagnostics) :
         m_domain(domain),
         m_context(repository, builder, diagnostics, &references),
         m_features(&features)
@@ -119,7 +119,7 @@ public:
 
     /// Per head that a feature reads, a program with that head as its one output, so that reading a head evaluates only
     /// what it depends on; the inputs it does not read are empty queries.
-    urd::Store<urd::map<std::string, urd::index<dl::DatalogProgram>>, urd::sorted> finish(const ast::Identifier& reference,
+    urd::Store<urd::map<std::string, urd::index<dl::DatalogProgram>>, urd::sorted> finish(const runir::kr::dl::grammar::ast::Identifier& reference,
                                                                                           const urd::Store<urd::set<std::string>, urd::sorted>& read_heads)
     {
         auto program = std::make_unique<urd::data<ydl::Program>>();
@@ -181,7 +181,7 @@ private:
     ydl::ProgramRepository& datalog() { return m_context.repository().get_program_repository(); }
 
     /// A variable, a number (digits), or an object constant.
-    ydl::Term term(const ast::Identifier& name)
+    ydl::Term term(const runir::kr::dl::grammar::ast::Identifier& name)
     {
         if (name.text.starts_with('?'))
             return ydl::Term::variable(m_variables.try_emplace(name.text, ygg::to_uint_t(m_variables.size())).first->second);
@@ -197,7 +197,7 @@ private:
         return ydl::Term::constant(require_object(m_domain, name, m_context.diagnostics()).index().value);
     }
 
-    ydl::AtomView atom(const ast::Identifier& name, const urd::Store<urd::sequence<ast::Identifier>>& terms, urd::index<ydl::Relation> relation)
+    ydl::AtomView atom(const runir::kr::dl::grammar::ast::Identifier& name, const urd::Store<urd::sequence<runir::kr::dl::grammar::ast::Identifier>>& terms, urd::index<ydl::Relation> relation)
     {
         auto data = std::make_unique<urd::data<ydl::Atom>>();
         data->relation = relation;
@@ -213,7 +213,7 @@ private:
         }
     }
 
-    urd::index<ydl::Relation> head_relation(const ast::Identifier& name)
+    urd::index<ydl::Relation> head_relation(const runir::kr::dl::grammar::ast::Identifier& name)
     {
         const auto it = m_derived.find(name.text);
         if (it == m_derived.end())
@@ -252,7 +252,7 @@ private:
     }
 
     /// A predicate's atoms in the state, or in the goal's positive or negative literals.
-    urd::index<ydl::Relation> predicate(const ast::Identifier& name, size_t arity, bool goal, bool polarity = true)
+    urd::index<ydl::Relation> predicate(const runir::kr::dl::grammar::ast::Identifier& name, size_t arity, bool goal, bool polarity = true)
     {
         const auto make = [&]<typename T>(T, auto predicate) -> urd::index<dl::Query<>>
         {
@@ -274,7 +274,7 @@ private:
     }
 
     /// A concept or role register or argument of the module, as the constructor that reads it.
-    [[nodiscard]] std::optional<FeatureReference> module_reference(const ast::Identifier& name) const
+    [[nodiscard]] std::optional<FeatureReference> module_reference(const runir::kr::dl::grammar::ast::Identifier& name) const
     {
         const auto& references = *m_context.references();
         const auto find = [&](const auto& table) -> std::optional<std::decay_t<decltype(table.by_name.begin()->second)>>
@@ -308,7 +308,7 @@ private:
     }
 
     /// The relation of a body atom: a head, a feature, a register or argument of the module, or a domain predicate.
-    urd::index<ydl::Relation> body_relation(const ast::Identifier& name, size_t arity)
+    urd::index<ydl::Relation> body_relation(const runir::kr::dl::grammar::ast::Identifier& name, size_t arity)
     {
         if (const auto it = m_derived.find(name.text); it != m_derived.end())
             return it->second;
@@ -456,7 +456,7 @@ DatalogSection::DatalogSection(const DatalogRules* rules,
                                runir::kr::dl::Builder& builder,
                                FeatureResolver& features,
                                const ext_constructors::ModuleReferences& references,
-                               const DiagnosticContext& diagnostics) :
+                               const ygg::diagnostics::DiagnosticContext& diagnostics) :
     m_rules(rules),
     m_read_heads(std::move(read_heads)),
     m_domain(domain),
@@ -488,7 +488,7 @@ DatalogSection::DatalogSection(const DatalogRules* rules,
             m_weighted.insert(name);
 }
 
-void DatalogSection::build(const ast::Identifier& reference)
+void DatalogSection::build(const runir::kr::dl::grammar::ast::Identifier& reference)
 {
     m_building = true;
     auto builder = ProgramTranslator(m_domain, *m_repository, *m_builder, *m_features, *m_references, m_arities, m_weighted, *m_diagnostics);
@@ -501,7 +501,7 @@ void DatalogSection::build(const ast::Identifier& reference)
     m_building = false;
 }
 
-std::optional<HeadReference> DatalogSection::head(const ast::Identifier& name)
+std::optional<HeadReference> DatalogSection::head(const runir::kr::dl::grammar::ast::Identifier& name)
 {
     if (!m_arities.contains(name.text))
         return std::nullopt;
@@ -517,7 +517,7 @@ std::optional<HeadReference> DatalogSection::head(const ast::Identifier& name)
     return HeadReference { program->second, m_heads.at(name.text) };
 }
 
-void DatalogSection::validate(const ast::Identifier& reference)
+void DatalogSection::validate(const runir::kr::dl::grammar::ast::Identifier& reference)
 {
     if (m_rules && !m_built)
         build(reference);

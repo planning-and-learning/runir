@@ -5,8 +5,8 @@
 #include "pyrunir/module.hpp"
 
 #include <nanobind/stl/string.h>
-#include <runir/kr/dl/grammar/constructor_repository.hpp>
-#include <runir/kr/dl/grammar/grammar_factory.hpp>
+#include <runir/kr/dl/syntax/grammar/constructor_repository.hpp>
+#include <runir/kr/dl/syntax/grammar/grammar_factory.hpp>
 #include <tyr/formalism/repository.hpp>
 
 namespace runir::kr::dl

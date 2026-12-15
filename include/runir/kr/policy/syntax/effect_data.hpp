@@ -1,0 +1,46 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
+#ifndef RUNIR_KR_POLICY_SYNTAX_EFFECT_DATA_HPP_
+#define RUNIR_KR_POLICY_SYNTAX_EFFECT_DATA_HPP_
+
+#include "runir/kr/policy/declarations.hpp"
+#include "runir/kr/features/declarations.hpp"
+
+#include <cista/containers/variant.h>
+#include <tuple>
+#include <type_traits>
+#include <urd/elements/flat_containers.hpp>
+#include <utility>
+#include <variant>
+
+namespace urd
+{
+
+template<runir::kr::features::FeatureTag FeatureTag, runir::kr::policy::EffectObservationTag<FeatureTag> ObservationTag>
+struct data<runir::kr::policy::ConcreteEffect<FeatureTag, ObservationTag>>
+{
+    urd::key<runir::kr::policy::ConcreteEffect<FeatureTag, ObservationTag>> index;
+    urd::index<runir::kr::features::Feature<FeatureTag>> feature;
+
+    data() = default;
+
+    data(urd::index<runir::kr::features::Feature<FeatureTag>> feature_) : index(), feature(std::move(feature_)) {}
+
+    static constexpr bool copyable() noexcept
+    {
+        static_assert(std::is_trivially_copyable_v<data>, "a copyable record is trivially copyable");
+        return true;
+    }
+
+    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &data::feature>> {}; }
+
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+
+    [[nodiscard]] urd::key<runir::kr::policy::ConcreteEffect<FeatureTag, ObservationTag>> key() const noexcept
+    { return urd::key<runir::kr::policy::ConcreteEffect<FeatureTag, ObservationTag>>(index); }
+};
+
+}  // namespace urd
+
+#endif

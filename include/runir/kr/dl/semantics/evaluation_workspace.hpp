@@ -16,10 +16,10 @@
 #include <memory>
 #include <optional>
 #include <ranges>
-#include <runir/kr/datalog/semantics/distance.hpp>
-#include <runir/kr/datalog/semantics/generic_join.hpp>
-#include <runir/kr/datalog/semantics/min_distance.hpp>
-#include <runir/kr/datalog/semantics/operations.hpp>
+#include <runir/kr/relational/semantics/distance.hpp>
+#include <runir/kr/relational/semantics/generic_join.hpp>
+#include <runir/kr/relational/semantics/min_distance.hpp>
+#include <runir/kr/relational/semantics/operations.hpp>
 #include <span>
 #include <tuple>
 #include <type_traits>
@@ -38,7 +38,7 @@ namespace runir::kr::dl::semantics
 /// One n_distance in full evaluation: its edges and its heuristic, built at first use.
 struct FullDistanceFeature
 {
-    DistanceFeature<runir::kr::datalog::MinDistance<heuristics::ProjectionHeuristic>> edges;
+    DistanceFeature<runir::kr::relational::MinDistance<heuristics::ProjectionHeuristic>> edges;
     heuristics::ProjectionHeuristic heuristic;
 };
 
@@ -63,8 +63,8 @@ private:
     FeaturePositions m_distance_feature_positions;
     urd::Store<urd::sequence<KeyedFeature<DatalogFeature>>, urd::stable_refs> m_datalog_features;  ///< Stable references: callers keep the features they get.
     FeaturePositions m_datalog_feature_positions;
-    urd::Store<urd::sequence<runir::kr::datalog::GenericJoinWorkspace>> m_generic_join_workspaces;  ///< One per generic join plan.
-    runir::kr::datalog::Workspace m_database_workspace;
+    urd::Store<urd::sequence<runir::kr::relational::GenericJoinWorkspace>> m_generic_join_workspaces;  ///< One per generic join plan.
+    runir::kr::relational::Workspace m_database_workspace;
     /// A row's values, as evaluation encodes them (encode_object_row).
     urd::Store<urd::sequence<ygg::Value>> m_values;
 
@@ -96,7 +96,7 @@ public:
     EvaluationWorkspace() = default;
 
     // ponytail: linear scan over distinct plans; key by query index if features carry many generic joins.
-    auto& generic_join_workspace(const urd::data<runir::kr::datalog::GenericJoinPlan>& plan)
+    auto& generic_join_workspace(const urd::data<runir::kr::relational::GenericJoinPlan>& plan)
     {
         for (auto& workspace : m_generic_join_workspaces)
             if (workspace.matches(plan))

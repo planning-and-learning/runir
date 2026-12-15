@@ -17,6 +17,11 @@ void bind_module(nb::module_& m, RepositoryBinding& repository);
 void bind_program(nb::module_& m, RepositoryBinding& repository);
 void bind_rule(nb::module_& m, RepositoryBinding& repository);
 void bind_program_executor(nb::module_& m);
+void bind_conditions(nb::module_& m, RepositoryBinding& repository);
+void bind_effects(nb::module_& m, RepositoryBinding& repository);
+void bind_module_factory(nb::module_& m);
+void bind_parser(nb::module_& m);
+void bind_structural_termination(nb::module_& m);
 
 }  // namespace runir::kr::policy
 

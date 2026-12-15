@@ -15,6 +15,7 @@ from pyyggdrasil.execution import ExecutionContext
 
 from pyrunir.datasets import LiftedTaskSearchContext
 from pyrunir.kr import DomainContext, LiftedTaskContext, UndefinedSymbolError
+from pyrunir.kr import features
 from pyrunir.kr import policy
 from pyrunir.kr.policy.explore import Budget, Session, SessionOptions, Task, TaskValidation, Validation
 from pyrunir.kr.policy.explore.graph import distinguishing_atoms
@@ -132,7 +133,7 @@ def test_vertex_shows_registers_features_and_atoms(session: Session) -> None:
 
 def _carry_program(parser: Parser) -> tuple[DomainContext, policy.Program]:
     domain = DomainContext(parser.domain())
-    return domain, policy.dl.parse_program(PROGRAM, parser.domain(), domain.policy_repository)
+    return domain, policy.parse_program(PROGRAM, parser.domain(), domain.policy_repository)
 
 
 def test_search_from_a_start_state_continues_from_a_proof_graph_vertex(
@@ -158,10 +159,10 @@ def test_search_from_a_start_state_continues_from_a_proof_graph_vertex(
 def test_standalone_expressions_reference_registers_by_name(gripper_parser: Parser) -> None:
     domain, program = _carry_program(gripper_parser)
     module = program.entry_mod()
-    concept = policy.dl.parse_concept("(c_register selected)", gripper_parser.domain(), module, domain.policy_repository)
+    concept = features.dl.parse_concept("(c_register selected)", gripper_parser.domain(), module, domain.policy_repository)
     assert "selected" in str(concept)
     with pytest.raises(UndefinedSymbolError, match="missing"):
-        policy.dl.parse_concept("(c_register missing)", gripper_parser.domain(), module, domain.policy_repository)
+        features.dl.parse_concept("(c_register missing)", gripper_parser.domain(), module, domain.policy_repository)
 
 
 def test_validate_executes_and_proves_every_task(session: Session) -> None:

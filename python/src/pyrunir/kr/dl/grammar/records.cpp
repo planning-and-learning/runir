@@ -10,10 +10,10 @@
 #include <boost/mp11/algorithm.hpp>
 #include <nanobind/stl/variant.h>
 #include <nanobind/stl/vector.h>
-#include <runir/kr/dl/formatter.hpp>
-#include <runir/kr/dl/grammar/constructor_repository.hpp>
-#include <runir/kr/dl/grammar/formatter.hpp>
-#include <runir/kr/dl/record_view.hpp>
+#include <runir/kr/dl/syntax/formatter.hpp>
+#include <runir/kr/dl/syntax/grammar/constructor_repository.hpp>
+#include <runir/kr/dl/syntax/grammar/formatter.hpp>
+#include <runir/kr/dl/syntax/record_view.hpp>
 #include <runir/kr/dl/semantics/syntactic_complexity.hpp>
 #include <tyr/formalism/repository.hpp>
 #include <urd/python/bindings.hpp>

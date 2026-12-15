@@ -7,7 +7,7 @@
 #include "runir/kr/dl/semantics/evaluation_decl.hpp"
 
 #ifdef RUNIR_HEADER_INSTANTIATION
-#include "runir/kr/dl/semantics/detail/evaluation_impl.hpp"
+#include "runir/kr/dl/semantics/evaluation_impl.hpp"
 #endif
 
 #endif

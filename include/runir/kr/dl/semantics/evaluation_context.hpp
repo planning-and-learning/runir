@@ -7,7 +7,7 @@
 #include "runir/kr/dl/semantics/denotation_view.hpp"
 #include "runir/kr/dl/semantics/evaluation.hpp"
 
-#include <runir/kr/datalog/semantics/relation_view.hpp>
+#include <runir/kr/relational/semantics/relation_view.hpp>
 
 namespace runir::kr::dl::semantics
 {

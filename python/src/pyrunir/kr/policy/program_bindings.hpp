@@ -12,15 +12,15 @@
 #include <memory>
 #include <nanobind/stl/shared_ptr.h>
 #include <nanobind/stl/variant.h>
-#include <runir/kr/dl/repository.hpp>
-#include <runir/kr/policy/formatter.hpp>
-#include <runir/kr/policy/memory_state_data.hpp>
-#include <runir/kr/policy/memory_state_view.hpp>
-#include <runir/kr/policy/module_symbol_data.hpp>
-#include <runir/kr/policy/module_symbol_view.hpp>
-#include <runir/kr/policy/repository.hpp>
-#include <runir/kr/policy/rule_variant_data.hpp>
-#include <runir/kr/policy/rule_variant_view.hpp>
+#include <runir/kr/dl/syntax/repository.hpp>
+#include <runir/kr/policy/syntax/formatter.hpp>
+#include <runir/kr/policy/syntax/memory_state_data.hpp>
+#include <runir/kr/policy/syntax/memory_state_view.hpp>
+#include <runir/kr/policy/syntax/module_symbol_data.hpp>
+#include <runir/kr/policy/syntax/module_symbol_view.hpp>
+#include <runir/kr/policy/syntax/repository.hpp>
+#include <runir/kr/policy/syntax/rule_variant_data.hpp>
+#include <runir/kr/policy/syntax/rule_variant_view.hpp>
 #include <urd/python/bindings.hpp>
 #include <yggdrasil/python/bindings.hpp>
 
