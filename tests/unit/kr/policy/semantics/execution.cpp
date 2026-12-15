@@ -104,9 +104,13 @@ concept CallStackContract =
     IndexedControlView<kr::policy::CallStack, SharedView> && requires(urd::data<kr::policy::CallStack>& data, const SharedView& view) {
         data.index;
         data.module_state;
+        data.rule;
+        data.values;
         data.caller;
         view.index();
         view.module_state();
+        view.rule();
+        view.values();
         view.caller();
     };
 

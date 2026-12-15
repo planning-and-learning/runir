@@ -31,8 +31,8 @@ public:
     auto histories() const noexcept { return self().template member<&urd::record_of<V>::histories>(); }
 };
 
-/// Getters shared by the views of a call stack frame: the suspended activation (its memory state the one to return to)
-/// and its caller.
+/// Getters shared by the views of a call stack frame: the suspended activation (its memory state the one to return to),
+/// the call rule, its effect features' values at the call and its caller.
 template<typename V>
 struct urd::view_mixin<runir::kr::policy::CallStack, V>
 {
@@ -41,6 +41,10 @@ private:
 
 public:
     auto module_state() const noexcept { return self().template member<&urd::record_of<V>::module_state>(); }
+
+    auto rule() const noexcept { return self().template member<&urd::record_of<V>::rule>(); }
+
+    auto values() const noexcept { return self().template member<&urd::record_of<V>::values>(); }
 
     auto caller() const { return self().template member<&urd::record_of<V>::caller>(); }
 };

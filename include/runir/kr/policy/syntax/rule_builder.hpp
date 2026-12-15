@@ -164,6 +164,7 @@ struct builder<runir::kr::policy::Rule<runir::kr::policy::CallTag>, C>
         boost::mp11::mp_transform_q<boost::mp11::mp_bind_front<runir::kr::features::Feature>, runir::kr::dl::CategoryTags>,
         C>>>
         arguments;
+    urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>>> effects;
 
     static constexpr auto fields() noexcept
     {
@@ -171,7 +172,8 @@ struct builder<runir::kr::policy::Rule<runir::kr::policy::CallTag>, C>
                            urd::field<"target", &builder::target>,
                            urd::field<"conditions", &builder::conditions>,
                            urd::field<"callee", &builder::callee>,
-                           urd::field<"arguments", &builder::arguments>> {};
+                           urd::field<"arguments", &builder::arguments>,
+                           urd::field<"effects", &builder::effects>> {};
     }
 };
 

@@ -64,10 +64,17 @@ struct builder<runir::kr::policy::CallStack, C>
 {
     urd::key<runir::kr::policy::CallStack> index;
     urd::child<runir::kr::policy::ModuleState, C> module_state;
+    urd::child<runir::kr::policy::Rule<runir::kr::policy::CallTag>, ::runir::kr::policy::Repository> rule;
+    urd::child<runir::kr::dl::semantics::CallArguments, ::runir::kr::dl::semantics::DenotationRepository> values;
     std::optional<urd::child<runir::kr::policy::CallStack, C>> caller;
 
     static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"module_state", &builder::module_state>, urd::field<"caller", &builder::caller>> {}; }
+    {
+        return urd::Fields<urd::field<"module_state", &builder::module_state>,
+                           urd::field<"rule", &builder::rule>,
+                           urd::field<"values", &builder::values>,
+                           urd::field<"caller", &builder::caller>> {};
+    }
 };
 
 /// The builder of ProgramState: its record's members, each the counterpart of its record's.

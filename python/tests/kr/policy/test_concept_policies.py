@@ -21,7 +21,7 @@ from policy_execution_utils import (
     for_each_successor,
     initial_node,
     initial_program_state,
-    make_dl_context,
+    make_state_context,
     make_environment,
     make_expander,
 )
@@ -196,20 +196,20 @@ def test_feature_complexity_uses_the_shared_dl_language() -> None:
 
 
 def check_loaded_features(
-    module: policy.Module, dl_context: GroundStateEvaluationContext | LiftedStateEvaluationContext
+    module: policy.Module, state_context: GroundStateEvaluationContext | LiftedStateEvaluationContext
 ) -> None:
     """Check the features of the gripper program after loading the selected balls."""
     numericals = {feature.variant().symbol(): feature for feature in module.numerical_features()}
-    assert policy.evaluate(numericals["selected_count"], dl_context).value() == 1
-    assert policy.evaluate(numericals["carried_count"], dl_context).value() == 0
+    assert policy.evaluate(numericals["selected_count"], state_context).value() == 1
+    assert policy.evaluate(numericals["carried_count"], state_context).value() == 0
     (query,) = module.query_features()
-    relation = policy.evaluate(query, dl_context)
+    relation = policy.evaluate(query, state_context)
     assert relation.arity() == 2
     rows = {values(row) for row in relation.rows()}
     assert len(rows) == 2
     assert len({ball for ball, _ in rows}) == 2
     robot = next(feature for feature in module.concept_features() if feature.variant().symbol() == "robot")
-    assert {room for _, room in rows} == {int(room.index()) for room in policy.evaluate(robot, dl_context).views()}
+    assert {room for _, room in rows} == {int(room.index()) for room in policy.evaluate(robot, state_context).views()}
 
 
 def check_history_tables(initial: ProgramState, loaded: ProgramState) -> None:
@@ -244,14 +244,14 @@ def test_histories_evaluation_and_owned_views(kind: str) -> None:
     assert loaded != initial
     assert loaded.module_state().memory_state().name() == "pick"
     environment = make_environment(context, program)
-    dl_context = make_dl_context(environment, loaded)
-    check_loaded_features(loaded.module_state().mod(), dl_context)
+    state_context = make_state_context(environment, loaded)
+    check_loaded_features(loaded.module_state().mod(), state_context)
     assert len(collect_steps(context, program, loaded)) == 2
     histories = loaded.module_state().histories()
     counts = [len(history.views()) for history in histories.concepts()]
     assert sum(counts) == 1
     check_history_tables(initial, loaded)
-    del context, program, environment, dl_context, expander, initial, loaded, step
+    del context, program, environment, state_context, expander, initial, loaded, step
     gc.collect()
     assert [len(history.views()) for history in histories.concepts()] == counts
 

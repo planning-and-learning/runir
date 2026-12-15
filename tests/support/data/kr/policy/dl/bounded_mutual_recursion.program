@@ -1,0 +1,21 @@
+(:program
+    (:entry root)
+    (:module
+        (:symbol root) (:arguments) (:registers)
+        (:entry m0) (:memory m0 m1 m2)
+        (:features (:numerical (:symbol held) (:expression (n_count (r_atomic_state "carry")))))
+        (:rules
+            (:rule (:symbol drop) (:expression
+                (:source-memory m0) (:target-memory m1)
+                (:policy (:conditions) (:effects (decreases held)))))
+            (:rule (:symbol to_leaf) (:expression
+                (:source-memory m1) (:target-memory m2)
+                (:call (:conditions) (:callee leaf) (:arguments) (:effects))))))
+    (:module
+        (:symbol leaf) (:arguments) (:registers)
+        (:entry m0) (:memory m0 m1)
+        (:features (:numerical (:symbol held) (:expression (n_count (r_atomic_state "carry")))))
+        (:rules
+            (:rule (:symbol to_root) (:expression
+                (:source-memory m0) (:target-memory m1)
+                (:call (:conditions) (:callee root) (:arguments) (:effects)))))))

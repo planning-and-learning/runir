@@ -236,7 +236,7 @@ constexpr auto do_rule_def =
     context("action rule")[keyword("(:do") > conditions_section > action_section > arguments_expression_section > effects_section > lit(")")];
 constexpr auto action_rule_def =
     context("query action rule")[keyword("(:action") > conditions_section > action_section > query_feature_section_def > effects_section > lit(")")];
-constexpr auto call_rule_def = context("call rule")[keyword("(:call") > conditions_section > callee_section > arguments_expression_section > lit(")")];
+constexpr auto call_rule_def = context("call rule")[keyword("(:call") > conditions_section > callee_section > arguments_expression_section > effects_section > lit(")")];
 constexpr auto backtrack_rule_def = context("backtrack rule")[keyword("(:backtrack") > conditions_section > lit(")")];
 constexpr auto argument_object_def = context("action argument")[(lit("(") >> keyword(":argument")) > identifier > lit(")")];
 constexpr auto register_object_def = concept_register_section_def;

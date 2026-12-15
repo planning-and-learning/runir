@@ -75,6 +75,7 @@ concept ExecutionStorageConcept = requires(Storage& storage,
                                            StorageStateView<Storage> state,
                                            ModuleView module_,
                                            MemoryStateView memory,
+                                           RuleView<CallTag> call_rule,
                                            ModuleStateView module_state,
                                            urd::data<runir::kr::dl::semantics::RegisterValues>& registers,
                                            runir::kr::dl::semantics::RegisterValuesView saved_registers,
@@ -96,7 +97,7 @@ concept ExecutionStorageConcept = requires(Storage& storage,
     { storage.store(planning_state, module_, memory, storage.registers(registers), arguments, histories, caller) } -> std::same_as<StorageStoredState<Storage>>;
     { storage.store(initial, module_, memory, saved_registers, arguments, histories, caller) } -> std::same_as<StorageStoredState<Storage>>;
     { storage.store(initial, module_state, caller) } -> std::same_as<StorageStoredState<Storage>>;
-    { storage.save_caller(state, memory) } -> std::same_as<CallStackView>;
+    { storage.save_caller(state, memory, call_rule, arguments) } -> std::same_as<CallStackView>;
     { storage.materialize(state) } -> std::same_as<ProgramStateView<Kind>>;
     { storage.successor(planning_actions, binding) } -> std::same_as<typename Storage::PlanningNode>;
     { storage.successor(planning_actions, borrowed_binding) } -> std::same_as<typename Storage::PlanningNode>;
@@ -172,13 +173,16 @@ public:
 
     ProgramStateView<Kind> materialize(ProgramStateView<Kind> state) { return state; }
 
-    /// The caller's frame: its activation, returning to `return_state`, and its own caller.
-    CallStackView save_caller(ProgramStateView<Kind> state, MemoryStateView return_state)
+    /// The caller's frame: its activation, returning to `return_state`, the call rule and its effect features' values
+    /// at the call, and its own caller.
+    CallStackView save_caller(ProgramStateView<Kind> state, MemoryStateView return_state, RuleView<CallTag> rule, runir::kr::dl::semantics::CallArgumentsView values)
     {
         const auto current = state.module_state();
         auto& builder = m_context->control_builder;
         auto frame = builder.template checkout<CallStack>();
         frame->module_state = activation(current.mod(), return_state, current.registers(), current.arguments(), current.histories());
+        frame->rule = rule;
+        frame->values = values;
         if (const auto caller = state.call_stack(); caller.has_value())
             frame->caller.emplace() = caller->index();
         return m_context->control_repository->insert(*frame, builder).first;
@@ -330,8 +334,9 @@ public:
     ProgramStateView<Kind> materialize(ProgramStateBuilderView<Kind> state)
     { return m_context->execution_repository->insert(state, m_context->execution_builder).first; }
 
-    /// The caller's frame, interned: its activation, returning to `return_state`, and its own caller.
-    CallStackView save_caller(ProgramStateBuilderView<Kind> state, MemoryStateView return_state)
+    /// The caller's frame, interned: its activation, returning to `return_state`, the call rule and its effect features'
+    /// values at the call, and its own caller.
+    CallStackView save_caller(ProgramStateBuilderView<Kind> state, MemoryStateView return_state, RuleView<CallTag> rule, runir::kr::dl::semantics::CallArgumentsView values)
     {
         auto frame = m_frames.make_shared();
         urd::visit_view(state.module_state(),
@@ -344,6 +349,8 @@ public:
                                              activation.arguments(),
                                              urd::interned_view(activation.histories()));
                         });
+        frame->rule = rule;
+        frame->values = values;
         frame->caller.reset();
         if (const auto caller = call_stack(state); caller.has_value())
             frame->caller.emplace() = caller->index();

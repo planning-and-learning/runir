@@ -8,7 +8,7 @@ from typing import TypeAlias, TypeVar
 
 import pytest
 from policy_execution_utils import (
-    DlContext,
+    StateContext,
     EvaluationEnvironment,
     ExecutionStep,
     Expander,
@@ -17,7 +17,7 @@ from policy_execution_utils import (
     collect_steps,
     initial_node,
     initial_program_state,
-    make_dl_context,
+    make_state_context,
     make_environment,
     make_expander,
 )
@@ -297,15 +297,15 @@ def test_query_relation_preserves_rows_column_order_nullary_truth_and_lifetimes(
     task_context, program, expander, state, environment = _runtime(kind)
     features = {feature.variant().symbol(): feature for feature in program.entry_mod().query_features()}
 
-    dl_context = make_dl_context(environment, state)
-    relation = policy.evaluate(features["selected"], dl_context)
+    state_context = make_state_context(environment, state)
+    relation = policy.evaluate(features["selected"], state_context)
     assert isinstance(relation, formalism.RelationSchema)
-    assert relation == semantics.evaluate(features["selected"].variant().feature(), dl_context)
+    assert relation == semantics.evaluate(features["selected"].variant().feature(), state_context)
     assert len(relation.rows()) == 2
     assert relation.arity() == 2
     assert len(relation.columns()) == 2
-    assert relation == policy.evaluate(features["selected"], dl_context)
-    assert len({relation, policy.evaluate(features["selected"], dl_context)}) == 1
+    assert relation == policy.evaluate(features["selected"], state_context)
+    assert len({relation, policy.evaluate(features["selected"], state_context)}) == 1
     assert all(isinstance(row, formalism.RowSchema) and len(row.values()) == 2 for row in relation.rows())
     rows = {_ints(values(row)) for row in relation.rows()}
     objects = task_context.dl_denotation_repository
@@ -319,15 +319,15 @@ def test_query_relation_preserves_rows_column_order_nullary_truth_and_lifetimes(
         relation.row(len(relation.rows()))
     with pytest.raises(IndexError):
         relation.row(0).get(relation.arity())
-    assert {values(row) for row in policy.evaluate(features["reversed"], dl_context).rows()} == {
+    assert {values(row) for row in policy.evaluate(features["reversed"], state_context).rows()} == {
         (target, source) for source, target in rows
     }
-    truth = policy.evaluate(features["truth"], dl_context)
-    empty = policy.evaluate(features["empty"], dl_context)
+    truth = policy.evaluate(features["truth"], state_context)
+    empty = policy.evaluate(features["empty"], state_context)
     assert truth.arity() == empty.arity() == 0
     assert [values(row) for row in truth.rows()] == [()]
     assert not empty.rows()
-    assert {values(row) for row in policy.evaluate(features["selected"], dl_context).rows()} == rows
+    assert {values(row) for row in policy.evaluate(features["selected"], state_context).rows()} == rows
     assert {values(row) for row in relation.rows()} == rows
 
     steps = collect_steps(expander, state)
@@ -346,8 +346,8 @@ def test_query_relation_preserves_rows_column_order_nullary_truth_and_lifetimes(
     del relation, truth, empty
     state = good_step.target
     environment.reset_source()
-    dl_context = make_dl_context(environment, state)
-    relation = policy.evaluate(features["selected"], dl_context)
+    state_context = make_state_context(environment, state)
+    relation = policy.evaluate(features["selected"], state_context)
     assert len(relation.rows()) == 1
     new_rows = {values(row) for row in relation.rows()}
     row = relation.row(0)
@@ -358,7 +358,7 @@ def test_query_relation_preserves_rows_column_order_nullary_truth_and_lifetimes(
         good_step,
         features,
         environment,
-        dl_context,
+        state_context,
         state,
         expander,
         program,
@@ -382,7 +382,7 @@ def _retained(
     storage = semantics.EvaluationStorage(repository)
     arguments = state.module_state().arguments()
     registers = state.module_state().registers()
-    context: DlContext
+    context: StateContext
     if isinstance(state, policy.ProgramStateGround):
         context = semantics.GroundStateEvaluationContext(
             state.state().unpack(),
@@ -505,9 +505,9 @@ def test_static_query_role_closure_query_composition(kind: str) -> None:
     task_context, program, expander, state, environment = _runtime(kind, _program(query=closure))
     features = {feature.variant().symbol(): feature for feature in program.entry_mod().query_features()}
 
-    dl_context = make_dl_context(environment, state)
-    edges = {values(row) for row in policy.evaluate(features["edges"], dl_context).rows()}
-    rows = {values(row) for row in policy.evaluate(features["selected"], dl_context).rows()}
+    state_context = make_state_context(environment, state)
+    edges = {values(row) for row in policy.evaluate(features["edges"], state_context).rows()}
+    rows = {values(row) for row in policy.evaluate(features["selected"], state_context).rows()}
     assert len(edges) == 3
     assert len(rows) == 4
     assert rows == edges | {(source, target) for source, middle in edges for other, target in edges if middle == other}
@@ -518,8 +518,8 @@ def test_static_query_role_closure_query_composition(kind: str) -> None:
     assert step is not None
     state = step.target
     environment.reset_source()
-    dl_context = make_dl_context(environment, state)
-    assert {values(row) for row in policy.evaluate(features["selected"], dl_context).rows()} == rows
+    state_context = make_state_context(environment, state)
+    assert {values(row) for row in policy.evaluate(features["selected"], state_context).rows()} == rows
 
 
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
@@ -530,7 +530,7 @@ def test_query_features_follow_module_arguments_and_registers_in_the_same_state(
         (:features (:concept (:symbol candidates) (:expression (c_atomic_state "candidate"))))
         (:rules (:rule (:symbol enter) (:expression
           (:source-memory m0) (:target-memory m1)
-          (:call (:conditions) (:callee child) (:arguments candidates))))))
+          (:call (:conditions) (:callee child) (:arguments candidates) (:effects))))))
       (:module (:symbol child) (:arguments (:concept X)) (:registers (:concept selected))
         (:entry m0) (:memory m0 m1)
         (:features
@@ -557,11 +557,11 @@ def test_query_features_follow_module_arguments_and_registers_in_the_same_state(
     for position in (0, 1, 0):
         state = choices[position]
         environment.reset_source()
-        dl_context = make_dl_context(environment, state)
-        assert {values(row) for row in policy.evaluate(features["argument"], dl_context).rows()} == all_candidates
-        selected = policy.evaluate(features["register"], dl_context)
+        state_context = make_state_context(environment, state)
+        assert {values(row) for row in policy.evaluate(features["argument"], state_context).rows()} == all_candidates
+        selected = policy.evaluate(features["register"], state_context)
         assert tuple(values(row) for row in selected.rows()) == expected[position]
-        intersection = policy.evaluate(features["intersection"], dl_context)
+        intersection = policy.evaluate(features["intersection"], state_context)
         assert tuple(values(row) for row in intersection.rows()) == expected[position]
         snapshots.append(tuple(_ints(values(row)) for row in selected.rows()))
         del selected, intersection

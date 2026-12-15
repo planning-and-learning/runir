@@ -162,6 +162,42 @@ Both rules may have empty conditions; a Policy rule may have empty effects. Stru
 Policy rule's unmentioned features as unconstrained and every feature of a Control rule as unchanged: a cycle of
 Control rules alone never terminates.
 
+.. _call-rules:
+
+Call rules
+----------
+
+A Call rule starts another module, its callee, with the given arguments and fresh registers at the callee's entry
+memory. The callee returns when none of its rules applies, and the caller continues at the rule's target memory with
+the planning state the callee reached. The effects span the call to the return:
+
+.. code:: lisp
+
+   (:rule (:symbol deliver_one)
+     (:expression
+       (:source-memory m0) (:target-memory m0)
+       (:call (:conditions (greater_zero packages_left)) (:callee deliver) (:arguments)
+              (:effects (decreases packages_left)))))
+
+- **Execution.** At the call the caller's frame keeps the values of the effects' features. At the return they are
+  evaluated again in the caller's activation (its registers and arguments are untouched by the call) and compared. A
+  violated effect fails the return, as an action's violated effects reject it.
+- **Structural termination of a module** models a Call rule like a Policy rule with the same conditions and effects:
+  its unmentioned features are unconstrained.
+- **Structural termination of a program** holds when every module terminates and its recursion is bounded. An infinite
+  run either stays at some call depth infinitely often, so one activation takes infinitely many of its own steps (a
+  returned call is one step), which the module analysis excludes; or its call stack grows without bound, an infinite
+  chain of calls that do not return.
+- **Bounded recursion.** The program is one qualitative policy: every module's memory states and rules, over the
+  features of all modules (one interned feature is one feature; a rule leaves another module's features
+  unconstrained), and per call a descend rule from the call's source memory to the callee's entry memory, under the
+  call's conditions. A descend rule keeps every feature unchanged, as the callee starts in the caller's state, except
+  the features that read a register or an argument: their values differ between activations. A chain of calls that
+  never return is an infinite path through descend rules. The incomplete elimination runs on this policy; the calls
+  whose descend rules it does not remove are reported (``recursive_call_rules``, with the calls of an unknown callee),
+  and the program's status is ``UNKNOWN``, unless a module is ``NON_TERMINATING``. The program policy holds at most 64
+  features.
+
 .. _backtrack-rules:
 
 Backtrack rules

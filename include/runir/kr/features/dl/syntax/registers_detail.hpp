@@ -66,6 +66,43 @@ bool references_register(const Value& value, runir::kr::dl::RegisterIdentifier<C
         return false;
 }
 
+/// Whether a record is an indexical constructor: a register or an argument, of any category.
+template<typename T>
+inline constexpr bool is_indexical_record = false;
+template<template<typename, typename> class Record, typename Family>
+inline constexpr bool is_indexical_record<Record<Family, runir::kr::dl::RegisterTag>> = true;
+template<template<typename, typename> class Record, typename Family, typename Category>
+inline constexpr bool is_indexical_record<Record<Family, runir::kr::dl::ArgumentTag<Category>>> = true;
+
+template<typename V>
+inline constexpr bool is_indexical_view = false;
+template<typename T, typename... Rest>
+inline constexpr bool is_indexical_view<urd::index_view<T, Rest...>> = is_indexical_record<T>;
+
+template<typename Value>
+bool references_indexical(const Value& value)
+{
+    if constexpr (is_indexical_view<Value>)
+        return true;
+    else if constexpr (is_variant<Value>)
+        return std::visit([](const auto& child) { return references_indexical(child); }, value);
+    else if constexpr (RecordView<Value>)
+    {
+        auto result = false;
+        urd::for_each_field<urd::record_of<Value>>([&]<typename F>() { result = result || references_indexical(value.template member<F::member>()); });
+        return result;
+    }
+    else if constexpr (ChildRange<Value>)
+    {
+        for (const auto& child : value)
+            if (references_indexical(child))
+                return true;
+        return false;
+    }
+    else
+        return false;
+}
+
 }  // namespace runir::kr::features::dl::detail
 
 #endif

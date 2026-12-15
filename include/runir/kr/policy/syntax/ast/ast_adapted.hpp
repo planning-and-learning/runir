@@ -26,7 +26,7 @@ BOOST_FUSION_ADAPT_STRUCT(runir::kr::policy::ast::PolicyRule, conditions, effect
 BOOST_FUSION_ADAPT_STRUCT(runir::kr::policy::ast::ControlRule, conditions)
 BOOST_FUSION_ADAPT_STRUCT(runir::kr::policy::ast::DoRule, conditions, action, arguments, effects)
 BOOST_FUSION_ADAPT_STRUCT(runir::kr::policy::ast::ActionRule, conditions, action, query_feature, effects)
-BOOST_FUSION_ADAPT_STRUCT(runir::kr::policy::ast::CallRule, conditions, callee, arguments)
+BOOST_FUSION_ADAPT_STRUCT(runir::kr::policy::ast::CallRule, conditions, callee, arguments, effects)
 BOOST_FUSION_ADAPT_STRUCT(runir::kr::policy::ast::BacktrackRule, conditions)
 BOOST_FUSION_ADAPT_STRUCT(runir::kr::policy::ast::ArgumentObject, name)
 BOOST_FUSION_ADAPT_STRUCT(runir::kr::policy::ast::RegisterObject, name)

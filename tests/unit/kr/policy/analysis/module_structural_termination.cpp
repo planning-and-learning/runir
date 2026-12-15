@@ -271,7 +271,7 @@ TEST(RunirTests, PolicyStructuralTerminationActionRulesUseEffectOverapproximatio
     (:rules
       (:rule (:symbol invoke)
         (:expression (:source-memory start) (:target-memory done)
-          (:call (:conditions) (:callee worker) (:arguments))
+          (:call (:conditions) (:callee worker) (:arguments) (:effects))
         )
       )
     )
@@ -655,25 +655,67 @@ TEST(RunirTests, PolicyStructuralTerminationAcyclicProgramCallsAreTerminating)
     EXPECT_TRUE(result.recursive_call_rules.empty());
 }
 
-TEST(RunirTests, PolicyStructuralTerminationRecursiveProgramCallsAreNotTerminating)
+TEST(RunirTests, PolicyStructuralTerminationRecursiveProgramCallsAreUnknown)
 {
     const auto domain = benchmark_path("classical/tests/gripper/domain.pddl");
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
     auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
     auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
-    // Each module is locally acyclic, so per-module structural termination is
-    // insufficient. The program-level call graph root -> leaf -> root is a
-    // recursive module cycle and is conservatively rejected.
+    // Each module is locally acyclic, so per-module structural termination is insufficient. The program-level call
+    // graph root -> leaf -> root is a recursive module cycle, and no measure (the modules have no features) bounds it.
     const auto program = kr::policy::parse_program(read_fixture("kr/policy/dl/recursive_calls.program"), planning_task.domain().domain(), *repository);
 
     const auto result = kr::policy::structural_termination(program);
 
-    ASSERT_FALSE(result.is_terminating());
+    EXPECT_EQ(result.status, kr::policy::StructuralTerminationStatus::UNKNOWN);
     EXPECT_EQ(result.module_results.size(), 2);
     ASSERT_FALSE(result.recursive_call_rules.empty());
     EXPECT_TRUE(result.module_results[0].is_terminating());
     EXPECT_TRUE(result.module_results[1].is_terminating());
+}
+
+namespace
+{
+
+auto program_termination(const std::string& fixture)
+{
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
+    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
+    const auto program = kr::policy::parse_program(read_fixture(fixture), planning_domain.domain(), *repository);
+    auto symbols = urd::Store<urd::sequence<std::string>> {};
+    const auto result = kr::policy::structural_termination(program);
+    for (const auto& rule : result.recursive_call_rules)
+        symbols.emplace_back(rule.symbol());
+    return std::pair(result.status, symbols);
+}
+
+}  // namespace
+
+TEST(RunirTests, PolicyStructuralTerminationRecursionDecreasingAMeasureIsTerminating)
+{
+    // root decreases `held` on the way from its entry to its recursive call: the call depth is bounded by `held`.
+    const auto [status, recursive] = program_termination("kr/policy/dl/bounded_recursion.program");
+    EXPECT_EQ(status, kr::policy::StructuralTerminationStatus::TERMINATING);
+    EXPECT_TRUE(recursive.empty());
+}
+
+TEST(RunirTests, PolicyStructuralTerminationRecursionWithoutMeasureIsUnknown)
+{
+    // The step before the recursive call may change `held` arbitrarily: no measure bounds the call depth.
+    const auto [status, recursive] = program_termination("kr/policy/dl/unbounded_recursion.program");
+    EXPECT_EQ(status, kr::policy::StructuralTerminationStatus::UNKNOWN);
+    EXPECT_EQ(recursive, (urd::Store<urd::sequence<std::string>> { "recurse" }));
+}
+
+TEST(RunirTests, PolicyStructuralTerminationMutualRecursionDecreasingASharedMeasureIsTerminating)
+{
+    // root -> leaf -> root: root decreases `held`, a feature of both modules, before calling leaf; leaf calls root at
+    // once, leaving it unchanged.
+    const auto [status, recursive] = program_termination("kr/policy/dl/bounded_mutual_recursion.program");
+    EXPECT_EQ(status, kr::policy::StructuralTerminationStatus::TERMINATING);
+    EXPECT_TRUE(recursive.empty());
 }
 
 TEST(RunirTests, PolicyStructuralTerminationPreservesCallLabelsAndOrder)

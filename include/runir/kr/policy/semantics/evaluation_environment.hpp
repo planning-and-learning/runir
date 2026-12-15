@@ -146,21 +146,21 @@ public:
     /// Contexts borrow stored register and argument data. Cache invalidation remains explicit. A state of another
     /// program is rejected by select_source (its module is not one of the program's).
     template<urd::ViewOf<ProgramState<Kind>> S>
-    auto make_dl_context(S state)
+    auto make_state_context(S state)
     {
         if (&state.context() != m_execution_repository)
             throw std::invalid_argument("EvaluationEnvironment requires an execution state from the selected task.");
         select_source(state);
         const auto planning = planning_state(state);
         return urd::visit_view(state.module_state(),
-                               [&](const auto& activation) { return make_dl_context(planning, activation.arguments(), activation.registers()); });
+                               [&](const auto& activation) { return make_state_context(planning, activation.arguments(), activation.registers()); });
     }
 
     /// Over a planning state, its module's arguments and registers, each as read (a view, or a state builder's child).
     template<tyr::planning::StateBuilderViewConcept<Kind> S,
              urd::ReadsAs<runir::kr::dl::semantics::CallArguments> A,
              urd::ReadsAs<runir::kr::dl::semantics::RegisterValues> R>
-    auto make_dl_context(S state, const A& arguments, const R& registers)
+    auto make_state_context(S state, const A& arguments, const R& registers)
     {
         using StateDlContext = runir::kr::dl::semantics::StateEvaluationContext<Kind, S>;
         auto context = StateDlContext(std::move(state), *m_dl_builder, m_dl_storage, urd::interned_view(arguments), registers);
@@ -187,14 +187,14 @@ public:
              urd::ReadsAs<runir::kr::dl::semantics::CallArguments> A,
              urd::ReadsAs<runir::kr::dl::semantics::RegisterValues> R,
              urd::ReadsAs<runir::kr::dl::semantics::RegisterValues> T>
-    auto make_dl_transition_context(S source_state, U target_state, const A& read_arguments, const R& source_registers, const T& target_registers)
+    auto make_transition_context(S source_state, U target_state, const A& read_arguments, const R& source_registers, const T& target_registers)
     {
         const auto arguments = urd::interned_view(read_arguments);
         auto source =
             runir::kr::dl::semantics::StateEvaluationContext<Kind, S>(std::move(source_state), *m_dl_builder, m_dl_storage, arguments, source_registers);
         auto target =
             runir::kr::dl::semantics::StateEvaluationContext<Kind, U>(std::move(target_state), *m_dl_builder, m_dl_target_storage, arguments, target_registers);
-        return runir::kr::policy::make_evaluation_transition_context<Kind>(current_policy().make_source_context(std::move(source)),
+        return runir::kr::policy::make_transition_evaluation_context<Kind>(current_policy().make_source_context(std::move(source)),
                                                                       current_policy().make_target_context(std::move(target)));
     }
 };

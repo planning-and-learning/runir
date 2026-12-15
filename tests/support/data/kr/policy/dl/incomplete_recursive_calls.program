@@ -13,7 +13,7 @@
                     (:expression
                         (:source-memory m0)
                         (:target-memory m1)
-                        (:call (:conditions) (:callee leaf) (:arguments))
+                        (:call (:conditions) (:callee leaf) (:arguments) (:effects))
                     )
                 )
             )
@@ -31,7 +31,7 @@
                     (:expression
                         (:source-memory m0)
                         (:target-memory m1)
-                        (:call (:conditions) (:callee root) (:arguments))
+                        (:call (:conditions) (:callee root) (:arguments) (:effects))
                     )
                 )
             )

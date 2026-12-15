@@ -182,7 +182,7 @@ _NAMED_QUERY_PROGRAM = """(:program (:entry root)
     (:rules
       (:rule (:symbol call) (:expression
         (:source-memory m0) (:target-memory m1)
-        (:call (:conditions) (:callee worker) (:arguments candidates))))))
+        (:call (:conditions) (:callee worker) (:arguments candidates) (:effects))))))
   (:module (:symbol worker) (:arguments (:concept X)) (:registers (:role R))
     (:entry m0) (:memory m0)
     (:features

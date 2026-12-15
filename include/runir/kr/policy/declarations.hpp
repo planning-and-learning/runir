@@ -7,7 +7,6 @@
 #include "runir/kr/declarations.hpp"
 #include "runir/kr/dl/declarations.hpp"
 #include "runir/kr/dl/semantics/declarations.hpp"
-#include "runir/kr/dl/semantics/register_values_view_concepts.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/classifier/declarations.hpp"
 
@@ -17,7 +16,6 @@
 #include <memory>
 #include <string_view>
 #include <tyr/planning/declarations.hpp>
-#include <tyr/planning/states/state_view_concepts.hpp>
 #include <type_traits>
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/flat_containers_decl.hpp>
@@ -26,12 +24,6 @@
 
 namespace runir::kr::policy
 {
-
-/// The source and target state contexts of a transition (transition_evaluation_context.hpp).
-template<tyr::TaskKind Kind,
-         tyr::planning::StateBuilderViewConcept<Kind> S = tyr::planning::SharedStateBuilderView<Kind>,
-         runir::kr::dl::semantics::RegisterValuesViewConcept R = runir::kr::dl::semantics::RegisterValuesView>
-class TransitionEvaluationContext;
 
 // Observations of features in conditions and effects
 
@@ -323,10 +315,10 @@ concept RuleKind = BindingRuleKind<T> || std::same_as<T, PolicyTag> || std::same
 template<typename T>
 concept TransitionRuleKind = RuleKind<T> && !std::same_as<T, BacktrackTag>;
 
-/// A rule with effects: the binding rules, Policy, Do, Action and Crule.
+/// A rule with effects: the binding rules, Policy, Do, Action, Call (from the call to the return) and Crule.
 template<typename T>
-concept EffectRuleKind =
-    BindingRuleKind<T> || std::same_as<T, PolicyTag> || std::same_as<T, DoTag> || std::same_as<T, ActionTag> || std::same_as<T, CruleTag>;
+concept EffectRuleKind = BindingRuleKind<T> || std::same_as<T, PolicyTag> || std::same_as<T, DoTag> || std::same_as<T, ActionTag>
+                         || std::same_as<T, CallTag> || std::same_as<T, CruleTag>;
 
 /// DL category bound by a rule tag.
 template<BindingRuleKind Tag>

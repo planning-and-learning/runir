@@ -99,8 +99,10 @@ static_assert(TransitionRuleContract<Action> && requires(urd::data<Entity<Action
 static_assert(TransitionRuleContract<Call> && requires(urd::data<Entity<Call>>& data, const View<Call>& view) {
     data.callee;
     data.arguments;
+    data.effects;
     view.callee();
     view.arguments();
+    view.effects();
 });
 
 }  // namespace

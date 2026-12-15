@@ -9,9 +9,13 @@
 #include "runir/kr/policy/syntax/program_data.hpp"
 #include "runir/kr/policy/syntax/module_symbol_view.hpp"
 
+#include <algorithm>
 #include <cstddef>
 #include <optional>
+#include <ranges>
 #include <tuple>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/formalism/declarations.hpp>
 
@@ -44,6 +48,19 @@ public:
             if (module_.symbol() == symbol)
                 return std::optional<Module>(module_);
         return std::optional<Module>();
+    }
+
+    /// The features of a tag of all modules, each once (one interned record), in the order the modules first name them.
+    template<typename FeatureTag>
+    [[nodiscard]] auto features() const
+    {
+        using Feature = std::ranges::range_value_t<decltype(entry_mod().template features<FeatureTag>())>;
+        auto result = urd::Store<urd::sequence<Feature>> {};
+        for (auto module_ : modules())
+            for (auto feature : module_.template features<FeatureTag>())
+                if (std::ranges::find(result, feature) == result.end())
+                    result.push_back(feature);
+        return result;
     }
 
     static constexpr auto functions() noexcept

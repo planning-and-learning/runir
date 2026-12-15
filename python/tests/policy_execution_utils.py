@@ -20,7 +20,7 @@ EvaluationEnvironment: TypeAlias = policy.GroundEvaluationEnvironment | policy.L
 ExecutionStep: TypeAlias = policy.GroundProgramExecutionStep | policy.LiftedProgramExecutionStep
 Outcome: TypeAlias = ExecutionStep | policy.ConceptChoice | policy.RoleChoice
 PlanningState: TypeAlias = ground.StateBuilderView | lifted.StateBuilderView
-DlContext: TypeAlias = semantics.GroundStateEvaluationContext | semantics.LiftedStateEvaluationContext
+StateContext: TypeAlias = semantics.GroundStateEvaluationContext | semantics.LiftedStateEvaluationContext
 
 
 def initial_node(task_context: TaskContext) -> ground.OwnedNodeBuilderView | lifted.OwnedNodeBuilderView:
@@ -54,13 +54,13 @@ def initial_program_state(expander: Expander, state: PlanningState) -> ProgramSt
     return expander.initial_state(state)
 
 
-def make_dl_context(environment: EvaluationEnvironment, state: ProgramState) -> DlContext:
+def make_state_context(environment: EvaluationEnvironment, state: ProgramState) -> StateContext:
     """Return the description-logic evaluation context of `state` in `environment`."""
     if isinstance(environment, policy.GroundEvaluationEnvironment):
         assert isinstance(state, policy.ProgramStateGround)
-        return environment.make_dl_context(state)
+        return environment.make_state_context(state)
     assert isinstance(state, policy.ProgramStateLifted)
-    return environment.make_dl_context(state)
+    return environment.make_state_context(state)
 
 
 def for_each_successor(

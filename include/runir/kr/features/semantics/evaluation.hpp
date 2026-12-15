@@ -4,6 +4,7 @@
 #ifndef RUNIR_KR_FEATURES_SEMANTICS_EVALUATION_HPP_
 #define RUNIR_KR_FEATURES_SEMANTICS_EVALUATION_HPP_
 
+#include "runir/kr/features/semantics/state_evaluation_context.hpp"
 #include "runir/kr/dl/semantics/evaluation_context.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/features/syntax/feature_view.hpp"
@@ -13,7 +14,7 @@
 namespace runir::kr::features
 {
 
-template<tyr::TaskKind Kind, runir::kr::features::FeatureTag FeatureTag, typename C, runir::kr::dl::semantics::EvaluationContextConcept<Kind> Context>
+template<tyr::TaskKind Kind, runir::kr::features::FeatureTag FeatureTag, typename C, runir::kr::features::StateEvaluationContextConcept<Kind> Context>
 auto evaluate(urd::index_view<Feature<FeatureTag>, C> feature, Context& context)
 {
     return std::visit([&](auto child) { return evaluate<Kind>(child, context); }, feature.variant());

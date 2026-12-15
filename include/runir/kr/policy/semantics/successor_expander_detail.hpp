@@ -180,23 +180,23 @@ struct RuleEvaluationContext<Kind, Storage, PlanningState, EvaluationPolicy>
     PlanningState planning_state;
 
     template<urd::ViewOf<policy::ProgramState<Kind>> State>
-    auto make_dl_context(State state)
+    auto make_state_context(State state)
     {
         environment->select_source(state);
         return urd::visit_view(state.module_state(),
-                               [&](const auto& module_) { return environment->make_dl_context(planning_state, module_.arguments(), module_.registers()); });
+                               [&](const auto& module_) { return environment->make_state_context(planning_state, module_.arguments(), module_.registers()); });
     }
 
     /// From this context's planning state to a candidate's (its storage's successor: of another state type, where this
     /// one is registered and the storage builds its successors).
     template<urd::ViewOf<policy::ProgramState<Kind>> State, typename Candidate, ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
-    auto make_dl_transition_context(State state, const policy::LabeledNode<Kind, Candidate, Binding>& candidate)
+    auto make_transition_context(State state, const policy::LabeledNode<Kind, Candidate, Binding>& candidate)
     {
         environment->select_source(state);
         return urd::visit_view(state.module_state(),
                                [&](const auto& module_)
                                {
-                                   return environment->make_dl_transition_context(planning_state,
+                                   return environment->make_transition_context(planning_state,
                                                                                   candidate.node().state().unpack(),
                                                                                   module_.arguments(),
                                                                                   module_.registers(),
@@ -218,7 +218,7 @@ struct RuleEvaluationContext<Kind, Storage, PlanningState, EvaluationPolicy>
                                        return previous;
                                    environment->select_source(state);
                                    environment->reset_target();
-                                   auto transition = environment->make_dl_transition_context(planning_state,
+                                   auto transition = environment->make_transition_context(planning_state,
                                                                                              candidate.node().state().unpack(),
                                                                                              module_.arguments(),
                                                                                              module_.registers(),
@@ -245,7 +245,7 @@ struct RuleEvaluationContext<Kind, Storage, PlanningState, EvaluationPolicy>
                                        return previous;
                                    environment->select_source(state);
                                    environment->reset_target();
-                                   auto transition = environment->make_dl_transition_context(planning_state,
+                                   auto transition = environment->make_transition_context(planning_state,
                                                                                              planning_state,
                                                                                              module_.arguments(),
                                                                                              module_.registers(),
@@ -310,13 +310,13 @@ private:
         auto transition = urd::visit_view(state.module_state(),
                                           [&](const auto& activation)
                                           {
-                                              return context.environment->make_dl_transition_context(context.planning_state,
+                                              return context.environment->make_transition_context(context.planning_state,
                                                                                                      candidate.state().unpack(),
                                                                                                      activation.arguments(),
                                                                                                      activation.registers(),
                                                                                                      activation.registers());
                                           });
-        return all_compatible<Kind>(m_rule.effects(), transition);
+        return all_effects_hold<Kind>(m_rule.effects(), transition);
     }
 
 public:
@@ -334,7 +334,7 @@ public:
         const auto rule_variant = m_variant;
         if (!policy::rule_is_applicable(rule, state, planning_state, *context.environment))
             return true;
-        auto state_context = context.make_dl_context(state);
+        auto state_context = context.make_state_context(state);
         const auto query = evaluate<Kind>(rule.query_feature(), state_context);
         // Tyr reads a source from a node: one for every offer of this state. Policy applicability has no carried path metric.
         const auto planning_node = tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::node<Kind>(planning_state), &planning_state.context());
@@ -391,7 +391,7 @@ public:
         const auto action = candidate.label().relation();
         if (!policy::rule_is_applicable(rule, state, planning_state, *context.environment) || !urd::is_interned_as(action, m_action))
             return false;
-        auto state_context = context.make_dl_context(state);
+        auto state_context = context.make_state_context(state);
         const auto query = evaluate<Kind>(rule.query_feature(), state_context);
         const auto& label = candidate.label();
         if (label.values().size() != query.columns().size()
@@ -509,6 +509,36 @@ private:
         return (*context.task_context)->dl_denotation_repository->insert(*result).first;
     }
 
+    /// The values of the rule's effect features at the call (its Boolean and its numerical effects, each in effect
+    /// order), in the caller's context: the return checks the effects against them.
+    template<runir::kr::dl::semantics::EvaluationPolicyConcept<Kind> EvaluationPolicy,
+             ExecutionStorageConcept<Kind> Storage,
+             urd::ViewOf<ProgramState<Kind>> State,
+             tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
+    auto evaluate_call_values(policy::RuleEvaluationContext<Kind, Storage, PlanningState, EvaluationPolicy>& context,
+                              RuleView<CallTag> rule,
+                              State state,
+                              const PlanningState& planning_state) const
+    {
+        auto result = (*context.task_context)->dl_builder.template scratch<runir::kr::dl::semantics::CallArguments>();
+        auto state_context = urd::visit_view(state.module_state(),
+                                             [&](const auto& module_)
+                                             { return context.environment->make_call_context(planning_state, module_.arguments(), module_.registers()); });
+        for (const auto effect : rule.effects())
+            std::visit(
+                [&]<runir::kr::features::FeatureTag FeatureTag, typename ObservationTag, typename EC>(
+                    urd::index_view<runir::kr::policy::ConcreteEffect<FeatureTag, ObservationTag>, EC> concrete)
+                {
+                    const auto denotation = runir::kr::features::evaluate<Kind>(concrete.feature(), state_context);
+                    if constexpr (std::same_as<FeatureTag, runir::kr::dl::BooleanTag>)
+                        result->boolean_arguments.push_back(denotation.index());
+                    else
+                        result->numerical_arguments.push_back(denotation.index());
+                },
+                effect);
+        return (*context.task_context)->dl_denotation_repository->insert(*result).first;
+    }
+
 public:
     template<runir::kr::dl::semantics::EvaluationPolicyConcept<Kind> EvaluationPolicy,
              ExecutionStorageConcept<Kind> Storage,
@@ -531,7 +561,8 @@ public:
         if (!callee || !arguments_match(*callee, arguments))
             return emit(detail::make_step<Kind, Storage>(policy::ProgramOutcome::MALFORMED_CALL, context.storage->retain(state), *context.task_context));
 
-        auto caller = context.storage->save_caller(state, rule.target());
+        const auto values = evaluate_call_values(context, rule, state, planning_state);
+        auto caller = context.storage->save_caller(state, rule.target(), rule, values);
         auto registers = (*context.task_context)->dl_builder.template scratch<runir::kr::dl::semantics::RegisterValues>();
         registers->concept_values.resize(callee->template registers<runir::kr::dl::ConceptTag>().size());
         registers->role_values.resize(callee->template registers<runir::kr::dl::RoleTag>().size());
@@ -583,7 +614,7 @@ bool binding_effects_match(RuleView<Tag> rule,
                            [&](const auto& module_)
                            {
                                auto transition =
-                                   environment.make_dl_transition_context(planning_state, planning_state, module_.arguments(), module_.registers(), registers);
+                                   environment.make_transition_context(planning_state, planning_state, module_.arguments(), module_.registers(), registers);
                                return is_compatible_with<Kind>(rule, transition);
                            });
 }
@@ -730,7 +761,7 @@ private:
             auto transition = urd::visit_view(state.module_state(),
                                               [&](const auto& activation)
                                               {
-                                                  return context.environment->make_dl_transition_context(planning_state,
+                                                  return context.environment->make_transition_context(planning_state,
                                                                                                          planning_state,
                                                                                                          activation.arguments(),
                                                                                                          activation.registers(),
@@ -796,7 +827,7 @@ public:
         const auto rule_variant = m_variant;
         if (!policy::rule_is_applicable(rule, state, planning_state, *context.environment))
             return true;
-        auto state_context = context.make_dl_context(state);
+        auto state_context = context.make_state_context(state);
         const auto denotation = evaluate<Kind>(rule.feature(), state_context);
         return emit_choice(context, workspace, rule, rule_variant, state, planning_state, denotation.views(), emit, stop);
     }
@@ -895,7 +926,7 @@ class CruleRuleEvaluator
              ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
     bool xconditions_hold(policy::RuleEvaluationContext<Kind, Storage, PlanningState, EvaluationPolicy>& context, State state, Binding binding) const
     {
-        auto source = context.make_dl_context(state);
+        auto source = context.make_state_context(state);
         return urd::visit_view(state.module_state(),
                                [&](const auto& module_)
                                {
@@ -922,7 +953,7 @@ class CruleRuleEvaluator
                       State state,
                       const policy::LabeledNode<Kind, Candidate, Binding>& candidate) const
     {
-        auto transition = context.make_dl_transition_context(state, candidate);
+        auto transition = context.make_transition_context(state, candidate);
         const auto xeffects_hold = urd::visit_view(state.module_state(),
                                                    [&](const auto& module_)
                                                    {
@@ -1059,7 +1090,7 @@ private:
         const auto arguments = rule.arguments();
         auto& denotations = workspace.denotations;
         denotations.clear();
-        auto state_context = context.make_dl_context(state);
+        auto state_context = context.make_state_context(state);
         for (auto argument : arguments)
             denotations.push_back(evaluate<Kind>(argument, state_context).value());
         return denotations;
@@ -1094,7 +1125,7 @@ private:
         auto transition = urd::visit_view(state.module_state(),
                                           [&](const auto& activation)
                                           {
-                                              return context.environment->make_dl_transition_context(planning_state,
+                                              return context.environment->make_transition_context(planning_state,
                                                                                                      target_state,
                                                                                                      activation.arguments(),
                                                                                                      activation.registers(),
@@ -1220,7 +1251,7 @@ public:
         const auto rule_variant = m_variant;
         if (!policy::rule_is_applicable(rule, state, planning_state, *context.environment))
             return true;
-        auto state_context = context.make_dl_context(state);
+        auto state_context = context.make_state_context(state);
         const auto denotation = evaluate<Kind>(rule.feature(), state_context);
         auto registers = (*context.task_context)->dl_builder.template scratch<runir::kr::dl::semantics::RegisterValues>();
         for (const auto value : denotation.views())
@@ -1286,7 +1317,7 @@ public:
     {
         if (!policy::has_current_source<Kind>(m_rule, state))
             return false;
-        auto transition = context.make_dl_transition_context(state, candidate);
+        auto transition = context.make_transition_context(state, candidate);
         return is_compatible_with<Kind>(m_rule, transition);
     }
 };

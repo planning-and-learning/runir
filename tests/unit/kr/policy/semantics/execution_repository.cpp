@@ -47,6 +47,8 @@ void expect_control_records_round_trip()
     {
         auto data = builder.template scratch<kr::policy::CallStack>();
         urd::assign(data->module_state, urd::index<kr::policy::ModuleState>(6));
+        urd::assign(data->rule, urd::index<kr::policy::Rule<kr::policy::CallTag>>(8));
+        urd::assign(data->values, urd::index<kr::dl::semantics::CallArguments>(9));
         expect_cista_round_trip(*data);
         data->caller = urd::index<kr::policy::CallStack>(7);
         expect_cista_round_trip(*data);

@@ -28,7 +28,8 @@ void bind_structural_termination(nb::module_& m)
     using namespace nb::literals;
     nb::enum_<StructuralTerminationStatus>(m, "StructuralTerminationStatus")
         .value("TERMINATING", StructuralTerminationStatus::TERMINATING)
-        .value("NON_TERMINATING", StructuralTerminationStatus::NON_TERMINATING);
+        .value("NON_TERMINATING", StructuralTerminationStatus::NON_TERMINATING)
+        .value("UNKNOWN", StructuralTerminationStatus::UNKNOWN);
 
     nb::class_<runir::kr::policy::IncompleteBlockingReason>(m, "IncompleteBlockingReason")
         .def_ro("feature", &runir::kr::policy::IncompleteBlockingReason::feature)

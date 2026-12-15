@@ -17,6 +17,11 @@ template<runir::kr::features::FeatureTag FeatureTag, typename C, runir::kr::dl::
 bool reads_register(urd::index_view<ConcreteFeature<FeatureTag>, C> feature, runir::kr::dl::RegisterIdentifier<Category> reg)
 { return detail::references_register<Category>(feature.feature(), reg); }
 
+/// Whether a DL feature reads an indexical: whether its expression holds a register or an argument constructor.
+template<runir::kr::features::FeatureTag FeatureTag, typename C>
+bool reads_indexical(urd::index_view<ConcreteFeature<FeatureTag>, C> feature)
+{ return detail::references_indexical(feature.feature()); }
+
 }  // namespace runir::kr::features::dl
 
 #endif

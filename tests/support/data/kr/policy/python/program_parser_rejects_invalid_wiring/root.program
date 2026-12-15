@@ -17,6 +17,7 @@
                         (:conditions)
                         (:callee missing)
                         (:arguments)
+                        (:effects)
                     )
                 )
             )

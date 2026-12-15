@@ -6,6 +6,7 @@
 #include <runir/kr/dl/semantics/denotation_repository.hpp>
 #include <runir/kr/dl/semantics/evaluation_policy.hpp>
 #include <runir/kr/dl/semantics/evaluation_storage.hpp>
+#include <runir/kr/features/semantics/state_evaluation_context.hpp>
 #include <runir/kr/policy/semantics/compatibility.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
 #include <runir/kr/policy/declarations.hpp>
@@ -20,11 +21,11 @@ namespace
 template<tyr::TaskKind Kind>
 constexpr bool mapped_context()
 {
-    using Context = kr::policy::TransitionEvaluationContext<Kind>;
     using StateContext = kr::dl::semantics::StateEvaluationContext<Kind>;
+    using Context = kr::policy::TransitionEvaluationContext<Kind, StateContext, StateContext>;
     using ResultContext = decltype(std::declval<const StateContext&>().for_result(false));
     using ChildContext = decltype(std::declval<const StateContext&>().child_context());
-    return kr::policy::TransitionEvaluationContextConcept<Context, Kind>
+    return kr::policy::TransitionEvaluationContextConcept<Context, Kind> && kr::features::StateEvaluationContextConcept<StateContext, Kind>
            && std::same_as<decltype(std::declval<Context&>().source_context()), StateContext&>
            && std::same_as<decltype(std::declval<Context&>().target_context()), StateContext&>
            && kr::dl::semantics::StateEvaluationContextConcept<StateContext&, Kind> && kr::dl::semantics::StateEvaluationContextConcept<ResultContext, Kind>
@@ -101,14 +102,14 @@ struct NameOnlyContext
     void target_state() const;
 };
 
-using ExtContext = kr::policy::TransitionEvaluationContext<tyr::GroundTag>;
 using ExtStateContext = kr::dl::semantics::StateEvaluationContext<tyr::GroundTag>;
+using ExtContext = kr::policy::TransitionEvaluationContext<tyr::GroundTag, ExtStateContext, ExtStateContext>;
 
 // The returned resources identify the task kind.
 struct ResourceContext
 {
 
-    kr::policy::TransitionEvaluationContext<tyr::GroundTag>* transition;
+    ExtContext* transition;
 
     auto& source_context() { return transition->source_context(); }
 
@@ -140,21 +141,24 @@ concept CanCheckCompatibility = requires(Value value, Context& context) {
     { is_compatible_with<Kind>(value, context) } -> std::same_as<bool>;
 };
 
-static_assert(CanCheckCompatibility<tyr::GroundTag, ExtCondition, ExtContext> && CanCheckCompatibility<tyr::GroundTag, ExtCondition, ExtStateContext>);
+// A condition reads a state; on a transition it is checked against the transition's source context.
+static_assert(CanCheckCompatibility<tyr::GroundTag, ExtCondition, ExtStateContext> && !CanCheckCompatibility<tyr::GroundTag, ExtCondition, ExtContext>);
 static_assert(!CanCheckCompatibility<tyr::GroundTag, ExtCondition, NameOnlyContext>);
 static_assert(!CanCheckCompatibility<tyr::LiftedTag, ExtCondition, ExtStateContext>);
 static_assert(!CanCheckCompatibility<tyr::LiftedTag, ExtCondition, ExtContext>);
 
-static_assert(CanCheckCompatibility<tyr::GroundTag, ExtCondition, PolicyResourceContext>);
+static_assert(!CanCheckCompatibility<tyr::GroundTag, ExtCondition, PolicyResourceContext>);
 static_assert(CanCheckCompatibility<tyr::GroundTag, ExtEffect, PolicyResourceContext>);
-static_assert(!CanCheckCompatibility<tyr::LiftedTag, ExtCondition, PolicyResourceContext>);
 static_assert(!CanCheckCompatibility<tyr::LiftedTag, ExtEffect, PolicyResourceContext>);
 static_assert(!CanCheckCompatibility<tyr::GroundTag, ExtEffect, ExtStateContext>);
 
 
 // Instantiate the compatibility bodies through a structural transition context.
 [[maybe_unused]] bool check_structural_compatibility(ExtCondition condition, ExtEffect effect, PolicyResourceContext& context)
-{ return kr::policy::is_compatible_with<tyr::GroundTag>(condition, context) && kr::policy::is_compatible_with<tyr::GroundTag>(effect, context); }
+{
+    return kr::policy::is_compatible_with<tyr::GroundTag>(condition, context.source_context())
+           && kr::policy::is_compatible_with<tyr::GroundTag>(effect, context);
+}
 
 }  // namespace
 }  // namespace runir::tests::policy_evaluation_context

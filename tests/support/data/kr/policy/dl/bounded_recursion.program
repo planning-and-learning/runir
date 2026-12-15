@@ -1,0 +1,13 @@
+(:program
+    (:entry root)
+    (:module
+        (:symbol root) (:arguments) (:registers)
+        (:entry m0) (:memory m0 m1 m2)
+        (:features (:numerical (:symbol held) (:expression (n_count (r_atomic_state "carry")))))
+        (:rules
+            (:rule (:symbol drop) (:expression
+                (:source-memory m0) (:target-memory m1)
+                (:policy (:conditions) (:effects (decreases held)))))
+            (:rule (:symbol recurse) (:expression
+                (:source-memory m1) (:target-memory m2)
+                (:call (:conditions) (:callee root) (:arguments) (:effects)))))))

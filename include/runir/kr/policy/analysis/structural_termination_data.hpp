@@ -82,6 +82,8 @@ struct ProgramStructuralTerminationResult
 {
     StructuralTerminationStatus status = StructuralTerminationStatus::TERMINATING;
     urd::Store<urd::sequence<ModuleStructuralTerminationResult>> module_results;
+    /// The call rules that may not return: those with an unknown callee, and the recursive ones the incomplete
+    /// elimination does not remove from the recursion's qualitative policy (see the proof-search docs, call rules).
     urd::Store<urd::sequence<RuleVariantView>> recursive_call_rules;
 
     [[nodiscard]] bool is_terminating() const noexcept { return status == StructuralTerminationStatus::TERMINATING; }

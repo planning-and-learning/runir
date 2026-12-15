@@ -160,8 +160,20 @@ auto SuccessorExpander<Kind, ExecutionStorage, EvaluationPolicy>::fallback(S sta
 {
     if (const auto caller = call_stack(state))
     {
-        // Return: the caller's activation (at its return memory state) and its caller, over the current planning state.
+        // Return: the caller's activation (at its return memory state) and its caller, over the current planning state,
+        // if the call rule's effects hold from the call to here in the caller's context.
         auto target = m_storage.store(planning_state, caller->module_state(), caller->caller());
+        const auto returned = m_storage.view(target);
+        environment().reset_source();
+        environment().select_source(returned);
+        const auto effects_hold = urd::visit_view(returned.module_state(),
+                                                  [&](const auto& activation)
+                                                  {
+                                                      auto context = environment().make_state_context(planning_state, activation.arguments(), activation.registers());
+                                                      return call_effects_hold<Kind>(caller->rule(), caller->values(), context);
+                                                  });
+        if (!effects_hold)
+            return detail::make_step<Kind, ExecutionStorage>(policy::ProgramOutcome::FAILURE, m_storage.retain(state), m_task_context);
         return detail::make_step<Kind, ExecutionStorage>(policy::ProgramOutcome::RESTORED_CALLER, std::move(target), m_task_context);
     }
     return detail::make_step<Kind, ExecutionStorage>(policy::ProgramOutcome::NO_APPLICABLE_ACTION, m_storage.retain(state), m_task_context);

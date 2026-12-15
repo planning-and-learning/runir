@@ -110,7 +110,7 @@ produces, with the matching ``GroundEvaluationEnvironment`` or ``LiftedEvaluatio
 
 **Evaluating features.** ``module.query_features()`` returns the named ``features.FeatureQuery`` values,
 ``ActionRule.query_feature()`` the rule's selector, and ``feature.get_expression().columns()`` its schema.
-``environment.make_dl_context(program_state)`` creates a context that borrows the state's registers and arguments, and
+``environment.make_state_context(program_state)`` creates a context that borrows the state's registers and arguments, and
 ``policy.evaluate(feature, state_context)`` returns the feature's denotation: Boolean and numerical ones give their value
 through ``.get_value()``, concept and role ones give their objects (or object pairs) through ``.views()``.
 
@@ -120,7 +120,7 @@ through ``.get_value()``, concept and role ones give their objects (or object pa
 
    feature = module.query_features()[0]
    columns = tuple(column.name() for column in feature.get_expression().columns())
-   state_context = environment.make_dl_context(program_state)
+   state_context = environment.make_state_context(program_state)
    relation = policy.evaluate(feature, state_context)
    snapshot = tuple(tuple(row) for row in relation)
 

@@ -10,7 +10,7 @@ from typing import Literal, TypeAlias
 
 import pytest
 from policy_execution_utils import (
-    DlContext,
+    StateContext,
     ExecutionStep,
     Expander,
     Outcome,
@@ -22,7 +22,7 @@ from policy_execution_utils import (
     for_each_successor,
     initial_node,
     initial_program_state,
-    make_dl_context,
+    make_state_context,
     make_environment,
     make_expander,
 )
@@ -67,7 +67,8 @@ PROGRAM = """(:program
       (:rule (:symbol call) (:expression
         (:source-memory m0) (:target-memory m1)
         (:call (:conditions) (:callee child)
-          (:arguments balls locations present count))))))
+          (:arguments balls locations present count)
+          (:effects))))))
   (:module
     (:symbol child)
     (:arguments (:concept B) (:role A) (:boolean flag) (:numerical count))
@@ -112,7 +113,7 @@ def _state_context(
     storage: semantics.EvaluationStorage,
     arguments: CallArguments,
     registers: RegisterValues,
-) -> DlContext:
+) -> StateContext:
     if isinstance(state, ground.StateBuilderView):
         return semantics.GroundStateEvaluationContext(state, builder, storage, arguments, registers)
     return semantics.LiftedStateEvaluationContext(state, builder, storage, arguments, registers)
@@ -253,6 +254,28 @@ def test_call_rule_arguments_preserve_feature_views_and_order() -> None:
     ]
 
 
+CALL_EFFECTS_PROGRAM = """(:program (:entry root)
+  (:module (:symbol root) (:arguments) (:registers) (:entry m0) (:memory m0 m1)
+    (:features (:numerical (:symbol balls) (:expression (n_count (c_atomic_state "ball")))))
+    (:rules (:rule (:symbol to_leaf) (:expression (:source-memory m0) (:target-memory m1)
+      (:call (:conditions) (:callee leaf) (:arguments) (:effects {effects}))))))
+  (:module (:symbol leaf) (:arguments) (:registers) (:entry m0) (:memory m0) (:features) (:rules)))"""
+
+
+@pytest.mark.parametrize("kind", ["ground", "lifted"])
+@pytest.mark.parametrize(("effects", "status"), [("(unchanged balls)", "restored_caller"), ("(decreases balls)", "failure")])
+def test_call_effects_are_checked_at_the_return(kind: Literal["ground", "lifted"], effects: str, status: str) -> None:
+    """The callee returns at once, leaving the planning state as it was: the return keeps `unchanged`, fails `decreases`."""
+    task_context, domain = _task_context(kind)
+    program = parse_program(CALL_EFFECTS_PROGRAM.format(effects=effects), domain, task_context.domain_context.policy_repository)
+    expander = make_expander(task_context, program)
+    initial = initial_program_state(expander, initial_node(task_context).state().unpack())
+    (call,) = collect_steps(expander, initial)
+    assert call.status == "applied"
+    (returned,) = collect_steps(expander, call.target)
+    assert returned.status == status
+
+
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
 def test_module_state_and_suspended_caller_preserve_fields_and_dependencies(kind: Literal["ground", "lifted"]) -> None:
     task_context, program, expander, loaded = _loaded_frame(kind)
@@ -297,7 +320,7 @@ def test_evaluation_restores_arguments_registers_and_owns_dependencies(
     assert storage is not target_storage
     assert sys.getrefcount(environment) > references
     del storage, target_storage
-    dl_context = make_dl_context(environment, loaded)
+    state_context = make_state_context(environment, loaded)
     booleans = {feature.variant().symbol(): feature for feature in frame.mod().boolean_features()}
     numericals = {feature.variant().symbol(): feature for feature in frame.mod().numerical_features()}
     expected = {
@@ -313,12 +336,12 @@ def test_evaluation_restores_arguments_registers_and_owns_dependencies(
         "role_match": True,
         "selected_goal_ball": False,
     }
-    assert {name: policy.evaluate(feature, dl_context).value() for name, feature in booleans.items()} == expected_booleans
-    assert {name: policy.evaluate(feature, dl_context).value() for name, feature in numericals.items()} == expected
-    concept = policy.evaluate(frame.mod().concept_features()[0], dl_context)
-    role = policy.evaluate(frame.mod().role_features()[0], dl_context)
-    boolean = policy.evaluate(booleans["argument_flag"], dl_context)
-    numerical = policy.evaluate(numericals["argument_count"], dl_context)
+    assert {name: policy.evaluate(feature, state_context).value() for name, feature in booleans.items()} == expected_booleans
+    assert {name: policy.evaluate(feature, state_context).value() for name, feature in numericals.items()} == expected
+    concept = policy.evaluate(frame.mod().concept_features()[0], state_context)
+    role = policy.evaluate(frame.mod().role_features()[0], state_context)
+    boolean = policy.evaluate(booleans["argument_flag"], state_context)
+    numerical = policy.evaluate(numericals["argument_count"], state_context)
     assert concept == frame.arguments().concept_arguments()[0]
     assert role == frame.arguments().role_arguments()[0]
     assert boolean == frame.arguments().boolean_arguments()[0]
@@ -330,11 +353,11 @@ def test_evaluation_restores_arguments_registers_and_owns_dependencies(
     other_frame = collect_steps(expander, other_concept)[0].target
     assert _same_state(other_frame.state().unpack(), loaded.state().unpack())
     environment.reset_source()
-    other_dl_context = make_dl_context(environment, other_frame)
-    assert policy.evaluate(booleans["selected_goal_ball"], other_dl_context).value() is True
+    other_state_context = make_state_context(environment, other_frame)
+    assert policy.evaluate(booleans["selected_goal_ball"], other_state_context).value() is True
     environment.reset_source()
-    assert policy.evaluate(booleans["selected_goal_ball"], dl_context).value() is False
-    del child, other_concept, other_frame, other_dl_context
+    assert policy.evaluate(booleans["selected_goal_ball"], state_context).value() is False
+    del child, other_concept, other_frame, other_state_context
 
     def moves_to_roomb(step: ExecutionStep) -> bool:
         transition = step.state_transition
@@ -344,20 +367,20 @@ def test_evaluation_restores_arguments_registers_and_owns_dependencies(
 
     moved = next(step.target for step in collect_steps(expander, loaded) if moves_to_roomb(step))
     environment.reset_source()
-    dl_context = make_dl_context(environment, moved)
-    assert policy.evaluate(numericals["nearby_balls"], dl_context).value() == 0
-    assert policy.evaluate(numericals["argument_count"], dl_context).value() == 2
-    assert {name: policy.evaluate(feature, dl_context).value() for name, feature in booleans.items()} == expected_booleans
+    state_context = make_state_context(environment, moved)
+    assert policy.evaluate(numericals["nearby_balls"], state_context).value() == 0
+    assert policy.evaluate(numericals["argument_count"], state_context).value() == 2
+    assert {name: policy.evaluate(feature, state_context).value() for name, feature in booleans.items()} == expected_booleans
     environment.reset_source()
-    dl_context = make_dl_context(environment, loaded)
-    assert policy.evaluate(numericals["nearby_balls"], dl_context).value() == 2
+    state_context = make_state_context(environment, loaded)
+    assert policy.evaluate(numericals["nearby_balls"], state_context).value() == 2
 
     del task_context, program, expander, loaded, frame
     del moved
     gc.collect()
-    assert {name: policy.evaluate(feature, dl_context).value() for name, feature in numericals.items()} == expected
-    assert {name: policy.evaluate(feature, dl_context).value() for name, feature in booleans.items()} == expected_booleans
-    del dl_context, environment, booleans, numericals
+    assert {name: policy.evaluate(feature, state_context).value() for name, feature in numericals.items()} == expected
+    assert {name: policy.evaluate(feature, state_context).value() for name, feature in booleans.items()} == expected_booleans
+    del state_context, environment, booleans, numericals
     gc.collect()
     assert {obj.name() for obj in concept.views()} == {"ball1", "ball2"}
     assert {(first.name(), second.name()) for first, second in role.views()} == {
@@ -377,7 +400,7 @@ def test_state_evaluation_context_retains_program_state_and_environment(
     state_references = sys.getrefcount(loaded)
     environment_references = sys.getrefcount(environment)
 
-    context = make_dl_context(environment, loaded)
+    context = make_state_context(environment, loaded)
     assert sys.getrefcount(loaded) > state_references
     assert sys.getrefcount(environment) > environment_references
     boolean = loaded.module_state().mod().boolean_features()[0]
@@ -396,8 +419,8 @@ def test_state_evaluation_contexts_borrow_distinct_call_arguments(
     initial = initial_program_state(expander, initial_node(task_context).state().unpack())
     environment = make_environment(task_context, program)
     contexts = [
-        make_dl_context(environment, loaded),
-        make_dl_context(environment, initial),
+        make_state_context(environment, loaded),
+        make_state_context(environment, initial),
     ]
     features = [
         loaded.module_state().mod().numerical_features()[0],
@@ -426,7 +449,7 @@ def test_more_than_four_registers_and_interned_binding_views(kind: Literal["grou
     assert role_values[5] is not None
     features = {feature.variant().symbol(): feature for feature in loaded.module_state().mod().numerical_features()}
     environment = make_environment(task_context, program)
-    context = make_dl_context(environment, loaded)
+    context = make_state_context(environment, loaded)
     assert policy.evaluate(features["concept_register_size"], context).value() == 1
     assert policy.evaluate(features["role_register_size"], context).value() == 1
 
@@ -937,6 +960,6 @@ def test_policy_arithmetic_values_and_round_trip(kind: Literal["ground", "lifted
     assert str(parse_program(str(program), domain, repository)) == str(program)
     expander = make_expander(task_context, program)
     state = initial_program_state(expander, initial_node(task_context).state().unpack())
-    context = make_dl_context(make_environment(task_context, program), state)
+    context = make_state_context(make_environment(task_context, program), state)
     values = {f.variant().symbol(): policy.evaluate(f, context).value() for f in program.entry_mod().numerical_features()}
     assert values == {f"f{i}": expected for i, (_, expected) in enumerate(cases)}

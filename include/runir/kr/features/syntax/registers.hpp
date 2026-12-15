@@ -20,6 +20,14 @@ bool reads_register(urd::index_view<Feature<FeatureTag>, C> feature, runir::kr::
     return std::visit([&](auto concrete) { return reads_register(concrete, reg); }, feature.variant());
 }
 
+/// Whether a feature reads an indexical (a register or an argument): whether its concrete feature does, in its
+/// language. Such a feature's value depends on the activation it is evaluated in.
+template<runir::kr::features::FeatureTag FeatureTag, typename C>
+bool reads_indexical(urd::index_view<Feature<FeatureTag>, C> feature)
+{
+    return std::visit([](auto concrete) { return reads_indexical(concrete); }, feature.variant());
+}
+
 }  // namespace runir::kr::features
 
 #endif

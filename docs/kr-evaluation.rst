@@ -185,10 +185,13 @@ need not be published. Callbacks must not reenter their expander or planning gen
 
 **Contexts.** ``RuleEvaluationContext`` is specialized per family and task kind in
 ``successor_expander_detail.hpp``. Contexts borrow execution services; the policy context keeps one prepared source
-planning view per evaluation, whose backing storage must stay alive. Feature evaluation and compatibility checks use
-``StateEvaluationContextConcept<Context, Kind>``, and C++ calls name the kind: ``is_compatible_with<Kind>``,
-``all_compatible<Kind>``, ``classify<Kind>``. Conditions take a state context or the source of a transition context;
-effects take its source and target.
+planning view per evaluation, whose backing storage must stay alive. Feature evaluation, classification and
+conditions take a state context, ``features::StateEvaluationContextConcept<Context, Kind>`` (one in which every feature
+language evaluates its features; DL's own contexts satisfy ``dl::semantics::StateEvaluationContextConcept``). Effects
+take a transition context, ``policy::TransitionEvaluationContextConcept<Context, Kind>``: a
+``policy::TransitionEvaluationContext`` holds the source's and the target's state contexts, and a transition's
+conditions read its source context. C++ calls name the kind: ``is_compatible_with<Kind>``,
+``all_conditions_hold<Kind>``, ``all_effects_hold<Kind>``, ``classify<Kind>``.
 
 **Execution storage.** The policy context storage and the successor expander's storage satisfy
 ``ExecutionStorageConcept<Storage, Kind>``. ``StoredState`` is the returned state handle (an interned program state

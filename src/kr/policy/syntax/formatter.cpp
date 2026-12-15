@@ -186,6 +186,7 @@ fmt::format_context::iterator fmt::formatter<re::RuleView<Kind>>::format(const r
             for (const auto& argument : value.arguments())
                 out = fmt::format_to(out, " {}", std::visit(symbol, argument));
             out = fmt::format_to(out, ")");
+            write_effects(value);
         }
     }
     return fmt::format_to(out, "{})", urd::new_line());

@@ -206,6 +206,7 @@ struct CallRule : boost::spirit::x3::position_tagged
     urd::Store<urd::sequence<Condition>> conditions;
     Identifier callee;
     urd::Store<urd::sequence<SymbolExpression>> arguments;
+    urd::Store<urd::sequence<Effect>> effects;
 };
 
 struct BacktrackRule : boost::spirit::x3::position_tagged

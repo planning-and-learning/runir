@@ -183,10 +183,13 @@ struct IncompletePolicyResult
     [[nodiscard]] urd::Store<urd::sequence<std::size_t>> cyclic_rule_positions() const;
 };
 
+/// NON_TERMINATING: a module's qualitative policy has a cycle no feature bounds. UNKNOWN: the modules terminate, but the
+/// incomplete recursion check bounds not every recursion (a program's `recursive_call_rules`).
 enum class StructuralTerminationStatus : std::uint8_t
 {
     TERMINATING,
     NON_TERMINATING,
+    UNKNOWN,
 };
 
 struct CounterexampleVertex

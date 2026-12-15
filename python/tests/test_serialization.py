@@ -45,7 +45,7 @@ def test_fields_describe_native_layouts_without_instances() -> None:
     assert list(semantics.BooleanSemanticNonempty.Fields.__members__) == ["operand"]
     assert list(formalism.RowPredicateFluent.Fields.__members__) == ["relation", "values"]
     assert list(policy.ModuleState.Fields.__members__) == ["mod", "memory_state", "registers", "arguments", "histories"]
-    assert list(policy.CallStack.Fields.__members__) == ["module_state", "caller"]
+    assert list(policy.CallStack.Fields.__members__) == ["module_state", "rule", "values", "caller"]
     for program_state in (policy.ProgramStateGround, policy.ProgramStateLifted):
         assert list(program_state.Fields.__members__) == ["state", "module_state", "call_stack"]
 
@@ -218,6 +218,7 @@ def test_runir_and_tyr_share_dictionary_references(ground_gripper_search_context
     dictionaries.register_table(policy.Histories, "histories", "h")
     dictionaries.register_table(policy.Module, "modules", "m", fields=())
     dictionaries.register_table(policy.MemoryState, "memory_states", "q", fields=())
+    dictionaries.register_table(policy.RuleCall, "call_rules", "u", fields=())
     dictionaries.register_table(semantics.RegisterValues, "registers", "r")
     dictionaries.register_table(semantics.CallArguments, "arguments", "b")
     dictionaries.register_table(
@@ -252,6 +253,8 @@ def test_runir_and_tyr_share_dictionary_references(ground_gripper_search_context
     assert dictionaries.table(policy.CallStack) == [
         {
             "module_state": dictionaries.serialize(call_stack.module_state()),
+            "rule": "u0",
+            "values": "b0",
             "caller": None,
         }
     ]

@@ -880,6 +880,7 @@ auto parse_rule(
                 for (const auto& argument : concrete.arguments)
                     data->arguments.push_back(
                         parse_call_argument(repository, argument, concept_features, role_features, boolean_features, numerical_features, diagnostics));
+                append_effects(repository, builder, concrete.effects, boolean_features, numerical_features, diagnostics, data->effects);
                 return intern_rule_variant(repository, builder, *data, symbol);
             }
             else if constexpr (std::same_as<RuleAst, ast::Crule>)

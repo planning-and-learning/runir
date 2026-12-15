@@ -328,6 +328,7 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::CallTag>>
     runir::kr::policy::ConditionList conditions;
     urd::index<runir::kr::policy::ModuleSymbol> callee;
     urd::Store<urd::sequence<runir::kr::policy::CallArgument>, urd::flat> arguments;
+    runir::kr::policy::EffectList effects;
 
     data() = default;
 
@@ -335,13 +336,15 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::CallTag>>
          urd::index<runir::kr::policy::MemoryState> target_,
          runir::kr::policy::ConditionList conditions_,
          urd::index<runir::kr::policy::ModuleSymbol> callee_,
-         urd::Store<urd::sequence<runir::kr::policy::CallArgument>, urd::flat> arguments_) :
+         urd::Store<urd::sequence<runir::kr::policy::CallArgument>, urd::flat> arguments_,
+         runir::kr::policy::EffectList effects_) :
         index(),
         source(source_),
         target(target_),
         conditions(std::move(conditions_)),
         callee(callee_),
-        arguments(std::move(arguments_))
+        arguments(std::move(arguments_)),
+        effects(std::move(effects_))
     {
     }
 
@@ -357,7 +360,8 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::CallTag>>
                            urd::field<"target", &data::target>,
                            urd::field<"conditions", &data::conditions>,
                            urd::field<"callee", &data::callee>,
-                           urd::field<"arguments", &data::arguments>> {};
+                           urd::field<"arguments", &data::arguments>,
+                           urd::field<"effects", &data::effects>> {};
     }
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }

@@ -96,19 +96,27 @@ struct data<runir::kr::policy::ModuleState>
     [[nodiscard]] urd::key<runir::kr::policy::ModuleState> key() const noexcept { return urd::key<runir::kr::policy::ModuleState>(index); }
 };
 
-/// A frame: the suspended activation (its memory state the one to return to) and its caller.
+/// A frame: the suspended activation (its memory state the one to return to), the call rule that suspended it, the
+/// values of the call rule's effect features at the call (checked at the return) and its caller.
 template<>
 struct data<runir::kr::policy::CallStack>
 {
     urd::key<runir::kr::policy::CallStack> index;
     urd::index<runir::kr::policy::ModuleState> module_state;
+    urd::index<runir::kr::policy::Rule<runir::kr::policy::CallTag>> rule;
+    urd::index<runir::kr::dl::semantics::CallArguments> values;
     urd::flat_optional<urd::index<runir::kr::policy::CallStack>> caller;
 
     data() = default;
 
-    data(urd::index<runir::kr::policy::ModuleState> module_state_, urd::flat_optional<urd::index<runir::kr::policy::CallStack>> caller_) :
+    data(urd::index<runir::kr::policy::ModuleState> module_state_,
+         urd::index<runir::kr::policy::Rule<runir::kr::policy::CallTag>> rule_,
+         urd::index<runir::kr::dl::semantics::CallArguments> values_,
+         urd::flat_optional<urd::index<runir::kr::policy::CallStack>> caller_) :
         index(),
         module_state(module_state_),
+        rule(rule_),
+        values(values_),
         caller(std::move(caller_))
     {
     }
@@ -119,7 +127,13 @@ struct data<runir::kr::policy::CallStack>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"module_state", &data::module_state>, urd::field<"caller", &data::caller>> {}; }
+    static constexpr auto fields() noexcept
+    {
+        return urd::Fields<urd::field<"module_state", &data::module_state>,
+                           urd::field<"rule", &data::rule>,
+                           urd::field<"values", &data::values>,
+                           urd::field<"caller", &data::caller>> {};
+    }
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 

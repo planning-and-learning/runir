@@ -112,7 +112,7 @@ void bind_execution_types(nb::module_& m, const char* prefix)
 
     nb::class_<Environment>(m, (std::string(prefix) + "EvaluationEnvironment").c_str())
         .def(nb::init<runir::kr::TaskContext<Kind>&, ProgramView>(), "task_context"_a, "program"_a, nb::keep_alive<1, 2>(), nb::keep_alive<1, 3>())
-        .def("make_dl_context", &Environment::template make_dl_context<StateView>, "program_state"_a, nb::keep_alive<0, 1>(), nb::keep_alive<0, 2>())
+        .def("make_state_context", &Environment::template make_state_context<StateView>, "program_state"_a, nb::keep_alive<0, 1>(), nb::keep_alive<0, 2>())
         .def("reset_source", &Environment::reset_source)
         .def("reset_target", &Environment::reset_target)
         .def("dl_caches", &Environment::dl_caches, nb::rv_policy::reference_internal)
