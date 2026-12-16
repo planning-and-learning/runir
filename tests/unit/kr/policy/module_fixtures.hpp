@@ -26,7 +26,7 @@ auto create_module(kr::policy::Repository& repository,
 auto create_program(kr::policy::Repository& repository, kr::policy::ModuleView entry, std::initializer_list<kr::policy::ModuleView> modules)
     -> kr::policy::ProgramView;
 
-auto create_top_concept(kr::dl::ConstructorRepository& repository) -> kr::dl::ConstructorView<kr::dl::ConceptTag>;
+auto create_top_concept(kr::description_logic::Repository& repository) -> kr::description_logic::ConstructorView<kr::description_logic::ConceptTag>;
 
 }  // namespace runir::tests
 

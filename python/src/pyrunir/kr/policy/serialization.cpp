@@ -1,12 +1,12 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "pyrunir/kr/dl/serialization.hpp"
+#include "pyrunir/kr/description_logic/serialization.hpp"
 
 #include "module.hpp"
 
-#include <runir/kr/dl/syntax/query_view.hpp>
-#include <runir/kr/dl/syntax/record_view.hpp>
+#include <runir/kr/relational/expression/syntax/query_view.hpp>
+#include <runir/kr/description_logic/syntax/record_view.hpp>
 #include <runir/kr/policy/semantics/execution_view.hpp>
 #include <runir/kr/policy/syntax/formatter.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>

@@ -4,9 +4,9 @@
 #ifndef RUNIR_KR_POLICY_SEMANTICS_EXECUTION_DATA_HPP_
 #define RUNIR_KR_POLICY_SEMANTICS_EXECUTION_DATA_HPP_
 
-#include "runir/kr/dl/semantics/call_arguments_data.hpp"
-#include "runir/kr/dl/semantics/declarations.hpp"
-#include "runir/kr/dl/semantics/register_values_data.hpp"
+#include "runir/kr/description_logic/semantics/call_arguments_data.hpp"
+#include "runir/kr/description_logic/semantics/declarations.hpp"
+#include "runir/kr/description_logic/semantics/register_values_data.hpp"
 #include "runir/kr/policy/declarations.hpp"
 #include "runir/kr/policy/semantics/execution_declarations.hpp"
 
@@ -27,11 +27,11 @@ template<>
 struct data<runir::kr::policy::Histories>
 {
     urd::key<runir::kr::policy::Histories> index;
-    urd::Store<urd::sequence<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>>>, urd::flat> concepts;
+    urd::Store<urd::sequence<urd::index<runir::kr::description_logic::semantics::Denotation<runir::kr::description_logic::ConceptTag>>>, urd::flat> concepts;
 
     data() = default;
 
-    data(urd::Store<urd::sequence<urd::index<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>>>, urd::flat> concepts_) :
+    data(urd::Store<urd::sequence<urd::index<runir::kr::description_logic::semantics::Denotation<runir::kr::description_logic::ConceptTag>>>, urd::flat> concepts_) :
         index(),
         concepts(std::move(concepts_))
     {
@@ -56,16 +56,16 @@ struct data<runir::kr::policy::ModuleState>
     urd::key<runir::kr::policy::ModuleState> index;
     urd::index<runir::kr::policy::Module> mod;
     urd::index<runir::kr::policy::MemoryState> memory_state;
-    urd::index<runir::kr::dl::semantics::RegisterValues> registers;
-    urd::index<runir::kr::dl::semantics::CallArguments> arguments;
+    urd::index<runir::kr::description_logic::semantics::RegisterValues> registers;
+    urd::index<runir::kr::description_logic::semantics::CallArguments> arguments;
     urd::index<runir::kr::policy::Histories> histories;
 
     data() = default;
 
     data(urd::index<runir::kr::policy::Module> mod_,
          urd::index<runir::kr::policy::MemoryState> memory_state_,
-         urd::index<runir::kr::dl::semantics::RegisterValues> registers_,
-         urd::index<runir::kr::dl::semantics::CallArguments> arguments_,
+         urd::index<runir::kr::description_logic::semantics::RegisterValues> registers_,
+         urd::index<runir::kr::description_logic::semantics::CallArguments> arguments_,
          urd::index<runir::kr::policy::Histories> histories_) :
         index(),
         mod(mod_),
@@ -104,14 +104,14 @@ struct data<runir::kr::policy::CallStack>
     urd::key<runir::kr::policy::CallStack> index;
     urd::index<runir::kr::policy::ModuleState> module_state;
     urd::index<runir::kr::policy::Rule<runir::kr::policy::CallTag>> rule;
-    urd::index<runir::kr::dl::semantics::CallArguments> values;
+    urd::index<runir::kr::description_logic::semantics::CallArguments> values;
     urd::flat_optional<urd::index<runir::kr::policy::CallStack>> caller;
 
     data() = default;
 
     data(urd::index<runir::kr::policy::ModuleState> module_state_,
          urd::index<runir::kr::policy::Rule<runir::kr::policy::CallTag>> rule_,
-         urd::index<runir::kr::dl::semantics::CallArguments> values_,
+         urd::index<runir::kr::description_logic::semantics::CallArguments> values_,
          urd::flat_optional<urd::index<runir::kr::policy::CallStack>> caller_) :
         index(),
         module_state(module_state_),

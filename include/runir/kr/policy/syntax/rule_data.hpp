@@ -4,7 +4,7 @@
 #ifndef RUNIR_KR_POLICY_SYNTAX_RULE_DATA_HPP_
 #define RUNIR_KR_POLICY_SYNTAX_RULE_DATA_HPP_
 
-#include "runir/kr/dl/declarations.hpp"
+#include "runir/kr/description_logic/declarations.hpp"
 #include "runir/kr/policy/declarations.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/policy/syntax/order_term_data.hpp"
@@ -36,8 +36,8 @@ struct data<runir::kr::policy::Rule<Kind>>
     urd::index<runir::kr::policy::MemoryState> source;
     urd::index<runir::kr::policy::MemoryState> target;
     runir::kr::policy::ConditionList conditions;
-    urd::index<runir::kr::features::Feature<runir::kr::policy::RuleCategoryFor<Kind>>> feature;
-    urd::index<runir::kr::dl::Register<runir::kr::policy::RuleCategoryFor<Kind>>> slot;
+    urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> feature;
+    urd::index<runir::kr::indexicals::Register<runir::kr::policy::RuleCategoryFor<Kind>>> slot;
     runir::kr::policy::EffectList effects;
 
     data() = default;
@@ -46,8 +46,8 @@ struct data<runir::kr::policy::Rule<Kind>>
     data(urd::index<runir::kr::policy::MemoryState> source_,
          urd::index<runir::kr::policy::MemoryState> target_,
          runir::kr::policy::ConditionList conditions_,
-         urd::index<runir::kr::features::Feature<runir::kr::policy::RuleCategoryFor<Kind>>> feature_,
-         urd::index<runir::kr::dl::Register<runir::kr::policy::RuleCategoryFor<Kind>>> slot_,
+         urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> feature_,
+         urd::index<runir::kr::indexicals::Register<runir::kr::policy::RuleCategoryFor<Kind>>> slot_,
          runir::kr::policy::EffectList effects_) :
         index(),
         source(source_),
@@ -88,8 +88,8 @@ struct data<runir::kr::policy::Rule<Kind>>
     urd::index<runir::kr::policy::MemoryState> source;
     urd::index<runir::kr::policy::MemoryState> target;
     runir::kr::policy::ConditionList conditions;
-    urd::index<runir::kr::features::Feature<runir::kr::policy::RuleCategoryFor<Kind>>> feature;
-    urd::index<runir::kr::dl::Register<runir::kr::policy::RuleCategoryFor<Kind>>> slot;
+    urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> feature;
+    urd::index<runir::kr::indexicals::Register<runir::kr::policy::RuleCategoryFor<Kind>>> slot;
     runir::kr::policy::EffectList effects;
 
     urd::Store<urd::sequence<urd::index<runir::kr::policy::OrderTerm>>, urd::flat> order;
@@ -100,8 +100,8 @@ struct data<runir::kr::policy::Rule<Kind>>
     data(urd::index<runir::kr::policy::MemoryState> source_,
          urd::index<runir::kr::policy::MemoryState> target_,
          runir::kr::policy::ConditionList conditions_,
-         urd::index<runir::kr::features::Feature<runir::kr::policy::RuleCategoryFor<Kind>>> feature_,
-         urd::index<runir::kr::dl::Register<runir::kr::policy::RuleCategoryFor<Kind>>> slot_,
+         urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> feature_,
+         urd::index<runir::kr::indexicals::Register<runir::kr::policy::RuleCategoryFor<Kind>>> slot_,
          runir::kr::policy::EffectList effects_,
          urd::Store<urd::sequence<urd::index<runir::kr::policy::OrderTerm>>, urd::flat> order_) :
         index(),
@@ -226,7 +226,7 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::DoTag>>
     runir::kr::policy::ConditionList conditions;
     runir::kr::policy::EffectList effects;
     urd::flat_string action_name;
-    urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::dl::ConceptTag>>>, urd::flat> arguments;
+    urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>>, urd::flat> arguments;
 
     data() = default;
 
@@ -235,7 +235,7 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::DoTag>>
          runir::kr::policy::ConditionList conditions_,
          runir::kr::policy::EffectList effects_,
          urd::flat_string action_name_,
-         urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::dl::ConceptTag>>>, urd::flat> arguments_) :
+         urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>>, urd::flat> arguments_) :
         index(),
         source(source_),
         target(target_),
@@ -277,7 +277,7 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::ActionTag>>
     runir::kr::policy::ConditionList conditions;
     runir::kr::policy::EffectList effects;
     urd::flat_string action_name;
-    urd::index<runir::kr::features::Feature<runir::kr::features::QueryFeature>> query_feature;
+    urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> feature;
 
     data() = default;
 
@@ -286,14 +286,14 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::ActionTag>>
          runir::kr::policy::ConditionList conditions_,
          runir::kr::policy::EffectList effects_,
          urd::flat_string action_name_,
-         urd::index<runir::kr::features::Feature<runir::kr::features::QueryFeature>> query_feature_) :
+         urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> feature_) :
         index(),
         source(source_),
         target(target_),
         conditions(std::move(conditions_)),
         effects(std::move(effects_)),
         action_name(std::move(action_name_)),
-        query_feature(query_feature_)
+        feature(feature_)
     {
     }
 
@@ -310,7 +310,7 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::ActionTag>>
                            urd::field<"conditions", &data::conditions>,
                            urd::field<"effects", &data::effects>,
                            urd::field<"action_name", &data::action_name>,
-                           urd::field<"query_feature", &data::query_feature>> {};
+                           urd::field<"feature", &data::feature>> {};
     }
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }

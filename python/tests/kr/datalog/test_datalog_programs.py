@@ -60,7 +60,7 @@ class Programs:
     """Interns Datalog records with short calls."""
 
     def __init__(self) -> None:
-        self.repository = db.ProgramRepository()
+        self.repository = db.Repository()
 
     def relation(self, relation_id: int, arity: int, input_slot: int | None = None) -> db.DatalogRelation:
         data = record(

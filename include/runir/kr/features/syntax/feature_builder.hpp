@@ -26,8 +26,9 @@ struct builder<runir::kr::features::Feature<FeatureTag>, C>
     boost::mp11::mp_apply<std::variant,
                           boost::mp11::mp_transform_q<boost::mp11::mp_bind_back<urd::child, C>, runir::kr::features::ConcreteFeatureTypes<FeatureTag>>>
         variant;
+    urd::flat_string symbol;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"variant", &builder::variant>> {}; }
+    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"variant", &builder::variant>, urd::field<"symbol", &builder::symbol>> {}; }
 };
 
 }  // namespace urd

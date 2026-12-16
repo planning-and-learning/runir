@@ -152,26 +152,26 @@ template<ygg::ColumnValueType T = ygg::uint_t>
 urd::Store<urd::sequence<ygg::ColumnLayout>> columns_of(std::initializer_list<urd::index<ygg::Column>> labels)
 { return columns_of<T>(std::span<const urd::index<ygg::Column>>(labels)); }
 
-kr::relational::QueryRepository repository();
+kr::relational::Repository repository();
 
-kr::relational::QueryBuilder& builder();
+kr::relational::Builder& builder();
 
-kr::relational::QueryView<> require(const kr::relational::QueryRepository& repository, kr::relational::QueryView<> query);
+kr::relational::QueryView<> require(const kr::relational::Repository& repository, kr::relational::QueryView<> query);
 
-kr::relational::QueryView<> input(kr::relational::QueryRepository& repository, size_t slot, std::span<const ygg::ColumnLayout> columns);
+kr::relational::QueryView<> input(kr::relational::Repository& repository, size_t slot, std::span<const ygg::ColumnLayout> columns);
 
-kr::relational::QueryView<> input(kr::relational::QueryRepository& repository, size_t slot, std::span<const urd::index<ygg::Column>> columns);
+kr::relational::QueryView<> input(kr::relational::Repository& repository, size_t slot, std::span<const urd::index<ygg::Column>> columns);
 
-kr::relational::QueryView<> input(kr::relational::QueryRepository& repository, size_t slot, std::initializer_list<urd::index<ygg::Column>> columns);
+kr::relational::QueryView<> input(kr::relational::Repository& repository, size_t slot, std::initializer_list<urd::index<ygg::Column>> columns);
 
-kr::relational::QueryView<> empty(kr::relational::QueryRepository& repository, std::span<const ygg::ColumnLayout> columns);
+kr::relational::QueryView<> empty(kr::relational::Repository& repository, std::span<const ygg::ColumnLayout> columns);
 
-kr::relational::QueryView<> empty(kr::relational::QueryRepository& repository, std::span<const urd::index<ygg::Column>> columns);
+kr::relational::QueryView<> empty(kr::relational::Repository& repository, std::span<const urd::index<ygg::Column>> columns);
 
-kr::relational::QueryView<> empty(kr::relational::QueryRepository& repository, std::initializer_list<urd::index<ygg::Column>> columns);
+kr::relational::QueryView<> empty(kr::relational::Repository& repository, std::initializer_list<urd::index<ygg::Column>> columns);
 
 template<typename Tag>
-kr::relational::QueryView<> binary(kr::relational::QueryRepository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand)
+kr::relational::QueryView<> binary(kr::relational::Repository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand)
 {
     auto data = kr::relational::checkout<kr::relational::Query<Tag>>(builder());
     data->left_operand = require(repository, left_operand);
@@ -179,19 +179,19 @@ kr::relational::QueryView<> binary(kr::relational::QueryRepository& repository, 
     return kr::relational::insert_query(repository, builder(), *data);
 }
 
-kr::relational::QueryView<> join(kr::relational::QueryRepository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand);
+kr::relational::QueryView<> join(kr::relational::Repository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand);
 
-kr::relational::QueryView<> union_(kr::relational::QueryRepository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand);
+kr::relational::QueryView<> union_(kr::relational::Repository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand);
 
 kr::relational::QueryView<>
-difference(kr::relational::QueryRepository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand);
+difference(kr::relational::Repository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand);
 
-kr::relational::QueryView<> semijoin(kr::relational::QueryRepository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand);
+kr::relational::QueryView<> semijoin(kr::relational::Repository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand);
 
-kr::relational::QueryView<> antijoin(kr::relational::QueryRepository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand);
+kr::relational::QueryView<> antijoin(kr::relational::Repository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand);
 
 template<typename Tag>
-kr::relational::QueryView<> relabel(kr::relational::QueryRepository& repository, kr::relational::QueryView<> arg, std::span<const urd::index<ygg::Column>> labels)
+kr::relational::QueryView<> relabel(kr::relational::Repository& repository, kr::relational::QueryView<> arg, std::span<const urd::index<ygg::Column>> labels)
 {
     auto data = kr::relational::checkout<kr::relational::Query<Tag>>(builder());
     data->operand = require(repository, arg);
@@ -199,24 +199,24 @@ kr::relational::QueryView<> relabel(kr::relational::QueryRepository& repository,
     return kr::relational::insert_query(repository, builder(), *data);
 }
 
-kr::relational::QueryView<> project(kr::relational::QueryRepository& repository, kr::relational::QueryView<> arg, std::span<const urd::index<ygg::Column>> labels);
+kr::relational::QueryView<> project(kr::relational::Repository& repository, kr::relational::QueryView<> arg, std::span<const urd::index<ygg::Column>> labels);
 
 kr::relational::QueryView<>
-project(kr::relational::QueryRepository& repository, kr::relational::QueryView<> arg, std::initializer_list<urd::index<ygg::Column>> labels);
+project(kr::relational::Repository& repository, kr::relational::QueryView<> arg, std::initializer_list<urd::index<ygg::Column>> labels);
 
-kr::relational::QueryView<> rename(kr::relational::QueryRepository& repository, kr::relational::QueryView<> arg, std::span<const urd::index<ygg::Column>> labels);
-
-kr::relational::QueryView<>
-rename(kr::relational::QueryRepository& repository, kr::relational::QueryView<> arg, std::initializer_list<urd::index<ygg::Column>> labels);
+kr::relational::QueryView<> rename(kr::relational::Repository& repository, kr::relational::QueryView<> arg, std::span<const urd::index<ygg::Column>> labels);
 
 kr::relational::QueryView<>
-select_equal(kr::relational::QueryRepository& repository, kr::relational::QueryView<> arg, urd::index<ygg::Column> left, urd::index<ygg::Column> right);
+rename(kr::relational::Repository& repository, kr::relational::QueryView<> arg, std::initializer_list<urd::index<ygg::Column>> labels);
 
 kr::relational::QueryView<>
-select_encoded(kr::relational::QueryRepository& repository, kr::relational::QueryView<> arg, urd::index<ygg::Column> column, ygg::Value value, ygg::TypeId type);
+select_equal(kr::relational::Repository& repository, kr::relational::QueryView<> arg, urd::index<ygg::Column> left, urd::index<ygg::Column> right);
+
+kr::relational::QueryView<>
+select_encoded(kr::relational::Repository& repository, kr::relational::QueryView<> arg, urd::index<ygg::Column> column, ygg::Value value, ygg::TypeId type);
 
 template<ygg::ColumnValueType T>
-kr::relational::QueryView<> select_value(kr::relational::QueryRepository& repository, kr::relational::QueryView<> arg, urd::index<ygg::Column> column, T value)
+kr::relational::QueryView<> select_value(kr::relational::Repository& repository, kr::relational::QueryView<> arg, urd::index<ygg::Column> column, T value)
 {
     const auto columns = columns_of(arg);
     const auto found = std::ranges::find(columns, column, &ygg::ColumnLayout::label);
@@ -227,12 +227,12 @@ kr::relational::QueryView<> select_value(kr::relational::QueryRepository& reposi
     return select_encoded(repository, arg, column, ygg::encode_value(value), ygg::type_id<T>);
 }
 
-kr::relational::QueryView<> generic_join(kr::relational::QueryRepository& repository,
+kr::relational::QueryView<> generic_join(kr::relational::Repository& repository,
                                        std::span<const kr::relational::QueryView<>> inputs,
                                        std::span<const urd::index<ygg::Column>> variable_order,
                                        std::span<const urd::index<ygg::Column>> output_order = {});
 
-kr::relational::QueryView<> generic_join(kr::relational::QueryRepository& repository,
+kr::relational::QueryView<> generic_join(kr::relational::Repository& repository,
                                        std::initializer_list<kr::relational::QueryView<>> inputs,
                                        std::initializer_list<urd::index<ygg::Column>> variable_order,
                                        std::initializer_list<urd::index<ygg::Column>> output_order = {});

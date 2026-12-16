@@ -16,7 +16,7 @@
 #include <urd/python/conversion_instantiations.hpp>
 #include <yggdrasil/formalism/symbol_context_instantiations.hpp>
 
-URD_PYTHON_CONVERSIONS(extern, runir::kr::policy::Repository, ygg::formalism::symbol_types_t<runir::kr::policy::Repository>, 42)
+URD_PYTHON_CONVERSIONS(extern, runir::kr::policy::Repository, ygg::formalism::symbol_types_t<runir::kr::policy::Repository>, 55)
 URD_PYTHON_CONVERSIONS(extern, runir::kr::policy::ControlRepository, ygg::formalism::symbol_types_t<runir::kr::policy::ControlRepository>, 3)
 
 #endif

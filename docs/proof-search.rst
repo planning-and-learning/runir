@@ -27,9 +27,11 @@ Feature evaluation
 ------------------
 
 ``ProgramSearchOptions::evaluation`` selects the evaluation for policy proof search and for UNS classification
-during search: ``FeatureEvaluation::DELTA`` (the default) ``DeltaEvaluationPolicy<Kind>``, ``FeatureEvaluation::FULL``
-``FullEvaluationPolicy<Kind>`` with memoized, interned results. Both live in ``runir::kr::dl::semantics`` and satisfy
-``EvaluationPolicyConcept<Policy, Kind>``; C++ expanders can also name a policy explicitly.
+during search: ``FeatureEvaluation::DELTA`` (the default, ``features::DeltaEvaluationTag``) or ``FeatureEvaluation::FULL``
+(``features::FullEvaluationTag``, memoized, interned results); C++ expanders can also name the mode explicitly. The
+features evaluate through ``features::ModuleEvaluation<Kind, Mode>``: one evaluation per feature language over the
+features in that language, its state contexts (``features::StateContext``) holding one context per language. DL
+evaluates with ``description_logic::semantics::DeltaEvaluationPolicy<Kind>`` or ``FullEvaluationPolicy<Kind>``.
 
 Delta evaluation prepares separate source and target graphs from the feature catalogs of the module or
 classifier; every rule feature must be declared in its catalog. It keeps input snapshots, computes the state and
@@ -37,9 +39,6 @@ register differences between evaluations, and reuses result buffers across forwa
 
 - A change of module, caller or arguments reinitializes the dynamic results; task-static results stay.
 - Call arguments use full evaluation and interning, because their results must survive the caller.
-- Distances whose edges are a query (``n_distance`` over k-tuples) are not maintained from deltas, since that would
-  materialize every edge. Such a node and every node depending on it are recomputed from the state on demand.
-  Distances over role edges are maintained incrementally.
 - A Datalog program is maintained from its inputs' exact changes; its goal searches keep their search trees across
   states (:doc:`datalog`).
 - Incremental row updates can change the Action enumeration order, so plans, traversal statistics and

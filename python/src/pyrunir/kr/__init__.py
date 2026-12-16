@@ -18,10 +18,14 @@ from pyrunir._pyrunir.kr import (
     UndefinedSymbolError as UndefinedSymbolError,
 )
 from pyrunir.kr import (
+    arithmetic as arithmetic,
     datalog as datalog,
-    dl as dl,
+    description_logic as description_logic,
     features as features,
+    indexicals as indexicals,
+    measures as measures,
     policy as policy,
+    propositional as propositional,
     relational as relational,
     classifier as classifier,
 )

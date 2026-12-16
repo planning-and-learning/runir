@@ -48,14 +48,19 @@ class Evaluator
     std::unique_ptr<Impl> m_impl;
     urd::Store<urd::sequence<ygg::uint_t>> m_row;  ///< The input row being decoded.
 
+public:
+    /// The rows of the inputs, read one by one (what evaluate(), initialize() and update() read from relations): begin()
+    /// starts reading inputs anew, or (`updating`) their changes; then input_row() or change_row() per row of a slot
+    /// read (reads()); then the finish_*() of the call it stands for.
     [[nodiscard]] size_t input_arity(size_t slot) const;
-    /// Starts reading inputs anew, or (`updating`) their changes.
     void begin(bool updating);
     void input_row(size_t slot, std::span<const ygg::uint_t> row);
     void change_row(size_t slot, bool added, std::span<const ygg::uint_t> row);
     void finish_evaluate();
     void finish_initialize();
     void finish_update();
+
+private:
 
     template<ygg::RelationViewConcept<ygg::Schema> V, typename F>
     void decode(size_t slot, const V& relation, const F& f)

@@ -4,12 +4,15 @@
 #ifndef RUNIR_KR_POLICY_SEMANTICS_EXECUTION_STORAGE_DETAIL_HPP_
 #define RUNIR_KR_POLICY_SEMANTICS_EXECUTION_STORAGE_DETAIL_HPP_
 
-#include "runir/kr/dl/semantics/interning.hpp"
+#include "runir/kr/description_logic/semantics/interning.hpp"
 #include "runir/kr/policy/semantics/control_view.hpp"
 #include "runir/kr/policy/semantics/execution_builder.hpp"
 #include "runir/kr/policy/syntax/module_view.hpp"
 #include "runir/kr/policy/syntax/reset_pair_view.hpp"
-#include "runir/kr/features/dl/semantics/evaluation.hpp"
+#include "runir/kr/features/semantics/evaluation.hpp"
+#include "runir/kr/description_logic/adaptors/semantics/denotations.hpp"
+#include "runir/kr/features/semantics/values.hpp"
+#include "runir/kr/features/syntax/arity.hpp"
 #include "runir/kr/policy/semantics/transition_evaluation_context.hpp"
 #include "runir/kr/task_context.hpp"
 
@@ -39,29 +42,30 @@ std::size_t original_arity(const Relation& relation)
         });
 }
 
-/// A module's histories as it is entered: for an indexical module an empty history per concept feature, for any other
-/// none (docs/concept-policies.rst).
+/// A module's histories as it is entered: for an indexical module an empty history per relation feature (read only for
+/// those of arity 1), for any other none (docs/concept-policies.rst).
 template<tyr::TaskKind Kind>
 HistoriesView fresh_histories(runir::kr::TaskContext<Kind>& task, ModuleView module_)
 {
-    using Denotation = runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>;
+    using Denotation = runir::kr::description_logic::semantics::Denotation<runir::kr::description_logic::ConceptTag>;
     auto histories = task.control_builder.template checkout<Histories>();
     if (module_.indexical())
     {
         const auto num_objects = static_cast<ygg::uint_t>(task.search_context->task->task().num_objects());
-        auto empty = task.dl_builder.template builder<Denotation>(num_objects);
-        const auto stored = task.dl_denotation_repository->insert(*empty, task.dl_builder.records()).first;
-        for (std::size_t i = 0; i < module_.template features<runir::kr::dl::ConceptTag>().size(); ++i)
+        auto empty = task.description_logic_builder.template builder<Denotation>(num_objects);
+        const auto stored = task.description_logic_denotation_repository->insert(*empty, task.description_logic_builder.records()).first;
+        // ponytail: features of another arity keep an unread empty history, so that a history's position is its feature's.
+        for (std::size_t i = 0; i < module_.relation_features().size(); ++i)
             histories->concepts.emplace_back() = stored.index();
     }
     return task.control_repository->insert(*histories, task.control_builder).first;
 }
 
 /// The histories after a transition within a module (docs/concept-policies.rst). A module that is not indexical keeps its
-/// (empty) histories. In an indexical one the transition is not admitted (none) when an object entering a concept feature
+/// (empty) histories. In an indexical one the transition is not admitted (none) when an object entering a relation feature of arity 1
 /// is in that feature's history already; otherwise each history gains its feature's entering objects, then each feature
 /// that changed clears the histories its reset pairs put before it. With a binding (a concept rule's), some object of
-/// its action's arguments must enter a concept feature.
+/// its action's arguments must enter a relation feature of arity 1.
 template<tyr::TaskKind Kind,
          runir::kr::policy::TransitionEvaluationContextConcept<Kind> Transition,
          ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
@@ -70,8 +74,8 @@ next_histories(runir::kr::TaskContext<Kind>& task, ModuleView module_, Histories
 {
     if (!module_.indexical())
         return previous;
-    using Denotation = runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>;
-    const auto features = module_.template features<runir::kr::dl::ConceptTag>();
+    using Denotation = runir::kr::description_logic::semantics::Denotation<runir::kr::description_logic::ConceptTag>;
+    const auto features = module_.relation_features();
     const auto before_histories = previous.concepts();
     auto histories = task.control_builder.template checkout<Histories>();
     for (const auto history : before_histories)
@@ -81,22 +85,38 @@ next_histories(runir::kr::TaskContext<Kind>& task, ModuleView module_, Histories
     for (std::size_t i = 0; i < features.size(); ++i)
     {
         const auto feature = features[static_cast<std::ptrdiff_t>(i)];
-        const auto before = evaluate<Kind>(feature, transition.source_context());
-        const auto after = evaluate<Kind>(feature, transition.target_context());
-        auto entered = task.dl_builder.template builder<Denotation>(before.num_objects());
-        entered->get().copy_from(after.value());
-        entered->get() -= before.value();
-        if (entered->get().intersects(before_histories[i].value()))
-            return std::nullopt;
-        if (before.value() != after.value())
-            changed.insert(i);
-        if (!entered->get().any())
+        if (runir::kr::features::arity(feature) != 1)
             continue;
-        if (!progress)
-            for (std::size_t j = 0; j < original_arity(binding->relation()) && !progress; ++j)
-                progress = entered->get().test(static_cast<ygg::uint_t>(binding->value(j)));  // object columns: the objects' indices
-        entered->get() |= before_histories[i].value();
-        histories->concepts[i] = task.dl_denotation_repository->insert(*entered, task.dl_builder.records()).first;
+        // Whether the feature's new objects are admitted (none was in its history before).
+        const auto admitted = runir::kr::description_logic::adaptors::visit_denotation<runir::kr::description_logic::ConceptTag>(
+            evaluate<Kind>(feature, transition.source_context()),
+            task,
+            [&](const auto& before)
+            {
+                return runir::kr::description_logic::adaptors::visit_denotation<runir::kr::description_logic::ConceptTag>(
+                    evaluate<Kind>(feature, transition.target_context()),
+                    task,
+                    [&](const auto& after) -> bool
+            {
+                auto entered = task.description_logic_builder.template builder<Denotation>(before.num_objects());
+                entered->get().copy_from(after.value());
+                entered->get() -= before.value();
+                if (entered->get().intersects(before_histories[i].value()))
+                    return false;
+                if (before.value() != after.value())
+                    changed.insert(i);
+                if (!entered->get().any())
+                    return true;
+                if (!progress)
+                    for (std::size_t j = 0; j < original_arity(binding->relation()) && !progress; ++j)
+                        progress = entered->get().test(static_cast<ygg::uint_t>(binding->value(j)));  // object columns: the objects' indices
+                entered->get() |= before_histories[i].value();
+                histories->concepts[i] = task.description_logic_denotation_repository->insert(*entered, task.description_logic_builder.records()).first;
+                return true;
+                    });
+            });
+        if (!admitted)
+            return std::nullopt;
     }
     if (!progress)
         return std::nullopt;
@@ -108,9 +128,9 @@ next_histories(runir::kr::TaskContext<Kind>& task, ModuleView module_, Histories
                 for (std::size_t before = 0; before < features.size(); ++before)
                     if (pair.before().index() == features[static_cast<std::ptrdiff_t>(before)].index())
                     {
-                        auto empty = task.dl_builder.template builder<Denotation>(
+                        auto empty = task.description_logic_builder.template builder<Denotation>(
                             static_cast<ygg::uint_t>(task.search_context->task->task().num_objects()));
-                        histories->concepts[before] = task.dl_denotation_repository->insert(*empty, task.dl_builder.records()).first;
+                        histories->concepts[before] = task.description_logic_denotation_repository->insert(*empty, task.description_logic_builder.records()).first;
                     }
     return task.control_repository->insert(*histories, task.control_builder).first;
 }

@@ -7,7 +7,7 @@
     (:entry source)
     (:memory source target)
     (:features
-        (:role
+        (:relation
             (:symbol At)
             (:expression (r_atomic_state "at"))
         )
@@ -20,7 +20,7 @@
                 (:target-memory target)
                 (:load
                     (:conditions)
-                    (:role At)
+                    (:relation At)
                     (:register
                         (:role r0)
                     )

@@ -4,7 +4,7 @@
 #ifndef RUNIR_KR_SRC_CLASSIFIER_SYNTAX_PARSER_PARSER_DEF_HPP_
 #define RUNIR_KR_SRC_CLASSIFIER_SYNTAX_PARSER_PARSER_DEF_HPP_
 
-#include "kr/dl/syntax/grammar/parser/parsers.hpp"
+#include "kr/description_logic/syntax/grammar/parser/parsers.hpp"
 #include <yggdrasil/diagnostics/x3.hpp>
 #include "runir/kr/classifier/syntax/ast/ast.hpp"
 #include "runir/kr/classifier/syntax/ast/ast_adapted.hpp"
@@ -49,7 +49,7 @@ constexpr auto identifier_def = boost::spirit::x3::rule<IdentifierText, std::str
 constexpr auto symbol_value_def = identifier;
 constexpr auto symbol_section_def = context(":symbol")[(lit("(") >> keyword(":symbol")) > symbol_value_def > lit(")")];
 constexpr auto boolean_expression_section_def =
-    context(":expression")[(lit("(") >> keyword(":expression")) > runir::kr::dl::grammar::parser::dl_boolean > lit(")")];
+    context(":expression")[(lit("(") >> keyword(":expression")) > runir::kr::description_logic::grammar::parser::description_logic_boolean > lit(")")];
 
 constexpr auto boolean_feature_def =
     context("boolean feature")[(lit("(") >> lit(":") >> keyword("boolean")) > symbol_section_def > boolean_expression_section_def > lit(")")];

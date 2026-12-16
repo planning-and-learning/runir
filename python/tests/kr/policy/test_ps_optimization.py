@@ -11,8 +11,9 @@ from pyyggdrasil.execution import ExecutionContext
 
 from pyrunir.datasets import GroundTaskSearchContext, LiftedTaskSearchContext
 from pyrunir.kr import DomainContext, GroundTaskContext, LiftedTaskContext, classifier
-from pyrunir.kr.dl import semantics
+from pyrunir.kr.description_logic import semantics
 from pyrunir.kr import policy
+from pyrunir.kr.features import FeatureNumerical, GroundStateContext
 from pyrunir.kr.policy import ProofStatus
 from pyrunir.kr.policy import parse_module, parse_program
 from pyrunir.kr.classifier import classify
@@ -40,6 +41,11 @@ def _ground(
     return domain, task, state
 
 
+def _count(feature: FeatureNumerical, context: GroundStateContext) -> int:
+    """Evaluate an ``n_count`` feature: the number of rows of the query it measures."""
+    return policy.evaluate(feature, context).value()
+
+
 _MODULE_HEAD = "(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) "
 
 
@@ -47,8 +53,10 @@ def test_policy_module(
     gripper_planning_domain: PlanningDomain, ground_gripper_search_context: GroundTaskSearchContext
 ) -> None:
     domain, task, state = _ground(gripper_planning_domain, ground_gripper_search_context)
-    context = semantics.GroundStateEvaluationContext(
-        state, task.dl_builder, semantics.EvaluationStorage(task.dl_denotation_repository)
+    context = GroundStateContext(
+        semantics.GroundStateEvaluationContext(
+            state, task.description_logic_builder, semantics.EvaluationStorage(task.description_logic_denotation_repository)
+        )
     )
     source = (
         _MODULE_HEAD + f"(:features (:numerical (:symbol located) (:expression (n_count {_LOCATED})))) "
@@ -65,8 +73,8 @@ def test_policy_module(
         assert optimized != module
         # Rules must refer to the rewritten features, or printing and parsing would not round-trip.
         assert parse_module(str(optimized), gripper_planning_domain, domain.policy_repository) == optimized
-        before = semantics.evaluate(module.numerical_features()[0].variant().feature(), context).value()
-        after = semantics.evaluate(optimized.numerical_features()[0].variant().feature(), context).value()
+        before = _count(module.numerical_features()[0], context)
+        after = _count(optimized.numerical_features()[0], context)
         assert before == after
     plain = parse_module(_MODULE_HEAD + "(:features) (:rules))", gripper_planning_domain, domain.policy_repository)
     assert policy.optimize(plain, domain.policy_repository) == plain
@@ -76,8 +84,10 @@ def test_statistics_warn_about_leaves_empty_in_every_sample(
     gripper_planning_domain: PlanningDomain, ground_gripper_search_context: GroundTaskSearchContext
 ) -> None:
     domain, task, state = _ground(gripper_planning_domain, ground_gripper_search_context)
-    context = semantics.GroundStateEvaluationContext(
-        state, task.dl_builder, semantics.EvaluationStorage(task.dl_denotation_repository)
+    context = GroundStateContext(
+        semantics.GroundStateEvaluationContext(
+            state, task.description_logic_builder, semantics.EvaluationStorage(task.description_logic_denotation_repository)
+        )
     )
     carried = '(q_atomic_state "carry" (ball gripper))'  # no ball is carried in the initial state
     module = parse_module(
@@ -94,19 +104,17 @@ def test_statistics_warn_about_leaves_empty_in_every_sample(
         statistics = policy.collect_query_statistics(module, [context])
     assert statistics.num_leaves() == 2
     optimized = policy.optimize(module, domain.policy_repository, statistics)
-    assert semantics.evaluate(optimized.numerical_features()[0].variant().feature(), context).value() == 0
+    assert _count(optimized.numerical_features()[0], context) == 0
 
 
 def test_policy_program(
     gripper_planning_domain: PlanningDomain, ground_gripper_search_context: GroundTaskSearchContext
 ) -> None:
     domain, task, state = _ground(gripper_planning_domain, ground_gripper_search_context)
-    bindings = (
-        task.dl_denotation_repository.insert(semantics.CallArgumentsData())[0],
-        task.dl_denotation_repository.insert(semantics.RegisterValuesData())[0],
-    )
-    context = semantics.GroundStateEvaluationContext(
-        state, task.dl_builder, semantics.EvaluationStorage(task.dl_denotation_repository), *bindings
+    context = GroundStateContext(
+        semantics.GroundStateEvaluationContext(
+            state, task.description_logic_builder, semantics.EvaluationStorage(task.description_logic_denotation_repository)
+        )
     )
     source = (
         "(:program (:entry root) (:module (:symbol root) (:arguments) (:registers) (:entry m0) (:memory m0) "
@@ -124,8 +132,8 @@ def test_policy_program(
         assert optimized != program
         # The rule lives in the module's memory transitions; a missed rule would keep the old feature.
         assert parse_program(str(optimized), gripper_planning_domain, domain.policy_repository) == optimized
-        before = semantics.evaluate(program.entry_mod().numerical_features()[0].variant().feature(), context).value()
-        after = semantics.evaluate(optimized.entry_mod().numerical_features()[0].variant().feature(), context).value()
+        before = _count(program.entry_mod().numerical_features()[0], context)
+        after = _count(optimized.entry_mod().numerical_features()[0], context)
         assert before == after
     module = program.entry_mod()
     assert policy.optimize(module, domain.policy_repository) != module
@@ -143,30 +151,30 @@ _INDEXICAL_PROGRAM = f"""(:program (:entry main)
   (:module (:symbol main) (:arguments) (:registers (:concept selected))
     (:entry start) (:memory start pick move drop done)
     (:features
-      (:concept (:symbol candidates) (:expression (c_project ball {_GOALS})))
-      (:concept (:symbol selected) (:expression (c_register selected)))
-      (:concept (:symbol carried) (:expression (c_some (r_atomic_state "carry") (c_top))))
-      (:concept (:symbol robot) (:expression (c_atomic_state "at-robby")))
-      (:concept (:symbol delivered) (:expression
+      (:relation (:symbol candidates) (:expression (c_project ball {_GOALS})))
+      (:relation (:symbol selected) (:expression (c_register selected)))
+      (:relation (:symbol carried) (:expression (c_some (r_atomic_state "carry") (c_top))))
+      (:relation (:symbol robot) (:expression (c_atomic_state "at-robby")))
+      (:relation (:symbol delivered) (:expression
         (c_some (r_and (r_atomic_state "at") (r_atomic_goal "at" true)) (c_top))))
       (:numerical (:symbol selected_count) (:expression (n_count (c_register selected))))
       (:numerical (:symbol carried_count) (:expression (n_count (c_some (r_atomic_state "carry") (c_top))))))
     (:rules
       (:rule (:symbol load) (:expression (:source-memory start) (:target-memory pick)
-        (:load (:conditions) (:concept candidates) (:register (:concept selected))
+        (:load (:conditions) (:relation candidates) (:register (:concept selected))
           (:effects (increases selected_count)))))
       (:rule (:symbol pick) (:expression (:source-memory pick) (:target-memory move)
         (:crule (:action "pick") (:arguments ball room gripper) (:conditions)
-          (:xconditions (belongs (:argument ball) (:concept selected)))
-          (:xeffects (enter (:argument ball) (:concept carried)))
+          (:xconditions (belongs (:argument ball) (:relation selected)))
+          (:xeffects (enter (:argument ball) (:relation carried)))
           (:effects (increases carried_count)))))
       (:rule (:symbol move) (:expression (:source-memory move) (:target-memory drop)
         (:crule (:action "move") (:arguments from to) (:conditions)
-          (:xconditions) (:xeffects (enter (:argument to) (:concept robot))) (:effects))))
+          (:xconditions) (:xeffects (enter (:argument to) (:relation robot))) (:effects))))
       (:rule (:symbol drop) (:expression (:source-memory drop) (:target-memory done)
         (:crule (:action "drop") (:arguments ball room gripper) (:conditions)
-          (:xconditions (belongs (:argument ball) (:concept selected)))
-          (:xeffects (enter (:argument ball) (:concept delivered)))
+          (:xconditions (belongs (:argument ball) (:relation selected)))
+          (:xeffects (enter (:argument ball) (:relation delivered)))
           (:effects (decreases carried_count))))))
     (:reset-spo)))
 """
@@ -208,8 +216,10 @@ def test_classifier(
     gripper_planning_domain: PlanningDomain, ground_gripper_search_context: GroundTaskSearchContext
 ) -> None:
     domain, task, state = _ground(gripper_planning_domain, ground_gripper_search_context)
-    context = semantics.GroundStateEvaluationContext(
-        state, task.dl_builder, semantics.EvaluationStorage(task.dl_denotation_repository)
+    context = GroundStateContext(
+        semantics.GroundStateEvaluationContext(
+            state, task.description_logic_builder, semantics.EvaluationStorage(task.description_logic_denotation_repository)
+        )
     )
     source = (
         f"(:classifier (:symbol root) (:features (:boolean (:symbol located) (:expression (b_nonempty {_LOCATED})))) "

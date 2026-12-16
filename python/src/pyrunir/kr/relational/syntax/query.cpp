@@ -2,22 +2,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 #include "bindings.hpp"
-#include "pyrunir/kr/dl/conversions.hpp"
+#include "pyrunir/kr/description_logic/conversions.hpp"
 #include "pyrunir/module.hpp"
 
 namespace runir::kr::relational
 {
-void bind_query(nb::module_& m, QueryRepositoryBinding& repository)
+void bind_query(nb::module_& m, RepositoryBinding& repository)
 {
     using AnyQuery = Query<>;
-    urd::python::bind_record<AnyQuery, QueryRepository>(m);
+    urd::python::bind_record<AnyQuery, Repository>(m);
     ygg::bind_insert<AnyQuery>(repository);
 }
 
 void bind_queries(nb::module_& m)
 {
-    auto repository = QueryRepositoryBinding(m, "QueryRepository", "Interns validated relational expressions without reading data.");
-    repository.def(nb::init<>()).def("__len__", static_cast<std::size_t (QueryRepository::*)() const>(&QueryRepository::size));
+    auto repository = RepositoryBinding(m, "Repository", "Interns validated relational expressions without reading data.");
+    repository.def(nb::init<>()).def("__len__", static_cast<std::size_t (Repository::*)() const>(&Repository::size));
     bind_query_input(m, repository);
     bind_query_empty(m, repository);
     bind_query_join(m, repository);

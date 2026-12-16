@@ -10,14 +10,14 @@
 #include <concepts>
 #include <fmt/format.h>
 #include <gtest/gtest.h>
-#include <runir/kr/relational/syntax/query_repository.hpp>
-#include <runir/kr/dl/syntax/repository.hpp>
-#include <runir/kr/dl/semantics/denotation_repository.hpp>
-#include <runir/kr/dl/semantics/syntactic_complexity.hpp>
+#include <runir/kr/relational/syntax/repository.hpp>
+#include <runir/kr/description_logic/syntax/repository.hpp>
+#include <runir/kr/description_logic/semantics/denotation_repository.hpp>
+#include <runir/kr/description_logic/semantics/syntactic_complexity.hpp>
 #include <runir/kr/errors.hpp>
 #include <runir/kr/policy/syntax/ast/ast.hpp>
 #include <runir/kr/policy/syntax/module_factory.hpp>
-#include <runir/kr/features/dl/syntax/parser.hpp>
+#include <runir/kr/description_logic/adaptors/syntax/parser.hpp>
 #include <runir/kr/policy/syntax/parser.hpp>
 #include <runir/kr/policy/syntax/formatter.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
@@ -35,13 +35,15 @@ namespace runir::tests
 namespace
 {
 
-template<typename FeatureTag, kr::dl::CategoryTag Category>
-auto create_feature(kr::policy::Repository& repository, urd::index<kr::dl::Constructor<Category>> expression, const std::string& name)
+template<typename FeatureTag, kr::description_logic::ValueCategoryTag Category>
+auto create_feature(kr::policy::Repository& repository, urd::index<kr::description_logic::Constructor<Category>> expression, const std::string& name)
 {
-    auto concrete_data = urd::data<kr::features::dl::ConcreteFeature<FeatureTag>>(expression, name);
-    const auto concrete = repository.insert(concrete_data).first;
-    auto feature_data = urd::data<kr::features::Feature<FeatureTag>>(concrete.index());
-    return repository.insert(feature_data).first;
+    auto concrete_data = urd::data<kr::description_logic::adaptors::ConcreteFeature<FeatureTag>>();
+    concrete_data.feature = expression;
+    auto& features = repository.get<kr::features::Repository>();
+    const auto concrete = features.insert(concrete_data).first;
+    auto feature_data = urd::data<kr::features::Feature<FeatureTag>>(concrete.index(), name);
+    return features.insert(feature_data).first;
 }
 
 }  // namespace
@@ -50,54 +52,46 @@ TEST(RunirTests, PolicySyntacticComplexityAggregatesDeclaredFeatures)
 {
     const auto domain = benchmark_path("classical/tests/gripper/domain.pddl");
     const auto planning_domain = tyr::formalism::Parser(domain).domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
+    auto description_logic_repository = repository->get<kr::features::Repository>().pointer<kr::description_logic::Repository>();
 
-    const auto concept_expression = create_top_concept(*dl_repository);
-    const auto role = kr::features::dl::parse_role("(r_universal)", planning_domain.domain(), *dl_repository);
-    const auto boolean = kr::features::dl::parse_boolean("(b_nonempty (c_top))", planning_domain.domain(), *dl_repository);
-    const auto numerical = kr::features::dl::parse_numerical("(n_count (c_top))", planning_domain.domain(), *dl_repository);
-    const auto concept_feature = create_feature<kr::dl::ConceptTag>(*repository, concept_expression.index(), "concept");
-    const auto role_feature = create_feature<kr::dl::RoleTag>(*repository, role.index(), "role");
-    const auto boolean_feature = create_feature<kr::dl::BooleanTag>(*repository, boolean.index(), "boolean");
-    const auto numerical_feature = create_feature<kr::dl::NumericalTag>(*repository, numerical.index(), "numerical");
+    const auto concept_expression = create_top_concept(*description_logic_repository);
+    const auto role = kr::description_logic::adaptors::parse_role("(r_universal)", planning_domain.domain(), *description_logic_repository);
+    const auto concept_feature = create_feature<kr::features::RelationTag>(*repository, concept_expression.index(), "concept");
+    const auto role_feature = create_feature<kr::features::RelationTag>(*repository, role.index(), "role");
 
     const auto expect_feature_complexity = [](auto feature, std::size_t expected)
     {
-        const auto concrete = std::visit([](auto view) { return kr::dl::semantics::syntactic_complexity(view.feature()); }, feature.variant());
+        // A declared feature is a DL feature (the variant's last alternative).
+        const auto concrete = std::visit([](auto expression) { return kr::description_logic::semantics::syntactic_complexity(expression); },
+                                         std::get<1>(feature.variant()).feature());
         EXPECT_EQ(kr::features::syntactic_complexity(feature), concrete);
-        EXPECT_EQ(concrete,
-                  kr::dl::semantics::syntactic_complexity(std::visit([](auto concrete_feature) { return concrete_feature.feature(); }, feature.variant())));
         EXPECT_EQ(concrete, expected);
     };
     expect_feature_complexity(concept_feature, 1);
     expect_feature_complexity(role_feature, 1);
-    expect_feature_complexity(boolean_feature, 2);
-    expect_feature_complexity(numerical_feature, 2);
 
     const auto all_entry = create_memory_state(*repository, "all_entry");
     auto all_data = make_module_data(*repository, "all");
     all_data.entry_memory_state = all_entry.index();
     all_data.memory_states.push_back(all_entry.index());
-    all_data.concept_features.push_back(concept_feature.index());
-    all_data.role_features.push_back(role_feature.index());
-    all_data.boolean_features.push_back(boolean_feature.index());
-    all_data.numerical_features.push_back(numerical_feature.index());
+    all_data.relation_features.push_back(concept_feature.index());
+    all_data.relation_features.push_back(role_feature.index());
     kr::policy::canonicalize(all_data);
     const auto all = repository->insert(all_data).first;
 
-    const auto shared_feature = create_feature<kr::dl::BooleanTag>(*repository, boolean.index(), "shared");
+    const auto shared_feature = create_feature<kr::features::RelationTag>(*repository, concept_expression.index(), "shared");
     const auto shared_entry = create_memory_state(*repository, "shared_entry");
     auto shared_data = make_module_data(*repository, "shared");
     shared_data.entry_memory_state = shared_entry.index();
     shared_data.memory_states.push_back(shared_entry.index());
-    shared_data.boolean_features.push_back(shared_feature.index());
+    shared_data.relation_features.push_back(shared_feature.index());
     kr::policy::canonicalize(shared_data);
     const auto shared = repository->insert(shared_data).first;
 
-    EXPECT_EQ(kr::policy::syntactic_complexity(all), 6);
-    EXPECT_EQ(kr::policy::syntactic_complexity(shared), 2);
-    EXPECT_EQ(kr::policy::syntactic_complexity(create_program(*repository, all, { all, shared })), 8);
+    EXPECT_EQ(kr::policy::syntactic_complexity(all), 2);
+    EXPECT_EQ(kr::policy::syntactic_complexity(shared), 1);
+    EXPECT_EQ(kr::policy::syntactic_complexity(create_program(*repository, all, { all, shared })), 3);
 
     const auto empty_entry = create_memory_state(*repository, "empty_entry");
     const auto empty = create_module(*repository, "empty", empty_entry, { empty_entry });
@@ -111,20 +105,19 @@ TEST(RunirTests, PolicyModuleParserLowersArgumentRegisterMemorySections)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_task.repository());
 
     const auto description = read_fixture("kr/policy/executor/module_parser_lowers_argument_register_memory_sections/description.module");
 
     const auto module_ = kr::policy::parse_module(description, planning_task.domain().domain(), *repository);
     EXPECT_EQ(module_.symbol().name(), "entry");
-    EXPECT_EQ(module_.arguments<kr::dl::ConceptTag>().size(), 1);
-    EXPECT_EQ(module_.arguments<kr::dl::RoleTag>().size(), 1);
-    EXPECT_EQ(module_.arguments<kr::dl::BooleanTag>().size(), 1);
-    EXPECT_EQ(module_.arguments<kr::dl::NumericalTag>().size(), 1);
-    EXPECT_EQ(module_.registers<kr::dl::ConceptTag>().size(), 1);
-    EXPECT_EQ(module_.registers<kr::dl::RoleTag>().size(), 1);
-    EXPECT_EQ(module_.features<kr::dl::ConceptTag>().size(), 1);
+    EXPECT_EQ(module_.arguments<kr::description_logic::ConceptTag>().size(), 1);
+    EXPECT_EQ(module_.arguments<kr::description_logic::RoleTag>().size(), 1);
+    EXPECT_EQ(module_.arguments<kr::description_logic::BooleanTag>().size(), 1);
+    EXPECT_EQ(module_.arguments<kr::description_logic::NumericalTag>().size(), 1);
+    EXPECT_EQ(module_.registers<kr::description_logic::ConceptTag>().size(), 1);
+    EXPECT_EQ(module_.registers<kr::description_logic::RoleTag>().size(), 1);
+    EXPECT_EQ(module_.features<kr::features::RelationTag>().size(), 1);
     EXPECT_EQ(module_.entry_memory_state().name(), "m0");
     EXPECT_EQ(module_.memory_states().size(), 2);
 }
@@ -135,8 +128,7 @@ TEST(RunirTests, PolicyModuleParserLowersNamedCalleesWithoutPreexistingModules)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_task.repository());
 
     const auto caller_description =
         read_fixture("kr/policy/executor/module_parser_lowers_named_callees_without_preexisting_modules/caller_description.module");
@@ -172,8 +164,7 @@ TEST(RunirTests, PolicyModuleParserRejectsInvalidModuleSets)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_task.repository());
 
     const auto caller_with_argument = read_fixture("kr/policy/executor/module_parser_rejects_invalid_module_sets/caller_with_argument.module");
     const auto callee_without_arguments =
@@ -193,8 +184,7 @@ TEST(RunirTests, PolicyModuleParserRejectsInvalidDoActions)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_task.repository());
 
     const auto unknown_action = read_fixture("kr/policy/executor/module_parser_rejects_invalid_do_actions/unknown_action.module");
     try
@@ -240,8 +230,7 @@ TEST(RunirTests, PolicyModuleParserRejectsInvalidSections)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_task.repository());
 
     const auto expect_parse_error_containing = [&](const auto& module_text, const std::string& expected_fragment)
     {
@@ -316,8 +305,7 @@ TEST(RunirTests, PolicyProgramParserRejectsInvalidProgramWiring)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_task.repository());
 
     EXPECT_THROW(kr::policy::parse_program(read_fixture("kr/policy/executor/program_parser_rejects_invalid_program_wiring/case_2.program"),
                                                 planning_task.domain().domain(),
@@ -346,9 +334,9 @@ TEST(RunirTests, PolicyModuleParserReadsPaperFactoryDescriptions)
             [&](const auto& concrete)
             {
                 using Register = std::remove_cvref_t<decltype(concrete)>;
-                if constexpr (std::same_as<Register, kr::policy::ast::Register<kr::dl::ConceptTag>>)
+                if constexpr (std::same_as<Register, kr::policy::ast::Register<kr::description_logic::ConceptTag>>)
                     ++concept_register_count;
-                else if constexpr (std::same_as<Register, kr::policy::ast::Register<kr::dl::RoleTag>>)
+                else if constexpr (std::same_as<Register, kr::policy::ast::Register<kr::description_logic::RoleTag>>)
                     ++role_register_count;
             },
             reg.get());
@@ -366,7 +354,7 @@ TEST(RunirTests, PolicyModuleParserReadsPaperFactoryDescriptions)
     const auto on_table = kr::policy::parser::parse_module_ast(kr::policy::ModuleFactory::create_on_table_bonet_et_al_icaps2024_description());
     EXPECT_EQ(on_table.name.text, "on-table");
     ASSERT_EQ(on_table.arguments.size(), 1);
-    const auto* x_argument = boost::get<kr::policy::ast::Argument<kr::dl::ConceptTag>>(&on_table.arguments.front().get());
+    const auto* x_argument = boost::get<kr::policy::ast::Argument<kr::description_logic::ConceptTag>>(&on_table.arguments.front().get());
     ASSERT_NE(x_argument, nullptr);
     EXPECT_EQ(x_argument->symbol.text, "X");
     const auto* putdown_rule = boost::get<kr::policy::ast::DoRule>(&on_table.rule_entries.back().rules.front().get());
@@ -406,13 +394,12 @@ TEST(RunirTests, PolicyModuleParserLowersPaperFactoryDescriptionsAgainstBlockswo
     const auto task_file = benchmark_path("classical/profiling/blocksworld-large-simple/p-300-4.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_task.repository());
 
     const auto modules = kr::policy::parse_modules(kr::policy::ModuleFactory::create_bonet_et_al_icaps2024_descriptions(),
                                                         planning_task.domain().domain(),
                                                         *repository);
-    const auto suite = load_fixture_json("kr/policy/dl/module_factory.json");
+    const auto suite = load_fixture_json("kr/policy/description_logic/module_factory.json");
     const auto& suite_object = ygg::common::as_object(suite, "suite");
     const auto& cases = ygg::common::as_array(ygg::common::require_member(suite_object, "modules", "suite"), "suite.modules");
     ASSERT_EQ(modules.size(), cases.size());
@@ -421,10 +408,9 @@ TEST(RunirTests, PolicyModuleParserLowersPaperFactoryDescriptionsAgainstBlockswo
         const auto& expected = ygg::common::as_object(cases[i], "module");
         const auto module_ = modules[i];
         EXPECT_EQ(module_.symbol().name(), ygg::common::as_string(expected, "name", "module"));
-        EXPECT_EQ(module_.features<kr::dl::ConceptTag>().size(), ygg::common::as_size(expected, "concept_features", "module"));
-        EXPECT_EQ(module_.features<kr::dl::RoleTag>().size(), ygg::common::as_size(expected, "role_features", "module"));
-        EXPECT_EQ(module_.features<kr::dl::BooleanTag>().size(), ygg::common::as_size(expected, "boolean_features", "module"));
-        EXPECT_EQ(module_.features<kr::dl::NumericalTag>().size(), ygg::common::as_size(expected, "numerical_features", "module"));
+        EXPECT_EQ(module_.features<kr::features::RelationTag>().size(), ygg::common::as_size(expected, "relation_features", "module"));
+        EXPECT_EQ(module_.features<kr::description_logic::BooleanTag>().size(), ygg::common::as_size(expected, "boolean_features", "module"));
+        EXPECT_EQ(module_.features<kr::description_logic::NumericalTag>().size(), ygg::common::as_size(expected, "numerical_features", "module"));
         EXPECT_EQ(module_.memory_transitions().size(), ygg::common::as_size(expected, "transitions", "module"));
         EXPECT_EQ(kr::policy::syntactic_complexity(module_), ygg::common::as_size(expected, "syntactic_complexity", "module"));
     }
@@ -445,8 +431,7 @@ TEST(RunirTests, PolicyModuleFormatterRoundTripsPaperFactoryDescriptions)
     const auto task_file = benchmark_path("classical/profiling/blocksworld-large-simple/p-300-4.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_task.repository());
 
     const auto modules = kr::policy::parse_modules(kr::policy::ModuleFactory::create_bonet_et_al_icaps2024_descriptions(),
                                                         planning_task.domain().domain(),
@@ -462,10 +447,10 @@ TEST(RunirTests, PolicyModuleFormatterRoundTripsPaperFactoryDescriptions)
             EXPECT_EQ(reparsed.symbol().name(), module_.symbol().name());
             EXPECT_EQ(reparsed.memory_states().size(), module_.memory_states().size());
             EXPECT_EQ(reparsed.memory_transitions().size(), module_.memory_transitions().size());
-            EXPECT_EQ(reparsed.arguments<kr::dl::ConceptTag>().size(), module_.arguments<kr::dl::ConceptTag>().size());
-            EXPECT_EQ(reparsed.arguments<kr::dl::RoleTag>().size(), module_.arguments<kr::dl::RoleTag>().size());
-            EXPECT_EQ(reparsed.arguments<kr::dl::BooleanTag>().size(), module_.arguments<kr::dl::BooleanTag>().size());
-            EXPECT_EQ(reparsed.arguments<kr::dl::NumericalTag>().size(), module_.arguments<kr::dl::NumericalTag>().size());
+            EXPECT_EQ(reparsed.arguments<kr::description_logic::ConceptTag>().size(), module_.arguments<kr::description_logic::ConceptTag>().size());
+            EXPECT_EQ(reparsed.arguments<kr::description_logic::RoleTag>().size(), module_.arguments<kr::description_logic::RoleTag>().size());
+            EXPECT_EQ(reparsed.arguments<kr::description_logic::BooleanTag>().size(), module_.arguments<kr::description_logic::BooleanTag>().size());
+            EXPECT_EQ(reparsed.arguments<kr::description_logic::NumericalTag>().size(), module_.arguments<kr::description_logic::NumericalTag>().size());
         }
         catch (const std::exception& err)
         {
@@ -487,8 +472,7 @@ TEST(RunirTests, PolicyModuleFormatterPreservesOrderedDeclarations)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_task.repository());
 
     const auto seed = read_fixture("kr/policy/executor/module_formatter_preserves_ordered_declarations/seed.module");
     const auto target = read_fixture("kr/policy/executor/module_formatter_preserves_ordered_declarations/target.module");
@@ -496,23 +480,22 @@ TEST(RunirTests, PolicyModuleFormatterPreservesOrderedDeclarations)
     kr::policy::parse_module(seed, planning_task.domain().domain(), *repository);
     const auto module_ = kr::policy::parse_module(target, planning_task.domain().domain(), *repository);
 
-    const auto arguments = module_.arguments<kr::dl::ConceptTag>();
+    const auto arguments = module_.arguments<kr::description_logic::ConceptTag>();
     ASSERT_EQ(arguments.size(), 2);
     EXPECT_EQ(arguments[0].name(), "Y");
     EXPECT_EQ(arguments[1].name(), "X");
 
-    const auto registers = module_.registers<kr::dl::ConceptTag>();
+    const auto registers = module_.registers<kr::description_logic::ConceptTag>();
     ASSERT_EQ(registers.size(), 2);
     EXPECT_EQ(registers[0].name(), "RY");
     EXPECT_EQ(registers[1].name(), "RX");
 
     const auto formatted = fmt::format("{}", module_);
-    auto reparsed_dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
-    auto reparsed_repository = std::make_shared<kr::policy::Repository>(reparsed_dl_repository);
+    auto reparsed_repository = std::make_shared<kr::policy::Repository>(planning_task.repository());
     const auto reparsed = kr::policy::parse_module(formatted, planning_task.domain().domain(), *reparsed_repository);
     EXPECT_EQ(fmt::format("{}", reparsed), formatted);
-    EXPECT_EQ(reparsed.arguments<kr::dl::ConceptTag>()[0].name(), "Y");
-    EXPECT_EQ(reparsed.registers<kr::dl::ConceptTag>()[0].name(), "RY");
+    EXPECT_EQ(reparsed.arguments<kr::description_logic::ConceptTag>()[0].name(), "Y");
+    EXPECT_EQ(reparsed.registers<kr::description_logic::ConceptTag>()[0].name(), "RY");
 }
 
 TEST(RunirTests, PolicyModuleFormatterEscapesQuotedStringContents)
@@ -521,8 +504,7 @@ TEST(RunirTests, PolicyModuleFormatterEscapesQuotedStringContents)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_task.repository());
 
     const auto description = read_fixture("kr/policy/executor/module_formatter_escapes_quoted_string_contents/description.module");
 
@@ -542,8 +524,7 @@ TEST(RunirTests, PolicyModuleFormatterOmitsEmptyNestedRuleMetadata)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_task.repository());
 
     const auto description = read_fixture("kr/policy/executor/module_formatter_omits_empty_nested_rule_metadata/description.module");
 
@@ -553,7 +534,7 @@ TEST(RunirTests, PolicyModuleFormatterOmitsEmptyNestedRuleMetadata)
     EXPECT_EQ(formatted.find("(:symbol )"), std::string::npos) << formatted;
     EXPECT_EQ(formatted.find(formatter_fragment("empty_nested_do_symbol")), std::string::npos) << formatted;
     EXPECT_EQ(formatted.find(std::string(":") + "description"), std::string::npos) << formatted;
-    EXPECT_NE(formatted.find(formatter_fragment("concept_declaration")), std::string::npos) << formatted;
+    EXPECT_NE(formatted.find(formatter_fragment("relation_declaration")), std::string::npos) << formatted;
     EXPECT_NE(formatted.find(formatter_fragment("rule_declaration")), std::string::npos) << formatted;
     EXPECT_NE(formatted.find("(:arguments Any Any)"), std::string::npos) << formatted;
 
@@ -567,8 +548,7 @@ TEST(RunirTests, PolicyModuleParserLowersSupportedTransitions)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_task.repository());
 
     const auto description = read_fixture("kr/policy/executor/module_parser_lowers_supported_transitions/description.module");
 
@@ -582,7 +562,7 @@ TEST(RunirTests, PolicyModuleParserLowersSupportedTransitions)
         [](auto rule)
         {
             using View = std::decay_t<decltype(rule)>;
-            using Expected = urd::index_view<kr::policy::Rule<kr::policy::LoadTag<kr::dl::ConceptTag>>, kr::policy::Repository>;
+            using Expected = urd::index_view<kr::policy::Rule<kr::policy::LoadTag<kr::description_logic::ConceptTag>>, kr::policy::Repository>;
             if constexpr (std::same_as<View, Expected>)
                 return ygg::uint_t(rule.slot().identifier().value) == 0 && rule.conditions().size() == 1;
             else
@@ -611,8 +591,7 @@ TEST(RunirTests, PolicyModuleParserLowersSupportedTransitions)
 TEST(RunirTests, PolicyBindingRulesParseEffectsAndRoundTrip)
 {
     const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
 
     for (const auto* keyword : { "load", "choose" })
         for (const auto* category : { "concept", "role" })
@@ -620,16 +599,14 @@ TEST(RunirTests, PolicyBindingRulesParseEffectsAndRoundTrip)
             const auto description = [&](const std::string& feature, const std::string& reg_category, const std::string& effects)
             {
                 return fmt::format(R"((:module (:symbol bindings) (:arguments) (:registers (:{} r)) (:entry m0) (:memory m0 m1)
-                    (:features (:{} (:symbol F) (:expression {}))
+                    (:features (:relation (:symbol F) (:expression {}))
                                (:boolean (:symbol b) (:expression (b_nonempty (c_top))))
                                (:numerical (:symbol n) (:expression (n_count (c_top)))))
                     (:rules (:rule (:symbol bind) (:expression (:source-memory m0) (:target-memory m1)
-                        (:{} (:conditions (positive b)) (:{} {}) (:register (:{} r)) {}))))))",
-                                   category,
+                        (:{} (:conditions (positive b)) (:relation {}) (:register (:{} r)) {}))))))",
                                    category,
                                    std::string(category) == "concept" ? "(c_top)" : "(r_universal)",
                                    keyword,
-                                   category,
                                    feature,
                                    reg_category,
                                    effects);
@@ -650,7 +627,7 @@ TEST(RunirTests, PolicyBindingRulesParseEffectsAndRoundTrip)
                         if constexpr (kr::policy::BindingRuleView<R>)
                         {
                             EXPECT_EQ(kr::policy::ChooseRuleView<R>, std::string(keyword) == "choose");
-                            EXPECT_EQ(std::visit([](auto concrete) { return concrete.symbol(); }, rule.feature().variant()), "F");
+                            EXPECT_EQ(rule.feature().symbol(), "F");
                             EXPECT_EQ(rule.slot().name(), "r");
                             EXPECT_EQ(rule.effects().size(), expected_effects);
                             auto data = runir::tests::copy_fields(*rule.context()[rule.index()]);
@@ -671,7 +648,7 @@ TEST(RunirTests, PolicyBindingRulesParseEffectsAndRoundTrip)
             EXPECT_THROW(parse(description("missing", category, "")), kr::UndefinedSymbolError);
             EXPECT_THROW(parse(description("F", category, "(:effects (unchanged missing))")), kr::UndefinedSymbolError);
             EXPECT_THROW(parse(description("F", category, "(:effects (increases b))")), kr::UndefinedSymbolError);
-            EXPECT_THROW(parse(description("F", std::string(category) == "concept" ? "role" : "concept", "")), ygg::diagnostics::ParseError);
+            EXPECT_THROW(parse(description("F", std::string(category) == "concept" ? "role" : "concept", "")), kr::ArityMismatchError);
         }
 }
 
@@ -681,68 +658,21 @@ TEST(RunirTests, PolicyModuleParserLowersDlConceptAndRoleExpressions)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_task.repository());
+    auto description_logic_repository_features = std::make_shared<kr::features::Repository>(planning_task.repository());
+    auto description_logic_repository = description_logic_repository_features->pointer<kr::description_logic::Repository>();
 
-    const auto concept_argument =
-        kr::features::dl::parse_concept(read_fixture("kr/policy/executor/module_parser_lowers_dl_concept_and_role_expressions/case_1.dsl"),
-                                       planning_task.domain().domain(),
-                                       *dl_repository);
-    EXPECT_TRUE(std::visit(
-        [](auto child)
-        {
-            using View = std::decay_t<decltype(child)>;
-            using Expected = urd::index_view<kr::dl::Concept<kr::dl::SemanticFamily, kr::dl::ArgumentTag<kr::dl::ConceptTag>>, kr::dl::ConstructorRepository>;
-            if constexpr (std::same_as<View, Expected>)
-                return ygg::uint_t(child.argument().identifier().value) == 0;
-            else
-                return false;
-        },
-        concept_argument.variant()));
-
-    const auto concept_register =
-        kr::features::dl::parse_concept(read_fixture("kr/policy/executor/module_parser_lowers_dl_concept_and_role_expressions/case_2.dsl"),
-                                       planning_task.domain().domain(),
-                                       *dl_repository);
-    EXPECT_TRUE(std::visit(
-        [](auto child)
-        {
-            using View = std::decay_t<decltype(child)>;
-            using Expected = urd::index_view<kr::dl::Concept<kr::dl::SemanticFamily, kr::dl::RegisterTag>, kr::dl::ConstructorRepository>;
-            if constexpr (std::same_as<View, Expected>)
-                return ygg::uint_t(child.slot().identifier().value) == 1;
-            else
-                return false;
-        },
-        concept_register.variant()));
-
-    const auto role_argument =
-        kr::features::dl::parse_role(read_fixture("kr/policy/executor/module_parser_lowers_dl_concept_and_role_expressions/case_3.dsl"),
-                                    planning_task.domain().domain(),
-                                    *dl_repository);
-    EXPECT_TRUE(std::visit(
-        [](auto child)
-        {
-            using View = std::decay_t<decltype(child)>;
-            using Expected = urd::index_view<kr::dl::Role<kr::dl::SemanticFamily, kr::dl::ArgumentTag<kr::dl::RoleTag>>, kr::dl::ConstructorRepository>;
-            if constexpr (std::same_as<View, Expected>)
-                return ygg::uint_t(child.argument().identifier().value) == 0;
-            else
-                return false;
-        },
-        role_argument.variant()));
-
-    EXPECT_NO_THROW(kr::features::dl::parse_concept(read_fixture("kr/policy/executor/module_parser_lowers_dl_concept_and_role_expressions/case_4.dsl"),
-                                                   planning_task.domain().domain(),
-                                                   *dl_repository));
-    EXPECT_NO_THROW(kr::features::dl::parse_role(read_fixture("kr/policy/executor/module_parser_lowers_dl_concept_and_role_expressions/case_5.dsl"),
+    // Registers and arguments are features of a module: outside one, an expression cannot read them.
+    for (const auto* name : { "case_1.dsl", "case_2.dsl", "case_4.dsl" })
+        EXPECT_ANY_THROW(kr::description_logic::adaptors::parse_concept(
+            read_fixture(std::string("kr/policy/executor/module_parser_lowers_description_logic_concept_and_role_expressions/") + name),
+            planning_task.domain().domain(),
+            *description_logic_repository));
+    EXPECT_ANY_THROW(kr::description_logic::adaptors::parse_role(read_fixture("kr/policy/executor/module_parser_lowers_description_logic_concept_and_role_expressions/case_3.dsl"),
+                                                 planning_task.domain().domain(),
+                                                 *description_logic_repository));
+    EXPECT_NO_THROW(kr::description_logic::adaptors::parse_role(read_fixture("kr/policy/executor/module_parser_lowers_description_logic_concept_and_role_expressions/case_5.dsl"),
                                                 planning_task.domain().domain(),
-                                                *dl_repository));
-    EXPECT_NO_THROW(kr::features::dl::parse_boolean(read_fixture("kr/policy/executor/module_parser_lowers_dl_concept_and_role_expressions/case_6.dsl"),
-                                                   planning_task.domain().domain(),
-                                                   *dl_repository));
-    EXPECT_NO_THROW(kr::features::dl::parse_numerical(read_fixture("kr/policy/executor/module_parser_lowers_dl_concept_and_role_expressions/case_7.dsl"),
-                                                     planning_task.domain().domain(),
-                                                     *dl_repository));
+                                                *description_logic_repository));
 }
 
 TEST(RunirTests, RejectsUnknownModuleFactorySpecification)
@@ -776,8 +706,7 @@ TEST(RunirTests, FranceEtAlAaai2021ModuleFactoriesParse)
     {
         SCOPED_TRACE(test_case.domain);
         const auto planning_domain = tyr::formalism::Parser(benchmark_path(test_case.domain)).domain();
-        auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
-        auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
+        auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
         const auto module_ = kr::policy::ModuleFactory::create(test_case.specification, planning_domain.domain(), *repository);
 
         EXPECT_EQ(repository->template size<kr::policy::Module>(), 1);
@@ -791,8 +720,7 @@ TEST(RunirTests, PolicyModuleFactoryCreatesEmptyModule)
 {
     const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/profiling/blocksworld-large-simple/domain.pddl")).domain();
 
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
 
     const auto empty = kr::policy::ModuleFactory::create_empty(*repository);
     EXPECT_EQ(empty.symbol().name(), "empty");
@@ -811,23 +739,20 @@ TEST(RunirTests, PolicyModuleFactoryCreatesEmptyModule)
 TEST(RunirTests, PolicyChooseOrderRoundTrip)
 {
     const auto domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(domain.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
+    auto repository = std::make_shared<kr::policy::Repository>(domain.repository());
     for (const auto* category : { "concept", "role" })
     {
         const auto source = [&](const char* order)
         {
             return fmt::format(R"((:module (:symbol ranked) (:arguments) (:registers (:{} selected))
               (:entry a) (:memory a b)
-              (:features (:{} (:symbol candidates) (:expression {}))
+              (:features (:relation (:symbol candidates) (:expression {}))
                 (:boolean (:symbol flag) (:expression (b_nonempty (c_top))))
                 (:numerical (:symbol score) (:expression (n_add (n_const 1) (n_const 2)))))
               (:rules (:rule (:symbol select) (:expression (:source-memory a) (:target-memory b)
-                (:choose (:conditions) (:{} candidates) (:register (:{} selected)) {}))))))",
-                               category,
+                (:choose (:conditions) (:relation candidates) (:register (:{} selected)) {}))))))",
                                category,
                                std::string(category) == "concept" ? "(c_top)" : "(r_universal)",
-                               category,
                                category,
                                order);
         };

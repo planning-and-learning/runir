@@ -5,6 +5,7 @@
 #define RUNIR_KR_FEATURES_SYNTAX_FEATURE_DATA_HPP_
 
 #include "runir/kr/features/declarations.hpp"
+#include "runir/kr/features/languages.hpp"
 
 #include <boost/mp11.hpp>
 #include <cista/containers/variant.h>
@@ -30,10 +31,12 @@ struct data<runir::kr::features::Feature<FeatureTag>>
 {
     urd::key<runir::kr::features::Feature<FeatureTag>> index;
     runir::kr::features::FeatureVariant<FeatureTag> variant;
+    /// The name a policy refers to it by; empty for an anonymous feature (one an expression binds to an input).
+    urd::flat_string symbol;
 
     data() = default;
 
-    explicit data(runir::kr::features::FeatureVariant<FeatureTag> variant_) : index(), variant(std::move(variant_)) {}
+    data(runir::kr::features::FeatureVariant<FeatureTag> variant_, urd::flat_string symbol_) : index(), variant(std::move(variant_)), symbol(std::move(symbol_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -41,7 +44,7 @@ struct data<runir::kr::features::Feature<FeatureTag>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"variant", &data::variant>> {}; }
+    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"variant", &data::variant>, urd::field<"symbol", &data::symbol>> {}; }
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 

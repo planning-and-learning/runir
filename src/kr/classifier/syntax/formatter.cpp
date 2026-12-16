@@ -3,7 +3,7 @@
 
 #include "runir/kr/classifier/syntax/formatter.hpp"
 
-#include "runir/kr/dl/declarations_instantiations.hpp"
+#include "runir/kr/description_logic/declarations_instantiations.hpp"
 #include "runir/kr/features/syntax/feature_view.hpp"
 #include "runir/kr/policy/syntax/formatter.hpp"
 #include "runir/kr/classifier/syntax/classifier_view.hpp"
@@ -22,7 +22,7 @@ namespace ru = runir::kr::classifier;
 fmt::format_context::iterator fmt::formatter<ru::ClassifierLiteralView>::format(const ru::ClassifierLiteralView& value, fmt::format_context& context) const
 {
     const auto symbol =
-        std::visit([](auto feature) { return std::visit([](auto concrete) { return concrete.symbol(); }, feature.variant()); }, value.feature());
+        std::visit([](auto feature) { return feature.symbol(); }, value.feature());
     if (value.polarity())
         return fmt::format_to(context.out(), "{}", symbol.str());
     return fmt::format_to(context.out(), "(not {})", symbol.str());

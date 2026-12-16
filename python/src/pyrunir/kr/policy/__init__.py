@@ -124,7 +124,7 @@ from pyrunir._pyrunir.kr.policy import (
     OrderTermData as OrderTermData,
     OrderTermIndex as OrderTermIndex,
     Program as Program,
-    ProgramBuilder as ProgramBuilder,
+    Builder as Builder,
     ProgramBuilderView as ProgramBuilderView,
     ProgramData as ProgramData,
     ProgramIncompleteStructuralTerminationResult as ProgramIncompleteStructuralTerminationResult,

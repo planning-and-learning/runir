@@ -1,0 +1,22 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
+#include "runir/kr/arithmetic/syntax/repository.hpp"
+
+#include "runir/kr/arithmetic/syntax/repository_instantiations.hpp"
+
+#include <urd/out_of_line_instantiations.hpp>
+#include <yggdrasil/formalism/builder_instantiations.hpp>
+#include <yggdrasil/formalism/keyed_instantiations.hpp>
+#include <yggdrasil/formalism/symbol_context_impl.hpp>
+#include <yggdrasil/formalism/symbol_context_instantiations.hpp>
+
+// The repository's symbols, which the library's other sources only declare (yggdrasil/formalism/symbol_context.hpp).
+YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::arithmetic::Repository, 4)
+YGG_FORMALISM_BUILDER(, runir::kr::arithmetic::Builder, 4)
+YGG_FORMALISM_INTERNING(, runir::kr::arithmetic::Builder, 0, 4)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::arithmetic::Builder, 0, 4)
+
+// The writers of runir::kr::arithmetic::Repository's builders and their views, and the comparisons and hashes of the
+// builders (urd::out_of_line: runir/kr/arithmetic/declarations.hpp).
+URD_OUT_OF_LINE(runir::kr::arithmetic::Repository, 4)

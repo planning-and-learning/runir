@@ -7,7 +7,7 @@
     (:entry m0)
     (:memory m0 m1)
     (:features
-        (:concept
+        (:relation
             (:symbol B)
             (:expression (c_top))
         )
@@ -21,7 +21,7 @@
                 (:load
                     (:conditions)
                     (:conditions)
-                    (:concept B)
+                    (:relation B)
                     (:register
                         (:concept r0)
                     )

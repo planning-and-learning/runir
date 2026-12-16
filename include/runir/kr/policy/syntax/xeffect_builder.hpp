@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_POLICY_SYNTAX_XEFFECT_BUILDER_HPP_
 #define RUNIR_KR_POLICY_SYNTAX_XEFFECT_BUILDER_HPP_
 
-#include "runir/kr/dl/declarations.hpp"
-#include "runir/kr/dl/syntax/register_data.hpp"
+#include "runir/kr/description_logic/declarations.hpp"
+#include "runir/kr/indexicals/syntax/register_data.hpp"
 #include "runir/kr/policy/syntax/xeffect_data.hpp"
 #include "runir/kr/policy/syntax/xeffect_view.hpp"
 
@@ -25,9 +25,9 @@ struct builder<runir::kr::policy::XEffect, C>
 {
     urd::key<runir::kr::policy::XEffect> index;
     runir::kr::policy::EffectOperation operation {};
-    std::variant<runir::kr::policy::ArgumentPosition, urd::child<runir::kr::dl::Register<runir::kr::dl::ConceptTag>, ::runir::kr::dl::ConstructorRepository>>
+    std::variant<runir::kr::policy::ArgumentPosition, urd::child<runir::kr::indexicals::Register<runir::kr::description_logic::ConceptTag>, C>>
         object;
-    urd::child<runir::kr::features::Feature<runir::kr::dl::ConceptTag>, C> feature;
+    urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C> feature;
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"operation", &builder::operation>, urd::field<"object", &builder::object>, urd::field<"feature", &builder::feature>> {}; }

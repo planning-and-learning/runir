@@ -24,43 +24,6 @@ whose rows are borrowed ``ObjectSpanView`` values.
 and staticness metadata there. ``register_values_data.hpp`` provides bounds-checked
 ``assign_register(data, identifier, value)`` overloads.
 
-Distance evaluation
--------------------
-
-``n_distance`` is the minimum distance from any source to any target over the edges, or ``uint_t``'s maximum if no
-target is reachable. Its value equals ``runir::kr::relational::min_distance`` over the fully evaluated arguments.
-
-**Role edges** are a relation. Full evaluation searches it with ``runir::kr::relational::MinDistance``. Incremental
-evaluation maintains per-source distances over the materialized edges
-(``runir::kr::relational::incremental::SourceMinDistance``, Ramalingam & Reps).
-
-**Query edges** are never materialized:
-
-- ``translations/ygg_query.hpp`` translates the edge query into a yggdrasil query whose input slots are its leaves
-  (each distinct leaf is one slot). In a join, a complemented leaf ¬R whose columns the other conjuncts cover becomes
-  an antijoin, P ⋈ ¬R = P ▷ R, so identities and complements never become rows. The same translator serves the query
-  optimizer, without this rewrite.
-- yggdrasil evaluates the edges on demand with some columns bound: a vertex's successors, its predecessors, or one
-  edge. Full evaluation uses ``runir::kr::relational::MinDistance``, which computes from the current state alone.
-  Incremental evaluation uses ``runir::kr::relational::incremental::MinDistance``, which keeps its search tree across
-  states. Their headers describe the method: A\* with a backward frontier grown under Pohl's cardinality rule, and
-  GAA*/MPGAA\* learning, path reuse and repair while the targets stay the same.
-- runir supplies the slots' relations in the current state. In incremental evaluation they are nodes of the
-  evaluation graph, and only slots whose node changed are re-read.
-
-**Heuristic.** For k > 1 query edges A\* uses a pattern database heuristic (``semantics/heuristics/projection.hpp``):
-h(v) = maxᵢ hᵢ(v[i]) over one database per vertex column i.
-
-- Each database is built from the relaxation of the translated edge query projected onto (i, k + i), with only the
-  static slots known (``runir::kr::relational::relax``, with its translation table in
-  ``syntax/translations/relaxation.hpp``). Relaxing each projection eliminates the other variables early, as
-  projections of pattern databases do.
-- The relaxation is evaluated once by yggdrasil (``optimize`` + ``QueryEvaluator``) over the static rows. A static
-  complement stays an exact antijoin.
-- The relaxation is a superset of the projected edges in every state, so h is consistent in every state.
-- hᵢ is a breadth-first distance table to the projected targets, recomputed only when they change.
-- k = 1 and role edges search blindly (h = 0).
-
 Incremental evaluation
 ----------------------
 
@@ -88,7 +51,7 @@ Storage and lifetime
 
 .. code:: python
 
-   from pyrunir.kr.dl import semantics
+   from pyrunir.kr.description_logic import semantics
 
    scratch = semantics.EvaluationStorage(denotation_repository)
    context = semantics.GroundStateEvaluationContext(
@@ -142,7 +105,7 @@ separate root caches, the durable repository and the intermediate storage:
 
 .. code:: python
 
-   from pyrunir.kr.dl import semantics
+   from pyrunir.kr.description_logic import semantics
 
    root_memo = semantics.DenotationCaches()
    context = semantics.GroundStateEvaluationContext(
@@ -173,27 +136,28 @@ contexts themselves.
 Rule evaluators
 ---------------
 
-The policy language constructs ``detail::RuleEvaluators`` for a task and its program. Its evaluators, one per
-rule kind, and their aggregate dispatch are in ``successor_expander_detail.hpp``. Rule instances hold their bound rule views and resolved metadata; the aggregate owns
-the shared workspaces and scratch buffers.
+The policy language constructs ``detail::RuleEvaluators`` for a task, its program and an execution storage, in
+``successor_expander_detail.hpp``. It prepares every rule of the program once, as a plain ``PreparedRule<Tag>`` (its
+view, its variant, and what it resolves: an action schema, a callee), and owns what evaluating them uses: the
+execution storage, the evaluation environment and the rules' scratch. A rule's evaluation is a member overloaded on
+its prepared rule: ``expand(prepared, source, planning_state, emit, stop)`` emits its results, ``matches(prepared,
+source, planning_state, actions, candidate)`` checks a supplied candidate.
 
-**Interface.** A rule evaluator emits results through ``emit(context, source, emit, stop)`` and checks a supplied
-candidate through ``matches(context, source, candidate)``, both const. ``rule_evaluator_concepts.hpp`` constrains the
-callbacks: ``EmitConcept<Emit, Result>`` is a mutable callback returning whether to continue, ``StopConcept`` one
-returning whether to stop. Matching takes Tyr's ``LabeledNode<Kind, State, Binding>``, so a borrowed action binding
-need not be published. Callbacks must not reenter their expander or planning generator.
+**Interface.** ``rule_evaluator_concepts.hpp`` constrains the callbacks: ``EmitConcept<Emit, Result>`` is a mutable
+callback returning whether to continue, ``StopConcept`` one returning whether to stop. Matching takes Tyr's
+``LabeledNode<Kind, State, Binding>``, so a borrowed action binding need not be published. Callbacks must not reenter
+their expander or planning generator.
 
-**Contexts.** ``RuleEvaluationContext`` is specialized per family and task kind in
-``successor_expander_detail.hpp``. Contexts borrow execution services; the policy context keeps one prepared source
-planning view per evaluation, whose backing storage must stay alive. Feature evaluation, classification and
-conditions take a state context, ``features::StateEvaluationContextConcept<Context, Kind>`` (one in which every feature
-language evaluates its features; DL's own contexts satisfy ``dl::semantics::StateEvaluationContextConcept``). Effects
+**Contexts.** Each evaluation reads the source's planning state, whose backing storage must stay alive. Feature evaluation, classification and
+conditions take a state context, ``features::StateEvaluationContextConcept<Context, Kind>``: a ``features::StateContext``
+with one context per feature language, a feature evaluating in its concrete feature's language's (DL's contexts satisfy
+``description_logic::semantics::StateEvaluationContextConcept``). Effects
 take a transition context, ``policy::TransitionEvaluationContextConcept<Context, Kind>``: a
 ``policy::TransitionEvaluationContext`` holds the source's and the target's state contexts, and a transition's
 conditions read its source context. C++ calls name the kind: ``is_compatible_with<Kind>``,
 ``all_conditions_hold<Kind>``, ``all_effects_hold<Kind>``, ``classify<Kind>``.
 
-**Execution storage.** The policy context storage and the successor expander's storage satisfy
+**Execution storage.** The rule evaluators' storage satisfies
 ``ExecutionStorageConcept<Storage, Kind>``. ``StoredState`` is the returned state handle (an interned program state
 view or a pooled builder handle) and ``StateView`` the borrowed view used for evaluation. A rule creates a successor
 with ``storage.store(planning_state, module, memory, registers, arguments, histories, call_stack)``; the histories

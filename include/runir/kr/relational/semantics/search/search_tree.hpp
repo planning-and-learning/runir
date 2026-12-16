@@ -29,8 +29,7 @@ namespace runir::kr::relational
 /// the path's length kept apart from the learned bound, which A* may learn below it. Edges of a chain are checked
 /// lazily, and a check is kept until the graph's version changes.
 ///
-/// The tree knows edges only through EdgeCheck. incremental::MinDistance and the goal searches keep it across searches
-/// and repair it
+/// The tree knows edges only through EdgeCheck. The goal searches keep it across searches and repair it
 /// (incremental/search/tree_repair.hpp).
 template<typename V = ygg::Value>
 class BasicSearchTree

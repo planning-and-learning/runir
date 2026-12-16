@@ -58,9 +58,9 @@ struct Program
     using storage = urd::interned;
 };
 
-using ProgramSymbolTypes = boost::mp11::mp_list<Relation, Atom, Aggregate, Rule, Program>;
+using RepositoryTypes = boost::mp11::mp_list<Relation, Atom, Aggregate, Rule, Program>;
 
-class ProgramRepository;
+class Repository;
 
 enum class AggregateFunction : uint8_t
 {
@@ -195,9 +195,9 @@ struct Arithmetic
 /// src/kr/datalog/syntax/formatter.cpp: a source writing or comparing a record calls them instead of compiling them for every record
 /// below it (urd/elements/out_of_line.hpp).
 template<>
-struct urd::out_of_line<runir::kr::datalog::ProgramRepository>
+struct urd::out_of_line<runir::kr::datalog::Repository>
 {
-    using kinds = runir::kr::datalog::ProgramSymbolTypes;
+    using kinds = runir::kr::datalog::RepositoryTypes;
 };
 
 #endif

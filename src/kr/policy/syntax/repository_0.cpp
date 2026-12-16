@@ -11,7 +11,7 @@
 #include <yggdrasil/formalism/symbol_context_instantiations.hpp>
 
 // The policy language's repository's symbol keys 0..20 and its builder's types 0..20 (policy/syntax/repository.cpp).
-YGG_FORMALISM_PART_KEYS(, runir::kr::policy::Repository, 0, 0, 21)
-YGG_FORMALISM_BUILDER_TYPES(, runir::kr::policy::Builder, 0, 21)
-YGG_FORMALISM_INTERNING(, runir::kr::policy::Builder, 0, 21)
-YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::policy::Builder, 0, 21)
+YGG_FORMALISM_PART_KEYS(, runir::kr::policy::Repository, 0, 0, 16)
+YGG_FORMALISM_BUILDER_TYPES(, runir::kr::policy::Builder, 0, 16)
+YGG_FORMALISM_INTERNING(, runir::kr::policy::Builder, 0, 16)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::policy::Builder, 0, 16)

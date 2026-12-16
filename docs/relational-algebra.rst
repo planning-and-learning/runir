@@ -393,24 +393,6 @@ The ``runir_kr_datalog_distance`` tests compare full and incremental evaluation 
 With ``RUNIR_BUILD_BENCHMARKS``, ``relational_distance_benchmark`` compares them for tuple arities 1, 2, 4 and 8; an
 update iteration measures one forward batch and its undo (``updates_per_iteration = 2``).
 
-Minimum distance
-~~~~~~~~~~~~~~~~
-
-When only the smallest distance between any source and any target is needed, use the aggregates over the same plans:
-
-.. code:: cpp
-
-   urd::builder<Relation<Schema>> result(plan.output_columns());
-   const uint_t full = min_distance(sources, edges, targets, plan, result, workspace);
-
-   incremental::SourceMinDistance minimum(repository, plan);
-   minimum.initialize(sources, edges, targets);
-   minimum.update(source_delta.change(), edge_delta.change(), target_delta.change());
-   const uint_t current = minimum.result();
-
-Both return ``uint_t``'s maximum when no target is reachable, and 0 when a source equals a target. The incremental
-form counts result rows per distance value, so deleting the current minimum reveals the next one.
-
 Distance from Python
 ~~~~~~~~~~~~~~~~~~~~
 
@@ -453,7 +435,7 @@ targets)`` takes one ``(added, removed)`` tuple per input.
 Query graphs and optimization
 -----------------------------
 
-``<runir/kr/relational/syntax/query_repository.hpp>`` adds an interned relational query graph that captures
+``<runir/kr/relational/syntax/repository.hpp>`` adds an interned relational query graph that captures
 no input rows. Input-slot numbers identify the bindings at evaluation time; repeated references to a slot use the same
 input relation.
 
@@ -490,7 +472,7 @@ Include ``<runir/kr/relational/syntax/formatter.hpp>`` to format a plan with ``f
 .. code:: cpp
 
    using namespace runir::kr::relational;
-   QueryRepository repository;
+   Repository repository;
    QueryBuilder<> builder;
    const auto input = [&](size_t slot, const auto& relation)
    {
@@ -635,27 +617,6 @@ removed rows after an update; initialization clears the deltas. A later evaluati
 rows. Inputs need only stay alive during the call, and an evaluator's results may not be fed back to it as inputs.
 ``memory_usage()`` reports the evaluator's retained storage.
 
-Distance search
-^^^^^^^^^^^^^^^
-
-``MinDistance<H>`` (``min_distance.hpp``) and ``incremental::MinDistance<H>`` (``incremental/min_distance.hpp``) compute
-the exact minimum distance from any source to any target over edges given by a query over input slots (or by one edge
-relation), and return ``uint_t``'s maximum when no target is reachable. Edges are never materialized: a bound evaluator
-answers successor, predecessor and edge-check lookups, and A\* (a binary heap ordered by f, then g) runs against a
-backward breadth-first frontier.
-
-- ``MinDistance::min_distance(input, sources, targets, heuristic)`` binds the inputs for one call; only compiled plans
-  and static slots are kept.
-- ``incremental::MinDistance`` keeps the search tree across calls. ``initialize(input)`` binds a new baseline;
-  ``bind(input, maybe_changed)`` diffs the inputs against it, and ``update(change, changed)`` takes exact
-  ``(added, removed)`` changes per slot. A change that throws makes the next search start afresh. Its
-  ``set_targets(targets)`` sets the targets, and different targets discard the stored search;
-  ``min_distance(sources, heuristic)`` then searches over the current inputs.
-
-The heuristic ``H`` (``search/concepts.hpp``, ``DistanceHeuristic``) must be consistent in every graph the inputs can
-form while the targets stay unchanged: it may depend on the targets and on static inputs only.
-``BlindDistanceHeuristic`` is the zero estimate.
-
 Python query API
 ~~~~~~~~~~~~~~~~
 
@@ -670,7 +631,7 @@ Python query API
    right = formalism.Relation([y, z])
    right.insert((2, 3))
 
-   repository = db.QueryRepository()
+   repository = db.Repository()
 
    def insert(data):
        concrete, _ = repository.insert(data)  # e.g. a QueryJoin view
@@ -716,7 +677,7 @@ Datalog
 
 ``<runir/kr/datalog/>`` (namespace ``runir::kr::datalog``) is a stratified Datalog
 evaluator over relations of object columns, with aggregates and weighted relations. Its records are interned in a
-``ProgramRepository`` (``repository.hpp``), built with ``checkout``/``insert`` and validated by ``prepare_for_insert``
+``Repository`` (``repository.hpp``), built with ``checkout``/``insert`` and validated by ``prepare_for_insert``
 (``construction.hpp``):
 
 - a relation: an input (with an input slot of the evaluator) or a derived relation (with an id);
@@ -796,9 +757,7 @@ Otherwise an update evaluates a weighted stratum anew.
 Distances and must-pass objects
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Datalog expresses the former query operator for distances (runir's ``n_distance`` keeps ``MinDistance``) and runir's
-former must-pass features. The search classes are templates on the vertex value type: ``MinDistance`` searches rows
-of ``ygg::Value``, the evaluator rows of ``uint_t``. The minimum distance from
+Datalog expresses distances (the former ``n_distance``) and runir's former must-pass features. The minimum distance from
 ``source`` to ``target`` over ``edge``, searched by criteria 1 to 4:
 
 .. code:: text
@@ -827,7 +786,7 @@ program against breadth-first searches as well.
 
 Python exposes the records as ``DatalogRelationData``, ``DatalogAtomData``, ``DatalogAggregateData``,
 ``DatalogRuleData``, ``DatalogProgramData`` (built through their empty ``__init__`` and their fields, interned by
-``ProgramRepository().insert``) and the evaluator as ``DatalogEvaluator(scratch, program, outputs, static_slots=[])``,
+``Repository().insert``) and the evaluator as ``DatalogEvaluator(scratch, program, outputs, static_slots=[])``,
 with ``evaluate``, ``initialize`` and ``update`` as above.
 
 - [CS98] J. C. Culberson, J. Schaeffer, *Pattern Databases*, Computational Intelligence 14(3), 1998.

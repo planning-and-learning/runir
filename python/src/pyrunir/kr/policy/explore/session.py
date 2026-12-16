@@ -38,11 +38,8 @@ from pyyggdrasil.execution import ExecutionContext
 
 from pyrunir.datasets import LiftedTaskSearchContext
 from pyrunir.kr import DomainContext, LiftedTaskContext
-from pyrunir.kr.dl import semantics
-from pyrunir.kr.dl.semantics import (
-    ConstructorBoolean,
-    ConstructorConcept,
-    ConstructorNumerical,
+from pyrunir.kr.features import LiftedStateContext
+from pyrunir.kr.description_logic.semantics import (
     EvaluationStorage,
     LiftedStateEvaluationContext,
 )
@@ -71,10 +68,11 @@ from pyrunir.kr.policy import (
 )
 from pyrunir.kr.features import (
     FeatureBoolean,
-    FeatureConcept,
     FeatureNumerical,
+    FeatureRelation,
+    arity,
 )
-from pyrunir.kr.features.dl import (
+from pyrunir.kr.description_logic.adaptors import (
     parse_boolean,
     parse_concept,
     parse_numerical,
@@ -146,8 +144,7 @@ def resident_mib() -> float:
     return int(statm.split()[1]) * os.sysconf("SC_PAGE_SIZE") / 2**20
 
 
-_Expression = ConstructorConcept | ConstructorBoolean | ConstructorNumerical
-_DeclaredFeature = FeatureConcept | FeatureBoolean | FeatureNumerical
+_DeclaredFeature = FeatureRelation | FeatureBoolean | FeatureNumerical
 
 
 @dataclass(slots=True)
@@ -175,8 +172,8 @@ def _abstract_cycle(module: Module, graph: ModulePolicyGraph) -> list[str]:
 
     States are written `memory[true Booleans; positive numericals]`, rules as `--rule-->`.
     """
-    booleans = [feature.variant().symbol() for feature in module.boolean_features()]
-    numericals = [feature.variant().symbol() for feature in module.numerical_features()]
+    booleans = [feature.symbol() for feature in module.boolean_features()]
+    numericals = [feature.symbol() for feature in module.numerical_features()]
 
     def state(vertex: int) -> str:
         label = graph.vertex_value(vertex)
@@ -235,7 +232,7 @@ class Session:
         self._binding_cache: dict[
             tuple[int, VertexRef], tuple[RuleVariant, list[tuple[str | None, ProgramStateLifted]]]
         ] = {}
-        self._parse_cache: dict[tuple[int, Feature], _DeclaredFeature | _Expression] = {}
+        self._parse_cache: dict[tuple[int, Feature], _DeclaredFeature] = {}
         self._initial = parse_program(program, self._parser.domain(), self._domain.policy_repository)
         self._initial_text = program
         self._initial_depths: dict[str, int | None] = {}
@@ -827,15 +824,18 @@ class Session:
     def _state_values(
         self, task_context: LiftedTaskContext, state: lifted.StateBuilderView, module_state: ModuleState
     ) -> dict[str, Value]:
-        storage = EvaluationStorage(task_context.dl_denotation_repository)
-        context = LiftedStateEvaluationContext(
-            state, task_context.dl_builder, storage, module_state.arguments(), module_state.registers()
+        storage = EvaluationStorage(task_context.description_logic_denotation_repository)
+        context = LiftedStateContext(
+            LiftedStateEvaluationContext(state, task_context.description_logic_builder, storage),
+            task_context,
+            module_state.arguments(),
+            module_state.registers(),
         )
         values: dict[str, Value] = {}
         for feature in self._module.boolean_features():
-            values[feature.variant().symbol()] = evaluate(feature, context).value()
+            values[feature.symbol()] = evaluate(feature, context).value()
         for feature in self._module.numerical_features():
-            values[feature.variant().symbol()] = evaluate(feature, context).value()
+            values[feature.symbol()] = evaluate(feature, context).value()
         return values
 
     def _task_context(self, task: Task) -> LiftedTaskContext:
@@ -1003,17 +1003,19 @@ class Session:
 
     def _declared_features(self) -> dict[str, Feature]:
         features: dict[str, Feature] = {}
-        for feature in self._module.concept_features():
-            features[feature.variant().symbol()] = Feature(
-                feature.variant().symbol(), "concept", feature.variant().symbol()
+        for feature in self._module.relation_features():
+            if arity(feature) != 1:
+                continue
+            features[feature.symbol()] = Feature(
+                feature.symbol(), "concept", feature.symbol()
             )
         for feature in self._module.boolean_features():
-            features[feature.variant().symbol()] = Feature(
-                feature.variant().symbol(), "boolean", feature.variant().symbol()
+            features[feature.symbol()] = Feature(
+                feature.symbol(), "boolean", feature.symbol()
             )
         for feature in self._module.numerical_features():
-            features[feature.variant().symbol()] = Feature(
-                feature.variant().symbol(), "numerical", feature.variant().symbol()
+            features[feature.symbol()] = Feature(
+                feature.symbol(), "numerical", feature.symbol()
             )
         return features
 
@@ -1034,20 +1036,20 @@ class Session:
         )
         raise ValueError(msg)
 
-    def _parse(self, feature: Feature) -> _DeclaredFeature | _Expression:
+    def _parse(self, feature: Feature) -> _DeclaredFeature:
         key = (id(self._program), feature)
         if key not in self._parse_cache:
             domain, repository = self._parser.domain(), self._domain.policy_repository
-            parsed: _DeclaredFeature | _Expression
+            parsed: _DeclaredFeature
             if feature.name is not None:
                 declared: Sequence[_DeclaredFeature] = (
-                    self._module.concept_features()
+                    self._module.relation_features()
                     if feature.category == "concept"
                     else self._module.boolean_features()
                     if feature.category == "boolean"
                     else self._module.numerical_features()
                 )
-                parsed = next(f for f in declared if f.variant().symbol() == feature.name)
+                parsed = next(f for f in declared if f.symbol() == feature.name)
             elif feature.category == "concept":
                 parsed = parse_concept(feature.expression, domain, self._module, repository)
             elif feature.category == "boolean":
@@ -1057,15 +1059,12 @@ class Session:
             self._parse_cache[key] = parsed
         return self._parse_cache[key]
 
-    def _context(
-        self, task_context: LiftedTaskContext, program_state: ProgramStateLifted
-    ) -> LiftedStateEvaluationContext:
-        storage = EvaluationStorage(task_context.dl_denotation_repository)
+    def _context(self, task_context: LiftedTaskContext, program_state: ProgramStateLifted) -> LiftedStateContext:
+        storage = EvaluationStorage(task_context.description_logic_denotation_repository)
         module_state = program_state.module_state()
-        return LiftedStateEvaluationContext(
-            program_state.state().unpack(),
-            task_context.dl_builder,
-            storage,
+        return LiftedStateContext(
+            LiftedStateEvaluationContext(program_state.state().unpack(), task_context.description_logic_builder, storage),
+            task_context,
             module_state.arguments(),
             module_state.registers(),
         )
@@ -1075,19 +1074,10 @@ class Session:
     ) -> Value:
         parsed = self._parse(feature)
         context = self._context(task_context, program_state)
-        if isinstance(parsed, (FeatureConcept, ConstructorConcept)):
-            denotation = (
-                evaluate(parsed, context)
-                if isinstance(parsed, FeatureConcept)
-                else semantics.evaluate(parsed, context)
-            )
-            members = {str(member.name()) for member in denotation.views()}
+        if isinstance(parsed, FeatureRelation):
+            members = {str(member.name()) for member in evaluate(parsed, context).views()}
             return binding in members if binding is not None else len(members)
-        if isinstance(parsed, FeatureBoolean):
-            return evaluate(parsed, context).value()
-        if isinstance(parsed, FeatureNumerical):
-            return evaluate(parsed, context).value()
-        return semantics.evaluate(parsed, context).value()
+        return evaluate(parsed, context).value()
 
     def _feature_values(
         self,

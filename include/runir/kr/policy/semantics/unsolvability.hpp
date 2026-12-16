@@ -4,8 +4,7 @@
 #ifndef RUNIR_KR_POLICY_SEMANTICS_UNSOLVABILITY_HPP_
 #define RUNIR_KR_POLICY_SEMANTICS_UNSOLVABILITY_HPP_
 
-#include "runir/kr/dl/semantics/evaluation_policy.hpp"
-#include "runir/kr/dl/semantics/evaluation_storage.hpp"
+#include "runir/kr/features/semantics/module_evaluation.hpp"
 #include "runir/kr/task_context.hpp"
 #include "runir/kr/classifier/semantics/classify.hpp"
 #include "runir/kr/policy/syntax/repository.hpp"
@@ -19,52 +18,41 @@
 namespace runir::kr::policy
 {
 
-/// A dead-end detector: `u.is_unsolvable(state)` yields whether the planning state is provably unsolvable.
+/// A dead-end detector: `u.is_unsolvable(task_context, state)` yields whether the planning state of the task is provably
+/// unsolvable.
 template<typename U, typename Kind>
-concept UnsolvabilityConcept = tyr::TaskKind<Kind> && requires(U& u, const tyr::planning::SharedStateBuilderView<Kind>& state) {
-    { u.is_unsolvable(state) } -> std::same_as<bool>;
-};
+concept UnsolvabilityConcept =
+    tyr::TaskKind<Kind> && requires(U& u, runir::kr::TaskContext<Kind>& task_context, const tyr::planning::SharedStateBuilderView<Kind>& state) {
+        { u.is_unsolvable(task_context, state) } -> std::same_as<bool>;
+    };
 
 template<tyr::TaskKind Kind>
 struct NoUnsolvability
 {
     template<tyr::planning::StateBuilderViewConcept<Kind> State>
-    [[nodiscard]] bool is_unsolvable(const State&) const noexcept
+    [[nodiscard]] bool is_unsolvable(runir::kr::TaskContext<Kind>&, const State&) const noexcept
     { return false; }
 };
 
-template<tyr::TaskKind Kind, runir::kr::dl::semantics::EvaluationPolicyConcept<Kind> Policy = runir::kr::dl::semantics::DeltaEvaluationPolicy<Kind>>
+template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode = runir::kr::features::DeltaEvaluationTag>
 class ClassifierUnsolvability
 {
 private:
-    runir::kr::TaskContext<Kind>* m_task_context;
     runir::kr::classifier::ClassifierView m_classifier;
-    runir::kr::dl::semantics::EvaluationStorage m_storage;
-    Policy m_policy;
+    runir::kr::features::ModuleEvaluation<Kind, Mode> m_evaluation;
 
 public:
     ClassifierUnsolvability(runir::kr::TaskContext<Kind>& task_context, runir::kr::classifier::ClassifierView classifier) :
-        m_task_context(&task_context),
         m_classifier(classifier),
-        m_storage(*task_context.dl_denotation_repository),
-        m_policy(*task_context.search_context->task,
-                 [&]
-                 {
-                     auto roots = urd::Store<urd::sequence<runir::kr::dl::semantics::incremental::EvaluationRoot>> {};
-                     for (const auto feature : classifier.features())
-                         roots.emplace_back(std::visit([](auto concrete) { return concrete.feature(); }, feature.variant()));
-                     return roots;
-                 }())
+        m_evaluation(task_context, classifier.features())
     {
     }
 
     template<tyr::planning::StateBuilderViewConcept<Kind> State>
-    bool is_unsolvable(const State& state)
+    bool is_unsolvable(runir::kr::TaskContext<Kind>& task_context, const State& state)
     {
-        m_storage.reset_dynamic();
-        m_policy.reset_source();
-        auto context =
-            m_policy.make_source_context(runir::kr::dl::semantics::StateEvaluationContext<Kind, State>(state, m_task_context->dl_builder, m_storage));
+        m_evaluation.reset_source();
+        auto context = m_evaluation.make_source_context(task_context, state);
         return runir::kr::classifier::classify<Kind>(m_classifier, context);
     }
 };

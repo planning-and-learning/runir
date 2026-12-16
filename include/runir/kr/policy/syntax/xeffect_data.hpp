@@ -20,14 +20,14 @@ struct data<runir::kr::policy::XEffect>
 {
     urd::key<runir::kr::policy::XEffect> index;
     runir::kr::policy::EffectOperation operation {};
-    urd::flat_variant<runir::kr::policy::ArgumentPosition, urd::index<runir::kr::dl::Register<runir::kr::dl::ConceptTag>>> object;
-    urd::index<runir::kr::features::Feature<runir::kr::dl::ConceptTag>> feature;
+    urd::flat_variant<runir::kr::policy::ArgumentPosition, urd::index<runir::kr::indexicals::Register<runir::kr::description_logic::ConceptTag>>> object;
+    urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> feature;
 
     data() = default;
 
     data(runir::kr::policy::EffectOperation operation_,
-         urd::flat_variant<runir::kr::policy::ArgumentPosition, urd::index<runir::kr::dl::Register<runir::kr::dl::ConceptTag>>> object_,
-         urd::index<runir::kr::features::Feature<runir::kr::dl::ConceptTag>> feature_) :
+         urd::flat_variant<runir::kr::policy::ArgumentPosition, urd::index<runir::kr::indexicals::Register<runir::kr::description_logic::ConceptTag>>> object_,
+         urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> feature_) :
         index(),
         operation(operation_),
         object(std::move(object_)),

@@ -82,7 +82,8 @@ urd::Store<urd::sequence<Term>> project(std::span<const Term> terms, std::span<c
 }
 
 /// Runs the rules from the values `row` of their inputs, into `derived`.
-void run_bound(Executor& executor,
+void run_bound(const CompiledProgram& program,
+               Executor& executor,
                std::span<const BoundRule> rules,
                std::span<const ygg::uint_t> row,
                urd::Store<urd::sequence<Version>>& reads,
@@ -92,7 +93,7 @@ void run_bound(Executor& executor,
     for (const auto& bound : rules)
     {
         reads.assign(bound.rule.literals.size(), Version::CURRENT);
-        executor.run_bound(bound.rule,
+        executor.run_bound(program, bound.rule,
                            bound.plan,
                            reads,
                            bound.inputs,
@@ -249,12 +250,12 @@ GoalSearch::reverse(CompiledProgram& program, std::span<const size_t> columns, b
     return edges;
 }
 
-void GoalSearch::read_targets(Executor& executor, urd::Store<urd::sequence<Version>>& reads, Rows& keys) const
+void GoalSearch::read_targets(const CompiledProgram& program, Executor& executor, urd::Store<urd::sequence<Version>>& reads, Rows& keys) const
 {
     for (const auto& rule : targets)
     {
         reads.assign(rule.literals.size(), Version::CURRENT);
-        executor.run(rule, rule.plain, reads, [&](std::span<const ygg::uint_t> key) { keys.insert(key); });
+        executor.run(program, rule, rule.plain, reads, [&](std::span<const ygg::uint_t> key) { keys.insert(key); });
     }
 }
 
@@ -297,12 +298,11 @@ void GoalHeuristic::read_targets(CompiledProgram& program, Executor& executor, b
     const auto state_changed = !m_state_projections.empty() && std::ranges::any_of(m_state_tables, [&](size_t t) { return program.tables[t]->changed(); });
     if (m_read && !changed && !state_changed)
         return;
-    m_executor = &executor;
     if (!m_read || changed)
     {
         // The targets, grouped by goal key.
         m_target_keys.clear();
-        m_search.read_targets(executor, m_reads, m_target_keys);
+        m_search.read_targets(program, executor, m_reads, m_target_keys);
         for (auto& members : m_members)
             members.clear();
         for (const auto target : m_target_keys)
@@ -390,21 +390,21 @@ void GoalHeuristic::read_targets(CompiledProgram& program, Executor& executor, b
     }
 }
 
-const PerRow<ygg::uint_t>* GoalHeuristic::weights(Projection& projection, RowHandle group)
+const PerRow<ygg::uint_t>* GoalHeuristic::weights(const CompiledProgram& program, Executor& executor, Projection& projection, RowHandle group)
 {
     if (projection.current[group] || projection.wanted[group].empty())
         return projection.current[group];
     const auto& targets = projection.domain == npos ? projection.targets[group] : m_projections[projection.domain].targets[group];
     auto it = projection.weights.find(projection.wanted[group]);
     if (it == projection.weights.end())
-        it = projection.weights.emplace(projection.wanted[group], backward(*m_executor, projection, targets)).first;
+        it = projection.weights.emplace(projection.wanted[group], backward(program, executor, projection, targets)).first;
     projection.current[group] = &it->second;
     return projection.current[group];
 }
 
-ygg::uint_t GoalHeuristic::weight(Projection& projection, RowHandle group, std::span<const ygg::uint_t> key)
+ygg::uint_t GoalHeuristic::weight(const CompiledProgram& program, Executor& executor, Projection& projection, RowHandle group, std::span<const ygg::uint_t> key)
 {
-    const auto* weights = this->weights(projection, group);
+    const auto* weights = this->weights(program, executor, projection, group);
     m_key.clear();
     for (const auto c : projection.columns)
         m_key.push_back(key[c]);
@@ -412,22 +412,22 @@ ygg::uint_t GoalHeuristic::weight(Projection& projection, RowHandle group, std::
     return weights && !at.is_none() && at.value < weights->size() ? (*weights)[at] : Arithmetic::infinity;
 }
 
-ygg::uint_t GoalHeuristic::operator()(std::span<const ygg::uint_t> key)
+ygg::uint_t GoalHeuristic::operator()(const CompiledProgram& program, Executor& executor, std::span<const ygg::uint_t> key)
 {
     const auto group = m_goal_keys.find(goal_key_of(key, m_goal_columns, m_key));
     if (group.is_none())
         return Arithmetic::infinity;
     auto result = ygg::uint_t { 0 };
     for (auto& projection : m_projections)
-        result = std::max(result, weight(projection, group, key));
+        result = std::max(result, weight(program, executor, projection, group, key));
     return result;
 }
 
-bool GoalHeuristic::unreachable(std::span<const ygg::uint_t> key)
+bool GoalHeuristic::unreachable(const CompiledProgram& program, Executor& executor, std::span<const ygg::uint_t> key)
 {
     const auto group = m_goal_keys.find(goal_key_of(key, m_goal_columns, m_key));
     return group.is_none()
-           || std::ranges::any_of(m_state_projections, [&](Projection& projection) { return weight(projection, group, key) == Arithmetic::infinity; });
+           || std::ranges::any_of(m_state_projections, [&](Projection& projection) { return weight(program, executor, projection, group, key) == Arithmetic::infinity; });
 }
 
 size_t GoalHeuristic::proof_cost() const noexcept
@@ -447,7 +447,7 @@ uint64_t GoalHeuristic::generation(std::span<const ygg::uint_t> goal_key) const
     return index.is_none() ? 0 : m_generations[index];
 }
 
-PerRow<ygg::uint_t> GoalHeuristic::backward(Executor& executor, Projection& projection, const Rows& targets)
+PerRow<ygg::uint_t> GoalHeuristic::backward(const CompiledProgram& program, Executor& executor, Projection& projection, const Rows& targets)
 {
     auto best = PerRow<ygg::uint_t>();
     auto queue = urd::Store<urd::sequence<std::pair<ygg::uint_t, RowHandle>>>();
@@ -475,7 +475,7 @@ PerRow<ygg::uint_t> GoalHeuristic::backward(Executor& executor, Projection& proj
             continue;
         // The abstract predecessors of the key, with the weights of their edges to it.
         row.assign(projection.keys.at(current).begin(), projection.keys.at(current).end());
-        run_bound(executor, projection.edges, row, m_reads, m_derived);
+        run_bound(program, executor, projection.edges, row, m_reads, m_derived);
         for (const auto& derived : m_derived)
             relax(std::span<const ygg::uint_t>(derived).first(derived.size() - 1),
                   Arithmetic { Arithmetic::Operation::ADD, {}, {}, 0 }.apply(weight, derived.back()));
@@ -516,14 +516,14 @@ std::unique_ptr<GoalFrontier> GoalFrontier::make(CompiledProgram& program, const
 
 std::span<const ygg::uint_t> GoalFrontier::goal_key(std::span<const ygg::uint_t> key) { return goal_key_of(key, m_goal_columns, m_key); }
 
-void GoalFrontier::read_targets(Executor& executor)
+void GoalFrontier::read_targets(const CompiledProgram& program, Executor& executor)
 {
     m_goal_keys.clear();
     m_sides.clear();
     m_rows.clear();
     m_sources.clear();
     auto targets = Rows();
-    m_search.read_targets(executor, m_reads, targets);
+    m_search.read_targets(program, executor, m_reads, targets);
     for (const auto target : targets)
     {
         const auto [side, inserted] = m_goal_keys.insert(goal_key(targets.at(target)));
@@ -540,7 +540,7 @@ void GoalFrontier::add_source(std::span<const ygg::uint_t> key)
         m_sides[side].status = Status::REACHABLE;
 }
 
-void GoalFrontier::advance(Executor& executor, std::span<const ygg::uint_t> key)
+void GoalFrontier::advance(const CompiledProgram& program, Executor& executor, std::span<const ygg::uint_t> key)
 {
     const auto found = m_goal_keys.find(goal_key(key));
     if (found.is_none())
@@ -557,7 +557,7 @@ void GoalFrontier::advance(Executor& executor, std::span<const ygg::uint_t> key)
     const auto next = m_rows.at(side.rows[side.next]);
     auto row = urd::Store<urd::sequence<ygg::uint_t>>(next.begin(), next.end());
     ++side.next;
-    run_bound(executor, m_edges, row, m_reads, m_derived);
+    run_bound(program, executor, m_edges, row, m_reads, m_derived);
     for (const auto& derived : m_derived)
     {
         const auto predecessor = std::span<const ygg::uint_t>(derived).first(derived.size() - 1);
@@ -646,7 +646,7 @@ struct UnitSearch::Oracle
         for (const auto& bound : forward ? search->m_forward : search->m_reversed)
         {
             reads.assign(bound.rule.literals.size(), Version::CURRENT);
-            executor->run_bound(bound.rule,
+            executor->run_bound(*program, bound.rule,
                                 bound.plan,
                                 reads,
                                 bound.inputs,
@@ -679,7 +679,7 @@ struct UnitSearch::Oracle
             if (exists)
                 break;
             reads.assign(bound.rule.literals.size(), Version::CURRENT);
-            executor->run_bound(bound.rule, bound.plan, reads, bound.inputs, edge, [&](std::span<const ygg::uint_t>) { exists = true; });
+            executor->run_bound(*program, bound.rule, bound.plan, reads, bound.inputs, edge, [&](std::span<const ygg::uint_t>) { exists = true; });
         }
         return exists;
     }
@@ -690,6 +690,8 @@ namespace
 /// The GoalHeuristic as a DistanceHeuristic over the keys of R as vertices.
 struct Estimate
 {
+    const CompiledProgram* program;
+    Executor* executor;
     GoalHeuristic* heuristic;
     urd::Store<urd::sequence<ygg::uint_t>>* key;
 
@@ -698,7 +700,7 @@ struct Estimate
         if (!heuristic)
             return 0;
         from_vertex(vertex, *key);
-        return (*heuristic)(*key);
+        return (*heuristic)(*program, *executor, *key);
     }
 
     [[nodiscard]] bool unreachable(std::span<const ygg::uint_t> vertex) const
@@ -706,7 +708,7 @@ struct Estimate
         if (!heuristic)
             return false;
         from_vertex(vertex, *key);
-        return heuristic->unreachable(*key);
+        return heuristic->unreachable(*program, *executor, *key);
     }
 
     [[nodiscard]] size_t proof_cost() const noexcept { return heuristic ? heuristic->proof_cost() : std::numeric_limits<size_t>::max(); }
@@ -874,7 +876,7 @@ void UnitSearch::changed(CompiledProgram& program, Executor& executor)
         m_reads.assign(delta.rule.literals.size(), Version::CURRENT);
         m_reads[delta.literal] = delta.change;
         m_derived.clear();
-        executor.run(delta.rule,
+        executor.run(program, delta.rule,
                      delta.rule.by_source[delta.literal],
                      m_reads,
                      [&](std::span<const ygg::uint_t> edge) { m_derived.emplace_back(edge.begin(), edge.end()); });
@@ -975,7 +977,7 @@ void UnitSearch::run(CompiledProgram& program,
     if (reread)
     {
         auto targets = Rows();
-        m_search.read_targets(executor, m_reads, targets);
+        m_search.read_targets(program, executor, m_reads, targets);
         m_key_targets.assign(m_keys.size(), {});
         for (const auto target : targets)
         {
@@ -1006,7 +1008,7 @@ void UnitSearch::run(CompiledProgram& program,
             key_sources[index].push_back(vertex(std::span<const ygg::uint_t>(source).first(arity)));
     auto oracle = Oracle { &program, &executor, this, {}, 0, {}, {} };
     auto estimate_key = urd::Store<urd::sequence<ygg::uint_t>>();
-    const auto estimate = Estimate { heuristic, &estimate_key };
+    const auto estimate = Estimate { &program, &executor, heuristic, &estimate_key };
     auto& table = *program.tables[m_search.table];
     for (const auto index : m_goal_keys)
     {

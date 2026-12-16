@@ -87,6 +87,11 @@ else()
         string(APPEND CMAKE_CXX_FLAGS_DEBUG " -gdwarf64")
         string(APPEND CMAKE_CXX_FLAGS_RELWITHDEBINFO " -gdwarf64")
     endif()
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        # Debug info in .dwo files beside the objects: the linker no longer merges it (librunir_kr's link drops from
+        # about 14 GB to about 4 GB).
+        string(APPEND CMAKE_CXX_FLAGS_DEBUG " -gsplit-dwarf")
+    endif()
     set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "${CMAKE_CXX_FLAGS_RELWITHDEBINFO} -g2 -fno-omit-frame-pointer -fno-lto")
 
     if(

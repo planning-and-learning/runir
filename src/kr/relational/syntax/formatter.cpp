@@ -6,7 +6,7 @@
 #include "runir/kr/relational/declarations_instantiations.hpp"
 #include "runir/kr/relational/syntax/query_builder.hpp"
 #include "runir/kr/relational/syntax/query_construction.hpp"
-#include "runir/kr/relational/syntax/query_repository.hpp"
+#include "runir/kr/relational/syntax/repository.hpp"
 
 #include <urd/out_of_line_instantiations.hpp>
 
@@ -56,6 +56,6 @@ fmt::format_context::iterator fmt::formatter<runir::kr::relational::ColumnSlice>
 { return fmt::format_to(ctx.out(), "{}", slice.value); }
 #endif
 
-// The writers of runir::kr::relational::QueryRepository's builders and their views, and the comparisons and hashes of the builders
+// The writers of runir::kr::relational::Repository's builders and their views, and the comparisons and hashes of the builders
 // (urd::out_of_line: runir/kr/relational/declarations.hpp).
-URD_OUT_OF_LINE(runir::kr::relational::QueryRepository, 13)
+URD_OUT_OF_LINE(runir::kr::relational::Repository, 13)

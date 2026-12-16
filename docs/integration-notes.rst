@@ -14,9 +14,10 @@ directory.
 Feature-generation grammars
 ---------------------------
 
-Generation grammars cover a subset of the feature language. Relational queries, ``c_project``, ``r_project``, and query
-operands of ``n_count`` or ``b_nonempty`` are supported in concrete features, but are rejected in generation grammars.
-The grammar parser reports this restriction explicitly.
+Generation grammars cover a subset of the feature language: concepts, roles and Boolean atoms. Relational queries,
+``c_project`` and ``r_project`` are supported in concrete features, but are rejected in generation grammars.
+``b_nonempty`` and ``n_count`` are measures, not DL constructors, so generation grammars reject them and have no
+numerical non-terminals. The grammar parser reports these restrictions explicitly.
 
 Table rendering
 ---------------

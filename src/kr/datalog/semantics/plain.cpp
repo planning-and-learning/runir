@@ -26,7 +26,7 @@ void PlainStratum::derive(CompiledProgram& program, Executor& executor, bool cou
     {
         const auto& rule = program.rules[r];
         auto& head = *program.tables[rule.head];
-        executor.run(rule,
+        executor.run(program, rule,
                      rule.plain,
                      reads(rule, Version::CURRENT),
                      [&](std::span<const ygg::uint_t> row)
@@ -61,7 +61,7 @@ void PlainStratum::update(CompiledProgram& program, Executor& executor)
                 for (size_t i = j + 1; i < rule.literals.size(); ++i)
                     read[i] = Version::OLD;
                 read[j] = change;
-                executor.run(rule, rule.by_source[j], read, [&](std::span<const ygg::uint_t> row) { count(rule.head, row, sign); });
+                executor.run(program, rule, rule.by_source[j], read, [&](std::span<const ygg::uint_t> row) { count(rule.head, row, sign); });
             }
         }
     }

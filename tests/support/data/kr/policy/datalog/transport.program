@@ -28,13 +28,13 @@
       (:rule (reach ?m (min ?v)) (reach ?l ?w) (road ?l ?m) (= ?v (+ ?w 1)))
       (:rule (to-target (min ?w)) (reach ?l ?w) (target ?l)))
     (:features
-      (:concept (:symbol any) (:head anything))
-      (:concept (:symbol vehicles) (:head vehicle-with-capacity))
-      (:concept (:symbol pending) (:head undelivered))
-      (:concept (:symbol selected_truck) (:head sel-truck))
-      (:concept (:symbol selected_parcel) (:head sel-parcel))
-      (:concept (:symbol parcel_location) (:head parcel-location))
-      (:concept (:symbol parcel_destination) (:head parcel-destination))
+      (:relation (:symbol any) (:head anything))
+      (:relation (:symbol vehicles) (:head vehicle-with-capacity))
+      (:relation (:symbol pending) (:head undelivered))
+      (:relation (:symbol selected_truck) (:head sel-truck))
+      (:relation (:symbol selected_parcel) (:head sel-parcel))
+      (:relation (:symbol parcel_location) (:head parcel-location))
+      (:relation (:symbol parcel_destination) (:head parcel-destination))
       (:numerical (:symbol remaining) (:head remaining-count))
       (:numerical (:symbol distance) (:head to-target)))
     (:rules
@@ -45,7 +45,7 @@
           (:target-memory select_parcel)
           (:load
             (:conditions)
-            (:concept vehicles)
+            (:relation vehicles)
             (:register (:concept truck))
             (:effects (unchanged remaining)))))
       (:rule
@@ -55,7 +55,7 @@
           (:target-memory locate_parcel)
           (:load
             (:conditions)
-            (:concept pending)
+            (:relation pending)
             (:register (:concept parcel))
             (:effects (unchanged remaining)))))
       (:rule
@@ -65,7 +65,7 @@
           (:target-memory collect)
           (:load
             (:conditions)
-            (:concept parcel_location)
+            (:relation parcel_location)
             (:register (:concept target))
             (:effects (unchanged remaining)))))
       (:rule
@@ -97,7 +97,7 @@
           (:target-memory deliver)
           (:load
             (:conditions)
-            (:concept parcel_destination)
+            (:relation parcel_destination)
             (:register (:concept target))
             (:effects (unchanged remaining)))))
       (:rule

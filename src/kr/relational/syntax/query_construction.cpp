@@ -8,7 +8,7 @@
 
 namespace runir::kr::relational::detail
 {
-std::span<const ygg::ColumnLayout> child_columns(urd::index<Query<>> child, const QueryRepository& repository)
+std::span<const ygg::ColumnLayout> child_columns(urd::index<Query<>> child, const Repository& repository)
 {
     if (child.value >= repository.size())
         throw std::invalid_argument("Query: children must precede their parent.");
@@ -18,13 +18,13 @@ std::span<const ygg::ColumnLayout> child_columns(urd::index<Query<>> child, cons
 
 namespace runir::kr::relational::detail
 {
-void derive(urd::data<Query<QueryProjectTag>>& data, const QueryRepository& repository)
+void derive(urd::data<Query<QueryProjectTag>>& data, const Repository& repository)
 { data.plan = make_projection_plan(child_columns(data.operand, repository), { data.labels.data(), data.labels.size() }); }
 }
 
 namespace runir::kr::relational::detail
 {
-void derive(urd::data<Query<QueryRenameTag>>& data, const QueryRepository& repository)
+void derive(urd::data<Query<QueryRenameTag>>& data, const Repository& repository)
 {
     const auto schema = child_columns(data.operand, repository);
     if (data.labels.size() != schema.size())
@@ -38,19 +38,19 @@ void derive(urd::data<Query<QueryRenameTag>>& data, const QueryRepository& repos
 
 namespace runir::kr::relational::detail
 {
-void derive(urd::data<Query<QuerySelectEqualTag>>& data, const QueryRepository& repository)
+void derive(urd::data<Query<QuerySelectEqualTag>>& data, const Repository& repository)
 { data.plan = make_select_equal_plan(child_columns(data.operand, repository), data.left_column, data.right_column); }
 }
 
 namespace runir::kr::relational::detail
 {
-void derive(urd::data<Query<QuerySelectValueTag>>& data, const QueryRepository& repository)
+void derive(urd::data<Query<QuerySelectValueTag>>& data, const Repository& repository)
 { data.plan = make_select_value_plan(child_columns(data.operand, repository), data.column, data.constant_type, data.constant); }
 }
 
 namespace runir::kr::relational::detail
 {
-void derive(urd::data<Query<QueryGenericJoinTag>>& data, const QueryRepository& repository)
+void derive(urd::data<Query<QueryGenericJoinTag>>& data, const Repository& repository)
 {
     urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::ColumnLayout>>>> schemas;
     for (const auto child : data.inputs)
@@ -70,7 +70,7 @@ void derive(urd::data<Query<QueryGenericJoinTag>>& data, const QueryRepository& 
 
 namespace runir::kr::relational
 {
-void prepare_for_insert(const QueryRepository& repository, urd::data<Query<>>& data)
+void prepare_for_insert(const Repository& repository, urd::data<Query<>>& data)
 {
     data.variant.apply(
         [&]<typename Tag>(urd::index<Query<Tag>> index)

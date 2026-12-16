@@ -111,16 +111,6 @@ void distance(const S& sources,
               ygg::FreeScratchRelation& out,
               DistanceWorkspace& workspace);
 
-/// The smallest distance between any source and target, from distance() into result.
-/// uint_t's maximum if no target is reachable.
-template<ygg::RelationViewConcept<ygg::Schema> S, ygg::RelationViewConcept<ygg::Schema> E, ygg::RelationViewConcept<ygg::Schema> T>
-ygg::uint_t min_distance(const S& sources,
-                         const E& edges,
-                         const T& targets,
-                         const urd::data<DistancePlan>& plan,
-                         ygg::FreeScratchRelation& result,
-                         DistanceWorkspace& workspace);
-
 }  // namespace runir::kr::relational
 
 namespace runir::kr::relational
@@ -195,25 +185,6 @@ void distance(const S& sources,
     assert(std::ranges::equal(targets.columns(), plan.target_columns));
     assert(workspace.matches(plan) && std::ranges::equal(out.view().columns(), plan.output_columns));
     workspace.append_distances(sources, edges, targets, plan, out);
-}
-
-template<ygg::RelationViewConcept<ygg::Schema> S, ygg::RelationViewConcept<ygg::Schema> E, ygg::RelationViewConcept<ygg::Schema> T>
-ygg::uint_t min_distance(const S& sources,
-                         const E& edges,
-                         const T& targets,
-                         const urd::data<DistancePlan>& plan,
-                         ygg::FreeScratchRelation& result,
-                         DistanceWorkspace& workspace)
-{
-    distance(sources, edges, targets, plan, result, workspace);
-    const auto view = result.view();
-    const auto position = static_cast<std::ptrdiff_t>(view.arity() - 1);  // The distance column follows the edge columns.
-    auto best = std::numeric_limits<ygg::uint_t>::max();
-    for (const auto& held : view.rows())
-        ygg::with_values(held,
-                         [&](const auto& values)
-                         { best = std::min(best, ygg::decode_value<ygg::uint_t>(*std::ranges::next(std::ranges::begin(values), position))); });
-    return best;
 }
 
 }  // namespace runir::kr::relational

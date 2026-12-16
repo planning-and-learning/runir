@@ -8,6 +8,7 @@
 #include "runir/kr/policy/syntax/repository.hpp"
 
 #include <boost/mp11.hpp>
+#include <concepts>
 #include <urd/elements/children.hpp>
 #include <urd/repr/maps/std_map.hpp>
 #include <urd/repr/maps/unordered_flat_map.hpp>
@@ -17,7 +18,7 @@
 #include <yggdrasil/formalism/interning.hpp>
 
 /// Language-neutral rewriting and inspection of policy records (programs, modules, rules, classifiers, features).
-/// The feature language plugs in as a leaf policy; the DL policy lives in runir/kr/features/dl/optimization/optimization.hpp.
+/// The feature language plugs in as a leaf policy; the DL policy lives in runir/kr/description_logic/adaptors/optimization/optimization.hpp.
 namespace runir::kr::policy
 {
 
@@ -58,9 +59,19 @@ private:
         else
         {
             auto data = urd::data<T>();
-            urd::map_children<T>(view, data, [&]<typename U>(View<U> child) { return optimize<U>(child).index(); });
+            urd::map_children<T>(view, data, [&]<typename U, typename C>(urd::index_view<U, C> child) { return optimize_child(child); });
             return m_repository->insert(data).first;
         }
+    }
+
+    /// A child of the repository's own kinds, rewritten; a record of a nested (language) repository, kept as it is.
+    template<typename U, typename C>
+    urd::index<U> optimize_child(urd::index_view<U, C> child)
+    {
+        if constexpr (std::same_as<C, Repository>)
+            return optimize<U>(child).index();
+        else
+            return child.index();
     }
 
     Repository* m_repository;
@@ -87,12 +98,20 @@ public:
         if constexpr (requires { m_leaves.add(view); })
             m_leaves.add(view);
         else
-            urd::for_each_child<T>(view, [&]<typename U>(View<U> child) { add<U>(child); });
+            urd::for_each_child<T>(view, [&]<typename U, typename C>(urd::index_view<U, C> child) { add_child(child); });
     }
 
     [[nodiscard]] const Leaves& leaves() const noexcept { return m_leaves; }
 
 private:
+    /// A child of the repository's own kinds, visited; a record of a nested (language) repository, not walked.
+    template<typename U, typename C>
+    void add_child(urd::index_view<U, C> child)
+    {
+        if constexpr (std::same_as<C, Repository>)
+            add<U>(child);
+    }
+
     Leaves m_leaves;
     urd::Store<urd::set<urd::RecordKey>> m_visited;
 };

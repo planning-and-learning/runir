@@ -49,7 +49,7 @@ class Relaxer
     using Labels = urd::Store<urd::sequence<urd::index<ygg::Column>>>;
 
 public:
-    Relaxer(QueryRepository& repository, QueryBuilder& builder, Known known) : m_build(repository, builder), m_known(std::move(known)) {}
+    Relaxer(Repository& repository, Builder& builder, Known known) : m_build(repository, builder), m_known(std::move(known)) {}
 
     /// The relaxation of `query` on the side `polarity`, restricted to the needed labels `needed` (see relax() below);
     /// nullopt means nothing is known: ⊤ when over, ∅ when under.
@@ -320,7 +320,7 @@ private:
 /// The relaxed queries are built in `repository`, whose interning keeps shared subqueries shared. A subquery shared
 /// by several paths is relaxed once per path: edge queries are small, and this runs once per feature.
 template<std::predicate<size_t> Known>
-Relaxation relax(std::span<const QueryView<>> roots, Known&& known, QueryRepository& repository, QueryBuilder& builder)
+Relaxation relax(std::span<const QueryView<>> roots, Known&& known, Repository& repository, Builder& builder)
 {
     auto relaxer = detail::Relaxer<std::remove_cvref_t<Known>>(repository, builder, std::forward<Known>(known));
     auto queries = urd::Store<urd::sequence<std::optional<QueryView<>>>>();
@@ -331,7 +331,7 @@ Relaxation relax(std::span<const QueryView<>> roots, Known&& known, QueryReposit
 
 /// The relaxation of one query; see the overload for several roots.
 template<std::predicate<size_t> Known>
-Relaxation relax(QueryView<> query, Known&& known, QueryRepository& repository, QueryBuilder& builder)
+Relaxation relax(QueryView<> query, Known&& known, Repository& repository, Builder& builder)
 { return relax(std::span<const QueryView<>>(&query, 1), std::forward<Known>(known), repository, builder); }
 
 }  // namespace runir::kr::relational

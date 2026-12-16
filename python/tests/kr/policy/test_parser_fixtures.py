@@ -8,7 +8,6 @@ from fixture_utils import load_fixture, read_fixture
 from pytyr.formalism import PlanningDomain
 
 from pyrunir.kr import SemanticError
-from pyrunir.kr.dl import ConstructorRepository as DlRepository
 from pyrunir.kr import policy
 
 
@@ -25,7 +24,7 @@ CASES = cast("list[ParserFixture]", _SUITE["cases"])
 
 def _parse(case: ParserFixture, description: str, domain: PlanningDomain) -> None:
     """Parse ``description`` with the parser that ``case`` names."""
-    repository = policy.Repository(DlRepository(domain))
+    repository = policy.Repository(domain)
     if case["parser"] == "module":
         policy.parse_module(description, domain, repository)
     else:

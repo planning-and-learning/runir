@@ -1,0 +1,105 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
+#ifndef RUNIR_KR_DATALOG_ADAPTORS_SYNTAX_PROGRAM_VIEW_HPP_
+#define RUNIR_KR_DATALOG_ADAPTORS_SYNTAX_PROGRAM_VIEW_HPP_
+
+#include "runir/kr/datalog/adaptors/syntax/program_data.hpp"
+#include "runir/kr/datalog/declarations.hpp"
+#include "runir/kr/datalog/syntax/view.hpp"
+
+#include <cstddef>
+#include <ranges>
+#include <stdexcept>
+#include <urd/elements/view.hpp>
+
+namespace urd
+{
+
+template<typename V>
+struct view_mixin<runir::kr::datalog::adaptors::Program, V>
+{
+private:
+    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+
+public:
+    /// The program's rules, in the repository's Repository.
+    auto program() const noexcept
+    {
+        return self().context().template get<runir::kr::datalog::Repository>().view(
+            urd::index<runir::kr::datalog::Program>(self().template member<&urd::record_of<V>::program>()));
+    }
+
+    /// The relation feature bound to each input slot.
+    auto inputs() const noexcept { return self().template member<&urd::record_of<V>::inputs>(); }
+
+    /// The input slots whose rows are the same in every state.
+    auto static_slots() const noexcept { return self().template member<&urd::record_of<V>::static_slots>(); }
+
+    /// The heads that features read, in the repository's Repository.
+    auto outputs() const noexcept
+    {
+        return self().template member<&urd::record_of<V>::outputs>()
+               | std::views::transform([repository = &self().context().template get<runir::kr::datalog::Repository>()](ygg::uint_t relation)
+                                       { return repository->view(urd::index<runir::kr::datalog::Relation>(relation)); });
+    }
+};
+
+template<runir::kr::features::FeatureTag Category, typename V>
+struct view_mixin<runir::kr::datalog::adaptors::ConcreteFeature<Category>, V>
+{
+private:
+    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+
+public:
+    auto program() const noexcept { return self().template member<&urd::record_of<V>::program>(); }
+
+    /// The head it reads, in the repository's Repository.
+    auto relation() const noexcept
+    {
+        return self().context().template get<runir::kr::datalog::Repository>().view(
+            urd::index<runir::kr::datalog::Relation>(self().template member<&urd::record_of<V>::relation>()));
+    }
+
+    /// The position of its head among its program's outputs.
+    [[nodiscard]] std::size_t output() const
+    {
+        const auto relation = self().template member<&urd::record_of<V>::relation>();
+        auto position = std::size_t { 0 };
+        for (const auto output : program().outputs())
+        {
+            if (output.index().value == relation)
+                return position;
+            ++position;
+        }
+        throw std::logic_error("Datalog feature: its head is not an output of its program.");
+    }
+};
+
+}  // namespace urd
+
+namespace runir::kr::datalog::adaptors
+{
+
+/// The syntactic complexity of a Datalog feature: 1, a head read by name.
+// ponytail: the program's rules are not counted; count them if complexity should rank Datalog features.
+template<runir::kr::features::FeatureTag Category, typename C>
+std::size_t syntactic_complexity(const urd::index_view<ConcreteFeature<Category>, C>& /*view*/)
+{ return 1; }
+
+/// Calls visit(feature) with the feature bound to each input slot of its program.
+template<runir::kr::features::FeatureTag Category, typename C, typename Visit>
+void for_each_bound_feature(urd::index_view<ConcreteFeature<Category>, C> feature, Visit&& visit)
+{
+    for (const auto input : feature.program().inputs())
+        visit(input);
+}
+
+/// The arity of a Datalog relation feature: its head's.
+template<typename C>
+std::size_t arity(const urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, C>& view)
+{ return view.relation().arity(); }
+
+}  // namespace runir::kr::datalog::adaptors
+
+#endif

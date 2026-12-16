@@ -5,7 +5,7 @@
 #include "pyrunir/module.hpp"
 
 #include <nanobind/stl/shared_ptr.h>
-#include <runir/kr/dl/semantics/denotation_repository.hpp>
+#include <runir/kr/description_logic/semantics/denotation_repository.hpp>
 #include <runir/kr/domain_context.hpp>
 #include <runir/kr/policy/semantics/execution_repository.hpp>
 #include <runir/kr/policy/semantics/execution_data.hpp>
@@ -28,8 +28,8 @@ void bind_task_context_for_kind(nb::module_& m, const char* prefix)
         .def(nb::new_(&TaskContextT::create), "domain_context"_a, "search_context"_a)
         .def_ro("domain_context", &TaskContextT::domain_context)
         .def_ro("search_context", &TaskContextT::search_context)
-        .def_ro("dl_builder", &TaskContextT::dl_builder)
-        .def_ro("dl_denotation_repository", &TaskContextT::dl_denotation_repository)
+        .def_ro("description_logic_builder", &TaskContextT::description_logic_builder)
+        .def_ro("description_logic_denotation_repository", &TaskContextT::description_logic_denotation_repository)
         .def_ro("execution_repository", &TaskContextT::execution_repository)
         .def_ro("execution_builder", &TaskContextT::execution_builder);
 }

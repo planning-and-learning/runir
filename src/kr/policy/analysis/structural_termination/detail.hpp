@@ -159,8 +159,8 @@ template<typename Result, typename C, typename Definition>
 Result materialize_incomplete_result(Definition definition, const PolicyAnalysis<C>& analysis, const IncompletePolicyResult& policy_result)
 {
     auto result = Result {};
-    const auto booleans = definition.template features<runir::kr::dl::BooleanTag>();
-    const auto numericals = definition.template features<runir::kr::dl::NumericalTag>();
+    const auto booleans = definition.template features<runir::kr::description_logic::BooleanTag>();
+    const auto numericals = definition.template features<runir::kr::description_logic::NumericalTag>();
     for (const auto& policy_rule : policy_result.surviving_rules)
     {
         result.surviving_rules.push_back({ analysis.rules[policy_rule.rule_position], {} });
@@ -197,8 +197,8 @@ Result materialize_result(Definition definition,
 
     auto& sieve = result.sieve_result.emplace();
     sieve.scc_results = materialize_scc_results<C>(*sieve_result.scc_feature_positions,
-                                                           definition.template features<runir::kr::dl::BooleanTag>(),
-                                                           definition.template features<runir::kr::dl::NumericalTag>());
+                                                           definition.template features<runir::kr::description_logic::BooleanTag>(),
+                                                           definition.template features<runir::kr::description_logic::NumericalTag>());
     if (sieve_result.components.empty())
         return result;
 

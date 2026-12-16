@@ -18,9 +18,9 @@
 
 // The number of types the entry points below cover, as the macro takes it.
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
-static_assert(boost::mp11::mp_size<runir::kr::policy::Builder::Types>::value == 42,
+static_assert(boost::mp11::mp_size<runir::kr::policy::Builder::Types>::value == 32,
               "runir/kr/policy/syntax/repository_instantiations.hpp: the builder types changed: declare each one's entry point");
 
-YGG_FORMALISM_INTERNING_ENTRIES(runir::kr::policy::Builder, 0, 42)
+YGG_FORMALISM_INTERNING_ENTRIES(runir::kr::policy::Builder, 0, 32)
 
 #endif

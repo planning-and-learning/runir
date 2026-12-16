@@ -81,8 +81,8 @@ class Planner
 public:
     Planner(const Statistics& statistics,
             const urd::Store<urd::map<QueryIndex, QueryIndex>, urd::dense>& normalized_sources,
-            QueryRepository& plans,
-            QueryBuilder& builder) :
+            Repository& plans,
+            Builder& builder) :
         m_statistics(&statistics),
         m_normalized_sources(&normalized_sources),
         m_build(plans, builder)

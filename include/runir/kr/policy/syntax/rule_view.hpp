@@ -4,8 +4,12 @@
 #ifndef RUNIR_KR_POLICY_SYNTAX_RULE_VIEW_HPP_
 #define RUNIR_KR_POLICY_SYNTAX_RULE_VIEW_HPP_
 
-#include "runir/kr/dl/syntax/register_view.hpp"
-#include "runir/kr/features/dl/syntax/feature_view.hpp"
+#include "runir/kr/indexicals/syntax/register_view.hpp"
+#include "runir/kr/description_logic/adaptors/syntax/feature_view.hpp"
+#include "runir/kr/datalog/adaptors/syntax/program_view.hpp"
+#include "runir/kr/measures/adaptors/syntax/feature_view.hpp"
+#include "runir/kr/relational/adaptors/syntax/feature_view.hpp"
+#include "runir/kr/indexicals/adaptors/syntax/feature_view.hpp"
 #include "runir/kr/policy/syntax/order_term_view.hpp"
 #include "runir/kr/policy/syntax/rule_data.hpp"
 #include "runir/kr/policy/syntax/xcondition_view.hpp"
@@ -38,7 +42,7 @@ public:
     auto conditions() const noexcept { return self().template member<&urd::record_of<V>::conditions>(); }
 
     auto feature() const noexcept
-        requires runir::kr::policy::BindingRuleKind<Kind>
+        requires(runir::kr::policy::BindingRuleKind<Kind> || std::same_as<Kind, runir::kr::policy::ActionTag>)
     { return self().template member<&urd::record_of<V>::feature>(); }
 
     auto slot() const noexcept
@@ -50,8 +54,8 @@ public:
     { return self().template member<&urd::record_of<V>::effects>(); }
 
     auto order() const noexcept
-        requires(std::same_as<Kind, runir::kr::policy::ChooseTag<runir::kr::dl::ConceptTag>>
-                 || std::same_as<Kind, runir::kr::policy::ChooseTag<runir::kr::dl::RoleTag>>)
+        requires(std::same_as<Kind, runir::kr::policy::ChooseTag<runir::kr::description_logic::ConceptTag>>
+                 || std::same_as<Kind, runir::kr::policy::ChooseTag<runir::kr::description_logic::RoleTag>>)
     { return self().template member<&urd::record_of<V>::order>(); }
 
     const auto& action_name() const noexcept
@@ -71,10 +75,6 @@ public:
     auto xeffects() const noexcept
         requires std::same_as<Kind, runir::kr::policy::CruleTag>
     { return self().template member<&urd::record_of<V>::xeffects>(); }
-
-    auto query_feature() const noexcept
-        requires std::same_as<Kind, runir::kr::policy::ActionTag>
-    { return self().template member<&urd::record_of<V>::query_feature>(); }
 
     auto callee() const noexcept
         requires std::same_as<Kind, runir::kr::policy::CallTag>

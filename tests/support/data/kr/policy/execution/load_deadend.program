@@ -9,7 +9,7 @@
         (:entry source)
         (:memory source)
         (:features
-            (:concept
+            (:relation
                 (:symbol B)
                 (:expression (c_bot))
             )
@@ -22,7 +22,7 @@
                     (:target-memory source)
                     (:load
                         (:conditions)
-                        (:concept B)
+                        (:relation B)
                         (:register (:concept r0))
                     )
                 )

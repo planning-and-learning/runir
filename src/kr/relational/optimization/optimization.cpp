@@ -31,14 +31,14 @@ QueryPlan optimize(std::span<const QueryView<>> roots, std::span<const Evaluatio
     validate(roots, statistics);
     if (roots.empty())
         return {};
-    QueryBuilder builder;
-    QueryRepository normalized;
+    Builder builder;
+    Repository normalized;
     Normalizer normalize(normalized, builder);
     // The equivalent caller query of each normalized query; the first one wins.
     urd::Store<urd::map<urd::index<Query<>>, urd::index<Query<>>>, urd::dense> sources;
     for (const auto query : reachable(roots))
         sources.try_emplace(normalize(query).index(), query.index());
-    QueryRepository plans;
+    Repository plans;
     Planner planner(statistics, sources, plans, builder);
     urd::Store<urd::sequence<QueryView<>>> outputs;
     for (size_t i = 0; i < roots.size(); ++i)

@@ -4,7 +4,7 @@
 #ifndef RUNIR_KR_POLICY_SEMANTICS_EXECUTION_REPOSITORY_TYPES_HPP_
 #define RUNIR_KR_POLICY_SEMANTICS_EXECUTION_REPOSITORY_TYPES_HPP_
 
-#include "runir/kr/dl/semantics/declarations.hpp"
+#include "runir/kr/description_logic/semantics/declarations.hpp"
 #include "runir/kr/policy/semantics/execution_builder.hpp"
 #include "runir/kr/policy/semantics/execution_data.hpp"
 
@@ -19,7 +19,7 @@ namespace runir::kr::policy
 /// The builders and scratch records of the control records, and the scratch records of the denotation repository's
 /// records, which interning a control record's builder interns there (its registers, its arguments).
 struct ControlBuilders :
-    boost::mp11::mp_apply<ygg::formalism::Builders, boost::mp11::mp_append<ControlRepositoryTypes, runir::kr::dl::semantics::DenotationRecordTypes>>
+    boost::mp11::mp_apply<ygg::formalism::Builders, boost::mp11::mp_append<ControlRepositoryTypes, runir::kr::description_logic::semantics::DenotationRecordTypes>>
 {
 };
 
@@ -33,7 +33,7 @@ struct ExecutionBuilders :
     boost::mp11::mp_apply<ygg::formalism::Builders,
                           boost::mp11::mp_append<ExecutionRepositoryTypes<Kind>,
                                                  ControlRepositoryTypes,
-                                                 runir::kr::dl::semantics::DenotationRecordTypes,
+                                                 runir::kr::description_logic::semantics::DenotationRecordTypes,
                                                  boost::mp11::mp_list<tyr::planning::State<Kind>,
                                                                       tyr::planning::FactStorage<Kind>,
                                                                       tyr::planning::AtomStorage<Kind>,

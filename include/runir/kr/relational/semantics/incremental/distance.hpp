@@ -354,56 +354,6 @@ void DistanceEvaluator::apply(const S& sources, const E& edges, const T& targets
     m_initialized = true;
 }
 
-/// Maintains the smallest distance between any source and target. Wraps DistanceEvaluator
-/// and counts its result rows per distance value, so deleting the minimum reveals the next one.
-class SourceMinDistance
-{
-    size_t m_position;  ///< The distance column follows the edge columns.
-    DistanceEvaluator m_evaluator;
-    urd::Store<urd::sequence<size_t>> m_counts;
-
-    void count(ygg::FreeRelationBuilderView rows, bool add);
-
-public:
-    /// Its relations are drawn from `scratch`, and its plan is borrowed; both must outlive it.
-    SourceMinDistance(ygg::FreeScratchRelations& scratch, const urd::data<DistancePlan>& plan) :
-        m_position(plan.output_columns.size() - 1),
-        m_evaluator(scratch, plan)
-    {
-    }
-
-    /// A temporary plan would not outlive it.
-    SourceMinDistance(ygg::FreeScratchRelations& scratch, urd::data<DistancePlan>&& plan) = delete;
-
-    /// Replace all inputs, retaining buffers.
-    template<ygg::RelationViewConcept<ygg::Schema> S, ygg::RelationViewConcept<ygg::Schema> E, ygg::RelationViewConcept<ygg::Schema> T>
-    void initialize(const S& sources, const E& edges, const T& targets)
-    {
-        m_evaluator.initialize(sources, edges, targets);
-        m_counts.clear();
-        count(m_evaluator.result(), true);
-    }
-
-    /// Apply one complete batch of input changes, as DistanceEvaluator::update.
-    template<RelationChange S, RelationChange E, RelationChange T>
-    void update(const S& sources, const E& edges, const T& targets)
-    {
-        m_evaluator.update(sources, edges, targets);
-        const auto [added, removed] = m_evaluator.delta().change();
-        count(removed, false);
-        count(added, true);
-    }
-
-    /// uint_t's maximum if no target is reachable.
-    [[nodiscard]] ygg::uint_t result() const noexcept
-    {
-        const auto it = std::ranges::find_if(m_counts, [](size_t count) { return count > 0; });
-        return it == m_counts.end() ? std::numeric_limits<ygg::uint_t>::max() : static_cast<ygg::uint_t>(it - m_counts.begin());
-    }
-
-    [[nodiscard]] size_t memory_usage() const { return m_evaluator.memory_usage() + urd::memory_usage(m_counts); }
-};
-
 }  // namespace runir::kr::relational::incremental
 
 #endif

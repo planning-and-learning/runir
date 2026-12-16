@@ -2,8 +2,8 @@ Datalog programs in policies
 ============================
 
 A module (``policy``) may define relations by stratified Datalog rules in a ``:datalog`` section, placed after
-``:memory`` and before ``:features``. Features read a rule head with the
-query constructor ``q_head``. Rules are evaluated by ``runir::kr::datalog::Evaluator``
+``:memory`` and before ``:features``. A feature reads a rule head, ``(:head r)``: Datalog is a feature language of its
+own, next to description logics and the indexicals. Rules are evaluated by ``runir::kr::datalog::Evaluator``
 (:doc:`relational-algebra`, section *Datalog*).
 
 .. code:: text
@@ -16,8 +16,10 @@ query constructor ``q_head``. Rules are evaluated by ``runir::kr::datalog::Evalu
        (:rule (unmarked ?x) (reach ?x) (not (marker ?x)))
        (:rule (achieved ?x) (triple ?x ?y ?z) (goal triple ?x ?y ?z)))
      (:features
-       (:numerical (:symbol reached) (:expression (n_count (q_head reach (x)))))
-       (:numerical (:symbol plain) (:expression (n_count (q_head unmarked (x)))))
+       (:relation (:symbol reach-set) (:head reach))
+       (:relation (:symbol unmarked-set) (:head unmarked))
+       (:numerical (:symbol reached) (:expression (n_count reach-set)))
+       (:numerical (:symbol plain) (:expression (n_count unmarked-set)))
        (:numerical (:symbol total) (:expression (n_add reached plain))))
      (:rules))
 
@@ -61,15 +63,12 @@ offending rule.
 Names
 -----
 
-- ``(q_head r (columns))`` is a query: the rows of head ``r``, with the given column names.
-- ``(:concept (:symbol s) (:head r))`` is the rows of the unary head ``r``, ``(:role (:symbol s) (:head r))`` those
-  of the binary head ``r`` (``c_project``/``r_project`` of ``q_head``); they can be loaded into registers like any
-  concept or role feature. A module prints such features back as ``(:head r)`` and its ``:datalog`` rules as written,
-  so that a printed module parses again.
-- ``(:boolean (:symbol s) (:head r))`` is true iff the nullary head ``r`` has its row (``b_nonempty`` of ``q_head``);
-  ``(:numerical (:symbol s) (:head r))`` is the least value of the unary head ``r``, infinity if it has no row
-  (``n_value`` of ``q_head``). The column should hold numbers, as a ``(min ...)`` head, an aggregate or arithmetic
-  gives them:
+- ``(:relation (:symbol s) (:head r))`` is the rows of the head ``r``, of any arity; one of arity 1 or 2 can be loaded
+  into registers like any relation feature of that arity. A module prints such features back as ``(:head r)`` and its
+  ``:datalog`` rules as written, so that a printed module parses again.
+- ``(:boolean (:symbol s) (:head r))`` is true iff the nullary head ``r`` has its row;
+  ``(:numerical (:symbol s) (:head r))`` is the least value of the unary head ``r``, infinity if it has no row. The
+  column should hold numbers, as a ``(min ...)`` head, an aggregate or arithmetic gives them:
 
   .. code:: text
 
@@ -79,12 +78,14 @@ Names
      (:numerical (:symbol distance) (:head to-target))
      (:boolean (:symbol can-reach) (:head reachable))
 
-- A rule body may read a feature by name: a concept feature (one column), a role feature (two columns), a query
-  feature (its columns), a Boolean feature (nullary, its row iff true) or a numerical feature (one row holding the
+- A rule body may read a feature by name: a relation feature (its arity's columns: one for a concept, two for a role,
+  a query's columns), a Boolean feature (nullary, its row iff true) or a numerical feature (one row holding the
   value).
 - A DL expression may name another feature: ``(n_add reached plain)``, ``(c_or start reachable)``,
-  ``(n_count pairs)``. The name stands for that feature's expression, so evaluation is shared. Bare feature names must
-  not start with the reserved prefixes ``c_``, ``r_``, ``b_``, ``n_`` or ``q_``.
+  ``(n_count pairs)``. The name of a DL feature stands for that feature's expression, so evaluation is shared. The name
+  of a head's feature is read through an input of the expression: a head of arity 1 as a concept, of arity 2 as a
+  role, a nullary or unary one as a Boolean or numerical feature (heads of other arities are not read in DL
+  expressions). Bare feature names must not start with the reserved prefixes ``c_``, ``r_``, ``b_``, ``n_`` or ``q_``.
 - Features are resolved at their first reference, in any order; a feature that reaches itself is an error. Head names
   must differ from predicates and features.
 - A section is one program: a rule may not read a feature that reads the program's heads (that would need a second
@@ -93,25 +94,29 @@ Names
 Evaluation
 ----------
 
-Each head that a feature reads has its own ``dl::DatalogProgram`` record, with that head as its one output, so that
-reading a head evaluates only the strata it depends on: the section's rules in the repository's ``ProgramRepository``
-and one input query per input slot (an atomic state or goal query for a predicate, ``q_concept`` / ``q_role`` for a
-concept or role feature, the query of a query feature), an empty query (``q_empty``) for the slots the head does not
-depend on. Each relation carries its name (a head's name, or a description of an input), which ``q_head`` prints and
-which is part of the relation's identity.
+Each head that a feature reads has its own program (``datalog::adaptors::Program``, a record of the policy
+repository), with that head as its one output, so that reading a head evaluates only the strata it depends on: the
+section's rules in the repository's ``Repository``, and per input slot the relation feature it reads (a DL
+feature over an atomic state or goal query for a predicate, ``q_concept`` / ``q_role`` for a feature's concept or role,
+``q_boolean`` / ``q_numerical`` for a Boolean or numerical one, its query otherwise; ``q_empty`` for the slots the head
+does not depend on). Each relation carries its name (a head's name, or a description of an input), which is part of
+the relation's identity. A head's feature (``datalog::adaptors::ConcreteFeature``) names its program and head.
 
-- Full evaluation (``evaluate``): the first ``q_head`` of a program read in a state evaluates it; the others reuse it
-  (``DatalogFeature`` in the evaluation workspace, a generation per state in ``DenotationCaches``).
-- Incremental evaluation (``incremental::EvaluationGraph``): a program is one node, which the nodes of its
-  ``q_head``\ s depend on. It is initialized from its inputs, or updated from their exact changes (counting, Delete and
-  Rederive, and goal searches kept across states). A program is evaluated in a state only if a demanded feature reads
-  one of its heads.
+Datalog features are evaluated after the DL features they read (the features' strata, ``features::ModuleEvaluation``),
+one evaluator per program and kind of context (source, target, call). A program is evaluated in a state only when a
+feature first reads one of its heads there, once per state:
+
+- Full evaluation: a program is evaluated from its inputs' rows.
+- Delta evaluation: a program is initialized from its inputs once, then updated from the exact changes its inputs'
+  languages report (counting, Delete and Rederive, and goal searches kept across states); where it skipped a state or an
+  input knows no exact change, it is initialized again, comparing the rows with those read before. Its heads' changes are exact in turn, so
+  that DL expressions reading them are updated as well. Static input slots are read once.
 
 DL constructors as rules
 ------------------------
 
-Every DL constructor has a formulation as rules; the test ``DatalogExpressesTheDlConstructors`` checks each one
-(``tests/fixtures/kr/dl/expressivity/cases.json``) against the constructor along a random walk, in full and
+Every DL constructor, and each measure (``b_nonempty``, ``n_count``), has a formulation as rules; the test ``DatalogExpressesTheDlConstructors`` checks each one
+(``tests/fixtures/kr/description_logic/expressivity/cases.json``) against the constructor along a random walk, in full and
 incremental evaluation. The patterns, for the head ``r``:
 
 .. list-table::

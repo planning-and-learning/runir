@@ -5,8 +5,8 @@
 #define RUNIR_KR_TASK_CONTEXT_HPP_
 
 #include "runir/datasets/task_class.hpp"
-#include "runir/kr/dl/semantics/builder.hpp"
-#include "runir/kr/dl/semantics/declarations.hpp"
+#include "runir/kr/description_logic/semantics/builder.hpp"
+#include "runir/kr/description_logic/semantics/declarations.hpp"
 #include "runir/kr/domain_context.hpp"
 #include "runir/kr/policy/semantics/execution_declarations.hpp"
 #include "runir/kr/policy/semantics/execution_repository_types.hpp"
@@ -21,8 +21,8 @@ struct TaskContext
 {
     DomainContextPtr domain_context;
     runir::datasets::TaskSearchContextPtr<Kind> search_context;
-    runir::kr::dl::semantics::Builder dl_builder;
-    runir::kr::dl::semantics::DenotationRepositoryPtr dl_denotation_repository;
+    runir::kr::description_logic::semantics::Builder description_logic_builder;
+    runir::kr::description_logic::semantics::DenotationRepositoryPtr description_logic_denotation_repository;
     runir::kr::policy::ControlBuilder control_builder;
     runir::kr::policy::ControlRepositoryPtr control_repository;
     runir::kr::policy::ExecutionBuilder<Kind> execution_builder;

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 #include "bindings.hpp"
-#include "pyrunir/kr/dl/conversions.hpp"
+#include "pyrunir/kr/description_logic/conversions.hpp"
 #include "pyrunir/module.hpp"
 
 #include <urd/python/sequences/sequence.hpp>
@@ -11,6 +11,6 @@
 
 namespace runir::kr::relational
 {
-void bind_query_generic_join(nb::module_& m, QueryRepositoryBinding& repository) { bind_query_operation<QueryGenericJoinTag>(m, repository); }
+void bind_query_generic_join(nb::module_& m, RepositoryBinding& repository) { bind_query_operation<QueryGenericJoinTag>(m, repository); }
 
 }  // namespace runir::kr::relational

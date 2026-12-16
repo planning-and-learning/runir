@@ -9,7 +9,7 @@
 
 namespace runir::kr::relational::detail
 {
-QueryView<> clone_query(QueryView<> source, std::span<const QueryView<>> children, QueryRepository& destination, QueryBuilder& builder)
+QueryView<> clone_query(QueryView<> source, std::span<const QueryView<>> children, Repository& destination, Builder& builder)
 {
     urd::Store<urd::sequence<QueryView<>>> original;
     for_each_child(source, [&](QueryView<> child) { original.push_back(child); });

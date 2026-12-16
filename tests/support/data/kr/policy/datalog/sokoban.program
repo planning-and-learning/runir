@@ -36,9 +36,9 @@
             (:rule (blocked ?b) (deliverable ?b ?w) (cut ?c) (not (escaped ?b)) (not (current_box ?b)))
             (:rule (blocked-count ?n) (count ?n ((blocked ?b)))))
         (:features
-            (:concept (:symbol objects) (:head obj))
-            (:concept (:symbol unfinished_boxes) (:head unfinished))
-            (:concept (:symbol selected_box) (:head selected))
+            (:relation (:symbol objects) (:head obj))
+            (:relation (:symbol unfinished_boxes) (:head unfinished))
+            (:relation (:symbol selected_box) (:head selected))
             (:numerical (:symbol remaining) (:head remaining-count))
             (:numerical (:symbol delivery_distance) (:head delivered))
             (:numerical (:symbol goal_blocking_deliveries) (:head blocked-count)))
@@ -50,7 +50,7 @@
                     (:target-memory deliver_box)
                     (:choose
                         (:conditions)
-                        (:concept unfinished_boxes)
+                        (:relation unfinished_boxes)
                         (:register
                             (:concept current_box)
                         )

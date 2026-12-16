@@ -36,7 +36,7 @@ QueryView<Tag> as(QueryView<> query)
 namespace detail
 {
 /// Rebinds a query's operation to schema-identical children in the destination.
-QueryView<> clone_query(QueryView<> source, std::span<const QueryView<>> children, QueryRepository& destination, QueryBuilder& builder);
+QueryView<> clone_query(QueryView<> source, std::span<const QueryView<>> children, Repository& destination, Builder& builder);
 }  // namespace detail
 
 /// An immutable owning snapshot of the same typed query records used to build queries.
@@ -44,13 +44,13 @@ QueryView<> clone_query(QueryView<> source, std::span<const QueryView<>> childre
 class QueryPlan
 {
     using QueryIndex = urd::index<Query<>>;
-    std::shared_ptr<const QueryRepository> m_repository;
+    std::shared_ptr<const Repository> m_repository;
     urd::Store<urd::sequence<QueryIndex>> m_roots;
 
 public:
-    QueryPlan() : m_repository(std::make_shared<QueryRepository>()) {}
+    QueryPlan() : m_repository(std::make_shared<Repository>()) {}
 
-    QueryPlan(std::shared_ptr<const QueryRepository> repository, urd::Store<urd::sequence<QueryIndex>> roots) :
+    QueryPlan(std::shared_ptr<const Repository> repository, urd::Store<urd::sequence<QueryIndex>> roots) :
         m_repository(std::move(repository)),
         m_roots(std::move(roots))
     {
@@ -64,9 +64,9 @@ public:
 
     [[nodiscard]] std::span<const QueryIndex> roots() const&& = delete;
 
-    [[nodiscard]] const QueryRepository& repository() const& noexcept { return *m_repository; }
+    [[nodiscard]] const Repository& repository() const& noexcept { return *m_repository; }
 
-    [[nodiscard]] const QueryRepository& repository() const&& = delete;
+    [[nodiscard]] const Repository& repository() const&& = delete;
 
     QueryView<> operator[](QueryIndex id) const&
     {

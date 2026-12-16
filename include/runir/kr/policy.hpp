@@ -4,7 +4,7 @@
 #ifndef RUNIR_KR_POLICY_HPP_
 #define RUNIR_KR_POLICY_HPP_
 
-#include "runir/kr/dl/semantics/declarations.hpp"
+#include "runir/kr/description_logic/semantics/declarations.hpp"
 #include "runir/kr/policy/declarations.hpp"
 #include "runir/kr/policy/syntax/condition_data.hpp"
 #include "runir/kr/policy/syntax/condition_view.hpp"

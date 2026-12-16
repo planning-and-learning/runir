@@ -67,7 +67,7 @@ struct GoalSearch
     [[nodiscard]] std::optional<urd::Store<urd::sequence<BoundRule>>>
     reverse(CompiledProgram& program, std::span<const size_t> columns, bool abstract, StateEdges* state = nullptr) const;
     /// Adds the targets of the current state, rows of `target_columns`.
-    void read_targets(Executor& executor, urd::Store<urd::sequence<Version>>& reads, Rows& keys) const;
+    void read_targets(const CompiledProgram& program, Executor& executor, urd::Store<urd::sequence<Version>>& reads, Rows& keys) const;
 };
 
 /// A* for a GoalSearch, with a heuristic derived from its rules (Felzenszwalb & McAllester 2007, §5.1), per goal key to
@@ -91,11 +91,11 @@ public:
     /// unreachable() reads if a state table changed; the abstract weights are computed on first use.
     void read_targets(CompiledProgram& program, Executor& executor, bool changed);
     /// The heuristic of the key; Arithmetic::infinity if no target is reachable from it in a projection.
-    [[nodiscard]] ygg::uint_t operator()(std::span<const ygg::uint_t> key);
+    [[nodiscard]] ygg::uint_t operator()(const CompiledProgram& program, Executor& executor, std::span<const ygg::uint_t> key);
     /// Whether no target of the key's goal key is reachable from it in the abstraction that also keeps the literals over
     /// the current state that it binds completely (a proof for the current state only: its tables are computed per
     /// state, on use): an abstraction in which the targets are unreachable proves it without a search.
-    [[nodiscard]] bool unreachable(std::span<const ygg::uint_t> key);
+    [[nodiscard]] bool unreachable(const CompiledProgram& program, Executor& executor, std::span<const ygg::uint_t> key);
     /// About what unreachable() costs: the number of abstract values its backward searches can visit, by the static
     /// projections of their columns (unbounded without literals over the state).
     [[nodiscard]] size_t proof_cost() const noexcept;
@@ -142,7 +142,6 @@ private:
     /// Per goal key, its targets (rows of m_target_keys) and its generation.
     PerRow<urd::Store<urd::sequence<RowHandle>>> m_members;
     PerRow<uint64_t> m_generations;
-    Executor* m_executor = nullptr;
     bool m_read = false;
     Rows m_target_keys;
     urd::Store<urd::sequence<Version>> m_reads;
@@ -152,11 +151,11 @@ private:
     explicit GoalHeuristic(const GoalSearch& search) : m_search(search) {}
 
     /// The weights of the goal key's current targets, computed on first use; null without targets.
-    const PerRow<ygg::uint_t>* weights(Projection& projection, RowHandle group);
+    const PerRow<ygg::uint_t>* weights(const CompiledProgram& program, Executor& executor, Projection& projection, RowHandle group);
     /// The projection's weight of a key of R, of goal key `group`; infinity without one.
-    ygg::uint_t weight(Projection& projection, RowHandle group, std::span<const ygg::uint_t> key);
+    ygg::uint_t weight(const CompiledProgram& program, Executor& executor, Projection& projection, RowHandle group, std::span<const ygg::uint_t> key);
     /// The abstract weights to the projected targets, by Dijkstra's algorithm backward from them.
-    PerRow<ygg::uint_t> backward(Executor& executor, Projection& projection, const Rows& targets);
+    PerRow<ygg::uint_t> backward(const CompiledProgram& program, Executor& executor, Projection& projection, const Rows& targets);
 };
 
 /// The other side of a bidirectional search for a GoalSearch with one goal whose targets bind every key column: per key
@@ -172,11 +171,11 @@ public:
     static std::unique_ptr<GoalFrontier> make(CompiledProgram& program, const GoalSearch& search);
 
     /// Starts anew with the targets of the current state.
-    void read_targets(Executor& executor);
+    void read_targets(const CompiledProgram& program, Executor& executor);
     /// A source: a key of R that the stratum's base rules derive.
     void add_source(std::span<const ygg::uint_t> key);
     /// Advances the search of the key's goal key by one row.
-    void advance(Executor& executor, std::span<const ygg::uint_t> key);
+    void advance(const CompiledProgram& program, Executor& executor, std::span<const ygg::uint_t> key);
     /// Whether the key's goal key is known to have no target that the stratum reaches.
     [[nodiscard]] bool excluded(std::span<const ygg::uint_t> key);
     [[nodiscard]] size_t memory_usage() const noexcept;

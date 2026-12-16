@@ -14,7 +14,7 @@
       (:rule (dist ?y (min ?v)) (dist ?x ?w) (connected ?x ?y) (= ?v (+ ?w 1)))
       (:rule (nearest (min ?w)) (dist ?x ?w) (unvisited ?x)))
     (:features
-      (:concept (:symbol places) (:head cell))
+      (:relation (:symbol places) (:head cell))
       (:numerical (:symbol remaining) (:head remaining-count))
       (:numerical (:symbol distance) (:head nearest)))
     (:rules

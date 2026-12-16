@@ -1,0 +1,80 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
+#include "bindings.hpp"
+#include "pyrunir/kr/description_logic/conversions.hpp"
+#include "pyrunir/module.hpp"
+
+#include <boost/mp11/algorithm.hpp>
+#include <memory>
+#include <nanobind/stl/optional.h>
+#include <nanobind/stl/pair.h>
+#include <nanobind/stl/shared_ptr.h>
+#include <nanobind/stl/vector.h>
+#include <optional>
+#include <pyrunir/kr/description_logic/evaluation_bindings.hpp>
+#include <runir/kr/relational/syntax/repository.hpp>
+#include <runir/kr/description_logic/syntax/repository.hpp>
+#include <runir/kr/description_logic/semantics/builder.hpp>
+#include <runir/kr/description_logic/semantics/call_arguments_view.hpp>
+#include <runir/kr/description_logic/semantics/denotation_repository.hpp>
+#include <runir/kr/description_logic/semantics/formatter.hpp>
+#include <runir/kr/description_logic/semantics/register_values_view.hpp>
+#include <runir/kr/policy/syntax/repository.hpp>
+#include <tyr/formalism/planning/planning_domain.hpp>
+#include <tyr/planning/tasks/ground/task.hpp>
+#include <tyr/planning/tasks/lifted/task.hpp>
+#include <urd/python/bindings.hpp>
+#include <urd/python/sequences/sequence.hpp>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
+#include <utility>
+#include <vector>
+#include <yggdrasil/python/bindings.hpp>
+
+namespace runir::kr::description_logic
+{
+
+namespace
+{
+
+template<typename... Types>
+void bind_constructors(nb::class_<Repository>& repository, boost::mp11::mp_list<Types...>)
+{ (ygg::bind_insert<Types>(repository), ...); }
+
+}  // namespace
+
+void bind_semantics_repositories(nb::module_& m)
+{
+    using DenotationRepository = semantics::DenotationRepository;
+    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, boost::mp11::mp_list<semantics::CallArguments, semantics::RegisterValues>>>(
+        [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/) { urd::python::bind_record<T, semantics::DenotationRepository>(m); });
+
+    nb::class_<runir::kr::description_logic::semantics::Builder>(m, "Builder").def(nb::init<>());
+
+    auto denotations = nb::class_<DenotationRepository>(m, "DenotationRepository")
+                           .def(nb::new_([](const tyr::formalism::PlanningDomain& planning_domain)
+                                         { return std::make_shared<DenotationRepository>(planning_domain.repository()); }),
+                                nb::arg("planning_domain"))
+                           .def("layer", &DenotationRepository::layer)
+                           .def("relation_repository", nb::overload_cast<>(&DenotationRepository::relation_repository), nb::rv_policy::reference_internal)
+                           .def(
+                               "object",
+                               [](const DenotationRepository& self, urd::index<tyr::formalism::Object> index) -> tyr::formalism::ObjectView
+                               { return self.get<tyr::formalism::Repository>().view(index); },
+                               nb::arg("index"));
+    ygg::bind_insert<semantics::CallArguments>(denotations);
+    ygg::bind_insert<semantics::RegisterValues>(denotations);
+
+    runir::kr::python::bind_evaluation_storage(m);
+    runir::kr::python::bind_state_evaluation_context<tyr::GroundTag>(m, "GroundStateEvaluationContext");
+    runir::kr::python::bind_state_evaluation_context<tyr::LiftedTag>(m, "LiftedStateEvaluationContext");
+
+    // Reached through a features repository (features.Repository.description_logic_repository), which builds it.
+    auto repository = nb::class_<runir::kr::description_logic::Repository>(m, "Repository");
+    repository.def("clear", &runir::kr::description_logic::Repository::clear).def("layer", &runir::kr::description_logic::Repository::layer);
+    bind_constructors(repository, RepositoryTypes {});
+
+}
+
+}  // namespace runir::kr::description_logic

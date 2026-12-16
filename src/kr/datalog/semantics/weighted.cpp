@@ -46,13 +46,13 @@ WeightedStratum::WeightedStratum(StratumInfo stratum,
 
 WeightedStratum::~WeightedStratum() = default;
 
-void WeightedStratum::offer(size_t position, std::span<const ygg::uint_t> row)
+void WeightedStratum::offer(const CompiledProgram& program, Executor& executor, size_t position, std::span<const ygg::uint_t> row)
 {
     const auto key = row.first(row.size() - 1);
     const auto weight = row.back();
     if (m_settled[position].contains(key) || finished(position, row) || (m_frontier && m_frontier->excluded(key)))
         return;
-    const auto estimate = m_heuristic ? (*m_heuristic)(key) : 0;
+    const auto estimate = m_heuristic ? (*m_heuristic)(program, executor, key) : 0;
     if (estimate == Arithmetic::infinity)
         return;
     auto& queued = m_queued[position];
@@ -70,10 +70,10 @@ void WeightedStratum::offer(size_t position, std::span<const ygg::uint_t> row)
     std::ranges::push_heap(m_queue, std::greater {});
 }
 
-void WeightedStratum::offer_derived()
+void WeightedStratum::offer_derived(const CompiledProgram& program, Executor& executor)
 {
     for (const auto& [position, row] : m_derived)
-        offer(position, row);
+        offer(program, executor, position, row);
     m_derived.clear();
 }
 
@@ -91,7 +91,7 @@ bool WeightedStratum::goals_hold(CompiledProgram& program, Executor& executor, s
                 continue;
             auto& read = reads(rule, Version::CURRENT);
             read[j] = Version::FRONTIER;
-            executor.run(rule,
+            executor.run(program, rule,
                          rule.by_source[j],
                          read,
                          [&](std::span<const ygg::uint_t> row)
@@ -151,7 +151,7 @@ void WeightedStratum::derive(CompiledProgram& program, Executor& executor, bool 
             const auto& rule = program.rules[r];
             if (std::ranges::any_of(rule.literals, [&](const Literal& l) { return l.kind == Literal::Kind::POSITIVE && info().contains(l.table); }))
                 continue;
-            executor.run(rule,
+            executor.run(program, rule,
                          rule.plain,
                          reads(rule, Version::CURRENT),
                          [&](std::span<const ygg::uint_t> row) { sources.emplace_back(row.begin(), row.end()); });
@@ -160,7 +160,7 @@ void WeightedStratum::derive(CompiledProgram& program, Executor& executor, bool 
         return;
     }
     if (m_frontier)
-        m_frontier->read_targets(executor);
+        m_frontier->read_targets(program, executor);
     // Rules that read no relation of the stratum start the queue.
     for (const auto r : info().rules)
     {
@@ -168,7 +168,7 @@ void WeightedStratum::derive(CompiledProgram& program, Executor& executor, bool 
         if (std::ranges::any_of(rule.literals, [&](const Literal& l) { return l.kind == Literal::Kind::POSITIVE && info().contains(l.table); }))
             continue;
         const auto position = info().position(rule.head);
-        executor.run(rule,
+        executor.run(program, rule,
                      rule.plain,
                      reads(rule, Version::CURRENT),
                      [&](std::span<const ygg::uint_t> row)
@@ -176,7 +176,7 @@ void WeightedStratum::derive(CompiledProgram& program, Executor& executor, bool 
         if (m_frontier)
             for (const auto& [_, row] : m_derived)
                 m_frontier->add_source(std::span<const ygg::uint_t>(row).first(row.size() - 1));
-        offer_derived();
+        offer_derived(program, executor);
     }
     // Settle rows in order of weight; a settled row is expanded with the rows settled before it.
     while (!m_queue.empty())
@@ -208,21 +208,21 @@ void WeightedStratum::derive(CompiledProgram& program, Executor& executor, bool 
                     continue;
                 auto& read = reads(rule, Version::CURRENT);
                 read[j] = Version::FRONTIER;
-                executor.run(rule,
+                executor.run(program, rule,
                              rule.by_source[j],
                              read,
                              [&](std::span<const ygg::uint_t> derived)
                              { m_derived.emplace_back(position, urd::Store<urd::sequence<ygg::uint_t>>(derived.begin(), derived.end())); });
             }
         }
-        offer_derived();
+        offer_derived(program, executor);
         const bool done = !m_goals.empty() && goals_hold(program, executor, table_index);
         table.clear(Version::FRONTIER);
         if (done)
             break;
         // The other side advances as this one does, so that the smaller is exhausted first.
         if (m_frontier)
-            m_frontier->advance(executor, key);
+            m_frontier->advance(program, executor, key);
     }
     m_queue.clear();
 }

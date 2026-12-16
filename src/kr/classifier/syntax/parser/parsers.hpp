@@ -21,7 +21,7 @@ struct DisjunctionClass;
 struct ClassifierClass;
 struct ClassifierRootClass;
 
-using identifier_type = boost::spirit::x3::rule<IdentifierClass, runir::kr::dl::grammar::ast::Identifier>;
+using identifier_type = boost::spirit::x3::rule<IdentifierClass, runir::kr::description_logic::grammar::ast::Identifier>;
 using boolean_feature_type = boost::spirit::x3::rule<BooleanFeatureClass, ast::BooleanFeature>;
 using positive_literal_type = boost::spirit::x3::rule<PositiveLiteralClass, ast::PositiveLiteral>;
 using negative_literal_type = boost::spirit::x3::rule<NegativeLiteralClass, ast::NegativeLiteral>;

@@ -1,0 +1,48 @@
+{
+  "domain_file": "classical/profiling/blocksworld-large-simple/domain.pddl",
+  "modules": [
+    {
+      "name": "on",
+      "relation_features": 12,
+      "boolean_features": 2,
+      "numerical_features": 3,
+      "transitions": 14,
+      "syntactic_complexity": 46
+    },
+    {
+      "name": "on-table",
+      "relation_features": 3,
+      "boolean_features": 2,
+      "numerical_features": 0,
+      "transitions": 4,
+      "syntactic_complexity": 9
+    },
+    {
+      "name": "tower",
+      "relation_features": 5,
+      "boolean_features": 0,
+      "numerical_features": 3,
+      "transitions": 4,
+      "syntactic_complexity": 21
+    },
+    {
+      "name": "blocks",
+      "relation_features": 3,
+      "boolean_features": 0,
+      "numerical_features": 1,
+      "transitions": 2,
+      "syntactic_complexity": 25
+    }
+  ],
+  "program": {
+    "entry": "root",
+    "modules": [
+      "root",
+      "blocks",
+      "tower",
+      "on-table",
+      "on"
+    ],
+    "syntactic_complexity": 102
+  }
+}

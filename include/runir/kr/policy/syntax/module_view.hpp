@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_POLICY_SYNTAX_MODULE_VIEW_HPP_
 #define RUNIR_KR_POLICY_SYNTAX_MODULE_VIEW_HPP_
 
-#include "runir/kr/dl/syntax/argument_view.hpp"
-#include "runir/kr/dl/syntax/register_view.hpp"
+#include "runir/kr/indexicals/syntax/argument_view.hpp"
+#include "runir/kr/indexicals/syntax/register_view.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/policy/declarations.hpp"
 #include "runir/kr/policy/syntax/module_data.hpp"
@@ -52,15 +52,11 @@ public:
 
     [[nodiscard]] auto role_registers() const noexcept { return self().template member<&urd::record_of<V>::role_registers>(); }
 
-    [[nodiscard]] auto concept_features() const noexcept { return self().template member<&urd::record_of<V>::concept_features>(); }
-
-    [[nodiscard]] auto role_features() const noexcept { return self().template member<&urd::record_of<V>::role_features>(); }
+    [[nodiscard]] auto relation_features() const noexcept { return self().template member<&urd::record_of<V>::relation_features>(); }
 
     [[nodiscard]] auto boolean_features() const noexcept { return self().template member<&urd::record_of<V>::boolean_features>(); }
 
     [[nodiscard]] auto numerical_features() const noexcept { return self().template member<&urd::record_of<V>::numerical_features>(); }
-
-    [[nodiscard]] auto query_features() const noexcept { return self().template member<&urd::record_of<V>::query_features>(); }
 
     [[nodiscard]] auto entry_memory_state() const noexcept { return self().template member<&urd::record_of<V>::entry_memory_state>(); }
 
@@ -71,32 +67,32 @@ public:
     /// The rules of its :datalog section as written; empty without one.
     [[nodiscard]] std::string_view datalog() const noexcept { return std::string_view(self().template member<&urd::record_of<V>::datalog>()); }
 
-    /// Whether it has a :reset-spo section: then its concept features have histories.
+    /// Whether it has a :reset-spo section: then its relation features of arity 1 have histories.
     [[nodiscard]] bool indexical() const noexcept { return self().template member<&urd::record_of<V>::indexical>(); }
 
     /// Its :reset-spo section's pairs: a change of `after` clears `before`'s history.
     [[nodiscard]] auto reset_pairs() const noexcept { return self().template member<&urd::record_of<V>::reset_pairs>(); }
 
     // user: one getter templated on the tag over the fields it chooses (next to the record), besides the plain getters.
-    template<runir::kr::dl::CategoryTag Category>
+    template<runir::kr::description_logic::ValueCategoryTag Category>
     [[nodiscard]] auto arguments() const noexcept
     {
-        if constexpr (std::same_as<Category, runir::kr::dl::ConceptTag>)
+        if constexpr (std::same_as<Category, runir::kr::description_logic::ConceptTag>)
             return concept_arguments();
-        else if constexpr (std::same_as<Category, runir::kr::dl::RoleTag>)
+        else if constexpr (std::same_as<Category, runir::kr::description_logic::RoleTag>)
             return role_arguments();
-        else if constexpr (std::same_as<Category, runir::kr::dl::BooleanTag>)
+        else if constexpr (std::same_as<Category, runir::kr::description_logic::BooleanTag>)
             return boolean_arguments();
-        else if constexpr (std::same_as<Category, runir::kr::dl::NumericalTag>)
+        else if constexpr (std::same_as<Category, runir::kr::description_logic::NumericalTag>)
             return numerical_arguments();
     }
 
     // user: one getter templated on the tag over the fields it chooses (next to the record), besides the plain getters.
-    template<runir::kr::dl::CategoryTag Category>
+    template<runir::kr::description_logic::ValueCategoryTag Category>
     [[nodiscard]] auto registers() const noexcept
-        requires(std::same_as<Category, runir::kr::dl::ConceptTag> || std::same_as<Category, runir::kr::dl::RoleTag>)
+        requires(std::same_as<Category, runir::kr::description_logic::ConceptTag> || std::same_as<Category, runir::kr::description_logic::RoleTag>)
     {
-        if constexpr (std::same_as<Category, runir::kr::dl::ConceptTag>)
+        if constexpr (std::same_as<Category, runir::kr::description_logic::ConceptTag>)
             return concept_registers();
         else
             return role_registers();
@@ -106,16 +102,12 @@ public:
     template<typename FeatureTag>
     [[nodiscard]] auto features() const noexcept
     {
-        if constexpr (std::same_as<FeatureTag, runir::kr::dl::ConceptTag>)
-            return concept_features();
-        else if constexpr (std::same_as<FeatureTag, runir::kr::dl::RoleTag>)
-            return role_features();
-        else if constexpr (std::same_as<FeatureTag, runir::kr::dl::BooleanTag>)
+        if constexpr (std::same_as<FeatureTag, runir::kr::features::RelationTag>)
+            return relation_features();
+        else if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::BooleanTag>)
             return boolean_features();
-        else if constexpr (std::same_as<FeatureTag, runir::kr::dl::NumericalTag>)
+        else if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::NumericalTag>)
             return numerical_features();
-        else if constexpr (std::same_as<FeatureTag, runir::kr::features::QueryFeature>)
-            return query_features();
         else
         {
             static_assert(false, "unhandled feature tag in Module::features");

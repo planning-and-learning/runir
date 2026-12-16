@@ -10,14 +10,14 @@ from pytyr.formalism import PlanningDomain
 
 from pyrunir.datasets import GroundTaskClass
 from pyrunir.kr import DomainContext
-from pyrunir.kr.dl import ConstructorRepository as DlRepository
 from pyrunir.kr import features
+from pyrunir.kr.measures.adaptors import MeasureFeatureBooleanData, MeasureFeatureNumericalData
 from pyrunir.kr import policy
 from pyrunir.kr.classifier import parse_classifier
 
 
 def test_policy_repository_constructs_programmatically(gripper_planning_domain: PlanningDomain) -> None:
-    policy_repository = policy.Repository(DlRepository(gripper_planning_domain))
+    policy_repository = policy.Repository(gripper_planning_domain)
     memory_state_data = policy.MemoryStateData()
     memory_state_data.name = "m0"
     memory_state = policy_repository.insert(memory_state_data)[0]
@@ -31,13 +31,13 @@ def test_classifier_features_construct_programmatically(gripper_planning_domain:
         read_fixture("kr/classifier/positive.classifier"), gripper_planning_domain, repository
     )
     feature = classifier.features()[0]
-    concrete_data = features.dl.ConcreteFeatureBooleanData()
-    concrete_data.feature = feature.variant().feature().index()
-    concrete_data.symbol = feature.variant().symbol()
+    concrete_data = MeasureFeatureBooleanData()
+    concrete_data.expression = feature.variant().expression().index()
     concrete = repository.insert(concrete_data)[0]
     assert concrete == feature.variant()
     data = features.FeatureBooleanData()
     data.variant = concrete.index()
+    data.symbol = feature.symbol()
     assert repository.insert(data)[0] == feature
 
 
@@ -67,28 +67,24 @@ def _check_policy(domain: PlanningDomain) -> None:
     module = policy.parse_module(f"{_MODULE})", domain, repository)
     (boolean,) = module.boolean_features()
     (numerical,) = module.numerical_features()
-    assert boolean.variant().feature() == boolean.variant().feature()
-    assert boolean.variant().feature() == boolean.variant().feature()
+    assert boolean.variant().operand() == boolean.variant().operand()
     concrete_boolean = repository.insert(
         record(
-            features.dl.ConcreteFeatureBooleanData,
-            feature=boolean.variant().feature().index(),
-            symbol=boolean.variant().symbol(),
+            MeasureFeatureBooleanData,
+            expression=boolean.variant().expression().index(),
         )
     )[0]
     assert concrete_boolean == boolean.variant()
-    assert repository.insert(record(features.FeatureBooleanData, variant=concrete_boolean.index()))[0] == boolean
-    assert numerical.variant().feature() == numerical.variant().feature()
-    assert numerical.variant().feature() == numerical.variant().feature()
+    assert repository.insert(record(features.FeatureBooleanData, variant=concrete_boolean.index(), symbol=boolean.symbol()))[0] == boolean
+    assert numerical.variant().operand() == numerical.variant().operand()
     concrete_numerical = repository.insert(
         record(
-            features.dl.ConcreteFeatureNumericalData,
-            feature=numerical.variant().feature().index(),
-            symbol=numerical.variant().symbol(),
+            MeasureFeatureNumericalData,
+            expression=numerical.variant().expression().index(),
         )
     )[0]
     assert concrete_numerical == numerical.variant()
-    assert repository.insert(record(features.FeatureNumericalData, variant=concrete_numerical.index()))[0] == numerical
+    assert repository.insert(record(features.FeatureNumericalData, variant=concrete_numerical.index(), symbol=numerical.symbol()))[0] == numerical
 
     b, n = boolean.index(), numerical.index()
     _check_observation(
@@ -127,25 +123,25 @@ def test_features_and_observations_have_consistent_accessors(gripper_planning_do
     _check_policy(gripper_planning_domain)
 
 
-def test_policy_module_role_features_and_program_modules_construct_programmatically(
+def test_policy_module_relation_features_and_program_modules_construct_programmatically(
     gripper_planning_domain: PlanningDomain,
 ) -> None:
     repository = DomainContext(gripper_planning_domain).policy_repository
     parsed_module = policy.parse_module(
         """(:module (:symbol main) (:arguments) (:registers) (:entry m0) (:memory m0)
-          (:features (:role (:symbol carrying) (:expression (r_atomic_state "carry")))) (:rules))""",
+          (:features (:relation (:symbol carrying) (:expression (r_atomic_state "carry")))) (:rules))""",
         gripper_planning_domain,
         repository,
     )
-    (role,) = parsed_module.role_features()
+    (role,) = parsed_module.relation_features()
     module_data = policy.ModuleData()
     module_data.symbol = parsed_module.symbol().index()
-    module_data.role_features = [role.index()]
+    module_data.relation_features = [role.index()]
     module_data.entry_memory_state = parsed_module.entry_memory_state().index()
     module_data.memory_states = [state.index() for state in parsed_module.memory_states()]
     module = repository.insert(module_data)[0]
     assert module == parsed_module
-    assert list(module.role_features()) == [role]
+    assert list(module.relation_features()) == [role]
 
     program_data = policy.ProgramData()
     program_data.entry_mod = module.index()

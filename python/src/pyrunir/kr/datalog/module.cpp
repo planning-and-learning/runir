@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 #include "module.hpp"
-#include "pyrunir/kr/dl/conversions.hpp"
+#include "pyrunir/kr/description_logic/conversions.hpp"
 #include "pyrunir/module.hpp"
 #include "runir/kr/datalog/syntax/construction.hpp"
 #include "runir/kr/datalog/semantics/evaluator.hpp"
@@ -84,13 +84,13 @@ void bind_module_definitions(nb::module_& m)
         .def_ro("result", &datalog::Arithmetic::result);
 
     auto repository =
-        nb::class_<datalog::ProgramRepository>(m, "ProgramRepository", "Interns validated Datalog relations, atoms, aggregates, rules and programs.");
+        nb::class_<datalog::Repository>(m, "Repository", "Interns validated Datalog relations, atoms, aggregates, rules and programs.");
     repository.def(nb::init<>());
-    // Each Datalog record: bind_record, and ProgramRepository.insert of the record, prepared first (prepare_for_insert).
-    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, datalog::ProgramSymbolTypes>>(
+    // Each Datalog record: bind_record, and Repository.insert of the record, prepared first (prepare_for_insert).
+    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, datalog::RepositoryTypes>>(
         [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/)
         {
-            urd::python::bind_record<T, datalog::ProgramRepository>(m);
+            urd::python::bind_record<T, datalog::Repository>(m);
             ygg::bind_insert<T>(repository);
         });
 

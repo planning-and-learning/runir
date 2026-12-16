@@ -8,7 +8,6 @@ from typing import TypeAlias, TypeVar
 
 import pytest
 from policy_execution_utils import (
-    StateContext,
     EvaluationEnvironment,
     ExecutionStep,
     Expander,
@@ -30,14 +29,13 @@ from pyyggdrasil import formalism
 from pyyggdrasil.execution import ExecutionContext
 from pyyggdrasil.formalism import ObjectIndex
 from pyyggdrasil.serialization import Dictionaries
-from relation_utils import rename, values
+from relation_utils import intern, rename, values
 
 from pyrunir.datasets import GroundTaskSearchContext, LiftedTaskSearchContext
 from pyrunir.kr import ArityMismatchError, DomainContext, GroundTaskContext, LiftedTaskContext, UndefinedSymbolError
-from pyrunir.kr.dl import semantics
 from pyrunir.kr import features
 from pyrunir.kr import policy
-from pyrunir.kr.features import dl
+from pyrunir.kr.relational import adaptors
 
 # A planning successor: a successor's labeled node, or a step's packed one.
 Successor: TypeAlias = (
@@ -56,16 +54,16 @@ def _program(query: str = QUERY, effects: str = "(unchanged count)") -> str:
       (:module (:symbol root) (:arguments) (:registers)
         (:entry m0) (:memory m0)
         (:features
-          (:query (:symbol selected) (:expression {query}))
-          (:query (:symbol edges) (:expression (q_atomic_state "edge" (from to))))
-          (:query (:symbol reversed) (:expression (q_project (to from) {QUERY})))
-          (:query (:symbol truth) (:expression (q_project () (q_atomic_state "at" (from)))))
-          (:query (:symbol empty) (:expression
+          (:relation (:symbol selected) (:expression {query}))
+          (:relation (:symbol edges) (:expression (q_atomic_state "edge" (from to))))
+          (:relation (:symbol reversed) (:expression (q_project (to from) {QUERY})))
+          (:relation (:symbol truth) (:expression (q_project () (q_atomic_state "at" (from)))))
+          (:relation (:symbol empty) (:expression
             (q_project () (q_difference (q_atomic_state "at" (from)) (q_atomic_state "at" (from))))))
           (:numerical (:symbol count) (:expression (n_count (c_atomic_state "at")))))
         (:rules (:rule (:symbol move-selected) (:expression
           (:source-memory m0) (:target-memory m0)
-          (:action (:conditions) (:action "move") (:query selected) (:effects {effects})))))))"""
+          (:action (:conditions) (:action "move") (:relation selected) (:effects {effects})))))))"""
 
 
 def _context(kind: str) -> tuple[TaskContext, PlanningDomain]:
@@ -236,32 +234,32 @@ def test_expander_rejects_foreign_states_programs_and_candidates(kind: str) -> N
         _apply(expander, state, rule, foreign_successor)
 
 
-def test_action_and_query_feature_bindings_round_trip_and_serialize() -> None:
+def test_action_and_feature_bindings_round_trip_and_serialize() -> None:
     task_context, domain = _context("lifted")
     repository = task_context.domain_context.policy_repository
     program = policy.parse_program(_program(), domain, repository)
     module = program.entry_mod()
-    feature = module.query_features()[0]
+    feature = module.relation_features()[0]
     variant = module.memory_transitions()[0][0]
     rule = variant.variant()
-    assert isinstance(feature, features.FeatureQuery)
-    assert isinstance(feature.variant(), dl.ConcreteFeatureQuery)
+    assert isinstance(feature, features.FeatureRelation)
+    assert isinstance(feature.variant(), adaptors.RelationalFeatureRelation)
     assert isinstance(rule, policy.RuleAction)
-    assert rule.query_feature() == feature
+    assert rule.feature() == feature
     assert rule.action_name() == "move"
-    assert [column.name() for column in feature.variant().feature().variant().columns()] == [
+    assert [column.name() for column in feature.variant().query().variant().columns()] == [
         "from",
         "to",
     ]
     assert feature.syntactic_complexity() > 0
     assert str(policy.parse_program(str(program), domain, repository)) == str(program)
 
-    concrete = dl.ConcreteFeatureQueryData()
-    concrete.symbol = feature.variant().symbol()
-    concrete.feature = feature.variant().feature().index()
+    concrete = adaptors.RelationalFeatureRelationData()
+    concrete.query = feature.variant().query().index()
     assert repository.insert(concrete)[0] == feature.variant()
-    wrapped = features.FeatureQueryData()
+    wrapped = features.FeatureRelationData()
     wrapped.variant = feature.variant().index()
+    wrapped.symbol = feature.symbol()
     assert repository.insert(wrapped)[0] == feature
     data = policy.RuleActionData()
     data.source = rule.source().index()
@@ -269,46 +267,45 @@ def test_action_and_query_feature_bindings_round_trip_and_serialize() -> None:
     data.conditions = [condition.index() for condition in rule.conditions()]
     data.effects = [effect.index() for effect in rule.effects()]
     data.action_name = rule.action_name()
-    data.query_feature = feature.index()
+    data.feature = feature.index()
     assert repository.insert(data)[0] == rule
     module_data = policy.ModuleData()
-    module_data.query_features = [feature.index()]
-    assert module_data.query_features == [feature.index()]
+    module_data.relation_features = [feature.index()]
+    assert module_data.relation_features == [feature.index()]
 
     dictionaries = Dictionaries()
     dictionaries.register_table(policy.RuleVariant, "rules", "r")
-    dictionaries.register_table(policy.RuleAction, "actions", "a", fields=("action_name", "query_feature"))
+    dictionaries.register_table(policy.RuleAction, "actions", "a", fields=("action_name", "feature"))
     dictionaries.register_table(
-        features.FeatureQuery,
+        features.FeatureRelation,
         "queries",
         "q",
         project=lambda value: {
-            "symbol": value.variant().symbol(),
-            "expression": str(value.variant().feature()),
+            "symbol": value.symbol(),
+            "expression": str(value.variant().query()),
         },
     )
     assert dictionaries.serialize(variant) == "r0"
-    assert dictionaries.table(policy.RuleAction) == [{"action_name": "move", "query_feature": "q0"}]
-    assert dictionaries.table(features.FeatureQuery) == [{"symbol": "selected", "expression": QUERY}]
+    assert dictionaries.table(policy.RuleAction) == [{"action_name": "move", "feature": "q0"}]
+    assert dictionaries.table(features.FeatureRelation) == [{"symbol": "selected", "expression": QUERY}]
 
 
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
 def test_query_relation_preserves_rows_column_order_nullary_truth_and_lifetimes(kind: str) -> None:
     task_context, program, expander, state, environment = _runtime(kind)
-    features = {feature.variant().symbol(): feature for feature in program.entry_mod().query_features()}
+    features = {feature.symbol(): feature for feature in program.entry_mod().relation_features()}
 
-    state_context = make_state_context(environment, state)
+    state_context = make_state_context(task_context, environment, state)
     relation = policy.evaluate(features["selected"], state_context)
-    assert isinstance(relation, formalism.RelationSchema)
-    assert relation == semantics.evaluate(features["selected"].variant().feature(), state_context)
+    assert isinstance(relation, formalism.RelationSchemaBuilderView)
     assert len(relation.rows()) == 2
     assert relation.arity() == 2
     assert len(relation.columns()) == 2
     assert relation == policy.evaluate(features["selected"], state_context)
     assert len({relation, policy.evaluate(features["selected"], state_context)}) == 1
-    assert all(isinstance(row, formalism.RowSchema) and len(row.values()) == 2 for row in relation.rows())
+    assert all(isinstance(row, formalism.RowSchemaBuilderView) and len(row.values()) == 2 for row in relation.rows())
     rows = {_ints(values(row)) for row in relation.rows()}
-    objects = task_context.dl_denotation_repository
+    objects = task_context.description_logic_denotation_repository
     assert all(isinstance(objects.object(ObjectIndex(value)), Object) for row in rows for value in row)
     assert {tuple(objects.object(ObjectIndex(value)).name() for value in row) for row in rows} == {
         ("start", "bad"),
@@ -346,7 +343,7 @@ def test_query_relation_preserves_rows_column_order_nullary_truth_and_lifetimes(
     del relation, truth, empty
     state = good_step.target
     environment.reset_source()
-    state_context = make_state_context(environment, state)
+    state_context = make_state_context(task_context, environment, state)
     relation = policy.evaluate(features["selected"], state_context)
     assert len(relation.rows()) == 1
     new_rows = {values(row) for row in relation.rows()}
@@ -375,36 +372,11 @@ def test_query_relation_preserves_rows_column_order_nullary_truth_and_lifetimes(
 def _retained(
     kind: str, project: Callable[[formalism.RelationSchema, formalism.RelationRepository], T]
 ) -> tuple[T, tuple[object, ...]]:
-    """Project the first query relation of a fresh runtime and drop every other owner."""
-    task_context, program, _expander, state, _environment = _runtime(kind)
-    repository = task_context.dl_denotation_repository
-    caches = semantics.DenotationCaches()
-    storage = semantics.EvaluationStorage(repository)
-    arguments = state.module_state().arguments()
-    registers = state.module_state().registers()
-    context: StateContext
-    if isinstance(state, policy.ProgramStateGround):
-        context = semantics.GroundStateEvaluationContext(
-            state.state().unpack(),
-            task_context.dl_builder,
-            caches,
-            repository,
-            storage,
-            arguments,
-            registers,
-        )
-    else:
-        context = semantics.LiftedStateEvaluationContext(
-            state.state().unpack(),
-            task_context.dl_builder,
-            caches,
-            repository,
-            storage,
-            arguments,
-            registers,
-        )
-    feature = program.entry_mod().query_features()[0]
-    relation = semantics.evaluate(feature.variant().feature(), context)
+    """Project the first query relation of a fresh runtime, interned, and drop every other owner."""
+    task_context, program, _expander, state, environment = _runtime(kind)
+    repository = task_context.description_logic_denotation_repository
+    feature = program.entry_mod().relation_features()[0]
+    relation = intern(repository.relation_repository(), policy.evaluate(feature, make_state_context(task_context, environment, state)))[0]
     expected = values(relation.row(0))
     return project(relation, repository.relation_repository()), expected
 
@@ -461,11 +433,11 @@ def test_action_parser_rejects_incomplete_binding_schema(query: str) -> None:
         policy.parse_program(_program(query=query), domain, task_context.domain_context.policy_repository)
 
 
-def test_action_parser_rejects_undefined_query_feature() -> None:
+def test_action_parser_rejects_undefined_feature() -> None:
     task_context, domain = _context("lifted")
     with pytest.raises(UndefinedSymbolError):
         policy.parse_program(
-            _program().replace("(:query selected)", "(:query missing)"),
+            _program().replace("(:relation selected)", "(:relation missing)"),
             domain,
             task_context.domain_context.policy_repository,
         )
@@ -485,7 +457,7 @@ def test_action_structural_counterexample_retains_query_rule(preprocessing: bool
     gc.collect()
     variant = rule.variant()
     assert isinstance(variant, policy.RuleAction)
-    assert variant.query_feature().variant().symbol() == "selected"
+    assert variant.feature().symbol() == "selected"
     assert all(isinstance(graph.edge_value(index).variant(), policy.RuleAction) for index in range(graph.num_edges))
 
 
@@ -503,9 +475,9 @@ def test_action_rejects_visited_inapplicable_query_tuple(kind: str) -> None:
 def test_static_query_role_closure_query_composition(kind: str) -> None:
     closure = '(q_role (from to) (r_transitive_closure (r_project from to (q_atomic_state "edge" (from to)))))'
     task_context, program, expander, state, environment = _runtime(kind, _program(query=closure))
-    features = {feature.variant().symbol(): feature for feature in program.entry_mod().query_features()}
+    features = {feature.symbol(): feature for feature in program.entry_mod().relation_features()}
 
-    state_context = make_state_context(environment, state)
+    state_context = make_state_context(task_context, environment, state)
     edges = {values(row) for row in policy.evaluate(features["edges"], state_context).rows()}
     rows = {values(row) for row in policy.evaluate(features["selected"], state_context).rows()}
     assert len(edges) == 3
@@ -518,37 +490,37 @@ def test_static_query_role_closure_query_composition(kind: str) -> None:
     assert step is not None
     state = step.target
     environment.reset_source()
-    state_context = make_state_context(environment, state)
+    state_context = make_state_context(task_context, environment, state)
     assert {values(row) for row in policy.evaluate(features["selected"], state_context).rows()} == rows
 
 
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
-def test_query_features_follow_module_arguments_and_registers_in_the_same_state(kind: str) -> None:
+def test_relation_features_follow_module_arguments_and_registers_in_the_same_state(kind: str) -> None:
     source = """(:program (:entry root)
       (:module (:symbol root) (:arguments) (:registers)
         (:entry m0) (:memory m0 m1)
-        (:features (:concept (:symbol candidates) (:expression (c_atomic_state "candidate"))))
+        (:features (:relation (:symbol candidates) (:expression (c_atomic_state "candidate"))))
         (:rules (:rule (:symbol enter) (:expression
           (:source-memory m0) (:target-memory m1)
           (:call (:conditions) (:callee child) (:arguments candidates) (:effects))))))
       (:module (:symbol child) (:arguments (:concept X)) (:registers (:concept selected))
         (:entry m0) (:memory m0 m1)
         (:features
-          (:concept (:symbol candidates) (:expression (c_argument X)))
-          (:query (:symbol argument) (:expression (q_concept choice (c_argument X))))
-          (:query (:symbol register) (:expression (q_concept choice (c_register selected))))
-          (:query (:symbol intersection) (:expression
+          (:relation (:symbol candidates) (:expression (c_argument X)))
+          (:relation (:symbol argument) (:expression (q_concept choice (c_argument X))))
+          (:relation (:symbol register) (:expression (q_concept choice (c_register selected))))
+          (:relation (:symbol intersection) (:expression
             (q_join (q_concept choice (c_argument X)) (q_concept choice (c_register selected))))))
         (:rules (:rule (:symbol bind) (:expression
           (:source-memory m0) (:target-memory m1)
-          (:load (:conditions) (:concept candidates) (:register (:concept selected))))))))"""
-    _task_context, _program_value, expander, initial, environment = _runtime(kind, source)
+          (:load (:conditions) (:relation candidates) (:register (:concept selected))))))))"""
+    task_context, _program_value, expander, initial, environment = _runtime(kind, source)
     child = collect_steps(expander, initial)[0].target
     choices = [step.target for step in collect_steps(expander, child)]
     assert len(choices) == 2
     assert _same_planning_state(choices[0], choices[1])
     assert _same_planning_state(choices[1], initial)
-    features = {feature.variant().symbol(): feature for feature in child.module_state().mod().query_features()}
+    features = {feature.symbol(): feature for feature in child.module_state().mod().relation_features()}
     expected = [((_register_value(state),),) for state in choices]
     all_candidates = {row for selected in expected for row in selected}
     assert expected[0] != expected[1]
@@ -557,7 +529,7 @@ def test_query_features_follow_module_arguments_and_registers_in_the_same_state(
     for position in (0, 1, 0):
         state = choices[position]
         environment.reset_source()
-        state_context = make_state_context(environment, state)
+        state_context = make_state_context(task_context, environment, state)
         assert {values(row) for row in policy.evaluate(features["argument"], state_context).rows()} == all_candidates
         selected = policy.evaluate(features["register"], state_context)
         assert tuple(values(row) for row in selected.rows()) == expected[position]
@@ -598,10 +570,10 @@ def test_action_query_preserves_correlated_parameter_tuples(kind: str, tmp_path:
         """(:program (:entry root)
       (:module (:symbol root) (:arguments) (:registers)
         (:entry m0) (:memory m0 m1)
-        (:features (:query (:symbol pairs) (:expression (q_atomic_state "allowed" (source target)))))
+        (:features (:relation (:symbol pairs) (:expression (q_atomic_state "allowed" (source target)))))
         (:rules (:rule (:symbol connect-pair) (:expression
           (:source-memory m0) (:target-memory m1)
-          (:action (:conditions) (:action "connect") (:query pairs) (:effects)))))))""",
+          (:action (:conditions) (:action "connect") (:relation pairs) (:effects)))))))""",
         parser.domain(),
         domain.policy_repository,
     )
@@ -640,3 +612,30 @@ def test_action_query_preserves_correlated_parameter_tuples(kind: str, tmp_path:
         if result is not None:
             applied.add(arguments(_action(result)))
     assert matched == applied == allowed
+
+
+def _load_program(expression: str) -> str:
+    return f"""(:program (:entry root)
+      (:module (:symbol root) (:arguments) (:registers (:concept r))
+        (:entry m0) (:memory m0 m1)
+        (:features (:relation (:symbol located) (:expression {expression})))
+        (:rules (:rule (:symbol load) (:expression
+          (:source-memory m0) (:target-memory m1)
+          (:load (:conditions) (:relation located) (:register (:concept r))))))))"""
+
+
+@pytest.mark.parametrize("kind", ["ground", "lifted"])
+def test_relation_forms_are_read_alike(kind: str) -> None:
+    """A role offers an action rule the rows a query would; a query of arity 1 loads a register as a concept would."""
+
+    def actions(selected: str) -> list[tuple[int, ...]]:
+        _task_context, _program_, expander, state, _environment = _runtime(kind, _program(query=selected))
+        return sorted(_ints(_action(step).values()) for step in collect_steps(expander, state))
+
+    assert actions(f"(r_project from to {QUERY})") == actions(QUERY) != []
+
+    def loaded(expression: str) -> list[int]:
+        _task_context, _program_, expander, state, _environment = _runtime(kind, _load_program(expression))
+        return sorted(_register_value(step.target) for step in collect_steps(expander, state))
+
+    assert loaded('(q_atomic_state "at" (x))') == loaded('(c_atomic_state "at")') != []

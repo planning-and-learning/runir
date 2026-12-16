@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "pyrunir/kr/dl/serialization.hpp"
+#include "pyrunir/kr/description_logic/serialization.hpp"
 
 #include "module.hpp"
 

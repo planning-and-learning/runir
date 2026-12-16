@@ -4,7 +4,7 @@
 #ifndef RUNIR_KR_POLICY_SYNTAX_RESET_PAIR_DATA_HPP_
 #define RUNIR_KR_POLICY_SYNTAX_RESET_PAIR_DATA_HPP_
 
-#include "runir/kr/dl/declarations.hpp"
+#include "runir/kr/description_logic/declarations.hpp"
 #include "runir/kr/policy/declarations.hpp"
 
 #include <type_traits>
@@ -18,13 +18,13 @@ namespace urd
 template<>
 struct data<runir::kr::policy::ResetPair>
 {
-    urd::index<runir::kr::features::Feature<runir::kr::dl::ConceptTag>> before;
-    urd::index<runir::kr::features::Feature<runir::kr::dl::ConceptTag>> after;
+    urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> before;
+    urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> after;
 
     data() = default;
 
-    data(urd::index<runir::kr::features::Feature<runir::kr::dl::ConceptTag>> before_,
-         urd::index<runir::kr::features::Feature<runir::kr::dl::ConceptTag>> after_) :
+    data(urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> before_,
+         urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> after_) :
         before(before_),
         after(after_)
     {

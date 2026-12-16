@@ -1,7 +1,8 @@
-Query features and Action rules
-===============================
+Relation features and Action rules
+===================================
 
-Policy modules can declare named query features and use their rows as action parameter tuples. A query can preserve
+Policy modules can declare named relation features whose expression is a query and use their rows as action
+parameter tuples. A query can preserve
 relationships between parameters, such as an edge's source and target, without a Cartesian product of separate concept
 denotations.
 
@@ -11,7 +12,7 @@ denotations.
      (:symbol navigate) (:arguments) (:registers)
      (:entry moving) (:memory moving)
      (:features
-       (:query (:symbol moves)
+       (:relation (:symbol moves)
          (:expression
            (q_join (q_atomic_state "at" (from))
                    (q_atomic_state "edge" (from to)))))
@@ -24,19 +25,20 @@ denotations.
            (:action
              (:conditions)
              (:action "move")
-             (:query moves)
+             (:relation moves)
              (:effects (unchanged occupied)))))))
 
 Here ``move`` has two parameters, and each row of ``moves`` supplies its complete binding.
 
 - **Rows are bindings.** A row is the complete normalized action binding in schema-variable order
   (``variables()``), including the existential witness variables Tyr's normalization introduces. The parser checks
-  that the action exists in the domain and that the query's width is the normalized schema's ``arity()``.
+  that the action exists in the domain and that the feature's arity (the query's width) is the normalized schema's
+  ``arity()``.
 - **Columns.** Column names need not equal the PDDL parameter names; ``q_project`` reorders and ``q_rename`` renames
   the output columns.
-- **Declaration.** An Action rule's ``:query`` names a query feature declared in the module's ``:features``; inline
-  query expressions are not allowed in rule bodies. Query features exist only in extended modules, may read the
-  module's registers and arguments, and are not conditions, effects or call arguments.
+- **Declaration.** An Action rule's ``:relation`` names a relation feature declared in the module's ``:features``;
+  inline query expressions are not allowed in rule bodies. The feature may read the module's registers and arguments.
+  Its expression may be of any form of the right arity: a query's rows, or a role's pairs for a binary action.
 - **Empty and nullary queries.** An empty query selects no tuple. A query with no columns is false with no rows and
   true with one empty row, which allows zero-parameter actions.
 - **Conditions** and the current memory state must match before an Action rule is used.
@@ -108,19 +110,20 @@ produces, with the matching ``GroundEvaluationEnvironment`` or ``LiftedEvaluatio
 - ``matching_rule(state, successor)`` and ``apply(state, rule, successor)`` accept a Tyr labeled successor.
 - Expansion uses states without accumulated metrics; a successful plan gets them when Tyr replays its actions.
 
-**Evaluating features.** ``module.query_features()`` returns the named ``features.FeatureQuery`` values,
-``ActionRule.query_feature()`` the rule's selector, and ``feature.get_expression().columns()`` its schema.
-``environment.make_state_context(program_state)`` creates a context that borrows the state's registers and arguments, and
-``policy.evaluate(feature, state_context)`` returns the feature's denotation: Boolean and numerical ones give their value
+**Evaluating features.** ``module.relation_features()`` returns the named ``features.FeatureRelation`` values,
+``ActionRule.feature()`` the rule's selector, ``features.arity(feature)`` its arity and
+``feature.get_expression().columns()`` a query's schema.
+``environment.make_state_context(task_context, program_state)`` creates a context that borrows the state's registers and
+arguments, and ``policy.evaluate(feature, state_context)`` returns the feature's denotation: Boolean and numerical ones give their value
 through ``.get_value()``, concept and role ones give their objects (or object pairs) through ``.views()``.
 
 .. code:: python
 
    from pyrunir.kr import policy
 
-   feature = module.query_features()[0]
+   feature = module.relation_features()[0]
    columns = tuple(column.name() for column in feature.get_expression().columns())
-   state_context = environment.make_state_context(program_state)
+   state_context = environment.make_state_context(task_context, program_state)
    relation = policy.evaluate(feature, state_context)
    snapshot = tuple(tuple(row) for row in relation)
 
@@ -141,7 +144,7 @@ keeps their owners alive, so take a snapshot first, as above. Memo-only ``Denota
 argument values are evaluated in the caller's state and interned with their bundle in the task's denotation
 repository, where they stay until that repository is cleared; clearing feature caches does not invalidate them.
 
-**Low-level contexts.** ``pyrunir.kr.dl.semantics`` contexts take ``(state, builder, storage, arguments, registers)``,
+**Low-level contexts.** ``pyrunir.kr.description_logic.semantics`` contexts take ``(state, builder, storage, arguments, registers)``,
 or ``(state, builder, caches, denotation_repository, intermediates, arguments, registers)`` when the final result
 needs other ownership than its children; both exist without ``arguments`` and ``registers``.
 ``CallArgumentsData`` holds the four lists of denotation indices and ``RegisterValuesData`` optional object indices or
@@ -149,4 +152,4 @@ pairs of them; intern a bundle with ``arguments, inserted = denotation_repositor
 the context. Supplied argument indices must already refer to the task repository. See :doc:`kr-evaluation`.
 
 **Serialization.** An Action rule serializes ``source``, ``target``, ``conditions``, ``effects``, ``action_name`` and
-``query_feature``; see the :doc:`serialization reference <serialization/index>`.
+``feature``; see the :doc:`serialization reference <serialization/index>`.

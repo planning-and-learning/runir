@@ -1,4 +1,11 @@
 add_library(kr SHARED
+    arithmetic/adaptors/semantics/evaluation_instantiations.cpp
+    propositional/adaptors/semantics/evaluation_instantiations.cpp
+    datalog/adaptors/semantics/evaluation_instantiations.cpp
+    description_logic/adaptors/semantics/evaluation_instantiations.cpp
+    indexicals/adaptors/semantics/evaluation_instantiations.cpp
+    measures/adaptors/semantics/evaluation_instantiations.cpp
+    relational/adaptors/semantics/evaluation_instantiations.cpp
     relational/free_relations.cpp
     relational/optimization/cost.cpp
     relational/optimization/estimation.cpp
@@ -17,12 +24,15 @@ add_library(kr SHARED
     datalog/semantics/planner.cpp
     datalog/semantics/recursive.cpp
     datalog/syntax/repository.cpp
+    indexicals/syntax/repository.cpp
+    measures/syntax/repository.cpp
+    arithmetic/syntax/repository.cpp
+    propositional/syntax/repository.cpp
     datalog/semantics/strata.cpp
     datalog/semantics/stratification.cpp
     datalog/semantics/translation.cpp
     datalog/semantics/weighted.cpp
     relational/semantics/distance.cpp
-    relational/semantics/min_distance.cpp
     relational/semantics/plans.cpp
     relational/semantics/generic_join.cpp
     relational/semantics/incremental/delta.cpp
@@ -36,51 +46,54 @@ add_library(kr SHARED
     relational/syntax/operator_builder.cpp
     relational/syntax/query.cpp
     relational/syntax/query_construction.cpp
-    relational/syntax/query_repository.cpp
+    relational/syntax/repository.cpp
     domain_context.cpp
     task_context.cpp
-    dl/syntax/formatter.cpp
-    dl/syntax/formatter_0.cpp
-    dl/syntax/formatter_1.cpp
-    dl/optimization/optimization.cpp
-    dl/syntax/query_construction.cpp
-    dl/syntax/repository.cpp
-    dl/syntax/repository_0.cpp
-    dl/syntax/repository_1.cpp
-    dl/syntax/repository_2.cpp
-    dl/syntax/repository_3.cpp
-    dl/translations/ygg_query.cpp
-    dl/semantics/denotation_caches.cpp
-    dl/semantics/evaluation.cpp
-    dl/semantics/formatter.cpp
-    dl/semantics/heuristics/projection.cpp
+    description_logic/syntax/formatter.cpp
+    description_logic/syntax/formatter_0.cpp
+    description_logic/syntax/formatter_1.cpp
+    relational/expression/optimization/optimization.cpp
+    relational/expression/optimization/translation.cpp
+    relational/expression/syntax/formatter.cpp
+    relational/expression/syntax/query_construction.cpp
+    relational/expression/syntax/repository.cpp
+    relational/expression/syntax/syntactic_complexity.cpp
+    description_logic/syntax/repository.cpp
+    description_logic/syntax/repository_0.cpp
+    description_logic/syntax/repository_1.cpp
+    description_logic/semantics/denotation_caches.cpp
+    description_logic/semantics/evaluation.cpp
+    description_logic/semantics/formatter.cpp
     parser/datalog.cpp
-    dl/semantics/repository.cpp
-    dl/semantics/state_evaluation_context.cpp
-    dl/semantics/syntactic_complexity.cpp
-    dl/syntax/cnf_grammar/builder.cpp
-    dl/syntax/cnf_grammar/constructor_repository.cpp
-    dl/syntax/cnf_grammar/formatter.cpp
-    dl/syntax/cnf_grammar/generate_ground.cpp
-    dl/syntax/cnf_grammar/generate_lifted.cpp
-    dl/syntax/cnf_grammar/generation_state.cpp
-    dl/syntax/cnf_grammar/translate.cpp
-    dl/syntax/grammar/constructor_repository.cpp
-    dl/syntax/grammar/constructor_repository_0.cpp
-    dl/syntax/grammar/constructor_repository_1.cpp
-    dl/syntax/grammar/formatter.cpp
-    dl/syntax/grammar/base/grammar_factory.cpp
-    dl/syntax/grammar/base/parser.cpp
-    dl/syntax/grammar/parser/parser.cpp
-    dl/syntax/grammar/parser/parser_instantiations.cpp
+    description_logic/semantics/repository.cpp
+    description_logic/semantics/state_evaluation_context.cpp
+    description_logic/semantics/syntactic_complexity.cpp
+    description_logic/syntax/cnf_grammar/builder.cpp
+    description_logic/syntax/cnf_grammar/repository.cpp
+    description_logic/syntax/cnf_grammar/formatter.cpp
+    description_logic/syntax/cnf_grammar/generate_ground.cpp
+    description_logic/syntax/cnf_grammar/generate_lifted.cpp
+    description_logic/syntax/cnf_grammar/generation_state.cpp
+    description_logic/syntax/cnf_grammar/translate.cpp
+    description_logic/syntax/grammar/repository.cpp
+    description_logic/syntax/grammar/repository_0.cpp
+    description_logic/syntax/grammar/repository_1.cpp
+    description_logic/syntax/grammar/formatter.cpp
+    description_logic/syntax/grammar/base/grammar_factory.cpp
+    description_logic/syntax/grammar/base/parser.cpp
+    description_logic/syntax/grammar/parser/parser.cpp
+    description_logic/syntax/grammar/parser/parser_instantiations.cpp
     policy/analysis/formatter_structural_termination.cpp
     policy/analysis/incomplete_structural_termination.cpp
     policy/analysis/program_structural_termination.cpp
     policy/syntax/module_factory.cpp
     policy/syntax/parser/parser.cpp
     policy/syntax/parser/parser_instantiations.cpp
-    features/dl/syntax/parser.cpp
+    description_logic/adaptors/syntax/parser.cpp
+    indexicals/adaptors/semantics/evaluation.cpp
+    features/semantics/values.cpp
     features/syntax/formatter.cpp
+    features/syntax/repository.cpp
     policy/syntax/parser.cpp
     policy/analysis/module_structural_termination.cpp
     policy/analysis/structural_termination/analysis.cpp
@@ -114,7 +127,7 @@ set_target_properties(kr PROPERTIES OUTPUT_NAME runir_kr)
 # The relational component's sources of each directory listed share most of their instantiations: batched, they compile
 # them once (brokkr's template rules, rule 11). The free relations' repository (relational/free_relations.cpp) and the
 # Datalog evaluator's sources, at their components' roots, are compiled each on its own, and so is the query repository's
-# (relational/syntax/query_repository.cpp): it sees the definitions of every held part (keyed_impl.hpp), which its batch
+# (relational/syntax/repository.cpp): it sees the definitions of every held part (keyed_impl.hpp), which its batch
 # would then instantiate implicitly for the free relations' repository too.
 brokkr_unity_directories(
     kr
@@ -126,7 +139,7 @@ brokkr_unity_directories(
         relational/semantics/incremental
         relational/syntax
 )
-set_source_files_properties(relational/syntax/query_repository.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+set_source_files_properties(relational/syntax/repository.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     # GCC 15 reports the value-initialized element Boost.Spirit X3 parses a list's items into as maybe uninitialized.
@@ -134,14 +147,14 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     # GCC 13's IPA mod/ref pass crashes (segmentation fault) on the builder instantiations of the grammar repositories
     # (the recursion of yggdrasil's insert_child/find_child over their many record kinds), and so does its LTO streamer
     # once the pass is off for them alone: compiled without both.
-    set_source_files_properties(dl/syntax/grammar/constructor_repository_0.cpp dl/syntax/grammar/constructor_repository_1.cpp dl/syntax/cnf_grammar/builder.cpp PROPERTIES COMPILE_OPTIONS "-fno-ipa-modref;-fno-lto")
+    set_source_files_properties(description_logic/syntax/grammar/repository_0.cpp description_logic/syntax/grammar/repository_1.cpp description_logic/syntax/cnf_grammar/builder.cpp PROPERTIES COMPILE_OPTIONS "-fno-ipa-modref;-fno-lto")
 endif()
 
 target_compile_features(kr PUBLIC cxx_std_20)
 
 target_compile_definitions(kr
     PUBLIC
-        # The DL grammar AST variants have up to 30 alternatives (include/runir/kr/dl/syntax/grammar/ast/ast.hpp).
+        # The DL grammar AST variants have up to 30 alternatives (include/runir/kr/description_logic/syntax/grammar/ast/ast.hpp).
         # The MPL list limit comes from tyr and loki (50); every translation unit must agree on it.
         BOOST_VARIANT_LIMIT_TYPES=30
 )

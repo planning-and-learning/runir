@@ -18,9 +18,9 @@
 #include <filesystem>
 #include <fmt/format.h>
 #include <gtest/gtest.h>
-#include <runir/kr/relational/syntax/query_repository.hpp>
-#include <runir/kr/dl/syntax/repository.hpp>
-#include <runir/kr/dl/semantics/denotation_repository.hpp>
+#include <runir/kr/relational/syntax/repository.hpp>
+#include <runir/kr/description_logic/syntax/repository.hpp>
+#include <runir/kr/description_logic/semantics/denotation_repository.hpp>
 #include <runir/kr/policy/semantics/execution_repository.hpp>
 #include "runir/kr/policy/semantics/successor_expander_detail.hpp"
 #include "runir/kr/policy/semantics/successor_expander_impl.hpp"
@@ -74,21 +74,22 @@ auto& built_registers(P& program_state)
 
 inline auto create_register(kr::policy::Repository& repository, const std::string& name, ygg::uint_t identifier)
 {
-    auto data = urd::data<kr::dl::Register<kr::dl::ConceptTag>>(name, kr::dl::RegisterIdentifier<kr::dl::ConceptTag>(identifier));
-    return repository.template get<runir::kr::dl::ConstructorRepository>().insert(data).first;
+    auto data = urd::data<kr::indexicals::Register<kr::description_logic::ConceptTag>>(name, kr::description_logic::RegisterIdentifier<kr::description_logic::ConceptTag>(identifier));
+    return repository.insert(data).first;
 }
 
-template<typename FeatureTag, kr::dl::CategoryTag Category>
-auto create_feature(kr::policy::Repository& repository, urd::index<kr::dl::Constructor<Category>> expression, const std::string& name)
+template<typename FeatureTag, kr::description_logic::ValueCategoryTag Category>
+auto create_feature(kr::policy::Repository& repository, urd::index<kr::description_logic::Constructor<Category>> expression, const std::string& name)
 {
-    auto concrete_data = urd::data<kr::features::dl::ConcreteFeature<FeatureTag>>(expression, name);
+    auto concrete_data = urd::data<kr::description_logic::adaptors::ConcreteFeature<FeatureTag>>();
+    concrete_data.feature = expression;
     const auto concrete = repository.insert(concrete_data).first;
-    auto feature_data = urd::data<kr::features::Feature<FeatureTag>>(concrete.index());
+    auto feature_data = urd::data<kr::features::Feature<FeatureTag>>(concrete.index(), name);
     return repository.insert(feature_data).first;
 }
 
-inline auto create_concept_feature(kr::policy::Repository& repository, urd::index<kr::dl::Constructor<kr::dl::ConceptTag>> expression, const std::string& name)
-{ return create_feature<kr::dl::ConceptTag>(repository, expression, name); }
+inline auto create_concept_feature(kr::policy::Repository& repository, urd::index<kr::description_logic::Constructor<kr::description_logic::ConceptTag>> expression, const std::string& name)
+{ return create_feature<kr::features::RelationTag>(repository, expression, name); }
 
 template<tyr::TaskKind Kind>
 auto create_task_context(const std::filesystem::path& domain, const std::filesystem::path& task_file)
@@ -110,7 +111,7 @@ void expect_unknown_action_rejected_during_preparation()
     const auto parsed = kr::policy::parse_module(R"(
 (:module (:symbol actions) (:arguments) (:registers)
   (:entry source) (:memory source unreachable)
-  (:features (:query (:symbol Moves) (:expression (q_atomic_state "edge" (from to)))))
+  (:features (:relation (:symbol Moves) (:expression (q_atomic_state "edge" (from to)))))
   (:rules))
 )",
                                                       task_context->search_context->task->domain().domain(),
@@ -122,7 +123,7 @@ void expect_unknown_action_rejected_during_preparation()
     action_data.target = parsed.entry_memory_state().index();
     action_data.action_name = "missing-action";
     if constexpr (std::same_as<Tag, kr::policy::ActionTag>)
-        action_data.query_feature = parsed.query_features()[0].index();
+        action_data.feature = parsed.relation_features()[0].index();
     const auto action_rule = repository.insert(action_data).first;
     auto variant_data = urd::data<kr::policy::RuleVariant>(std::string("missing-schema"), action_rule.index());
     const auto variant = repository.insert(variant_data).first;

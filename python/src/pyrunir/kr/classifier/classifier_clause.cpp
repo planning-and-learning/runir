@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 #include "bindings.hpp"
-#include "pyrunir/kr/dl/conversions.hpp"
+#include "pyrunir/kr/description_logic/conversions.hpp"
 #include "pyrunir/kr/policy/conversions.hpp"
 #include "pyrunir/module.hpp"
 #include "runir/kr/classifier/declarations.hpp"
 
-#include <runir/kr/dl/syntax/repository.hpp>
+#include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/classifier/syntax/classifier_view.hpp>
 #include <runir/kr/classifier/syntax/formatter.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>

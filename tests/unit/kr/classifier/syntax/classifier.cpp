@@ -7,7 +7,7 @@
 #include <concepts>
 #include <fmt/format.h>
 #include <gtest/gtest.h>
-#include <runir/kr/dl/syntax/repository.hpp>
+#include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/errors.hpp>
 #include <runir/kr/policy/syntax/formatter.hpp>
 #include <runir/kr/classifier/syntax/classifier_data.hpp>
@@ -68,13 +68,11 @@ static_assert(IndexedDataView<Classifier> && std::same_as<View<Classifier>, kr::
 struct Fixture
 {
     tyr::formalism::PlanningDomain planning_domain;
-    kr::dl::ConstructorRepositoryPtr dl_repository;
     kr::policy::RepositoryPtr repository;
 
     Fixture() :
         planning_domain(tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain()),
-        dl_repository(std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository())),
-        repository(std::make_shared<kr::policy::Repository>(dl_repository))
+        repository(std::make_shared<kr::policy::Repository>(planning_domain.repository()))
     {
     }
 
@@ -107,11 +105,10 @@ TEST(RunirTests, UnsClassifierParsesAndFormats)
     EXPECT_EQ(fmt::format("{}", classifier.clauses().front().literals()[0]), "some_ball");
     EXPECT_EQ(fmt::format("{}", classifier.clauses().front().literals()[1]), "(not no_object)");
 
-    const auto feature = classifier.features().front();
-    const auto concrete_complexity = std::visit([](auto concrete) { return kr::dl::semantics::syntactic_complexity(concrete.feature()); }, feature.variant());
-    EXPECT_EQ(kr::features::syntactic_complexity(feature), concrete_complexity);
-    EXPECT_EQ(concrete_complexity, kr::dl::semantics::syntactic_complexity(std::visit([](auto concrete) { return concrete.feature(); }, feature.variant())));
-    EXPECT_EQ(kr::classifier::syntactic_complexity(classifier), 7);
+    // b_nonempty is a measure feature over an anonymous DL feature: 1 + |c_top|.
+    EXPECT_EQ(kr::features::syntactic_complexity(classifier.features().front()), 2);
+    // 2 + 2 + 2: in (b_not (b_nonempty (c_top))) DL counts its input, bound to the measure, as 1.
+    EXPECT_EQ(kr::classifier::syntactic_complexity(classifier), 6);
     auto empty_data = urd::data<kr::classifier::Classifier>(std::string("empty"), {}, {});
     EXPECT_EQ(kr::classifier::syntactic_complexity(fixture.repository->insert(empty_data).first), 0);
 

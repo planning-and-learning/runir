@@ -37,8 +37,6 @@ foreach(source IN ITEMS
     semantics/distance
     semantics/generic_join
     semantics/incremental
-    semantics/incremental_min_distance
-    semantics/min_distance
     semantics/operations
     semantics/relation_repository
     semantics/search
@@ -63,27 +61,25 @@ add_runir_test(runir_kr_datalog_datalog unit/kr/datalog/semantics/datalog.cpp ru
 add_runir_test(runir_datasets_equivalence_graph unit/datasets/equivalence_graph.cpp runir::datasets runir_test_planning_fixtures)
 add_runir_test(runir_datasets_state_graph unit/datasets/state_graph.cpp runir::datasets runir_test_planning_fixtures)
 
-set(RUNIR_KR_DL_TYPE_TEST_SOURCES
-    unit/kr/dl/syntax/argument.cpp
-    unit/kr/dl/syntax/constructor.cpp
-    unit/kr/dl/syntax/constructors.cpp
-    unit/kr/dl/syntax/family_traits.cpp
-    unit/kr/dl/syntax/register.cpp
-    unit/kr/dl/semantics/denotation.cpp
-    unit/kr/dl/syntax/grammar/derivation_rule.cpp
-    unit/kr/dl/syntax/grammar/grammar.cpp
-    unit/kr/dl/syntax/grammar/non_terminal.cpp
-    unit/kr/dl/syntax/cnf_grammar/derivation_rule.cpp
-    unit/kr/dl/syntax/cnf_grammar/grammar.cpp
-    unit/kr/dl/syntax/cnf_grammar/non_terminal.cpp
-    unit/kr/dl/syntax/cnf_grammar/substitution_rule.cpp
+set(RUNIR_KR_DESCRIPTION_LOGIC_TYPE_TEST_SOURCES
+    unit/kr/description_logic/syntax/constructor.cpp
+    unit/kr/description_logic/syntax/constructors.cpp
+    unit/kr/description_logic/syntax/family_traits.cpp
+    unit/kr/description_logic/semantics/denotation.cpp
+    unit/kr/description_logic/syntax/grammar/derivation_rule.cpp
+    unit/kr/description_logic/syntax/grammar/grammar.cpp
+    unit/kr/description_logic/syntax/grammar/non_terminal.cpp
+    unit/kr/description_logic/syntax/cnf_grammar/derivation_rule.cpp
+    unit/kr/description_logic/syntax/cnf_grammar/grammar.cpp
+    unit/kr/description_logic/syntax/cnf_grammar/non_terminal.cpp
+    unit/kr/description_logic/syntax/cnf_grammar/substitution_rule.cpp
 )
-add_runir_test(runir_kr_dl_types "${RUNIR_KR_DL_TYPE_TEST_SOURCES}" runir::kr)
+add_runir_test(runir_kr_description_logic_types "${RUNIR_KR_DESCRIPTION_LOGIC_TYPE_TEST_SOURCES}" runir::kr)
 # Type tests of one directory include the same headers and check their types against them: batched, the headers and
 # the types are compiled once (rule 11). Each file has its own namespace, runir::tests::<path>, so that its local names
-# do not meet another file's. unit/kr/dl exceeds the heaviest translation unit merged.
-brokkr_unity_directories(runir_kr_dl_types ENABLED ${RUNIR_UNITY_BUILD} DIRECTORIES unit/kr/dl/syntax/grammar unit/kr/dl/syntax/cnf_grammar)
-add_runir_test(runir_kr_dl_incremental_set_operations unit/kr/dl/semantics/incremental_set_operations.cpp runir::kr)
+# do not meet another file's. unit/kr/description_logic exceeds the heaviest translation unit merged.
+brokkr_unity_directories(runir_kr_description_logic_types ENABLED ${RUNIR_UNITY_BUILD} DIRECTORIES unit/kr/description_logic/syntax/grammar unit/kr/description_logic/syntax/cnf_grammar)
+add_runir_test(runir_kr_description_logic_incremental_set_operations unit/kr/description_logic/semantics/incremental_set_operations.cpp runir::kr)
 
 set(RUNIR_KR_POLICY_TYPE_TEST_SOURCES
     unit/kr/policy/semantics/evaluation_context.cpp
@@ -97,7 +93,9 @@ set(RUNIR_KR_POLICY_TYPE_TEST_SOURCES
     unit/kr/policy/syntax/condition.cpp
     unit/kr/policy/syntax/effect.cpp
     unit/kr/features/syntax/feature.cpp
-    unit/kr/features/dl/syntax/feature.cpp
+    unit/kr/description_logic/adaptors/syntax/feature.cpp
+    unit/kr/indexicals/syntax/argument.cpp
+    unit/kr/indexicals/syntax/register.cpp
 )
 add_library(runir_kr_policy_types OBJECT ${RUNIR_KR_POLICY_TYPE_TEST_SOURCES})
 target_link_libraries(runir_kr_policy_types PRIVATE runir::kr)
@@ -110,7 +108,7 @@ brokkr_unity_directories(
 add_runir_test(runir_kr_policy_abstract_structural_termination unit/kr/policy/analysis/structural_termination.cpp runir::kr)
 target_include_directories(runir_kr_policy_abstract_structural_termination PRIVATE ${PROJECT_SOURCE_DIR}/src)
 add_runir_test(runir_kr_policy_public_structural_termination unit/kr/policy/analysis/public_structural_termination.cpp runir::kr)
-add_runir_test(runir_kr_features_dl_parser unit/kr/features/dl/syntax/parser.cpp runir::kr)
+add_runir_test(runir_kr_description_logic_adaptors_parser unit/kr/description_logic/adaptors/syntax/parser.cpp runir::kr)
 add_runir_test(runir_kr_parser_diagnostics unit/kr/parser_diagnostics.cpp runir::kr)
 add_runir_test(
     runir_kr_policy_program_executor
@@ -131,15 +129,15 @@ add_runir_test(
     runir::datasets
     runir::kr
 )
-add_runir_test(runir_kr_grammar_factory unit/kr/dl/syntax/grammar/grammar_factory.cpp runir::kr)
+add_runir_test(runir_kr_grammar_factory unit/kr/description_logic/syntax/grammar/grammar_factory.cpp runir::kr)
 add_runir_test(
-    runir_kr_dl_operators
-    "unit/kr/dl/syntax/operator_constructors.cpp;unit/kr/dl/syntax/operator_parser.cpp;unit/kr/dl/semantics/operator_evaluation.cpp"
+    runir_kr_description_logic_operators
+    "unit/kr/description_logic/syntax/operator_constructors.cpp;unit/kr/description_logic/syntax/operator_parser.cpp"
     runir::datasets
     runir::kr
     runir_test_planning_fixtures
 )
-brokkr_unity_directories(runir_kr_dl_operators ENABLED ${RUNIR_UNITY_BUILD} DIRECTORIES unit/kr/dl/syntax unit/kr/dl/semantics)
+brokkr_unity_directories(runir_kr_description_logic_operators ENABLED ${RUNIR_UNITY_BUILD} DIRECTORIES unit/kr/description_logic/syntax)
 add_runir_test(runir_kr_classifier_classifier
     unit/kr/classifier/syntax/classifier.cpp
     runir::datasets
@@ -147,10 +145,9 @@ add_runir_test(runir_kr_classifier_classifier
     runir_test_planning_fixtures
 )
 
-add_runir_test(runir_kr_dl_query_evaluation unit/kr/dl/semantics/query_evaluation.cpp runir::kr runir::datasets runir_test_planning_fixtures)
-add_runir_test(runir_kr_dl_datalog unit/kr/dl/semantics/datalog.cpp runir::kr runir_test_planning_fixtures)
-add_runir_test(runir_kr_dl_evaluation_storage unit/kr/dl/semantics/evaluation_storage.cpp runir::kr runir::datasets runir_test_planning_fixtures)
+add_runir_test(runir_kr_description_logic_datalog unit/kr/description_logic/semantics/datalog.cpp runir::kr runir_test_planning_fixtures)
+add_runir_test(runir_kr_description_logic_evaluation_storage unit/kr/description_logic/semantics/evaluation_storage.cpp runir::kr runir::datasets runir_test_planning_fixtures)
 
 # Keep allocation replacements isolated from all other test executables.
-add_runir_test(runir_kr_dl_query_allocations unit/kr/dl/semantics/query_allocations.cpp runir::kr runir::datasets runir_test_planning_fixtures
+add_runir_test(runir_kr_description_logic_query_allocations unit/kr/description_logic/semantics/query_allocations.cpp runir::kr runir::datasets runir_test_planning_fixtures
                urd::count_allocations)

@@ -30,6 +30,8 @@ private:
 public:
     auto variant() const noexcept { return self().template member<&urd::record_of<V>::variant>(); }
 
+    const auto& symbol() const noexcept { return self().template member<&urd::record_of<V>::symbol>(); }
+
     static constexpr auto functions() noexcept
     {
         // syntactic_complexity() where it is defined: a stored view's (index_view).

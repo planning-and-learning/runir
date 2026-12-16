@@ -15,27 +15,27 @@ from pyyggdrasil.execution import ExecutionContext
 
 from pyrunir.datasets import LiftedTaskSearchContext
 from pyrunir.kr import DomainContext, LiftedTaskContext, UndefinedSymbolError
-from pyrunir.kr import features
+from pyrunir.kr import description_logic
 from pyrunir.kr import policy
 from pyrunir.kr.policy.explore import Budget, Session, SessionOptions, Task, TaskValidation, Validation
 from pyrunir.kr.policy.explore.graph import distinguishing_atoms
 
 CHOOSE_BALL = (
-    "(:choose (:conditions) (:concept located) (:register (:concept selected)) (:effects)"
+    "(:choose (:conditions) (:relation located) (:register (:concept selected)) (:effects)"
     " (:order (min selected_has_goal)))"
 )
-LOAD_BALL = "(:load (:conditions) (:concept located) (:register (:concept selected)) (:effects))"
+LOAD_BALL = "(:load (:conditions) (:relation located) (:register (:concept selected)) (:effects))"
 
 # Carry one ball to roomb. Only ball2 has that goal; the order tries ball1 first, which ends in an open state.
 PROGRAM = f"""(:program (:entry carry) (:module (:symbol carry) (:arguments) (:registers (:concept selected))
   (:entry choose) (:memory choose pick move drop done)
   (:features
-    (:concept (:symbol any) (:expression (c_top)))
-    (:concept (:symbol located) (:expression (c_some (r_atomic_state "at") (c_top))))
-    (:concept (:symbol selected_ball) (:expression (c_register selected)))
-    (:concept (:symbol free_gripper) (:expression (c_atomic_state "free")))
-    (:concept (:symbol here) (:expression (c_atomic_state "at-robby")))
-    (:concept (:symbol there) (:expression (c_and (c_atomic_state "room") (c_not (c_atomic_state "at-robby")))))
+    (:relation (:symbol any) (:expression (c_top)))
+    (:relation (:symbol located) (:expression (c_some (r_atomic_state "at") (c_top))))
+    (:relation (:symbol selected_ball) (:expression (c_register selected)))
+    (:relation (:symbol free_gripper) (:expression (c_atomic_state "free")))
+    (:relation (:symbol here) (:expression (c_atomic_state "at-robby")))
+    (:relation (:symbol there) (:expression (c_and (c_atomic_state "room") (c_not (c_atomic_state "at-robby")))))
     (:boolean (:symbol selected_has_goal)
       (:expression (b_nonempty (c_and (c_register selected) (c_some (r_atomic_goal "at" true) (c_top))))))
     (:numerical (:symbol num_located) (:expression (n_count (c_some (r_atomic_state "at") (c_top))))))
@@ -159,10 +159,10 @@ def test_search_from_a_start_state_continues_from_a_proof_graph_vertex(
 def test_standalone_expressions_reference_registers_by_name(gripper_parser: Parser) -> None:
     domain, program = _carry_program(gripper_parser)
     module = program.entry_mod()
-    concept = features.dl.parse_concept("(c_register selected)", gripper_parser.domain(), module, domain.policy_repository)
+    concept = description_logic.adaptors.parse_concept("(c_register selected)", gripper_parser.domain(), module, domain.policy_repository)
     assert "selected" in str(concept)
     with pytest.raises(UndefinedSymbolError, match="missing"):
-        features.dl.parse_concept("(c_register missing)", gripper_parser.domain(), module, domain.policy_repository)
+        description_logic.adaptors.parse_concept("(c_register missing)", gripper_parser.domain(), module, domain.policy_repository)
 
 
 def test_validate_executes_and_proves_every_task(session: Session) -> None:

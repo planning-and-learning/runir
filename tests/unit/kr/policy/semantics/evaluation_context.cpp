@@ -2,10 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 #include <concepts>
-#include <runir/kr/relational/syntax/query_repository.hpp>
-#include <runir/kr/dl/semantics/denotation_repository.hpp>
-#include <runir/kr/dl/semantics/evaluation_policy.hpp>
-#include <runir/kr/dl/semantics/evaluation_storage.hpp>
+#include <runir/kr/relational/syntax/repository.hpp>
+#include <runir/kr/description_logic/semantics/denotation_repository.hpp>
+#include <runir/kr/description_logic/semantics/evaluation_policy.hpp>
+#include <runir/kr/description_logic/semantics/evaluation_storage.hpp>
+#include <runir/kr/datalog/adaptors/semantics/evaluation.hpp>
+#include <runir/kr/measures/adaptors/semantics/evaluation.hpp>
+#include <runir/kr/relational/adaptors/semantics/evaluation.hpp>
+#include <runir/kr/indexicals/adaptors/semantics/evaluation.hpp>
 #include <runir/kr/features/semantics/state_evaluation_context.hpp>
 #include <runir/kr/policy/semantics/compatibility.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
@@ -21,34 +25,43 @@ namespace
 template<tyr::TaskKind Kind>
 constexpr bool mapped_context()
 {
-    using StateContext = kr::dl::semantics::StateEvaluationContext<Kind>;
+    using DescriptionLogicContext = kr::description_logic::semantics::StateEvaluationContext<Kind>;
+    using RelationalContext = kr::relational::adaptors::Context<Kind>;
+    using StateContext = kr::features::StateContext<Kind,
+                                                    kr::indexicals::adaptors::Context,
+                                                    DescriptionLogicContext,
+                                                    RelationalContext,
+                                                    kr::datalog::adaptors::Context,
+                                                    kr::measures::adaptors::Context,
+                                                    kr::arithmetic::adaptors::Context,
+                                                    kr::propositional::adaptors::Context<Kind>>;
     using Context = kr::policy::TransitionEvaluationContext<Kind, StateContext, StateContext>;
-    using ResultContext = decltype(std::declval<const StateContext&>().for_result(false));
-    using ChildContext = decltype(std::declval<const StateContext&>().child_context());
+    using ResultContext = decltype(std::declval<const DescriptionLogicContext&>().for_result(false));
+    using ChildContext = decltype(std::declval<const DescriptionLogicContext&>().child_context());
     return kr::policy::TransitionEvaluationContextConcept<Context, Kind> && kr::features::StateEvaluationContextConcept<StateContext, Kind>
            && std::same_as<decltype(std::declval<Context&>().source_context()), StateContext&>
            && std::same_as<decltype(std::declval<Context&>().target_context()), StateContext&>
-           && kr::dl::semantics::StateEvaluationContextConcept<StateContext&, Kind> && kr::dl::semantics::StateEvaluationContextConcept<ResultContext, Kind>
-           && kr::dl::semantics::StateEvaluationContextConcept<ChildContext, Kind>
-           && (std::same_as<ResultContext, StateContext> && std::same_as<ChildContext, StateContext>);
+           && kr::description_logic::semantics::StateEvaluationContextConcept<DescriptionLogicContext&, Kind> && kr::description_logic::semantics::StateEvaluationContextConcept<ResultContext, Kind>
+           && kr::description_logic::semantics::StateEvaluationContextConcept<ChildContext, Kind>
+           && (std::same_as<ResultContext, DescriptionLogicContext> && std::same_as<ChildContext, DescriptionLogicContext>);
 }
 
 static_assert(mapped_context<tyr::GroundTag>());
 static_assert(mapped_context<tyr::LiftedTag>());
 
-static_assert(kr::dl::semantics::EvaluationPolicyConcept<kr::dl::semantics::FullEvaluationPolicy<tyr::GroundTag>, tyr::GroundTag>);
-static_assert(kr::dl::semantics::EvaluationPolicyConcept<kr::dl::semantics::FullEvaluationPolicy<tyr::LiftedTag>, tyr::LiftedTag>);
-static_assert(kr::dl::semantics::EvaluationPolicyConcept<kr::dl::semantics::DeltaEvaluationPolicy<tyr::GroundTag>, tyr::GroundTag>);
-static_assert(kr::dl::semantics::EvaluationPolicyConcept<kr::dl::semantics::DeltaEvaluationPolicy<tyr::LiftedTag>, tyr::LiftedTag>);
-static_assert(!kr::dl::semantics::EvaluationPolicyConcept<kr::dl::semantics::FullEvaluationPolicy<tyr::GroundTag>, tyr::LiftedTag>);
+static_assert(kr::description_logic::semantics::EvaluationPolicyConcept<kr::description_logic::semantics::FullEvaluationPolicy<tyr::GroundTag>, tyr::GroundTag>);
+static_assert(kr::description_logic::semantics::EvaluationPolicyConcept<kr::description_logic::semantics::FullEvaluationPolicy<tyr::LiftedTag>, tyr::LiftedTag>);
+static_assert(kr::description_logic::semantics::EvaluationPolicyConcept<kr::description_logic::semantics::DeltaEvaluationPolicy<tyr::GroundTag>, tyr::GroundTag>);
+static_assert(kr::description_logic::semantics::EvaluationPolicyConcept<kr::description_logic::semantics::DeltaEvaluationPolicy<tyr::LiftedTag>, tyr::LiftedTag>);
+static_assert(!kr::description_logic::semantics::EvaluationPolicyConcept<kr::description_logic::semantics::FullEvaluationPolicy<tyr::GroundTag>, tyr::LiftedTag>);
 
-struct InvalidTargetPolicy : kr::dl::semantics::FullEvaluationPolicy<tyr::GroundTag>
+struct InvalidTargetPolicy : kr::description_logic::semantics::FullEvaluationPolicy<tyr::GroundTag>
 {
     using FullEvaluationPolicy::FullEvaluationPolicy;
-    int make_target_context(kr::dl::semantics::StateEvaluationContext<tyr::GroundTag>);
+    int make_target_context(kr::description_logic::semantics::StateEvaluationContext<tyr::GroundTag>);
 };
 
-static_assert(!kr::dl::semantics::EvaluationPolicyConcept<InvalidTargetPolicy, tyr::GroundTag>);
+static_assert(!kr::description_logic::semantics::EvaluationPolicyConcept<InvalidTargetPolicy, tyr::GroundTag>);
 
 template<typename ConceptResult, typename RoleResult>
 struct ResultContext
@@ -56,41 +69,39 @@ struct ResultContext
 };
 
 template<tyr::TaskKind Kind, typename ConceptResult, typename RoleResult>
-ConceptResult evaluate(kr::dl::ConstructorView<kr::dl::ConceptTag>, ResultContext<ConceptResult, RoleResult>&);
+ConceptResult evaluate(kr::description_logic::ConstructorView<kr::description_logic::ConceptTag>, ResultContext<ConceptResult, RoleResult>&);
 template<tyr::TaskKind Kind, typename ConceptResult, typename RoleResult>
-RoleResult evaluate(kr::dl::ConstructorView<kr::dl::RoleTag>, ResultContext<ConceptResult, RoleResult>&);
-template<tyr::TaskKind Kind, kr::dl::BooleanOrNumericalTag Category, typename ConceptResult, typename RoleResult>
-kr::dl::semantics::DenotationView<Category> evaluate(kr::dl::ConstructorView<Category>, ResultContext<ConceptResult, RoleResult>&);
-template<tyr::TaskKind Kind, typename ConceptResult, typename RoleResult>
-kr::dl::semantics::QueryDenotationView evaluate(kr::dl::QueryView<>, ResultContext<ConceptResult, RoleResult>&);
+RoleResult evaluate(kr::description_logic::ConstructorView<kr::description_logic::RoleTag>, ResultContext<ConceptResult, RoleResult>&);
+template<tyr::TaskKind Kind, kr::description_logic::BooleanOrNumericalTag Category, typename ConceptResult, typename RoleResult>
+kr::description_logic::semantics::DenotationView<Category> evaluate(kr::description_logic::ConstructorView<Category>, ResultContext<ConceptResult, RoleResult>&);
 
-using ConceptResult = kr::dl::semantics::DenotationView<kr::dl::ConceptTag>;
-using RoleResult = kr::dl::semantics::DenotationView<kr::dl::RoleTag>;
-static_assert(kr::dl::semantics::EvaluationContextConcept<ResultContext<ConceptResult, RoleResult>, tyr::GroundTag>);
-static_assert(!kr::dl::semantics::EvaluationContextConcept<ResultContext<int, RoleResult>, tyr::GroundTag>);
-static_assert(!kr::dl::semantics::EvaluationContextConcept<ResultContext<RoleResult, ConceptResult>, tyr::GroundTag>);
+using ConceptResult = kr::description_logic::semantics::DenotationView<kr::description_logic::ConceptTag>;
+using RoleResult = kr::description_logic::semantics::DenotationView<kr::description_logic::RoleTag>;
+static_assert(kr::description_logic::semantics::EvaluationContextConcept<ResultContext<ConceptResult, RoleResult>, tyr::GroundTag>);
+static_assert(!kr::description_logic::semantics::EvaluationContextConcept<ResultContext<int, RoleResult>, tyr::GroundTag>);
+static_assert(!kr::description_logic::semantics::EvaluationContextConcept<ResultContext<RoleResult, ConceptResult>, tyr::GroundTag>);
 
-template<kr::dl::CategoryTag Category>
+template<kr::description_logic::ValueCategoryTag Category>
 constexpr bool denotation_views()
 {
-    return kr::dl::semantics::DenotationViewConcept<kr::dl::semantics::DenotationView<Category>, Category>
-           && kr::dl::semantics::DenotationViewConcept<const kr::dl::semantics::DenotationBuilderView<Category>&, Category>
-           && !kr::dl::semantics::DenotationViewConcept<int, Category>;
+    return kr::description_logic::semantics::DenotationViewConcept<kr::description_logic::semantics::DenotationView<Category>, Category>
+           && kr::description_logic::semantics::DenotationViewConcept<const kr::description_logic::semantics::DenotationBuilderView<Category>&, Category>
+           && !kr::description_logic::semantics::DenotationViewConcept<int, Category>;
 }
 
-static_assert(denotation_views<kr::dl::BooleanTag>());
-static_assert(denotation_views<kr::dl::NumericalTag>());
-static_assert(denotation_views<kr::dl::ConceptTag>());
-static_assert(denotation_views<kr::dl::RoleTag>());
+static_assert(denotation_views<kr::description_logic::BooleanTag>());
+static_assert(denotation_views<kr::description_logic::NumericalTag>());
+static_assert(denotation_views<kr::description_logic::ConceptTag>());
+static_assert(denotation_views<kr::description_logic::RoleTag>());
 
 template<tyr::TaskKind Kind>
 constexpr bool evaluation_policies_accept_borrowed_states()
 {
-    using Inputs = kr::dl::semantics::StateEvaluationContext<Kind, tyr::planning::StateBuilderView<Kind>>;
-    return kr::dl::semantics::EvaluationPolicyConcept<kr::dl::semantics::FullEvaluationPolicy<Kind>, Kind>
-           && kr::dl::semantics::EvaluationPolicyConcept<kr::dl::semantics::DeltaEvaluationPolicy<Kind>, Kind>
-           && kr::dl::semantics::EvaluationContextConcept<Inputs, Kind>
-           && kr::dl::semantics::EvaluationContextConcept<kr::dl::semantics::incremental::StateEvaluation<Kind, Inputs>, Kind>;
+    using Inputs = kr::description_logic::semantics::StateEvaluationContext<Kind>;
+    return kr::description_logic::semantics::EvaluationPolicyConcept<kr::description_logic::semantics::FullEvaluationPolicy<Kind>, Kind>
+           && kr::description_logic::semantics::EvaluationPolicyConcept<kr::description_logic::semantics::DeltaEvaluationPolicy<Kind>, Kind>
+           && kr::description_logic::semantics::EvaluationContextConcept<Inputs, Kind>
+           && kr::description_logic::semantics::EvaluationContextConcept<kr::description_logic::semantics::incremental::StateEvaluation<Kind, Inputs>, Kind>;
 }
 
 static_assert(evaluation_policies_accept_borrowed_states<tyr::GroundTag>());
@@ -102,7 +113,15 @@ struct NameOnlyContext
     void target_state() const;
 };
 
-using ExtStateContext = kr::dl::semantics::StateEvaluationContext<tyr::GroundTag>;
+using ExtStateContext =
+    kr::features::StateContext<tyr::GroundTag,
+                               kr::indexicals::adaptors::Context,
+                               kr::description_logic::semantics::StateEvaluationContext<tyr::GroundTag>,
+                               kr::relational::adaptors::Context<tyr::GroundTag>,
+                               kr::datalog::adaptors::Context,
+                               kr::measures::adaptors::Context,
+                               kr::arithmetic::adaptors::Context,
+                               kr::propositional::adaptors::Context<tyr::GroundTag>>;
 using ExtContext = kr::policy::TransitionEvaluationContext<tyr::GroundTag, ExtStateContext, ExtStateContext>;
 
 // The returned resources identify the task kind.
@@ -121,18 +140,18 @@ using PolicyResourceContext = ResourceContext;
 static_assert(kr::policy::TransitionEvaluationContextConcept<PolicyResourceContext, tyr::GroundTag>);
 static_assert(!kr::policy::TransitionEvaluationContextConcept<PolicyResourceContext, tyr::LiftedTag>);
 
-static_assert(kr::dl::semantics::StateEvaluationContextConcept<ExtStateContext, tyr::GroundTag>);
-static_assert(!kr::dl::semantics::StateEvaluationContextConcept<ExtStateContext, tyr::LiftedTag>);
-static_assert(!kr::dl::semantics::StateEvaluationContextConcept<const ExtStateContext&, tyr::GroundTag>);
-static_assert(!kr::dl::semantics::StateEvaluationContextConcept<ExtStateContext, int>);
-static_assert(!kr::dl::semantics::StateEvaluationContextConcept<NameOnlyContext, tyr::GroundTag>);
+static_assert(kr::features::StateEvaluationContextConcept<ExtStateContext, tyr::GroundTag>);
+static_assert(!kr::features::StateEvaluationContextConcept<ExtStateContext, tyr::LiftedTag>);
+static_assert(!kr::features::StateEvaluationContextConcept<const ExtStateContext&, tyr::GroundTag>);
+static_assert(!kr::features::StateEvaluationContextConcept<ExtStateContext, int>);
+static_assert(!kr::features::StateEvaluationContextConcept<NameOnlyContext, tyr::GroundTag>);
 
 static_assert(kr::policy::TransitionEvaluationContextConcept<ExtContext, tyr::GroundTag>);
 static_assert(!kr::policy::TransitionEvaluationContextConcept<ExtContext, tyr::LiftedTag>);
 
-using Condition = urd::index<kr::policy::ConcreteCondition<kr::dl::BooleanTag, kr::policy::Positive>>;
+using Condition = urd::index<kr::policy::ConcreteCondition<kr::description_logic::BooleanTag, kr::policy::Positive>>;
 using ExtCondition = urd::index_view<typename Condition::element_type, kr::policy::Repository>;
-using ExtEffect = urd::index_view<kr::policy::ConcreteEffect<kr::dl::BooleanTag, kr::policy::Positive>, kr::policy::Repository>;
+using ExtEffect = urd::index_view<kr::policy::ConcreteEffect<kr::description_logic::BooleanTag, kr::policy::Positive>, kr::policy::Repository>;
 
 using kr::policy::is_compatible_with;
 

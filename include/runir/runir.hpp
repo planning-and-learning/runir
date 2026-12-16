@@ -7,7 +7,7 @@
 #include "runir/datasets/datasets.hpp"
 #include "runir/datasets/graph_types.hpp"
 #include "runir/kr/declarations.hpp"
-#include "runir/kr/dl.hpp"
+#include "runir/kr/description_logic.hpp"
 #include "runir/kr/errors.hpp"
 #include "runir/kr/policy.hpp"
 #include "runir/kr/task_context.hpp"

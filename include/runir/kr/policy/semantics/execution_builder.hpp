@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_POLICY_SEMANTICS_EXECUTION_BUILDER_HPP_
 #define RUNIR_KR_POLICY_SEMANTICS_EXECUTION_BUILDER_HPP_
 
-#include "runir/kr/dl/semantics/declarations.hpp"
-#include "runir/kr/dl/semantics/denotation_repository.hpp"
+#include "runir/kr/description_logic/semantics/declarations.hpp"
+#include "runir/kr/description_logic/semantics/denotation_repository.hpp"
 #include "runir/kr/policy/semantics/control_repository.hpp"
 #include "runir/kr/policy/semantics/control_view.hpp"
 #include "runir/kr/policy/semantics/execution_data.hpp"
@@ -33,8 +33,8 @@ struct builder<runir::kr::policy::ModuleState, C>
     urd::key<runir::kr::policy::ModuleState> index;
     urd::child<runir::kr::policy::Module, ::runir::kr::policy::Repository> mod;
     urd::child<runir::kr::policy::MemoryState, ::runir::kr::policy::Repository> memory_state;
-    urd::child<runir::kr::dl::semantics::RegisterValues, ::runir::kr::dl::semantics::DenotationRepository> registers;
-    urd::child<runir::kr::dl::semantics::CallArguments, ::runir::kr::dl::semantics::DenotationRepository> arguments;
+    urd::child<runir::kr::description_logic::semantics::RegisterValues, ::runir::kr::description_logic::semantics::DenotationRepository> registers;
+    urd::child<runir::kr::description_logic::semantics::CallArguments, ::runir::kr::description_logic::semantics::DenotationRepository> arguments;
     urd::child<runir::kr::policy::Histories, C> histories;
 
     static constexpr auto fields() noexcept
@@ -52,7 +52,7 @@ template<typename C>
 struct builder<runir::kr::policy::Histories, C>
 {
     urd::key<runir::kr::policy::Histories> index;
-    urd::Store<urd::sequence<urd::child<runir::kr::dl::semantics::Denotation<runir::kr::dl::ConceptTag>, ::runir::kr::dl::semantics::DenotationRepository>>>
+    urd::Store<urd::sequence<urd::child<runir::kr::description_logic::semantics::Denotation<runir::kr::description_logic::ConceptTag>, ::runir::kr::description_logic::semantics::DenotationRepository>>>
         concepts;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"concepts", &builder::concepts>> {}; }
@@ -65,7 +65,7 @@ struct builder<runir::kr::policy::CallStack, C>
     urd::key<runir::kr::policy::CallStack> index;
     urd::child<runir::kr::policy::ModuleState, C> module_state;
     urd::child<runir::kr::policy::Rule<runir::kr::policy::CallTag>, ::runir::kr::policy::Repository> rule;
-    urd::child<runir::kr::dl::semantics::CallArguments, ::runir::kr::dl::semantics::DenotationRepository> values;
+    urd::child<runir::kr::description_logic::semantics::CallArguments, ::runir::kr::description_logic::semantics::DenotationRepository> values;
     std::optional<urd::child<runir::kr::policy::CallStack, C>> caller;
 
     static constexpr auto fields() noexcept

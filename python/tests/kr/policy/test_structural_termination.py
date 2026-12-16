@@ -9,19 +9,16 @@ import pytest
 from fixture_utils import read_fixture
 from pytyr.formalism import PlanningDomain
 
-from pyrunir.kr.dl import ConstructorRepository as DlRepository
 from pyrunir.kr import policy
 from pyrunir.kr.policy import IncompleteStructuralTerminationStatus
 
-TERMINATING_MODULE = read_fixture("kr/policy/dl/terminating.module")
-NON_TERMINATING_MODULE = read_fixture("kr/policy/dl/non_terminating.module")
-SEPARATED_BOOLEAN_RULES_MODULE = read_fixture("kr/policy/dl/separated_boolean.module")
-PROJECTED_COMPONENTS_MODULE = read_fixture("kr/policy/dl/projected_components.module")
+TERMINATING_MODULE = read_fixture("kr/policy/description_logic/terminating.module")
+NON_TERMINATING_MODULE = read_fixture("kr/policy/description_logic/non_terminating.module")
+SEPARATED_BOOLEAN_RULES_MODULE = read_fixture("kr/policy/description_logic/separated_boolean.module")
+PROJECTED_COMPONENTS_MODULE = read_fixture("kr/policy/description_logic/projected_components.module")
 
 
-def _repository(planning_domain: PlanningDomain) -> policy.Repository:
-    dl_repository = DlRepository(planning_domain)
-    return policy.Repository(dl_repository)
+def _repository(planning_domain: PlanningDomain) -> policy.Repository:    return policy.Repository(planning_domain)
 
 
 @pytest.mark.parametrize("vertex_property", [False, True])
@@ -342,7 +339,7 @@ def test_policy_incomplete_structural_termination_uses_memory_components(gripper
 def test_policy_incomplete_structural_termination_accepts_program(gripper_planning_domain: PlanningDomain) -> None:
     repository = _repository(gripper_planning_domain)
     program = policy.parse_program(
-        read_fixture("kr/policy/dl/non_terminating.program"), gripper_planning_domain, repository
+        read_fixture("kr/policy/description_logic/non_terminating.program"), gripper_planning_domain, repository
     )
 
     result = policy.incomplete_structural_termination(program)

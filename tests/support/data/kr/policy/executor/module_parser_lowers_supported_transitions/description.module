@@ -9,13 +9,13 @@
     (:entry m0)
     (:memory m0 m1 m2)
     (:features
-        (:concept
+        (:relation
             (:symbol B)
             (:expression
                 (c_top)
             )
         )
-        (:concept
+        (:relation
             (:symbol C0)
             (:expression
                 (c_register r0)
@@ -48,7 +48,7 @@
                     (:conditions
                         (greater_zero N)
                     )
-                    (:concept B)
+                    (:relation B)
                     (:register
                         (:concept r0)
                     )

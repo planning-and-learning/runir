@@ -13,7 +13,7 @@
                 (:target-memory m1)
                 (:load
                     (:conditions)
-                    (:concept {feature})
+                    (:relation {feature})
                     (:register (:concept r0))
                 )
             )

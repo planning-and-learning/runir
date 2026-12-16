@@ -30,8 +30,7 @@ from pyrunir.kr import (
     SemanticError,
     UndefinedSymbolError,
 )
-from pyrunir.kr.dl import ConstructorRepository as DlRepository
-from pyrunir.kr.dl.semantics import CallArguments, RegisterValues
+from pyrunir.kr.description_logic.semantics import CallArguments, RegisterValues
 from pyrunir.kr import policy
 from pyrunir.kr.policy import ProofStatus
 from pyrunir.kr.classifier import parse_classifier
@@ -50,8 +49,7 @@ class ExecutionFixture(TypedDict):
 
 class ModuleFactoryFixture(TypedDict):
     name: str
-    concept_features: int
-    role_features: int
+    relation_features: int
     boolean_features: int
     numerical_features: int
     transitions: int
@@ -66,7 +64,7 @@ class ProgramFactoryFixture(TypedDict):
 
 _EXECUTION_SUITE = load_fixture("kr/policy/execution.json")
 EXECUTION_CASES = cast("list[ExecutionFixture]", _EXECUTION_SUITE["cases"])
-_MODULE_FACTORY_SUITE = load_fixture("kr/policy/dl/module_factory.json")
+_MODULE_FACTORY_SUITE = load_fixture("kr/policy/description_logic/module_factory.json")
 MODULE_FACTORY_CASES = cast("list[ModuleFactoryFixture]", _MODULE_FACTORY_SUITE["modules"])
 PROGRAM_FACTORY_CASE = cast("ProgramFactoryFixture", _MODULE_FACTORY_SUITE["program"])
 _FORMATTER_FRAGMENTS = load_fixture("kr/policy/formatter_fragments.json")
@@ -108,9 +106,9 @@ def _terminating_context_and_program() -> tuple[GroundTaskContext, PlanningDomai
       (:module (:symbol main) (:arguments) (:registers)
         (:entry m0) (:memory m0 m1 m2)
         (:features
-          (:concept (:symbol here) (:expression (c_atomic_state "at")))
-          (:concept (:symbol good) (:expression (c_and (c_atomic_state "candidate") (c_not (c_atomic_state "bad")))))
-          (:concept (:symbol goal) (:expression (c_atomic_goal "at" true))))
+          (:relation (:symbol here) (:expression (c_atomic_state "at")))
+          (:relation (:symbol good) (:expression (c_and (c_atomic_state "candidate") (c_not (c_atomic_state "bad")))))
+          (:relation (:symbol goal) (:expression (c_atomic_goal "at" true))))
         (:rules
           (:rule (:symbol first) (:expression (:source-memory m0) (:target-memory m1)
             (:do (:conditions) (:action "move") (:arguments here good) (:effects))))
@@ -123,9 +121,7 @@ def _terminating_context_and_program() -> tuple[GroundTaskContext, PlanningDomai
 
 
 def _repositories() -> tuple[PlanningDomain, policy.Repository]:
-    planning_domain = Parser(_blocksworld_data_dir() / "domain.pddl", ParserOptions()).domain()
-    dl_repository = DlRepository(planning_domain)
-    repository = policy.Repository(dl_repository)
+    planning_domain = Parser(_blocksworld_data_dir() / "domain.pddl", ParserOptions()).domain()    repository = policy.Repository(planning_domain)
     return planning_domain, repository
 
 
@@ -154,24 +150,21 @@ def test_paper_module_factory_descriptions_parse_and_format_round_trip() -> None
     assert [module.symbol().name() for module in modules] == [case["name"] for case in MODULE_FACTORY_CASES]
     assert len(modules) == len(MODULE_FACTORY_CASES)
     for module, case in zip(modules, MODULE_FACTORY_CASES, strict=True):
-        assert len(module.concept_features()) == case["concept_features"]
-        assert len(module.role_features()) == case["role_features"]
+        assert len(module.relation_features()) == case["relation_features"]
         assert len(module.boolean_features()) == case["boolean_features"]
         assert len(module.numerical_features()) == case["numerical_features"]
         assert len(module.memory_transitions()) == case["transitions"]
         assert module.syntactic_complexity() == case["syntactic_complexity"]
     assert "(:symbol blocks)" in str(modules[3])
     for feature in (
-        next(feature for module in modules for feature in module.concept_features()),
-        next(feature for module in modules for feature in module.role_features()),
+        next(feature for module in modules for feature in module.relation_features()),
         next(feature for module in modules for feature in module.boolean_features()),
         next(feature for module in modules for feature in module.numerical_features()),
     ):
         assert feature.syntactic_complexity() == feature.variant().syntactic_complexity()
     for module in modules:
         feature_groups = (
-            module.concept_features(),
-            module.role_features(),
+            module.relation_features(),
             module.boolean_features(),
             module.numerical_features(),
         )
@@ -186,7 +179,7 @@ def test_paper_module_factory_descriptions_parse_and_format_round_trip() -> None
     assert isinstance(first_rule, (policy.RuleLoadConcept, policy.RuleLoadRole))
     assert first_rule.source() is not None
     assert first_rule.target() is not None
-    assert first_rule.feature().variant().symbol() == "L_load"
+    assert first_rule.feature().symbol() == "L_load"
 
     created_modules = policy.ModuleFactory.create_bonet_et_al_icaps2024_modules(planning_domain, repository)
     assert [module.symbol().name() for module in created_modules] == [case["name"] for case in MODULE_FACTORY_CASES]
@@ -208,7 +201,7 @@ def test_paper_module_factory_descriptions_parse_and_format_round_trip() -> None
     reparsed_on = policy.parse_module(formatted_on, planning_domain, repository)
 
     assert reparsed_on.symbol().name() == "on"
-    assert len(reparsed_on.concept_features()) == len(modules[0].concept_features())
+    assert len(reparsed_on.relation_features()) == len(modules[0].relation_features())
     assert len(reparsed_on.boolean_features()) == len(modules[0].boolean_features())
     assert str(reparsed_on) == formatted_on
 
@@ -238,10 +231,10 @@ def test_program_parser_reports_x3_syntax_position() -> None:
     assert raised.value.diagnostic.notes[0].message == "program starts here"
 
 
-def test_module_parser_composes_dl_grammar_and_reports_symbolic_reference_position() -> None:
+def test_module_parser_composes_description_logic_grammar_and_reports_symbolic_reference_position() -> None:
     planning_domain, repository = _repositories()
     source = read_fixture(
-        "kr/policy/python/module_parser_composes_dl_grammar_and_reports_symbolic_reference_position/source.module"
+        "kr/policy/python/module_parser_composes_description_logic_grammar_and_reports_symbolic_reference_position/source.module"
     )
 
     with pytest.raises(UndefinedSymbolError, match=r"Undefined concept argument: missing") as raised:
@@ -260,7 +253,7 @@ def test_module_parser_reports_malformed_nested_constructor_position() -> None:
     _assert_diagnostic_at(raised.value, source, "(not_a_constructor)")
 
 
-def test_load_rules_require_named_features_of_the_matching_category() -> None:
+def test_load_rules_require_named_features_of_the_matching_arity() -> None:
     planning_domain, repository = _repositories()
 
     def module(features: str, feature: str) -> str:
@@ -273,10 +266,10 @@ def test_load_rules_require_named_features_of_the_matching_category() -> None:
         policy.parse_module(inline, planning_domain, repository)
     _assert_diagnostic_at(inline_error.value, inline, "(c_top)")
 
-    wrong_category = module("(:role (:symbol shared) (:expression (r_universal)))", "shared ")
-    with pytest.raises(UndefinedSymbolError, match=r"Undefined feature: shared") as category_error:
-        policy.parse_module(wrong_category, planning_domain, repository)
-    _assert_diagnostic_at(category_error.value, wrong_category, "shared )")
+    wrong_arity = module("(:relation (:symbol shared) (:expression (r_universal)))", "shared ")
+    with pytest.raises(ArityMismatchError, match=r"relation feature shared") as arity_error:
+        policy.parse_module(wrong_arity, planning_domain, repository)
+    _assert_diagnostic_at(arity_error.value, wrong_arity, "shared )")
 
 
 @pytest.mark.parametrize("category", ["concept", "role"])
@@ -395,7 +388,7 @@ def test_terminating_program_executes_and_proves_from_python() -> None:
     assert search_result.plan.length() == 2
     assert search_result.statistics.choice_depth == 0
 
-    classifier_dl_repository = task_context.domain_context.policy_repository.dl_repository()
+    classifier_description_logic_repository = task_context.domain_context.policy_repository.features_repository().description_logic_repository()
     classifier_repository = task_context.domain_context.policy_repository
     classifier = parse_classifier(read_fixture("kr/classifier/always.classifier"), planning_domain, classifier_repository)
     classified_options = policy.GroundProgramSearchOptions()
@@ -405,7 +398,7 @@ def test_terminating_program_executes_and_proves_from_python() -> None:
     lifted_options.classifier = classifier
     assert lifted_options.classifier.index() == classifier.index()
 
-    del classifier, classifier_repository, classifier_dl_repository
+    del classifier, classifier_repository, classifier_description_logic_repository
     gc.collect()
     classified_result = policy.find_ground_solution(task_context, program, classified_options)
     assert classified_result.status == ProofStatus.FAILURE
@@ -514,7 +507,7 @@ def test_lifted_executor_binding_reports_failure_status() -> None:
     lifted_task = Task(planning_task)
     search_context = LiftedTaskSearchContext(lifted_task, execution_context)
     task_context = LiftedTaskContext(DomainContext(planning_domain), search_context)
-    _dl_repository = task_context.domain_context.policy_repository.dl_repository()
+    _description_logic_repository = task_context.domain_context.policy_repository.features_repository().description_logic_repository()
     repository = task_context.domain_context.policy_repository
 
     program = policy.parse_program(read_fixture("kr/policy/execution/empty.program"), planning_domain, repository)
@@ -682,7 +675,7 @@ def test_successor_callbacks_stop_and_own_their_native_steps(kind: str) -> None:
 
 def test_ground_execution_views_own_their_task_and_program_contexts() -> None:
     task_context, planning_domain, _ground_task = _ground_context_and_domain()
-    dl_repository = task_context.domain_context.policy_repository.dl_repository()
+    description_logic_repository = task_context.domain_context.policy_repository.features_repository().description_logic_repository()
     repository = task_context.domain_context.policy_repository
     program = policy.ModuleFactory.create_bonet_et_al_icaps2024_program(planning_domain, repository)
 
@@ -709,7 +702,7 @@ def test_ground_execution_views_own_their_task_and_program_contexts() -> None:
     assert isinstance(steps[0], policy.GroundProgramExecutionStep)
     target = steps[0].target
 
-    del steps, duplicate_initial, initial, expander, program, repository, dl_repository, task_context
+    del steps, duplicate_initial, initial, expander, program, repository, description_logic_repository, task_context
     gc.collect()
 
     assert target.state() is not None
@@ -725,7 +718,7 @@ def test_lifted_execution_views_and_proof_labels_survive_owner_destruction(mode:
     lifted_task = Task(planning_task)
     search_context = LiftedTaskSearchContext(lifted_task, execution_context)
     task_context = LiftedTaskContext(DomainContext(planning_domain), search_context)
-    dl_repository = task_context.domain_context.policy_repository.dl_repository()
+    description_logic_repository = task_context.domain_context.policy_repository.features_repository().description_logic_repository()
     repository = task_context.domain_context.policy_repository
     program = policy.parse_program(read_fixture("kr/policy/execution/empty.program"), planning_domain, repository)
 
@@ -745,7 +738,7 @@ def test_lifted_execution_views_and_proof_labels_survive_owner_destruction(mode:
     label = result.graph.vertex_value(vertex)
     assert isinstance(label, policy.ProgramProofVertexLabelLiftedData)
 
-    del result, expander, initial, program, repository, dl_repository, task_context, search_context, lifted_task
+    del result, expander, initial, program, repository, description_logic_repository, task_context, search_context, lifted_task
     gc.collect()
 
     assert label.program_state.state() is not None

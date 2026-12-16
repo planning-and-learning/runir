@@ -10,10 +10,11 @@ from pytyr.formalism import PlanningDomain
 
 from pyrunir.datasets import GroundTaskSearchContext
 from pyrunir.kr import DomainContext, GroundTaskContext, SemanticError, policy
-from pyrunir.kr.dl import semantics
+from pyrunir.kr.description_logic import semantics
 from pyrunir.kr.classifier import classify
-from pyrunir.kr.features import FeatureBoolean
-from pyrunir.kr.features.dl import ConcreteFeatureBoolean
+from pyrunir.kr.features import FeatureBoolean, GroundStateContext
+from pyrunir.kr.description_logic.adaptors import ConcreteFeatureBoolean
+from pyrunir.kr.measures.adaptors import MeasureFeatureBoolean
 from pyrunir.kr.classifier import parse_classifier
 
 
@@ -45,9 +46,8 @@ def test_classifier_fixture(
         for feature in classifier.features():
             assert isinstance(feature, FeatureBoolean)
             concrete = feature.variant()
-            assert isinstance(concrete, ConcreteFeatureBoolean)
-            assert feature.variant().feature() == concrete.feature()
-            assert feature.variant().symbol() == concrete.symbol()
+            # The fixtures' features are b_nonempty (a measure) or a DL expression over it.
+            assert isinstance(concrete, (ConcreteFeatureBoolean, MeasureFeatureBoolean))
         for clause in classifier.clauses():
             for literal in clause.literals():
                 assert isinstance(literal.feature(), FeatureBoolean)
@@ -68,8 +68,8 @@ def test_classifier_and_features_use_the_context_cache(
     domain = DomainContext(gripper_planning_domain)
     task = GroundTaskContext(domain, ground_gripper_search_context)
     state = ground_gripper_search_context.state_repository.initial_state(ground_gripper_search_context.axiom_evaluator)
-    storage = semantics.EvaluationStorage(task.dl_denotation_repository)
-    context = semantics.GroundStateEvaluationContext(state, task.dl_builder, storage)
+    storage = semantics.EvaluationStorage(task.description_logic_denotation_repository)
+    context = GroundStateContext(semantics.GroundStateEvaluationContext(state, task.description_logic_builder, storage))
     classifier = parse_classifier(
         read_fixture("kr/classifier/always.classifier"), gripper_planning_domain, domain.policy_repository
     )

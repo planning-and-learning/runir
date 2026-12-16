@@ -4,7 +4,7 @@
 #ifndef PYRUNIR_KR_POLICY_PROGRAM_BINDINGS_HPP_
 #define PYRUNIR_KR_POLICY_PROGRAM_BINDINGS_HPP_
 
-#include "pyrunir/kr/dl/conversions.hpp"
+#include "pyrunir/kr/description_logic/conversions.hpp"
 #include "pyrunir/kr/policy/conversions.hpp"
 #include "pyrunir/module.hpp"
 
@@ -12,13 +12,16 @@
 #include <memory>
 #include <nanobind/stl/shared_ptr.h>
 #include <nanobind/stl/variant.h>
-#include <runir/kr/dl/syntax/repository.hpp>
+#include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/policy/syntax/formatter.hpp>
 #include <runir/kr/policy/syntax/memory_state_data.hpp>
 #include <runir/kr/policy/syntax/memory_state_view.hpp>
 #include <runir/kr/policy/syntax/module_symbol_data.hpp>
 #include <runir/kr/policy/syntax/module_symbol_view.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
+#include <tyr/formalism/planning/planning_domain.hpp>
+#include <tyr/planning/tasks/ground/task.hpp>
+#include <tyr/planning/tasks/lifted/task.hpp>
 #include <runir/kr/policy/syntax/rule_variant_data.hpp>
 #include <runir/kr/policy/syntax/rule_variant_view.hpp>
 #include <urd/python/bindings.hpp>
@@ -36,13 +39,15 @@ void bind_repository(nb::module_& /*m*/, nb::class_<Repository>& repository)
 {
     using namespace nb::literals;
     repository
-        .def(nb::new_([](runir::kr::dl::ConstructorRepositoryPtr dl_repository) { return std::make_shared<Repository>(std::move(dl_repository)); }),
-             "dl_repository"_a)
+        .def(nb::new_([](const tyr::formalism::PlanningDomain& planning_domain) { return std::make_shared<Repository>(planning_domain.repository()); }),
+             "planning_domain"_a)
+        .def(nb::new_([](const tyr::planning::Task<tyr::GroundTag>& task) { return std::make_shared<Repository>(task.repository()); }), "ground_task"_a)
+        .def(nb::new_([](const tyr::planning::Task<tyr::LiftedTag>& task) { return std::make_shared<Repository>(task.repository()); }), "lifted_task"_a)
         .def("clear", &Repository::clear)
         .def("layer", &Repository::layer)
         .def(
-            "dl_repository",
-            [](Repository& self) -> auto& { return self.template get<runir::kr::dl::ConstructorRepository>(); },
+            "features_repository",
+            [](Repository& self) -> auto& { return self.template get<runir::kr::features::Repository>(); },
             nb::rv_policy::reference_internal);
 }
 

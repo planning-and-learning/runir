@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_POLICY_SYNTAX_AST_AST_HPP_
 #define RUNIR_KR_POLICY_SYNTAX_AST_AST_HPP_
 
-#include "runir/kr/dl/declarations.hpp"
-#include "runir/kr/dl/syntax/grammar/ast/ast.hpp"
+#include "runir/kr/description_logic/declarations.hpp"
+#include "runir/kr/description_logic/syntax/grammar/ast/ast.hpp"
 #include "runir/kr/policy/declarations.hpp"
 
 #include <boost/optional.hpp>
@@ -19,7 +19,7 @@
 
 namespace runir::kr::policy::ast
 {
-using Identifier = runir::kr::dl::grammar::ast::Identifier;
+using Identifier = runir::kr::description_logic::grammar::ast::Identifier;
 
 template<typename... Alternatives>
 struct PositionedVariant : boost::spirit::x3::position_tagged, boost::spirit::x3::variant<Alternatives...>
@@ -83,72 +83,72 @@ struct Effect : boost::spirit::x3::position_tagged
     Identifier feature;
 };
 
-template<runir::kr::dl::CategoryTag Category>
+template<runir::kr::description_logic::ValueCategoryTag Category>
 struct Argument : boost::spirit::x3::position_tagged
 {
     using storage = urd::interned;
     Identifier symbol;
 };
 
-using ArgumentVariant = PositionedVariant<Argument<runir::kr::dl::ConceptTag>,
-                                          Argument<runir::kr::dl::RoleTag>,
-                                          Argument<runir::kr::dl::BooleanTag>,
-                                          Argument<runir::kr::dl::NumericalTag>>;
+using ArgumentVariant = PositionedVariant<Argument<runir::kr::description_logic::ConceptTag>,
+                                          Argument<runir::kr::description_logic::RoleTag>,
+                                          Argument<runir::kr::description_logic::BooleanTag>,
+                                          Argument<runir::kr::description_logic::NumericalTag>>;
 
-template<runir::kr::dl::CategoryTag Category>
+template<runir::kr::description_logic::ValueCategoryTag Category>
 struct Register : boost::spirit::x3::position_tagged
 {
     using storage = urd::interned;
     Identifier symbol;
 };
 
-using RegisterVariant = PositionedVariant<Register<runir::kr::dl::ConceptTag>, Register<runir::kr::dl::RoleTag>>;
+using RegisterVariant = PositionedVariant<Register<runir::kr::description_logic::ConceptTag>, Register<runir::kr::description_logic::RoleTag>>;
 
 struct SymbolExpression : boost::spirit::x3::position_tagged
 {
     Identifier symbol;
 };
 
-template<runir::kr::dl::CategoryTag Category>
+template<runir::kr::description_logic::ValueCategoryTag Category>
 struct Feature : boost::spirit::x3::position_tagged
 {
     using storage = urd::interned;
     Identifier symbol;
-    runir::kr::dl::grammar::ast::Constructor<Category> expression;
+    runir::kr::description_logic::grammar::ast::Constructor<Category> expression;
 };
 
 struct QueryFeature : boost::spirit::x3::position_tagged
 {
     Identifier symbol;
-    runir::kr::dl::grammar::ast::Query expression;
+    runir::kr::description_logic::grammar::ast::Query expression;
 };
 
-/// A feature read from a head of the module's Datalog program: a concept one is the unary head's rows, a role one the
-/// binary head's rows, a Boolean one is true iff the nullary head has its row, a numerical one is the least value of
-/// the unary head (infinity without a row).
-template<runir::kr::dl::CategoryTag Category>
+/// A feature read from a head of the module's Datalog program: a relation one is the head's rows (of the head's arity), a
+/// Boolean one is true iff the nullary head has its row, a numerical one is the least value of the unary head (infinity
+/// without a row).
+template<runir::kr::features::FeatureTag Category>
 struct HeadFeature : boost::spirit::x3::position_tagged
 {
     Identifier symbol;
     Identifier head;
 };
 
-using FeatureVariant = PositionedVariant<HeadFeature<runir::kr::dl::ConceptTag>,
-                                         Feature<runir::kr::dl::ConceptTag>,
-                                         HeadFeature<runir::kr::dl::RoleTag>,
-                                         Feature<runir::kr::dl::RoleTag>,
-                                         HeadFeature<runir::kr::dl::BooleanTag>,
-                                         Feature<runir::kr::dl::BooleanTag>,
-                                         HeadFeature<runir::kr::dl::NumericalTag>,
-                                         Feature<runir::kr::dl::NumericalTag>,
-                                         QueryFeature>;
+/// The features of a module: a relation feature's expression is a concept, a role or a query.
+using FeatureVariant = PositionedVariant<HeadFeature<runir::kr::features::RelationTag>,
+                                         Feature<runir::kr::description_logic::ConceptTag>,
+                                         Feature<runir::kr::description_logic::RoleTag>,
+                                         QueryFeature,
+                                         HeadFeature<runir::kr::description_logic::BooleanTag>,
+                                         Feature<runir::kr::description_logic::BooleanTag>,
+                                         HeadFeature<runir::kr::description_logic::NumericalTag>,
+                                         Feature<runir::kr::description_logic::NumericalTag>>;
 
 struct NamedValue : boost::spirit::x3::position_tagged
 {
     Identifier value;
 };
 
-template<runir::kr::dl::CategoryTag Category>
+template<runir::kr::description_logic::ValueCategoryTag Category>
 struct LoadRule : boost::spirit::x3::position_tagged
 {
     urd::Store<urd::sequence<Condition>> conditions;
@@ -164,7 +164,7 @@ struct OrderTerm : boost::spirit::x3::position_tagged
     Identifier feature;
 };
 
-template<runir::kr::dl::CategoryTag Category>
+template<runir::kr::description_logic::ValueCategoryTag Category>
 struct ChooseRule : boost::spirit::x3::position_tagged
 {
     urd::Store<urd::sequence<Condition>> conditions;
@@ -197,7 +197,7 @@ struct ActionRule : boost::spirit::x3::position_tagged
 {
     urd::Store<urd::sequence<Condition>> conditions;
     Identifier action;
-    Identifier query_feature;
+    Identifier feature;
     urd::Store<urd::sequence<Effect>> effects;
 };
 
@@ -259,14 +259,14 @@ struct ResetPair : boost::spirit::x3::position_tagged
     Identifier after;
 };
 
-using Rule = PositionedVariant<LoadRule<runir::kr::dl::ConceptTag>,
-                               LoadRule<runir::kr::dl::RoleTag>,
+using Rule = PositionedVariant<LoadRule<runir::kr::description_logic::ConceptTag>,
+                               LoadRule<runir::kr::description_logic::RoleTag>,
                                PolicyRule,
                                ControlRule,
                                DoRule,
                                CallRule,
-                               ChooseRule<runir::kr::dl::ConceptTag>,
-                               ChooseRule<runir::kr::dl::RoleTag>,
+                               ChooseRule<runir::kr::description_logic::ConceptTag>,
+                               ChooseRule<runir::kr::description_logic::RoleTag>,
                                ActionRule,
                                BacktrackRule,
                                Crule>;

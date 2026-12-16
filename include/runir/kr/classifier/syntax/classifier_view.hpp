@@ -4,7 +4,11 @@
 #ifndef RUNIR_KR_CLASSIFIER_SYNTAX_CLASSIFIER_VIEW_HPP_
 #define RUNIR_KR_CLASSIFIER_SYNTAX_CLASSIFIER_VIEW_HPP_
 
-#include "runir/kr/features/dl/syntax/feature_view.hpp"
+#include "runir/kr/description_logic/adaptors/syntax/feature_view.hpp"
+#include "runir/kr/datalog/adaptors/syntax/program_view.hpp"
+#include "runir/kr/measures/adaptors/syntax/feature_view.hpp"
+#include "runir/kr/relational/adaptors/syntax/feature_view.hpp"
+#include "runir/kr/indexicals/adaptors/syntax/feature_view.hpp"
 #include "runir/kr/features/syntax/feature_view.hpp"
 #include "runir/kr/classifier/syntax/classifier_data.hpp"
 

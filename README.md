@@ -18,7 +18,7 @@ Runir is the learning and representation layer for the planning-and-learning eco
 
 - Graphs: runir's state, equivalence, object, proof and policy graphs are urd graphs with their labels beside them; searches, shortest paths, strongly connected components, color refinement, Weisfeiler-Leman certificates and nauty canonical forms come from [vefr](https://github.com/planning-and-learning/vefr), whose Python functions (`pyvefr`) take runir's graphs too.
 - `runir::datasets`: task classes, per-task search contexts, state graphs, annotated state graphs, object graphs, and equivalence graphs built from policies such as identity or graph-isomorphism reduction.
-- `runir::kr::dl`: description-logic constructors, grammars, CNF grammars, denotations, evaluation, parsing, formatting, and grammar factories.
+- `runir::kr::description_logic`: description-logic constructors, grammars, CNF grammars, denotations, evaluation, parsing, formatting, and grammar factories.
 - `runir::kr::policy`: rule-based generalized policies (programs of modules) over typed features, conditions, effects, policy parsing, policy factories, and policy execution on annotated state graphs.
 - `runir::kr::classifier`: unsolvability classifiers over the policy language's Boolean features.
 - `pyrunir`: Python bindings for the same components with stubs.

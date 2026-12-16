@@ -5,7 +5,7 @@
 #define RUNIR_KR_POLICY_SEMANTICS_RULE_EVALUATOR_CONCEPTS_HPP_
 
 #include "runir/kr/declarations.hpp"
-#include "runir/kr/dl/semantics/evaluation_policy.hpp"
+#include "runir/kr/description_logic/semantics/evaluation_policy.hpp"
 #include "runir/kr/policy/declarations.hpp"
 
 #include <concepts>
@@ -17,9 +17,6 @@ namespace runir::kr::policy
 
 /// Its specializations borrow execution services and reuse prepared source planning views; the storage is the
 /// executor's.
-template<tyr::TaskKind Kind, typename Storage = void, tyr::planning::StateBuilderViewConcept<Kind> PlanningState = tyr::planning::SharedStateBuilderView<Kind>, runir::kr::dl::semantics::EvaluationPolicyConcept<Kind> EvaluationPolicy = runir::kr::dl::semantics::DeltaEvaluationPolicy<Kind>>
-struct RuleEvaluationContext;
-
 /// Consume a result; false requests early termination. The callback may mutate search state.
 template<typename Emit, typename Result>
 concept EmitConcept = requires(Emit& emit, Result result) {

@@ -5,7 +5,7 @@
     (:entry m0)
     (:memory m0 m1)
     (:features
-        (:concept
+        (:relation
             (:symbol Any)
             (:expression
                 (c_top)

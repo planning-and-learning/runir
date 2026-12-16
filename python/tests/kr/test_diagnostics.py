@@ -8,7 +8,6 @@ from pytyr.formalism import PlanningDomain
 from pyyggdrasil.diagnostics import Diagnostic, format_diagnostic
 
 from pyrunir.kr import DuplicateDefinitionError, ParseError, SemanticError
-from pyrunir.kr.dl.semantics import ConstructorRepository
 from pyrunir.kr.policy import Repository
 from pyrunir.kr.policy import parse_module
 
@@ -22,7 +21,7 @@ def test_parser_rejects_missing_and_extra_closes_with_owned_context(
     source = "; UTF-8 é, ignored )\n" + _HEAD + "(:features) (:rules)" + suffix
     if suffix:
         source += ")"
-    repository = Repository(ConstructorRepository(gripper_planning_domain))
+    repository = Repository(gripper_planning_domain)
     with pytest.raises(ParseError) as raised:
         parse_module(source, gripper_planning_domain, repository)
 
@@ -52,7 +51,7 @@ def test_parser_rejects_missing_and_extra_closes_with_owned_context(
 
 def test_parser_preserves_semicolon_comments(gripper_planning_domain: PlanningDomain) -> None:
     source = "(:module\n; )\n (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) (:features) (:rules)) ; ("
-    repository = Repository(ConstructorRepository(gripper_planning_domain))
+    repository = Repository(gripper_planning_domain)
     parse_module(source, gripper_planning_domain, repository)
 
 
@@ -68,7 +67,7 @@ def test_constructor_error_belongs_to_deepest_recognized_parent(
     gripper_planning_domain: PlanningDomain, expression: str, owner: str, unexpected: str
 ) -> None:
     source = _HEAD + f"(:features (:boolean (:symbol b) (:expression (b_nonempty {expression})))) (:rules))"
-    repository = Repository(ConstructorRepository(gripper_planning_domain))
+    repository = Repository(gripper_planning_domain)
     with pytest.raises(ParseError) as raised:
         parse_module(source, gripper_planning_domain, repository)
     diagnostic = raised.value.diagnostic
@@ -105,7 +104,7 @@ def test_constructor_expectations_use_complete_readable_messages(
     unexpected: str,
 ) -> None:
     source = _HEAD + f"(:features (:boolean (:symbol b) (:expression (b_nonempty {expression})))) (:rules))"
-    repository = Repository(ConstructorRepository(gripper_planning_domain))
+    repository = Repository(gripper_planning_domain)
     with pytest.raises(ParseError) as raised:
         parse_module(source, gripper_planning_domain, repository)
     diagnostic = raised.value.diagnostic
@@ -136,7 +135,7 @@ def test_constructor_expectations_use_complete_readable_messages(
 def test_missing_sections_have_complete_readable_messages(
     gripper_planning_domain: PlanningDomain, source: str, message: str
 ) -> None:
-    repository = Repository(ConstructorRepository(gripper_planning_domain))
+    repository = Repository(gripper_planning_domain)
     with pytest.raises(ParseError) as raised:
         parse_module(source, gripper_planning_domain, repository)
     assert raised.value.diagnostic.message == message
@@ -150,7 +149,7 @@ def test_semantic_error_retains_exact_identifier_span(gripper_planning_domain: P
         "(:rule (:symbol same) (:expression (:source-memory s) (:target-memory s) (:control (:conditions)))) "
         "(:rule (:symbol same) (:expression (:source-memory s) (:target-memory s) (:control (:conditions))))))"
     )
-    repository = Repository(ConstructorRepository(gripper_planning_domain))
+    repository = Repository(gripper_planning_domain)
     with pytest.raises(DuplicateDefinitionError, match="Duplicate rule definition: same") as raised:
         parse_module(source, gripper_planning_domain, repository)
     diagnostic = raised.value.diagnostic

@@ -5,7 +5,7 @@
     (:entry m0)
     (:memory m0)
     (:features
-        (:concept
+        (:relation
             (:symbol bad)
             (:expression
                 (c_not

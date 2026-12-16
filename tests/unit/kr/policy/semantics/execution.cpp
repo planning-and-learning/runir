@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "runir/kr/dl/semantics/declarations.hpp"
+#include "runir/kr/description_logic/semantics/declarations.hpp"
 #include "runir/kr/policy/semantics/execution_declarations.hpp"
 
 #include <concepts>
@@ -28,11 +28,10 @@ constexpr bool flat_view_is_nothrow = noexcept(std::declval<const Repository&>()
 template<typename Repository, typename Entity>
 constexpr bool indexed_access_is_nothrow = noexcept(std::declval<const Repository&>()[std::declval<urd::index<Entity>>()]);
 
-using Constructors = kr::dl::ConstructorRepository;
-using Register = kr::dl::Register<kr::dl::ConceptTag>;
-using Denotations = kr::dl::semantics::DenotationRepository;
-using Registers = kr::dl::semantics::RegisterValues;
-static_assert(!flat_view_is_nothrow<Constructors, Register>);
+using Register = kr::indexicals::Register<kr::description_logic::ConceptTag>;
+using Denotations = kr::description_logic::semantics::DenotationRepository;
+using Registers = kr::description_logic::semantics::RegisterValues;
+static_assert(!flat_view_is_nothrow<kr::policy::Repository, Register>);
 static_assert(!flat_view_is_nothrow<Denotations, Registers>);
 static_assert(!flat_view_is_nothrow<kr::policy::Repository, kr::policy::MemoryState>);
 static_assert(!flat_view_is_nothrow<kr::policy::ControlRepository, kr::policy::ModuleState>);
@@ -50,32 +49,32 @@ concept IndexedDataView = tyr::TaskKind<Kind> && std::constructible_from<urd::in
 
 template<typename SharedView>
 concept RegisterValuesContract =
-    std::same_as<SharedView, kr::dl::semantics::RegisterValuesView> && std::totally_ordered<urd::index<kr::dl::semantics::RegisterValues>>
-    && std::totally_ordered<urd::data<kr::dl::semantics::RegisterValues>> && std::totally_ordered<SharedView>
-    && requires(urd::data<kr::dl::semantics::RegisterValues>& data, const SharedView& view) {
+    std::same_as<SharedView, kr::description_logic::semantics::RegisterValuesView> && std::totally_ordered<urd::index<kr::description_logic::semantics::RegisterValues>>
+    && std::totally_ordered<urd::data<kr::description_logic::semantics::RegisterValues>> && std::totally_ordered<SharedView>
+    && requires(urd::data<kr::description_logic::semantics::RegisterValues>& data, const SharedView& view) {
            data.index;
            data.concept_values;
            data.role_values;
            view.index();
-           view.template values<kr::dl::ConceptTag>();
-           view.template values<kr::dl::RoleTag>();
+           view.template values<kr::description_logic::ConceptTag>();
+           view.template values<kr::description_logic::RoleTag>();
        };
 
 template<typename SharedView>
 concept CallArgumentsContract =
-    std::same_as<SharedView, kr::dl::semantics::CallArgumentsView> && std::totally_ordered<urd::index<kr::dl::semantics::CallArguments>>
-    && std::totally_ordered<urd::data<kr::dl::semantics::CallArguments>> && std::totally_ordered<SharedView>
-    && requires(urd::data<kr::dl::semantics::CallArguments>& data, const SharedView& view) {
+    std::same_as<SharedView, kr::description_logic::semantics::CallArgumentsView> && std::totally_ordered<urd::index<kr::description_logic::semantics::CallArguments>>
+    && std::totally_ordered<urd::data<kr::description_logic::semantics::CallArguments>> && std::totally_ordered<SharedView>
+    && requires(urd::data<kr::description_logic::semantics::CallArguments>& data, const SharedView& view) {
            data.index;
            data.concept_arguments;
            data.role_arguments;
            data.boolean_arguments;
            data.numerical_arguments;
            view.index();
-           view.template arguments<kr::dl::ConceptTag>();
-           view.template arguments<kr::dl::RoleTag>();
-           view.template arguments<kr::dl::BooleanTag>();
-           view.template arguments<kr::dl::NumericalTag>();
+           view.template arguments<kr::description_logic::ConceptTag>();
+           view.template arguments<kr::description_logic::RoleTag>();
+           view.template arguments<kr::description_logic::BooleanTag>();
+           view.template arguments<kr::description_logic::NumericalTag>();
        };
 
 /// A control record's view: of the task's control repository, whatever its kind.
@@ -135,8 +134,8 @@ template<tyr::TaskKind Kind>
 consteval bool execution_contracts()
 { return ProgramStateContract<Kind>; }
 
-static_assert(RegisterValuesContract<kr::dl::semantics::RegisterValuesView>);
-static_assert(CallArgumentsContract<kr::dl::semantics::CallArgumentsView>);
+static_assert(RegisterValuesContract<kr::description_logic::semantics::RegisterValuesView>);
+static_assert(CallArgumentsContract<kr::description_logic::semantics::CallArgumentsView>);
 static_assert(ModuleStateContract<kr::policy::ModuleStateView>);
 static_assert(CallStackContract<kr::policy::CallStackView>);
 static_assert(execution_contracts<tyr::GroundTag>());

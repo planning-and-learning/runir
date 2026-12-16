@@ -45,7 +45,7 @@ Relation evaluate(View query, const urd::Store<urd::sequence<const Relation*>>& 
 
 struct Relaxed
 {
-    runir::kr::relational::QueryRepository repository = qb::repository();
+    runir::kr::relational::Repository repository = qb::repository();
     runir::kr::relational::Relaxation relaxation;
 };
 

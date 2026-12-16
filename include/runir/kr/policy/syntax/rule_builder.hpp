@@ -4,7 +4,7 @@
 #ifndef RUNIR_KR_POLICY_SYNTAX_RULE_BUILDER_HPP_
 #define RUNIR_KR_POLICY_SYNTAX_RULE_BUILDER_HPP_
 
-#include "runir/kr/dl/declarations.hpp"
+#include "runir/kr/description_logic/declarations.hpp"
 #include "runir/kr/policy/syntax/rule_data.hpp"
 #include "runir/kr/policy/syntax/rule_view.hpp"
 #include "runir/kr/policy/syntax/xcondition_builder.hpp"
@@ -30,8 +30,8 @@ struct builder<runir::kr::policy::Rule<Kind>, C>
     urd::child<runir::kr::policy::MemoryState, C> source;
     urd::child<runir::kr::policy::MemoryState, C> target;
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>>> conditions;
-    urd::child<runir::kr::features::Feature<runir::kr::policy::RuleCategoryFor<Kind>>, C> feature;
-    urd::child<runir::kr::dl::Register<runir::kr::policy::RuleCategoryFor<Kind>>, ::runir::kr::dl::ConstructorRepository> slot;
+    urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C> feature;
+    urd::child<runir::kr::indexicals::Register<runir::kr::policy::RuleCategoryFor<Kind>>, C> slot;
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>>> effects;
 
     static constexpr auto fields() noexcept
@@ -54,8 +54,8 @@ struct builder<runir::kr::policy::Rule<Kind>, C>
     urd::child<runir::kr::policy::MemoryState, C> source;
     urd::child<runir::kr::policy::MemoryState, C> target;
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>>> conditions;
-    urd::child<runir::kr::features::Feature<runir::kr::policy::RuleCategoryFor<Kind>>, C> feature;
-    urd::child<runir::kr::dl::Register<runir::kr::policy::RuleCategoryFor<Kind>>, ::runir::kr::dl::ConstructorRepository> slot;
+    urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C> feature;
+    urd::child<runir::kr::indexicals::Register<runir::kr::policy::RuleCategoryFor<Kind>>, C> slot;
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>>> effects;
     urd::Store<urd::sequence<urd::child<runir::kr::policy::OrderTerm, C>>> order;
 
@@ -115,7 +115,7 @@ struct builder<runir::kr::policy::Rule<runir::kr::policy::DoTag>, C>
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>>> conditions;
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>>> effects;
     urd::flat_string action_name;
-    urd::Store<urd::sequence<urd::child<runir::kr::features::Feature<runir::kr::dl::ConceptTag>, C>>> arguments;
+    urd::Store<urd::sequence<urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C>>> arguments;
 
     static constexpr auto fields() noexcept
     {
@@ -138,7 +138,7 @@ struct builder<runir::kr::policy::Rule<runir::kr::policy::ActionTag>, C>
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>>> conditions;
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>>> effects;
     urd::flat_string action_name;
-    urd::child<runir::kr::features::Feature<runir::kr::features::QueryFeature>, C> query_feature;
+    urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C> feature;
 
     static constexpr auto fields() noexcept
     {
@@ -147,7 +147,7 @@ struct builder<runir::kr::policy::Rule<runir::kr::policy::ActionTag>, C>
                            urd::field<"conditions", &builder::conditions>,
                            urd::field<"effects", &builder::effects>,
                            urd::field<"action_name", &builder::action_name>,
-                           urd::field<"query_feature", &builder::query_feature>> {};
+                           urd::field<"feature", &builder::feature>> {};
     }
 };
 
@@ -160,9 +160,7 @@ struct builder<runir::kr::policy::Rule<runir::kr::policy::CallTag>, C>
     urd::child<runir::kr::policy::MemoryState, C> target;
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>>> conditions;
     urd::child<runir::kr::policy::ModuleSymbol, C> callee;
-    urd::Store<urd::sequence<urd::child_variant<
-        boost::mp11::mp_transform_q<boost::mp11::mp_bind_front<runir::kr::features::Feature>, runir::kr::dl::CategoryTags>,
-        C>>>
+    urd::Store<urd::sequence<urd::child_variant<boost::mp11::mp_transform<runir::kr::features::Feature, runir::kr::features::FeatureCategories>, C>>>
         arguments;
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>>> effects;
 

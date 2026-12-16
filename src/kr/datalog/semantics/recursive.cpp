@@ -44,7 +44,7 @@ void RecursiveStratum::derive(CompiledProgram& program, Executor& executor)
         auto& next = m_next[info().position(rule.head)];
         if (std::ranges::any_of(rule.literals, [&](const Literal& l) { return l.kind == Literal::Kind::POSITIVE && info().contains(l.table); }))
             continue;
-        executor.run(rule, rule.plain, reads(rule, Version::CURRENT), [&](std::span<const ygg::uint_t> row) { next.insert(row); });
+        executor.run(program, rule, rule.plain, reads(rule, Version::CURRENT), [&](std::span<const ygg::uint_t> row) { next.insert(row); });
     }
     const auto add = [&](Table& table, std::span<const ygg::uint_t> row) { table.insert(Version::CURRENT, row); };
     const auto absent = [&](const Table& table, const Rows&, std::span<const ygg::uint_t> row) { return !table.contains(Version::CURRENT, row); };
@@ -92,7 +92,7 @@ void RecursiveStratum::iterate(CompiledProgram& program, Executor& executor, Ver
                     continue;
                 auto& read = reads(rule, others);
                 read[j] = Version::FRONTIER;
-                executor.run(rule,
+                executor.run(program, rule,
                              rule.by_source[j],
                              read,
                              [&](std::span<const ygg::uint_t> row)
@@ -125,7 +125,7 @@ void RecursiveStratum::seed(CompiledProgram& program, Executor& executor, Versio
                 if (rule.literals[i].table != npos && info().contains(rule.literals[i].table))
                     read[i] = Version::CURRENT;
             read[j] = change(literal.kind);
-            executor.run(rule,
+            executor.run(program, rule,
                          rule.by_source[j],
                          read,
                          [&](std::span<const ygg::uint_t> row)
@@ -168,7 +168,7 @@ bool RecursiveStratum::iterate_deletions(CompiledProgram& program, Executor& exe
                     if (rule.literals[i].table != npos && info().contains(rule.literals[i].table))
                         read[i] = Version::CURRENT;
                 read[j] = Version::FRONTIER;
-                executor.run(rule,
+                executor.run(program, rule,
                              rule.by_source[j],
                              read,
                              [&](std::span<const ygg::uint_t> row)
@@ -244,7 +244,7 @@ void RecursiveStratum::update(CompiledProgram& program, Executor& executor)
         head.for_each(Version::REMOVED,
                       [&](std::span<const ygg::uint_t> row)
                       {
-                          if (!next.contains(row) && executor.derives(rule, rule.rederive, read, row))
+                          if (!next.contains(row) && executor.derives(program, rule, rule.rederive, read, row))
                               next.insert(row);
                       });
     }

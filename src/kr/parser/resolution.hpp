@@ -5,7 +5,7 @@
 #define RUNIR_SRC_KR_PARSER_RESOLUTION_HPP_
 
 #include "runir/kr/errors.hpp"
-#include "runir/kr/dl/syntax/grammar/ast/ast.hpp"
+#include "runir/kr/description_logic/syntax/grammar/ast/ast.hpp"
 #include <yggdrasil/diagnostics/x3.hpp>
 
 #include <cstddef>
@@ -21,7 +21,7 @@ namespace runir::kr::parser
 
 template<tyr::formalism::FactKind T>
 auto require_predicate(tyr::formalism::DomainView domain,
-                       const runir::kr::dl::grammar::ast::Identifier& name,
+                       const runir::kr::description_logic::grammar::ast::Identifier& name,
                        size_t arity,
                        const char* constructor_name,
                        const ygg::diagnostics::DiagnosticContext& diagnostics)
@@ -39,7 +39,7 @@ auto require_predicate(tyr::formalism::DomainView domain,
 
 template<typename Make>
 auto resolve_predicate(tyr::formalism::DomainView domain,
-                       const runir::kr::dl::grammar::ast::Identifier& name,
+                       const runir::kr::description_logic::grammar::ast::Identifier& name,
                        size_t arity,
                        const char* constructor_name,
                        const ygg::diagnostics::DiagnosticContext& diagnostics,
@@ -55,7 +55,7 @@ auto resolve_predicate(tyr::formalism::DomainView domain,
     diagnostics.throw_at(name, UndefinedSymbolError("predicate", name.text));
 }
 
-inline tyr::formalism::ObjectView require_object(tyr::formalism::DomainView domain, const runir::kr::dl::grammar::ast::Identifier& name, const ygg::diagnostics::DiagnosticContext& diagnostics)
+inline tyr::formalism::ObjectView require_object(tyr::formalism::DomainView domain, const runir::kr::description_logic::grammar::ast::Identifier& name, const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
     for (auto object : domain.constants())
         if (object.name() == name.text)

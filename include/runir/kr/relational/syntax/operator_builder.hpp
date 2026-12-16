@@ -15,17 +15,17 @@ namespace runir::kr::relational
 /// Constructs queries in a repository: checkout, fill, insert_query.
 class OperatorBuilder
 {
-    QueryRepository* m_repository;
-    QueryBuilder* m_builder;
+    Repository* m_repository;
+    Builder* m_builder;
 
 public:
-    OperatorBuilder(QueryRepository& repository, QueryBuilder& builder) : m_repository(&repository), m_builder(&builder) {}
+    OperatorBuilder(Repository& repository, Builder& builder) : m_repository(&repository), m_builder(&builder) {}
 
-    QueryRepository& repository() noexcept { return *m_repository; }
+    Repository& repository() noexcept { return *m_repository; }
 
-    QueryBuilder& builder() noexcept { return *m_builder; }
+    Builder& builder() noexcept { return *m_builder; }
 
-    template<class Tag, std::invocable<urd::builder<Query<Tag>, QueryRepository>&> Fill>
+    template<class Tag, std::invocable<urd::builder<Query<Tag>, Repository>&> Fill>
     QueryView<> make(Fill fill)
     {
         auto data = checkout<Query<Tag>>(*m_builder);

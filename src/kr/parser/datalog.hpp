@@ -4,8 +4,9 @@
 #ifndef RUNIR_SRC_KR_PARSER_DATALOG_HPP_
 #define RUNIR_SRC_KR_PARSER_DATALOG_HPP_
 
-#include "runir/kr/dl/declarations.hpp"
-#include "runir/kr/dl/syntax/repository.hpp"
+#include "runir/kr/datalog/adaptors/declarations.hpp"
+#include "runir/kr/description_logic/declarations.hpp"
+#include "runir/kr/description_logic/syntax/repository.hpp"
 #include <yggdrasil/diagnostics/x3.hpp>
 #include "runir/kr/policy/syntax/ast/ast.hpp"
 
@@ -31,15 +32,15 @@ struct ModuleReferences;
 namespace runir::kr::parser::datalog
 {
 
-using FeatureReference = std::variant<urd::index<runir::kr::dl::Constructor<runir::kr::dl::ConceptTag>>,
-                                      urd::index<runir::kr::dl::Constructor<runir::kr::dl::RoleTag>>,
-                                      urd::index<runir::kr::dl::Constructor<runir::kr::dl::BooleanTag>>,
-                                      urd::index<runir::kr::dl::Constructor<runir::kr::dl::NumericalTag>>,
-                                      urd::index<runir::kr::dl::Query<>>>;
+using FeatureReference = std::variant<urd::index<runir::kr::description_logic::Constructor<runir::kr::description_logic::ConceptTag>>,
+                                      urd::index<runir::kr::description_logic::Constructor<runir::kr::description_logic::RoleTag>>,
+                                      urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>,
+                                      urd::index<runir::kr::features::Feature<runir::kr::description_logic::BooleanTag>>,
+                                      urd::index<runir::kr::features::Feature<runir::kr::description_logic::NumericalTag>>>;
 
 struct HeadReference
 {
-    urd::index<runir::kr::dl::DatalogProgram> program;
+    urd::index<runir::kr::datalog::adaptors::Program> program;
     urd::index<runir::kr::datalog::Relation> relation;
 };
 
@@ -49,8 +50,8 @@ class FeatureResolver
 public:
     explicit FeatureResolver(const ygg::diagnostics::DiagnosticContext& diagnostics) : m_diagnostics(&diagnostics) {}
 
-    void declare(const runir::kr::dl::grammar::ast::Identifier& name, std::function<FeatureReference()> parse);
-    std::optional<FeatureReference> resolve(const runir::kr::dl::grammar::ast::Identifier& name);
+    void declare(const runir::kr::description_logic::grammar::ast::Identifier& name, std::function<FeatureReference()> parse);
+    std::optional<FeatureReference> resolve(const runir::kr::description_logic::grammar::ast::Identifier& name);
 
 private:
     struct Entry
@@ -68,34 +69,41 @@ private:
 using DatalogRules = urd::Store<urd::sequence<runir::kr::policy::ast::DatalogRule>>;
 
 /// The :datalog section of a module: rules that read domain predicates, goal atoms ((goal p t...)), the module's
-/// registers and arguments, and features, built at the first q_head into one program per head that features read. A
-/// rule may not read a feature that reads the section's heads.
+/// registers and arguments, and features, built at the first head a feature reads into one program per head that features
+/// read. A rule may not read a feature that reads the section's heads.
 class DatalogSection
 {
 public:
     DatalogSection(const DatalogRules* rules,
                    urd::Store<urd::set<std::string>, urd::sorted> read_heads,
                    tyr::formalism::DomainView domain,
-                   runir::kr::dl::ConstructorRepository& repository,
-                   runir::kr::dl::Builder& builder,
+                   runir::kr::description_logic::Repository& repository,
+                   runir::kr::description_logic::Builder& builder,
                    FeatureResolver& features,
                    const ext_constructors::ModuleReferences& references,
                    const ygg::diagnostics::DiagnosticContext& diagnostics);
 
     [[nodiscard]] bool defines(const std::string& name) const { return m_arities.contains(name); }
 
-    std::optional<HeadReference> head(const runir::kr::dl::grammar::ast::Identifier& name);
+    /// The arity of a head the section defines (nullopt for another name).
+    [[nodiscard]] std::optional<size_t> arity(const std::string& name) const
+    {
+        const auto it = m_arities.find(name);
+        return it == m_arities.end() ? std::nullopt : std::optional<size_t>(it->second);
+    }
+
+    std::optional<HeadReference> head(const runir::kr::description_logic::grammar::ast::Identifier& name);
     /// Builds the program if no feature read a head, so that every rule is checked; `reference` locates errors.
-    void validate(const runir::kr::dl::grammar::ast::Identifier& reference);
+    void validate(const runir::kr::description_logic::grammar::ast::Identifier& reference);
 
 private:
     const DatalogRules* m_rules;
     urd::Store<urd::set<std::string>, urd::sorted> m_weighted;
-    /// The heads that q_head constructors read anywhere in the module, the program's outputs.
+    /// The heads that features read, the programs' outputs.
     urd::Store<urd::set<std::string>, urd::sorted> m_read_heads;
     tyr::formalism::DomainView m_domain;
-    runir::kr::dl::ConstructorRepository* m_repository;
-    runir::kr::dl::Builder* m_builder;
+    runir::kr::description_logic::Repository* m_repository;
+    runir::kr::description_logic::Builder* m_builder;
     FeatureResolver* m_features;
     const ext_constructors::ModuleReferences* m_references;
     const ygg::diagnostics::DiagnosticContext* m_diagnostics;
@@ -103,10 +111,10 @@ private:
     bool m_building = false;
     bool m_built = false;
     /// Per head that a feature reads, its program (ProgramTranslator::finish).
-    urd::Store<urd::map<std::string, urd::index<runir::kr::dl::DatalogProgram>>, urd::sorted> m_programs;
+    urd::Store<urd::map<std::string, urd::index<runir::kr::datalog::adaptors::Program>>, urd::sorted> m_programs;
     urd::Store<urd::map<std::string, urd::index<runir::kr::datalog::Relation>>> m_heads;
 
-    void build(const runir::kr::dl::grammar::ast::Identifier& reference);
+    void build(const runir::kr::description_logic::grammar::ast::Identifier& reference);
 };
 
 }  // namespace runir::kr::parser::datalog

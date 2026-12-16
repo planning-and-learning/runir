@@ -1,0 +1,10 @@
+{
+  "cases": [
+    {
+      "name": "gripper",
+      "domain_file": "classical/tests/gripper/domain.pddl",
+      "grammar_file": "kr/description_logic/grammar/gripper.grammar",
+      "cnf_file": "kr/description_logic/grammar/gripper.cnf"
+    }
+  ]
+}

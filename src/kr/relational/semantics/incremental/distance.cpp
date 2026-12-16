@@ -236,21 +236,3 @@ size_t DistanceEvaluator::memory_usage() const
            + urd::memory_usage(m_targets_removed) + urd::memory_usage(m_edges_added) + urd::memory_usage(m_edges_removed);
 }
 }
-
-namespace runir::kr::relational::incremental
-{
-void SourceMinDistance::count(ygg::FreeRelationBuilderView rows, bool add)
-{
-    for (const auto& held : rows.rows())
-        ygg::with_values(held,
-                         [&](const auto& values)
-                         {
-                             const auto distance =
-                                 static_cast<ygg::uint_t>(*std::ranges::next(std::ranges::begin(values), static_cast<std::ptrdiff_t>(m_position)));
-                             if (distance >= m_counts.size())
-                                 m_counts.resize(distance + 1, 0);
-                             assert(add || m_counts[distance] > 0);
-                             m_counts[distance] = add ? m_counts[distance] + 1 : m_counts[distance] - 1;
-                         });
-}
-}

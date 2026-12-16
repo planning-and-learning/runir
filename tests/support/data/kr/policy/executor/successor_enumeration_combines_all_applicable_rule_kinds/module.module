@@ -7,23 +7,23 @@
     (:entry source)
     (:memory source load-target do-target sketch-target)
     (:features
-        (:concept
+        (:relation
             (:symbol Top)
             (:expression (c_top))
         )
-        (:concept
+        (:relation
             (:symbol Empty)
             (:expression (c_bot))
         )
-        (:concept
+        (:relation
             (:symbol Ball)
             (:expression (c_atomic_state "ball"))
         )
-        (:concept
+        (:relation
             (:symbol Room)
             (:expression (c_atomic_state "room"))
         )
-        (:concept
+        (:relation
             (:symbol Gripper)
             (:expression (c_atomic_state "gripper"))
         )
@@ -36,7 +36,7 @@
                 (:target-memory load-target)
                 (:load
                     (:conditions)
-                    (:concept Top)
+                    (:relation Top)
                     (:register
                         (:concept r0)
                     )
@@ -50,7 +50,7 @@
                 (:target-memory load-target)
                 (:load
                     (:conditions)
-                    (:concept Empty)
+                    (:relation Empty)
                     (:register
                         (:concept r0)
                     )

@@ -5,7 +5,7 @@
 
 #include "fixtures.hpp"
 
-#include <runir/kr/dl/syntax/repository.hpp>
+#include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
 #include <yggdrasil/serialization/json.hpp>
 
@@ -56,11 +56,11 @@ auto create_program(kr::policy::Repository& repository, kr::policy::ModuleView e
     return repository.insert(data).first;
 }
 
-auto create_top_concept(kr::dl::ConstructorRepository& repository) -> kr::dl::ConstructorView<kr::dl::ConceptTag>
+auto create_top_concept(kr::description_logic::Repository& repository) -> kr::description_logic::ConstructorView<kr::description_logic::ConceptTag>
 {
-    auto top_data = urd::data<kr::dl::Concept<kr::dl::SemanticFamily, kr::dl::TopTag>>();
+    auto top_data = urd::data<kr::description_logic::Concept<kr::description_logic::SemanticFamily, kr::description_logic::TopTag>>();
     const auto top = repository.insert(top_data).first;
-    auto constructor_data = urd::data<kr::dl::Constructor<kr::dl::ConceptTag>>(top.index(), false);
+    auto constructor_data = urd::data<kr::description_logic::Constructor<kr::description_logic::ConceptTag>>(top.index(), false);
     return repository.insert(constructor_data).first;
 }
 

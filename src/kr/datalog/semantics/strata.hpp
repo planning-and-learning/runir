@@ -238,8 +238,8 @@ private:
     [[nodiscard]] bool finished(size_t position, std::span<const ygg::uint_t> row);
     /// Queues a derived row of the stratum's table at `position` unless a lighter one is settled or queued, or the
     /// heuristic shows that it reaches no target.
-    void offer(size_t position, std::span<const ygg::uint_t> row);
-    void offer_derived();
+    void offer(const CompiledProgram& program, Executor& executor, size_t position, std::span<const ygg::uint_t> row);
+    void offer_derived(const CompiledProgram& program, Executor& executor);
     /// `fresh`: the inputs were read anew, without changes.
     void derive(CompiledProgram& program, Executor& executor, bool fresh);
 };

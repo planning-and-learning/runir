@@ -17,31 +17,31 @@
 
 namespace runir::kr::relational
 {
-using QueryRepositoryBinding = nb::class_<QueryRepository>;
+using RepositoryBinding = nb::class_<Repository>;
 
 /// A query of operation Tag: bind_record (Python builds its record through its empty __init__ and its fields; its view
-/// gives its columns), QueryRepository.insert of the record, prepared first: its plan derived from its children
-/// (prepare_for_insert), and QueryRepository.view of its key.
+/// gives its columns), Repository.insert of the record, prepared first: its plan derived from its children
+/// (prepare_for_insert), and Repository.view of its key.
 template<typename Tag>
-void bind_query_operation(nb::module_& m, QueryRepositoryBinding& repository)
+void bind_query_operation(nb::module_& m, RepositoryBinding& repository)
 {
-    urd::python::bind_record<Query<Tag>, QueryRepository>(m);
+    urd::python::bind_record<Query<Tag>, Repository>(m);
     ygg::bind_insert<Query<Tag>>(repository);
 }
 
-void bind_query(nb::module_& m, QueryRepositoryBinding& repository);
-void bind_query_input(nb::module_& m, QueryRepositoryBinding& repository);
-void bind_query_empty(nb::module_& m, QueryRepositoryBinding& repository);
-void bind_query_join(nb::module_& m, QueryRepositoryBinding& repository);
-void bind_query_project(nb::module_& m, QueryRepositoryBinding& repository);
-void bind_query_rename(nb::module_& m, QueryRepositoryBinding& repository);
-void bind_query_select_equal(nb::module_& m, QueryRepositoryBinding& repository);
-void bind_query_select_value(nb::module_& m, QueryRepositoryBinding& repository);
-void bind_query_union(nb::module_& m, QueryRepositoryBinding& repository);
-void bind_query_difference(nb::module_& m, QueryRepositoryBinding& repository);
-void bind_query_generic_join(nb::module_& m, QueryRepositoryBinding& repository);
-void bind_query_semijoin(nb::module_& m, QueryRepositoryBinding& repository);
-void bind_query_antijoin(nb::module_& m, QueryRepositoryBinding& repository);
+void bind_query(nb::module_& m, RepositoryBinding& repository);
+void bind_query_input(nb::module_& m, RepositoryBinding& repository);
+void bind_query_empty(nb::module_& m, RepositoryBinding& repository);
+void bind_query_join(nb::module_& m, RepositoryBinding& repository);
+void bind_query_project(nb::module_& m, RepositoryBinding& repository);
+void bind_query_rename(nb::module_& m, RepositoryBinding& repository);
+void bind_query_select_equal(nb::module_& m, RepositoryBinding& repository);
+void bind_query_select_value(nb::module_& m, RepositoryBinding& repository);
+void bind_query_union(nb::module_& m, RepositoryBinding& repository);
+void bind_query_difference(nb::module_& m, RepositoryBinding& repository);
+void bind_query_generic_join(nb::module_& m, RepositoryBinding& repository);
+void bind_query_semijoin(nb::module_& m, RepositoryBinding& repository);
+void bind_query_antijoin(nb::module_& m, RepositoryBinding& repository);
 
 }  // namespace runir::kr::relational
 

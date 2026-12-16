@@ -5,7 +5,7 @@
 #define RUNIR_KR_CLASSIFIER_DECLARATIONS_HPP_
 
 #include "runir/kr/declarations.hpp"
-#include "runir/kr/dl/declarations.hpp"
+#include "runir/kr/description_logic/declarations.hpp"
 
 #include <boost/mp11.hpp>
 #include <urd/elements/flat_containers_decl.hpp>

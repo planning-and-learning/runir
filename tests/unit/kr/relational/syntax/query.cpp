@@ -12,7 +12,7 @@
 #include <runir/kr/relational/semantics/incremental/query.hpp>
 #include <runir/kr/relational/semantics/query_evaluation.hpp>
 #include <runir/kr/relational/semantics/relation_view.hpp>
-#include <runir/kr/relational/syntax/query_repository.hpp>
+#include <runir/kr/relational/syntax/repository.hpp>
 #include <urd/repr/maps/unordered_flat_map.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
@@ -73,7 +73,7 @@ using ProjectView = runir::kr::relational::QueryView<runir::kr::relational::Quer
 static_assert(HasOperands<JoinView> && !HasArgument<JoinView>);
 static_assert(HasArgument<ProjectView> && !HasOperands<ProjectView>);
 static_assert(!HasArgument<runir::kr::relational::QueryView<>> && !HasOperands<runir::kr::relational::QueryView<>>);
-static_assert(!std::copy_constructible<runir::kr::relational::QueryRepository>);
+static_assert(!std::copy_constructible<runir::kr::relational::Repository>);
 static_assert(!std::convertible_to<urd::index<runir::kr::relational::Query<runir::kr::relational::QueryInputTag>>,
                                    urd::index<runir::kr::relational::Query<runir::kr::relational::QueryJoinTag>>>);
 

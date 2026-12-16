@@ -37,8 +37,8 @@ constexpr size_t derived_slot = std::numeric_limits<size_t>::max();
 /// Interns programs with short calls.
 struct Programs
 {
-    dl::ProgramRepository repository;
-    dl::ProgramBuilder builder;
+    dl::Repository repository;
+    dl::Builder builder;
 
     dl::RelationView relation(size_t id, size_t arity, size_t slot = derived_slot)
     {

@@ -13,7 +13,7 @@
     (:entry m0)
     (:memory m0 m1)
     (:features
-        (:concept
+        (:relation
             (:symbol linked)
             (:expression
                 (c_some

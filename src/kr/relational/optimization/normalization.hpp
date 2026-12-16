@@ -267,7 +267,7 @@ class Normalizer
     }
 
 public:
-    Normalizer(QueryRepository& repository, QueryBuilder& builder) : m_build(repository, builder) {}
+    Normalizer(Repository& repository, Builder& builder) : m_build(repository, builder) {}
 
     /// The normalized equivalent of a query of the source repository.
     QueryView<> operator()(QueryView<> source)

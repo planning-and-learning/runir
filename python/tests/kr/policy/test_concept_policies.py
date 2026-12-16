@@ -29,41 +29,41 @@ from pyrunir.datasets import GroundTaskSearchContext, LiftedTaskSearchContext
 from pyrunir.kr import DomainContext, GroundTaskContext, LiftedTaskContext
 from pyrunir.kr import features
 from pyrunir.kr import policy
-from pyrunir.kr.dl.semantics import DenotationConcept, GroundStateEvaluationContext, LiftedStateEvaluationContext
+from pyrunir.kr.description_logic.semantics import DenotationConcept, GroundStateEvaluationContext, LiftedStateEvaluationContext
 from pyrunir.kr.policy import ProofStatus
 
 PROGRAM = """(:program (:entry main)
   (:module (:symbol main) (:arguments) (:registers (:concept selected))
     (:entry start) (:memory start pick move drop done)
     (:features
-      (:concept (:symbol candidates) (:expression
+      (:relation (:symbol candidates) (:expression
         (c_some (r_atomic_goal "at" true) (c_top))))
-      (:concept (:symbol selected) (:expression (c_register selected)))
-      (:concept (:symbol carried) (:expression
+      (:relation (:symbol selected) (:expression (c_register selected)))
+      (:relation (:symbol carried) (:expression
         (c_some (r_atomic_state "carry") (c_top))))
-      (:concept (:symbol robot) (:expression (c_atomic_state "at-robby")))
-      (:concept (:symbol delivered) (:expression
+      (:relation (:symbol robot) (:expression (c_atomic_state "at-robby")))
+      (:relation (:symbol delivered) (:expression
         (c_some (r_and (r_atomic_state "at") (r_atomic_goal "at" true)) (c_top))))
       (:numerical (:symbol selected_count) (:expression (n_count (c_register selected))))
       (:numerical (:symbol carried_count) (:expression
         (n_count (c_some (r_atomic_state "carry") (c_top)))))
-      (:query (:symbol locations) (:expression (q_atomic_state "at" (ball room)))))
+      (:relation (:symbol locations) (:expression (q_atomic_state "at" (ball room)))))
     (:rules
       (:rule (:symbol load) (:expression (:source-memory start) (:target-memory pick)
-        (:load (:conditions) (:concept candidates) (:register (:concept selected))
+        (:load (:conditions) (:relation candidates) (:register (:concept selected))
           (:effects (increases selected_count)))))
       (:rule (:symbol pick) (:expression (:source-memory pick) (:target-memory move)
         (:crule (:action "pick") (:arguments ball room gripper) (:conditions)
-          (:xconditions (belongs (:argument ball) (:concept selected)))
-          (:xeffects (enter (:argument ball) (:concept carried)))
+          (:xconditions (belongs (:argument ball) (:relation selected)))
+          (:xeffects (enter (:argument ball) (:relation carried)))
           (:effects (increases carried_count)))))
       (:rule (:symbol move) (:expression (:source-memory move) (:target-memory drop)
         (:crule (:action "move") (:arguments from to) (:conditions)
-          (:xconditions) (:xeffects (enter (:argument to) (:concept robot))) (:effects))))
+          (:xconditions) (:xeffects (enter (:argument to) (:relation robot))) (:effects))))
       (:rule (:symbol drop) (:expression (:source-memory drop) (:target-memory done)
         (:crule (:action "drop") (:arguments ball room gripper) (:conditions)
-          (:xconditions (belongs (:argument ball) (:concept selected)))
-          (:xeffects (enter (:argument ball) (:concept delivered)))
+          (:xconditions (belongs (:argument ball) (:relation selected)))
+          (:xeffects (enter (:argument ball) (:relation delivered)))
           (:effects (decreases carried_count))))))
     (:reset-spo)))
 """
@@ -154,41 +154,39 @@ def test_indexical_programs_require_throw_on_cycle(kind: str) -> None:
         find_solution(context, program, options)
 
 
-Feature = (
-    features.FeatureConcept
-    | features.FeatureRole
-    | features.FeatureBoolean
-    | features.FeatureNumerical
-    | features.FeatureQuery
-)
+Feature = features.FeatureRelation | features.FeatureBoolean | features.FeatureNumerical
 
 
 def check_feature_complexity(features: Sequence[Feature], symbol: str, complexity: int) -> None:
     """Check the complexity of the feature named ``symbol`` and of its concrete feature."""
-    feature = next(value for value in features if value.variant().symbol() == symbol)
+    feature = next(value for value in features if value.symbol() == symbol)
     assert feature.syntactic_complexity() == complexity
     assert feature.variant().syntactic_complexity() == complexity
 
 
-def test_feature_complexity_uses_the_shared_dl_language() -> None:
+def test_feature_complexity_uses_the_shared_description_logic_language() -> None:
     source = PROGRAM.replace(
-        "(:query (:symbol locations)",
-        """(:role (:symbol carrying) (:expression (r_atomic_state "carry")))
+        "(:relation (:symbol locations)",
+        """(:relation (:symbol carrying) (:expression (r_atomic_state "carry")))
       (:boolean (:symbol populated) (:expression (b_nonempty (c_top))))
-      (:query (:symbol locations)""",
+      (:relation (:symbol locations)""",
     )
     context, program = context_and_program("Lifted", source)
     module = program.entry_mod()
     cases = (
-        (module.concept_features(), "candidates", 3),
-        (module.role_features(), "carrying", 1),
+        (module.relation_features(), "candidates", 3),
+        (module.relation_features(), "carrying", 1),
         (module.boolean_features(), "populated", 2),
         (module.numerical_features(), "selected_count", 2),
-        (module.query_features(), "locations", 1),
+        (module.relation_features(), "locations", 1),
     )
     for features, symbol, complexity in cases:
         check_feature_complexity(features, symbol, complexity)
-    total = sum(feature.syntactic_complexity() for features, _, _ in cases for feature in features)
+    total = sum(
+        feature.syntactic_complexity()
+        for features in (module.relation_features(), module.boolean_features(), module.numerical_features())
+        for feature in features
+    )
     assert module.syntactic_complexity() == total
     assert program.syntactic_complexity() == total
     domain = context.search_context.task.formalism_task().domain()
@@ -199,16 +197,16 @@ def check_loaded_features(
     module: policy.Module, state_context: GroundStateEvaluationContext | LiftedStateEvaluationContext
 ) -> None:
     """Check the features of the gripper program after loading the selected balls."""
-    numericals = {feature.variant().symbol(): feature for feature in module.numerical_features()}
+    numericals = {feature.symbol(): feature for feature in module.numerical_features()}
     assert policy.evaluate(numericals["selected_count"], state_context).value() == 1
     assert policy.evaluate(numericals["carried_count"], state_context).value() == 0
-    (query,) = module.query_features()
+    query = next(feature for feature in module.relation_features() if feature.symbol() == "locations")
     relation = policy.evaluate(query, state_context)
     assert relation.arity() == 2
     rows = {values(row) for row in relation.rows()}
     assert len(rows) == 2
     assert len({ball for ball, _ in rows}) == 2
-    robot = next(feature for feature in module.concept_features() if feature.variant().symbol() == "robot")
+    robot = next(feature for feature in module.relation_features() if feature.symbol() == "robot")
     assert {room for _, room in rows} == {int(room.index()) for room in policy.evaluate(robot, state_context).views()}
 
 
@@ -244,7 +242,7 @@ def test_histories_evaluation_and_owned_views(kind: str) -> None:
     assert loaded != initial
     assert loaded.module_state().memory_state().name() == "pick"
     environment = make_environment(context, program)
-    state_context = make_state_context(environment, loaded)
+    state_context = make_state_context(context, environment, loaded)
     check_loaded_features(loaded.module_state().mod(), state_context)
     assert len(collect_steps(context, program, loaded)) == 2
     histories = loaded.module_state().histories()
@@ -290,7 +288,7 @@ def test_serialization_fields_and_program_projection() -> None:
     (condition,) = pick.xconditions()
     dictionaries = Dictionaries()
     dictionaries.register_table(policy.XCondition, "conditions", "x")
-    dictionaries.register_table(features.FeatureConcept, "features", "f", fields=())
+    dictionaries.register_table(features.FeatureRelation, "features", "f", fields=())
     assert dictionaries.serialize(condition) == "x0"
     assert dictionaries.table(policy.XCondition) == [
         {

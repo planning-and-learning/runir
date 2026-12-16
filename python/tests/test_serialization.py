@@ -15,10 +15,10 @@ from pyyggdrasil.serialization import Dictionaries
 
 from pyrunir.datasets import GroundTaskSearchContext, StateGraphEdgeLabelData
 from pyrunir.kr import DomainContext, GroundTaskContext
-from pyrunir.kr.dl import semantics
-from pyrunir.kr import features
+from pyrunir.kr.description_logic import semantics
 from pyrunir.kr import policy
 from pyrunir.kr.policy import parse_module, parse_program
+from pyrunir.kr.measures.adaptors import MeasureFeatureBoolean, MeasureFeatureNumerical
 
 
 def _is_row(value: object) -> TypeGuard[dict[str, object]]:
@@ -42,7 +42,7 @@ def test_fields_describe_native_layouts_without_instances() -> None:
     assert list(policy.RuleVariant.Fields.__members__) == ["symbol", "variant"]
     assert list(policy.ProgramProofEdgeLabelData.Fields.__members__) == ["action", "rule"]
     assert list(StateGraphEdgeLabelData.Fields.__members__) == ["action", "cost"]
-    assert list(semantics.BooleanSemanticNonempty.Fields.__members__) == ["operand"]
+    assert list(MeasureFeatureBoolean.Fields.__members__) == ["expression"]
     assert list(formalism.RowPredicateFluent.Fields.__members__) == ["relation", "values"]
     assert list(policy.ModuleState.Fields.__members__) == ["mod", "memory_state", "registers", "arguments", "histories"]
     assert list(policy.CallStack.Fields.__members__) == ["module_state", "rule", "values", "caller"]
@@ -87,9 +87,9 @@ def test_matching_field_enums_are_accepted_by_their_library(native_type: str) ->
         assert dictionaries.table(formalism.RowPredicateFluent) == []
 
 
-@pytest.mark.parametrize(("operand", "operand_tag"), [("c_top", "ConceptTag"), ("r_universal", "RoleTag")])
+@pytest.mark.parametrize("operand", ["c_top", "r_universal"])
 def test_nonempty_requires_registered_operands_or_an_explicit_text_projection(
-    gripper_planning_domain: formalism.PlanningDomain, operand: str, operand_tag: str
+    gripper_planning_domain: formalism.PlanningDomain, operand: str
 ) -> None:
     context = DomainContext(gripper_planning_domain)
     module = parse_module(
@@ -99,36 +99,28 @@ def test_nonempty_requires_registered_operands_or_an_explicit_text_projection(
         context.policy_repository,
     )
     (feature,) = module.boolean_features()
+    # b_nonempty is a measure feature; its expression, a measure of the measures repository, is its own kind.
+    measure = feature.variant()
     dictionaries = Dictionaries()
-    dictionaries.register_table(semantics.BooleanSemanticNonempty, "nonempty", "b")
-    expression = feature.variant().feature()
-    with pytest.raises(ValueError, match=r"^Unregistered serialization type: .*Constructor.*BooleanTag"):
-        dictionaries.serialize(expression)
+    dictionaries.register_table(MeasureFeatureBoolean, "nonempty", "b")
+    with pytest.raises(ValueError, match=r"^Unregistered serialization type: .*Measure<"):
+        dictionaries.serialize(measure)
 
     dictionaries = Dictionaries()
-    dictionaries.register_table(semantics.ConstructorBoolean, "booleans", "x")
-    dictionaries.register_table(semantics.BooleanSemanticNonempty, "nonempty", "b")
-    # The message names the operand's own kind, the one that is unregistered.
-    with pytest.raises(ValueError, match=rf"^Unregistered serialization type: .*Constructor<[^>]*{operand_tag}>"):
-        dictionaries.serialize(expression)
-
-    dictionaries = Dictionaries()
-    dictionaries.register_table(semantics.ConstructorBoolean, "booleans", "x")
     dictionaries.register_table(
-        semantics.BooleanSemanticNonempty,
+        MeasureFeatureBoolean,
         "nonempty",
         "b",
-        project=lambda nonempty: {"operand": str(nonempty.operand())},
+        project=lambda nonempty: {"operand": str(nonempty.operand().variant().feature())},
     )
-    assert dictionaries.serialize(expression) == "x0"
-    assert dictionaries.table(semantics.ConstructorBoolean) == [{"variant": "b0", "is_static": True}]
-    assert dictionaries.table(semantics.BooleanSemanticNonempty) == [{"operand": f"({operand})"}]
+    assert dictionaries.serialize(measure) == "b0"
+    assert dictionaries.table(MeasureFeatureBoolean) == [{"operand": f"({operand})"}]
 
 
 def test_rule_text_requires_an_explicit_projection(gripper_planning_domain: formalism.PlanningDomain) -> None:
     context = DomainContext(gripper_planning_domain)
     module = parse_module(
-        read_fixture("kr/policy/dl/declared_features.module"),
+        read_fixture("kr/policy/description_logic/declared_features.module"),
         gripper_planning_domain,
         context.policy_repository,
     )
@@ -158,10 +150,10 @@ def test_rule_text_requires_an_explicit_projection(gripper_planning_domain: form
         },
     )
     dictionaries.register_table(
-        features.dl.ConcreteFeatureNumerical,
+        MeasureFeatureNumerical,
         "features",
         "f",
-        project=lambda value: {"symbol": value.symbol(), "feature": str(value.feature())},
+        project=lambda value: {"operand": str(value.operand().variant().feature())},
     )
     assert dictionaries.serialize(policy_rule) == "r0"
     assert list(rows(dictionaries.table(policy.RulePolicy))[0]) == list(policy.RulePolicy.Fields.__members__)
@@ -173,12 +165,11 @@ def test_rule_text_requires_an_explicit_projection(gripper_planning_domain: form
             "effects": [str(effect) for effect in policy_rule.effects()],
         }
     ]
-    assert dictionaries.table(features.dl.ConcreteFeatureNumerical) == []
+    assert dictionaries.table(MeasureFeatureNumerical) == []
     assert dictionaries.serialize(feature) == "f0"
-    assert dictionaries.table(features.dl.ConcreteFeatureNumerical) == [
+    assert dictionaries.table(MeasureFeatureNumerical) == [
         {
-            "symbol": feature.symbol(),
-            "feature": str(feature.feature()),
+            "operand": str(feature.operand().variant().feature()),
         }
     ]
 
@@ -195,7 +186,7 @@ def test_runir_and_tyr_share_dictionary_references(ground_gripper_search_context
     domain_context = DomainContext(domain)
     context = GroundTaskContext(domain_context, search)
     program = parse_program(
-        read_fixture("kr/policy/dl/acyclic_calls.program"),
+        read_fixture("kr/policy/description_logic/acyclic_calls.program"),
         domain,
         domain_context.policy_repository,
     )

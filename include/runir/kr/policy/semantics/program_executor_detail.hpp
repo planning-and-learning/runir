@@ -378,9 +378,9 @@ void build_proof_graph(ProgramProofResults<Kind>& result,
 }
 
 /// Materialize only a selected reached path; it is diagnostic, not a complete AND/OR proof.
-template<tyr::TaskKind Kind, ExecutionStorageConcept<Kind> ExecutionStorage, runir::kr::dl::semantics::EvaluationPolicyConcept<Kind> EvaluationPolicy>
+template<tyr::TaskKind Kind, ExecutionStorageConcept<Kind> ExecutionStorage, runir::kr::features::EvaluationModeTag Mode>
 void build_witness_graph(ProgramProofResults<Kind>& result,
-                         SuccessorExpander<Kind, ExecutionStorage, EvaluationPolicy>& expander,
+                         SuccessorExpander<Kind, ExecutionStorage, Mode>& expander,
                          const std::shared_ptr<SearchPath<Kind, ExecutionStorage>>& witness)
 {
     using PathPtr = std::shared_ptr<SearchPath<Kind, ExecutionStorage>>;
@@ -429,9 +429,9 @@ namespace detail
 /// admission, memoization and graph retention; AND/OR traversal is identical in every mode.
 template<tyr::TaskKind Kind,
          ExecutionStorageConcept<Kind> ExecutionStorage,
-         runir::kr::dl::semantics::EvaluationPolicyConcept<Kind> EvaluationPolicy,
+         runir::kr::features::EvaluationModeTag Mode,
          policy::UnsolvabilityConcept<Kind> Unsolvability>
-policy::ProofStatus depth_first_search(SuccessorExpander<Kind, ExecutionStorage, EvaluationPolicy>& expander,
+policy::ProofStatus depth_first_search(SuccessorExpander<Kind, ExecutionStorage, Mode>& expander,
                                const tyr::planning::SharedStateBuilderView<Kind>& initial_state,
                                const StorageStoredState<ExecutionStorage>& initial,
                                const ProgramSearchOptions<Kind>& options,
@@ -464,7 +464,7 @@ policy::ProofStatus depth_first_search(SuccessorExpander<Kind, ExecutionStorage,
     auto stack = urd::Store<urd::sequence<Frame>> {};
     // Each successor with its retained state (StateMemorization::ALL).
     auto successors = urd::Store<urd::sequence<std::pair<Step, std::optional<ProgramStateView<Kind>>>>> {};
-    auto choices = urd::Store<urd::sequence<std::variant<Choice<runir::kr::dl::ConceptTag>, Choice<runir::kr::dl::RoleTag>>>> {};
+    auto choices = urd::Store<urd::sequence<std::variant<Choice<runir::kr::description_logic::ConceptTag>, Choice<runir::kr::description_logic::RoleTag>>>> {};
     auto status = policy::ProofStatus::SUCCESS;
     auto first_failure = PathPtr {};
     auto next = PathPtr {};
@@ -474,7 +474,7 @@ policy::ProofStatus depth_first_search(SuccessorExpander<Kind, ExecutionStorage,
     {
         const auto planning = planning_state(state);
         const bool goal = static_goal && goal_strategy.is_dynamic_goal_satisfied(initial_state, planning);
-        return std::pair(goal, !goal && classifier.is_unsolvable(planning));
+        return std::pair(goal, !goal && classifier.is_unsolvable(*task_context, planning));
     };
     const auto retain = [&](const StorageStoredState<ExecutionStorage>& state)
     { return storage.retained([&] { return expander.materialize(expander.view(state)); }); };
@@ -715,9 +715,9 @@ policy::ProofStatus depth_first_search(SuccessorExpander<Kind, ExecutionStorage,
 /// `options.start_state` replaces the initial program state; such searches return no plan.
 template<tyr::TaskKind Kind,
          ExecutionStorageConcept<Kind> ExecutionStorage,
-         runir::kr::dl::semantics::EvaluationPolicyConcept<Kind> EvaluationPolicy,
+         runir::kr::features::EvaluationModeTag Mode,
          policy::UnsolvabilityConcept<Kind> Unsolvability>
-ProgramProofResults<Kind> find_solution(SuccessorExpander<Kind, ExecutionStorage, EvaluationPolicy>& expander,
+ProgramProofResults<Kind> find_solution(SuccessorExpander<Kind, ExecutionStorage, Mode>& expander,
                                         SearchStorage<Kind>& storage,
                                         const ProgramSearchOptions<Kind>& options,
                                         Unsolvability& classifier)
@@ -784,16 +784,16 @@ ProgramProofResults<Kind> find_solution(SuccessorExpander<Kind, ExecutionStorage
     return result;
 }
 
-/// One search with the features evaluated by EvaluationPolicy, in the rules and in the classifier: a transient
+/// One search with the features evaluated by Mode, in the rules and in the classifier: a transient
 /// expander, whatever the memorization mode (ALL interns what it retains).
-template<tyr::TaskKind Kind, runir::kr::dl::semantics::EvaluationPolicyConcept<Kind> EvaluationPolicy>
+template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
 ProgramProofResults<Kind> find_solution(runir::kr::TaskContextPtr<Kind> task_context_owner, ProgramView program, const ProgramSearchOptions<Kind>& options)
 {
-    auto expander = SuccessorExpander<Kind, TransientExecutionStorage<Kind>, EvaluationPolicy>(task_context_owner, program);
+    auto expander = SuccessorExpander<Kind, TransientExecutionStorage<Kind>, Mode>(task_context_owner, program);
     auto storage = SearchStorage<Kind>(options);
     if (options.classifier)
     {
-        auto classifier = policy::ClassifierUnsolvability<Kind, EvaluationPolicy>(*task_context_owner, *options.classifier);
+        auto classifier = policy::ClassifierUnsolvability<Kind, Mode>(*task_context_owner, *options.classifier);
         return find_solution<Kind>(expander, storage, options, classifier);
     }
     auto classifier = policy::NoUnsolvability<Kind> {};
@@ -812,9 +812,9 @@ auto find_solution(runir::kr::TaskContextPtr<Kind> task_context_owner, ProgramVi
     switch (options.evaluation)
     {
         case FeatureEvaluation::FULL:
-            return detail::find_solution<Kind, runir::kr::dl::semantics::FullEvaluationPolicy<Kind>>(task_context_owner, program, options);
+            return detail::find_solution<Kind, runir::kr::features::FullEvaluationTag>(task_context_owner, program, options);
         case FeatureEvaluation::DELTA:
-            return detail::find_solution<Kind, runir::kr::dl::semantics::DeltaEvaluationPolicy<Kind>>(task_context_owner, program, options);
+            return detail::find_solution<Kind, runir::kr::features::DeltaEvaluationTag>(task_context_owner, program, options);
     }
     throw std::invalid_argument("Invalid policy feature evaluation.");
 }

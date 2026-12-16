@@ -19,12 +19,4 @@ void bind_module_definitions(nb::module_& m);
 
 }  // namespace runir::kr::features
 
-namespace runir::kr::features::dl
-{
-
-void bind_module_definitions(nb::module_& m, runir::kr::features::RepositoryBinding& repository);
-void bind_parser(nb::module_& m);
-
-}  // namespace runir::kr::features::dl
-
 #endif

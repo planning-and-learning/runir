@@ -36,10 +36,7 @@ template<typename Storage, tyr::TaskKind Kind, bool Expected>
 constexpr bool execution_storage_constraints_match =
     (kr::policy::ExecutionStorageConcept<Storage, Kind> == Expected)
     && ((requires {
-            sizeof(kr::policy::RuleEvaluationContext<Kind,
-                                                 Storage,
-                                                 tyr::planning::SharedStateBuilderView<Kind>,
-                                                 kr::dl::semantics::FullEvaluationPolicy<Kind>>);
+            sizeof(kr::policy::detail::RuleEvaluators<Kind, Storage, kr::features::FullEvaluationTag>);
         }) == Expected) && ((requires { typename kr::policy::SuccessorExpander<Kind, Storage>; }) == Expected);
 
 static_assert(execution_storage_constraints_match<kr::policy::InternedExecutionStorage<tyr::GroundTag>, tyr::GroundTag, true>);
@@ -81,16 +78,13 @@ static_assert(
     []<typename State>()
     {
         using Storage = kr::policy::TransientExecutionStorage<tyr::GroundTag>;
-        using Context = kr::policy::RuleEvaluationContext<tyr::GroundTag,
-                                                      Storage,
-                                                      tyr::planning::SharedStateBuilderView<tyr::GroundTag>,
-                                                      kr::dl::semantics::FullEvaluationPolicy<tyr::GroundTag>>;
+        using Evaluators = kr::policy::detail::RuleEvaluators<tyr::GroundTag, Storage, kr::features::FullEvaluationTag>;
         using Step = kr::policy::ProgramStep<tyr::GroundTag, kr::policy::StorageStoredState<Storage>>;
-        return !requires(const kr::policy::detail::ActionRuleEvaluator<tyr::GroundTag>& evaluator,
-                         Context& context,
+        return !requires(Evaluators& evaluators,
                          State state,
+                         tyr::planning::SharedStateBuilderView<tyr::GroundTag> planning_state,
                          bool (*emit)(Step),
-                         bool (*stop)()) { evaluator.emit(context, state, emit, stop); };
+                         bool (*stop)()) { evaluators.for_each_successor(state, planning_state, emit, stop); };
     }.template operator()<kr::policy::ProgramStateView<tyr::GroundTag>>());
 
 }  // namespace

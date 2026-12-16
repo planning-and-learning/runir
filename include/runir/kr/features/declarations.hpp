@@ -4,45 +4,58 @@
 #ifndef RUNIR_KR_FEATURES_DECLARATIONS_HPP_
 #define RUNIR_KR_FEATURES_DECLARATIONS_HPP_
 
-#include "runir/kr/dl/declarations.hpp"
-#include "runir/kr/features/dl/declarations.hpp"
+#include "runir/kr/description_logic/declarations.hpp"
 
 #include <boost/mp11.hpp>
 #include <concepts>
+#include <memory>
 #include <string_view>
+#include <type_traits>
+#include <cstddef>
 #include <urd/elements/concepts.hpp>
+#include <urd/elements/view_decl.hpp>
 
 namespace runir::kr::features
 {
 
-/// The category of a query feature: a DL query has no DL category of its own.
-struct QueryFeature
+/// The category of sets of object tuples of one arity: a DL concept's value (arity 1), a role's (arity 2), a query's
+/// or a Datalog head's (its columns). The arity is a feature's, not the category's.
+struct RelationTag
 {
-    static constexpr auto name = "Query";
-    static constexpr auto keyword = "query";
+    static constexpr auto name = "Relation";
+    static constexpr auto keyword = "relation";
 };
 
-/// The categories of features: the DL categories and the query category. They are semantic categories, the same in
-/// every feature language.
+/// The categories of features. They are semantic categories, the same in every feature language.
 template<typename T>
-concept FeatureTag = std::same_as<T, runir::kr::dl::ConceptTag> || std::same_as<T, runir::kr::dl::RoleTag> || std::same_as<T, runir::kr::dl::BooleanTag>
-                     || std::same_as<T, runir::kr::dl::NumericalTag> || std::same_as<T, QueryFeature>;
+concept FeatureTag = std::same_as<T, RelationTag> || std::same_as<T, runir::kr::description_logic::BooleanTag>
+                     || std::same_as<T, runir::kr::description_logic::NumericalTag>;
 
 /// The feature categories a policy names features of.
-using FeatureCategories =
-    boost::mp11::mp_list<runir::kr::dl::ConceptTag, runir::kr::dl::RoleTag, runir::kr::dl::BooleanTag, runir::kr::dl::NumericalTag, QueryFeature>;
+using FeatureCategories = boost::mp11::mp_list<RelationTag, runir::kr::description_logic::BooleanTag, runir::kr::description_logic::NumericalTag>;
 
-/// The description-logic feature language (features/dl/).
-struct DescriptionLogicTag
+/// The feature category of a DL category (a concept or a role is a set of object tuples, of arity 1 or 2), or of a
+/// feature category (itself).
+template<typename Category>
+    requires(runir::kr::description_logic::ValueCategoryTag<Category> || FeatureTag<Category>)
+using feature_category_t = std::conditional_t<std::same_as<Category, runir::kr::description_logic::ConceptTag> || std::same_as<Category, runir::kr::description_logic::RoleTag>,
+                                              RelationTag,
+                                              Category>;
+
+/// How features are evaluated over states: each state from scratch (Full), or from the values of the previous one
+/// (Delta).
+struct FullEvaluationTag
 {
-    static constexpr auto name = "DescriptionLogic";
-
-    template<typename Category>
-    using ConcreteFeature = runir::kr::features::dl::ConcreteFeature<Category>;
+    static constexpr auto name = "Full";
 };
 
-/// The feature languages: a feature holds a concrete feature of one of them.
-using FeatureLanguages = boost::mp11::mp_list<DescriptionLogicTag>;
+struct DeltaEvaluationTag
+{
+    static constexpr auto name = "Delta";
+};
+
+template<typename T>
+concept EvaluationModeTag = std::same_as<T, FullEvaluationTag> || std::same_as<T, DeltaEvaluationTag>;
 
 /// A feature of FeatureTag: a concrete feature of any feature language.
 template<typename FeatureTag>
@@ -52,26 +65,33 @@ struct Feature
     using storage = urd::interned;
 };
 
-/// The concrete feature of Category in each feature language.
-template<typename Category>
-struct ConcreteFeatureOf
+/// An input of a language: the slot naming the Feature<C> bound to it. Its identifier is that feature's index, kept in the
+/// language's records as a number (urd does not resolve it through the language repository); the language repository's
+/// features() views it (an input's feature()).
+template<FeatureTag Category>
+struct InputSlot
 {
-    template<typename Language>
-    using fn = typename Language::template ConcreteFeature<Category>;
 };
 
-/// The concrete features of FeatureTag, one per feature language: a feature's alternatives.
-template<typename FeatureTag>
-using ConcreteFeatureTypes = boost::mp11::mp_transform_q<ConcreteFeatureOf<FeatureTag>, FeatureLanguages>;
+template<FeatureTag Category>
+using InputIdentifier = urd::index<InputSlot<Category>>;
 
-/// The concrete features of a feature language, one per category.
-template<typename Language>
-using LanguageFeatureTypes = boost::mp11::mp_transform<Language::template ConcreteFeature, FeatureCategories>;
+/// The features: Feature<C> and every language's concrete features, over the language repositories (nested), which keep
+/// a pointer back to it (syntax/repository.hpp). What policies and classifiers read.
+class Repository;
 
-/// The features of every category, then the concrete features of every language.
-using FeatureTypes = boost::mp11::mp_append<boost::mp11::mp_transform<Feature, FeatureCategories>,
-                                            boost::mp11::mp_apply<boost::mp11::mp_append, boost::mp11::mp_transform<LanguageFeatureTypes, FeatureLanguages>>>;
+using RepositoryPtr = std::shared_ptr<Repository>;
 
 }  // namespace runir::kr::features
+
+/// Input identifiers are positions, not references to stored records: a view reads them as they are.
+template<runir::kr::features::FeatureTag Category>
+struct urd::resolution<urd::index<runir::kr::features::InputSlot<Category>>> : urd::resolution<std::size_t>
+{
+    template<typename C>
+    static const urd::index<runir::kr::features::InputSlot<Category>>& of(const urd::index<runir::kr::features::InputSlot<Category>>& at,
+                                                                          const C& /*context*/) noexcept
+    { return at; }  // NOLINT(bugprone-return-const-ref-from-parameter): the member lives in the record
+};
 
 #endif

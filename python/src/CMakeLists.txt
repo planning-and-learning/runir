@@ -42,8 +42,8 @@ endif()
 # that they do not take every parallel slot at the same time.
 set(RUNIR_PYTHON_COMPILE_JOBS "" CACHE STRING "Most pyrunir translation units compiled at once (Ninja); empty: no limit.")
 brokkr_limit_compile_jobs(_pyrunir JOBS "${RUNIR_PYTHON_COMPILE_JOBS}")
-# Batched merged below the heaviest TU; kr/dl/semantics and kr/policy exceed it merged, their sources sharing too
-# little (kr/features and kr/features/dl are not batched either), and so do the serialization hooks and conversions of
+# Batched merged below the heaviest TU; kr/description_logic/semantics and kr/policy exceed it merged, their sources sharing too
+# little (kr/features and kr/description_logic/adaptors are not batched either), and so do the serialization hooks and conversions of
 # each directory (serialization*.cpp, conversions.cpp: compiled alone).
 brokkr_unity_directories(
     _pyrunir
@@ -52,13 +52,13 @@ brokkr_unity_directories(
         pyrunir/datasets
         pyrunir/kr
         pyrunir/kr/relational/syntax
-        pyrunir/kr/dl
+        pyrunir/kr/description_logic
         pyrunir/kr/classifier
 )
 file(GLOB_RECURSE PYRUNIR_SERIALIZATION_SOURCES CONFIGURE_DEPENDS "pyrunir/kr/*serialization*.cpp" "pyrunir/kr/*conversions.cpp")
 set_source_files_properties(${PYRUNIR_SERIALIZATION_SOURCES} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
 # The grammars' bindings share much but exceed the heaviest translation unit merged whole: batched by at most 3 sources.
-brokkr_unity_directories(_pyrunir ENABLED ${RUNIR_UNITY_BUILD} BATCH_SIZE 3 DIRECTORIES pyrunir/kr/dl/cnf_grammar pyrunir/kr/dl/grammar)
+brokkr_unity_directories(_pyrunir ENABLED ${RUNIR_UNITY_BUILD} BATCH_SIZE 3 DIRECTORIES pyrunir/kr/description_logic/cnf_grammar pyrunir/kr/description_logic/grammar)
 target_include_directories(_pyrunir PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 
 brokkr_python_module_rpaths(PYRUNIR _pyrunir)
@@ -106,12 +106,17 @@ brokkr_install_python_files(
         pyrunir/datasets/__init__.py
         pyrunir/kr/__init__.py
         pyrunir/kr/datalog/__init__.py
-        pyrunir/kr/dl/__init__.py
-        pyrunir/kr/dl/semantics/__init__.py
-        pyrunir/kr/dl/grammar/__init__.py
-        pyrunir/kr/dl/cnf_grammar/__init__.py
+        pyrunir/kr/datalog/adaptors/__init__.py
+        pyrunir/kr/description_logic/__init__.py
+        pyrunir/kr/description_logic/semantics/__init__.py
+        pyrunir/kr/description_logic/grammar/__init__.py
+        pyrunir/kr/description_logic/cnf_grammar/__init__.py
         pyrunir/kr/features/__init__.py
-        pyrunir/kr/features/dl/__init__.py
+        pyrunir/kr/description_logic/adaptors/__init__.py
+        pyrunir/kr/indexicals/__init__.py
+        pyrunir/kr/indexicals/adaptors/__init__.py
+        pyrunir/kr/measures/__init__.py
+        pyrunir/kr/measures/adaptors/__init__.py
         pyrunir/kr/policy/__init__.py
         pyrunir/kr/policy/explore/__init__.py
         pyrunir/kr/policy/explore/graph.py
@@ -119,6 +124,8 @@ brokkr_install_python_files(
         pyrunir/kr/policy/explore/session.py
         pyrunir/kr/policy/explore/server.py
         pyrunir/kr/relational/__init__.py
+        pyrunir/kr/relational/adaptors/__init__.py
+        pyrunir/kr/relational/expression/__init__.py
         pyrunir/kr/classifier/__init__.py
 )
 

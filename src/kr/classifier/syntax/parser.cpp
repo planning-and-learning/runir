@@ -5,8 +5,8 @@
 
 #include "kr/parser/ext_constructors.hpp"
 #include "kr/parser/resolution.hpp"
-#include "runir/kr/dl/syntax/grammar/ast/ast.hpp"
-#include "runir/kr/dl/syntax/repository.hpp"
+#include "runir/kr/description_logic/syntax/grammar/ast/ast.hpp"
+#include "runir/kr/description_logic/syntax/repository.hpp"
 #include <yggdrasil/diagnostics/x3.hpp>
 #include "kr/classifier/syntax/parser/parsers.hpp"
 #include "runir/kr/policy/syntax/repository.hpp"
@@ -27,9 +27,9 @@ namespace runir::kr::classifier
 namespace
 {
 
-using runir::kr::parser::constructors::parse_constructor;
 using runir::kr::parser::ext_constructors::ConstructorContext;
 using runir::kr::parser::ext_constructors::LanguageCapabilities;
+using runir::kr::parser::ext_constructors::ModuleReferences;
 
 /// A builder interned through the repository, with scratch records from `builder`.
 template<typename T>
@@ -39,32 +39,32 @@ auto intern(runir::kr::policy::Repository& repository, runir::kr::policy::Builde
 auto parse_feature(const runir::kr::classifier::ast::BooleanFeature& node,
                    tyr::formalism::DomainView domain,
                    runir::kr::policy::Repository& repository,
-                   runir::kr::dl::Builder& dl_builder,
-                   runir::kr::policy::Builder& builder,
+                   runir::kr::description_logic::Builder& description_logic_builder,
+                   runir::kr::features::Builder& builder,
                    const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
-    const auto context = ConstructorContext { repository.get<runir::kr::dl::ConstructorRepository>(),
-                                              dl_builder,
+    // The repository a measure's features are interned in; classifiers name no registers, arguments or features.
+    auto references = ModuleReferences {};
+    references.repository = &repository.get<runir::kr::features::Repository>();
+    references.builder = &builder;
+    const auto context = ConstructorContext { repository.get<runir::kr::features::Repository>().get<runir::kr::description_logic::Repository>(),
+                                              description_logic_builder,
                                               diagnostics,
-                                              nullptr,
+                                              &references,
                                               LanguageCapabilities { "classifiers", false, false } };
-    const auto feature = parse_constructor(node.feature, domain, context);
-    auto concrete_data = runir::kr::policy::checkout<runir::kr::features::dl::ConcreteFeature<runir::kr::dl::BooleanTag>>(builder);
-    concrete_data->feature = feature;
-    concrete_data->symbol = node.symbol.text;
-    const auto concrete = intern(repository, builder, *concrete_data);
-
-    auto data = runir::kr::policy::checkout<runir::kr::features::Feature<runir::kr::dl::BooleanTag>>(builder);
-    urd::assign(data->variant, concrete);
-    return intern(repository, builder, *data);
+    return runir::kr::parser::ext_constructors::named_feature(runir::kr::parser::ext_constructors::parse_feature(node.feature, domain, context),
+                                                              node.symbol.text,
+                                                              repository.get<runir::kr::features::Repository>(),
+                                                              builder);
 }
 
 }  // namespace
 
 ClassifierView parse_classifier(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::Repository& repository)
 {
-    auto dl_builder = runir::kr::dl::Builder {};
+    auto description_logic_builder = runir::kr::description_logic::Builder {};
     auto builder = runir::kr::policy::Builder {};
+    auto features_builder = runir::kr::features::Builder {};
     auto first = description.cbegin();
     const auto last = description.cend();
     auto ast = runir::kr::classifier::ast::Classifier {};
@@ -80,12 +80,12 @@ ClassifierView parse_classifier(const std::string& description, tyr::formalism::
     data->features.reserve(ast.features.size());
     data->clauses.reserve(ast.expression.clauses.size());
     auto symbol_to_feature =
-        urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::dl::BooleanTag>>>, urd::stable_refs> {};
+        urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::description_logic::BooleanTag>>>, urd::stable_refs> {};
     symbol_to_feature.reserve(ast.features.size());
 
     for (const auto& feature : ast.features)
     {
-        const auto wrapper = parse_feature(feature, domain, repository, dl_builder, builder, diagnostics);
+        const auto wrapper = parse_feature(feature, domain, repository, description_logic_builder, features_builder, diagnostics);
         if (!symbol_to_feature.emplace(feature.symbol.text, wrapper.index()).second)
             diagnostics.throw_at(feature.symbol, runir::kr::DuplicateDefinitionError("feature", feature.symbol.text));
         urd::append(data->features, wrapper);

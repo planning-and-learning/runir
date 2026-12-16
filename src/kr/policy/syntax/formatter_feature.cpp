@@ -3,8 +3,8 @@
 
 #include "runir/kr/policy/syntax/formatter.hpp"
 
-#include "runir/kr/dl/declarations_instantiations.hpp"
-#include "runir/kr/dl/semantics/formatter.hpp"
+#include "runir/kr/description_logic/declarations_instantiations.hpp"
+#include "runir/kr/description_logic/semantics/formatter.hpp"
 #include "runir/kr/policy/syntax/condition_view.hpp"
 #include "runir/kr/policy/syntax/effect_view.hpp"
 #include "runir/kr/policy/syntax/repository.hpp"
@@ -32,7 +32,7 @@ fmt::format_context::iterator fmt::formatter<urd::index_view<rp::ConcreteConditi
     return fmt::format_to(context.out(),
                           "({} {})",
                           ObservationTag::keyword,
-                          std::visit([](auto concrete) { return concrete.symbol(); }, value.feature().variant()));
+                          value.feature().symbol());
 }
 
 template<runir::kr::features::FeatureTag FeatureTag, rp::EffectObservationTag<FeatureTag> ObservationTag, typename C>
@@ -43,7 +43,7 @@ fmt::format_context::iterator fmt::formatter<urd::index_view<rp::ConcreteEffect<
     return fmt::format_to(context.out(),
                           "({} {})",
                           ObservationTag::keyword,
-                          std::visit([](auto concrete) { return concrete.symbol(); }, value.feature().variant()));
+                          value.feature().symbol());
 }
 
 fmt::format_context::iterator fmt::formatter<rp::ProofStatus>::format(rp::ProofStatus value, fmt::format_context& context) const
@@ -58,15 +58,15 @@ fmt::format_context::iterator fmt::formatter<urd::data<rp::ProgramProofEdgeLabel
 }
 
 // The conditions and effects over the policy repository.
-template struct fmt::formatter<urd::index_view<rp::ConcreteCondition<rk::dl::BooleanTag, rp::Positive>, rk::policy::Repository>>;
-template struct fmt::formatter<urd::index_view<rp::ConcreteCondition<rk::dl::BooleanTag, rp::Negative>, rk::policy::Repository>>;
-template struct fmt::formatter<urd::index_view<rp::ConcreteCondition<rk::dl::NumericalTag, rp::EqualZero>, rk::policy::Repository>>;
-template struct fmt::formatter<urd::index_view<rp::ConcreteCondition<rk::dl::NumericalTag, rp::GreaterZero>, rk::policy::Repository>>;
-template struct fmt::formatter<urd::index_view<rp::ConcreteEffect<rk::dl::BooleanTag, rp::Positive>, rk::policy::Repository>>;
-template struct fmt::formatter<urd::index_view<rp::ConcreteEffect<rk::dl::BooleanTag, rp::Negative>, rk::policy::Repository>>;
-template struct fmt::formatter<urd::index_view<rp::ConcreteEffect<rk::dl::BooleanTag, rp::Unchanged>, rk::policy::Repository>>;
-template struct fmt::formatter<urd::index_view<rp::ConcreteEffect<rk::dl::NumericalTag, rp::Increases>, rk::policy::Repository>>;
-template struct fmt::formatter<urd::index_view<rp::ConcreteEffect<rk::dl::NumericalTag, rp::Decreases>, rk::policy::Repository>>;
-template struct fmt::formatter<urd::index_view<rp::ConcreteEffect<rk::dl::NumericalTag, rp::Unchanged>, rk::policy::Repository>>;
+template struct fmt::formatter<urd::index_view<rp::ConcreteCondition<rk::description_logic::BooleanTag, rp::Positive>, rk::policy::Repository>>;
+template struct fmt::formatter<urd::index_view<rp::ConcreteCondition<rk::description_logic::BooleanTag, rp::Negative>, rk::policy::Repository>>;
+template struct fmt::formatter<urd::index_view<rp::ConcreteCondition<rk::description_logic::NumericalTag, rp::EqualZero>, rk::policy::Repository>>;
+template struct fmt::formatter<urd::index_view<rp::ConcreteCondition<rk::description_logic::NumericalTag, rp::GreaterZero>, rk::policy::Repository>>;
+template struct fmt::formatter<urd::index_view<rp::ConcreteEffect<rk::description_logic::BooleanTag, rp::Positive>, rk::policy::Repository>>;
+template struct fmt::formatter<urd::index_view<rp::ConcreteEffect<rk::description_logic::BooleanTag, rp::Negative>, rk::policy::Repository>>;
+template struct fmt::formatter<urd::index_view<rp::ConcreteEffect<rk::description_logic::BooleanTag, rp::Unchanged>, rk::policy::Repository>>;
+template struct fmt::formatter<urd::index_view<rp::ConcreteEffect<rk::description_logic::NumericalTag, rp::Increases>, rk::policy::Repository>>;
+template struct fmt::formatter<urd::index_view<rp::ConcreteEffect<rk::description_logic::NumericalTag, rp::Decreases>, rk::policy::Repository>>;
+template struct fmt::formatter<urd::index_view<rp::ConcreteEffect<rk::description_logic::NumericalTag, rp::Unchanged>, rk::policy::Repository>>;
 template struct fmt::formatter<urd::data<rp::ProgramProofEdgeLabel>>;
 

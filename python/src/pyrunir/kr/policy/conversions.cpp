@@ -17,12 +17,12 @@
 #include <nanobind/stl/variant.h>
 #include <nanobind/stl/vector.h>
 #include <optional>
-#include <runir/kr/relational/syntax/query_repository.hpp>
-#include <runir/kr/dl/syntax/repository.hpp>
-#include <runir/kr/dl/semantics/denotation_repository.hpp>
-#include <runir/kr/dl/semantics/evaluation_policy.hpp>
+#include <runir/kr/relational/syntax/repository.hpp>
+#include <runir/kr/description_logic/syntax/repository.hpp>
+#include <runir/kr/description_logic/semantics/denotation_repository.hpp>
+#include <runir/kr/description_logic/semantics/evaluation_policy.hpp>
 #include <runir/kr/features/declarations.hpp>
-#include <runir/kr/features/dl/semantics/evaluation.hpp>
+#include <runir/kr/features/semantics/evaluation.hpp>
 #include "runir/kr/policy/semantics/successor_expander_impl.hpp"
 #include <runir/kr/policy/semantics/evaluation_environment.hpp>
 #include <runir/kr/policy/syntax/formatter.hpp>
@@ -38,5 +38,5 @@
 #include <vefr/python/bindings.hpp>
 #include <yggdrasil/python/bindings.hpp>
 
-URD_PYTHON_CONVERSIONS(, runir::kr::policy::Repository, ygg::formalism::symbol_types_t<runir::kr::policy::Repository>, 42)
+URD_PYTHON_CONVERSIONS(, runir::kr::policy::Repository, ygg::formalism::symbol_types_t<runir::kr::policy::Repository>, 55)
 URD_PYTHON_CONVERSIONS(, runir::kr::policy::ControlRepository, ygg::formalism::symbol_types_t<runir::kr::policy::ControlRepository>, 3)

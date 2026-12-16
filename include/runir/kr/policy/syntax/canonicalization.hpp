@@ -34,8 +34,8 @@ bool is_canonical(const urd::data<Rule<Kind>>& data) noexcept
 
 inline bool is_canonical(const urd::data<Module>& data) noexcept
 {
-    return urd::is_canonical(data.concept_features) && urd::is_canonical(data.role_features) && urd::is_canonical(data.boolean_features)
-           && urd::is_canonical(data.numerical_features) && urd::is_canonical(data.query_features) && urd::is_canonical(data.memory_states)
+    return urd::is_canonical(data.relation_features) && urd::is_canonical(data.boolean_features)
+           && urd::is_canonical(data.numerical_features) && urd::is_canonical(data.memory_states)
            && urd::is_canonical(data.reset_pairs);
 }
 
@@ -60,11 +60,9 @@ void canonicalize(urd::data<Rule<Kind>>& data)
 
 inline void canonicalize(urd::data<Module>& data)
 {
-    urd::canonicalize(data.concept_features);
-    urd::canonicalize(data.role_features);
+    urd::canonicalize(data.relation_features);
     urd::canonicalize(data.boolean_features);
     urd::canonicalize(data.numerical_features);
-    urd::canonicalize(data.query_features);
     urd::canonicalize(data.memory_states);
     for (auto& transitions : data.memory_transitions)
         urd::canonicalize(transitions);

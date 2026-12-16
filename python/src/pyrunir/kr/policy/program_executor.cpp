@@ -1,14 +1,15 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "pyrunir/kr/dl/conversions.hpp"
+#include "pyrunir/kr/features/state_context.hpp"
+#include "pyrunir/kr/description_logic/conversions.hpp"
 #include "pyrunir/kr/policy/bindings.hpp"
 #include "pyrunir/kr/policy/conversions.hpp"
 #include "pyrunir/module.hpp"
-#include "runir/kr/dl/syntax/datas.hpp"
-#include "runir/kr/dl/declarations.hpp"
-#include "runir/kr/dl/semantics/evaluation.hpp"
-#include "runir/kr/dl/semantics/state_evaluation_context.hpp"
+#include "runir/kr/description_logic/syntax/datas.hpp"
+#include "runir/kr/description_logic/declarations.hpp"
+#include "runir/kr/description_logic/semantics/evaluation.hpp"
+#include "runir/kr/description_logic/semantics/state_evaluation_context.hpp"
 
 #include <functional>
 #include <nanobind/stl/chrono.h>
@@ -21,12 +22,17 @@
 #include <nanobind/stl/variant.h>
 #include <nanobind/stl/vector.h>
 #include <optional>
-#include <runir/kr/relational/syntax/query_repository.hpp>
-#include <runir/kr/dl/syntax/repository.hpp>
-#include <runir/kr/dl/semantics/denotation_repository.hpp>
-#include <runir/kr/dl/semantics/evaluation_policy.hpp>
+#include <runir/kr/datalog/adaptors/semantics/evaluation.hpp>
+#include <runir/kr/measures/adaptors/semantics/evaluation.hpp>
+#include <runir/kr/relational/adaptors/semantics/evaluation.hpp>
+#include <runir/kr/indexicals/adaptors/semantics/evaluation.hpp>
+#include <runir/kr/relational/syntax/repository.hpp>
+#include <runir/kr/description_logic/syntax/repository.hpp>
+#include <runir/kr/description_logic/semantics/denotation_repository.hpp>
+#include <runir/kr/description_logic/semantics/evaluation_policy.hpp>
 #include <runir/kr/features/declarations.hpp>
-#include <runir/kr/features/dl/semantics/evaluation.hpp>
+#include <runir/kr/features/languages.hpp>
+#include <runir/kr/features/semantics/evaluation.hpp>
 #include "runir/kr/policy/semantics/successor_expander_impl.hpp"
 #include <runir/kr/policy/semantics/evaluation_environment.hpp>
 #include <runir/kr/policy/syntax/formatter.hpp>
@@ -54,7 +60,7 @@ void bind_feature_evaluation(nb::module_& m)
 {
     using namespace nb::literals;
     using FeatureView = urd::index_view<runir::kr::features::Feature<FeatureTag>, Repository>;
-    using Context = runir::kr::dl::semantics::StateEvaluationContext<Kind>;
+    using Context = runir::kr::python::StateContext<Kind>;
 
     m.def(
         "evaluate",
@@ -64,7 +70,7 @@ void bind_feature_evaluation(nb::module_& m)
         nb::keep_alive<0, 2>());
 }
 
-template<runir::kr::dl::CategoryTag Category>
+template<runir::kr::description_logic::ValueCategoryTag Category>
 void bind_choice(nb::module_& m, const char* name)
 {
     using Choice = detail::Choice<Category>;
@@ -104,7 +110,7 @@ void bind_execution_types(nb::module_& m, const char* prefix)
     using Step = policy::ProgramStep<Kind>;
     using Expander = SuccessorExpander<Kind>;
     // Standalone Python evaluation returns the registered contexts with interned results.
-    using Environment = EvaluationEnvironment<Kind, runir::kr::dl::semantics::FullEvaluationPolicy<Kind>>;
+    using Environment = EvaluationEnvironment<Kind, runir::kr::features::FullEvaluationTag>;
 
     // Registered without methods so Python can hold and pass these handles.
     const auto execution_repository = nb::class_<policy::ExecutionRepository<Kind>>(m, (std::string(prefix) + "ExecutionRepository").c_str());
@@ -112,17 +118,27 @@ void bind_execution_types(nb::module_& m, const char* prefix)
 
     nb::class_<Environment>(m, (std::string(prefix) + "EvaluationEnvironment").c_str())
         .def(nb::init<runir::kr::TaskContext<Kind>&, ProgramView>(), "task_context"_a, "program"_a, nb::keep_alive<1, 2>(), nb::keep_alive<1, 3>())
-        .def("make_state_context", &Environment::template make_state_context<StateView>, "program_state"_a, nb::keep_alive<0, 1>(), nb::keep_alive<0, 2>())
+        .def("make_state_context",
+             &Environment::template make_state_context<StateView>,
+             "task_context"_a,
+             "program_state"_a,
+             nb::keep_alive<0, 1>(),
+             nb::keep_alive<0, 2>(),
+             nb::keep_alive<0, 3>())
         .def("reset_source", &Environment::reset_source)
         .def("reset_target", &Environment::reset_target)
-        .def("dl_caches", &Environment::dl_caches, nb::rv_policy::reference_internal)
-        .def("dl_target_caches", &Environment::dl_target_caches, nb::rv_policy::reference_internal);
+        .def(
+            "description_logic_caches",
+            [](Environment& self) -> auto& { return self.evaluation().template language<runir::kr::features::DescriptionLogicTag>().caches(); },
+            nb::rv_policy::reference_internal)
+        .def(
+            "description_logic_target_caches",
+            [](Environment& self) -> auto& { return self.evaluation().template language<runir::kr::features::DescriptionLogicTag>().target_caches(); },
+            nb::rv_policy::reference_internal);
 
-    bind_feature_evaluation<Kind, runir::kr::dl::ConceptTag>(m);
-    bind_feature_evaluation<Kind, runir::kr::dl::RoleTag>(m);
-    bind_feature_evaluation<Kind, runir::kr::dl::BooleanTag>(m);
-    bind_feature_evaluation<Kind, runir::kr::dl::NumericalTag>(m);
-    bind_feature_evaluation<Kind, runir::kr::features::QueryFeature>(m);
+    bind_feature_evaluation<Kind, runir::kr::features::RelationTag>(m);
+    bind_feature_evaluation<Kind, runir::kr::description_logic::BooleanTag>(m);
+    bind_feature_evaluation<Kind, runir::kr::description_logic::NumericalTag>(m);
 
     // The control records (no task kind) are bound once, before the kinds (bind_program_executor). The planning state
     // of a program state: the registered state, not the index its record holds.
@@ -172,7 +188,7 @@ void bind_execution_types(nb::module_& m, const char* prefix)
             [](Expander& self,
                StateView state,
                ProgramSearchStatistics& statistics,
-               const nb::typed<nb::callable, bool(std::variant<Step, detail::Choice<runir::kr::dl::ConceptTag>, detail::Choice<runir::kr::dl::RoleTag>>)>& emit,
+               const nb::typed<nb::callable, bool(std::variant<Step, detail::Choice<runir::kr::description_logic::ConceptTag>, detail::Choice<runir::kr::description_logic::RoleTag>>)>& emit,
                const std::function<bool()>& stop)
             {
                 const auto owner = nb::cast(&self, nb::rv_policy::reference);
@@ -192,8 +208,8 @@ void bind_execution_types(nb::module_& m, const char* prefix)
             "statistics"_a,
             "emit"_a,
             "stop"_a)
-        .def("apply_choice", &Expander::template apply_choice<runir::kr::dl::ConceptTag, StateView>, "state"_a, "choice"_a, "statistics"_a)
-        .def("apply_choice", &Expander::template apply_choice<runir::kr::dl::RoleTag, StateView>, "state"_a, "choice"_a, "statistics"_a)
+        .def("apply_choice", &Expander::template apply_choice<runir::kr::description_logic::ConceptTag, StateView>, "state"_a, "choice"_a, "statistics"_a)
+        .def("apply_choice", &Expander::template apply_choice<runir::kr::description_logic::RoleTag, StateView>, "state"_a, "choice"_a, "statistics"_a)
         // A planning successor comes from Python as tyr holds one: a successor's labeled node (its label interned, its state
         // registered), or a step's packed one.
         .def(
@@ -241,8 +257,8 @@ void bind_program_executor(nb::module_& m)
 
     nb::enum_<FeatureEvaluation>(m, "FeatureEvaluation").value("FULL", FeatureEvaluation::FULL).value("DELTA", FeatureEvaluation::DELTA);
 
-    bind_choice<runir::kr::dl::ConceptTag>(m, "ConceptChoice");
-    bind_choice<runir::kr::dl::RoleTag>(m, "RoleChoice");
+    bind_choice<runir::kr::description_logic::ConceptTag>(m, "ConceptChoice");
+    bind_choice<runir::kr::description_logic::RoleTag>(m, "RoleChoice");
 
     nb::class_<ProgramSearchStatistics>(m, "ProgramSearchStatistics")
         .def(nb::init<>())

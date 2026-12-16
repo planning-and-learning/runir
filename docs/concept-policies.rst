@@ -3,7 +3,7 @@ Indexical concept policies
 
 Indexical concept policies are part of the policy language (``runir::kr::policy``, ``pyrunir.kr.policy``): a module
 with a ``(:reset-spo ...)`` section is *indexical*, and any module can use concept rules (``crule``). Their features,
-conditions and effects are the policy language's; an indexical module adds histories of its concept features, which
+conditions and effects are the policy language's; an indexical module adds histories of its relation features of arity 1, which
 admit or reject its transitions.
 
 Structural termination has no analysis for them: ``structural_termination`` throws ``std::invalid_argument`` (Python:
@@ -24,16 +24,16 @@ normalization introduces are excluded. For example, a Gripper rule can pick up a
      (:crule (:action "pick") (:arguments ball room gripper)
        (:conditions)
        (:xconditions
-         (not-belongs (:argument ball) (:concept carried)))
+         (not-belongs (:argument ball) (:relation carried)))
        (:xeffects
-         (enter (:argument ball) (:concept carried)))
+         (enter (:argument ball) (:relation carried)))
        (:effects (increases carried_count)))))
 
-Here ``carried`` is a concept feature and ``carried_count`` a numerical feature.
+Here ``carried`` is a relation feature of arity 1 (a concept) and ``carried_count`` a numerical feature.
 
 - ``belongs`` and ``not-belongs`` test membership in the source configuration; ``enter`` and ``exit`` test a change
   of membership across the transition.
-- A subject can also be a loaded concept register: ``(belongs (:register (:concept selected)) (:concept carried))``.
+- A subject can also be a loaded concept register: ``(belongs (:register (:concept selected)) (:relation carried))``.
   Every direct indexical test on an unset register is false, including ``not-belongs``; inside DL expressions an
   unset register denotes the empty set.
 - On each admitted concept-rule transition at least one original action argument must enter a declared concept, also
@@ -44,11 +44,11 @@ the resulting feature change:
 
 .. code:: lisp
 
-   (:load (:conditions) (:concept candidates)
+   (:load (:conditions) (:relation candidates)
      (:register (:concept selected))
      (:effects (increases selected_count)))
 
-Role Loads use ``(:role feature)`` and ``(:register (:role register))``. Load effects compare the source and target
+Role Loads use ``(:relation feature)`` and ``(:register (:role register))``. Load effects compare the source and target
 register assignments in the same planning state; concept-rule effects compare the source and target planning states
 with unchanged registers. Missing or empty ``:effects`` constrain nothing. A Load from an empty denotation has no
 successor, as everywhere in the policy language; rejected action candidates contribute no successor either.
@@ -56,10 +56,11 @@ successor, as everywhere in the policy language; rejected action candidates cont
 Histories and resets
 --------------------
 
-In an indexical module each concept feature has a history, initially empty, of the objects that entered it.
+In an indexical module each relation feature of arity 1 has a history, initially empty, of the objects that entered
+it.
 
 1. For a candidate transition within the module (a Load, Choose, Policy, Do, Action or concept rule), compute the
-   objects that newly enter each concept feature, from the planning state and the register assignment. Reject the
+   objects that newly enter each such feature, from the planning state and the register assignment. Reject the
    transition if one of them is already in that feature's source history.
 2. After admission, add the entries to the histories, then apply the resets.
 

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 #include "module_detail.hpp"
-#include "runir/kr/dl/syntax/repository.hpp"
+#include "runir/kr/description_logic/syntax/repository.hpp"
 #include "runir/kr/features/syntax/registers.hpp"
 #include "runir/kr/policy/syntax/repository.hpp"
 
@@ -50,12 +50,12 @@ void move_bits(const Features& features, std::uint64_t& from_mask, std::uint64_t
 }
 
 /// A Binding rule's effects: it changes one register, so every feature that does not read it is unchanged.
-template<typename Definition, runir::kr::dl::CategoryTag Category>
-void record_binding_effects(Definition definition, runir::kr::policy::detail::RuleProfile& profile, runir::kr::dl::RegisterIdentifier<Category> reg)
+template<typename Definition, runir::kr::description_logic::ValueCategoryTag Category>
+void record_binding_effects(Definition definition, runir::kr::policy::detail::RuleProfile& profile, runir::kr::description_logic::RegisterIdentifier<Category> reg)
 {
     const auto keeps = [&](const auto feature) { return !runir::kr::features::reads_register(feature, reg); };
-    move_bits(definition.template features<runir::kr::dl::BooleanTag>(), profile.boolean_unconstrained_effects, profile.boolean_unchanged_effects, keeps);
-    move_bits(definition.template features<runir::kr::dl::NumericalTag>(), profile.numerical_unconstrained_effects, profile.numerical_unchanged_effects, keeps);
+    move_bits(definition.template features<runir::kr::description_logic::BooleanTag>(), profile.boolean_unconstrained_effects, profile.boolean_unchanged_effects, keeps);
+    move_bits(definition.template features<runir::kr::description_logic::NumericalTag>(), profile.numerical_unconstrained_effects, profile.numerical_unchanged_effects, keeps);
 }
 
 /// A descend into a call's callee: the callee starts in the caller's state, so every feature is unchanged but those
@@ -65,11 +65,11 @@ void record_descend_effects(Definition definition, runir::kr::policy::detail::Ru
 {
     profile.boolean_positive_effects = profile.boolean_negative_effects = profile.boolean_unchanged_effects = 0;
     profile.numerical_increase_effects = profile.numerical_decrease_effects = profile.numerical_unchanged_effects = 0;
-    urd::bitset_span<std::uint64_t>(&profile.boolean_unconstrained_effects, definition.template features<runir::kr::dl::BooleanTag>().size()).set();
-    urd::bitset_span<std::uint64_t>(&profile.numerical_unconstrained_effects, definition.template features<runir::kr::dl::NumericalTag>().size()).set();
+    urd::bitset_span<std::uint64_t>(&profile.boolean_unconstrained_effects, definition.template features<runir::kr::description_logic::BooleanTag>().size()).set();
+    urd::bitset_span<std::uint64_t>(&profile.numerical_unconstrained_effects, definition.template features<runir::kr::description_logic::NumericalTag>().size()).set();
     const auto keeps = [](const auto feature) { return !runir::kr::features::reads_indexical(feature); };
-    move_bits(definition.template features<runir::kr::dl::BooleanTag>(), profile.boolean_unconstrained_effects, profile.boolean_unchanged_effects, keeps);
-    move_bits(definition.template features<runir::kr::dl::NumericalTag>(), profile.numerical_unconstrained_effects, profile.numerical_unchanged_effects, keeps);
+    move_bits(definition.template features<runir::kr::description_logic::BooleanTag>(), profile.boolean_unconstrained_effects, profile.boolean_unchanged_effects, keeps);
+    move_bits(definition.template features<runir::kr::description_logic::NumericalTag>(), profile.numerical_unconstrained_effects, profile.numerical_unchanged_effects, keeps);
 }
 
 template<typename MemoryStates>
@@ -90,8 +90,8 @@ void append_rules(Definition definition, ModuleView module_, std::size_t memory_
     if (module_.indexical())
         throw std::invalid_argument("structural_termination: no termination analysis for indexical rules (module with :reset-spo).");
     const auto memory_states = module_.memory_states();
-    const auto num_booleans = definition.template features<runir::kr::dl::BooleanTag>().size();
-    const auto num_numericals = definition.template features<runir::kr::dl::NumericalTag>().size();
+    const auto num_booleans = definition.template features<runir::kr::description_logic::BooleanTag>().size();
+    const auto num_numericals = definition.template features<runir::kr::description_logic::NumericalTag>().size();
 
     for (auto transition : module_.memory_transitions())
         for (auto rule : transition)
@@ -135,8 +135,8 @@ Analysis analyze_module(ModuleView module_)
 {
     auto analysis = Analysis { {},
                                runir::kr::policy::detail::QualitativePolicy(module_.memory_states().size(),
-                                                                            module_.features<runir::kr::dl::BooleanTag>().size(),
-                                                                            module_.features<runir::kr::dl::NumericalTag>().size()) };
+                                                                            module_.features<runir::kr::description_logic::BooleanTag>().size(),
+                                                                            module_.features<runir::kr::description_logic::NumericalTag>().size()) };
     append_rules(module_, module_, 0, analysis, [](const auto&, const auto&) {});
     runir::kr::policy::detail::validate_policy(analysis.policy);
     return analysis;
@@ -155,8 +155,8 @@ ProgramAnalysis analyze_program(ProgramView program)
 
     auto result = ProgramAnalysis { Analysis { {},
                                                runir::kr::policy::detail::QualitativePolicy(num_memory_states,
-                                                                                            program.features<runir::kr::dl::BooleanTag>().size(),
-                                                                                            program.features<runir::kr::dl::NumericalTag>().size()) },
+                                                                                            program.features<runir::kr::description_logic::BooleanTag>().size(),
+                                                                                            program.features<runir::kr::description_logic::NumericalTag>().size()) },
                                     0,
                                     {} };
     // The descend rules after all modules' rules: a call's profile into the callee's entry.

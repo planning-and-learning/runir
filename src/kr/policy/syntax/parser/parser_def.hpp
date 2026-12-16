@@ -4,7 +4,7 @@
 #ifndef RUNIR_KR_SRC_POLICY_SYNTAX_PARSER_PARSER_DEF_HPP_
 #define RUNIR_KR_SRC_POLICY_SYNTAX_PARSER_PARSER_DEF_HPP_
 
-#include "kr/dl/syntax/grammar/parser/parsers.hpp"
+#include "kr/description_logic/syntax/grammar/parser/parsers.hpp"
 #include <yggdrasil/diagnostics/x3.hpp>
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/policy/declarations.hpp"
@@ -70,8 +70,7 @@ constexpr concept_feature_type concept_feature = "concept_feature";
 constexpr role_feature_type role_feature = "role_feature";
 constexpr boolean_feature_type boolean_feature = "boolean_feature";
 constexpr numerical_feature_type numerical_feature = "numerical_feature";
-constexpr concept_head_feature_type concept_head_feature = "concept_head_feature";
-constexpr role_head_feature_type role_head_feature = "role_head_feature";
+constexpr relation_head_feature_type relation_head_feature = "relation_head_feature";
 constexpr boolean_head_feature_type boolean_head_feature = "boolean_head_feature";
 constexpr numerical_head_feature_type numerical_head_feature = "numerical_head_feature";
 constexpr query_feature_type query_feature = "query_feature";
@@ -161,37 +160,34 @@ constexpr auto role_register_def = context("role register")[keyword("(:role") > 
 constexpr auto register__def = concept_register | role_register;
 constexpr auto registers_section_def = context(":registers")[(lit("(") >> keyword(":registers")) > *register_ > lit(")")];
 
-constexpr auto concept_feature_def = context(
-    "concept feature")[keyword("(:concept") > symbol_section
-                       > context(":expression")[(lit("(") >> keyword(":expression")) > runir::kr::dl::grammar::parser::dl_concept > lit(")")] > lit(")")];
-constexpr auto role_feature_def =
-    context("role feature")[keyword("(:role") > symbol_section
-                            > context(":expression")[(lit("(") >> keyword(":expression")) > runir::kr::dl::grammar::parser::dl_role > lit(")")] > lit(")")];
+// A relation feature's expression is a concept, a role or a query: the first two backtrack to the next.
+constexpr auto concept_feature_def = context("relation feature")[(keyword("(:relation") >> symbol_section >> lit("(") >> keyword(":expression")
+                                                                   >> runir::kr::description_logic::grammar::parser::description_logic_concept)
+                                                                  > lit(")") > lit(")")];
+constexpr auto role_feature_def = context("relation feature")[(keyword("(:relation") >> symbol_section >> lit("(") >> keyword(":expression")
+                                                                >> runir::kr::description_logic::grammar::parser::description_logic_role)
+                                                               > lit(")") > lit(")")];
 constexpr auto boolean_feature_def = context(
     "boolean feature")[keyword("(:boolean") > symbol_section
-                       > context(":expression")[(lit("(") >> keyword(":expression")) > runir::kr::dl::grammar::parser::dl_boolean > lit(")")] > lit(")")];
+                       > context(":expression")[(lit("(") >> keyword(":expression")) > runir::kr::description_logic::grammar::parser::description_logic_boolean > lit(")")] > lit(")")];
 constexpr auto numerical_feature_def = context(
     "numerical feature")[keyword("(:numerical") > symbol_section
-                         > context(":expression")[(lit("(") >> keyword(":expression")) > runir::kr::dl::grammar::parser::dl_numerical > lit(")")] > lit(")")];
+                         > context(":expression")[(lit("(") >> keyword(":expression")) > runir::kr::description_logic::grammar::parser::description_logic_numerical > lit(")")] > lit(")")];
 constexpr auto query_feature_def =
-    context("query feature")[keyword("(:query") > symbol_section
-                             > context(":expression")[(lit("(") >> keyword(":expression")) > runir::kr::dl::grammar::parser::dl_query > lit(")")] > lit(")")];
-constexpr auto concept_head_feature_def =
-    context("concept feature")[(keyword("(:concept") >> symbol_section >> lit("(") >> keyword(":head")) > identifier > lit(")") > lit(")")];
-constexpr auto role_head_feature_def =
-    context("role feature")[(keyword("(:role") >> symbol_section >> lit("(") >> keyword(":head")) > identifier > lit(")") > lit(")")];
+    context("relation feature")[keyword("(:relation") > symbol_section
+                             > context(":expression")[(lit("(") >> keyword(":expression")) > runir::kr::description_logic::grammar::parser::description_logic_query > lit(")")] > lit(")")];
+constexpr auto relation_head_feature_def =
+    context("relation feature")[(keyword("(:relation") >> symbol_section >> lit("(") >> keyword(":head")) > identifier > lit(")") > lit(")")];
 constexpr auto boolean_head_feature_def =
     context("boolean feature")[(keyword("(:boolean") >> symbol_section >> lit("(") >> keyword(":head")) > identifier > lit(")") > lit(")")];
 constexpr auto numerical_head_feature_def =
     context("numerical feature")[(keyword("(:numerical") >> symbol_section >> lit("(") >> keyword(":head")) > identifier > lit(")") > lit(")")];
-constexpr auto feature_def = concept_head_feature | concept_feature | role_head_feature | role_feature | boolean_head_feature | boolean_feature
-                             | numerical_head_feature | numerical_feature | query_feature;
+constexpr auto feature_def = relation_head_feature | concept_feature | role_feature | query_feature | boolean_head_feature | boolean_feature
+                             | numerical_head_feature | numerical_feature;
 constexpr auto features_section_def = context(":features")[(lit("(") >> keyword(":features")) > *feature > lit(")")];
 
 constexpr auto symbol_expression_def = identifier;
-constexpr auto concept_feature_section_def = context("concept feature reference")[keyword("(:concept") > identifier > lit(")")];
-constexpr auto role_feature_section_def = context("role feature reference")[keyword("(:role") > identifier > lit(")")];
-constexpr auto query_feature_section_def = context("query feature reference")[keyword("(:query") > identifier > lit(")")];
+constexpr auto relation_feature_section_def = context("relation feature reference")[keyword("(:relation") > identifier > lit(")")];
 constexpr auto concept_register_section_def =
     context("concept register reference")[(lit("(") >> keyword(":register") >> keyword("(:concept")) > identifier > lit(")") > lit(")")];
 constexpr auto role_register_section_def =
@@ -221,30 +217,30 @@ constexpr auto order_term_def =
 constexpr auto order_section_def = context(":order")[(lit("(") >> keyword(":order")) > *order_term > lit(")")];
 constexpr auto optional_order_section = order_section | attr(urd::Store<urd::sequence<ast::OrderTerm>> {});
 
-constexpr auto concept_load_rule_def = context("concept load rule")[(keyword("(:load") >> conditions_section >> concept_feature_section_def)
-                                                                    > concept_register_section_def > optional_effects_section > lit(")")];
+constexpr auto concept_load_rule_def = context("concept load rule")[(keyword("(:load") >> conditions_section >> relation_feature_section_def >> concept_register_section_def)
+                                                                    > optional_effects_section > lit(")")];
 constexpr auto role_load_rule_def = context(
-    "role load rule")[(keyword("(:load") >> conditions_section >> role_feature_section_def) > role_register_section_def > optional_effects_section > lit(")")];
+    "role load rule")[(keyword("(:load") >> conditions_section >> relation_feature_section_def >> role_register_section_def) > optional_effects_section > lit(")")];
 constexpr auto concept_choose_rule_def =
-    context("concept choose rule")[(keyword("(:choose") >> conditions_section >> concept_feature_section_def) > concept_register_section_def
+    context("concept choose rule")[(keyword("(:choose") >> conditions_section >> relation_feature_section_def >> concept_register_section_def)
                                    > optional_effects_section > optional_order_section > lit(")")];
-constexpr auto role_choose_rule_def = context("role choose rule")[(keyword("(:choose") >> conditions_section >> role_feature_section_def)
-                                                                  > role_register_section_def > optional_effects_section > optional_order_section > lit(")")];
+constexpr auto role_choose_rule_def = context("role choose rule")[(keyword("(:choose") >> conditions_section >> relation_feature_section_def >> role_register_section_def)
+                                                                  > optional_effects_section > optional_order_section > lit(")")];
 constexpr auto policy_rule_def = context("policy rule")[keyword("(:policy") > conditions_section > effects_section > lit(")")];
 constexpr auto control_rule_def = context("control rule")[keyword("(:control") > conditions_section > lit(")")];
 constexpr auto do_rule_def =
     context("action rule")[keyword("(:do") > conditions_section > action_section > arguments_expression_section > effects_section > lit(")")];
 constexpr auto action_rule_def =
-    context("query action rule")[keyword("(:action") > conditions_section > action_section > query_feature_section_def > effects_section > lit(")")];
+    context("query action rule")[keyword("(:action") > conditions_section > action_section > relation_feature_section_def > effects_section > lit(")")];
 constexpr auto call_rule_def = context("call rule")[keyword("(:call") > conditions_section > callee_section > arguments_expression_section > effects_section > lit(")")];
 constexpr auto backtrack_rule_def = context("backtrack rule")[keyword("(:backtrack") > conditions_section > lit(")")];
 constexpr auto argument_object_def = context("action argument")[(lit("(") >> keyword(":argument")) > identifier > lit(")")];
 constexpr auto register_object_def = concept_register_section_def;
 constexpr auto object_def = argument_object | register_object;
 constexpr auto xcondition_def = context("extended condition")[(lit("(") >> ((keyword("belongs") >> attr(true)) | (keyword("not-belongs") >> attr(false))))
-                                                              > object > concept_feature_section_def > lit(")")];
+                                                              > object > relation_feature_section_def > lit(")")];
 constexpr auto xeffect_def = context(
-    "extended effect")[(lit("(") >> ((keyword("enter") >> attr(true)) | (keyword("exit") >> attr(false)))) > object > concept_feature_section_def > lit(")")];
+    "extended effect")[(lit("(") >> ((keyword("enter") >> attr(true)) | (keyword("exit") >> attr(false)))) > object > relation_feature_section_def > lit(")")];
 constexpr auto argument_names_section = context(":arguments")[(lit("(") >> keyword(":arguments")) > *identifier > lit(")")];
 constexpr auto xconditions_section = context(":xconditions")[(lit("(") >> keyword(":xconditions")) > *xcondition > lit(")")];
 constexpr auto xeffects_section = context(":xeffects")[(lit("(") >> keyword(":xeffects")) > *xeffect > lit(")")];
@@ -324,7 +320,7 @@ BOOST_SPIRIT_DEFINE(datalog_variable,
                     datalog_head,
                     datalog_section)
 BOOST_SPIRIT_DEFINE(argument_object, register_object, object, xcondition, xeffect, crule, reset_pair)
-BOOST_SPIRIT_DEFINE(concept_head_feature, role_head_feature, boolean_head_feature, numerical_head_feature)
+BOOST_SPIRIT_DEFINE(relation_head_feature, boolean_head_feature, numerical_head_feature)
 
 BOOST_SPIRIT_DEFINE(identifier,
                     quoted_string,
@@ -506,11 +502,7 @@ struct NumericalFeatureClass : boost::spirit::x3::annotate_on_success
 {
 };
 
-struct ConceptHeadFeatureClass : boost::spirit::x3::annotate_on_success
-{
-};
-
-struct RoleHeadFeatureClass : boost::spirit::x3::annotate_on_success
+struct RelationHeadFeatureClass : boost::spirit::x3::annotate_on_success
 {
 };
 

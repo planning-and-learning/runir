@@ -3,14 +3,14 @@
 
 #include "runir/kr/task_context.hpp"
 
-#include "runir/kr/dl/syntax/repository.hpp"
-#include "runir/kr/dl/semantics/denotation_repository.hpp"
+#include "runir/kr/description_logic/syntax/repository.hpp"
+#include "runir/kr/description_logic/semantics/denotation_repository.hpp"
 #include "runir/kr/policy/semantics/execution_repository.hpp"
 #include "runir/kr/policy/semantics/execution_repository_instantiations.hpp"
 #include "runir/kr/policy/semantics/execution_data.hpp"
 #include "runir/kr/policy/syntax/repository.hpp"
 
-#include <runir/kr/relational/syntax/query_repository.hpp>
+#include <runir/kr/relational/syntax/repository.hpp>
 #include <stdexcept>
 #include <tyr/planning/states/state_builder.hpp>
 #include <tyr/planning/tasks/ground/task.hpp>
@@ -32,7 +32,7 @@ TaskContextPtr<Kind> TaskContext<Kind>::create(DomainContextPtr domain_context, 
     if (!search_context || !search_context->task || !search_context->execution_context || !search_context->axiom_evaluator || !search_context->state_repository
         || !search_context->successor_generator)
         throw std::invalid_argument("TaskContext requires a fully initialized search context.");
-    if (domain_context->policy_repository->get<runir::kr::dl::ConstructorRepository>().pointer<tyr::formalism::Repository>()
+    if (domain_context->policy_repository->get<runir::kr::features::Repository>().get<runir::kr::description_logic::Repository>().pointer<tyr::formalism::Repository>()
         != search_context->task->domain().repository())
         throw std::invalid_argument("TaskContext search and domain contexts must belong to the same planning domain.");
     return TaskContextPtr<Kind>(new TaskContext(std::move(domain_context), std::move(search_context)));
@@ -42,10 +42,10 @@ template<tyr::TaskKind Kind>
 TaskContext<Kind>::TaskContext(DomainContextPtr domain_context_, runir::datasets::TaskSearchContextPtr<Kind> search_context_) :
     domain_context(std::move(domain_context_)),
     search_context(std::move(search_context_)),
-    dl_builder(),
-    dl_denotation_repository(std::make_shared<runir::kr::dl::semantics::DenotationRepository>(search_context->task->repository())),
+    description_logic_builder(),
+    description_logic_denotation_repository(std::make_shared<runir::kr::description_logic::semantics::DenotationRepository>(search_context->task->repository())),
     control_builder(),
-    control_repository(std::make_shared<runir::kr::policy::ControlRepository>(dl_denotation_repository, domain_context->policy_repository)),
+    control_repository(std::make_shared<runir::kr::policy::ControlRepository>(description_logic_denotation_repository, domain_context->policy_repository)),
     execution_builder(),
     execution_repository(
         std::make_shared<runir::kr::policy::ExecutionRepository<Kind>>(search_context->state_repository, control_repository))

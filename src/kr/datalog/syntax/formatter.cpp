@@ -37,6 +37,6 @@ fmt::format_context::iterator fmt::formatter<dl::Arithmetic, char>::format(const
 }
 #endif
 
-// The writers of runir::kr::datalog::ProgramRepository's builders and their views, and the comparisons and hashes of the builders
+// The writers of runir::kr::datalog::Repository's builders and their views, and the comparisons and hashes of the builders
 // (urd::out_of_line: runir/kr/datalog/declarations.hpp).
-URD_OUT_OF_LINE(runir::kr::datalog::ProgramRepository, 5)
+URD_OUT_OF_LINE(runir::kr::datalog::Repository, 5)

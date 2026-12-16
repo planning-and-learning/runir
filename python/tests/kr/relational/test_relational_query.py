@@ -53,21 +53,21 @@ RecordT = TypeVar("RecordT", bound=QueryRecord)
 
 
 def record(kind: type[RecordT], **fields: object) -> RecordT:
-    """A record of `kind` with these fields set; QueryRepository.insert derives the rest (a plan, renamed columns)."""
+    """A record of `kind` with these fields set; Repository.insert derives the rest (a plan, renamed columns)."""
     data = kind()
     for name, value in fields.items():
         setattr(data, name, value)
     return data
 
 
-def query(repo: db.QueryRepository, data: QueryRecord) -> db.Query:
+def query(repo: db.Repository, data: QueryRecord) -> db.Query:
     """Interns the concrete record and returns its type-erased query."""
     concrete, _ = repo.insert(data)
     return repo.insert(db.QueryData(concrete.index()))[0]
 
 
 def inputs_of(
-    repo: db.QueryRepository, relations: Sequence[Readable], slots: Iterable[int] | None = None
+    repo: db.Repository, relations: Sequence[Readable], slots: Iterable[int] | None = None
 ) -> list[db.Query]:
     slots = range(len(relations)) if slots is None else slots
     return [query(repo, db.QueryInputData(slot, value.columns())) for slot, value in zip(slots, relations, strict=True)]
@@ -100,7 +100,7 @@ def test_optimizer_preserves_typed_shared_roots_and_output_order(measured: bool)
     types = [formalism.ColumnType.INT32, formalism.ColumnType.FLOAT64]
     left = relation([0, 1], [(1, 2.5), (2, 3.5), (3, 2.5)], types)
     right = relation([1, 2], [(2.5, 7), (3.5, 8)], types[::-1])
-    repo = db.QueryRepository()
+    repo = db.Repository()
     a, b = inputs_of(repo, [left, right])
     shared = query(repo, record(db.QueryJoinData, left_operand=a, right_operand=b))
     projected = query(repo, record(db.QueryProjectData, operand=shared, labels=columns(2, 0)))
@@ -134,7 +134,7 @@ def test_optimizer_preserves_typed_shared_roots_and_output_order(measured: bool)
 
 
 def test_records_views_and_insertion_identity() -> None:
-    repo = db.QueryRepository()
+    repo = db.Repository()
     a, b = inputs_of(repo, [relation([0, 1]), relation([1, 2])])
     data = record(db.QueryJoinData, left_operand=a, right_operand=b)
     assert data == record(db.QueryJoinData, left_operand=a, right_operand=b)
@@ -177,7 +177,7 @@ def test_records_views_and_insertion_identity() -> None:
 def test_semijoin_and_antijoin_filter_their_left_operand() -> None:
     edges = relation([0, 1], [(1, 7), (2, 8), (3, 9)])
     reached = relation([1], [(7,), (9,)])
-    repo = db.QueryRepository()
+    repo = db.Repository()
     edges_query, reached_query = inputs_of(repo, [edges, reached])
     semijoin, _ = repo.insert(record(db.QuerySemijoinData, left_operand=edges_query, right_operand=reached_query))
     assert isinstance(semijoin, db.QuerySemijoin)
@@ -196,7 +196,7 @@ def test_semijoin_and_antijoin_filter_their_left_operand() -> None:
 def test_difference_projection_barrier_and_nullary_support() -> None:
     source = relation([0, 1], [(1, 7), (1, 8)])
     removed = relation([0, 1], [(1, 7)])
-    repo = db.QueryRepository()
+    repo = db.Repository()
     source_query, removed_query = inputs_of(repo, [source, removed])
     difference = query(repo, record(db.QueryDifferenceData, left_operand=source_query, right_operand=removed_query))
     surviving = query(repo, record(db.QueryProjectData, operand=difference, labels=columns(0)))
@@ -211,7 +211,7 @@ def test_incremental_batch_changes_projection_union_and_difference() -> None:
     schemas = [[0, 1], [1, 2], [0, 2]]
     current = [{(1, 7), (1, 8), (2, 8)}, {(7, 9), (8, 9)}, {(2, 9)}]
     inputs = [relation(schema, values) for schema, values in zip(schemas, current, strict=True)]
-    repo = db.QueryRepository()
+    repo = db.Repository()
     a, b, blocked = inputs_of(repo, inputs)
     joined = query(repo, record(db.QueryJoinData, left_operand=a, right_operand=b))
     projected = query(repo, record(db.QueryProjectData, operand=joined, labels=columns(0, 2)))
@@ -255,7 +255,7 @@ def test_triangle_and_self_join() -> None:
         relation([1, 2], [(2, 3), (3, 1), (1, 2)]),
         relation([2, 0], [(3, 1), (1, 2), (2, 3)]),
     ]
-    repo = db.QueryRepository()
+    repo = db.Repository()
     a, b, c = inputs_of(repo, inputs)
     triangle = query(
         repo,
@@ -276,7 +276,7 @@ def test_borrowed_and_interned_inputs_statistics_and_owners() -> None:
     original = relation([0], [(1,), (2,)])
     store = formalism.RelationRepository()
     interned = intern(store, original)[0]
-    repo = db.QueryRepository()
+    repo = db.Repository()
     root = inputs_of(repo, [original])[0]
     evaluator = db.QueryEvaluator(SCRATCH, db.compile_plan([root]))
     evaluator.evaluate([interned])
@@ -297,9 +297,9 @@ def test_borrowed_and_interned_inputs_statistics_and_owners() -> None:
 
 def test_query_handle_retains_repository_and_compiled_plan_is_independent() -> None:
     source = relation([4], [(9,)])
-    repo = db.QueryRepository()
+    repo = db.Repository()
     handle = query(repo, db.QueryInputData(0, relation([4]).columns()))
-    other = query(db.QueryRepository(), db.QueryInputData(0, relation([4]).columns()))
+    other = query(db.Repository(), db.QueryInputData(0, relation([4]).columns()))
     assert handle != other
     assert len({handle, other}) == 2
     plan = db.compile_plan([handle])
@@ -318,7 +318,7 @@ def test_query_handle_retains_repository_and_compiled_plan_is_independent() -> N
 def test_sparse_input_slots(incremental: bool) -> None:
     source = relation([10], [(0,)])
     edges = relation([10, 21], [(0, 1), (1, 2)])
-    repo = db.QueryRepository()
+    repo = db.Repository()
     s, e = inputs_of(repo, [source, edges], slots=[1, 3])
     joined = query(repo, record(db.QueryJoinData, left_operand=s, right_operand=e))
     optimized = db.optimize([joined])
@@ -347,7 +347,7 @@ def test_sparse_input_slots(incremental: bool) -> None:
 
 def test_statistics_and_input_validation() -> None:
     value = relation([0], [(1,)])
-    repo = db.QueryRepository()
+    repo = db.Repository()
     source = inputs_of(repo, [value])[0]
     assert db.optimize([source]).root_count == 1
     known = db.Statistics(objects=4, inputs={0: db.RelationStatistics(1, {formalism.ColumnIndex(0): 1})})
@@ -368,7 +368,7 @@ def test_statistics_and_input_validation() -> None:
 @pytest.mark.parametrize("measured", [True, False])
 def test_planning_is_deterministic(measured: bool) -> None:
     inputs = [relation([i, i + 1], [(1, 1), (2, 2)]) for i in range(4)]
-    repo = db.QueryRepository()
+    repo = db.Repository()
     queries = inputs_of(repo, inputs)
     root = queries[0]
     for other in queries[1:]:
@@ -393,7 +393,7 @@ def test_selection_constants_follow_column_types_and_equality(
         column_type
     ]
     source = relation([0, 1], [(constant, constant), (constant, other), (other, other)], [column_type] * 2)
-    repo = db.QueryRepository()
+    repo = db.Repository()
     source_query = inputs_of(repo, [source])[0]
     first, second = formalism.ColumnIndex(0), formalism.ColumnIndex(1)
     equal = query(repo, record(db.QuerySelectEqualData, operand=source_query, left_column=first, right_column=second))

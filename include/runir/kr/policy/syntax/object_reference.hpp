@@ -4,7 +4,7 @@
 #ifndef RUNIR_KR_POLICY_SYNTAX_OBJECT_REFERENCE_HPP_
 #define RUNIR_KR_POLICY_SYNTAX_OBJECT_REFERENCE_HPP_
 
-#include "runir/kr/dl/declarations.hpp"
+#include "runir/kr/description_logic/declarations.hpp"
 #include "runir/kr/policy/declarations.hpp"
 
 #include <compare>

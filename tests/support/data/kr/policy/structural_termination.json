@@ -2,32 +2,32 @@
   "modules": [
     {
       "name": "oscillator",
-      "file": "kr/policy/dl/oscillator.module",
+      "file": "kr/policy/description_logic/oscillator.module",
       "terminating": false
     },
     {
       "name": "numerical_cycle",
-      "file": "kr/policy/dl/numerical_cycle.module",
+      "file": "kr/policy/description_logic/numerical_cycle.module",
       "terminating": false
     },
     {
       "name": "floortile",
-      "file": "kr/policy/dl/floortile.module",
+      "file": "kr/policy/description_logic/floortile.module",
       "terminating": true
     },
     {
       "name": "tpp",
-      "file": "kr/policy/dl/tpp.module",
+      "file": "kr/policy/description_logic/tpp.module",
       "terminating": true
     },
     {
       "name": "barman",
-      "file": "kr/policy/dl/barman.module",
+      "file": "kr/policy/description_logic/barman.module",
       "terminating": true
     },
     {
       "name": "r3_complementary",
-      "file": "kr/policy/dl/r3_complementary.module",
+      "file": "kr/policy/description_logic/r3_complementary.module",
       "terminating": true
     }
   ]

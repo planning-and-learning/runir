@@ -1,0 +1,4 @@
+# Copyright (C) 2026 Dominik Drexler
+# SPDX-License-Identifier: AGPL-3.0-only
+
+"""Arithmetic features: a arithmetic expression as a Boolean or numerical feature."""

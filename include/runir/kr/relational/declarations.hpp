@@ -181,11 +181,11 @@ struct Query<void>
 };
 class QueryPlan;
 /// The erased query record followed by one concrete record per constructor tag.
-using QuerySymbolTypes = boost::mp11::mp_append<boost::mp11::mp_list<Query<>>, boost::mp11::mp_transform<Query, QueryConstructorTags>>;
+using RepositoryTypes = boost::mp11::mp_append<boost::mp11::mp_list<Query<>>, boost::mp11::mp_transform<Query, QueryConstructorTags>>;
 
-class QueryRepository;
+class Repository;
 template<typename Tag = void>
-using QueryView = urd::index_view<Query<Tag>, QueryRepository>;
+using QueryView = urd::index_view<Query<Tag>, Repository>;
 
 }  // namespace runir::kr::relational
 
@@ -193,9 +193,9 @@ using QueryView = urd::index_view<Query<Tag>, QueryRepository>;
 /// src/kr/relational/syntax/formatter.cpp: a source writing or comparing a record calls them instead of compiling them for every record
 /// below it (urd/elements/out_of_line.hpp).
 template<>
-struct urd::out_of_line<runir::kr::relational::QueryRepository>
+struct urd::out_of_line<runir::kr::relational::Repository>
 {
-    using kinds = runir::kr::relational::QuerySymbolTypes;
+    using kinds = runir::kr::relational::RepositoryTypes;
 };
 
 #endif

@@ -28,8 +28,8 @@ QueryPlan compile_plan(std::span<const QueryView<>> roots)
 {
     if (roots.empty())
         return QueryPlan {};
-    auto repository = std::make_shared<QueryRepository>();
-    QueryBuilder builder;
+    auto repository = std::make_shared<Repository>();
+    Builder builder;
     urd::Store<urd::sequence<urd::index<Query<>>>> outputs;
     for (const auto root : roots)
         outputs.push_back(urd::copy(root, *repository, builder));

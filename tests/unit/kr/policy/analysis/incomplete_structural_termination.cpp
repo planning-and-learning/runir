@@ -5,7 +5,7 @@
 
 #include <filesystem>
 #include <gtest/gtest.h>
-#include <runir/kr/dl/syntax/repository.hpp>
+#include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/policy/analysis/incomplete_structural_termination.hpp>
 #include <runir/kr/policy/syntax/parser.hpp>
 #include <runir/kr/policy/analysis/structural_termination.hpp>
@@ -26,13 +26,12 @@ auto gripper_domain() -> std::filesystem::path { return benchmark_path("classica
 TEST(RunirTests, PolicyIncompleteStructuralTerminationMapsNumericalOpponent)
 {
     const auto planning_domain = tyr::formalism::Parser(gripper_domain()).domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
     const auto module_ =
-        kr::policy::parse_module(read_fixture("kr/policy/dl/incomplete_numerical_opponent.module"), planning_domain.domain(), *repository);
+        kr::policy::parse_module(read_fixture("kr/policy/description_logic/incomplete_numerical_opponent.module"), planning_domain.domain(), *repository);
 
     const auto result = kr::policy::incomplete_structural_termination(module_);
-    const auto numericals = module_.features<kr::dl::NumericalTag>();
+    const auto numericals = module_.features<kr::description_logic::NumericalTag>();
 
     ASSERT_FALSE(result.is_terminating());
     ASSERT_EQ(numericals.size(), 1);
@@ -49,9 +48,8 @@ TEST(RunirTests, PolicyIncompleteStructuralTerminationMapsNumericalOpponent)
 TEST(RunirTests, PolicyIncompleteStructuralTerminationUsesMemorySeparation)
 {
     const auto planning_domain = tyr::formalism::Parser(gripper_domain()).domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
-    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/dl/separated_boolean.module"), planning_domain.domain(), *repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
+    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/description_logic/separated_boolean.module"), planning_domain.domain(), *repository);
 
     const auto result = kr::policy::incomplete_structural_termination(module_);
 
@@ -63,9 +61,8 @@ TEST(RunirTests, PolicyIncompleteStructuralTerminationUsesMemorySeparation)
 TEST(RunirTests, PolicyIncompleteStructuralTerminationSeparatedRegisterLoadDoesNotBlockDecrease)
 {
     const auto planning_domain = tyr::formalism::Parser(gripper_domain()).domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
-    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/dl/incomplete_register_load.module"), planning_domain.domain(), *repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
+    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/description_logic/incomplete_register_load.module"), planning_domain.domain(), *repository);
 
     const auto result = kr::policy::incomplete_structural_termination(module_);
 
@@ -78,22 +75,20 @@ TEST(RunirTests, PolicyIncompleteStructuralTerminationSeparatedRegisterLoadDoesN
 TEST(RunirTests, PolicyIncompleteStructuralTerminationHasNoFeatureLimit)
 {
     const auto planning_domain = tyr::formalism::Parser(gripper_domain()).domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
-    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/dl/incomplete_many_features.module"), planning_domain.domain(), *repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
+    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/description_logic/incomplete_many_features.module"), planning_domain.domain(), *repository);
 
     const auto result = kr::policy::incomplete_structural_termination(module_);
 
     EXPECT_TRUE(result.is_terminating());
-    EXPECT_EQ(module_.features<kr::dl::NumericalTag>().size(), 15);
+    EXPECT_EQ(module_.features<kr::description_logic::NumericalTag>().size(), 15);
 }
 
 TEST(RunirTests, PolicyIncompleteStructuralTerminationAcyclicCallIsLocallyTerminating)
 {
     const auto planning_domain = tyr::formalism::Parser(gripper_domain()).domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
-    const auto program = kr::policy::parse_program(read_fixture("kr/policy/dl/incomplete_acyclic_calls.program"), planning_domain.domain(), *repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
+    const auto program = kr::policy::parse_program(read_fixture("kr/policy/description_logic/incomplete_acyclic_calls.program"), planning_domain.domain(), *repository);
 
     const auto result = kr::policy::incomplete_structural_termination(program);
 
@@ -107,9 +102,8 @@ TEST(RunirTests, PolicyIncompleteStructuralTerminationAcyclicCallIsLocallyTermin
 TEST(RunirTests, PolicyIncompleteStructuralTerminationReportsRecursiveCalls)
 {
     const auto planning_domain = tyr::formalism::Parser(gripper_domain()).domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
-    const auto program = kr::policy::parse_program(read_fixture("kr/policy/dl/incomplete_recursive_calls.program"), planning_domain.domain(), *repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
+    const auto program = kr::policy::parse_program(read_fixture("kr/policy/description_logic/incomplete_recursive_calls.program"), planning_domain.domain(), *repository);
 
     const auto result = kr::policy::incomplete_structural_termination(program);
 
@@ -123,9 +117,8 @@ TEST(RunirTests, PolicyIncompleteStructuralTerminationReportsRecursiveCalls)
 TEST(RunirTests, PolicyIncompleteStructuralTerminationAcyclicEmptyProgramIsTerminating)
 {
     const auto planning_domain = tyr::formalism::Parser(gripper_domain()).domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
-    const auto program = kr::policy::parse_program(read_fixture("kr/policy/dl/acyclic_empty.program"), planning_domain.domain(), *repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
+    const auto program = kr::policy::parse_program(read_fixture("kr/policy/description_logic/acyclic_empty.program"), planning_domain.domain(), *repository);
 
     const auto result = kr::policy::incomplete_structural_termination(program);
 
@@ -137,9 +130,8 @@ TEST(RunirTests, PolicyIncompleteStructuralTerminationAcyclicEmptyProgramIsTermi
 TEST(RunirTests, PolicyIncompleteStructuralTerminationOneMemoryBarmanIsTerminating)
 {
     const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
-    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/dl/barman.module"), planning_domain.domain(), *repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
+    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/description_logic/barman.module"), planning_domain.domain(), *repository);
 
     EXPECT_TRUE(kr::policy::incomplete_structural_termination(module_).is_terminating());
 }
@@ -147,9 +139,8 @@ TEST(RunirTests, PolicyIncompleteStructuralTerminationOneMemoryBarmanIsTerminati
 TEST(RunirTests, PolicyIncompleteStructuralTerminationOneMemoryRequiresR3MarkedComplementaryConditions)
 {
     const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
-    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/dl/r3_complementary.module"), planning_domain.domain(), *repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
+    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/description_logic/r3_complementary.module"), planning_domain.domain(), *repository);
 
     EXPECT_TRUE(kr::policy::incomplete_structural_termination(module_).is_terminating());
 }
@@ -157,12 +148,11 @@ TEST(RunirTests, PolicyIncompleteStructuralTerminationOneMemoryRequiresR3MarkedC
 TEST(RunirTests, PolicyIncompleteStructuralTerminationOneMemoryBooleanOscillatorReportsBlockingReasons)
 {
     const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
-    auto dl_repository = std::make_shared<kr::dl::ConstructorRepository>(planning_domain.repository());
-    auto repository = std::make_shared<kr::policy::Repository>(dl_repository);
-    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/dl/oscillator.module"), planning_domain.domain(), *repository);
+    auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
+    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/description_logic/oscillator.module"), planning_domain.domain(), *repository);
 
     const auto result = kr::policy::incomplete_structural_termination(module_);
-    const auto booleans = module_.features<kr::dl::BooleanTag>();
+    const auto booleans = module_.features<kr::description_logic::BooleanTag>();
     ASSERT_FALSE(result.is_terminating());
     ASSERT_EQ(result.surviving_rules.size(), 2);
     ASSERT_EQ(booleans.size(), 1);

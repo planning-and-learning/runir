@@ -104,11 +104,11 @@ public:
 
 namespace runir::kr::datalog
 {
-using RelationView = urd::index_view<Relation, ProgramRepository>;
-using AtomView = urd::index_view<Atom, ProgramRepository>;
-using AggregateView = urd::index_view<Aggregate, ProgramRepository>;
-using RuleView = urd::index_view<Rule, ProgramRepository>;
-using ProgramView = urd::index_view<Program, ProgramRepository>;
+using RelationView = urd::index_view<Relation, Repository>;
+using AtomView = urd::index_view<Atom, Repository>;
+using AggregateView = urd::index_view<Aggregate, Repository>;
+using RuleView = urd::index_view<Rule, Repository>;
+using ProgramView = urd::index_view<Program, Repository>;
 }  // namespace runir::kr::datalog
 
 #endif

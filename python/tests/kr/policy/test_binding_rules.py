@@ -88,10 +88,10 @@ def test_binding_rules_parse_construct_and_serialize(
     source = f"""(:module (:symbol bindings) (:arguments)
       (:registers (:{category} selected)) (:entry m0) (:memory m0 m1)
       (:features
-        (:{category} (:symbol candidates) (:expression ({expression})))
+        (:relation (:symbol candidates) (:expression ({expression})))
         (:numerical (:symbol n) (:expression (n_count ({category[0]}_register selected)))))
       (:rules (:rule (:symbol bind) (:expression (:source-memory m0) (:target-memory m1)
-        (:{kind} (:conditions) (:{category} candidates)
+        (:{kind} (:conditions) (:relation candidates)
           (:register (:{category} selected)) {effects})))))"""
     module = parse_module(source, gripper_planning_domain, repository)
     variant = module.memory_transitions()[0][0]
@@ -143,11 +143,11 @@ def test_choose_order_data_and_serialization(
     repository = DomainContext(gripper_planning_domain).policy_repository
     source = f"""(:module (:symbol ranked) (:arguments) (:registers (:{category} selected))
       (:entry a) (:memory a b)
-      (:features (:{category} (:symbol candidates) (:expression ({expression})))
+      (:features (:relation (:symbol candidates) (:expression ({expression})))
         (:boolean (:symbol flag) (:expression (b_nonempty (c_top))))
         (:numerical (:symbol n) (:expression (n_const 2))))
       (:rules (:rule (:symbol pick) (:expression (:source-memory a) (:target-memory b)
-        (:choose (:conditions) (:{category} candidates) (:register (:{category} selected))
+        (:choose (:conditions) (:relation candidates) (:register (:{category} selected))
           (:order (max flag) (min n) (max flag)))))))"""
     module = parse_module(source, gripper_planning_domain, repository)
     rule = module.memory_transitions()[0][0].variant()
@@ -159,7 +159,7 @@ def test_choose_order_data_and_serialization(
         policy.OrderDirection.MIN,
         policy.OrderDirection.MAX,
     ]
-    assert [t.feature().variant().symbol() for t in terms] == ["flag", "n", "flag"]
+    assert [t.feature().symbol() for t in terms] == ["flag", "n", "flag"]
     assert str(parse_module(str(module), gripper_planning_domain, repository)) == str(module)
     values: list[policy.OrderTermIndex] = []
     for term in terms:
@@ -175,13 +175,13 @@ def test_choose_order_data_and_serialization(
         features.FeatureBoolean,
         "booleans",
         "b",
-        project=lambda f: {"symbol": f.variant().symbol()},
+        project=lambda f: {"symbol": f.symbol()},
     )
     dictionaries.register_table(
         features.FeatureNumerical,
         "numericals",
         "n",
-        project=lambda f: {"symbol": f.variant().symbol()},
+        project=lambda f: {"symbol": f.symbol()},
     )
     dictionaries.register_table(policy.OrderTerm, "ordering", "o")
     dictionaries.register_table(type(rule), "rules", "r", fields=("order",))

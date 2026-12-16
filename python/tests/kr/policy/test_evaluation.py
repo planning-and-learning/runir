@@ -10,7 +10,6 @@ from typing import Literal, TypeAlias
 
 import pytest
 from policy_execution_utils import (
-    StateContext,
     ExecutionStep,
     Expander,
     Outcome,
@@ -35,8 +34,7 @@ from pyyggdrasil.execution import ExecutionContext
 
 from pyrunir.datasets import GroundTaskSearchContext, LiftedTaskSearchContext
 from pyrunir.kr import DomainContext, GroundTaskContext, LiftedTaskContext
-from pyrunir.kr.dl import semantics
-from pyrunir.kr.dl.semantics import (
+from pyrunir.kr.description_logic.semantics import (
     CallArguments,
     CallArgumentsData,
     DenotationBoolean,
@@ -44,6 +42,7 @@ from pyrunir.kr.dl.semantics import (
     RegisterValuesData,
 )
 from pyrunir.kr import policy
+from pyrunir.kr.features import arity
 from pyrunir.kr.policy import ProofStatus
 from pyrunir.kr.policy import parse_program
 from pyrunir.kr.classifier import parse_classifier
@@ -57,8 +56,8 @@ PROGRAM = """(:program
     (:symbol root) (:arguments) (:registers)
     (:entry m0) (:memory m0 m1)
     (:features
-      (:concept (:symbol balls) (:expression (c_atomic_state "ball")))
-      (:role (:symbol locations) (:expression (r_atomic_state "at")))
+      (:relation (:symbol balls) (:expression (c_atomic_state "ball")))
+      (:relation (:symbol locations) (:expression (r_atomic_state "at")))
       (:boolean (:symbol present)
         (:expression (b_nonempty (c_atomic_state "ball"))))
       (:numerical (:symbol count)
@@ -75,8 +74,8 @@ PROGRAM = """(:program
     (:registers (:concept selected) (:role location))
     (:entry m0) (:memory m0 m1 m2)
     (:features
-      (:concept (:symbol balls) (:expression (c_argument B)))
-      (:role (:symbol locations) (:expression (r_argument A)))
+      (:relation (:symbol balls) (:expression (c_argument B)))
+      (:relation (:symbol locations) (:expression (r_argument A)))
       (:boolean (:symbol argument_flag) (:expression (b_argument flag)))
       (:boolean (:symbol concept_match)
         (:expression (b_nonempty (c_and (c_argument B) (c_register selected)))))
@@ -97,26 +96,14 @@ PROGRAM = """(:program
     (:rules
       (:rule (:symbol load_ball) (:expression
         (:source-memory m0) (:target-memory m1)
-        (:load (:conditions) (:concept balls) (:register (:concept selected)))))
+        (:load (:conditions) (:relation balls) (:register (:concept selected)))))
       (:rule (:symbol load_location) (:expression
         (:source-memory m1) (:target-memory m2)
-        (:load (:conditions) (:role locations) (:register (:role location)))))
+        (:load (:conditions) (:relation locations) (:register (:role location)))))
       (:rule (:symbol move_away) (:expression
         (:source-memory m2) (:target-memory m2)
         (:policy (:conditions) (:effects (decreases nearby_balls))))))))
 """
-
-
-def _state_context(
-    state: PlanningState,
-    builder: semantics.Builder,
-    storage: semantics.EvaluationStorage,
-    arguments: CallArguments,
-    registers: RegisterValues,
-) -> StateContext:
-    if isinstance(state, ground.StateBuilderView):
-        return semantics.GroundStateEvaluationContext(state, builder, storage, arguments, registers)
-    return semantics.LiftedStateEvaluationContext(state, builder, storage, arguments, registers)
 
 
 def _same_state(first: PlanningState, second: PlanningState) -> bool:
@@ -246,9 +233,11 @@ def test_call_rule_arguments_preserve_feature_views_and_order() -> None:
     rule = module.memory_transitions()[0][0].variant()
     assert isinstance(rule, policy.RuleCall)
     arguments = rule.arguments()
+    (concept,) = (feature for feature in module.relation_features() if arity(feature) == 1)
+    (role,) = (feature for feature in module.relation_features() if arity(feature) == 2)
     assert arguments == [
-        module.concept_features()[0],
-        module.role_features()[0],
+        concept,
+        role,
         module.boolean_features()[0],
         module.numerical_features()[0],
     ]
@@ -315,14 +304,14 @@ def test_evaluation_restores_arguments_registers_and_owns_dependencies(
 
     environment = make_environment(task_context, program)
     references = sys.getrefcount(environment)
-    storage = environment.dl_caches()
-    target_storage = environment.dl_target_caches()
+    storage = environment.description_logic_caches()
+    target_storage = environment.description_logic_target_caches()
     assert storage is not target_storage
     assert sys.getrefcount(environment) > references
     del storage, target_storage
-    state_context = make_state_context(environment, loaded)
-    booleans = {feature.variant().symbol(): feature for feature in frame.mod().boolean_features()}
-    numericals = {feature.variant().symbol(): feature for feature in frame.mod().numerical_features()}
+    state_context = make_state_context(task_context, environment, loaded)
+    booleans = {feature.symbol(): feature for feature in frame.mod().boolean_features()}
+    numericals = {feature.symbol(): feature for feature in frame.mod().numerical_features()}
     expected = {
         "argument_count": 2,
         "argument_size": 2,
@@ -338,8 +327,8 @@ def test_evaluation_restores_arguments_registers_and_owns_dependencies(
     }
     assert {name: policy.evaluate(feature, state_context).value() for name, feature in booleans.items()} == expected_booleans
     assert {name: policy.evaluate(feature, state_context).value() for name, feature in numericals.items()} == expected
-    concept = policy.evaluate(frame.mod().concept_features()[0], state_context)
-    role = policy.evaluate(frame.mod().role_features()[0], state_context)
+    concept = policy.evaluate(next(f for f in frame.mod().relation_features() if arity(f) == 1), state_context)
+    role = policy.evaluate(next(f for f in frame.mod().relation_features() if arity(f) == 2), state_context)
     boolean = policy.evaluate(booleans["argument_flag"], state_context)
     numerical = policy.evaluate(numericals["argument_count"], state_context)
     assert concept == frame.arguments().concept_arguments()[0]
@@ -353,7 +342,7 @@ def test_evaluation_restores_arguments_registers_and_owns_dependencies(
     other_frame = collect_steps(expander, other_concept)[0].target
     assert _same_state(other_frame.state().unpack(), loaded.state().unpack())
     environment.reset_source()
-    other_state_context = make_state_context(environment, other_frame)
+    other_state_context = make_state_context(task_context, environment, other_frame)
     assert policy.evaluate(booleans["selected_goal_ball"], other_state_context).value() is True
     environment.reset_source()
     assert policy.evaluate(booleans["selected_goal_ball"], state_context).value() is False
@@ -367,12 +356,12 @@ def test_evaluation_restores_arguments_registers_and_owns_dependencies(
 
     moved = next(step.target for step in collect_steps(expander, loaded) if moves_to_roomb(step))
     environment.reset_source()
-    state_context = make_state_context(environment, moved)
+    state_context = make_state_context(task_context, environment, moved)
     assert policy.evaluate(numericals["nearby_balls"], state_context).value() == 0
     assert policy.evaluate(numericals["argument_count"], state_context).value() == 2
     assert {name: policy.evaluate(feature, state_context).value() for name, feature in booleans.items()} == expected_booleans
     environment.reset_source()
-    state_context = make_state_context(environment, loaded)
+    state_context = make_state_context(task_context, environment, loaded)
     assert policy.evaluate(numericals["nearby_balls"], state_context).value() == 2
 
     del task_context, program, expander, loaded, frame
@@ -400,7 +389,7 @@ def test_state_evaluation_context_retains_program_state_and_environment(
     state_references = sys.getrefcount(loaded)
     environment_references = sys.getrefcount(environment)
 
-    context = make_state_context(environment, loaded)
+    context = make_state_context(task_context, environment, loaded)
     assert sys.getrefcount(loaded) > state_references
     assert sys.getrefcount(environment) > environment_references
     boolean = loaded.module_state().mod().boolean_features()[0]
@@ -419,8 +408,8 @@ def test_state_evaluation_contexts_borrow_distinct_call_arguments(
     initial = initial_program_state(expander, initial_node(task_context).state().unpack())
     environment = make_environment(task_context, program)
     contexts = [
-        make_state_context(environment, loaded),
-        make_state_context(environment, initial),
+        make_state_context(task_context, environment, loaded),
+        make_state_context(task_context, environment, initial),
     ]
     features = [
         loaded.module_state().mod().numerical_features()[0],
@@ -447,9 +436,9 @@ def test_more_than_four_registers_and_interned_binding_views(kind: Literal["grou
     assert concept_values[:5] == role_values[:5] == [None] * 5
     assert concept_values[5] is not None
     assert role_values[5] is not None
-    features = {feature.variant().symbol(): feature for feature in loaded.module_state().mod().numerical_features()}
+    features = {feature.symbol(): feature for feature in loaded.module_state().mod().numerical_features()}
     environment = make_environment(task_context, program)
-    context = make_state_context(environment, loaded)
+    context = make_state_context(task_context, environment, loaded)
     assert policy.evaluate(features["concept_register_size"], context).value() == 1
     assert policy.evaluate(features["role_register_size"], context).value() == 1
 
@@ -465,7 +454,7 @@ def test_more_than_four_registers_and_interned_binding_views(kind: Literal["grou
     expected_roles = [None] * 5 + [(first.index(), second.index())]
     registers.role_values = expected_roles
     assert registers.role_values == expected_roles
-    repository = task_context.dl_denotation_repository
+    repository = task_context.description_logic_denotation_repository
     argument_view = repository.insert(arguments)[0]
     register_view = repository.insert(registers)[0]
     assert isinstance(argument_view, CallArguments)
@@ -474,32 +463,6 @@ def test_more_than_four_registers_and_interned_binding_views(kind: Literal["grou
     assert repository.insert(registers)[0] == register_view == loaded.module_state().registers()
     assert len({argument_view, loaded.module_state().arguments()}) == 1
     assert len({register_view, loaded.module_state().registers()}) == 1
-    storage = semantics.EvaluationStorage(repository)
-    context = _state_context(loaded.state().unpack(), task_context.dl_builder, storage, argument_view, register_view)
-    assert policy.evaluate(features["argument_count"], context).value() == 2
-    assert policy.evaluate(features["concept_register_size"], context).value() == 1
-    assert policy.evaluate(features["role_register_size"], context).value() == 1
-    registers.concept_values = [None] * 6
-    registers.role_values = [None] * 6
-    empty_register_view = repository.insert(registers)[0]
-    assert empty_register_view != register_view
-    storage.reset_dynamic()
-    assert policy.evaluate(features["concept_register_size"], context).value() == 1
-    assert policy.evaluate(features["role_register_size"], context).value() == 1
-    context = _state_context(
-        loaded.state().unpack(),
-        task_context.dl_builder,
-        storage,
-        argument_view,
-        empty_register_view,
-    )
-    storage.reset_dynamic()
-    assert policy.evaluate(features["concept_register_size"], context).value() == 0
-    assert policy.evaluate(features["role_register_size"], context).value() == 0
-    del arguments, registers, argument_view, register_view, empty_register_view
-    gc.collect()
-    storage.reset_dynamic()
-    assert policy.evaluate(features["argument_count"], context).value() == 2
 
 
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
@@ -658,13 +621,13 @@ def test_state_memorization_preserves_axiom_closure(
       (:module (:symbol main) (:arguments) (:registers (:concept selected))
         (:entry m0) (:memory m0 m1 m2 m3)
         (:features
-          (:concept (:symbol candidates) (:expression (c_atomic_state "candidate")))
-          (:concept (:symbol here) (:expression (c_atomic_state "reached")))
-          (:concept (:symbol goal) (:expression (c_atomic_goal "reached" true)))
-          (:concept (:symbol target) (:expression (c_register selected))))
+          (:relation (:symbol candidates) (:expression (c_atomic_state "candidate")))
+          (:relation (:symbol here) (:expression (c_atomic_state "reached")))
+          (:relation (:symbol goal) (:expression (c_atomic_goal "reached" true)))
+          (:relation (:symbol target) (:expression (c_register selected))))
         (:rules
           (:rule (:symbol select) (:expression (:source-memory m0) (:target-memory m1)
-            (:choose (:conditions) (:concept candidates) (:register (:concept selected)))))
+            (:choose (:conditions) (:relation candidates) (:register (:concept selected)))))
           (:rule (:symbol move) (:expression (:source-memory m1) (:target-memory m2)
             (:do (:conditions) (:action "move") (:arguments here target) (:effects))))
           (:rule (:symbol finish) (:expression (:source-memory m2) (:target-memory m3)
@@ -700,7 +663,7 @@ def test_execution_requires_whole_program_structural_termination(
 ) -> None:
     context, domain = _task_context(kind)
     program = parse_program(
-        read_fixture(f"kr/policy/dl/{program_file}"),
+        read_fixture(f"kr/policy/description_logic/{program_file}"),
         domain,
         context.domain_context.policy_repository,
     )
@@ -719,7 +682,7 @@ def test_throw_on_cycle_replaces_the_termination_precondition(
 ) -> None:
     context, domain = _task_context(kind)
     program = parse_program(
-        read_fixture("kr/policy/dl/non_terminating.program"), domain, context.domain_context.policy_repository
+        read_fixture("kr/policy/description_logic/non_terminating.program"), domain, context.domain_context.policy_repository
     )
     options = _options(kind)
     options.universal = universal
@@ -836,13 +799,13 @@ def test_choose_search_statistics_count_choice_depth_and_width(
           (:module (:symbol search) (:arguments) (:registers (:concept selected))
             (:entry m0) (:memory m0 m1 m2 m3)
             (:features
-              (:concept (:symbol candidates) (:expression (c_atomic_state "candidate")))
-              (:concept (:symbol here) (:expression (c_atomic_state "at")))
-              (:concept (:symbol goal) (:expression (c_atomic_goal "at" true)))
-              (:concept (:symbol target) (:expression (c_register selected))))
+              (:relation (:symbol candidates) (:expression (c_atomic_state "candidate")))
+              (:relation (:symbol here) (:expression (c_atomic_state "at")))
+              (:relation (:symbol goal) (:expression (c_atomic_goal "at" true)))
+              (:relation (:symbol target) (:expression (c_register selected))))
             (:rules
               (:rule (:symbol select) (:expression (:source-memory m0) (:target-memory m1)
-                (:choose (:conditions) (:concept candidates) (:register (:concept selected)))))
+                (:choose (:conditions) (:relation candidates) (:register (:concept selected)))))
               (:rule (:symbol move-selected) (:expression (:source-memory m1) (:target-memory m2)
                 (:do (:conditions) (:action "move") (:arguments here target) (:effects))))
               (:rule (:symbol finish) (:expression (:source-memory m2) (:target-memory m3)
@@ -905,10 +868,10 @@ def test_choose_order_scores_bound_candidates(
           (:module (:symbol search) (:arguments) (:registers (:{category} selected))
             (:entry m0) (:memory m0 m1 m2 m3)
             (:features
-              (:{category} (:symbol candidates) (:expression {candidates}))
-              (:concept (:symbol here) (:expression (c_atomic_state "at")))
-              (:concept (:symbol goal) (:expression (c_atomic_goal "at" true)))
-              (:concept (:symbol target) (:expression {target}))
+              (:relation (:symbol candidates) (:expression {candidates}))
+              (:relation (:symbol here) (:expression (c_atomic_state "at")))
+              (:relation (:symbol goal) (:expression (c_atomic_goal "at" true)))
+              (:relation (:symbol target) (:expression {target}))
               (:numerical (:symbol zero) (:expression (n_const 0)))
               (:boolean (:symbol bad_flag) (:expression (b_nonempty (c_and {target} (c_atomic_state "bad")))))
               (:numerical (:symbol infinite_score) (:expression (n_div (n_const 1) (n_sub (n_const 1) {bad_count}))))
@@ -916,7 +879,7 @@ def test_choose_order_scores_bound_candidates(
                 (:expression (n_add (n_count (c_and {target} (c_atomic_state "bad"))) (n_const 0)))))
             (:rules
               (:rule (:symbol select) (:expression (:source-memory m0) (:target-memory m1)
-                (:choose (:conditions) (:{category} candidates) (:register (:{category} selected)) {case.order})))
+                (:choose (:conditions) (:relation candidates) (:register (:{category} selected)) {case.order})))
               (:rule (:symbol move-selected) (:expression (:source-memory m1) (:target-memory m2)
                 (:do (:conditions) (:action "move") (:arguments here target) (:effects))))
               (:rule (:symbol finish) (:expression (:source-memory m2) (:target-memory m3)
@@ -960,6 +923,6 @@ def test_policy_arithmetic_values_and_round_trip(kind: Literal["ground", "lifted
     assert str(parse_program(str(program), domain, repository)) == str(program)
     expander = make_expander(task_context, program)
     state = initial_program_state(expander, initial_node(task_context).state().unpack())
-    context = make_state_context(make_environment(task_context, program), state)
-    values = {f.variant().symbol(): policy.evaluate(f, context).value() for f in program.entry_mod().numerical_features()}
+    context = make_state_context(task_context, make_environment(task_context, program), state)
+    values = {f.symbol(): policy.evaluate(f, context).value() for f in program.entry_mod().numerical_features()}
     assert values == {f"f{i}": expected for i, (_, expected) in enumerate(cases)}

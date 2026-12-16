@@ -4,9 +4,9 @@
 #ifndef RUNIR_KR_POLICY_SEMANTICS_CONTROL_REPOSITORY_HPP_
 #define RUNIR_KR_POLICY_SEMANTICS_CONTROL_REPOSITORY_HPP_
 
-#include "runir/kr/dl/syntax/repository.hpp"
-#include "runir/kr/dl/semantics/declarations.hpp"
-#include "runir/kr/dl/semantics/denotation_repository.hpp"
+#include "runir/kr/description_logic/syntax/repository.hpp"
+#include "runir/kr/description_logic/semantics/declarations.hpp"
+#include "runir/kr/description_logic/semantics/denotation_repository.hpp"
 #include "runir/kr/policy/declarations.hpp"
 #include "runir/kr/policy/semantics/execution_declarations.hpp"
 
@@ -33,11 +33,11 @@ namespace runir::kr::policy
 /// repositories.
 class ControlRepository :
     public ygg::formalism::SymbolContext<ControlRepository, runir::kr::policy::ControlRepositoryTypes>,
-    public ygg::formalism::Nests<ControlRepository, ygg::formalism::Nested<const runir::kr::policy::Repository, runir::kr::dl::semantics::DenotationRepository>>
+    public ygg::formalism::Nests<ControlRepository, ygg::formalism::Nested<const runir::kr::policy::Repository, runir::kr::description_logic::semantics::DenotationRepository>>
 {
     using Base = ygg::formalism::SymbolContext<ControlRepository, runir::kr::policy::ControlRepositoryTypes>;
     using NestsBase =
-        ygg::formalism::Nests<ControlRepository, ygg::formalism::Nested<const runir::kr::policy::Repository, runir::kr::dl::semantics::DenotationRepository>>;
+        ygg::formalism::Nests<ControlRepository, ygg::formalism::Nested<const runir::kr::policy::Repository, runir::kr::description_logic::semantics::DenotationRepository>>;
     using ProgramRepositoryPtr = std::shared_ptr<runir::kr::policy::Repository>;
 
 private:
@@ -46,7 +46,7 @@ private:
 public:
     /// Over the task's denotation repository (interned into: registers, call arguments) and program repository (read
     /// only). Numbered by ygg::next_layer(), the process-wide counter, so that no two contexts share a number.
-    ControlRepository(runir::kr::dl::semantics::DenotationRepositoryPtr denotation_repository, ProgramRepositoryPtr program_repository) :
+    ControlRepository(runir::kr::description_logic::semantics::DenotationRepositoryPtr denotation_repository, ProgramRepositoryPtr program_repository) :
         Base(),
         NestsBase(std::move(program_repository), std::move(denotation_repository)),
         m_index(ygg::next_layer())

@@ -3,13 +3,17 @@
 
 // The formatters of every type the records' fields hold, as policy/syntax/formatter_feature.cpp sees them: the writers below write each
 // field as the library's other sources would.
-#include "runir/kr/dl/declarations_instantiations.hpp"
-#include "runir/kr/dl/syntax/repository.hpp"
-#include "runir/kr/dl/semantics/denotation_repository.hpp"
-#include "runir/kr/dl/semantics/formatter.hpp"
+#include "runir/kr/description_logic/declarations_instantiations.hpp"
+#include "runir/kr/description_logic/syntax/repository.hpp"
+#include "runir/kr/description_logic/semantics/denotation_repository.hpp"
+#include "runir/kr/description_logic/semantics/formatter.hpp"
 #include "runir/kr/policy/syntax/condition_view.hpp"
 #include "runir/kr/policy/syntax/effect_view.hpp"
-#include "runir/kr/features/dl/syntax/feature_view.hpp"
+#include "runir/kr/description_logic/adaptors/syntax/feature_view.hpp"
+#include "runir/kr/datalog/adaptors/syntax/program_view.hpp"
+#include "runir/kr/measures/adaptors/syntax/feature_view.hpp"
+#include "runir/kr/relational/adaptors/syntax/feature_view.hpp"
+#include "runir/kr/indexicals/adaptors/syntax/feature_view.hpp"
 #include "runir/kr/policy/semantics/execution_repository.hpp"
 #include "runir/kr/policy/declarations_instantiations.hpp"
 #include "runir/kr/policy/semantics/execution_data.hpp"
@@ -27,9 +31,9 @@
 #include <yggdrasil/formatting/cista_formatters.hpp>
 
 // The writers of runir::kr::policy::Repository's builders and their views, and the comparisons and hashes of the builders,
-// of its kinds 0 to 21 of 42 (urd::out_of_line: runir/kr/policy/declarations.hpp), split over two sources so that no
+// of its kinds 0 to 16 of 32 (urd::out_of_line: runir/kr/policy/declarations.hpp), split over two sources so that no
 // one source writes them all (brokkr's template rule T5).
 // The number of the repository's kinds, which the two halves cover.
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
-static_assert(boost::mp11::mp_size<urd::out_of_line<runir::kr::policy::Repository>::kinds>::value == 42);
-URD_OUT_OF_LINE_KINDS(runir::kr::policy::Repository, 0, 21)
+static_assert(boost::mp11::mp_size<urd::out_of_line<runir::kr::policy::Repository>::kinds>::value == 32);
+URD_OUT_OF_LINE_KINDS(runir::kr::policy::Repository, 0, 16)

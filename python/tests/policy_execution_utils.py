@@ -10,8 +10,8 @@ from pytyr.planning import ground, lifted
 
 from pyrunir.datasets import GroundTaskSearchContext
 from pyrunir.kr import GroundTaskContext, LiftedTaskContext
-from pyrunir.kr.dl import semantics
-from pyrunir.kr import policy
+from pyrunir.kr.description_logic import semantics
+from pyrunir.kr import features, policy
 
 TaskContext: TypeAlias = GroundTaskContext | LiftedTaskContext
 Expander: TypeAlias = policy.GroundSuccessorExpander | policy.LiftedSuccessorExpander
@@ -20,7 +20,8 @@ EvaluationEnvironment: TypeAlias = policy.GroundEvaluationEnvironment | policy.L
 ExecutionStep: TypeAlias = policy.GroundProgramExecutionStep | policy.LiftedProgramExecutionStep
 Outcome: TypeAlias = ExecutionStep | policy.ConceptChoice | policy.RoleChoice
 PlanningState: TypeAlias = ground.StateBuilderView | lifted.StateBuilderView
-StateContext: TypeAlias = semantics.GroundStateEvaluationContext | semantics.LiftedStateEvaluationContext
+StateContext: TypeAlias = features.GroundStateContext | features.LiftedStateContext
+DescriptionLogicStateContext: TypeAlias = semantics.GroundStateEvaluationContext | semantics.LiftedStateEvaluationContext
 
 
 def initial_node(task_context: TaskContext) -> ground.OwnedNodeBuilderView | lifted.OwnedNodeBuilderView:
@@ -54,13 +55,15 @@ def initial_program_state(expander: Expander, state: PlanningState) -> ProgramSt
     return expander.initial_state(state)
 
 
-def make_state_context(environment: EvaluationEnvironment, state: ProgramState) -> StateContext:
-    """Return the description-logic evaluation context of `state` in `environment`."""
+def make_state_context(task_context: TaskContext, environment: EvaluationEnvironment, state: ProgramState) -> StateContext:
+    """Return the evaluation context of `state` of `task_context` in `environment`."""
     if isinstance(environment, policy.GroundEvaluationEnvironment):
+        assert isinstance(task_context, GroundTaskContext)
         assert isinstance(state, policy.ProgramStateGround)
-        return environment.make_state_context(state)
+        return environment.make_state_context(task_context, state)
+    assert isinstance(task_context, LiftedTaskContext)
     assert isinstance(state, policy.ProgramStateLifted)
-    return environment.make_state_context(state)
+    return environment.make_state_context(task_context, state)
 
 
 def for_each_successor(

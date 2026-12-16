@@ -11,7 +11,7 @@ from pypddl.formalism import ParserOptions
 from pypddl_datasets import data_root
 from pytyr.formalism import Parser
 
-from pyrunir.kr.dl import ConstructorRepository as DlRepository
+from pyrunir.kr.description_logic import Repository as DescriptionLogicRepository
 from pyrunir.kr.policy import Repository
 from pyrunir.kr.policy.dl import parse_module, structural_termination
 
@@ -33,7 +33,7 @@ def main() -> None:
     suite = cast("Suite", json.loads(SUITE.read_text(encoding="utf-8")))
     planning_domain = Parser(Path(data_root()) / "classical/tests/gripper/domain.pddl", ParserOptions()).domain()
 
-    repository = Repository(DlRepository(planning_domain))
+    repository = Repository(DescriptionLogicRepository(planning_domain))
     for case in suite["modules"]:
         description = (ROOT / "tests/support/data" / case["file"]).read_text(encoding="utf-8")
         case["terminating"] = structural_termination(

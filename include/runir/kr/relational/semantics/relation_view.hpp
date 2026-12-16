@@ -16,6 +16,7 @@
 #include <iterator>
 #include <optional>
 #include <ranges>
+#include <limits>
 #include <span>
 #include <stdexcept>
 #include <tuple>
@@ -44,6 +45,17 @@ concept SlotRelations = std::invocable<const F&, std::size_t> && ygg::RelationVi
 template<ygg::RelationViewConcept<ygg::Schema> V>
 [[nodiscard]] bool reads(const V& view, const ygg::FreeScratchRelation& out) noexcept
 { return &view.context() == &out.rows; }
+
+/// The least value in the one column of a relation, the largest uint_t (infinity) if it has no row (n_value, a numerical
+/// Datalog head).
+template<typename Rows>
+ygg::uint_t least_value(const Rows& rows)
+{
+    auto result = std::numeric_limits<ygg::uint_t>::max();
+    for (const auto& held : rows.rows())
+        ygg::with_values(held, [&](const auto& values) { result = std::min(result, ygg::decode_value<ygg::uint_t>(*std::ranges::begin(values))); });
+    return result;
+}
 }  // namespace runir::kr::relational
 
 #endif

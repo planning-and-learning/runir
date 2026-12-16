@@ -15,10 +15,10 @@ from pyrunir.kr.classifier import parse_classifier
 
 def test_one_memory_module_exposes_declared_features(gripper_planning_domain: PlanningDomain) -> None:
     repository = DomainContext(gripper_planning_domain).policy_repository
-    module = policy.parse_module(read_fixture("kr/policy/dl/declared_features.module"), gripper_planning_domain, repository)
+    module = policy.parse_module(read_fixture("kr/policy/description_logic/declared_features.module"), gripper_planning_domain, repository)
 
-    assert [feature.variant().symbol() for feature in module.boolean_features()] == []
-    assert [feature.variant().symbol() for feature in module.numerical_features()] == ["n_balls", "n_held"]
+    assert [feature.symbol() for feature in module.boolean_features()] == []
+    assert [feature.symbol() for feature in module.numerical_features()] == ["n_balls", "n_held"]
 
 
 def test_france_et_al_aaai2021_gripper_module_solves_the_task(
