@@ -6,6 +6,9 @@
 
 #include "runir/kr/measures/syntax/measure_data.hpp"
 #include "runir/kr/measures/syntax/measure_view.hpp"
+#include "runir/kr/measures/inputs/syntax/input_builder.hpp"
+
+#include <urd/elements/children.hpp>
 
 namespace urd
 {
@@ -15,7 +18,7 @@ template<runir::kr::measures::MeasureTag Tag, typename C>
 struct builder<runir::kr::measures::Measure<Tag>, C>
 {
     urd::key<runir::kr::measures::Measure<Tag>> index;
-    runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> operand;
+    urd::child<runir::kr::measures::inputs::Input, C> operand;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"operand", &builder::operand>> {}; }
 };

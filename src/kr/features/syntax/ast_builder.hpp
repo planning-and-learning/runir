@@ -9,7 +9,7 @@
 #include <string_view>
 
 /// Builds one expression into its feature: a feature name as the feature it names, an expression of a language through
-/// that language's builder (<language>/adaptors/syntax/ast_builder.hpp), whose operands of other languages come back
+/// that language's builder (<language>/outputs/syntax/ast_builder.hpp), whose operands of other languages come back
 /// here.
 namespace runir::kr::features
 {

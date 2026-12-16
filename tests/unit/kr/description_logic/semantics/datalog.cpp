@@ -50,7 +50,7 @@ auto query_search_context()
 template<typename Feature>
 auto expression_of(Feature feature)
 {
-    return std::visit([](auto concrete) { return concrete.feature(); }, feature.variant());
+    return std::visit([](auto concrete) { return concrete.expression(); }, feature.variant());
 }
 
 template<typename Module, typename Context>

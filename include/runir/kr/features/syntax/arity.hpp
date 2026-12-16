@@ -4,11 +4,7 @@
 #ifndef RUNIR_KR_FEATURES_SYNTAX_ARITY_HPP_
 #define RUNIR_KR_FEATURES_SYNTAX_ARITY_HPP_
 
-#include "runir/kr/description_logic/adaptors/syntax/feature_view.hpp"
-#include "runir/kr/datalog/adaptors/syntax/program_view.hpp"
-#include "runir/kr/measures/adaptors/syntax/feature_view.hpp"
-#include "runir/kr/relational/adaptors/syntax/feature_view.hpp"
-#include "runir/kr/indexicals/adaptors/syntax/feature_view.hpp"
+#include "runir/kr/features/languages_syntax.hpp"
 #include "runir/kr/features/syntax/feature_view.hpp"
 
 #include <cstddef>

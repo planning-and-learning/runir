@@ -4,7 +4,7 @@
 #ifndef RUNIR_KR_RELATIONAL_EXPRESSION_OPTIMIZATION_OPTIMIZATION_HPP_
 #define RUNIR_KR_RELATIONAL_EXPRESSION_OPTIMIZATION_OPTIMIZATION_HPP_
 
-#include "runir/kr/relational/expression/syntax/formatter.hpp"
+#include "runir/kr/relational/expression/syntax/query_view.hpp"
 #include "runir/kr/relational/expression/syntax/query_view.hpp"
 #include "runir/kr/relational/expression/syntax/repository.hpp"
 

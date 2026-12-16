@@ -10,6 +10,8 @@
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/formalism/declarations.hpp>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::features
 {
@@ -42,5 +44,12 @@ public:
     }
 };
 }  // namespace urd
+
+/// A feature, one section per line: (:boolean (:symbol s) (:expression e)). Defined in src/kr/features/syntax/formatter.cpp.
+template<runir::kr::features::FeatureTag Category>
+struct fmt::formatter<urd::index_view<runir::kr::features::Feature<Category>, runir::kr::features::Repository>> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const urd::index_view<runir::kr::features::Feature<Category>, runir::kr::features::Repository>& value, fmt::format_context& context) const;
+};
 
 #endif

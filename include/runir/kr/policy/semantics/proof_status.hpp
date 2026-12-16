@@ -4,7 +4,7 @@
 #ifndef RUNIR_KR_POLICY_SEMANTICS_PROOF_STATUS_HPP_
 #define RUNIR_KR_POLICY_SEMANTICS_PROOF_STATUS_HPP_
 
-#include "runir/formatter.hpp"
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 #include <cstdint>
 #include <fmt/format.h>
@@ -43,7 +43,7 @@ constexpr std::string_view to_string(ProofStatus status)
 
 /// A proof status: its name (to_string); defined in src/kr/policy/syntax/formatter_feature.cpp.
 template<>
-struct fmt::formatter<runir::kr::policy::ProofStatus> : runir::detail::without_format_spec
+struct fmt::formatter<runir::kr::policy::ProofStatus> : ygg::without_format_spec
 {
     fmt::format_context::iterator format(runir::kr::policy::ProofStatus value, fmt::format_context& context) const;
 };

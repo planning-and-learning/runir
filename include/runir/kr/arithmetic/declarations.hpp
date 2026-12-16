@@ -17,7 +17,7 @@
 #include <urd/elements/out_of_line.hpp>
 
 /// Arithmetic over numerical features: constants, operations and comparisons (an arithmetic atom is a proposition, a
-/// Boolean feature). Its inputs are features of other languages (arithmetic/adaptors).
+/// Boolean feature). Its inputs are features of other languages (arithmetic/outputs).
 namespace runir::kr::arithmetic
 {
 
@@ -237,12 +237,15 @@ struct Constant
     using storage = urd::interned;
 };
 
+namespace inputs
+{
 /// A numerical input: the value of the feature bound to it (a Feature<C> of the features repository, by index).
 struct Input
 {
     static constexpr std::string_view name = "ArithmeticInput";
     using storage = urd::interned;
 };
+}
 
 /// An operation (ArithmeticOperatorKind: a term) or a comparison (ComparisonOperatorKind: an arithmetic atom) of two
 /// terms.
@@ -255,7 +258,7 @@ struct BinaryOperator
 };
 
 /// The records a term (a number) is one of, and an arithmetic atom (a truth value).
-using NumericalExpressionTypes = boost::mp11::mp_list<Constant, Input, BinaryOperator<ArithmeticOperatorKind>>;
+using NumericalExpressionTypes = boost::mp11::mp_list<Constant, inputs::Input, BinaryOperator<ArithmeticOperatorKind>>;
 using BooleanExpressionTypes = boost::mp11::mp_list<BinaryOperator<ComparisonOperatorKind>>;
 
 /// A term: an operand.

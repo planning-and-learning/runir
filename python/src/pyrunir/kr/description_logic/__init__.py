@@ -5,20 +5,20 @@
 
 from pyrunir._pyrunir.kr.description_logic import (
     Repository as Repository,
-    InputConcept as InputConcept,
-    InputConceptBuilder as InputConceptBuilder,
-    InputConceptBuilderView as InputConceptBuilderView,
-    InputConceptData as InputConceptData,
-    InputConceptIndex as InputConceptIndex,
-    InputRole as InputRole,
-    InputRoleBuilder as InputRoleBuilder,
-    InputRoleBuilderView as InputRoleBuilderView,
-    InputRoleData as InputRoleData,
-    InputRoleIndex as InputRoleIndex,
+    DescriptionLogicInputConcept as DescriptionLogicInputConcept,
+    DescriptionLogicInputConceptBuilder as DescriptionLogicInputConceptBuilder,
+    DescriptionLogicInputConceptBuilderView as DescriptionLogicInputConceptBuilderView,
+    DescriptionLogicInputConceptData as DescriptionLogicInputConceptData,
+    DescriptionLogicInputConceptIndex as DescriptionLogicInputConceptIndex,
+    DescriptionLogicInputRole as DescriptionLogicInputRole,
+    DescriptionLogicInputRoleBuilder as DescriptionLogicInputRoleBuilder,
+    DescriptionLogicInputRoleBuilderView as DescriptionLogicInputRoleBuilderView,
+    DescriptionLogicInputRoleData as DescriptionLogicInputRoleData,
+    DescriptionLogicInputRoleIndex as DescriptionLogicInputRoleIndex,
     InputSlotConceptIndex as InputSlotConceptIndex,
     InputSlotRoleIndex as InputSlotRoleIndex,
 )
 from pyrunir.kr.description_logic import (
-    adaptors as adaptors,
+    outputs as outputs,
     semantics as semantics,
 )

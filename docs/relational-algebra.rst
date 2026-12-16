@@ -463,7 +463,7 @@ queries shared, and preserves the root order and the ordered, typed output schem
 and ``roots()`` give its shape; indexing by a root query index returns a ``QueryView``. Row enumeration order is not
 guaranteed.
 
-Include ``<runir/kr/relational/syntax/formatter.hpp>`` to format a plan with ``fmt::format("{}", plan)``,
+Include ``<runir/kr/relational/syntax/query.hpp>`` to format a plan with ``fmt::format("{}", plan)``,
 ``ygg::to_string(plan)`` or ``explain(plan)`` (Python: ``plan.explain()``). The ``fmt::formatter`` follows
 ``YGG_ENABLE_FMT_FORMATTERS``; ``explain()`` is always available.
 

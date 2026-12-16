@@ -13,6 +13,8 @@
 #include "runir/kr/features/syntax/feature_view.hpp"
 #include <cstdint>
 #include <variant>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::policy
 {
@@ -70,5 +72,20 @@ struct ProgramIncompleteStructuralTerminationResult
 };
 
 }  // namespace runir::kr::policy
+
+/// A module's incomplete result: terminating, or unknown with its number of surviving rules.
+template<>
+struct fmt::formatter<runir::kr::policy::IncompleteStructuralTerminationResult> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::kr::policy::IncompleteStructuralTerminationResult& value,
+                                         fmt::format_context& context) const;
+};
+
+/// A program's incomplete result: its verdict, its number of modules and of recursive calls.
+template<>
+struct fmt::formatter<runir::kr::policy::ProgramIncompleteStructuralTerminationResult> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::kr::policy::ProgramIncompleteStructuralTerminationResult& value, fmt::format_context& context) const;
+};
 
 #endif

@@ -4,7 +4,7 @@
 """Indexical features: a module's registers and call arguments, whose values the execution state supplies."""
 
 from pyrunir._pyrunir.kr.indexicals import (
-    adaptors as adaptors,
+    outputs as outputs,
     ArgumentBoolean as ArgumentBoolean,
     ArgumentBooleanBuilder as ArgumentBooleanBuilder,
     ArgumentBooleanBuilderView as ArgumentBooleanBuilderView,

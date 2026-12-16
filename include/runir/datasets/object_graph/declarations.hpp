@@ -8,6 +8,8 @@
 #include <string_view>
 #include <tyr/formalism/declarations.hpp>
 #include <urd/elements/index.hpp>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::datasets
 {
@@ -38,5 +40,14 @@ using ColorVariant =
     urd::index_variant<boost::mp11::mp_transform<PredicateColor, boost::mp11::mp_list<::tyr::formalism::StaticTag, ::tyr::formalism::FluentTag>>>;
 
 }  // namespace runir::datasets
+
+// Defined in src/datasets/formatter.cpp.
+
+/// A predicate context: state or goal.
+template<>
+struct fmt::formatter<runir::datasets::PredicateContext> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::datasets::PredicateContext& value, fmt::format_context& context) const;
+};
 
 #endif

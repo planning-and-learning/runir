@@ -4,37 +4,37 @@
 #ifndef RUNIR_KR_FEATURES_SYNTAX_REPOSITORY_HPP_
 #define RUNIR_KR_FEATURES_SYNTAX_REPOSITORY_HPP_
 
-#include "runir/kr/arithmetic/adaptors/syntax/feature_builder.hpp"
-#include "runir/kr/arithmetic/adaptors/syntax/feature_data.hpp"
-#include "runir/kr/arithmetic/adaptors/syntax/feature_view.hpp"
+#include "runir/kr/arithmetic/outputs/syntax/feature_builder.hpp"
+#include "runir/kr/arithmetic/outputs/syntax/feature_data.hpp"
+#include "runir/kr/arithmetic/outputs/syntax/feature_view.hpp"
 #include "runir/kr/arithmetic/syntax/repository.hpp"
-#include "runir/kr/datalog/adaptors/syntax/program_builder.hpp"
-#include "runir/kr/datalog/adaptors/syntax/program_data.hpp"
-#include "runir/kr/datalog/adaptors/syntax/program_view.hpp"
+#include "runir/kr/datalog/outputs/syntax/feature_builder.hpp"
+#include "runir/kr/datalog/outputs/syntax/feature_data.hpp"
+#include "runir/kr/datalog/outputs/syntax/feature_view.hpp"
 #include "runir/kr/datalog/syntax/repository.hpp"
-#include "runir/kr/description_logic/adaptors/syntax/feature_builder.hpp"
-#include "runir/kr/description_logic/adaptors/syntax/feature_data.hpp"
-#include "runir/kr/description_logic/adaptors/syntax/feature_view.hpp"
+#include "runir/kr/description_logic/outputs/syntax/feature_builder.hpp"
+#include "runir/kr/description_logic/outputs/syntax/feature_data.hpp"
+#include "runir/kr/description_logic/outputs/syntax/feature_view.hpp"
 #include "runir/kr/description_logic/syntax/repository.hpp"
 #include "runir/kr/features/languages.hpp"
 #include "runir/kr/features/syntax/feature_builder.hpp"
 #include "runir/kr/features/syntax/feature_data.hpp"
 #include "runir/kr/features/syntax/feature_view.hpp"
-#include "runir/kr/indexicals/adaptors/syntax/feature_builder.hpp"
-#include "runir/kr/indexicals/adaptors/syntax/feature_data.hpp"
-#include "runir/kr/indexicals/adaptors/syntax/feature_view.hpp"
+#include "runir/kr/indexicals/outputs/syntax/feature_builder.hpp"
+#include "runir/kr/indexicals/outputs/syntax/feature_data.hpp"
+#include "runir/kr/indexicals/outputs/syntax/feature_view.hpp"
 #include "runir/kr/indexicals/syntax/repository.hpp"
-#include "runir/kr/measures/adaptors/syntax/feature_builder.hpp"
-#include "runir/kr/measures/adaptors/syntax/feature_data.hpp"
-#include "runir/kr/measures/adaptors/syntax/feature_view.hpp"
+#include "runir/kr/measures/outputs/syntax/feature_builder.hpp"
+#include "runir/kr/measures/outputs/syntax/feature_data.hpp"
+#include "runir/kr/measures/outputs/syntax/feature_view.hpp"
 #include "runir/kr/measures/syntax/repository.hpp"
-#include "runir/kr/propositional/adaptors/syntax/feature_builder.hpp"
-#include "runir/kr/propositional/adaptors/syntax/feature_data.hpp"
-#include "runir/kr/propositional/adaptors/syntax/feature_view.hpp"
+#include "runir/kr/propositional/outputs/syntax/feature_builder.hpp"
+#include "runir/kr/propositional/outputs/syntax/feature_data.hpp"
+#include "runir/kr/propositional/outputs/syntax/feature_view.hpp"
 #include "runir/kr/propositional/syntax/repository.hpp"
-#include "runir/kr/relational/adaptors/syntax/feature_builder.hpp"
-#include "runir/kr/relational/adaptors/syntax/feature_data.hpp"
-#include "runir/kr/relational/adaptors/syntax/feature_view.hpp"
+#include "runir/kr/relational/outputs/syntax/feature_builder.hpp"
+#include "runir/kr/relational/outputs/syntax/feature_data.hpp"
+#include "runir/kr/relational/outputs/syntax/feature_view.hpp"
 #include "runir/kr/relational/expression/syntax/repository.hpp"
 
 #include <boost/mp11.hpp>
@@ -81,7 +81,7 @@ public:
         Base(),
         NestsBase(std::make_shared<runir::kr::description_logic::Repository>(planning_repository, *this),
                   std::make_shared<runir::kr::relational::expression::Repository>(planning_repository, *this),
-                  std::make_shared<runir::kr::datalog::Repository>(),
+                  std::make_shared<runir::kr::datalog::Repository>(*this),
                   std::make_shared<runir::kr::indexicals::Repository>(),
                   std::make_shared<runir::kr::measures::Repository>(*this),
                   std::make_shared<runir::kr::arithmetic::Repository>(*this),

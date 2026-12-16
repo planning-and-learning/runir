@@ -6,10 +6,10 @@
 #include <runir/kr/description_logic/semantics/denotation_repository.hpp>
 #include <runir/kr/description_logic/semantics/evaluation_policy.hpp>
 #include <runir/kr/description_logic/semantics/evaluation_storage.hpp>
-#include <runir/kr/datalog/adaptors/semantics/evaluation.hpp>
-#include <runir/kr/measures/adaptors/semantics/evaluation.hpp>
-#include <runir/kr/relational/adaptors/semantics/evaluation.hpp>
-#include <runir/kr/indexicals/adaptors/semantics/evaluation.hpp>
+#include <runir/kr/datalog/outputs/semantics/evaluation.hpp>
+#include <runir/kr/measures/outputs/semantics/evaluation.hpp>
+#include <runir/kr/relational/outputs/semantics/evaluation.hpp>
+#include <runir/kr/indexicals/outputs/semantics/evaluation.hpp>
 #include <runir/kr/features/semantics/state_evaluation_context.hpp>
 #include <runir/kr/policy/semantics/compatibility.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
@@ -26,15 +26,15 @@ template<tyr::TaskKind Kind>
 constexpr bool mapped_context()
 {
     using DescriptionLogicContext = kr::description_logic::semantics::StateEvaluationContext<Kind>;
-    using RelationalContext = kr::relational::adaptors::Context<Kind>;
+    using RelationalContext = kr::relational::outputs::Context<Kind>;
     using StateContext = kr::features::StateContext<Kind,
-                                                    kr::indexicals::adaptors::Context,
+                                                    kr::indexicals::outputs::Context,
                                                     DescriptionLogicContext,
                                                     RelationalContext,
-                                                    kr::datalog::adaptors::Context,
-                                                    kr::measures::adaptors::Context,
-                                                    kr::arithmetic::adaptors::Context,
-                                                    kr::propositional::adaptors::Context<Kind>>;
+                                                    kr::datalog::outputs::Context,
+                                                    kr::measures::outputs::Context,
+                                                    kr::arithmetic::outputs::Context,
+                                                    kr::propositional::outputs::Context<Kind>>;
     using Context = kr::policy::TransitionEvaluationContext<Kind, StateContext, StateContext>;
     using ResultContext = decltype(std::declval<const DescriptionLogicContext&>().for_result(false));
     using ChildContext = decltype(std::declval<const DescriptionLogicContext&>().child_context());
@@ -115,13 +115,13 @@ struct NameOnlyContext
 
 using ExtStateContext =
     kr::features::StateContext<tyr::GroundTag,
-                               kr::indexicals::adaptors::Context,
+                               kr::indexicals::outputs::Context,
                                kr::description_logic::semantics::StateEvaluationContext<tyr::GroundTag>,
-                               kr::relational::adaptors::Context<tyr::GroundTag>,
-                               kr::datalog::adaptors::Context,
-                               kr::measures::adaptors::Context,
-                               kr::arithmetic::adaptors::Context,
-                               kr::propositional::adaptors::Context<tyr::GroundTag>>;
+                               kr::relational::outputs::Context<tyr::GroundTag>,
+                               kr::datalog::outputs::Context,
+                               kr::measures::outputs::Context,
+                               kr::arithmetic::outputs::Context,
+                               kr::propositional::outputs::Context<tyr::GroundTag>>;
 using ExtContext = kr::policy::TransitionEvaluationContext<tyr::GroundTag, ExtStateContext, ExtStateContext>;
 
 // The returned resources identify the task kind.

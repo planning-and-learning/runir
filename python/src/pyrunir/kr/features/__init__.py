@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
 """Features of the policy language and the unsolvability classifiers: a feature holds a concrete feature of one
-feature language (pyrunir.kr.description_logic.adaptors: description logics)."""
+feature language (pyrunir.kr.description_logic.outputs: description logics)."""
 
 from pyrunir._pyrunir.kr.features import (
     FeatureBoolean as FeatureBoolean,

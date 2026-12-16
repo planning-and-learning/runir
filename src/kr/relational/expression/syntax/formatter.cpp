@@ -1,10 +1,14 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "runir/kr/relational/expression/syntax/formatter.hpp"
+#include "runir/kr/relational/expression/syntax/query_view.hpp"
 
 #include "runir/kr/relational/expression/declarations_instantiations.hpp"
 #include "runir/kr/relational/expression/syntax/repository.hpp"
+#include "runir/kr/features/syntax/repository.hpp"
+#include "runir/kr/features/syntax/formatter.hpp"
+#include "runir/kr/relational/inputs/syntax/input_view.hpp"
+#include "runir/kr/relational/outputs/syntax/feature_view.hpp"
 
 #include <boost/mp11.hpp>
 #include <concepts>
@@ -22,8 +26,8 @@ namespace expression = runir::kr::relational::expression;
 // The writers of the repository's builders and their views, and the comparisons and hashes of the builders
 // (urd::out_of_line: runir/kr/relational/expression/declarations.hpp).
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
-static_assert(boost::mp11::mp_size<urd::out_of_line<expression::Repository>::kinds>::value == 20);
-URD_OUT_OF_LINE_KINDS(expression::Repository, 0, 20)
+static_assert(boost::mp11::mp_size<urd::out_of_line<expression::Repository>::kinds>::value == 23);
+URD_OUT_OF_LINE_KINDS(expression::Repository, 0, 23)
 
 fmt::format_context::iterator fmt::formatter<urd::index_view<expression::QueryColumn, expression::Repository>>::format(
     const urd::index_view<expression::QueryColumn, expression::Repository>& value,
@@ -59,11 +63,7 @@ fmt::format_context::iterator fmt::formatter<urd::index_view<expression::Query<T
                          columns(value.columns()));
         else if constexpr (expression::QueryInputTag<Tag>)
         {
-            // An input: what it is bound to (scoped_input_printer), else (input <identifier>).
-            const auto* print = expression::scoped_input_printer<Tag>::active();
-            const auto feature = value.template member<&urd::data<expression::Query<Tag>>::feature>();
-            const auto input = print ? (*print)(feature) : fmt::format("(input {})", feature.value);
-            return write(Tag::keyword, columns(value.columns()), input);
+            return write(Tag::keyword, columns(value.columns()), value.input());
         }
         else if constexpr (std::same_as<Tag, expression::QueryProjectTag> || std::same_as<Tag, expression::QueryRenameTag>)
             return write(Tag::keyword, columns(value.columns()), value.operand());
@@ -103,3 +103,22 @@ template struct fmt::formatter<urd::index_view<expression::Query<expression::Que
 template struct fmt::formatter<urd::index_view<expression::Query<expression::QueryDifferenceTag>, expression::Repository>>;
 template struct fmt::formatter<urd::index_view<expression::Query<expression::QueryGenericJoinTag>, expression::Repository>>;
 template struct fmt::formatter<urd::index_view<expression::Query<expression::QueryEmptyTag>, expression::Repository>>;
+
+template<runir::kr::features::FeatureTag Category>
+fmt::format_context::iterator fmt::formatter<urd::index_view<runir::kr::relational::inputs::Input<Category>, expression::Repository>>::format(
+    const urd::index_view<runir::kr::relational::inputs::Input<Category>, expression::Repository>& value,
+    fmt::format_context& context) const
+{ return fmt::format_to(context.out(), "{}", std::pair { value.feature(), runir::kr::features::ExpressionFormatting {} }); }
+
+template<runir::kr::relational::outputs::OutputCategory Category>
+fmt::format_context::iterator fmt::formatter<urd::index_view<runir::kr::relational::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>>::format(
+    const urd::index_view<runir::kr::relational::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>& value,
+    fmt::format_context& context) const
+{ return fmt::format_to(context.out(), "{}", value.query()); }
+
+// The inputs of each category, and the relational features.
+template struct fmt::formatter<urd::index_view<runir::kr::relational::inputs::Input<runir::kr::features::RelationTag>, expression::Repository>>;
+template struct fmt::formatter<urd::index_view<runir::kr::relational::inputs::Input<runir::kr::features::BooleanTag>, expression::Repository>>;
+template struct fmt::formatter<urd::index_view<runir::kr::relational::inputs::Input<runir::kr::features::NumericalTag>, expression::Repository>>;
+template struct fmt::formatter<urd::index_view<runir::kr::relational::outputs::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>>;
+template struct fmt::formatter<urd::index_view<runir::kr::relational::outputs::ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>>;

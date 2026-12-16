@@ -4,6 +4,7 @@
 #ifndef RUNIR_KR_ARITHMETIC_SYNTAX_BUILDER_HPP_
 #define RUNIR_KR_ARITHMETIC_SYNTAX_BUILDER_HPP_
 
+#include "runir/kr/arithmetic/inputs/syntax/input_builder.hpp"
 #include "runir/kr/arithmetic/syntax/data.hpp"
 #include "runir/kr/arithmetic/syntax/view.hpp"
 
@@ -19,15 +20,6 @@ struct builder<runir::kr::arithmetic::Constant, C>
     ygg::uint_t value {};
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &builder::value>> {}; }
-};
-
-template<typename C>
-struct builder<runir::kr::arithmetic::Input, C>
-{
-    urd::key<runir::kr::arithmetic::Input> index;
-    runir::kr::features::InputIdentifier<runir::kr::features::NumericalTag> feature;
-
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &builder::feature>> {}; }
 };
 
 template<runir::kr::arithmetic::OperatorKind O, typename C>

@@ -82,7 +82,7 @@ set(RUNIR_KR_POLICY_TYPE_TEST_SOURCES
     unit/kr/policy/syntax/condition.cpp
     unit/kr/policy/syntax/effect.cpp
     unit/kr/features/syntax/feature.cpp
-    unit/kr/description_logic/adaptors/syntax/feature.cpp
+    unit/kr/description_logic/outputs/syntax/feature.cpp
     unit/kr/indexicals/syntax/argument.cpp
     unit/kr/indexicals/syntax/register.cpp
 )
@@ -97,7 +97,7 @@ brokkr_unity_directories(
 add_runir_test(runir_kr_policy_abstract_structural_termination unit/kr/policy/analysis/structural_termination.cpp runir::kr)
 target_include_directories(runir_kr_policy_abstract_structural_termination PRIVATE ${PROJECT_SOURCE_DIR}/src)
 add_runir_test(runir_kr_policy_public_structural_termination unit/kr/policy/analysis/public_structural_termination.cpp runir::kr)
-add_runir_test(runir_kr_description_logic_adaptors_parser unit/kr/description_logic/adaptors/syntax/parser.cpp runir::kr)
+add_runir_test(runir_kr_description_logic_outputs_parser unit/kr/description_logic/outputs/syntax/parser.cpp runir::kr)
 add_runir_test(runir_kr_parser_diagnostics unit/kr/parser_diagnostics.cpp runir::kr)
 add_runir_test(
     runir_kr_policy_program_executor

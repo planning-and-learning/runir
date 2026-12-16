@@ -23,6 +23,8 @@
 #include <yggdrasil/formalism/layer.hpp>
 #include <yggdrasil/formalism/nested.hpp>
 #include <yggdrasil/formalism/symbol_context.hpp>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::datasets
 {
@@ -85,5 +87,14 @@ public:
 using ColorView = urd::index_view<Color, ColorRepository>;
 
 }  // namespace runir::datasets
+
+// Defined in src/datasets/formatter.cpp.
+
+/// A color: its values as a list.
+template<>
+struct fmt::formatter<runir::datasets::ColorView> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::datasets::ColorView& value, fmt::format_context& context) const;
+};
 
 #endif

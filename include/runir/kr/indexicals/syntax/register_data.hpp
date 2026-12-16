@@ -4,7 +4,7 @@
 #ifndef RUNIR_KR_INDEXICALS_SYNTAX_REGISTER_DATA_HPP_
 #define RUNIR_KR_INDEXICALS_SYNTAX_REGISTER_DATA_HPP_
 
-#include "runir/kr/indexicals/adaptors/declarations.hpp"
+#include "runir/kr/indexicals/outputs/declarations.hpp"
 
 #include <cista/containers/string.h>
 #include <string>

@@ -5,7 +5,7 @@
 #define RUNIR_KR_DATALOG_SYNTAX_DATA_HPP_
 
 #include "runir/kr/datalog/declarations.hpp"
-#include "runir/kr/datalog/syntax/formatter.hpp"
+#include "runir/kr/datalog/declarations.hpp"
 
 #include <cstddef>
 #include <span>

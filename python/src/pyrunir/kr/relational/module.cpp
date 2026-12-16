@@ -7,7 +7,7 @@
 #include "pyrunir/module.hpp"
 #include "runir/kr/relational/semantics/operations.hpp"
 #include "runir/kr/relational/semantics/plan_construction.hpp"
-#include "runir/kr/relational/syntax/formatter.hpp"
+#include "runir/kr/relational/syntax/query.hpp"
 #include "yggdrasil/formalism/scratch_relation.hpp"
 
 #include <initializer_list>

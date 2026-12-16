@@ -18,6 +18,8 @@
 #include <urd/store.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/formalism/declarations.hpp>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::policy
 {
@@ -74,5 +76,12 @@ public:
     }
 };
 }  // namespace urd
+
+/// A program: (:program its entry and its modules), one per line.
+template<>
+struct fmt::formatter<runir::kr::policy::ProgramView> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::kr::policy::ProgramView& value, fmt::format_context& context) const;
+};
 
 #endif

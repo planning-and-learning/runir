@@ -1,9 +1,12 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "runir/kr/description_logic/semantics/formatter.hpp"
+#include "runir/kr/description_logic/inputs/syntax/input_view.hpp"
+#include "runir/kr/description_logic/semantics/constructor_view.hpp"
+#include "runir/kr/description_logic/semantics/denotation_view.hpp"
+#include "runir/kr/description_logic/syntax/formatter.hpp"
 
-#include "runir/kr/description_logic/syntax/input_view.hpp"
+#include "runir/kr/description_logic/inputs/syntax/input_view.hpp"
 #include "runir/kr/description_logic/syntax/repository.hpp"
 #include "runir/kr/description_logic/semantics/builder.hpp"
 #include "runir/kr/description_logic/semantics/call_arguments_view.hpp"
@@ -24,22 +27,6 @@
 #include <yggdrasil/formatting/cista_formatters.hpp>
 
 namespace description_logic = runir::kr::description_logic;
-
-template<description_logic::CategoryTag Category>
-fmt::format_context::iterator fmt::formatter<urd::index_view<description_logic::Input<Category>, description_logic::Repository>>::format(
-    const urd::index_view<description_logic::Input<Category>, description_logic::Repository>& value,
-    fmt::format_context& context) const
-{
-    if (const auto* print = description_logic::scoped_input_printer<Category>::active())
-        return fmt::format_to(context.out(), "{}", (*print)(value.slot()));
-    return fmt::format_to(context.out(), "({}_input {})", Category::keyword[0], value.slot().value);
-}
-
-template<description_logic::CategoryTag Category>
-fmt::format_context::iterator fmt::formatter<urd::index_view<description_logic::Constructor<Category>, description_logic::Repository>>::format(
-    const urd::index_view<description_logic::Constructor<Category>, description_logic::Repository>& value,
-    fmt::format_context& context) const
-{ return fmt::format_to(context.out(), "{}", value.variant()); }
 
 template<runir::kr::features::ValueCategoryTag Category>
 fmt::format_context::iterator fmt::formatter<urd::index_view<description_logic::semantics::Denotation<Category>, description_logic::semantics::DenotationRepository>>::format(
@@ -73,10 +60,6 @@ fmt::format_context::iterator fmt::formatter<description_logic::semantics::Denot
 { return fmt::format_to(context.out(), "[{}]", fmt::join(value.words, ", ")); }
 
 // Each category (description_logic::CategoryTags).
-template struct fmt::formatter<urd::index_view<description_logic::Input<description_logic::ConceptTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Input<description_logic::RoleTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Constructor<description_logic::ConceptTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Constructor<description_logic::RoleTag>, description_logic::Repository>>;
 template struct fmt::formatter<urd::index_view<description_logic::semantics::Denotation<description_logic::ConceptTag>, description_logic::semantics::DenotationRepository>>;
 template struct fmt::formatter<description_logic::semantics::DenotationWords<description_logic::ConceptTag>>;
 template struct fmt::formatter<description_logic::semantics::DenotationWords<description_logic::RoleTag>>;

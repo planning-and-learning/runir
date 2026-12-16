@@ -8,12 +8,15 @@
 #include <boost/mp11/algorithm.hpp>
 #include <nanobind/stl/variant.h>
 #include <pyrunir/kr/description_logic/evaluation_bindings.hpp>
-#include <runir/kr/relational/syntax/formatter.hpp>
+#include <runir/kr/relational/syntax/query.hpp>
 #include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/description_logic/semantics/constructor_view.hpp>
 #include <runir/kr/description_logic/semantics/denotation_repository.hpp>
-#include <runir/kr/description_logic/semantics/formatter.hpp>
+#include <runir/kr/description_logic/inputs/syntax/input_view.hpp>
+#include <runir/kr/description_logic/semantics/constructor_view.hpp>
+#include <runir/kr/description_logic/semantics/denotation_view.hpp>
+#include <runir/kr/description_logic/syntax/formatter.hpp>
 #include <runir/kr/description_logic/semantics/syntactic_complexity.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
 #include <urd/python/bindings.hpp>

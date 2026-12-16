@@ -11,7 +11,7 @@
 #include <iostream>
 #include <memory>
 #include <runir/datasets/equivalence_graph.hpp>
-#include <runir/datasets/formatter.hpp>
+#include <runir/datasets/datasets.hpp>
 #include <stdexcept>
 #include <string>
 #include <string_view>

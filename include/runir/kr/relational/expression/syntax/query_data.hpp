@@ -4,6 +4,7 @@
 #ifndef RUNIR_KR_RELATIONAL_EXPRESSION_SYNTAX_QUERY_DATA_HPP_
 #define RUNIR_KR_RELATIONAL_EXPRESSION_SYNTAX_QUERY_DATA_HPP_
 
+#include "runir/kr/relational/inputs/syntax/input_data.hpp"
 #include "runir/kr/relational/expression/declarations.hpp"
 
 #include <boost/mp11.hpp>
@@ -168,22 +169,22 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     { return urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::AtomicGoalTag<T>>>(index); }
 };
 
-/// An input: the feature bound to it, read in the given columns.
+/// An input leaf: its input, read in the given columns.
 template<runir::kr::relational::expression::QueryInputTag Tag>
 struct data<runir::kr::relational::expression::Query<Tag>>
 {
     urd::key<runir::kr::relational::expression::Query<Tag>> index;
-    runir::kr::relational::expression::InputIdentifier<Tag> feature {};
+    urd::index<runir::kr::relational::expression::Input<Tag>> input {};
     urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> columns {};
     urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema {};
 
     data() = default;
 
-    data(runir::kr::relational::expression::InputIdentifier<Tag> feature_,
+    data(urd::index<runir::kr::relational::expression::Input<Tag>> input_,
          urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> columns_,
          urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema_) :
         index(),
-        feature(feature_),
+        input(input_),
         columns(std::move(columns_)),
         schema(std::move(schema_))
     {
@@ -196,9 +197,9 @@ struct data<runir::kr::relational::expression::Query<Tag>>
     ~data() = default;
 
     static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"feature", &data::feature>, urd::field<"columns", &data::columns>, urd::field<"schema", &data::schema>> {}; }
+    { return urd::Fields<urd::field<"input", &data::input>, urd::field<"columns", &data::columns>, urd::field<"schema", &data::schema>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::feature, &data::columns> {}; }
+    static constexpr auto identifying_members() noexcept { return urd::Members<&data::input, &data::columns> {}; }
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 

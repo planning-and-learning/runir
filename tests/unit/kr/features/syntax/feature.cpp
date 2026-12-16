@@ -44,25 +44,25 @@ using BooleanFeature = kr::features::Feature<runir::kr::features::BooleanTag>;
 using NumericalFeature = kr::features::Feature<runir::kr::features::NumericalTag>;
 
 template<typename FeatureTag>
-using ConcreteFeature = kr::description_logic::adaptors::ConcreteFeature<FeatureTag>;
+using ConcreteFeature = kr::description_logic::outputs::ConcreteFeature<FeatureTag>;
 
 template<typename FeatureTag>
-using IndexicalFeature = kr::indexicals::adaptors::ConcreteFeature<FeatureTag>;
+using IndexicalFeature = kr::indexicals::outputs::ConcreteFeature<FeatureTag>;
 
 template<typename FeatureTag>
-using DatalogFeature = kr::datalog::adaptors::ConcreteFeature<FeatureTag>;
+using DatalogFeature = kr::datalog::outputs::ConcreteFeature<FeatureTag>;
 
 template<typename FeatureTag>
-using MeasureFeature = kr::measures::adaptors::ConcreteFeature<FeatureTag>;
+using MeasureFeature = kr::measures::outputs::ConcreteFeature<FeatureTag>;
 
 template<typename FeatureTag>
-using RelationalFeature = kr::relational::adaptors::ConcreteFeature<FeatureTag>;
+using RelationalFeature = kr::relational::outputs::ConcreteFeature<FeatureTag>;
 
 template<typename FeatureTag>
-using ArithmeticFeature = kr::arithmetic::adaptors::ConcreteFeature<FeatureTag>;
+using ArithmeticFeature = kr::arithmetic::outputs::ConcreteFeature<FeatureTag>;
 
 template<typename FeatureTag>
-using PropositionalFeature = kr::propositional::adaptors::ConcreteFeature<FeatureTag>;
+using PropositionalFeature = kr::propositional::outputs::ConcreteFeature<FeatureTag>;
 
 // A feature of each category is a concrete feature of each language producing it, in FeatureLanguages order: a relation
 // one an indexical, a DL, a relational or a Datalog feature; a Boolean one an indexical, a Datalog, a measure

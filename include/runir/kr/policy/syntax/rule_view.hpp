@@ -5,11 +5,11 @@
 #define RUNIR_KR_POLICY_SYNTAX_RULE_VIEW_HPP_
 
 #include "runir/kr/indexicals/syntax/register_view.hpp"
-#include "runir/kr/description_logic/adaptors/syntax/feature_view.hpp"
-#include "runir/kr/datalog/adaptors/syntax/program_view.hpp"
-#include "runir/kr/measures/adaptors/syntax/feature_view.hpp"
-#include "runir/kr/relational/adaptors/syntax/feature_view.hpp"
-#include "runir/kr/indexicals/adaptors/syntax/feature_view.hpp"
+#include "runir/kr/description_logic/outputs/syntax/feature_view.hpp"
+#include "runir/kr/datalog/outputs/syntax/feature_view.hpp"
+#include "runir/kr/measures/outputs/syntax/feature_view.hpp"
+#include "runir/kr/relational/outputs/syntax/feature_view.hpp"
+#include "runir/kr/indexicals/outputs/syntax/feature_view.hpp"
 #include "runir/kr/policy/syntax/order_term_view.hpp"
 #include "runir/kr/policy/syntax/rule_data.hpp"
 #include "runir/kr/policy/syntax/xcondition_view.hpp"
@@ -23,6 +23,8 @@
 #include <urd/elements/flat_containers.hpp>
 #include <variant>
 #include <yggdrasil/formalism/declarations.hpp>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace urd
 {
@@ -84,5 +86,12 @@ public:
     { return self().template member<&urd::record_of<V>::arguments>(); }
 };
 }  // namespace urd
+
+/// A rule: (:kind its conditions, its kind's sections, its effects), one per line.
+template<runir::kr::policy::RuleKind Kind>
+struct fmt::formatter<runir::kr::policy::RuleView<Kind>> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::kr::policy::RuleView<Kind>& value, fmt::format_context& context) const;
+};
 
 #endif

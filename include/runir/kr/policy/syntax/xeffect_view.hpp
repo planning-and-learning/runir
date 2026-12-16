@@ -6,6 +6,8 @@
 
 #include "runir/kr/features/syntax/feature_view.hpp"
 #include "runir/kr/policy/syntax/xeffect_data.hpp"
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace urd
 {
@@ -23,5 +25,12 @@ public:
     auto feature() const noexcept { return self().template member<&urd::record_of<V>::feature>(); }
 };
 }  // namespace urd
+
+/// An x-effect on its own: its arguments arg<position>.
+template<>
+struct fmt::formatter<runir::kr::policy::XEffectView> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::kr::policy::XEffectView& value, fmt::format_context& context) const;
+};
 
 #endif

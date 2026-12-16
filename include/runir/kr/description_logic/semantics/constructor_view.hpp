@@ -11,6 +11,8 @@
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/formalism/declarations.hpp>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::description_logic::semantics
 {
@@ -45,5 +47,12 @@ public:
     }
 };
 }  // namespace urd
+
+/// A constructor of a category: the constructor record it holds. Defined in src/kr/description_logic/syntax/formatter.cpp.
+template<runir::kr::description_logic::CategoryTag Category>
+struct fmt::formatter<urd::index_view<runir::kr::description_logic::Constructor<Category>, runir::kr::description_logic::Repository>> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const urd::index_view<runir::kr::description_logic::Constructor<Category>, runir::kr::description_logic::Repository>& value, fmt::format_context& context) const;
+};
 
 #endif

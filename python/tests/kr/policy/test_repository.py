@@ -11,7 +11,7 @@ from pytyr.formalism import PlanningDomain
 from pyrunir.datasets import GroundTaskClass
 from pyrunir.kr import DomainContext
 from pyrunir.kr import features
-from pyrunir.kr.measures.adaptors import MeasureFeatureBooleanData, MeasureFeatureNumericalData
+from pyrunir.kr.measures.outputs import MeasureFeatureBooleanData, MeasureFeatureNumericalData
 from pyrunir.kr import policy
 from pyrunir.kr.classifier import parse_classifier
 

@@ -20,6 +20,8 @@
 #include <optional>
 #include <tyr/planning/declarations.hpp>
 #include <tyr/planning/environments/deterministic/plans/plan_view.hpp>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::policy
 {
@@ -100,5 +102,12 @@ struct ProgramProofResults
 };
 
 }  // namespace runir::kr::policy
+
+/// A proof search's outcome: ProgramProofResults(status=..., its graph's size, its state sets' sizes and statistics).
+template<tyr::TaskKind Kind>
+struct fmt::formatter<runir::kr::policy::ProgramProofResults<Kind>> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::kr::policy::ProgramProofResults<Kind>& value, fmt::format_context& context) const;
+};
 
 #endif

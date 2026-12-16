@@ -20,6 +20,8 @@
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/formalism/declarations.hpp>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::policy
 {
@@ -107,5 +109,12 @@ public:
     }
 };
 }  // namespace urd
+
+/// A module: (:module its symbol, arguments, registers, entry, memory, features and rules), one per line.
+template<>
+struct fmt::formatter<runir::kr::policy::ModuleView> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::kr::policy::ModuleView& value, fmt::format_context& context) const;
+};
 
 #endif

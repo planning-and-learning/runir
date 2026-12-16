@@ -1,0 +1,25 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
+#ifndef RUNIR_KR_ARITHMETIC_INPUTS_SYNTAX_INPUT_BUILDER_HPP_
+#define RUNIR_KR_ARITHMETIC_INPUTS_SYNTAX_INPUT_BUILDER_HPP_
+
+#include "runir/kr/arithmetic/inputs/syntax/input_data.hpp"
+
+#include <urd/elements/children.hpp>
+
+namespace urd
+{
+
+template<typename C>
+struct builder<runir::kr::arithmetic::inputs::Input, C>
+{
+    urd::key<runir::kr::arithmetic::inputs::Input> index;
+    runir::kr::features::InputIdentifier<runir::kr::features::NumericalTag> feature;
+
+    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &builder::feature>> {}; }
+};
+
+}  // namespace urd
+
+#endif

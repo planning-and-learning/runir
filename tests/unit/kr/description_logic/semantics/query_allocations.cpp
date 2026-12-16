@@ -24,7 +24,7 @@
 #include "runir/kr/description_logic/semantics/incremental/evaluation_detail.hpp"
 #include <runir/kr/description_logic/semantics/incremental/evaluation.hpp>
 #include "runir/kr/policy/semantics/program_executor_detail.hpp"
-#include <runir/kr/description_logic/adaptors/syntax/parser.hpp>
+#include <runir/kr/description_logic/outputs/syntax/parser.hpp>
 #include <runir/kr/policy/semantics/program_executor.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
 #include <runir/kr/task_context.hpp>

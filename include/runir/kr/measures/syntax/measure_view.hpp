@@ -5,8 +5,11 @@
 #define RUNIR_KR_MEASURES_SYNTAX_MEASURE_VIEW_HPP_
 
 #include "runir/kr/measures/syntax/measure_data.hpp"
+#include "runir/kr/measures/inputs/syntax/input_view.hpp"
 
 #include <urd/elements/view.hpp>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace urd
 {
@@ -18,10 +21,17 @@ private:
     [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
 
 public:
-    /// The relation feature it measures, viewed over the features repository (its repository's features()).
-    auto operand() const { return self().context().features().view(urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>(self().template member<&urd::record_of<V>::operand>().value)); }
+    /// The input it measures.
+    auto operand() const { return self().template member<&urd::record_of<V>::operand>(); }
 };
 
 }  // namespace urd
+
+/// A measure of its input: (b_nonempty R), (n_count R). Defined in src/kr/measures/syntax/formatter.cpp.
+template<runir::kr::measures::MeasureTag Tag>
+struct fmt::formatter<urd::index_view<runir::kr::measures::Measure<Tag>, runir::kr::measures::Repository>> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const urd::index_view<runir::kr::measures::Measure<Tag>, runir::kr::measures::Repository>& value, fmt::format_context& context) const;
+};
 
 #endif

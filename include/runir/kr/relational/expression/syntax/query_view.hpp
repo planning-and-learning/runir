@@ -4,6 +4,7 @@
 #ifndef RUNIR_KR_RELATIONAL_EXPRESSION_SYNTAX_QUERY_VIEW_HPP_
 #define RUNIR_KR_RELATIONAL_EXPRESSION_SYNTAX_QUERY_VIEW_HPP_
 
+#include "runir/kr/relational/inputs/syntax/input_view.hpp"
 #include "runir/kr/relational/expression/syntax/query_data.hpp"
 
 #include <concepts>
@@ -13,6 +14,8 @@
 #include <tyr/formalism/object_view.hpp>
 #include <tyr/formalism/predicate_view.hpp>
 #include <urd/elements/flat_containers.hpp>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::relational::expression
 {
@@ -64,10 +67,10 @@ public:
                  || std::same_as<Tag, runir::kr::relational::expression::QuerySelectEqualTag> || std::same_as<Tag, runir::kr::relational::expression::QuerySelectValueTag>)
     { return self().template member<&urd::record_of<V>::operand>(); }
 
-    /// The feature an input reads, viewed over the features repository (its repository's features()).
-    auto feature() const
+    /// The input a leaf reads.
+    auto input() const noexcept
         requires runir::kr::relational::expression::QueryInputTag<Tag>
-    { return self().context().features().view(urd::index<runir::kr::relational::expression::InputFeature<Tag>>(self().template member<&urd::record_of<V>::feature>().value)); }
+    { return self().template member<&urd::record_of<V>::input>(); }
 
     auto left_operand() const noexcept
         requires(std::same_as<Tag, runir::kr::relational::expression::QueryJoinTag> || std::same_as<Tag, runir::kr::relational::expression::QueryUnionTag>
@@ -162,5 +165,24 @@ std::span<const ygg::ColumnLayout> schema_of(QueryView<Tag> view)
         return view.schema();
 }
 }  // namespace runir::kr::relational::expression
+
+/// A query column: its name. Defined in src/kr/relational/expression/syntax/formatter.cpp.
+template<>
+struct fmt::formatter<urd::index_view<runir::kr::relational::expression::QueryColumn, runir::kr::relational::expression::Repository>> :
+    ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const urd::index_view<runir::kr::relational::expression::QueryColumn, runir::kr::relational::expression::Repository>& value,
+                                         fmt::format_context& context) const;
+};
+
+/// A query: (keyword components...); a query of any kind (Query<>) as the query it holds.
+template<typename Tag>
+struct fmt::formatter<urd::index_view<runir::kr::relational::expression::Query<Tag>, runir::kr::relational::expression::Repository>> :
+    ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const urd::index_view<runir::kr::relational::expression::Query<Tag>, runir::kr::relational::expression::Repository>& value,
+                                         fmt::format_context& context) const;
+};
+
 
 #endif

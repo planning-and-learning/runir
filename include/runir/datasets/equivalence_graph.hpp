@@ -24,6 +24,8 @@
 #include <utility>
 #include <vector>
 #include <yggdrasil/core/config.hpp>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace urd
 {
@@ -170,5 +172,35 @@ auto generate_equivalence_graph(TaskSearchContextList<Kind>& contexts, const Equ
     -> EquivalenceGraphConstructionResult<Kind>;
 
 }  // namespace runir::datasets
+
+// Defined in src/datasets/formatter.cpp.
+
+/// An equivalence graph, as DOT (urd::to_dot): each vertex and edge labelled by its label.
+template<>
+struct fmt::formatter<runir::datasets::EquivalenceGraph> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::datasets::EquivalenceGraph& value, fmt::format_context& context) const;
+};
+
+/// An equivalence graph's vertex: state_graph and state_vertex, one per line.
+template<>
+struct fmt::formatter<urd::data<runir::datasets::EquivalenceVertexLabel>> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const urd::data<runir::datasets::EquivalenceVertexLabel>& value, fmt::format_context& context) const;
+};
+
+/// An annotated equivalence graph's vertex: state_graph, state_vertex, goal_distance, initial, goal, alive and unsolvable, one per line.
+template<>
+struct fmt::formatter<urd::data<runir::datasets::AnnotatedEquivalenceVertexLabel>> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const urd::data<runir::datasets::AnnotatedEquivalenceVertexLabel>& value, fmt::format_context& context) const;
+};
+
+/// An equivalence graph's edge: state_graph and state_edge, one per line.
+template<>
+struct fmt::formatter<urd::data<runir::datasets::EquivalenceEdgeLabel>> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const urd::data<runir::datasets::EquivalenceEdgeLabel>& value, fmt::format_context& context) const;
+};
 
 #endif

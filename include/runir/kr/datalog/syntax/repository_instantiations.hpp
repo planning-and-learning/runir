@@ -18,8 +18,8 @@
 
 // The number of types the entry points below cover, as the macro takes it.
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
-static_assert(boost::mp11::mp_size<runir::kr::datalog::Builder::Types>::value == 5,
+static_assert(boost::mp11::mp_size<runir::kr::datalog::Builder::Types>::value == 6,
               "runir/kr/datalog/syntax/repository_instantiations.hpp: the builder types changed: declare each one's entry point");
-YGG_FORMALISM_INTERNING_ENTRIES(runir::kr::datalog::Builder, 0, 5)
+YGG_FORMALISM_INTERNING_ENTRIES(runir::kr::datalog::Builder, 0, 6)
 
 #endif

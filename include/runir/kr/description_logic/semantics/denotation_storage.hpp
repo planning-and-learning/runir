@@ -28,6 +28,8 @@
 #include <urd/tags.hpp>
 #include <utility>
 #include <yggdrasil/core/config.hpp>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 // A concept's or role's denotation, as tyr's state storages are: its record holds what it denotes (values, its words:
 // DenotationWords), its builder a bitset of its own (DenotationBitset: its built form), and its repository packs it into
@@ -352,5 +354,14 @@ struct resolution<runir::kr::description_logic::semantics::DenotationBitset<Cate
 };
 
 }  // namespace urd
+
+/// A concept's or role's values as its record holds them: its words ([5, 0]). Defined in
+/// src/kr/description_logic/semantics/formatter.cpp.
+template<runir::kr::description_logic::ConceptOrRoleTag Category>
+struct fmt::formatter<runir::kr::description_logic::semantics::DenotationWords<Category>> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::kr::description_logic::semantics::DenotationWords<Category>& value, fmt::format_context& context) const;
+};
+
 
 #endif

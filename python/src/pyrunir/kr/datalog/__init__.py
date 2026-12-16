@@ -37,6 +37,11 @@ from pyrunir._pyrunir.kr.datalog import (
     DatalogRuleData as DatalogRuleData,
     DatalogRuleIndex as DatalogRuleIndex,
     DatalogTerm as DatalogTerm,
+    DatalogInput as DatalogInput,
+    DatalogInputBuilder as DatalogInputBuilder,
+    DatalogInputBuilderView as DatalogInputBuilderView,
+    DatalogInputData as DatalogInputData,
+    DatalogInputIndex as DatalogInputIndex,
 )
 
 __all__ = [
@@ -73,4 +78,9 @@ __all__ = [
     "DatalogRuleData",
     "DatalogRuleIndex",
     "DatalogTerm",
+    "DatalogInput",
+    "DatalogInputBuilder",
+    "DatalogInputBuilderView",
+    "DatalogInputData",
+    "DatalogInputIndex",
 ]

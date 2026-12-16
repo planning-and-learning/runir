@@ -20,6 +20,8 @@
 #include <urd/elements/flat_containers_decl.hpp>
 #include <urd/elements/index.hpp>
 #include <urd/elements/out_of_line.hpp>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 /// Stratified Datalog over relations of object columns, with aggregates, evaluated by evaluator.hpp.
 namespace runir::kr::datalog
@@ -58,7 +60,18 @@ struct Program
     using storage = urd::interned;
 };
 
-using RepositoryTypes = boost::mp11::mp_list<Relation, Atom, Aggregate, Rule, Program>;
+namespace inputs
+{
+/// An input: the relation feature whose rows an input slot of a program reads (a Feature<Relation> of the features
+/// repository, by index).
+struct Input
+{
+    static constexpr std::string_view name = "DatalogInput";
+    using storage = urd::interned;
+};
+}
+
+using RepositoryTypes = boost::mp11::mp_list<Relation, Atom, Aggregate, Rule, Program, inputs::Input>;
 
 class Repository;
 
@@ -199,5 +212,35 @@ struct urd::out_of_line<runir::kr::datalog::Repository>
 {
     using kinds = runir::kr::datalog::RepositoryTypes;
 };
+
+#if YGG_ENABLE_FMT_FORMATTERS
+/// COUNT, SUM, MIN or MAX.
+template<>
+struct fmt::formatter<runir::kr::datalog::AggregateFunction> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(runir::kr::datalog::AggregateFunction function, fmt::format_context& ctx) const;
+};
+
+/// A variable as ?n, a constant as its value.
+template<>
+struct fmt::formatter<runir::kr::datalog::Term> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::kr::datalog::Term& term, fmt::format_context& ctx) const;
+};
+
+/// lhs op rhs.
+template<>
+struct fmt::formatter<runir::kr::datalog::Comparison> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::kr::datalog::Comparison& comparison, fmt::format_context& ctx) const;
+};
+
+/// ?result = lhs op rhs.
+template<>
+struct fmt::formatter<runir::kr::datalog::Arithmetic> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::kr::datalog::Arithmetic& arithmetic, fmt::format_context& ctx) const;
+};
+#endif
 
 #endif

@@ -7,6 +7,6 @@
 #include "runir/kr/description_logic/syntax/concept_data.hpp"
 #include "runir/kr/description_logic/syntax/constructor_data.hpp"
 #include "runir/kr/description_logic/syntax/role_data.hpp"
-#include "runir/kr/description_logic/syntax/input_data.hpp"
+#include "runir/kr/description_logic/inputs/syntax/input_data.hpp"
 
 #endif

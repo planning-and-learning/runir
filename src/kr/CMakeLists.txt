@@ -1,11 +1,11 @@
 add_library(kr SHARED
-    arithmetic/adaptors/semantics/evaluation_instantiations.cpp
-    propositional/adaptors/semantics/evaluation_instantiations.cpp
-    datalog/adaptors/semantics/evaluation_instantiations.cpp
-    description_logic/adaptors/semantics/evaluation_instantiations.cpp
-    indexicals/adaptors/semantics/evaluation_instantiations.cpp
-    measures/adaptors/semantics/evaluation_instantiations.cpp
-    relational/adaptors/semantics/evaluation_instantiations.cpp
+    arithmetic/outputs/semantics/evaluation_instantiations.cpp
+    propositional/outputs/semantics/evaluation_instantiations.cpp
+    datalog/outputs/semantics/evaluation_instantiations.cpp
+    description_logic/outputs/semantics/evaluation_instantiations.cpp
+    indexicals/outputs/semantics/evaluation_instantiations.cpp
+    measures/outputs/semantics/evaluation_instantiations.cpp
+    relational/outputs/semantics/evaluation_instantiations.cpp
     relational/free_relations.cpp
     relational/optimization/cost.cpp
     relational/optimization/estimation.cpp
@@ -28,6 +28,10 @@ add_library(kr SHARED
     measures/syntax/repository.cpp
     arithmetic/syntax/repository.cpp
     propositional/syntax/repository.cpp
+    propositional/syntax/formatter.cpp
+    arithmetic/syntax/formatter.cpp
+    measures/syntax/formatter.cpp
+    indexicals/syntax/formatter.cpp
     datalog/semantics/strata.cpp
     datalog/semantics/stratification.cpp
     datalog/semantics/translation.cpp
@@ -64,31 +68,31 @@ add_library(kr SHARED
     description_logic/semantics/denotation_caches.cpp
     description_logic/semantics/evaluation.cpp
     description_logic/semantics/formatter.cpp
-    parser/datalog.cpp
+    datalog/outputs/syntax/ast_builder.cpp
     description_logic/semantics/repository.cpp
     description_logic/semantics/state_evaluation_context.cpp
     description_logic/semantics/syntactic_complexity.cpp
     description_logic/syntax/parser/parser.cpp
-    description_logic/adaptors/syntax/ast_builder.cpp
+    description_logic/outputs/syntax/ast_builder.cpp
     features/syntax/parser/parser.cpp
     features/syntax/ast_builder.cpp
     relational/expression/syntax/parser/parser.cpp
-    relational/adaptors/syntax/ast_builder.cpp
+    relational/outputs/syntax/ast_builder.cpp
     indexicals/syntax/parser/parser.cpp
-    indexicals/adaptors/syntax/ast_builder.cpp
+    indexicals/outputs/syntax/ast_builder.cpp
     measures/syntax/parser/parser.cpp
-    measures/adaptors/syntax/ast_builder.cpp
+    measures/outputs/syntax/ast_builder.cpp
     propositional/syntax/parser/parser.cpp
-    propositional/adaptors/syntax/ast_builder.cpp
+    propositional/outputs/syntax/ast_builder.cpp
     arithmetic/syntax/parser/parser.cpp
-    arithmetic/adaptors/syntax/ast_builder.cpp
+    arithmetic/outputs/syntax/ast_builder.cpp
     policy/analysis/formatter_structural_termination.cpp
     policy/analysis/incomplete_structural_termination.cpp
     policy/analysis/program_structural_termination.cpp
     policy/syntax/module_factory.cpp
     policy/syntax/parser/parser.cpp
-    description_logic/adaptors/syntax/parser.cpp
-    indexicals/adaptors/semantics/evaluation.cpp
+    description_logic/outputs/syntax/parser.cpp
+    indexicals/outputs/semantics/evaluation.cpp
     features/semantics/values.cpp
     features/syntax/formatter.cpp
     features/syntax/repository.cpp

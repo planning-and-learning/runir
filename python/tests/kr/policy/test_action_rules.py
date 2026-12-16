@@ -35,7 +35,7 @@ from pyrunir.datasets import GroundTaskSearchContext, LiftedTaskSearchContext
 from pyrunir.kr import ArityMismatchError, DomainContext, GroundTaskContext, LiftedTaskContext, UndefinedSymbolError
 from pyrunir.kr import features
 from pyrunir.kr import policy
-from pyrunir.kr.relational import adaptors
+from pyrunir.kr.relational import outputs
 
 # A planning successor: a successor's labeled node, or a step's packed one.
 Successor: TypeAlias = (
@@ -244,7 +244,7 @@ def test_action_and_feature_bindings_round_trip_and_serialize() -> None:
     variant = module.memory_transitions()[0][0]
     rule = variant.variant()
     assert isinstance(feature, features.FeatureRelation)
-    assert isinstance(feature.variant(), adaptors.RelationalFeatureRelation)
+    assert isinstance(feature.variant(), outputs.RelationalFeatureRelation)
     assert isinstance(rule, policy.RuleAction)
     assert rule.feature() == feature
     assert rule.action_name() == "move"
@@ -255,7 +255,7 @@ def test_action_and_feature_bindings_round_trip_and_serialize() -> None:
     assert feature.syntactic_complexity() > 0
     assert str(policy.parse_program(str(program), domain, repository)) == str(program)
 
-    concrete = adaptors.RelationalFeatureRelationData()
+    concrete = outputs.RelationalFeatureRelationData()
     concrete.query = feature.variant().query().index()
     assert repository.features_repository().insert(concrete)[0] == feature.variant()
     wrapped = features.FeatureRelationData()

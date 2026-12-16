@@ -4,7 +4,10 @@
 #include "runir/kr/policy/syntax/formatter.hpp"
 
 #include "runir/kr/description_logic/declarations_instantiations.hpp"
-#include "runir/kr/description_logic/semantics/formatter.hpp"
+#include "runir/kr/description_logic/inputs/syntax/input_view.hpp"
+#include "runir/kr/description_logic/semantics/constructor_view.hpp"
+#include "runir/kr/description_logic/semantics/denotation_view.hpp"
+#include "runir/kr/description_logic/syntax/formatter.hpp"
 #include "runir/kr/policy/syntax/condition_view.hpp"
 #include "runir/kr/policy/syntax/effect_view.hpp"
 #include "runir/kr/policy/syntax/repository.hpp"
@@ -24,9 +27,9 @@
 namespace rk = runir::kr;
 namespace rp = runir::kr::policy;
 
-template<runir::kr::features::FeatureTag FeatureTag, rp::ConditionObservationTag<FeatureTag> ObservationTag, typename C>
-fmt::format_context::iterator fmt::formatter<urd::index_view<rp::ConcreteCondition<FeatureTag, ObservationTag>, C>>::format(
-    const urd::index_view<rp::ConcreteCondition<FeatureTag, ObservationTag>, C>& value,
+template<runir::kr::features::FeatureTag FeatureTag, rp::ConditionObservationTag<FeatureTag> ObservationTag>
+fmt::format_context::iterator fmt::formatter<urd::index_view<rp::ConcreteCondition<FeatureTag, ObservationTag>, rk::policy::Repository>>::format(
+    const urd::index_view<rp::ConcreteCondition<FeatureTag, ObservationTag>, rk::policy::Repository>& value,
     fmt::format_context& context) const
 {
     return fmt::format_to(context.out(),
@@ -35,9 +38,9 @@ fmt::format_context::iterator fmt::formatter<urd::index_view<rp::ConcreteConditi
                           value.feature().symbol());
 }
 
-template<runir::kr::features::FeatureTag FeatureTag, rp::EffectObservationTag<FeatureTag> ObservationTag, typename C>
-fmt::format_context::iterator fmt::formatter<urd::index_view<rp::ConcreteEffect<FeatureTag, ObservationTag>, C>>::format(
-    const urd::index_view<rp::ConcreteEffect<FeatureTag, ObservationTag>, C>& value,
+template<runir::kr::features::FeatureTag FeatureTag, rp::EffectObservationTag<FeatureTag> ObservationTag>
+fmt::format_context::iterator fmt::formatter<urd::index_view<rp::ConcreteEffect<FeatureTag, ObservationTag>, rk::policy::Repository>>::format(
+    const urd::index_view<rp::ConcreteEffect<FeatureTag, ObservationTag>, rk::policy::Repository>& value,
     fmt::format_context& context) const
 {
     return fmt::format_to(context.out(),

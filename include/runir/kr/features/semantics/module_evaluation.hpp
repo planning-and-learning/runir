@@ -6,20 +6,7 @@
 
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/features/languages.hpp"
-#include "runir/kr/description_logic/adaptors/semantics/language_evaluation.hpp"
-#include "runir/kr/description_logic/adaptors/syntax/inputs.hpp"
-#include "runir/kr/datalog/adaptors/semantics/evaluation.hpp"
-#include "runir/kr/measures/adaptors/semantics/evaluation.hpp"
-#include "runir/kr/arithmetic/adaptors/semantics/evaluation.hpp"
-#include "runir/kr/propositional/adaptors/semantics/evaluation.hpp"
-#include "runir/kr/relational/adaptors/semantics/evaluation.hpp"
-#include "runir/kr/indexicals/adaptors/semantics/evaluation.hpp"
-#include "runir/kr/datalog/adaptors/syntax/program_view.hpp"
-#include "runir/kr/measures/adaptors/syntax/feature_view.hpp"
-#include "runir/kr/arithmetic/adaptors/syntax/feature_view.hpp"
-#include "runir/kr/propositional/adaptors/syntax/feature_view.hpp"
-#include "runir/kr/relational/adaptors/syntax/feature_view.hpp"
-#include "runir/kr/indexicals/adaptors/syntax/feature_view.hpp"
+#include "runir/kr/features/languages_semantics.hpp"
 #include "runir/kr/features/semantics/changes.hpp"
 #include "runir/kr/features/semantics/evaluation.hpp"
 #include "runir/kr/features/semantics/state_evaluation_context.hpp"
@@ -58,8 +45,12 @@ std::size_t stratum_of(urd::index_view<Feature<Category>, C> feature)
     std::visit(
         [&](auto concrete)
         {
-            for_each_bound_feature(concrete,
-                                   [&](auto bound) { result = std::max(result, stratum_of(bound) + (language_position_of(bound) < position ? 0 : 1)); });
+            for_each_input(concrete,
+                           [&](auto input)
+                           {
+                               const auto bound = input.feature();
+                               result = std::max(result, stratum_of(bound) + (language_position_of(bound) < position ? 0 : 1));
+                           });
         },
         feature.variant());
     return result;
@@ -103,7 +94,7 @@ private:
             {
                 constexpr auto position = language_position<typename decltype(concrete)::value_type>;
                 std::get<position>(roots).push_back({ stratum, LanguageEvaluation<LanguageAt<position>>::root(concrete) });
-                for_each_bound_feature(concrete, [&](auto bound) { add_root(roots, bound); });
+                for_each_input(concrete, [&](auto input) { add_root(roots, input.feature()); });
             },
             feature.variant());
     }
@@ -135,7 +126,7 @@ private:
     void assign_stratum(urd::index_view<Feature<Category>, C> feature)
     {
         m_strata.assign(feature.index(), stratum_of(feature));
-        std::visit([&](auto concrete) { for_each_bound_feature(concrete, [&](auto bound) { assign_stratum(bound); }); }, feature.variant());
+        std::visit([&](auto concrete) { for_each_input(concrete, [&](auto input) { assign_stratum(input.feature()); }); }, feature.variant());
     }
 
     /// The roots of a language in one stratum.
@@ -229,46 +220,67 @@ public:
     }
 
 private:
-    /// Stratum 0's contexts, made language by language in FeatureLanguages order: `make(evaluation, values)` makes a
-    /// language's, `values` the features its contexts read (for_each_context_feature), evaluated in the contexts of the
-    /// languages before it.
-    template<std::size_t Position = 0, typename Make, typename... Made>
-    auto make_first_stratum(const Make& make, Made... made)
+    /// Binds the inputs a language's contexts read when made (its evaluation's for_each_context_input), afresh, where the kind of
+    /// context made next reads them (`inputs(evaluation, input)`: its source_inputs(), target_inputs() or call_inputs(); a
+    /// language whose contexts read no inputs is never asked), each unbound one by `bind_input(input, target)`.
+    template<typename Evaluation, typename Inputs, typename BindInput>
+    static void bind_context_inputs(Evaluation& evaluation, const Inputs& inputs, const BindInput& bind_input)
+    {
+        // The inputs a context reads when made depend on what it is made over (a module's arguments and registers),
+        // not only on the state: each context binds them afresh.
+        auto cleared = false;
+        evaluation.for_each_context_input(
+            [&](auto input)
+            {
+                auto& target = inputs(evaluation, input);
+                if (!std::exchange(cleared, true))
+                    target.clear();
+                if (!bound(input, target))
+                    bind_input(input, target);
+            });
+    }
+
+    /// Stratum 0's contexts, made language by language in FeatureLanguages order: `inputs(evaluation)` is the store a
+    /// language's next context reads its inputs from, `make(evaluation)` makes it, once the inputs its contexts read
+    /// are bound, their features evaluated in the contexts of the languages before it.
+    template<std::size_t Position = 0, typename Inputs, typename Make, typename... Made>
+    auto make_first_stratum(const Inputs& inputs, const Make& make, Made... made)
     {
         if constexpr (Position == sizeof...(Languages))
             return StateContext<Kind, Made...>(std::move(made)...);
         else
         {
             auto made_tuple = std::tie(made...);
-            auto values = BoundValues {};
-            evaluation<Position>(0).for_each_context_feature(
-                [&](auto feature)
-                {
-                    std::visit(
-                        [&](auto concrete)
-                        {
-                            constexpr auto position = language_position<typename decltype(concrete)::value_type>;
-                            if constexpr (position < Position)
-                            {
-                                auto& context = std::get<position>(made_tuple);
-                                values.assign(feature, evaluate<Kind>(concrete, context), change<Kind>(concrete, context));
-                            }
-                            else
-                                throw std::logic_error("ModuleEvaluation: an input is bound to a feature not evaluated before its own.");
-                        },
-                        feature.variant());
-                });
-            auto next = make(evaluation<Position>(0), values);
-            return make_first_stratum<Position + 1>(make, std::move(made)..., std::move(next));
+            auto& language = evaluation<Position>(0);
+            bind_context_inputs(language,
+                                inputs,
+                                [&](auto input, auto& store)
+                                {
+                                    std::visit(
+                                        [&](auto concrete)
+                                        {
+                                            constexpr auto position = language_position<typename decltype(concrete)::value_type>;
+                                            if constexpr (position < Position)
+                                            {
+                                                auto& context = std::get<position>(made_tuple);
+                                                bind_input(input, evaluate<Kind>(concrete, context), change<Kind>(concrete, context), store);
+                                            }
+                                            else
+                                                throw std::logic_error("ModuleEvaluation: an input is bound to a feature not evaluated before its own.");
+                                        },
+                                        input.feature().variant());
+                                });
+            auto next = make(language);
+            return make_first_stratum<Position + 1>(inputs, make, std::move(made)..., std::move(next));
         }
     }
 
-    /// A state's contexts: stratum 0's, then each further stratum's, language by language, the features its contexts
-    /// read evaluated in the contexts made before.
-    template<typename Make>
-    auto make_context(const Make& make)
+    /// A state's contexts: stratum 0's, then each further stratum's, language by language, the inputs its contexts read
+    /// bound to features evaluated in the contexts made before.
+    template<typename Inputs, typename Make>
+    auto make_context(const Inputs& inputs, const Make& make)
     {
-        auto context = make_first_stratum(make);
+        auto context = make_first_stratum(inputs, make);
         if (m_strata.count() == 1)
             return context;
         context.stratify(m_strata);
@@ -276,16 +288,22 @@ private:
             boost::mp11::mp_for_each<boost::mp11::mp_iota_c<sizeof...(Languages)>>(
                 [&](auto position)
                 {
-                    auto values = BoundValues {};
-                    evaluation<position>(stratum).for_each_context_feature(
-                        [&](auto feature)
-                        {
-                            const auto bound_stratum = context.stratum(feature);
-                            if (bound_stratum > stratum || (bound_stratum == stratum && language_position_of(feature) >= position))
-                                throw std::logic_error("ModuleEvaluation: an input is bound to a feature not evaluated before its own.");
-                            values.assign(feature, evaluate<Kind>(feature, context), change<Kind>(feature, context));
-                        });
-                    context.template push<position>(make(evaluation<position>(stratum), values));
+                    auto& language = evaluation<position>(stratum);
+                    const auto check = [&](auto feature)
+                    {
+                        const auto bound_stratum = context.stratum(feature);
+                        if (bound_stratum > stratum || (bound_stratum == stratum && language_position_of(feature) >= position))
+                            throw std::logic_error("ModuleEvaluation: an input is bound to a feature not evaluated before its own.");
+                    };
+                    bind_context_inputs(language,
+                                        inputs,
+                                        [&](auto input, auto& store)
+                                        {
+                                            const auto feature = input.feature();
+                                            check(feature);
+                                            bind_input(input, evaluate<Kind>(feature, context), change<Kind>(feature, context), store);
+                                        });
+                    context.template push<position>(make(language));
                 });
         return context;
     }
@@ -296,20 +314,24 @@ public:
     template<typename... Inputs>
     auto make_source_context(runir::kr::TaskContext<Kind>& task_context, const Inputs&... inputs)
     {
-        return make_context([&](auto& evaluation, const BoundValues& values) { return evaluation.make_source_context(task_context, values, inputs...); });
+        return make_context([](auto& evaluation, auto /*input*/) -> auto& { return evaluation.source_inputs(); },
+                            [&](auto& evaluation) { return evaluation.make_source_context(task_context, inputs...); });
     }
 
     template<typename... Inputs>
     auto make_target_context(runir::kr::TaskContext<Kind>& task_context, const Inputs&... inputs)
     {
-        return make_context([&](auto& evaluation, const BoundValues& values) { return evaluation.make_target_context(task_context, values, inputs...); });
+        return make_context([](auto& evaluation, auto /*input*/) -> auto& { return evaluation.target_inputs(); },
+                            [&](auto& evaluation) { return evaluation.make_target_context(task_context, inputs...); });
     }
 
-    /// A caller's context for a call's arguments (their roots enter task storage).
+    /// A caller's context for a call's arguments (their roots enter task storage), every call's from scratch.
     template<typename... Inputs>
     auto make_call_context(runir::kr::TaskContext<Kind>& task_context, const Inputs&... inputs)
     {
-        return make_context([&](auto& evaluation, const BoundValues& values) { return evaluation.make_call_context(task_context, values, inputs...); });
+        for_each_evaluation([](auto& evaluation) { evaluation.reset_call(); });
+        return make_context([](auto& evaluation, auto /*input*/) -> auto& { return evaluation.call_inputs(); },
+                            [&](auto& evaluation) { return evaluation.make_call_context(task_context, inputs...); });
     }
 };
 

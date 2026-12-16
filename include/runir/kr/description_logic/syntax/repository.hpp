@@ -11,8 +11,8 @@
 #include "runir/kr/description_logic/syntax/constructor_builder.hpp"
 #include "runir/kr/description_logic/syntax/datas.hpp"
 #include "runir/kr/description_logic/declarations.hpp"
-#include "runir/kr/description_logic/syntax/input_builder.hpp"
-#include "runir/kr/description_logic/syntax/input_view.hpp"
+#include "runir/kr/description_logic/inputs/syntax/input_builder.hpp"
+#include "runir/kr/description_logic/inputs/syntax/input_view.hpp"
 #include "runir/kr/description_logic/syntax/role_builder.hpp"
 #include "runir/kr/description_logic/semantics/constructor_view.hpp"
 

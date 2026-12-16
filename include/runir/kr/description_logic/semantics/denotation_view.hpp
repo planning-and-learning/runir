@@ -27,6 +27,9 @@
 #include <vector>
 #include <yggdrasil/core/config.hpp>
 #include <yggdrasil/formalism/declarations.hpp>
+#include <fmt/ranges.h>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::description_logic::semantics
 {
@@ -199,5 +202,24 @@ concept DenotationViewConcept =
     && (std::same_as<std::remove_cvref_t<V>, DenotationView<Category>> || std::same_as<std::remove_cvref_t<V>, DenotationBuilderView<Category>>);
 
 }  // namespace runir::kr::description_logic::semantics
+
+/// A denotation is written by its formatter, not as a range of its elements.
+template<runir::kr::features::ValueCategoryTag Category, typename Char>
+struct fmt::range_format_kind<urd::index_view<runir::kr::description_logic::semantics::Denotation<Category>, runir::kr::description_logic::semantics::DenotationRepository>, Char, void> :
+    std::false_type
+{
+};
+
+/// A denotation: true or false, a number, concept<bits>, or role{(source, target), ...}. Defined in
+/// src/kr/description_logic/semantics/formatter.cpp.
+template<runir::kr::features::ValueCategoryTag Category>
+struct fmt::formatter<urd::index_view<runir::kr::description_logic::semantics::Denotation<Category>, runir::kr::description_logic::semantics::DenotationRepository>> :
+    ygg::without_format_spec
+{
+    fmt::format_context::iterator
+    format(const urd::index_view<runir::kr::description_logic::semantics::Denotation<Category>, runir::kr::description_logic::semantics::DenotationRepository>& value,
+           fmt::format_context& context) const;
+};
+
 
 #endif

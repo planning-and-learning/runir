@@ -14,7 +14,7 @@
 #include <runir/kr/policy/syntax/xcondition_view.hpp>
 #include <runir/kr/policy/syntax/xeffect_view.hpp>
 #include <runir/kr/classifier/syntax/classifier_view.hpp>
-#include <runir/kr/classifier/syntax/formatter.hpp>
+#include <runir/kr/classifier/syntax/classifier_view.hpp>
 #include <runir/kr/policy/semantics/program_proof_graph.hpp>
 #include <tyr/formalism/planning/formatter.hpp>
 #include <tyr/planning/states/state_view.hpp>

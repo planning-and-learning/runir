@@ -17,7 +17,7 @@
 #include <runir/kr/errors.hpp>
 #include <runir/kr/policy/syntax/ast/ast.hpp>
 #include <runir/kr/policy/syntax/module_factory.hpp>
-#include <runir/kr/description_logic/adaptors/syntax/parser.hpp>
+#include <runir/kr/description_logic/outputs/syntax/parser.hpp>
 #include <runir/kr/policy/syntax/parser.hpp>
 #include <runir/kr/policy/syntax/parser/parser.hpp>
 #include <runir/kr/policy/syntax/formatter.hpp>
@@ -39,8 +39,8 @@ namespace
 template<typename FeatureTag, runir::kr::features::ValueCategoryTag Category>
 auto create_feature(kr::policy::Repository& repository, urd::index<kr::description_logic::Constructor<Category>> expression, const std::string& name)
 {
-    auto concrete_data = urd::data<kr::description_logic::adaptors::ConcreteFeature<FeatureTag>>();
-    concrete_data.feature = expression;
+    auto concrete_data = urd::data<kr::description_logic::outputs::ConcreteFeature<FeatureTag>>();
+    concrete_data.expression = expression;
     auto& features = repository.get<kr::features::Repository>();
     const auto concrete = features.insert(concrete_data).first;
     auto feature_data = urd::data<kr::features::Feature<FeatureTag>>(concrete.index(), name);
@@ -57,7 +57,7 @@ TEST(RunirTests, PolicySyntacticComplexityAggregatesDeclaredFeatures)
     auto description_logic_repository = repository->get<kr::features::Repository>().pointer<kr::description_logic::Repository>();
 
     const auto concept_expression = create_top_concept(*description_logic_repository);
-    const auto role = kr::description_logic::adaptors::parse_role("(r_universal)", planning_domain.domain(), repository->get<kr::features::Repository>());
+    const auto role = kr::description_logic::outputs::parse_role("(r_universal)", planning_domain.domain(), repository->get<kr::features::Repository>());
     const auto concept_feature = create_feature<kr::features::RelationTag>(*repository, concept_expression.index(), "concept");
     const auto role_feature = create_feature<kr::features::RelationTag>(*repository, role.index(), "role");
 
@@ -65,7 +65,7 @@ TEST(RunirTests, PolicySyntacticComplexityAggregatesDeclaredFeatures)
     {
         // A declared feature is a DL feature (the variant's last alternative).
         const auto concrete = std::visit([](auto expression) { return kr::description_logic::semantics::syntactic_complexity(expression); },
-                                         std::get<1>(feature.variant()).feature());
+                                         std::get<1>(feature.variant()).expression());
         EXPECT_EQ(kr::features::syntactic_complexity(feature), concrete);
         EXPECT_EQ(concrete, expected);
     };
@@ -646,14 +646,14 @@ TEST(RunirTests, PolicyModuleParserLowersDlConceptAndRoleExpressions)
 
     // Registers and arguments are features of a module: outside one, an expression cannot read them.
     for (const auto* name : { "case_1.dsl", "case_2.dsl", "case_4.dsl" })
-        EXPECT_ANY_THROW(kr::description_logic::adaptors::parse_concept(
+        EXPECT_ANY_THROW(kr::description_logic::outputs::parse_concept(
             read_fixture(std::string("kr/policy/executor/module_parser_lowers_description_logic_concept_and_role_expressions/") + name),
             planning_task.domain().domain(),
             *features_repository));
-    EXPECT_ANY_THROW(kr::description_logic::adaptors::parse_role(read_fixture("kr/policy/executor/module_parser_lowers_description_logic_concept_and_role_expressions/case_3.dsl"),
+    EXPECT_ANY_THROW(kr::description_logic::outputs::parse_role(read_fixture("kr/policy/executor/module_parser_lowers_description_logic_concept_and_role_expressions/case_3.dsl"),
                                                  planning_task.domain().domain(),
                                                  *features_repository));
-    EXPECT_NO_THROW(kr::description_logic::adaptors::parse_role(read_fixture("kr/policy/executor/module_parser_lowers_description_logic_concept_and_role_expressions/case_5.dsl"),
+    EXPECT_NO_THROW(kr::description_logic::outputs::parse_role(read_fixture("kr/policy/executor/module_parser_lowers_description_logic_concept_and_role_expressions/case_5.dsl"),
                                                 planning_task.domain().domain(),
                                                 *features_repository));
 }

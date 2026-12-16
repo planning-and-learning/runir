@@ -4,14 +4,8 @@
 #ifndef RUNIR_KR_FEATURES_SYNTAX_REGISTERS_HPP_
 #define RUNIR_KR_FEATURES_SYNTAX_REGISTERS_HPP_
 
-#include "runir/kr/description_logic/adaptors/syntax/inputs.hpp"
-#include "runir/kr/datalog/adaptors/syntax/program_view.hpp"
-#include "runir/kr/measures/adaptors/syntax/feature_view.hpp"
-#include "runir/kr/arithmetic/adaptors/syntax/feature_view.hpp"
-#include "runir/kr/propositional/adaptors/syntax/feature_view.hpp"
+#include "runir/kr/features/languages_syntax.hpp"
 #include "runir/kr/features/languages.hpp"
-#include "runir/kr/relational/adaptors/syntax/feature_view.hpp"
-#include "runir/kr/indexicals/adaptors/syntax/feature_view.hpp"
 #include "runir/kr/features/syntax/feature_view.hpp"
 
 #include <boost/mp11.hpp>
@@ -29,7 +23,7 @@ bool reads_indexical(urd::index_view<Feature<FeatureTag>, C> feature);
 
 }  // namespace runir::kr::features
 
-namespace runir::kr::indexicals::adaptors
+namespace runir::kr::indexicals::outputs
 {
 
 /// Whether an indexical feature is the register `reg`.
@@ -49,7 +43,7 @@ bool reads_register(urd::index_view<ConcreteFeature<FeatureCategory>, C> feature
 }
 
 
-}  // namespace runir::kr::indexicals::adaptors
+}  // namespace runir::kr::indexicals::outputs
 
 
 namespace runir::kr::features
@@ -64,11 +58,11 @@ bool reads_register(urd::index_view<Feature<FeatureTag>, C> feature, runir::kr::
         [&]<typename Concrete>(Concrete concrete)
         {
             if constexpr (language_position<typename Concrete::value_type> == boost::mp11::mp_find<FeatureLanguages, IndexicalTag>::value)
-                return runir::kr::indexicals::adaptors::reads_register(concrete, reg);
+                return runir::kr::indexicals::outputs::reads_register(concrete, reg);
             else
             {
                 auto result = false;
-                for_each_bound_feature(concrete, [&](auto bound) { result = result || runir::kr::features::reads_register(bound, reg); });
+                for_each_input(concrete, [&](auto input) { result = result || runir::kr::features::reads_register(input.feature(), reg); });
                 return result;
             }
         },
@@ -88,7 +82,7 @@ bool reads_indexical(urd::index_view<Feature<FeatureTag>, C> feature)
             else
             {
                 auto result = false;
-                for_each_bound_feature(concrete, [&](auto bound) { result = result || runir::kr::features::reads_indexical(bound); });
+                for_each_input(concrete, [&](auto input) { result = result || runir::kr::features::reads_indexical(input.feature()); });
                 return result;
             }
         },

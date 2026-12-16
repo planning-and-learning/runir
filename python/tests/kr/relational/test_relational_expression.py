@@ -13,9 +13,9 @@ from pyrunir.kr import DomainContext, GroundTaskContext, UndefinedSymbolError
 from pyrunir.kr import features, policy
 from pyrunir.kr.classifier import parse_classifier
 from pyrunir.kr.description_logic import semantics
-from pyrunir.kr.measures.adaptors import MeasureFeatureBoolean, MeasureFeatureNumerical
+from pyrunir.kr.measures.outputs import MeasureFeatureBoolean, MeasureFeatureNumerical
 from pyrunir.kr.policy import Module, parse_module, parse_program
-from pyrunir.kr.relational import adaptors, expression
+from pyrunir.kr.relational import outputs, expression
 
 _MODULE_HEAD = "(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) "
 _AT = '(q_atomic_state "at" (ball room))'
@@ -44,7 +44,7 @@ def _state_context(domain: DomainContext, search: GroundTaskSearchContext) -> fe
 
 def _printed(feature: features.FeatureRelation) -> str:
     """A relation feature's query as written: through the feature, which prints the features bound to its inputs."""
-    return str(feature.variant()).removeprefix("(:expression ").removesuffix(")")
+    return str(feature.variant())
 
 
 def _num_rows(feature: features.FeatureRelation, context: features.GroundStateContext) -> int:
@@ -56,7 +56,7 @@ def _measured(feature: features.FeatureBoolean | features.FeatureNumerical) -> e
     measure = feature.variant()
     assert isinstance(measure, (MeasureFeatureBoolean, MeasureFeatureNumerical))
     relational = measure.operand().variant()
-    assert isinstance(relational, adaptors.RelationalFeatureRelation)
+    assert isinstance(relational, outputs.RelationalFeatureRelation)
     return relational.query()
 
 
@@ -114,7 +114,7 @@ def test_nested_query_owner_round_trip_bindings_complexity_and_serialization(
         reparsed = parse_classifier(formatted, gripper_planning_domain, fresh_context.policy_repository)
     assert str(reparsed) == formatted
 
-    assert str(feature_view.variant()) == f"(:expression {source})"
+    assert str(feature_view.variant()) == source
     query = _measured(feature_view)
     project = query.variant()
     assert isinstance(project, expression.QueryProject)
@@ -183,9 +183,9 @@ def test_query_program_round_trip_preserves_named_references(gripper_planning_do
     assert [(argument.name(), argument.arity()) for argument in worker.relation_arguments()] == [("X", 1)]
     assert [(register.name(), register.arity()) for register in worker.registers()] == [("R", 2)]
     assert str(worker.relation_features()[0].variant()) == (
-        "(:expression (q_project (ball) (q_join (q_input (ball) (argument X)) (q_input (ball room) (register R)))))"
+        "(q_project (ball) (q_join (q_input (ball) (argument X)) (q_input (ball room) (register R))))"
     )
-    assert str(worker.numerical_features()[0].variant()) == "(:expression (n_count (q_input (ball room) (register R))))"
+    assert str(worker.numerical_features()[0].variant()) == "(n_count (q_input (ball room) (register R)))"
     join = worker.relation_features()[0].variant().query().variant().operand().variant()
     assert isinstance(join, expression.QueryJoin)
     assert [column.name() for column in join.columns()] == ["ball", "room"]
@@ -245,7 +245,7 @@ def test_native_query_construction_derives_schema_and_evaluates(
     rewritten = repository.insert(record(expression.QueryData, variant=joined.index()))[0]
 
     # The rewritten query as a relation feature of the features repository.
-    relational = domain.policy_repository.features_repository().insert(record(adaptors.RelationalFeatureRelationData, query=rewritten.index()))[0]
+    relational = domain.policy_repository.features_repository().insert(record(outputs.RelationalFeatureRelationData, query=rewritten.index()))[0]
     wrapped = domain.policy_repository.features_repository().insert(record(features.FeatureRelationData, variant=relational.index(), symbol=""))[0]
     context = _state_context(domain, ground_gripper_search_context)
     assert _num_rows(wrapped, context) == _num_rows(feature, context) == 2
@@ -266,14 +266,14 @@ def test_optimized_features_evaluate_like_originals(
     domain = DomainContext(gripper_planning_domain)
     context = _state_context(domain, ground_gripper_search_context)
     feature = _relation_feature(query, gripper_planning_domain, domain)
-    statistics = adaptors.collect_query_statistics(feature, [context])
-    assert isinstance(statistics, adaptors.QueryStatistics)
+    statistics = outputs.collect_query_statistics(feature, [context])
+    assert isinstance(statistics, outputs.QueryStatistics)
     assert statistics.objects is not None
     assert statistics.num_leaves() > 0
 
     for optimized in (
-        adaptors.optimize(feature, domain.policy_repository.features_repository()),
-        adaptors.optimize(feature, domain.policy_repository.features_repository(), statistics),
+        outputs.optimize(feature, domain.policy_repository.features_repository()),
+        outputs.optimize(feature, domain.policy_repository.features_repository(), statistics),
     ):
         assert optimized.symbol() == feature.symbol()
         assert _num_rows(optimized, context) == _num_rows(feature, context)

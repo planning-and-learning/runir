@@ -157,7 +157,7 @@ template<typename F, typename C>
 struct builder<runir::kr::description_logic::Concept<F, runir::kr::description_logic::InputTag>, C>
 {
     urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::InputTag>> index;
-    urd::child<runir::kr::description_logic::Input<runir::kr::description_logic::ConceptTag>, C> input;
+    urd::child<runir::kr::description_logic::inputs::Input<runir::kr::description_logic::ConceptTag>, C> input;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"input", &builder::input>> {}; }
 };

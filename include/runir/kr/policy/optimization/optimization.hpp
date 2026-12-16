@@ -18,7 +18,7 @@
 #include <yggdrasil/formalism/interning.hpp>
 
 /// Language-neutral rewriting and inspection of policy records (programs, modules, rules, classifiers, features).
-/// The feature language plugs in as a leaf policy; the DL policy lives in runir/kr/description_logic/adaptors/optimization/optimization.hpp.
+/// The feature language plugs in as a leaf policy; the DL policy lives in runir/kr/description_logic/outputs/optimization/optimization.hpp.
 namespace runir::kr::policy
 {
 

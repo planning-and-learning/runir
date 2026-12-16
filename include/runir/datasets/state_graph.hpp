@@ -26,6 +26,8 @@
 #include <utility>
 #include <yggdrasil/core/config.hpp>
 #include <yggdrasil/formalism/row_view.hpp>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace urd
 {
@@ -155,5 +157,35 @@ auto annotate_state_graph(TaskSearchContext<Kind>& context, const StateGraph<Kin
     -> std::unique_ptr<AnnotatedStateGraph<Kind>>;
 
 }  // namespace runir::datasets
+
+// Defined in src/datasets/formatter.cpp.
+
+/// A state graph, as DOT (urd::to_dot): each vertex and edge labelled by its label.
+template<tyr::TaskKind Kind>
+struct fmt::formatter<runir::datasets::StateGraph<Kind>> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::datasets::StateGraph<Kind>& value, fmt::format_context& context) const;
+};
+
+/// A state graph's vertex: state=index.
+template<tyr::TaskKind Kind>
+struct fmt::formatter<urd::data<runir::datasets::StateGraphVertexLabel<Kind>>> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const urd::data<runir::datasets::StateGraphVertexLabel<Kind>>& value, fmt::format_context& context) const;
+};
+
+/// An annotated state graph's vertex: state, goal_distance, initial, goal, alive and unsolvable, one per line.
+template<tyr::TaskKind Kind>
+struct fmt::formatter<urd::data<runir::datasets::AnnotatedStateGraphVertexLabel<Kind>>> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const urd::data<runir::datasets::AnnotatedStateGraphVertexLabel<Kind>>& value, fmt::format_context& context) const;
+};
+
+/// A state graph's edge: its action as a plan lists it, then cost=c on the next line.
+template<>
+struct fmt::formatter<urd::data<runir::datasets::StateGraphEdgeLabel>> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const urd::data<runir::datasets::StateGraphEdgeLabel>& value, fmt::format_context& context) const;
+};
 
 #endif

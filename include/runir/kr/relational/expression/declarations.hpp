@@ -119,13 +119,28 @@ concept QueryInputTag = boost::mp11::mp_contains<QueryInputTags, T>::value;
 template<QueryInputTag Tag>
 using InputCategory = typename Tag::Category;
 
-/// The feature an input of Tag reads (a Feature<C> of the features repository).
-template<QueryInputTag Tag>
-using InputFeature = runir::kr::features::Feature<InputCategory<Tag>>;
+/// The categories an input reads.
+using InputCategories = boost::mp11::mp_list<runir::kr::features::RelationTag, runir::kr::features::BooleanTag, runir::kr::features::NumericalTag>;
 
-/// The identifier of an input of Tag: the index of the feature bound to it (features::InputIdentifier).
+}  // namespace runir::kr::relational::expression
+
+namespace runir::kr::relational::inputs
+{
+/// An input of Category: the feature bound to it (relational/inputs/), read by the q_input leaves.
+template<runir::kr::features::FeatureTag Category>
+struct Input
+{
+    static constexpr std::string_view name = urd::joined_name<"RelationalInput", Category::name>;
+    using storage = urd::interned;
+};
+}  // namespace runir::kr::relational::inputs
+
+namespace runir::kr::relational::expression
+{
+
+/// The input a leaf of Tag names.
 template<QueryInputTag Tag>
-using InputIdentifier = runir::kr::features::InputIdentifier<InputCategory<Tag>>;
+using Input = runir::kr::relational::inputs::Input<InputCategory<Tag>>;
 
 struct QueryJoinTag
 {
@@ -207,7 +222,9 @@ static_assert(boost::mp11::mp_is_set<QuerySetTags>::value, "runir::kr::relationa
 
 using QueryTypes = boost::mp11::mp_transform<Query, QueryConstructorTags>;
 
-using RepositoryTypes = boost::mp11::mp_append<QueryTypes, boost::mp11::mp_list<Query<>, QueryColumn>>;
+using InputTypes = boost::mp11::mp_transform<runir::kr::relational::inputs::Input, InputCategories>;
+
+using RepositoryTypes = boost::mp11::mp_append<QueryTypes, boost::mp11::mp_list<Query<>, QueryColumn>, InputTypes>;
 
 /// The repository of RepositoryTypes (relational/expression/syntax/repository.hpp), a class of its own.
 class Repository;

@@ -18,7 +18,7 @@ from pyrunir.kr import DomainContext, GroundTaskContext
 from pyrunir.kr.description_logic import semantics
 from pyrunir.kr import policy
 from pyrunir.kr.policy import parse_module, parse_program
-from pyrunir.kr.measures.adaptors import MeasureFeatureBoolean, MeasureFeatureNumerical
+from pyrunir.kr.measures.outputs import MeasureFeatureBoolean, MeasureFeatureNumerical
 
 
 def _is_row(value: object) -> TypeGuard[dict[str, object]]:
@@ -111,7 +111,7 @@ def test_nonempty_requires_registered_operands_or_an_explicit_text_projection(
         MeasureFeatureBoolean,
         "nonempty",
         "b",
-        project=lambda nonempty: {"operand": str(nonempty.operand().variant().feature())},
+        project=lambda nonempty: {"operand": str(nonempty.operand().variant().expression())},
     )
     assert dictionaries.serialize(measure) == "b0"
     assert dictionaries.table(MeasureFeatureBoolean) == [{"operand": f"({operand})"}]
@@ -153,7 +153,7 @@ def test_rule_text_requires_an_explicit_projection(gripper_planning_domain: form
         MeasureFeatureNumerical,
         "features",
         "f",
-        project=lambda value: {"operand": str(value.operand().variant().feature())},
+        project=lambda value: {"operand": str(value.operand().variant().expression())},
     )
     assert dictionaries.serialize(policy_rule) == "r0"
     assert list(rows(dictionaries.table(policy.RulePolicy))[0]) == list(policy.RulePolicy.Fields.__members__)
@@ -169,7 +169,7 @@ def test_rule_text_requires_an_explicit_projection(gripper_planning_domain: form
     assert dictionaries.serialize(feature) == "f0"
     assert dictionaries.table(MeasureFeatureNumerical) == [
         {
-            "operand": str(feature.operand().variant().feature()),
+            "operand": str(feature.operand().variant().expression()),
         }
     ]
 

@@ -11,6 +11,8 @@
 #include <urd/elements/flat_containers.hpp>
 #include <urd/elements/index.hpp>
 #include <yggdrasil/core/unsigned_integer.hpp>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::policy
 {
@@ -22,5 +24,12 @@ struct ArgumentPosition : ygg::UnsignedInteger<ArgumentPosition>
 };
 
 }
+
+/// An argument's position: its number.
+template<>
+struct fmt::formatter<runir::kr::policy::ArgumentPosition> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(runir::kr::policy::ArgumentPosition value, fmt::format_context& context) const;
+};
 
 #endif

@@ -8,7 +8,7 @@
 #include <nanobind/stl/optional.h>
 #include <nanobind/stl/shared_ptr.h>
 #include <nanobind/stl/unique_ptr.h>
-#include <runir/datasets/formatter.hpp>
+#include <runir/datasets/datasets.hpp>
 #include <runir/datasets/state_graph.hpp>
 #include <urd/dot.hpp>
 #include <urd/python/graphs.hpp>

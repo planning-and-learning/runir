@@ -14,7 +14,7 @@
 #include <runir/kr/relational/semantics/incremental/query.hpp>
 #include <runir/kr/relational/semantics/query_evaluation.hpp>
 #include <runir/kr/relational/semantics/relation_view.hpp>
-#include <runir/kr/relational/syntax/formatter.hpp>
+#include <runir/kr/relational/syntax/query.hpp>
 #include <string>
 #include <type_traits>
 #include <urd/repr/sequences/sequence.hpp>

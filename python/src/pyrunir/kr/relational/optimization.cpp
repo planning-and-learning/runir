@@ -5,7 +5,7 @@
 
 #include "bindings.hpp"
 #include "pyrunir/module.hpp"
-#include "runir/kr/relational/syntax/formatter.hpp"
+#include "runir/kr/relational/syntax/query.hpp"
 #include "runir/kr/relational/syntax/query.hpp"
 
 #include <nanobind/stl/optional.h>

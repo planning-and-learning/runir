@@ -3,11 +3,11 @@
 
 #include "runir/kr/policy/syntax/parser.hpp"
 
-#include "kr/parser/datalog.hpp"
+#include "kr/datalog/outputs/syntax/ast_builder.hpp"
 #include "kr/features/syntax/ast_builder.hpp"
-#include "kr/indexicals/adaptors/syntax/ast_builder.hpp"
-#include "kr/parser/observations.hpp"
-#include "kr/parser/resolution.hpp"
+#include "kr/indexicals/outputs/syntax/ast_builder.hpp"
+#include "kr/policy/syntax/observations.hpp"
+#include "kr/features/syntax/resolution.hpp"
 #include "runir/kr/description_logic/syntax/canonicalization.hpp"
 #include "runir/kr/description_logic/syntax/repository.hpp"
 #include "runir/kr/features/syntax/arity.hpp"
@@ -117,34 +117,6 @@ struct ParserBuilders
     runir::kr::indexicals::Builder* indexicals;
 };
 
-
-/// A feature that reads a head of the module's :datalog section, named `symbol`: a set of object tuples of the head's
-/// arity, a Boolean over a nullary head, or a numerical over a unary one (its least value).
-template<runir::kr::features::FeatureTag Category>
-runir::kr::features::FeatureReference parse_head_feature(const ast::HeadFeature<Category>& feature,
-                                                         const ast::Identifier& symbol,
-                                                         const runir::kr::parser::datalog::DatalogSection& section,
-                                                         runir::kr::features::Repository& repository,
-                                                         runir::kr::features::Builder& builder,
-                                                         const ygg::diagnostics::DiagnosticContext& diagnostics)
-{
-    const auto head = section.head(feature.head);
-    if (!head)
-        diagnostics.throw_at(feature.head, runir::kr::UndefinedSymbolError("Datalog head", feature.head.text));
-    const auto arity = repository.view(head->relation).arity();
-    if constexpr (!std::same_as<Category, runir::kr::features::RelationTag>)
-    {
-        const auto expected = std::same_as<Category, runir::kr::features::BooleanTag> ? std::size_t { 0 } : std::size_t { 1 };
-        if (arity != expected)
-            diagnostics.throw_at(feature.head,
-                                 runir::kr::InvalidExpressionError("Datalog head " + feature.head.text + ": a " + Category::keyword + " feature reads a head of arity "
-                                                                   + std::to_string(expected) + ", not " + std::to_string(arity) + "."));
-    }
-    auto concrete = runir::kr::features::checkout<runir::kr::datalog::adaptors::ConcreteFeature<Category>>(builder);
-    urd::assign(concrete->program, repository.view(head->program));
-    concrete->relation = head->relation.value;
-    return runir::kr::features::intern_concrete_feature<Category>(repository.insert(*concrete, builder).first, symbol.text, repository, builder).index();
-}
 
 template<typename T>
 auto intern(Repository& repository, runir::kr::policy::Builder& builder, urd::builder<T, Repository>& built)
@@ -330,21 +302,21 @@ void append_argument(Repository& repository,
                 const auto interned = intern_argument<Category>(repository, builder, concrete, relation_identifier++);
                 urd::append(data.relation_arguments, interned);
                 names.relation_arguments.push_back(
-                    { concrete.symbol.text, runir::kr::indexicals::adaptors::intern_feature<Category>(interned.index(), features, features_builder).index() });
+                    { concrete.symbol.text, runir::kr::indexicals::outputs::intern_feature<Category>(interned.index(), features, features_builder).index() });
             }
             else if constexpr (std::same_as<Category, runir::kr::features::BooleanTag>)
             {
                 const auto interned = intern_argument<Category>(repository, builder, concrete, boolean_identifier++);
                 urd::append(data.boolean_arguments, interned);
                 names.boolean_arguments.push_back(
-                    { concrete.symbol.text, runir::kr::indexicals::adaptors::intern_feature<Category>(interned.index(), features, features_builder).index() });
+                    { concrete.symbol.text, runir::kr::indexicals::outputs::intern_feature<Category>(interned.index(), features, features_builder).index() });
             }
             else
             {
                 const auto interned = intern_argument<Category>(repository, builder, concrete, numerical_identifier++);
                 urd::append(data.numerical_arguments, interned);
                 names.numerical_arguments.push_back(
-                    { concrete.symbol.text, runir::kr::indexicals::adaptors::intern_feature<Category>(interned.index(), features, features_builder).index() });
+                    { concrete.symbol.text, runir::kr::indexicals::outputs::intern_feature<Category>(interned.index(), features, features_builder).index() });
             }
         },
         argument.get());
@@ -387,9 +359,9 @@ void append_feature(Repository& repository, urd::builder<Module, Repository>& mo
         feature);
 }
 
-using runir::kr::parser::observations::append_conditions;
-using runir::kr::parser::observations::append_effects;
-using runir::kr::parser::observations::require_feature;
+using runir::kr::policy::observations::append_conditions;
+using runir::kr::policy::observations::append_effects;
+using runir::kr::policy::observations::require_feature;
 
 /// A relation feature by name, checked to be of `arity`.
 auto require_relation(Repository& repository,
@@ -753,7 +725,7 @@ namespace
 class FeatureOrder
 {
 public:
-    FeatureOrder(const ast::Module& module_, runir::kr::parser::datalog::DatalogSection& section, const AstContext& context, runir::kr::features::Names& names) :
+    FeatureOrder(const ast::Module& module_, runir::kr::datalog::outputs::DatalogSection& section, const AstContext& context, runir::kr::features::Names& names) :
         m_section(&section),
         m_context(context),
         m_names(&names)
@@ -776,7 +748,7 @@ public:
     }
 
 private:
-    runir::kr::parser::datalog::DatalogSection* m_section;
+    runir::kr::datalog::outputs::DatalogSection* m_section;
     AstContext m_context;
     runir::kr::features::Names* m_names;
     urd::Store<urd::map<std::string, const ast::FeatureVariant*>> m_declarations;
@@ -810,7 +782,7 @@ private:
                 if constexpr (requires { concrete.head; })
                 {
                     build_section(concrete.head);
-                    return parse_head_feature(concrete, concrete.symbol, *m_section, m_context.repository, m_context.builders.features, m_context.diagnostics);
+                    return runir::kr::datalog::outputs::build_feature(concrete, concrete.symbol, *m_section, m_context.repository, m_context.builders.features, m_context.diagnostics);
                 }
                 else
                 {
@@ -898,7 +870,7 @@ ModuleView lower_module(const ast::Module& ast,
         registers.indices.emplace(reg.symbol.text, interned.index());
         registers.arities.emplace(reg.symbol.text, reg.arity);
         names.registers.push_back(
-            { reg.symbol.text, runir::kr::indexicals::adaptors::intern_feature<runir::kr::features::RelationTag>(interned.index(), features_repository, language_builders.features).index() });
+            { reg.symbol.text, runir::kr::indexicals::outputs::intern_feature<runir::kr::features::RelationTag>(interned.index(), features_repository, language_builders.features).index() });
     }
 
     for (const auto& state : ast.memory_states)
@@ -910,7 +882,7 @@ ModuleView lower_module(const ast::Module& ast,
     // The heads that features read are the program's outputs; the others are evaluated only as far as those need.
     auto read_heads = urd::Store<urd::set<std::string>, urd::sorted>();
     walk(ast.features, [&]<runir::kr::features::FeatureTag Category>(const ast::HeadFeature<Category>& feature) { read_heads.insert(feature.head.text); });
-    auto section = runir::kr::parser::datalog::DatalogSection(ast.datalog ? &*ast.datalog : nullptr, std::move(read_heads), domain, diagnostics);
+    auto section = runir::kr::datalog::outputs::DatalogSection(ast.datalog ? &*ast.datalog : nullptr, std::move(read_heads), domain, diagnostics);
     // Features may name each other and read Datalog heads, in any order.
     FeatureOrder(ast, section, AstContext { domain, diagnostics, features_repository, names, language_builders }, names).build_all(ast);
     for (const auto& feature : ast.features)

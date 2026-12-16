@@ -6,10 +6,13 @@
 #include "pyrunir/module.hpp"
 
 #include <boost/mp11/algorithm.hpp>
-#include <runir/kr/description_logic/syntax/input_data.hpp>
-#include <runir/kr/description_logic/syntax/input_view.hpp>
+#include <runir/kr/description_logic/inputs/syntax/input_data.hpp>
+#include <runir/kr/description_logic/inputs/syntax/input_view.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
-#include <runir/kr/description_logic/semantics/formatter.hpp>
+#include <runir/kr/description_logic/inputs/syntax/input_view.hpp>
+#include <runir/kr/description_logic/semantics/constructor_view.hpp>
+#include <runir/kr/description_logic/semantics/denotation_view.hpp>
+#include <runir/kr/description_logic/syntax/formatter.hpp>
 #include <urd/python/bindings.hpp>
 
 namespace runir::kr::description_logic
@@ -21,7 +24,7 @@ void bind_input(nb::module_& m)
         [&]<typename Category>(boost::mp11::mp_identity<Category> /*category*/)
         {
             urd::python::bind_index<InputSlot<Category>>(m);
-            urd::python::bind_record<Input<Category>, Repository>(m);
+            urd::python::bind_record<inputs::Input<Category>, Repository>(m);
         });
 }
 

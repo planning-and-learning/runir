@@ -197,11 +197,11 @@ template<typename F>
 struct data<runir::kr::description_logic::Role<F, runir::kr::description_logic::InputTag>>
 {
     urd::key<runir::kr::description_logic::Role<F, runir::kr::description_logic::InputTag>> index;
-    urd::index<runir::kr::description_logic::Input<runir::kr::description_logic::RoleTag>> input;
+    urd::index<runir::kr::description_logic::inputs::Input<runir::kr::description_logic::RoleTag>> input;
 
     data() = default;
 
-    explicit data(urd::index<runir::kr::description_logic::Input<runir::kr::description_logic::RoleTag>> input_) : index(), input(input_) {}
+    explicit data(urd::index<runir::kr::description_logic::inputs::Input<runir::kr::description_logic::RoleTag>> input_) : index(), input(input_) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

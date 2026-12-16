@@ -1,0 +1,41 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
+#ifndef RUNIR_KR_ARITHMETIC_INPUTS_SYNTAX_INPUT_VIEW_HPP_
+#define RUNIR_KR_ARITHMETIC_INPUTS_SYNTAX_INPUT_VIEW_HPP_
+
+#include "runir/kr/arithmetic/inputs/syntax/input_data.hpp"
+#include "runir/kr/features/declarations.hpp"
+
+#include <urd/elements/view.hpp>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
+
+namespace urd
+{
+
+template<typename V>
+struct view_mixin<runir::kr::arithmetic::inputs::Input, V>
+{
+private:
+    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+
+public:
+    /// The numerical feature bound to it, viewed over the features repository (its repository's features()).
+    auto feature() const { return self().context().features().view(urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>(self().template member<&urd::record_of<V>::feature>().value)); }
+
+    /// Its identifier: its feature's index (features::InputIdentifier).
+    [[nodiscard]] runir::kr::features::InputIdentifier<runir::kr::features::NumericalTag> identifier() const
+    { return self().template member<&urd::record_of<V>::feature>(); }
+};
+
+}  // namespace urd
+
+/// An input: the feature bound to it, as an expression reads it. Defined in src/kr/arithmetic/syntax/formatter.cpp.
+template<>
+struct fmt::formatter<urd::index_view<runir::kr::arithmetic::inputs::Input, runir::kr::arithmetic::Repository>> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const urd::index_view<runir::kr::arithmetic::inputs::Input, runir::kr::arithmetic::Repository>& value, fmt::format_context& context) const;
+};
+
+#endif

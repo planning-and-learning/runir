@@ -23,7 +23,7 @@
 #include <runir/kr/description_logic/semantics/denotation_view.hpp>
 #include <runir/kr/description_logic/semantics/evaluation_storage.hpp>
 #include <runir/kr/description_logic/semantics/interning.hpp>
-#include <runir/kr/description_logic/adaptors/syntax/parser.hpp>
+#include <runir/kr/description_logic/outputs/syntax/parser.hpp>
 #include <span>
 #include <stdexcept>
 #include <string>

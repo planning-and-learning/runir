@@ -94,13 +94,13 @@ Names
 Evaluation
 ----------
 
-Each head that a feature reads has its own program (``datalog::adaptors::Program``, a record of the policy
+Each head that a feature reads has its own program (``datalog::outputs::Program``, a record of the policy
 repository), with that head as its one output, so that reading a head evaluates only the strata it depends on: the
-section's rules in the repository's ``Repository``, and per input slot the relation feature it reads (a DL
+section's rules in the repository's ``Repository``, and per input slot an input (``datalog::inputs::Input``) naming the relation feature it reads (a DL
 feature over an atomic state or goal query for a predicate, ``q_input`` for any other feature: a relation in as many
 columns as its arity, a Boolean in none, a number in one; ``q_empty`` for the slots the head
 does not depend on). Each relation carries its name (a head's name, or a description of an input), which is part of
-the relation's identity. A head's feature (``datalog::adaptors::ConcreteFeature``) names its program and head.
+the relation's identity. A head's feature (``datalog::outputs::ConcreteFeature``) names its program and head.
 
 Datalog features are evaluated after the DL features they read (the features' strata, ``features::ModuleEvaluation``),
 one evaluator per program and kind of context (source, target, call). A program is evaluated in a state only when a

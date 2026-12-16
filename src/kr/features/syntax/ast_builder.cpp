@@ -3,12 +3,12 @@
 
 #include "kr/features/syntax/ast_builder.hpp"
 
-#include "kr/arithmetic/adaptors/syntax/ast_builder.hpp"
-#include "kr/description_logic/adaptors/syntax/ast_builder.hpp"
-#include "kr/indexicals/adaptors/syntax/ast_builder.hpp"
-#include "kr/measures/adaptors/syntax/ast_builder.hpp"
-#include "kr/propositional/adaptors/syntax/ast_builder.hpp"
-#include "kr/relational/adaptors/syntax/ast_builder.hpp"
+#include "kr/arithmetic/outputs/syntax/ast_builder.hpp"
+#include "kr/description_logic/outputs/syntax/ast_builder.hpp"
+#include "kr/indexicals/outputs/syntax/ast_builder.hpp"
+#include "kr/measures/outputs/syntax/ast_builder.hpp"
+#include "kr/propositional/outputs/syntax/ast_builder.hpp"
+#include "kr/relational/outputs/syntax/ast_builder.hpp"
 
 #include <boost/variant/apply_visitor.hpp>
 
@@ -41,11 +41,11 @@ FeatureView<RelationTag> build_feature(const ast::RelationExpression& node, cons
             if constexpr (std::same_as<Node, ast::FeatureName>)
                 return resolve_feature<RelationTag>(alternative, context);
             else if constexpr (std::same_as<Node, dl::ast::ConceptConstructor> || std::same_as<Node, dl::ast::RoleConstructor>)
-                return dl::adaptors::intern_feature(dl::adaptors::build_constructor(alternative, context), "", context.repository, context.builders.features);
-            else if constexpr (requires { runir::kr::relational::adaptors::build_feature(alternative, context); })
-                return runir::kr::relational::adaptors::build_feature(alternative, context);
+                return dl::outputs::intern_feature(dl::outputs::build_constructor(alternative, context), "", context.repository, context.builders.features);
+            else if constexpr (requires { runir::kr::relational::outputs::build_feature(alternative, context); })
+                return runir::kr::relational::outputs::build_feature(alternative, context);
             else
-                return runir::kr::indexicals::adaptors::build_feature(alternative, context);
+                return runir::kr::indexicals::outputs::build_feature(alternative, context);
         },
         node.get());
 }
@@ -58,13 +58,13 @@ FeatureView<runir::kr::features::BooleanTag> build_feature(const ast::BooleanExp
             if constexpr (std::same_as<Node, ast::FeatureName>)
                 return resolve_feature<runir::kr::features::BooleanTag>(alternative, context);
             else if constexpr (std::same_as<Node, runir::kr::propositional::ast::Proposition>)
-                return runir::kr::propositional::adaptors::build_feature(alternative, context);
+                return runir::kr::propositional::outputs::build_feature(alternative, context);
             else if constexpr (std::same_as<Node, runir::kr::arithmetic::ast::Comparison>)
-                return runir::kr::arithmetic::adaptors::build_feature(alternative, context);
+                return runir::kr::arithmetic::outputs::build_feature(alternative, context);
             else if constexpr (std::same_as<Node, runir::kr::measures::ast::Nonempty>)
-                return runir::kr::measures::adaptors::build_feature(alternative, context);
+                return runir::kr::measures::outputs::build_feature(alternative, context);
             else
-                return runir::kr::indexicals::adaptors::build_feature(alternative, context);
+                return runir::kr::indexicals::outputs::build_feature(alternative, context);
         },
         node.get());
 }
@@ -77,11 +77,11 @@ FeatureView<runir::kr::features::NumericalTag> build_feature(const ast::Numerica
             if constexpr (std::same_as<Node, ast::FeatureName>)
                 return resolve_feature<runir::kr::features::NumericalTag>(alternative, context);
             else if constexpr (std::same_as<Node, runir::kr::arithmetic::ast::Term>)
-                return runir::kr::arithmetic::adaptors::build_feature(alternative, context);
+                return runir::kr::arithmetic::outputs::build_feature(alternative, context);
             else if constexpr (std::same_as<Node, runir::kr::measures::ast::Count>)
-                return runir::kr::measures::adaptors::build_feature(alternative, context);
+                return runir::kr::measures::outputs::build_feature(alternative, context);
             else
-                return runir::kr::indexicals::adaptors::build_feature(alternative, context);
+                return runir::kr::indexicals::outputs::build_feature(alternative, context);
         },
         node.get());
 }

@@ -12,7 +12,7 @@
 #include "runir/kr/features/semantics/evaluation.hpp"
 #include "runir/kr/features/semantics/relations.hpp"
 #include "runir/kr/description_logic/semantics/register_values_data.hpp"
-#include "runir/kr/description_logic/adaptors/semantics/denotations.hpp"
+#include "runir/kr/description_logic/inputs/semantics/denotations.hpp"
 #include "runir/kr/features/semantics/values.hpp"
 #include "runir/kr/features/syntax/arity.hpp"
 #include "runir/kr/policy/semantics/transition_evaluation_context.hpp"
@@ -101,12 +101,12 @@ next_histories(runir::kr::TaskContext<Kind>& task, ModuleView module_, Histories
         if (runir::kr::features::arity(feature) != 1)
             continue;
         // Whether the feature's new objects are admitted (none was in its history before).
-        const auto admitted = runir::kr::description_logic::adaptors::visit_denotation<runir::kr::description_logic::ConceptTag>(
+        const auto admitted = runir::kr::description_logic::inputs::visit_denotation<runir::kr::description_logic::ConceptTag>(
             evaluate<Kind>(feature, transition.source_context()),
             task,
             [&](const auto& before)
             {
-                return runir::kr::description_logic::adaptors::visit_denotation<runir::kr::description_logic::ConceptTag>(
+                return runir::kr::description_logic::inputs::visit_denotation<runir::kr::description_logic::ConceptTag>(
                     evaluate<Kind>(feature, transition.target_context()),
                     task,
                     [&](const auto& after) -> bool

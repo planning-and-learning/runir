@@ -20,6 +20,8 @@
 #include <urd/store.hpp>
 #include <utility>
 #include <vector>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::relational
 {
@@ -205,5 +207,14 @@ struct urd::data<runir::kr::relational::SelectValuePlan>
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 };
+
+#if YGG_ENABLE_FMT_FORMATTERS
+/// A field's column position: its number.
+template<>
+struct fmt::formatter<runir::kr::relational::ColumnSlice> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(runir::kr::relational::ColumnSlice slice, fmt::format_context& ctx) const;
+};
+#endif
 
 #endif

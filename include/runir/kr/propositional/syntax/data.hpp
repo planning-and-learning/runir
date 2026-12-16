@@ -4,6 +4,7 @@
 #ifndef RUNIR_KR_PROPOSITIONAL_SYNTAX_DATA_HPP_
 #define RUNIR_KR_PROPOSITIONAL_SYNTAX_DATA_HPP_
 
+#include "runir/kr/propositional/inputs/syntax/input_data.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/propositional/declarations.hpp"
 
@@ -60,29 +61,6 @@ struct data<runir::kr::propositional::Constant>
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::propositional::Constant> key() const noexcept { return urd::key<runir::kr::propositional::Constant>(index); }
-};
-
-template<>
-struct data<runir::kr::propositional::Input>
-{
-    urd::key<runir::kr::propositional::Input> index;
-    runir::kr::features::InputIdentifier<runir::kr::features::BooleanTag> feature;
-
-    data() = default;
-
-    explicit data(runir::kr::features::InputIdentifier<runir::kr::features::BooleanTag> feature_) : index(), feature(std::move(feature_)) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
-
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &data::feature>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
-
-    [[nodiscard]] urd::key<runir::kr::propositional::Input> key() const noexcept { return urd::key<runir::kr::propositional::Input>(index); }
 };
 
 template<>

@@ -8,7 +8,7 @@
 #include <nanobind/stl/shared_ptr.h>
 #include <nanobind/stl/vector.h>
 #include <runir/datasets/equivalence_graph.hpp>
-#include <runir/datasets/formatter.hpp>
+#include <runir/datasets/datasets.hpp>
 #include <stdexcept>
 #include <string>
 #include <tyr/formalism/planning/planning_domain.hpp>

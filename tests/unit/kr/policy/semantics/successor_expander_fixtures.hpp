@@ -75,8 +75,8 @@ auto& built_registers(P& program_state)
 template<typename FeatureTag, runir::kr::features::ValueCategoryTag Category>
 auto create_feature(kr::policy::Repository& repository, urd::index<kr::description_logic::Constructor<Category>> expression, const std::string& name)
 {
-    auto concrete_data = urd::data<kr::description_logic::adaptors::ConcreteFeature<FeatureTag>>();
-    concrete_data.feature = expression;
+    auto concrete_data = urd::data<kr::description_logic::outputs::ConcreteFeature<FeatureTag>>();
+    concrete_data.expression = expression;
     const auto concrete = repository.insert(concrete_data).first;
     auto feature_data = urd::data<kr::features::Feature<FeatureTag>>(concrete.index(), name);
     return repository.insert(feature_data).first;

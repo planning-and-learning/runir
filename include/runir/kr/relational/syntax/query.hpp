@@ -20,6 +20,9 @@
 #include <utility>
 #include <variant>
 #include <vector>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
+#include <string>
 
 namespace runir::kr::relational
 {
@@ -98,5 +101,21 @@ auto compile_plan(const R& roots)
 
 QueryPlan compile_plan(std::initializer_list<QueryView<>> roots);
 }  // namespace runir::kr::relational
+
+namespace runir::kr::relational
+{
+/// The plan as text: each node by its number, its operation, children and columns (an input its slot, a generic join its
+/// variable order), then its roots.
+std::string explain(const QueryPlan& plan);
+}  // namespace runir::kr::relational
+
+#if YGG_ENABLE_FMT_FORMATTERS
+/// A query plan, as explain writes it.
+template<>
+struct fmt::formatter<runir::kr::relational::QueryPlan> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::kr::relational::QueryPlan& plan, fmt::format_context& ctx) const;
+};
+#endif
 
 #endif

@@ -4,6 +4,7 @@
 #ifndef RUNIR_KR_RELATIONAL_EXPRESSION_SYNTAX_QUERY_BUILDER_HPP_
 #define RUNIR_KR_RELATIONAL_EXPRESSION_SYNTAX_QUERY_BUILDER_HPP_
 
+#include "runir/kr/relational/inputs/syntax/input_builder.hpp"
 #include "runir/kr/relational/expression/syntax/query_data.hpp"
 #include "runir/kr/relational/expression/syntax/query_view.hpp"
 
@@ -85,14 +86,14 @@ template<runir::kr::relational::expression::QueryInputTag Tag, typename C>
 struct builder<runir::kr::relational::expression::Query<Tag>, C>
 {
     urd::key<runir::kr::relational::expression::Query<Tag>> index;
-    runir::kr::relational::expression::InputIdentifier<Tag> feature;
+    urd::child<runir::kr::relational::expression::Input<Tag>, C> input;
     urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> columns;
     urd::Store<urd::sequence<ygg::ColumnLayout>> schema;
 
     static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"feature", &builder::feature>, urd::field<"columns", &builder::columns>, urd::field<"schema", &builder::schema>> {}; }
+    { return urd::Fields<urd::field<"input", &builder::input>, urd::field<"columns", &builder::columns>, urd::field<"schema", &builder::schema>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::feature, &builder::columns> {}; }
+    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::input, &builder::columns> {}; }
 };
 
 /// The builder of Query: its record's members, each the counterpart of its record's.

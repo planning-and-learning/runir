@@ -344,11 +344,11 @@ auto evaluate(ConstructorView<Category> constructor, Context& context) -> Denota
 /// An input: the value its context binds (a denotation read through its own repository).
 template<tyr::TaskKind Kind, StateEvaluationContextConcept<Kind> Context, typename C>
 auto evaluate_impl(urd::index_view<Concept<SemanticFamily, InputTag>, C> constructor, Context& context) -> DenotationView<ConceptTag>
-{ return input_value(context, constructor.input().slot()); }
+{ return input_value(context, constructor.input().identifier()); }
 
 template<tyr::TaskKind Kind, StateEvaluationContextConcept<Kind> Context, typename C>
 auto evaluate_impl(urd::index_view<Role<SemanticFamily, InputTag>, C> constructor, Context& context) -> DenotationView<RoleTag>
-{ return input_value(context, constructor.input().slot()); }
+{ return input_value(context, constructor.input().identifier()); }
 
 }  // namespace runir::kr::description_logic::semantics
 

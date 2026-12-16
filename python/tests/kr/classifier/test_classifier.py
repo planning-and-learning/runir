@@ -13,9 +13,9 @@ from pyrunir.kr import DomainContext, GroundTaskContext, SemanticError, policy
 from pyrunir.kr.description_logic import semantics
 from pyrunir.kr.classifier import classify
 from pyrunir.kr.features import FeatureBoolean, GroundStateContext
-from pyrunir.kr.arithmetic.adaptors import ArithmeticFeatureBoolean
-from pyrunir.kr.measures.adaptors import MeasureFeatureBoolean
-from pyrunir.kr.propositional.adaptors import PropositionalFeatureBoolean
+from pyrunir.kr.arithmetic.outputs import ArithmeticFeatureBoolean
+from pyrunir.kr.measures.outputs import MeasureFeatureBoolean
+from pyrunir.kr.propositional.outputs import PropositionalFeatureBoolean
 from pyrunir.kr.classifier import parse_classifier
 
 

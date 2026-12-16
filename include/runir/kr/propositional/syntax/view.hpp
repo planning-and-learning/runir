@@ -4,9 +4,12 @@
 #ifndef RUNIR_KR_PROPOSITIONAL_SYNTAX_VIEW_HPP_
 #define RUNIR_KR_PROPOSITIONAL_SYNTAX_VIEW_HPP_
 
+#include "runir/kr/propositional/inputs/syntax/input_view.hpp"
 #include "runir/kr/propositional/syntax/data.hpp"
 
 #include <urd/elements/view.hpp>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace urd
 {
@@ -33,17 +36,6 @@ public:
 };
 
 template<typename V>
-struct view_mixin<runir::kr::propositional::Input, V>
-{
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    /// The Boolean feature bound to it, viewed over the features repository (its repository's features()).
-    auto feature() const { return self().context().features().view(urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>(self().template member<&urd::record_of<V>::feature>().value)); }
-};
-
-template<typename V>
 struct view_mixin<runir::kr::propositional::Not, V>
 {
 private:
@@ -66,5 +58,33 @@ public:
 };
 
 }  // namespace urd
+
+/// A nullary atom of the state or the goal: (b_atomic_state "p" true).
+template<typename Tag>
+struct fmt::formatter<urd::index_view<runir::kr::propositional::Atom<Tag>, runir::kr::propositional::Repository>> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const urd::index_view<runir::kr::propositional::Atom<Tag>, runir::kr::propositional::Repository>& value, fmt::format_context& context) const;
+};
+
+/// (b_const true).
+template<>
+struct fmt::formatter<urd::index_view<runir::kr::propositional::Constant, runir::kr::propositional::Repository>> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const urd::index_view<runir::kr::propositional::Constant, runir::kr::propositional::Repository>& value, fmt::format_context& context) const;
+};
+
+/// (b_not A).
+template<>
+struct fmt::formatter<urd::index_view<runir::kr::propositional::Not, runir::kr::propositional::Repository>> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const urd::index_view<runir::kr::propositional::Not, runir::kr::propositional::Repository>& value, fmt::format_context& context) const;
+};
+
+/// A connective or comparison: (b_and A B), (b_eq A B).
+template<typename O>
+struct fmt::formatter<urd::index_view<runir::kr::propositional::BinaryOperator<O>, runir::kr::propositional::Repository>> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const urd::index_view<runir::kr::propositional::BinaryOperator<O>, runir::kr::propositional::Repository>& value, fmt::format_context& context) const;
+};
 
 #endif

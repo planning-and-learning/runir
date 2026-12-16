@@ -2,10 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 #include "runir/kr/description_logic/syntax/formatter.hpp"
+#include "runir/kr/description_logic/outputs/syntax/feature_view.hpp"
+#include "runir/kr/features/syntax/formatter.hpp"
+#include "runir/kr/features/syntax/repository.hpp"
 
 #include "runir/kr/description_logic/syntax/record_view.hpp"
 #include "runir/kr/description_logic/syntax/repository.hpp"
-#include "runir/kr/description_logic/semantics/formatter.hpp"
+#include "runir/kr/description_logic/inputs/syntax/input_view.hpp"
+#include "runir/kr/description_logic/semantics/constructor_view.hpp"
+#include "runir/kr/description_logic/semantics/denotation_view.hpp"
+#include "runir/kr/description_logic/syntax/formatter.hpp"
 
 #include <concepts>
 #include <fmt/format.h>
@@ -60,9 +66,9 @@ concept SymbolList = std::ranges::range<T> && is_planning_symbol<std::remove_cvr
 
 }  // namespace
 
-template<typename F, typename Tag, typename C>
-fmt::format_context::iterator fmt::formatter<std::pair<urd::index_view<description_logic::Concept<F, Tag>, C>, description_logic::Unparenthesized>>::format(
-    const std::pair<urd::index_view<description_logic::Concept<F, Tag>, C>, description_logic::Unparenthesized>& value,
+template<typename F, typename Tag>
+fmt::format_context::iterator fmt::formatter<std::pair<urd::index_view<description_logic::Concept<F, Tag>, description_logic::Repository>, description_logic::Unparenthesized>>::format(
+    const std::pair<urd::index_view<description_logic::Concept<F, Tag>, description_logic::Repository>, description_logic::Unparenthesized>& value,
     fmt::format_context& context) const
 {
     if constexpr (std::same_as<Tag, description_logic::InputTag>)
@@ -81,12 +87,12 @@ fmt::format_context::iterator fmt::formatter<std::pair<urd::index_view<descripti
             out = fmt::format_to(out, " {}", component);
     };
     [&]<auto... Ms>(urd::Members<Ms...> /*members*/)
-    { (write(value.first.template member<Ms>()), ...); }(urd::identifying_members_of<urd::record_of<urd::index_view<description_logic::Concept<F, Tag>, C>>>());
+    { (write(value.first.template member<Ms>()), ...); }(urd::identifying_members_of<urd::record_of<urd::index_view<description_logic::Concept<F, Tag>, description_logic::Repository>>>());
     return out;
 }
 
-template<typename F, typename Tag, typename C>
-fmt::format_context::iterator fmt::formatter<urd::index_view<description_logic::Concept<F, Tag>, C>>::format(const urd::index_view<description_logic::Concept<F, Tag>, C>& value,
+template<typename F, typename Tag>
+fmt::format_context::iterator fmt::formatter<urd::index_view<description_logic::Concept<F, Tag>, description_logic::Repository>>::format(const urd::index_view<description_logic::Concept<F, Tag>, description_logic::Repository>& value,
                                                                                               fmt::format_context& context) const
 {
     // An input prints whole, as what it is bound to.
@@ -96,9 +102,9 @@ fmt::format_context::iterator fmt::formatter<urd::index_view<description_logic::
         return fmt::format_to(context.out(), "({})", std::pair { value, description_logic::Unparenthesized {} });
 }
 
-template<typename F, typename Tag, typename C>
-fmt::format_context::iterator fmt::formatter<std::pair<urd::index_view<description_logic::Role<F, Tag>, C>, description_logic::Unparenthesized>>::format(
-    const std::pair<urd::index_view<description_logic::Role<F, Tag>, C>, description_logic::Unparenthesized>& value,
+template<typename F, typename Tag>
+fmt::format_context::iterator fmt::formatter<std::pair<urd::index_view<description_logic::Role<F, Tag>, description_logic::Repository>, description_logic::Unparenthesized>>::format(
+    const std::pair<urd::index_view<description_logic::Role<F, Tag>, description_logic::Repository>, description_logic::Unparenthesized>& value,
     fmt::format_context& context) const
 {
     if constexpr (std::same_as<Tag, description_logic::InputTag>)
@@ -117,12 +123,12 @@ fmt::format_context::iterator fmt::formatter<std::pair<urd::index_view<descripti
             out = fmt::format_to(out, " {}", component);
     };
     [&]<auto... Ms>(urd::Members<Ms...> /*members*/)
-    { (write(value.first.template member<Ms>()), ...); }(urd::identifying_members_of<urd::record_of<urd::index_view<description_logic::Role<F, Tag>, C>>>());
+    { (write(value.first.template member<Ms>()), ...); }(urd::identifying_members_of<urd::record_of<urd::index_view<description_logic::Role<F, Tag>, description_logic::Repository>>>());
     return out;
 }
 
-template<typename F, typename Tag, typename C>
-fmt::format_context::iterator fmt::formatter<urd::index_view<description_logic::Role<F, Tag>, C>>::format(const urd::index_view<description_logic::Role<F, Tag>, C>& value,
+template<typename F, typename Tag>
+fmt::format_context::iterator fmt::formatter<urd::index_view<description_logic::Role<F, Tag>, description_logic::Repository>>::format(const urd::index_view<description_logic::Role<F, Tag>, description_logic::Repository>& value,
                                                                                            fmt::format_context& context) const
 {
     // An input prints whole, as what it is bound to.
@@ -131,6 +137,26 @@ fmt::format_context::iterator fmt::formatter<urd::index_view<description_logic::
     else
         return fmt::format_to(context.out(), "({})", std::pair { value, description_logic::Unparenthesized {} });
 }
+
+template<description_logic::CategoryTag Category>
+fmt::format_context::iterator fmt::formatter<urd::index_view<description_logic::inputs::Input<Category>, description_logic::Repository>>::format(
+    const urd::index_view<description_logic::inputs::Input<Category>, description_logic::Repository>& value,
+    fmt::format_context& context) const
+{
+    return fmt::format_to(context.out(), "{}", std::pair { value.feature(), runir::kr::features::ExpressionFormatting {} });
+}
+
+template<description_logic::CategoryTag Category>
+fmt::format_context::iterator fmt::formatter<urd::index_view<description_logic::Constructor<Category>, description_logic::Repository>>::format(
+    const urd::index_view<description_logic::Constructor<Category>, description_logic::Repository>& value,
+    fmt::format_context& context) const
+{ return fmt::format_to(context.out(), "{}", value.variant()); }
+
+template<runir::kr::description_logic::outputs::OutputCategory Category>
+fmt::format_context::iterator fmt::formatter<urd::index_view<runir::kr::description_logic::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>>::format(
+    const urd::index_view<runir::kr::description_logic::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>& value,
+    fmt::format_context& context) const
+{ return std::visit([&](auto expression) { return fmt::format_to(context.out(), "{}", expression); }, value.expression()); }
 
 // description_logic::SemanticFamily through description_logic::Repository.
 template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::BotTag>, description_logic::Repository>>;
@@ -176,3 +202,10 @@ template struct fmt::formatter<urd::index_view<description_logic::Role<descripti
 template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::IdentityTag>, description_logic::Repository>>;
 template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::InputTag>, description_logic::Repository>>;
 
+
+// The inputs and constructors of each category, and the DL features.
+template struct fmt::formatter<urd::index_view<description_logic::inputs::Input<description_logic::ConceptTag>, description_logic::Repository>>;
+template struct fmt::formatter<urd::index_view<description_logic::inputs::Input<description_logic::RoleTag>, description_logic::Repository>>;
+template struct fmt::formatter<urd::index_view<description_logic::Constructor<description_logic::ConceptTag>, description_logic::Repository>>;
+template struct fmt::formatter<urd::index_view<description_logic::Constructor<description_logic::RoleTag>, description_logic::Repository>>;
+template struct fmt::formatter<urd::index_view<runir::kr::description_logic::outputs::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>>;

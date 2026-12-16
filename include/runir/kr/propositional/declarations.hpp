@@ -17,7 +17,7 @@
 #include <urd/elements/index.hpp>
 
 /// Propositional logic over Boolean features: nullary atoms of the state and the goal, constants, negation, the binary
-/// connectives and the comparisons of truth values. Its inputs are features of other languages (propositional/adaptors).
+/// connectives and the comparisons of truth values. Its inputs are features of other languages (propositional/outputs).
 namespace runir::kr::propositional
 {
 
@@ -197,12 +197,15 @@ struct Constant
     using storage = urd::interned;
 };
 
+namespace inputs
+{
 /// A Boolean input: the value of the feature bound to it (a Feature<C> of the features repository, by index).
 struct Input
 {
     static constexpr std::string_view name = "PropositionalInput";
     using storage = urd::interned;
 };
+}
 
 struct Not
 {
@@ -228,7 +231,7 @@ using AtomTypes = boost::mp11::mp_list<Atom<runir::kr::propositional::AtomicStat
 
 /// The records a proposition is one of.
 using ExpressionTypes =
-    boost::mp11::mp_append<AtomTypes, boost::mp11::mp_list<Constant, Input, Not, BinaryOperator<LogicalOperatorKind>, BinaryOperator<ComparisonOperatorKind>>>;
+    boost::mp11::mp_append<AtomTypes, boost::mp11::mp_list<Constant, inputs::Input, Not, BinaryOperator<LogicalOperatorKind>, BinaryOperator<ComparisonOperatorKind>>>;
 
 /// A proposition: an operand, and a propositional feature's expression.
 using Expression = urd::index_variant<ExpressionTypes>;

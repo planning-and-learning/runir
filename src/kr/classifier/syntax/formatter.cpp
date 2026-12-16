@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "runir/kr/classifier/syntax/formatter.hpp"
+#include "runir/kr/classifier/syntax/classifier_view.hpp"
 
 #include "runir/kr/description_logic/declarations_instantiations.hpp"
 #include "runir/kr/features/syntax/feature_view.hpp"

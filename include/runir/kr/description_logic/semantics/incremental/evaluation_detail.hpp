@@ -1233,7 +1233,7 @@ private:
         else if constexpr (std::same_as<Tag, AtomicStateTag<tyr::formalism::DerivedTag>>)
             return AtomicEvaluator<Kind, Category, tyr::formalism::DerivedTag>(expression.predicate());
         else if constexpr (std::same_as<Tag, InputTag>)
-            return InputEvaluator<Kind, Category>(expression.input().slot());
+            return InputEvaluator<Kind, Category>(expression.input().identifier());
         else if constexpr (std::same_as<Tag, QualifiedAtLeastNumberRestrictionTag> || std::same_as<Tag, QualifiedAtMostNumberRestrictionTag>
                            || std::same_as<Tag, QualifiedExactNumberRestrictionTag>)
             return QualifiedNumberRestrictionEvaluator<Kind, Tag>(graph.prepare(expression.role(), m_dependencies),

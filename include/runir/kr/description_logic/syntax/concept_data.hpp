@@ -340,11 +340,11 @@ template<typename F>
 struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logic::InputTag>>
 {
     urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::InputTag>> index;
-    urd::index<runir::kr::description_logic::Input<runir::kr::description_logic::ConceptTag>> input;
+    urd::index<runir::kr::description_logic::inputs::Input<runir::kr::description_logic::ConceptTag>> input;
 
     data() = default;
 
-    explicit data(urd::index<runir::kr::description_logic::Input<runir::kr::description_logic::ConceptTag>> input_) : index(), input(input_) {}
+    explicit data(urd::index<runir::kr::description_logic::inputs::Input<runir::kr::description_logic::ConceptTag>> input_) : index(), input(input_) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

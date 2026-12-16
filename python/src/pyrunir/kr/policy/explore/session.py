@@ -70,7 +70,7 @@ from pyrunir.kr.features import (
     FeatureRelation,
     arity,
 )
-from pyrunir.kr.description_logic.adaptors import (
+from pyrunir.kr.description_logic.outputs import (
     parse_boolean,
     parse_concept,
     parse_numerical,

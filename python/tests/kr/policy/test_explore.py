@@ -159,10 +159,10 @@ def test_search_from_a_start_state_continues_from_a_proof_graph_vertex(
 def test_standalone_expressions_reference_registers_by_name(gripper_parser: Parser) -> None:
     domain, program = _carry_program(gripper_parser)
     module = program.entry_mod()
-    concept = description_logic.adaptors.parse_concept("(register selected)", gripper_parser.domain(), module, domain.policy_repository)
+    concept = description_logic.outputs.parse_concept("(register selected)", gripper_parser.domain(), module, domain.policy_repository)
     assert "selected" in str(concept)
     with pytest.raises(UndefinedSymbolError, match="missing"):
-        description_logic.adaptors.parse_concept("(register missing)", gripper_parser.domain(), module, domain.policy_repository)
+        description_logic.outputs.parse_concept("(register missing)", gripper_parser.domain(), module, domain.policy_repository)
 
 
 def test_validate_executes_and_proves_every_task(session: Session) -> None:

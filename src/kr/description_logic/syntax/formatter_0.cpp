@@ -7,7 +7,10 @@
 #include "runir/kr/description_logic/syntax/formatter.hpp"
 #include "runir/kr/description_logic/syntax/record_view.hpp"
 #include "runir/kr/description_logic/syntax/repository.hpp"
-#include "runir/kr/description_logic/semantics/formatter.hpp"
+#include "runir/kr/description_logic/inputs/syntax/input_view.hpp"
+#include "runir/kr/description_logic/semantics/constructor_view.hpp"
+#include "runir/kr/description_logic/semantics/denotation_view.hpp"
+#include "runir/kr/description_logic/syntax/formatter.hpp"
 
 #include <boost/mp11.hpp>
 #include <concepts>

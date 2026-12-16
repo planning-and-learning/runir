@@ -6,6 +6,7 @@
 
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/measures/declarations.hpp"
+#include "runir/kr/measures/inputs/syntax/input_data.hpp"
 
 #include <urd/elements/flat_containers.hpp>
 
@@ -16,11 +17,11 @@ template<runir::kr::measures::MeasureTag Tag>
 struct data<runir::kr::measures::Measure<Tag>>
 {
     urd::key<runir::kr::measures::Measure<Tag>> index;
-    runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> operand;
+    urd::index<runir::kr::measures::inputs::Input> operand;
 
     data() = default;
 
-    explicit data(runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> operand_) : index(), operand(operand_) {}
+    explicit data(urd::index<runir::kr::measures::inputs::Input> operand_) : index(), operand(operand_) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

@@ -18,6 +18,8 @@
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <vector>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::policy
 {
@@ -90,5 +92,26 @@ struct ProgramStructuralTerminationResult
 };
 
 }  // namespace runir::kr::policy
+
+/// A module policy graph's vertex: (booleans=..., numericals=..., memory=name).
+template<>
+struct fmt::formatter<runir::kr::policy::ModulePolicyGraphVertexLabel> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::kr::policy::ModulePolicyGraphVertexLabel& value, fmt::format_context& context) const;
+};
+
+/// A module's result: terminating, or non-terminating with its counterexample's size.
+template<>
+struct fmt::formatter<runir::kr::policy::ModuleStructuralTerminationResult> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::kr::policy::ModuleStructuralTerminationResult& value, fmt::format_context& context) const;
+};
+
+/// A program's result: its verdict, its number of modules and of recursive calls.
+template<>
+struct fmt::formatter<runir::kr::policy::ProgramStructuralTerminationResult> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::kr::policy::ProgramStructuralTerminationResult& value, fmt::format_context& context) const;
+};
 
 #endif

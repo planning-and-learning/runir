@@ -4,6 +4,7 @@
 #ifndef RUNIR_KR_PROPOSITIONAL_SYNTAX_BUILDER_HPP_
 #define RUNIR_KR_PROPOSITIONAL_SYNTAX_BUILDER_HPP_
 
+#include "runir/kr/propositional/inputs/syntax/input_builder.hpp"
 #include "runir/kr/propositional/syntax/data.hpp"
 #include "runir/kr/propositional/syntax/view.hpp"
 
@@ -32,15 +33,6 @@ struct builder<runir::kr::propositional::Constant, C>
     bool value {};
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &builder::value>> {}; }
-};
-
-template<typename C>
-struct builder<runir::kr::propositional::Input, C>
-{
-    urd::key<runir::kr::propositional::Input> index;
-    runir::kr::features::InputIdentifier<runir::kr::features::BooleanTag> feature;
-
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &builder::feature>> {}; }
 };
 
 template<typename C>

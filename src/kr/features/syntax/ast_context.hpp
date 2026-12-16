@@ -24,7 +24,7 @@
 #include <yggdrasil/formalism/builder.hpp>
 
 /// What building one expression (one sentence) into features needs (ast_builder.hpp, and each language's
-/// <language>/adaptors/syntax/ast_builder.hpp).
+/// <language>/outputs/syntax/ast_builder.hpp).
 namespace runir::kr::features
 {
 

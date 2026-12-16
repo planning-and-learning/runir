@@ -19,10 +19,10 @@
 #include <tyr/formalism/planning/planning_domain.hpp>
 #include <tyr/planning/tasks/ground/task.hpp>
 #include <tyr/planning/tasks/lifted/task.hpp>
-#include <runir/kr/datalog/adaptors/semantics/evaluation.hpp>
-#include <runir/kr/measures/adaptors/semantics/evaluation.hpp>
-#include <runir/kr/relational/adaptors/semantics/evaluation.hpp>
-#include <runir/kr/indexicals/adaptors/semantics/evaluation.hpp>
+#include <runir/kr/datalog/outputs/semantics/evaluation.hpp>
+#include <runir/kr/measures/outputs/semantics/evaluation.hpp>
+#include <runir/kr/relational/outputs/semantics/evaluation.hpp>
+#include <runir/kr/indexicals/outputs/semantics/evaluation.hpp>
 #include <runir/kr/features/semantics/state_evaluation_context.hpp>
 #include <runir/kr/features/syntax/arity.hpp>
 #include <runir/kr/features/syntax/formatter.hpp>
@@ -47,20 +47,20 @@ void bind_state_context(nb::module_& m, const char* name)
     using namespace nb::literals;
     using DescriptionLogicContext = runir::kr::description_logic::semantics::StateEvaluationContext<Kind>;
     using Context = runir::kr::python::StateContext<Kind>;
-    using RelationalContext = runir::kr::relational::adaptors::Context<Kind>;
+    using RelationalContext = runir::kr::relational::outputs::Context<Kind>;
     constexpr auto description_logic_position = boost::mp11::mp_find<FeatureLanguages, DescriptionLogicTag>::value;
     nb::class_<Context>(m, name)
         .def(nb::new_(
                  [](DescriptionLogicContext description_logic_context)
                  {
                      auto relational_context = RelationalContext(description_logic_context.state(), description_logic_context.builder(), description_logic_context.denotation_repository());
-                     auto measure_context = runir::kr::measures::adaptors::Context(description_logic_context.builder(), description_logic_context.denotation_repository());
-                     auto arithmetic_context = runir::kr::arithmetic::adaptors::Context(description_logic_context.builder(), description_logic_context.denotation_repository());
-                     auto propositional_context = runir::kr::propositional::adaptors::Context<Kind>(description_logic_context.state(), description_logic_context.builder(), description_logic_context.denotation_repository());
-                     return Context(runir::kr::indexicals::adaptors::Context {},
+                     auto measure_context = runir::kr::measures::outputs::Context(description_logic_context.builder(), description_logic_context.denotation_repository());
+                     auto arithmetic_context = runir::kr::arithmetic::outputs::Context(description_logic_context.builder(), description_logic_context.denotation_repository());
+                     auto propositional_context = runir::kr::propositional::outputs::Context<Kind>(description_logic_context.state(), description_logic_context.builder(), description_logic_context.denotation_repository());
+                     return Context(runir::kr::indexicals::outputs::Context {},
                                     std::move(description_logic_context),
                                     std::move(relational_context),
-                                    runir::kr::datalog::adaptors::Context {},
+                                    runir::kr::datalog::outputs::Context {},
                                     std::move(measure_context),
                                     std::move(arithmetic_context),
                                     std::move(propositional_context));
@@ -73,15 +73,15 @@ void bind_state_context(nb::module_& m, const char* name)
                     runir::kr::description_logic::semantics::CallArgumentsView arguments,
                     runir::kr::description_logic::semantics::RegisterValuesView registers)
                  {
-                     auto indexical_context = runir::kr::indexicals::adaptors::Context(task_context, description_logic_context.state(), arguments, registers);
-                     auto measure_context = runir::kr::measures::adaptors::Context(description_logic_context.builder(), description_logic_context.denotation_repository());
+                     auto indexical_context = runir::kr::indexicals::outputs::Context(task_context, description_logic_context.state(), arguments, registers);
+                     auto measure_context = runir::kr::measures::outputs::Context(description_logic_context.builder(), description_logic_context.denotation_repository());
                      auto relational_context = RelationalContext(description_logic_context.state(), description_logic_context.builder(), description_logic_context.denotation_repository());
-                     auto arithmetic_context = runir::kr::arithmetic::adaptors::Context(description_logic_context.builder(), description_logic_context.denotation_repository());
-                     auto propositional_context = runir::kr::propositional::adaptors::Context<Kind>(description_logic_context.state(), description_logic_context.builder(), description_logic_context.denotation_repository());
+                     auto arithmetic_context = runir::kr::arithmetic::outputs::Context(description_logic_context.builder(), description_logic_context.denotation_repository());
+                     auto propositional_context = runir::kr::propositional::outputs::Context<Kind>(description_logic_context.state(), description_logic_context.builder(), description_logic_context.denotation_repository());
                      return Context(std::move(indexical_context),
                                     std::move(description_logic_context),
                                     std::move(relational_context),
-                                    runir::kr::datalog::adaptors::Context {},
+                                    runir::kr::datalog::outputs::Context {},
                                     std::move(measure_context),
                                     std::move(arithmetic_context),
                                     std::move(propositional_context));

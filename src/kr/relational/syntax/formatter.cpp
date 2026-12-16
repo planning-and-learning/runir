@@ -1,7 +1,8 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "runir/kr/relational/syntax/formatter.hpp"
+#include "runir/kr/relational/syntax/query.hpp"
+#include "runir/kr/relational/semantics/plan_data.hpp"
 
 #include "runir/kr/relational/declarations_instantiations.hpp"
 #include "runir/kr/relational/syntax/query_builder.hpp"

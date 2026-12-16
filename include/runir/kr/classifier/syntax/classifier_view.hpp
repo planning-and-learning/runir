@@ -4,11 +4,11 @@
 #ifndef RUNIR_KR_CLASSIFIER_SYNTAX_CLASSIFIER_VIEW_HPP_
 #define RUNIR_KR_CLASSIFIER_SYNTAX_CLASSIFIER_VIEW_HPP_
 
-#include "runir/kr/description_logic/adaptors/syntax/feature_view.hpp"
-#include "runir/kr/datalog/adaptors/syntax/program_view.hpp"
-#include "runir/kr/measures/adaptors/syntax/feature_view.hpp"
-#include "runir/kr/relational/adaptors/syntax/feature_view.hpp"
-#include "runir/kr/indexicals/adaptors/syntax/feature_view.hpp"
+#include "runir/kr/description_logic/outputs/syntax/feature_view.hpp"
+#include "runir/kr/datalog/outputs/syntax/feature_view.hpp"
+#include "runir/kr/measures/outputs/syntax/feature_view.hpp"
+#include "runir/kr/relational/outputs/syntax/feature_view.hpp"
+#include "runir/kr/indexicals/outputs/syntax/feature_view.hpp"
 #include "runir/kr/features/syntax/feature_view.hpp"
 #include "runir/kr/classifier/syntax/classifier_data.hpp"
 
@@ -16,6 +16,8 @@
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/formalism/declarations.hpp>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::classifier
 {
@@ -72,5 +74,26 @@ public:
     }
 };
 }  // namespace urd
+
+/// A classifier literal: its feature's symbol, or (not symbol).
+template<>
+struct fmt::formatter<runir::kr::classifier::ClassifierLiteralView> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::kr::classifier::ClassifierLiteralView& value, fmt::format_context& context) const;
+};
+
+/// A classifier clause: (and literals...).
+template<>
+struct fmt::formatter<runir::kr::classifier::ClassifierClauseView> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::kr::classifier::ClassifierClauseView& value, fmt::format_context& context) const;
+};
+
+/// A classifier: (:classifier (:symbol s) (:features ...) (:expression (or clauses...))), one section per line, indented by 4 spaces per level.
+template<>
+struct fmt::formatter<runir::kr::classifier::ClassifierView> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const runir::kr::classifier::ClassifierView& value, fmt::format_context& context) const;
+};
 
 #endif

@@ -270,7 +270,7 @@ inline constexpr bool is_atomic_goal_tag_v = IsAtomicGoalTag<T>::value;
 /**
  * Inputs: names whose values the evaluation context supplies (a textbook concept or role name). The feature hub binds
  * each to a feature of another language (a register, a call argument, ...); its identifier is that feature's, opaque
- * here. It prints as that feature where the hub formats (scoped_input_printer).
+ * here. It prints as that feature (features::ExpressionFormatting).
  */
 
 struct InputTag
@@ -287,12 +287,16 @@ struct InputSlot
 template<CategoryTag Category>
 using InputIdentifier = urd::index<InputSlot<Category>>;
 
+namespace inputs
+{
+/// An input of Category: the relation feature bound to it (description_logic/inputs/).
 template<CategoryTag Category>
 struct Input
 {
-    static constexpr std::string_view name = urd::joined_name<"Input", Category::name>;
+    static constexpr std::string_view name = urd::joined_name<"DescriptionLogicInput", Category::name>;
     using storage = urd::interned;
 };
+}
 
 using BaseConceptConstructorTags = boost::mp11::mp_list<BotTag,
                                                         TopTag,
@@ -491,7 +495,7 @@ using RoleTypes = RecordTypes<SemanticFamily, RoleTag>;
 
 using ConstructorTypes = boost::mp11::mp_transform<Constructor, CategoryTags>;
 
-using InputTypes = boost::mp11::mp_transform<Input, CategoryTags>;
+using InputTypes = boost::mp11::mp_transform<inputs::Input, CategoryTags>;
 
 using RepositoryTypes =
 boost::mp11::mp_append<ConceptTypes, RoleTypes, ConstructorTypes, InputTypes>;
@@ -510,8 +514,11 @@ using RoleView = urd::index_view<Role<SemanticFamily, Tag>, Repository>;
 template<CategoryTag Category>
 using ConstructorView = urd::index_view<Constructor<Category>, Repository>;
 
+namespace inputs
+{
 template<CategoryTag Category>
 using InputView = urd::index_view<Input<Category>, Repository>;
+}
 }
 
 /// Input identifiers are positions, not references to stored records: a view reads them as they are.

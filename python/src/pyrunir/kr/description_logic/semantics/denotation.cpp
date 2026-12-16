@@ -13,7 +13,10 @@
 #include <optional>
 #include <runir/kr/description_logic/semantics/denotation_repository.hpp>
 #include <runir/kr/description_logic/semantics/denotation_view.hpp>
-#include <runir/kr/description_logic/semantics/formatter.hpp>
+#include <runir/kr/description_logic/inputs/syntax/input_view.hpp>
+#include <runir/kr/description_logic/semantics/constructor_view.hpp>
+#include <runir/kr/description_logic/semantics/denotation_view.hpp>
+#include <runir/kr/description_logic/syntax/formatter.hpp>
 #include <string>
 #include <tyr/formalism/object_view.hpp>
 #include <urd/python/bindings.hpp>

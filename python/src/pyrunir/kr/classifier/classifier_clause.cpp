@@ -9,7 +9,7 @@
 
 #include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/classifier/syntax/classifier_view.hpp>
-#include <runir/kr/classifier/syntax/formatter.hpp>
+#include <runir/kr/classifier/syntax/classifier_view.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/python/bindings.hpp>

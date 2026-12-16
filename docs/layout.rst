@@ -36,14 +36,14 @@ A component is a directory of ``include/runir/`` and, where it is bound, the dir
      - ``include/runir/kr/datalog/``
      - ``pyrunir.kr.datalog``
      - Stratified Datalog with aggregates: its programs, their repository and the evaluator, which evaluates them over
-       the relational component (:doc:`relational-algebra`); its adaptors make a module's heads features
+       the relational component (:doc:`relational-algebra`); its outputs make a module's heads features
        (:doc:`datalog`).
    * - kr/description_logic
      - ``include/runir/kr/description_logic/``
      - ``pyrunir.kr.description_logic``
      - The description logic: its constructors (concepts, roles, booleans, numericals, queries) and their repository,
        grammars and CNF grammars over them, and their semantics: denotations and evaluation, in full and
-       incrementally. ``adaptors/`` ties it to the features: its concrete features, their evaluation, optimization
+       incrementally. ``outputs/`` ties it to the features: its concrete features, their evaluation, optimization
        and parser.
    * - kr/propositional
      - ``include/runir/kr/propositional/``
@@ -59,19 +59,19 @@ A component is a directory of ``include/runir/`` and, where it is bound, the dir
    * - kr/measures
      - ``include/runir/kr/measures/``
      - ``pyrunir.kr.measures``
-     - Measures of a relation feature of any language: ``b_nonempty`` and ``n_count``. ``adaptors/`` makes them
+     - Measures of a relation feature of any language: ``b_nonempty`` and ``n_count``. ``outputs/`` makes them
        features: a measure feature holds the relation feature it measures.
    * - kr/indexicals
      - ``include/runir/kr/indexicals/``
      - ``pyrunir.kr.indexicals``
-     - A module's registers and call arguments. ``adaptors/`` makes them features: an indexical feature is a register
+     - A module's registers and call arguments. ``outputs/`` makes them features: an indexical feature is a register
        or an argument, whose value the execution state supplies.
    * - kr/features
      - ``include/runir/kr/features/``
      - ``pyrunir.kr.features``
      - The features of the policy language and the classifiers: a feature of a category holds a concrete feature of
-       one feature language (``indexicals/adaptors/``, ``description_logic/adaptors/``, ``datalog/adaptors/``,
-       ``measures/adaptors/``), its
+       one feature language (``indexicals/outputs/``, ``description_logic/outputs/``, ``datalog/outputs/``,
+       ``measures/outputs/``), its
        evaluation, complexity,
        formatter and the registers it reads. Records of the policy repository.
    * - kr/relational
@@ -91,9 +91,10 @@ A component is a directory of ``include/runir/`` and, where it is bound, the dir
      - Classifiers over states: a DNF over literals of the policy language's boolean features,
        records of the policy repository, evaluated on a state.
 
-Beside the components, ``include/runir/`` has two headers: ``runir.hpp`` includes everything, and ``formatter.hpp``
-what every ``fmt::formatter`` of runir shares (a record takes no format spec); the formatters themselves are declared
-in each component's ``formatter.hpp`` and defined in the library.
+Beside the components, ``include/runir/`` has ``runir.hpp``, which includes everything. A record's ``fmt::formatter``
+is declared in its view header over its own repository and defined in the component's ``src/.../formatter.cpp``;
+records compose only through ``{}``. A component's ``formatter.hpp`` holds its alternate written forms (a
+``std::pair`` of a view and a formatting tag) and the formatters of types that are not records.
 
 Axes of kr
 ----------
@@ -101,13 +102,22 @@ Axes of kr
 Three axes order the directories of ``kr/``. Each is a template argument in the code and, where it has one, a
 directory.
 
-**A feature language is a component with adaptors.** ``features/`` combines the feature languages: a feature holds
-a concrete feature of one language in ``FeatureLanguages`` (``features/declarations.hpp``), and what a feature does
-(evaluate, its complexity, its formatter, whether it reads a register) visits its concrete feature. A language's
-concrete features and their evaluation, optimization and parser are in its ``adaptors/``:
-``indexicals/adaptors/`` (``IndexicalTag``), ``description_logic/adaptors/`` (``DescriptionLogicTag``),
-``datalog/adaptors/`` (``DatalogTag``) and ``measures/adaptors/`` (``MeasureTag``). The
-languages do not know each other; ``policy/`` and
+**A feature language is a component with inputs and outputs.** ``features/`` combines the feature languages: a
+feature holds a concrete feature of one language in ``FeatureLanguages`` (``features/declarations.hpp``), and what a
+feature does (evaluate, its complexity, its formatter, whether it reads a register) visits its concrete feature. A
+language's ``outputs/`` go from the language to the features, with the same names in every language:
+``outputs/declarations.hpp`` (``Categories``, the concept ``OutputCategory``, ``ConcreteFeature<Category>``,
+``RecordTypes``), ``outputs/syntax/feature_view.hpp`` (``for_each_input``, ``syntactic_complexity``, the formatter: the expression as
+written), ``outputs/semantics/evaluation.hpp``
+(``evaluate``, ``change``, ``Evaluation<Kind, Mode>``) and, in ``src/``, ``outputs/syntax/ast_builder.cpp``. Its
+``inputs/`` go from the features to the language: an input record ``<language>::inputs::Input`` names the feature it
+reads (``feature()``, ``identifier()``), and ``bound`` and ``bind_input`` hand that feature's value and change to the
+language, in the store of its context; an input prints as its feature (``std::pair { feature, features::ExpressionFormatting {} }``: a named feature by its symbol, an anonymous one as its expression). The hub binds a concrete
+feature's unbound inputs before it evaluates the concrete feature; each language evaluates lazily, once per state, with
+the bookkeeping of ``features/semantics/evaluation_state.hpp`` (a state per kind of context, a ``Stamp`` per evaluated
+thing, a ``ScalarSlot`` per Boolean or numerical feature). Indexicals have no inputs. The languages do not know each
+other; ``features/languages.hpp`` names them, and ``features/languages_syntax.hpp`` and
+``features/languages_semantics.hpp`` include their headers for the hub; ``policy/`` and
 ``classifier/`` know only ``features/``: conditions, effects, the module and program parser (``syntax/ast/`` and
 ``syntax/parser.hpp``; the Spirit X3 grammars are in ``src/``), the module factory and the structural termination are
 in ``policy/``, the classifier parser and factory in ``classifier/``.
@@ -125,7 +135,7 @@ driven by statistics of evaluation are in ``optimization/``; ``policy/analysis/`
 them (structural termination). Inside ``semantics/``, full evaluation is at the root, ``incremental/`` maintains
 results while the state changes, and ``bound/`` evaluates a query with some of its columns given; ``translations/``
 translates between languages (``description_logic/translations/``: a DL expression into a query). A language's
-``adaptors/`` (``description_logic/adaptors/``) has the same directories.
+``outputs/`` (``description_logic/outputs/``) has the same directories.
 
 The task kind of tyr (``tyr::GroundTag``, ``tyr::LiftedTag``) is no directory: what depends on it
 (``TaskContext<Kind>``, the execution repositories, the executors) is a template over ``Kind``, instantiated per kind
@@ -150,7 +160,8 @@ Headers
        ├── datalog/                    stratified Datalog (with aggregates)
        │   ├── syntax/                 programs and their repository
        │   ├── semantics/              the evaluator
-       │   └── adaptors/               a module's programs, their heads as features, and their evaluation
+       │   ├── inputs/                the relation features a program's input slots read
+       │   └── outputs/               a module's programs, their heads as features, and their evaluation
        ├── description_logic/          the description logic
        │   ├── syntax/                 the constructors (SemanticFamily) and their repository
        │   │   ├── grammar/            grammars over the constructors (GrammarFamily), and their factory
@@ -160,24 +171,30 @@ Headers
        │   │   └── incremental/        evaluation by deltas: the graph of prepared feature nodes
        │   ├── optimization/           the queries of a constructor, replanned
        │   ├── translations/           a DL expression as a yggdrasil query
-       │   └── adaptors/               DL features
+       │   ├── inputs/                concept and role inputs, bound to relation features
+       │   └── outputs/               DL features
        │       ├── syntax/             concrete features, the parser of DL feature expressions
        │       ├── semantics/          their evaluation
        │       └── optimization/       their queries, replanned
        ├── propositional/              truth values, connectives, comparisons of truth values (DL family constructors)
        │   ├── syntax/                 their records
-       │   └── semantics/              the connectives
+       │   ├── semantics/              the connectives
+       │   ├── inputs/                Boolean inputs, bound to features
+       │   └── outputs/               propositional features and their evaluation
        ├── arithmetic/                 numerical constants, operations, comparisons (DL family constructors)
        │   ├── syntax/
-       │   └── semantics/              the operations and comparisons
+       │   ├── semantics/              the operations and comparisons
+       │   ├── inputs/                numerical inputs, bound to features
+       │   └── outputs/               arithmetic features and their evaluation
        ├── measures/                   b_nonempty, n_count of relation features
-       │   └── adaptors/               measure features and their evaluation
+       │   ├── inputs/                the relation feature a measure reads
+       │   └── outputs/               measure features and their evaluation
        ├── features/                   features over the feature languages
        │   ├── syntax/                 their records, complexity, formatter and the registers they read
        │   └── semantics/              their evaluation
        ├── indexicals/                 registers and call arguments
        │   ├── syntax/                 their records
-       │   └── adaptors/               indexical features and their evaluation
+       │   └── outputs/               indexical features and their evaluation
        ├── relational/                 relations and queries
        │   ├── syntax/                 queries: their records, repository and construction
        │   │   └── translations/       relaxations of a query over inputs of which only some are known
@@ -187,7 +204,10 @@ Headers
        │   │   └── incremental/        results maintained while their inputs change
        │   │       ├── bound/
        │   │       └── search/
-       │   └── optimization/           how a query is planned: statistics, and the plan of each root
+       │   ├── optimization/           how a query is planned: statistics, and the plan of each root
+       │   ├── expression/             relational expressions over features (q_*): records, repository, parser
+       │   ├── inputs/                the features a q_input leaf reads
+       │   └── outputs/               relational features, their evaluation and optimization
        ├── policy/                     the policy language
        │   ├── syntax/                 rule variants, memory states, modules, programs, the repository, the parser
        │   │   └── ast/                the module and program syntax tree
@@ -214,7 +234,7 @@ it mirrors a header directory, its ``<name>.cpp`` files bind that directory's he
 binders, and ``module.cpp`` defines the module, calls them, and defines the submodules. ``python/src/module.cpp`` is
 the extension's entry point, ``pyrunir/module.cpp`` defines ``datasets`` and ``kr`` in it. A directory that only binds
 has no ``__init__.py``: its binders bind into the module above it (``kr/relational/syntax/`` into
-``pyrunir.kr.relational``) or are helpers that modules elsewhere include (``kr/description_logic/adaptors/optimization_bindings.hpp``). A module's
+``pyrunir.kr.relational``) or are helpers that modules elsewhere include (``kr/description_logic/outputs/optimization_bindings.hpp``). A module's
 stubs are generated at install; only ``pyrunir/__init__.pyi`` is written by hand.
 
 A header directory that is not in the tree below has no directory of bindings: what is bound of it is bound in the
@@ -228,17 +248,17 @@ module of a directory above it (``kr/relational/semantics/incremental/`` in
    ├── datasets/                       pyrunir.datasets
    └── kr/                             pyrunir.kr: the contexts and the errors
        ├── datalog/                    pyrunir.kr.datalog: Datalog programs and their evaluator
-       │   └── adaptors/               pyrunir.kr.datalog.adaptors: the Datalog features and their programs
+       │   └── outputs/               pyrunir.kr.datalog.outputs: the Datalog features and their programs
        ├── description_logic/          pyrunir.kr.description_logic
        │   ├── grammar/                pyrunir.kr.description_logic.grammar
        │   ├── cnf_grammar/            pyrunir.kr.description_logic.cnf_grammar
        │   ├── semantics/              pyrunir.kr.description_logic.semantics
-       │   └── adaptors/               pyrunir.kr.description_logic.adaptors: the DL features, their optimization and parser
+       │   └── outputs/               pyrunir.kr.description_logic.outputs: the DL features, their optimization and parser
        ├── features/                   pyrunir.kr.features
        ├── measures/                   pyrunir.kr.measures
-       │   └── adaptors/               pyrunir.kr.measures.adaptors: the measure features
+       │   └── outputs/               pyrunir.kr.measures.outputs: the measure features
        ├── indexicals/                 pyrunir.kr.indexicals: registers and call arguments
-       │   └── adaptors/               pyrunir.kr.indexicals.adaptors: the indexical features
+       │   └── outputs/               pyrunir.kr.indexicals.outputs: the indexical features
        ├── relational/                 pyrunir.kr.relational: queries, their evaluation and optimization
        │   └── syntax/                 binds: one source per query operation
        ├── policy/                     pyrunir.kr.policy, with the proof and termination statuses
@@ -257,7 +277,7 @@ module it tests.
   repository whose instantiations are many is split into numbered sources (``src/kr/description_logic/syntax/repository_0.cpp`` to
   ``repository_3.cpp``).
 - A header that only the sources use is in ``src/``, in the directory of the sources that include it
-  (``src/kr/parser/``, ``src/kr/description_logic/syntax/cnf_grammar/generator.hpp``, ``src/datasets/state_graph_fragment.hpp``). So
+  (``src/kr/features/syntax/resolution.hpp``, ``src/kr/policy/syntax/observations.hpp``, ``src/datasets/state_graph_fragment.hpp``). So
   ``src/`` has directories the headers lack: ``src/kr/policy/analysis/structural_termination/`` (the Sieve, the policy graph and
   its SCC refinement forest, and the analysis of a module's records), and
   ``src/kr/description_logic/syntax/grammar/base/`` (the grammar parser and factory).

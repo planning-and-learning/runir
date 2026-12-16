@@ -4,6 +4,7 @@
 #ifndef RUNIR_KR_ARITHMETIC_SYNTAX_DATA_HPP_
 #define RUNIR_KR_ARITHMETIC_SYNTAX_DATA_HPP_
 
+#include "runir/kr/arithmetic/inputs/syntax/input_data.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/arithmetic/declarations.hpp"
 
@@ -36,29 +37,6 @@ struct data<runir::kr::arithmetic::Constant>
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::arithmetic::Constant> key() const noexcept { return urd::key<runir::kr::arithmetic::Constant>(index); }
-};
-
-template<>
-struct data<runir::kr::arithmetic::Input>
-{
-    urd::key<runir::kr::arithmetic::Input> index;
-    runir::kr::features::InputIdentifier<runir::kr::features::NumericalTag> feature;
-
-    data() = default;
-
-    explicit data(runir::kr::features::InputIdentifier<runir::kr::features::NumericalTag> feature_) : index(), feature(std::move(feature_)) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
-
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &data::feature>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
-
-    [[nodiscard]] urd::key<runir::kr::arithmetic::Input> key() const noexcept { return urd::key<runir::kr::arithmetic::Input>(index); }
 };
 
 template<runir::kr::arithmetic::OperatorKind O>

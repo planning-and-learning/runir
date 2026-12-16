@@ -13,7 +13,7 @@
 #include <runir/kr/classifier/syntax/classifier_data.hpp>
 #include <runir/kr/classifier/syntax/classifier_view.hpp>
 #include <runir/kr/classifier/syntax/parser.hpp>
-#include <runir/kr/classifier/syntax/formatter.hpp>
+#include <runir/kr/classifier/syntax/classifier_view.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
 #include <runir/kr/classifier/syntax/syntactic_complexity.hpp>
 #include <string>

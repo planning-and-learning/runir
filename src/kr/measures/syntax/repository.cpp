@@ -12,11 +12,11 @@
 #include <yggdrasil/formalism/symbol_context_instantiations.hpp>
 
 // The repository's symbols, which the library's other sources only declare (yggdrasil/formalism/symbol_context.hpp).
-YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::measures::Repository, 2)
-YGG_FORMALISM_BUILDER(, runir::kr::measures::Builder, 2)
-YGG_FORMALISM_INTERNING(, runir::kr::measures::Builder, 0, 2)
-YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::measures::Builder, 0, 2)
+YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::measures::Repository, 3)
+YGG_FORMALISM_BUILDER(, runir::kr::measures::Builder, 3)
+YGG_FORMALISM_INTERNING(, runir::kr::measures::Builder, 0, 3)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::measures::Builder, 0, 3)
 
 // The writers of runir::kr::measures::Repository's builders and their views, and the comparisons and hashes of the
 // builders (urd::out_of_line: runir/kr/measures/declarations.hpp).
-URD_OUT_OF_LINE(runir::kr::measures::Repository, 2)
+URD_OUT_OF_LINE(runir::kr::measures::Repository, 3)

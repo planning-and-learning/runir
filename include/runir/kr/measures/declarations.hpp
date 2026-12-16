@@ -13,7 +13,7 @@
 #include <urd/elements/index.hpp>
 
 /// Measures of sets of object tuples: whether one is nonempty (b_nonempty), and its number of tuples (n_count). Their
-/// features (adaptors/) read a relation feature of any language.
+/// features (outputs/) read a relation feature of any language.
 namespace runir::kr::measures
 {
 
@@ -33,7 +33,8 @@ struct CountTag
 template<typename Tag>
 concept MeasureTag = std::same_as<Tag, NonemptyTag> || std::same_as<Tag, CountTag>;
 
-/// A measure of the relation feature it reads (its operand, a Feature<Relation> of the features repository, by index): whether it is nonempty (NonemptyTag), or its number of tuples (CountTag).
+/// A measure of the relation feature it reads (its operand, an input): whether it is nonempty (NonemptyTag), or its
+/// number of tuples (CountTag).
 template<MeasureTag Tag>
 struct Measure
 {
@@ -41,8 +42,19 @@ struct Measure
     using storage = urd::interned;
 };
 
+namespace inputs
+{
+/// A relation input: the value of the relation feature bound to it (a Feature<Relation> of the features repository, by
+/// index).
+struct Input
+{
+    static constexpr std::string_view name = "MeasureInput";
+    using storage = urd::interned;
+};
+}
+
 /// The kinds of its repository.
-using RepositoryTypes = boost::mp11::mp_list<Measure<NonemptyTag>, Measure<CountTag>>;
+using RepositoryTypes = boost::mp11::mp_list<inputs::Input, Measure<NonemptyTag>, Measure<CountTag>>;
 
 /// The repository of RepositoryTypes (measures/syntax/repository.hpp), a class of its own.
 class Repository;

@@ -8,6 +8,8 @@
 
 #include <tyr/formalism/predicate_view.hpp>
 #include <urd/elements/view.hpp>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace urd
 {
@@ -25,5 +27,15 @@ public:
     auto predicate_context() const noexcept { return self().template member<&urd::record_of<V>::predicate_context>(); }
 };
 }  // namespace urd
+
+// Defined in src/datasets/formatter.cpp.
+
+/// A predicate color: context:predicate[argument position].
+template<::tyr::formalism::FactKind T>
+struct fmt::formatter<urd::index_view<runir::datasets::PredicateColor<T>, runir::datasets::ColorRepository>> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const urd::index_view<runir::datasets::PredicateColor<T>, runir::datasets::ColorRepository>& value,
+                                         fmt::format_context& context) const;
+};
 
 #endif

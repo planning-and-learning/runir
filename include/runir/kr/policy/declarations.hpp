@@ -22,6 +22,8 @@
 #include <urd/elements/flat_containers_decl.hpp>
 #include <urd/elements/out_of_line.hpp>
 #include <urd/store_decl.hpp>
+#include <fmt/base.h>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::policy
 {
@@ -413,6 +415,42 @@ template<>
 struct urd::out_of_line<runir::kr::policy::Repository>
 {
     using kinds = runir::kr::policy::RepositoryTypes;
+};
+
+/// A proof graph's edge: rule=symbol, or rule=<none>.
+template<>
+struct fmt::formatter<urd::data<runir::kr::policy::ProgramProofEdgeLabel>> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const urd::data<runir::kr::policy::ProgramProofEdgeLabel>& value, fmt::format_context& context) const;
+};
+
+/// An order direction: min or max.
+template<>
+struct fmt::formatter<runir::kr::policy::OrderDirection> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(runir::kr::policy::OrderDirection value, fmt::format_context& context) const;
+};
+
+/// A membership test's operation: belongs or not-belongs.
+template<>
+struct fmt::formatter<runir::kr::policy::ConditionOperation> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(runir::kr::policy::ConditionOperation value, fmt::format_context& context) const;
+};
+
+/// A membership change's operation: enter or exit.
+template<>
+struct fmt::formatter<runir::kr::policy::EffectOperation> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(runir::kr::policy::EffectOperation value, fmt::format_context& context) const;
+};
+
+/// A proof graph's vertex: state=... module=... initial=... goal=... alive=... unsolvable=...
+template<tyr::TaskKind Kind>
+struct fmt::formatter<urd::data<runir::kr::policy::ProgramProofVertexLabel<Kind>>> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const urd::data<runir::kr::policy::ProgramProofVertexLabel<Kind>>& value,
+                                         fmt::format_context& context) const;
 };
 
 #endif

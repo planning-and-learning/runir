@@ -4,20 +4,23 @@
 // The formatters of every type the records' fields hold, as policy/syntax/formatter_feature.cpp sees them: the writers below write each
 // field as the library's other sources would.
 #include "runir/kr/description_logic/declarations_instantiations.hpp"
-#include "runir/kr/description_logic/semantics/formatter.hpp"
+#include "runir/kr/description_logic/inputs/syntax/input_view.hpp"
+#include "runir/kr/description_logic/semantics/constructor_view.hpp"
+#include "runir/kr/description_logic/semantics/denotation_view.hpp"
+#include "runir/kr/description_logic/syntax/formatter.hpp"
 #include "runir/kr/policy/syntax/condition_view.hpp"
 #include "runir/kr/policy/syntax/effect_view.hpp"
-#include "runir/kr/description_logic/adaptors/syntax/feature_view.hpp"
-#include "runir/kr/datalog/adaptors/syntax/program_view.hpp"
-#include "runir/kr/measures/adaptors/syntax/feature_view.hpp"
-#include "runir/kr/relational/adaptors/syntax/feature_view.hpp"
-#include "runir/kr/indexicals/adaptors/syntax/feature_view.hpp"
+#include "runir/kr/description_logic/outputs/syntax/feature_view.hpp"
+#include "runir/kr/datalog/outputs/syntax/feature_view.hpp"
+#include "runir/kr/measures/outputs/syntax/feature_view.hpp"
+#include "runir/kr/relational/outputs/syntax/feature_view.hpp"
+#include "runir/kr/indexicals/outputs/syntax/feature_view.hpp"
 #include "runir/kr/policy/declarations_instantiations.hpp"
 #include "runir/kr/policy/syntax/repository.hpp"
 #include "runir/kr/features/syntax/feature_view.hpp"
 #include "runir/kr/policy/syntax/formatter.hpp"
 #include "runir/kr/policy/semantics/proof_status.hpp"
-#include "runir/kr/classifier/syntax/formatter.hpp"
+#include "runir/kr/classifier/syntax/classifier_view.hpp"
 
 #include <boost/mp11.hpp>
 #include <tyr/formalism/declarations_instantiations.hpp>
