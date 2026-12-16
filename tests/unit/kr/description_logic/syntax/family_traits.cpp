@@ -18,7 +18,6 @@ namespace
 template<typename Category>
 concept InputCategory = requires {
     typename kr::description_logic::inputs::Input<Category>;
-    typename kr::description_logic::InputIdentifier<Category>;
     typename kr::description_logic::inputs::InputView<Category>;
 };
 

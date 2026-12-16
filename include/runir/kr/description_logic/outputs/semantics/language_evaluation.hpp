@@ -7,11 +7,11 @@
 #include "runir/kr/description_logic/semantics/denotation_repository.hpp"
 #include "runir/kr/description_logic/semantics/evaluation_policy.hpp"
 #include "runir/kr/description_logic/semantics/evaluation_storage.hpp"
-#include "runir/kr/description_logic/semantics/input_values.hpp"
 #include "runir/kr/description_logic/semantics/state_evaluation_context.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/description_logic/outputs/declarations.hpp"
 #include "runir/kr/description_logic/inputs/semantics/bind.hpp"
+#include "runir/kr/features/semantics/evaluation_state.hpp"
 #include "runir/kr/description_logic/inputs/syntax/inputs.hpp"
 #include "runir/kr/features/semantics/changes.hpp"
 #include "runir/kr/task_context.hpp"
@@ -87,9 +87,9 @@ private:
     Policy m_policy;
     /// The inputs the selected roots read, and those bound for the latest source, target and call context.
     InputBindings m_bindings;
-    runir::kr::description_logic::inputs::ContextInputs<Kind> m_source_inputs;
-    runir::kr::description_logic::inputs::ContextInputs<Kind> m_target_inputs;
-    runir::kr::description_logic::inputs::ContextInputs<Kind> m_call_inputs;
+    runir::kr::features::EvaluationState m_source;
+    runir::kr::features::EvaluationState m_target;
+    runir::kr::features::EvaluationState m_call;
     runir::kr::TaskContext<Kind>* m_task;
     /// Whether the source's (target's) latest context had its inputs filled: only then are the producers' changes
     /// relative to the inputs entered before.
@@ -104,43 +104,19 @@ private:
         return result;
     }
 
-    /// Assigns the input changes of the transition into the current state from those the inputs' bound features
-    /// reported (`inputs`); false where one knows no exact change.
-    bool assign_input_changes(const runir::kr::description_logic::inputs::ContextInputs<Kind>& inputs,
-                              runir::kr::description_logic::semantics::incremental::Delta& delta) const
+    /// Whether every input the selected roots read reports an exact change into the state (`state`).
+    bool inputs_exact(runir::kr::features::EvaluationState& state) const
     {
         auto exact = true;
-        boost::mp11::mp_for_each<boost::mp11::mp_iota<boost::mp11::mp_size<runir::kr::description_logic::CategoryTags>>>(
-            [&](auto position)
-            {
-                using Category = boost::mp11::mp_at_c<runir::kr::description_logic::CategoryTags, decltype(position)::value>;
-                auto& added = delta.added.template input_changes<Category>();
-                auto& removed = delta.removed.template input_changes<Category>();
-                for (const auto& [identifier, change] : inputs.template changes<Category>())
-                {
-                    if (!exact)
-                        return;
-                    if (!change)
-                    {
-                        exact = false;
-                        return;
-                    }
-                    runir::kr::features::for_each_element_change<Category>(*change,
-                                                                           m_task->description_logic_denotation_repository->template get<tyr::formalism::Repository>(),
-                                                                           [&](const auto& element, bool is_added)
-                                                                           { (is_added ? added : removed).emplace_back(identifier, element); });
-                }
-            });
+        for_each_context_input([&](auto input) { exact = exact && state.inputs().change(input.identifier()).has_value(); });
         return exact;
     }
 
-    /// The input changes of a context, made after its inputs were bound (`inputs`); inexact unless the context before
-    /// had its inputs bound too (`filled`, then set).
-    auto input_changes(const runir::kr::description_logic::inputs::ContextInputs<Kind>& inputs, bool& filled) const
+    /// Whether the input changes of a context, made after its inputs were bound (`state`), are exact: not unless the
+    /// context before had its inputs bound too (`filled`, then set).
+    auto input_changes(runir::kr::features::EvaluationState& state, bool& filled) const
     {
-        return [this, &inputs, before = std::exchange(filled, true)](runir::kr::description_logic::semantics::incremental::Delta& delta,
-                                                                     const runir::kr::description_logic::semantics::InputValues& /*previous*/)
-        { return before && assign_input_changes(inputs, delta); };
+        return [this, &state, before = std::exchange(filled, true)] { return before && inputs_exact(state); };
     }
 
 public:
@@ -148,9 +124,6 @@ public:
         m_storage(*task_context.description_logic_denotation_repository),
         m_target_storage(*task_context.description_logic_denotation_repository),
         m_policy(*task_context.search_context->task, expressions(roots)),
-        m_source_inputs(task_context),
-        m_target_inputs(task_context),
-        m_call_inputs(task_context),
         m_task(&task_context)
     {
     }
@@ -169,7 +142,7 @@ public:
     /// them).
     void reset_source() noexcept
     {
-        m_source_inputs.clear();
+        m_source.inputs().clear();
         m_call_caches.reset_dynamic();
         m_storage.reset_dynamic();
         m_policy.reset_source();
@@ -178,13 +151,13 @@ public:
     /// A new target state: its denotations and inputs are built again.
     void reset_target() noexcept
     {
-        m_target_inputs.clear();
+        m_target.inputs().clear();
         m_target_storage.reset_dynamic();
         m_policy.reset_target();
     }
 
     /// Another call: its arguments' inputs are bound again.
-    void reset_call() noexcept { m_call_inputs.clear(); }
+    void reset_call() noexcept { m_call.inputs().clear(); }
 
     /// Another invocation (module, arguments, caller): the incremental evaluation starts again.
     void invalidate() noexcept { m_policy.invalidate(); }
@@ -219,9 +192,9 @@ public:
     }
 
     /// The inputs of the next source, target and call context, bound before it is made.
-    runir::kr::description_logic::inputs::ContextInputs<Kind>& source_inputs() noexcept { return m_source_inputs; }
-    runir::kr::description_logic::inputs::ContextInputs<Kind>& target_inputs() noexcept { return m_target_inputs; }
-    runir::kr::description_logic::inputs::ContextInputs<Kind>& call_inputs() noexcept { return m_call_inputs; }
+    runir::kr::features::EvaluationState& source_inputs() noexcept { return m_source; }
+    runir::kr::features::EvaluationState& target_inputs() noexcept { return m_target; }
+    runir::kr::features::EvaluationState& call_inputs() noexcept { return m_call; }
 
     /// Over a planning state alone (no module's arguments or registers): the inputs are unbound.
     template<tyr::planning::StateBuilderViewConcept<Kind> S>
@@ -236,35 +209,29 @@ public:
     template<tyr::planning::StateBuilderViewConcept<Kind> S, typename A, typename R>
     auto make_source_context(runir::kr::TaskContext<Kind>& task_context, S state, const A&, const R&)
     {
-        auto& inputs = m_source_inputs.values();
-        inputs.mark_complete();
         return m_policy.make_source_context(
-            runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state), task_context.description_logic_builder, m_storage, inputs),
-            input_changes(m_source_inputs, m_source_filled));
+            runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state), task_context.description_logic_builder, m_storage, m_source.inputs()),
+            input_changes(m_source, m_source_filled));
     }
 
     template<tyr::planning::StateBuilderViewConcept<Kind> S, typename A, typename R>
     auto make_target_context(runir::kr::TaskContext<Kind>& task_context, S state, const A&, const R&)
     {
-        auto& inputs = m_target_inputs.values();
-        inputs.mark_complete();
         return m_policy.make_target_context(
-            runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state), task_context.description_logic_builder, m_target_storage, inputs),
-            input_changes(m_target_inputs, m_target_filled));
+            runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state), task_context.description_logic_builder, m_target_storage, m_target.inputs()),
+            input_changes(m_target, m_target_filled));
     }
 
     /// Call argument roots enter task storage directly; their intermediates use the ordinary source storage.
     template<tyr::planning::StateBuilderViewConcept<Kind> S, typename A, typename R>
     auto make_call_context(runir::kr::TaskContext<Kind>& task_context, S state, const A&, const R&)
     {
-        auto& inputs = m_call_inputs.values();
-        inputs.mark_complete();
         return runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state),
                                                                          task_context.description_logic_builder,
                                                                          m_call_caches,
                                                                          *task_context.description_logic_denotation_repository,
                                                                          m_storage,
-                                                                         inputs);
+                                                                         m_call.inputs());
     }
 };
 

@@ -6,7 +6,7 @@
 
 #include "runir/kr/description_logic/semantics/denotation_caches.hpp"
 #include "runir/kr/description_logic/semantics/denotation_repository.hpp"
-#include "runir/kr/description_logic/semantics/input_values.hpp"
+#include "runir/kr/features/semantics/input_values.hpp"
 
 namespace runir::kr::description_logic::semantics
 {
@@ -17,8 +17,8 @@ class EvaluationStorage
     DenotationRepositoryPtr m_static_denotations;
     DenotationRepositoryPtr m_dynamic_denotations;
     DenotationCaches m_caches;
-    /// The inputs of contexts made without bound inputs: filled as features read them (features::evaluate).
-    InputValues m_inputs;
+    /// The inputs of contexts made without bound inputs: bound as features read them (features::evaluate).
+    runir::kr::features::InputValues m_inputs;
 
 public:
     explicit EvaluationStorage(const DenotationRepository& prototype) :
@@ -41,7 +41,7 @@ public:
 
     [[nodiscard]] const auto& denotation_repository(bool is_static) const noexcept { return *(is_static ? m_static_denotations : m_dynamic_denotations); }
 
-    InputValues& inputs() noexcept { return m_inputs; }
+    runir::kr::features::InputValues& inputs() noexcept { return m_inputs; }
 
     void reset_dynamic() noexcept
     {

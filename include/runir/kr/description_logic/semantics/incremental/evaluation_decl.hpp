@@ -291,6 +291,9 @@ public:
 
     [[nodiscard]] const Context& context() const noexcept { return m_context; }
 
+    /// The inputs as the feature hub binds them: those its graph reads are bound and converted when it is made.
+    auto& inputs() noexcept { return m_context.inputs(); }
+
     template<CategoryTag Category>
     DenotationBuilderView<Category> evaluate(EvaluationIndex<Category> index)
     { return current(static_cast<ygg::uint_t>(index.value)).result(index); }

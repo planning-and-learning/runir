@@ -234,7 +234,7 @@ private:
             {
                 auto& target = inputs(evaluation, input);
                 if (!std::exchange(cleared, true))
-                    target.clear();
+                    target.inputs().clear();
                 if (!bound(input, target))
                     bind_input(input, target);
             });

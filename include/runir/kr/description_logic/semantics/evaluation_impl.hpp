@@ -341,14 +341,14 @@ auto evaluate(ConstructorView<Category> constructor, Context& context) -> Denota
     return caches.insert(is_static, constructor, evaluate_impl<Kind>(constructor, result_context));
 }
 
-/// An input: the value its context binds (a denotation read through its own repository).
+/// An input: the value of the feature bound to it, as a DL denotation.
 template<tyr::TaskKind Kind, StateEvaluationContextConcept<Kind> Context, typename C>
 auto evaluate_impl(urd::index_view<Concept<SemanticFamily, InputTag>, C> constructor, Context& context) -> DenotationView<ConceptTag>
-{ return input_value(context, constructor.input().identifier()); }
+{ return detail::input_denotation<Kind, ConceptTag>(constructor.input().identifier(), context); }
 
 template<tyr::TaskKind Kind, StateEvaluationContextConcept<Kind> Context, typename C>
 auto evaluate_impl(urd::index_view<Role<SemanticFamily, InputTag>, C> constructor, Context& context) -> DenotationView<RoleTag>
-{ return input_value(context, constructor.input().identifier()); }
+{ return detail::input_denotation<Kind, RoleTag>(constructor.input().identifier(), context); }
 
 }  // namespace runir::kr::description_logic::semantics
 

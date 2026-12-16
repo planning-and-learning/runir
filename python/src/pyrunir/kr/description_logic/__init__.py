@@ -15,8 +15,6 @@ from pyrunir._pyrunir.kr.description_logic import (
     DescriptionLogicInputRoleBuilderView as DescriptionLogicInputRoleBuilderView,
     DescriptionLogicInputRoleData as DescriptionLogicInputRoleData,
     DescriptionLogicInputRoleIndex as DescriptionLogicInputRoleIndex,
-    InputSlotConceptIndex as InputSlotConceptIndex,
-    InputSlotRoleIndex as InputSlotRoleIndex,
 )
 from pyrunir.kr.description_logic import (
     outputs as outputs,

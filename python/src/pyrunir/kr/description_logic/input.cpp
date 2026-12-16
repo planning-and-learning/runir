@@ -23,7 +23,6 @@ void bind_input(nb::module_& m)
     boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, CategoryTags>>(
         [&]<typename Category>(boost::mp11::mp_identity<Category> /*category*/)
         {
-            urd::python::bind_index<InputSlot<Category>>(m);
             urd::python::bind_record<inputs::Input<Category>, Repository>(m);
         });
 }

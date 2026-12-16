@@ -7,7 +7,6 @@
 #include "runir/kr/description_logic/semantics/evaluation_context.hpp"
 #include "runir/kr/description_logic/semantics/incremental/delta.hpp"
 #include "runir/kr/description_logic/semantics/incremental/evaluation.hpp"
-#include "runir/kr/description_logic/semantics/input_values.hpp"
 
 #include <concepts>
 #include <span>
@@ -74,7 +73,6 @@ class DeltaEvaluationPolicy
         /// A copy: the entered state may be a builder view of scratch storage. Its parts are its own (on the heap), not
         /// a repository's: the states entered may come from repositories this evaluation outlives.
         tyr::planning::StateBuilder<Kind> m_state = owned_state_builder();
-        InputValues m_inputs;  ///< the previously entered state's input values
         incremental::Delta m_delta;
         bool m_has_previous = false;  ///< m_state holds the previously entered state.
         bool m_entered = false;       ///< The current state is entered.
@@ -102,8 +100,8 @@ class DeltaEvaluationPolicy
         void invalidate() noexcept { m_has_previous = m_entered = false; }
 
         /// Enters the context's state: from the delta of the transition from the state entered before, which
-        /// `assign_delta(delta, previous_inputs, previous_state)` fills (false where it knows no exact input change: the
-        /// state is then entered afresh).
+        /// `assign_delta(delta, previous_state)` fills (false where an input's change is not known exactly: the state is
+        /// then entered afresh).
         template<StateEvaluationContextConcept<Kind> Context, typename AssignDelta>
         incremental::StateEvaluation<Kind, Context> prepare(Context& context, const AssignDelta& assign_delta)
         {
@@ -113,12 +111,11 @@ class DeltaEvaluationPolicy
             {
                 if (!std::exchange(m_has_previous, false))
                     return m_evaluation.enter(context);
-                if (!assign_delta(m_delta, m_inputs, urd::resolve(m_state, context.state().context())))
+                if (!assign_delta(m_delta, urd::resolve(m_state, context.state().context())))
                     return m_evaluation.enter(context);
                 return m_evaluation.enter(context, m_delta, detail::database_workspace(context.workspace()));
             }();
             m_state.assign(context.state());
-            m_inputs.assign(context.inputs());
             m_has_previous = m_entered = true;
             return evaluation;
         }
@@ -150,43 +147,34 @@ public:
         m_target.invalidate();
     }
 
-    /// A context whose input changes are the differences of its input values and those of the state entered before.
+    /// A context whose inputs report their changes as the feature hub binds them.
     template<StateEvaluationContextConcept<Kind> Context>
     auto make_source_context(Context context)
-    { return m_source.prepare(context, compared_inputs(context)); }
+    { return m_source.prepare(context, with_atoms(context, [] { return true; })); }
 
     template<StateEvaluationContextConcept<Kind> Context>
     auto make_target_context(Context context)
-    { return m_target.prepare(context, compared_inputs(context)); }
+    { return m_target.prepare(context, with_atoms(context, [] { return true; })); }
 
-    /// A context whose input changes `assign_inputs(delta, previous_inputs)` reports (those its inputs' producers
-    /// report), true where it knows them exactly; after the atom changes.
-    template<StateEvaluationContextConcept<Kind> Context, typename AssignInputs>
-    auto make_source_context(Context context, const AssignInputs& assign_inputs)
-    { return m_source.prepare(context, with_atoms(context, assign_inputs)); }
+    /// A context made over bound inputs: `inputs_exact()` tells whether every input's change is known exactly.
+    template<StateEvaluationContextConcept<Kind> Context, typename InputsExact>
+    auto make_source_context(Context context, const InputsExact& inputs_exact)
+    { return m_source.prepare(context, with_atoms(context, inputs_exact)); }
 
-    template<StateEvaluationContextConcept<Kind> Context, typename AssignInputs>
-    auto make_target_context(Context context, const AssignInputs& assign_inputs)
-    { return m_target.prepare(context, with_atoms(context, assign_inputs)); }
+    template<StateEvaluationContextConcept<Kind> Context, typename InputsExact>
+    auto make_target_context(Context context, const InputsExact& inputs_exact)
+    { return m_target.prepare(context, with_atoms(context, inputs_exact)); }
 
 private:
-    template<StateEvaluationContextConcept<Kind> Context>
-    static auto compared_inputs(const Context& context)
+    /// The atom changes, and the inputs whose changes the input nodes read.
+    template<StateEvaluationContextConcept<Kind> Context, typename InputsExact>
+    static auto with_atoms(Context& context, const InputsExact& inputs_exact)
     {
-        return [&context](incremental::Delta& delta, const InputValues& previous, auto previous_state)
-        {
-            delta.template assign<Kind>(previous_state, previous, context.state(), context.inputs());
-            return true;
-        };
-    }
-
-    template<StateEvaluationContextConcept<Kind> Context, typename AssignInputs>
-    static auto with_atoms(const Context& context, const AssignInputs& assign_inputs)
-    {
-        return [&context, &assign_inputs](incremental::Delta& delta, const InputValues& previous, auto previous_state)
+        return [&context, inputs_exact](incremental::Delta& delta, auto previous_state)
         {
             delta.template assign<Kind>(previous_state, context.state());
-            return assign_inputs(delta, previous);
+            delta.inputs = &context.inputs();
+            return inputs_exact();
         };
     }
 

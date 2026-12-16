@@ -278,15 +278,6 @@ struct InputTag
     static constexpr auto name = "Input";
 };
 
-template<CategoryTag Category>
-struct InputSlot
-{
-    static constexpr std::string_view name = urd::joined_name<"InputSlot", Category::name>;
-};
-
-template<CategoryTag Category>
-using InputIdentifier = urd::index<InputSlot<Category>>;
-
 namespace inputs
 {
 /// An input of Category: the relation feature bound to it (description_logic/inputs/).
@@ -520,16 +511,6 @@ template<CategoryTag Category>
 using InputView = urd::index_view<Input<Category>, Repository>;
 }
 }
-
-/// Input identifiers are positions, not references to stored records: a view reads them as they are.
-template<runir::kr::description_logic::CategoryTag Category>
-struct urd::resolution<urd::index<runir::kr::description_logic::InputSlot<Category>>> : urd::resolution<std::size_t>
-{
-    template<typename C>
-    static const urd::index<runir::kr::description_logic::InputSlot<Category>>& of(const urd::index<runir::kr::description_logic::InputSlot<Category>>& at,
-                                                                    const C& /*context*/) noexcept
-    { return at; }  // NOLINT(bugprone-return-const-ref-from-parameter): the member lives in the record
-};
 
 /// The constructor repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in
 /// src/kr/description_logic/syntax/formatter.cpp: a source writing or comparing a record calls them instead of compiling them for every record

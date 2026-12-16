@@ -7,7 +7,7 @@
 #include "runir/kr/description_logic/declarations.hpp"
 #include "runir/kr/description_logic/semantics/declarations.hpp"
 #include "runir/kr/description_logic/semantics/evaluation_storage.hpp"
-#include "runir/kr/description_logic/semantics/input_values.hpp"
+#include "runir/kr/features/semantics/input_values.hpp"
 
 #include <array>
 #include <concepts>
@@ -42,7 +42,7 @@ concept StateEvaluationResourcesConcept = tyr::TaskKind<Kind> && requires(Contex
     { context.denotation_repository() } -> std::same_as<DenotationRepository&>;
     { context.workspace() } -> std::same_as<EvaluationWorkspace&>;
     { context.caches() } -> std::same_as<DenotationCaches&>;
-    { const_context.inputs() } -> std::same_as<const InputValues&>;
+    { context.inputs() } -> std::same_as<runir::kr::features::InputValues&>;
 };
 
 /// Recursive contexts retain their family, task kind, resources, and navigation.
@@ -59,8 +59,7 @@ concept StateEvaluationContextConcept =
         { context.child_context() } -> StateEvaluationNavigationConcept<Kind>;
     };
 
-/// Every context carries the values of its inputs: none unless the feature hub binds them; evaluating an input that
-/// the context does not bind throws.
+/// Every context carries its inputs as the feature hub binds them: an input evaluates to its bound feature's value.
 /// Its state is a shared view (urd::unpacked: a borrowed state unowned), one type per task kind: the names of everything
 /// over the context spell it, not the state's view type, and nothing is instantiated per kind of state view.
 template<tyr::TaskKind Kind>
@@ -75,7 +74,7 @@ private:
     DenotationCaches* m_caches;
     std::array<DenotationRepository*, 2> m_denotations;
     EvaluationStorage* m_intermediates;
-    InputValues* m_inputs;
+    runir::kr::features::InputValues* m_inputs;
     bool m_result_is_static = false;
 
     void select_result(bool is_static) noexcept { m_result_is_static = is_static; }
@@ -98,8 +97,8 @@ private:
 public:
     using KindType = Kind;
 
-    /// Over a state and the values of its inputs.
-    StateEvaluationContext(State state, Builder& builder, EvaluationStorage& storage, InputValues& inputs) :
+    /// Over a state and its inputs.
+    StateEvaluationContext(State state, Builder& builder, EvaluationStorage& storage, runir::kr::features::InputValues& inputs) :
         m_state(std::move(state)),
         m_builder(&builder),
         m_caches(&storage.caches()),
@@ -123,7 +122,7 @@ public:
                            DenotationCaches& caches,
                            DenotationRepository& repository,
                            EvaluationStorage& intermediates,
-                           InputValues& inputs) :
+                           runir::kr::features::InputValues& inputs) :
         StateEvaluationContext(std::move(state), builder, intermediates, inputs)
     { select_roots(caches, repository); }
 
@@ -144,9 +143,8 @@ public:
 
     DenotationCaches& caches() noexcept { return *m_caches; }
 
-    [[nodiscard]] const InputValues& inputs() const noexcept { return *m_inputs; }
-
-    InputValues& inputs() noexcept { return *m_inputs; }
+    /// The inputs as the feature hub binds them.
+    runir::kr::features::InputValues& inputs() noexcept { return *m_inputs; }
 
     /// Copies only borrowed views and references; result payloads stay put.
     [[nodiscard]] StateEvaluationContext for_result(bool is_static) const noexcept
@@ -164,11 +162,6 @@ public:
         return result;
     }
 };
-
-/// The value of an input, which only the feature hub binds.
-template<CategoryTag Category, typename Context>
-DenotationView<Category> input_value(const Context& context, InputIdentifier<Category> identifier)
-{ return context.inputs().at(identifier); }
 
 }
 

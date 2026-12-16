@@ -7,6 +7,7 @@
 /// Building blocks of the evaluator definitions, shared with the incremental evaluators.
 
 #include "runir/kr/description_logic/declarations.hpp"
+#include "runir/kr/description_logic/inputs/semantics/denotations.hpp"
 #include "runir/kr/description_logic/semantics/constructor_view.hpp"
 #include "runir/kr/description_logic/semantics/declarations.hpp"
 #include "runir/kr/description_logic/semantics/denotation_builder.hpp"
@@ -48,6 +49,16 @@ auto num_objects(const Context& context) noexcept -> ygg::uint_t
 {
     const auto task = context.state().context().task()->task();
     return static_cast<ygg::uint_t>(task.num_objects());
+}
+
+/// An input's value in a context: the value of the feature bound to it (context.inputs()), as a DL denotation.
+template<tyr::TaskKind Kind, CategoryTag Category, StateEvaluationContextConcept<Kind> Context>
+auto input_denotation(runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> identifier, Context& context) -> DenotationView<Category>
+{
+    return runir::kr::description_logic::inputs::as_denotation<Category>(context.inputs().value(identifier),
+                                                                         context.builder(),
+                                                                         context.denotation_repository(),
+                                                                         num_objects<Kind>(context));
 }
 
 template<tyr::TaskKind Kind, StateEvaluationContextConcept<Kind> Context>

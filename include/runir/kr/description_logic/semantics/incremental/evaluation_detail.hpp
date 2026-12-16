@@ -152,37 +152,32 @@ public:
 namespace runir::kr::description_logic::semantics::incremental::detail
 {
 
-/// An input: the value its context binds, brought up to date from the delta's changes of it.
+/// An input: the value of the feature bound to it, brought up to date from that feature's change (the delta's inputs).
 template<tyr::TaskKind Kind, CategoryTag Category>
 struct InputEvaluator
 {
-    InputIdentifier<Category> identifier;
+    runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> identifier;
     DenotationState<Category> value;
 
-    explicit InputEvaluator(InputIdentifier<Category> identifier_) : identifier(identifier_) {}
+    explicit InputEvaluator(runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> identifier_) : identifier(identifier_) {}
 
     template<StateEvaluationContextConcept<Kind> Context>
     void initialize(EvaluationGraph<Kind>& graph, Context& context)
-    { value.assign(input_value(context, identifier), graph.records(), graph.denotations()); }
+    { value.assign(semantics::detail::input_denotation<Kind, Category>(identifier, context), graph.records(), graph.denotations()); }
 
-    void update(EvaluationGraph<Kind>&, const Delta& delta, runir::kr::relational::Workspace&)
+    void update(EvaluationGraph<Kind>& graph, const Delta& delta, runir::kr::relational::Workspace&)
     {
-        const auto& removed = delta.removed.template input_changes<Category>();
-        const auto& added = delta.added.template input_changes<Category>();
-        for (const auto& [input, element] : removed)
-            if (input == identifier)
-            {
-                if (!value.contains(element))
-                    throw std::invalid_argument("Incremental DL: removed input value is absent.");
-                value.set(element, false);
-            }
-        for (const auto& [input, element] : added)
-            if (input == identifier)
-            {
-                if (value.contains(element))
-                    throw std::invalid_argument("Incremental DL: added input value is already present.");
-                value.set(element, true);
-            }
+        const auto& change = delta.inputs->change(identifier);
+        if (!change)
+            throw std::logic_error("Incremental DL: an input's feature reports no exact change.");
+        runir::kr::features::for_each_element_change<Category>(*change,
+                                                               graph.repository(),
+                                                               [&](const auto& element, bool added)
+                                                               {
+                                                                   if (value.contains(element) == added)
+                                                                       throw std::invalid_argument("Incremental DL: an input's change does not match its value.");
+                                                                   value.set(element, added);
+                                                               });
     }
 };
 

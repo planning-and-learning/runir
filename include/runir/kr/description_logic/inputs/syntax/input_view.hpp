@@ -5,10 +5,9 @@
 #define RUNIR_KR_DESCRIPTION_LOGIC_INPUTS_SYNTAX_INPUT_VIEW_HPP_
 
 #include "runir/kr/description_logic/inputs/syntax/input_data.hpp"
+#include "runir/kr/features/declarations.hpp"
 
-#include <tuple>
-#include <urd/elements/flat_containers.hpp>
-#include <yggdrasil/formalism/declarations.hpp>
+#include <urd/elements/view.hpp>
 #include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
@@ -24,9 +23,9 @@ public:
     /// The relation feature bound to it, viewed over the features repository (its repository's features()).
     auto feature() const { return self().context().features().view(urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>(self().template member<&urd::record_of<V>::feature>().value)); }
 
-    /// Its identifier in a DL evaluation's input values: its feature's index.
-    [[nodiscard]] runir::kr::description_logic::InputIdentifier<Category> identifier() const
-    { return runir::kr::description_logic::InputIdentifier<Category>(self().template member<&urd::record_of<V>::feature>().value); }
+    /// Its identifier: its feature's index (features::InputIdentifier).
+    [[nodiscard]] runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> identifier() const
+    { return self().template member<&urd::record_of<V>::feature>(); }
 };
 }  // namespace urd
 
