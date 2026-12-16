@@ -9,6 +9,8 @@
 
 #include <urd/elements/flat_containers.hpp>
 
+#include <utility>
+
 namespace urd
 {
 
@@ -19,6 +21,8 @@ struct data<runir::kr::arithmetic::adaptors::ConcreteFeature<Category>>
     urd::index_variant<runir::kr::arithmetic::adaptors::ExpressionTypes<Category>> expression;
 
     data() = default;
+
+    explicit data(urd::index_variant<runir::kr::arithmetic::adaptors::ExpressionTypes<Category>> expression_) : index(), expression(std::move(expression_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

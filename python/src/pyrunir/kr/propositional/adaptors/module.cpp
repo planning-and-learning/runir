@@ -20,7 +20,7 @@ namespace runir::kr::propositional
 void bind_module_definitions(nb::module_& m)
 {
     nb::enum_<LogicalOperatorKind>(m, "LogicalOperatorKind").value("And", LogicalOperatorKind::And).value("Or", LogicalOperatorKind::Or);
-    nb::enum_<ComparisonOperatorKind>(m, "ComparisonOperatorKind").value("Eq", ComparisonOperatorKind::Eq).value("Ne", ComparisonOperatorKind::Ne).value("Lt", ComparisonOperatorKind::Lt).value("Le", ComparisonOperatorKind::Le).value("Gt", ComparisonOperatorKind::Gt).value("Ge", ComparisonOperatorKind::Ge);
+    nb::enum_<ComparisonOperatorKind>(m, "ComparisonOperatorKind").value("Eq", ComparisonOperatorKind::Eq).value("Ne", ComparisonOperatorKind::Ne);
     nb::class_<Repository>(m, "Repository", "The propositions: records of the propositional repository.").def("layer", &Repository::layer);
     boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, RepositoryTypes>>(
         [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/) { urd::python::bind_record<T, Repository>(m); });

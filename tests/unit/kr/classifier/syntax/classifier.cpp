@@ -157,7 +157,8 @@ TEST(RunirTests, UnsClassifierRejectsRegistersAndArguments)
 {
     Fixture fixture;
 
-    for (const auto* expression : { "(b_nonempty (c_register 0))", "(b_argument 0)" })
+    // A classifier declares no registers or arguments: naming one is naming an undefined one.
+    for (const auto* expression : { "(b_nonempty (register 0))", "(argument 0)" })
     {
         const auto description =
             std::string("(:classifier (:symbol c0) (:features (:boolean (:symbol a) (:expression ") + expression + "))) (:expression (or (and a))))";
@@ -166,9 +167,8 @@ TEST(RunirTests, UnsClassifierRejectsRegistersAndArguments)
             (void) kr::classifier::parse_classifier(description, fixture.domain(), *fixture.repository);
             FAIL() << "Expected a classifier with " << expression << " to fail.";
         }
-        catch (const kr::InvalidExpressionError& error)
+        catch (const kr::UndefinedSymbolError& error)
         {
-            EXPECT_NE(std::string(error.what()).find("not supported in classifiers"), std::string::npos) << error.what();
             EXPECT_TRUE(error.diagnostic().location.has_value());
         }
     }

@@ -33,24 +33,24 @@ from pyrunir.kr.description_logic.semantics import DenotationConcept, GroundStat
 from pyrunir.kr.policy import ProofStatus
 
 PROGRAM = """(:program (:entry main)
-  (:module (:symbol main) (:arguments) (:registers (:concept selected))
+  (:module (:symbol main) (:arguments) (:registers (:relation selected 1))
     (:entry start) (:memory start pick move drop done)
     (:features
       (:relation (:symbol candidates) (:expression
         (c_some (r_atomic_goal "at" true) (c_top))))
-      (:relation (:symbol selected) (:expression (c_register selected)))
+      (:relation (:symbol selected) (:expression (register selected)))
       (:relation (:symbol carried) (:expression
         (c_some (r_atomic_state "carry") (c_top))))
       (:relation (:symbol robot) (:expression (c_atomic_state "at-robby")))
       (:relation (:symbol delivered) (:expression
         (c_some (r_and (r_atomic_state "at") (r_atomic_goal "at" true)) (c_top))))
-      (:numerical (:symbol selected_count) (:expression (n_count (c_register selected))))
+      (:numerical (:symbol selected_count) (:expression (n_count (register selected))))
       (:numerical (:symbol carried_count) (:expression
         (n_count (c_some (r_atomic_state "carry") (c_top)))))
       (:relation (:symbol locations) (:expression (q_atomic_state "at" (ball room)))))
     (:rules
       (:rule (:symbol load) (:expression (:source-memory start) (:target-memory pick)
-        (:load (:conditions) (:relation candidates) (:register (:concept selected))
+        (:load (:conditions) (:relation candidates) (:register selected)
           (:effects (increases selected_count)))))
       (:rule (:symbol pick) (:expression (:source-memory pick) (:target-memory move)
         (:crule (:action "pick") (:arguments ball room gripper) (:conditions)
@@ -276,7 +276,7 @@ def test_resource_limits(kind: str) -> None:
 def test_serialization_fields_and_program_projection() -> None:
     _context, program = context_and_program("Lifted")
     assert "histories" in policy.ModuleState.Fields.__members__
-    assert "effects" in policy.RuleLoadConcept.Fields.__members__
+    assert "effects" in policy.RuleLoad.Fields.__members__
     assert "xeffects" in policy.RuleCrule.Fields.__members__
     pick = next(
         variant.variant()

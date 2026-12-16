@@ -12,7 +12,6 @@
 #include "runir/kr/description_logic/semantics/denotation_repository.hpp"
 #include "runir/kr/description_logic/semantics/denotation_view.hpp"
 #include "runir/kr/description_logic/semantics/register_values_view.hpp"
-#include "runir/kr/propositional/declarations.hpp"
 
 #include <concepts>
 #include <fmt/format.h>
@@ -42,14 +41,14 @@ fmt::format_context::iterator fmt::formatter<urd::index_view<description_logic::
     fmt::format_context& context) const
 { return fmt::format_to(context.out(), "{}", value.variant()); }
 
-template<description_logic::ValueCategoryTag Category>
+template<runir::kr::features::ValueCategoryTag Category>
 fmt::format_context::iterator fmt::formatter<urd::index_view<description_logic::semantics::Denotation<Category>, description_logic::semantics::DenotationRepository>>::format(
     const urd::index_view<description_logic::semantics::Denotation<Category>, description_logic::semantics::DenotationRepository>& value,
     fmt::format_context& context) const
 {
-    if constexpr (std::same_as<Category, description_logic::BooleanTag>)
-        return fmt::format_to(context.out(), "{}", value.value() ? runir::kr::propositional::TrueTag::keyword : runir::kr::propositional::FalseTag::keyword);
-    else if constexpr (std::same_as<Category, description_logic::NumericalTag>)
+    if constexpr (std::same_as<Category, runir::kr::features::BooleanTag>)
+        return fmt::format_to(context.out(), "{}", runir::kr::features::truth_value_keyword(value.value()));
+    else if constexpr (std::same_as<Category, runir::kr::features::NumericalTag>)
         return fmt::format_to(context.out(), "{}", value.value());
     else if constexpr (std::same_as<Category, description_logic::ConceptTag>)
         return fmt::format_to(context.out(), "{}{}", Category::keyword, value.value());
@@ -82,8 +81,8 @@ template struct fmt::formatter<urd::index_view<description_logic::semantics::Den
 template struct fmt::formatter<description_logic::semantics::DenotationWords<description_logic::ConceptTag>>;
 template struct fmt::formatter<description_logic::semantics::DenotationWords<description_logic::RoleTag>>;
 template struct fmt::formatter<urd::index_view<description_logic::semantics::Denotation<description_logic::RoleTag>, description_logic::semantics::DenotationRepository>>;
-template struct fmt::formatter<urd::index_view<description_logic::semantics::Denotation<description_logic::BooleanTag>, description_logic::semantics::DenotationRepository>>;
-template struct fmt::formatter<urd::index_view<description_logic::semantics::Denotation<description_logic::NumericalTag>, description_logic::semantics::DenotationRepository>>;
+template struct fmt::formatter<urd::index_view<description_logic::semantics::Denotation<runir::kr::features::BooleanTag>, description_logic::semantics::DenotationRepository>>;
+template struct fmt::formatter<urd::index_view<description_logic::semantics::Denotation<runir::kr::features::NumericalTag>, description_logic::semantics::DenotationRepository>>;
 
 // The writers of runir::kr::description_logic::semantics::DenotationRepository's builders and their views, and the comparisons and hashes of the builders
 // (urd::out_of_line: runir/kr/description_logic/semantics/declarations.hpp).

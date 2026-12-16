@@ -18,14 +18,26 @@ namespace urd
 {
 
 /// The builder of Argument: its record's members, each the counterpart of its record's.
-template<runir::kr::description_logic::ValueCategoryTag Category, typename C>
+template<runir::kr::features::BooleanOrNumericalTag Category, typename C>
 struct builder<runir::kr::indexicals::Argument<Category>, C>
 {
     urd::key<runir::kr::indexicals::Argument<Category>> index;
     urd::flat_string name;
-    ::runir::kr::description_logic::ArgumentIdentifier<Category> identifier;
+    ::runir::kr::features::ArgumentIdentifier<Category> identifier;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>, urd::field<"identifier", &builder::identifier>> {}; }
+};
+
+template<typename C>
+struct builder<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>, C>
+{
+    urd::key<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>> index;
+    urd::flat_string name;
+    ygg::uint_t arity;
+    ::runir::kr::features::ArgumentIdentifier<runir::kr::features::RelationTag> identifier;
+
+    static constexpr auto fields() noexcept
+    { return urd::Fields<urd::field<"name", &builder::name>, urd::field<"arity", &builder::arity>, urd::field<"identifier", &builder::identifier>> {}; }
 };
 
 }  // namespace urd

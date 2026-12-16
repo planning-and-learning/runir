@@ -17,7 +17,7 @@ namespace runir::kr::arithmetic::adaptors
 {
 
 /// The categories an arithmetic feature has: a comparison is Boolean, a constant or an operation numerical.
-using Categories = boost::mp11::mp_list<runir::kr::description_logic::BooleanTag, runir::kr::description_logic::NumericalTag>;
+using Categories = boost::mp11::mp_list<runir::kr::features::BooleanTag, runir::kr::features::NumericalTag>;
 
 template<typename Category>
 concept ArithmeticCategory = boost::mp11::mp_contains<Categories, Category>::value;
@@ -32,7 +32,7 @@ struct ConcreteFeature
 
 /// The records an arithmetic feature of Category's expression is one of.
 template<ArithmeticCategory Category>
-using ExpressionTypes = std::conditional_t<std::same_as<Category, runir::kr::description_logic::BooleanTag>,
+using ExpressionTypes = std::conditional_t<std::same_as<Category, runir::kr::features::BooleanTag>,
                                            runir::kr::arithmetic::BooleanExpressionTypes,
                                            runir::kr::arithmetic::NumericalExpressionTypes>;
 

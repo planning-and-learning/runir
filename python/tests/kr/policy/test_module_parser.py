@@ -121,7 +121,8 @@ def _terminating_context_and_program() -> tuple[GroundTaskContext, PlanningDomai
 
 
 def _repositories() -> tuple[PlanningDomain, policy.Repository]:
-    planning_domain = Parser(_blocksworld_data_dir() / "domain.pddl", ParserOptions()).domain()    repository = policy.Repository(planning_domain)
+    planning_domain = Parser(_blocksworld_data_dir() / "domain.pddl", ParserOptions()).domain()
+    repository = policy.Repository(planning_domain)
     return planning_domain, repository
 
 
@@ -176,7 +177,7 @@ def test_paper_module_factory_descriptions_parse_and_format_round_trip() -> None
     first_transition = memory_transitions[0]
     assert len(first_transition) > 0
     first_rule = first_transition[0].variant()
-    assert isinstance(first_rule, (policy.RuleLoadConcept, policy.RuleLoadRole))
+    assert isinstance(first_rule, policy.RuleLoad)
     assert first_rule.source() is not None
     assert first_rule.target() is not None
     assert first_rule.feature().symbol() == "L_load"
@@ -237,7 +238,7 @@ def test_module_parser_composes_description_logic_grammar_and_reports_symbolic_r
         "kr/policy/python/module_parser_composes_description_logic_grammar_and_reports_symbolic_reference_position/source.module"
     )
 
-    with pytest.raises(UndefinedSymbolError, match=r"Undefined concept argument: missing") as raised:
+    with pytest.raises(UndefinedSymbolError, match=r"Undefined relation argument: missing") as raised:
         policy.parse_module(source, planning_domain, repository)
 
     _assert_diagnostic_at(raised.value, source, "missing")
@@ -267,21 +268,18 @@ def test_load_rules_require_named_features_of_the_matching_arity() -> None:
     _assert_diagnostic_at(inline_error.value, inline, "(c_top)")
 
     wrong_arity = module("(:relation (:symbol shared) (:expression (r_universal)))", "shared ")
-    with pytest.raises(ArityMismatchError, match=r"relation feature shared") as arity_error:
+    with pytest.raises(ArityMismatchError, match=r"register r0") as arity_error:
         policy.parse_module(wrong_arity, planning_domain, repository)
-    _assert_diagnostic_at(arity_error.value, wrong_arity, "shared )")
+    _assert_diagnostic_at(arity_error.value, wrong_arity, "(:register r0)")
 
 
-@pytest.mark.parametrize("category", ["concept", "role"])
-def test_module_parser_accepts_more_than_four_registers(category: str) -> None:
+@pytest.mark.parametrize("arity", [0, 1, 2, 3])
+def test_module_parser_accepts_more_than_four_registers(arity: int) -> None:
     planning_domain, repository = _repositories()
-    source = read_fixture("kr/policy/python/module_parser_reports_fifth_register_position/source.module").replace(
-        ":concept", f":{category}"
-    )
+    source = read_fixture("kr/policy/python/module_parser_reports_fifth_register_position/source.module").replace(" 1)", f" {arity})")
 
     module = policy.parse_module(source, planning_domain, repository)
-    registers = module.concept_registers() if category == "concept" else module.role_registers()
-    assert len(registers) == 5
+    assert [register.arity() for register in module.registers()] == [arity] * 5
 
 
 def test_parser_exception_hierarchy_matches_cpp_categories() -> None:
@@ -432,8 +430,7 @@ def test_terminating_program_executes_and_proves_from_python() -> None:
     vertex_label = proof.graph.vertex_value(vertex)
     assert vertex_label.program_state.module_state().memory_state() is not None
     frame = vertex_label.program_state.module_state()
-    assert len(frame.registers().concept_values()) == len(frame.mod().concept_registers())
-    assert len(frame.registers().role_values()) == len(frame.mod().role_registers())
+    assert len(frame.registers().values()) == len(frame.mod().registers())
     assert len(proof.deadend_states) == 0
     assert len(proof.open_states) == 0
 
@@ -690,7 +687,7 @@ def test_ground_execution_views_own_their_task_and_program_contexts() -> None:
     assert isinstance(initial.module_state(), policy.ModuleState)
     assert isinstance(initial.module_state().registers(), RegisterValues)
     assert isinstance(initial.module_state().arguments(), CallArguments)
-    assert initial.module_state().arguments().concept_arguments() == []
+    assert initial.module_state().arguments().relation_arguments() == []
     assert initial == duplicate_initial
     assert initial.module_state() == duplicate_initial.module_state()
     assert initial.module_state().registers() == duplicate_initial.module_state().registers()

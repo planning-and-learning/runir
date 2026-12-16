@@ -173,7 +173,7 @@ TEST(RunirTests, PolicyStructuralTerminationDecreaseWithUnchangedReturnIsTermina
     const auto incomplete_result = kr::policy::incomplete_structural_termination(module_);
     const auto result = kr::policy::structural_termination(module_);
     const auto without_incomplete = kr::policy::structural_termination(module_, kr::policy::default_max_features, false);
-    const auto numericals = module_.features<kr::description_logic::NumericalTag>();
+    const auto numericals = module_.features<runir::kr::features::NumericalTag>();
 
     EXPECT_TRUE(result.is_terminating());
     ASSERT_TRUE(result.incomplete_result.has_value());
@@ -219,11 +219,11 @@ TEST(RunirTests, PolicyStructuralTerminationActionRulesUseEffectOverapproximatio
         const auto module_source = [&](bool action_rule)
         {
             return fmt::format(R"(
-(:module (:symbol worker) (:arguments) (:registers (:role selected))
+(:module (:symbol worker) (:arguments) (:registers (:relation selected 2))
   (:entry m0) (:memory m0 m1)
   (:features
     (:relation (:symbol All) (:expression (c_top)))
-    (:relation (:symbol Moves) (:expression (q_role (from to) (r_register selected))))
+    (:relation (:symbol Moves) (:expression (q_input (from to) (register selected))))
     (:numerical (:symbol n) (:expression (n_count (c_atomic_state "ball"))))
   )
   (:rules
@@ -316,14 +316,14 @@ TEST(RunirTests, PolicyStructuralTerminationFindsRegistersInsideQueries)
 {
     const auto domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
     auto repository = std::make_shared<kr::policy::Repository>(domain.repository());
-    for (const auto* expression : { "c_top", "c_register r0" })
+    for (const auto* expression : { "c_top", "register r0" })
     {
         auto source = read_fixture("kr/policy/description_logic/load_dependent.module");
-        const auto position = source.find("(c_register r0)");
+        const auto position = source.find("(register r0)");
         ASSERT_NE(position, std::string::npos);
         source.replace(position,
-                       std::string("(c_register r0)").size(),
-                       std::string("(c_project x (q_project (x) (q_join (q_concept x (c_top)) (q_concept x (") + expression + ")))))");
+                       std::string("(register r0)").size(),
+                       std::string("(q_project (x) (q_project (x) (q_join (q_input (x) (c_top)) (q_input (x) (") + expression + ")))))");
         const auto module_ = kr::policy::parse_module(source, domain.domain(), *repository);
         for (const auto preprocessing : { false, true })
             EXPECT_EQ(kr::policy::structural_termination(module_, kr::policy::default_max_features, preprocessing).is_terminating(),
@@ -369,15 +369,15 @@ TEST(RunirTests, PolicyStructuralTerminationBindingEffectsOverrideImplicitPreser
     const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
     auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
     for (const auto* kind : { "load", "choose" })
-        for (const auto* expression : { "c_top", "c_register selected" })
+        for (const auto* expression : { "c_top", "register selected" })
             for (const auto* effect : { "increases", "decreases", "unchanged" })
             {
                 SCOPED_TRACE(::testing::Message() << kind << ": " << expression << ", " << effect);
-                const auto source = std::string("(:module (:symbol binding) (:arguments) (:registers (:concept selected)) ")
+                const auto source = std::string("(:module (:symbol binding) (:arguments) (:registers (:relation selected 1)) ")
                                     + "(:entry m0) (:memory m0) (:features (:relation (:symbol all) (:expression (c_top))) "
                                     + "(:boolean (:symbol b) (:expression (b_nonempty (c_top)))) " + "(:numerical (:symbol n) (:expression (n_count ("
                                     + expression + "))))) " + "(:rules (:rule (:symbol bind) (:expression (:source-memory m0) (:target-memory m0) (:" + kind
-                                    + " (:conditions (greater_zero n)) (:relation all) (:register (:concept selected)) " + "(:effects (positive b) (" + effect
+                                    + " (:conditions (greater_zero n)) (:relation all) (:register selected) " + "(:effects (positive b) (" + effect
                                     + " n)))))))";
                 const auto module_ = kr::policy::parse_module(source, planning_domain.domain(), *repository);
                 // Counts are bounded on each finite instance, so either unopposed
@@ -533,8 +533,8 @@ TEST(RunirTests, PolicyStructuralTerminationLiftsProjectedComponentsToGlobalAxes
     const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/description_logic/projected_components.module"), planning_task.domain().domain(), *repository);
 
     const auto result = kr::policy::structural_termination(module_);
-    const auto booleans = module_.features<kr::description_logic::BooleanTag>();
-    const auto numericals = module_.features<kr::description_logic::NumericalTag>();
+    const auto booleans = module_.features<runir::kr::features::BooleanTag>();
+    const auto numericals = module_.features<runir::kr::features::NumericalTag>();
 
     ASSERT_FALSE(result.is_terminating());
     ASSERT_TRUE(result.sieve_result.has_value());
@@ -609,7 +609,7 @@ TEST(RunirTests, PolicyStructuralTerminationAppliesFeatureLimitPerResidualCompon
     const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/description_logic/split_features.module"), planning_task.domain().domain(), *repository);
 
     const auto result = kr::policy::structural_termination(module_);
-    const auto numericals = module_.features<kr::description_logic::NumericalTag>();
+    const auto numericals = module_.features<runir::kr::features::NumericalTag>();
 
     EXPECT_FALSE(result.is_terminating());
     EXPECT_EQ(numericals.size(), 15);
@@ -781,7 +781,7 @@ TEST(RunirTests, PolicyStructuralTerminationOneMemoryBooleanOscillatorCounterexa
     const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/description_logic/oscillator.module"), planning_domain.domain(), *repository);
 
     const auto result = kr::policy::structural_termination(module_);
-    const auto booleans = module_.features<kr::description_logic::BooleanTag>();
+    const auto booleans = module_.features<runir::kr::features::BooleanTag>();
     ASSERT_FALSE(result.is_terminating());
     ASSERT_TRUE(result.incomplete_result.has_value());
     EXPECT_EQ(result.incomplete_result.value().status, kr::policy::IncompleteStructuralTerminationStatus::UNKNOWN);
@@ -803,7 +803,7 @@ TEST(RunirTests, PolicyStructuralTerminationOneMemoryNumericalCycleCounterexampl
     const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/description_logic/numerical_cycle.module"), planning_domain.domain(), *repository);
 
     const auto result = kr::policy::structural_termination(module_);
-    const auto numericals = module_.features<kr::description_logic::NumericalTag>();
+    const auto numericals = module_.features<runir::kr::features::NumericalTag>();
     ASSERT_FALSE(result.is_terminating());
     ASSERT_TRUE(result.sieve_result.has_value());
     ASSERT_NE(result.sieve_result.value().counterexample, nullptr);

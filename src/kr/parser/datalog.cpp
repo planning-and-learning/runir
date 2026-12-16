@@ -3,7 +3,8 @@
 
 #include "kr/parser/datalog.hpp"
 
-#include "kr/parser/ext_constructors.hpp"
+#include "kr/relational/adaptors/syntax/ast_builder.hpp"
+#include "runir/kr/features/syntax/arity.hpp"
 #include "kr/parser/resolution.hpp"
 #include "runir/kr/errors.hpp"
 #include "runir/kr/policy/syntax/repository.hpp"
@@ -30,56 +31,27 @@ namespace description_logic = runir::kr::description_logic;
 namespace expression = runir::kr::relational::expression;
 namespace ydl = runir::kr::datalog;
 
-void FeatureResolver::declare(const runir::kr::description_logic::grammar::ast::Identifier& name, std::function<FeatureReference()> parse)
-{
-    if (!m_entries.emplace(name.text, Entry { std::move(parse), std::nullopt, false }).second)
-        m_diagnostics->throw_at(name, DuplicateDefinitionError("feature", name.text));
-}
-
-std::optional<FeatureReference> FeatureResolver::resolve(const runir::kr::description_logic::grammar::ast::Identifier& name)
-{
-    const auto it = m_entries.find(name.text);
-    if (it == m_entries.end())
-        return std::nullopt;
-    auto& entry = it->second;
-    if (entry.value)
-        return entry.value;
-    if (entry.in_progress)
-    {
-        auto cycle = std::string();
-        for (auto i = std::ranges::find(m_stack, name.text); i != m_stack.end(); ++i)
-            cycle += *i + " -> ";
-        m_diagnostics->throw_at(name, InvalidExpressionError("Feature `" + name.text + "` depends on itself: " + cycle + name.text + "."));
-    }
-    entry.in_progress = true;
-    m_stack.push_back(name.text);
-    auto value = entry.parse();
-    m_stack.pop_back();
-    entry.in_progress = false;
-    entry.value = value;
-    return value;
-}
-
 namespace
 {
 
 namespace xast = runir::kr::policy::ast;
-namespace constructors = runir::kr::parser::constructors;
+namespace relational = runir::kr::relational::adaptors;
 
 class ProgramTranslator
 {
 public:
     ProgramTranslator(tyr::formalism::DomainView domain,
-                   description_logic::Repository& repository,
-                   description_logic::Builder& builder,
-                   FeatureResolver& features,
-                   const ext_constructors::ModuleReferences& references,
-                   const urd::Store<urd::map<std::string, size_t>, urd::sorted>& arities,
-                   const urd::Store<urd::set<std::string>, urd::sorted>& weighted,
-                   const ygg::diagnostics::DiagnosticContext& diagnostics) :
+                      const runir::kr::features::Names& names,
+                      runir::kr::features::Repository& repository,
+                      runir::kr::features::LanguageBuilders& builders,
+                      const urd::Store<urd::map<std::string, size_t>, urd::sorted>& arities,
+                      const urd::Store<urd::set<std::string>, urd::sorted>& weighted,
+                      const ygg::diagnostics::DiagnosticContext& diagnostics) :
         m_domain(domain),
-        m_context(repository, builder, diagnostics, &references),
-        m_features(&features)
+        m_names(&names),
+        m_repository(&repository),
+        m_builders(&builders),
+        m_diagnostics(&diagnostics)
     {
         for (const auto& [name, arity] : arities)
         {
@@ -116,14 +88,14 @@ public:
         }
         catch (const std::invalid_argument& error)
         {
-            m_context.diagnostics().throw_at(syntax, InvalidExpressionError(std::string("Datalog rule: ") + error.what()));
+            (*m_diagnostics).throw_at(syntax, InvalidExpressionError(std::string("Datalog rule: ") + error.what()));
         }
     }
 
     /// Per head that a feature reads, a program with that head as its one output, so that reading a head evaluates only
     /// what it depends on; each input slot reads a relational feature over its query, an empty query where the program
     /// does not read it.
-    urd::Store<urd::map<std::string, urd::index<runir::kr::datalog::adaptors::Program>>, urd::sorted> finish(const runir::kr::description_logic::grammar::ast::Identifier& reference,
+    urd::Store<urd::map<std::string, urd::index<runir::kr::datalog::adaptors::Program>>, urd::sorted> finish(const runir::kr::features::ast::Identifier& reference,
                                                                                           const urd::Store<urd::set<std::string>, urd::sorted>& read_heads)
     {
         auto program = std::make_unique<urd::data<ydl::Program>>();
@@ -142,10 +114,10 @@ public:
         }
         catch (const std::invalid_argument& error)
         {
-            m_context.diagnostics().throw_at(reference, InvalidExpressionError(std::string("Datalog program: ") + error.what()));
+            (*m_diagnostics).throw_at(reference, InvalidExpressionError(std::string("Datalog program: ") + error.what()));
         }
-        auto& repository = *m_context.references()->repository;
-        auto& builder = *m_context.references()->builder;
+        auto& repository = *m_repository;
+        auto& builder = m_builders->features;
         auto programs = urd::Store<urd::map<std::string, urd::index<runir::kr::datalog::adaptors::Program>>, urd::sorted>();
         for (const auto& [name, relation] : m_derived)
         {
@@ -160,14 +132,14 @@ public:
                 auto input = m_inputs[slot];
                 if (!evaluator.reads(slot))
                 {
-                    auto empty = constructors::checkout<expression::Query<expression::QueryEmptyTag>>(queries());
+                    auto empty = ygg::formalism::checkout<expression::Query<expression::QueryEmptyTag>>(m_builders->relational);
                     empty->columns = columns(expression::schema_of(expressions().view(input)).size());
-                    input = query(constructors::intern(queries(), *empty).index());
+                    input = query(*empty);
                 }
                 if (expressions().view(input).is_static())
                     data->static_slots.push_back(slot);
                 urd::append(data->inputs,
-                            ext_constructors::intern_relational_feature<runir::kr::features::RelationTag>(expressions().view(input), "", repository, builder));
+                            relational::intern_feature(expressions().view(input), "", repository, builder));
             }
             data->outputs.push_back(relation.value);
             programs.emplace(name, repository.insert(*data, builder).first.index());
@@ -179,24 +151,23 @@ public:
 
 private:
     tyr::formalism::DomainView m_domain;
-    ext_constructors::ConstructorContext m_context;
-    FeatureResolver* m_features;
+    const runir::kr::features::Names* m_names;
+    runir::kr::features::Repository* m_repository;
+    runir::kr::features::LanguageBuilders* m_builders;
+    const ygg::diagnostics::DiagnosticContext* m_diagnostics;
     urd::Store<urd::map<std::string, urd::index<ydl::Relation>>, urd::sorted> m_derived;
-    mutable runir::kr::relational::expression::Builder m_expression_builder;
     urd::Store<urd::sequence<urd::index<expression::Query<>>>> m_inputs;
     urd::Store<urd::map<ygg::uint_t, urd::index<ydl::Relation>>, urd::sorted> m_input_relations;  ///< By input query index.
     urd::Store<urd::map<std::string, ygg::uint_t>, urd::sorted> m_variables;
     urd::Store<urd::sequence<urd::index<ydl::Rule>>> m_rules;
 
-    ydl::Repository& datalog() { return m_context.references()->repository->get<runir::kr::datalog::Repository>(); }
+    ydl::Repository& datalog() { return m_repository->get<runir::kr::datalog::Repository>(); }
 
-    expression::Repository& expressions() const { return m_context.references()->repository->get<expression::Repository>(); }
+    expression::Repository& expressions() const { return m_repository->get<expression::Repository>(); }
 
-    /// Where the input slots' queries are built.
-    ext_constructors::QueryContext queries() const { return ext_constructors::QueryContext(expressions(), m_expression_builder, m_context); }
 
     /// A variable, a number (digits), or an object constant.
-    ydl::Term term(const runir::kr::description_logic::grammar::ast::Identifier& name)
+    ydl::Term term(const runir::kr::features::ast::Identifier& name)
     {
         if (name.text.starts_with('?'))
             return ydl::Term::variable(m_variables.try_emplace(name.text, ygg::to_uint_t(m_variables.size())).first->second);
@@ -206,13 +177,13 @@ private:
             auto value = ygg::uint_t { 0 };
             const auto [end, error] = std::from_chars(text.begin(), text.end(), value);
             if (error != std::errc() || end != text.end() || value == ydl::Arithmetic::infinity)
-                m_context.diagnostics().throw_at(name, InvalidExpressionError("The number " + name.text + " is too large."));
+                (*m_diagnostics).throw_at(name, InvalidExpressionError("The number " + name.text + " is too large."));
             return ydl::Term::constant(value);
         }
-        return ydl::Term::constant(require_object(m_domain, name, m_context.diagnostics()).index().value);
+        return ydl::Term::constant(require_object(m_domain, name, (*m_diagnostics)).index().value);
     }
 
-    ydl::AtomView atom(const runir::kr::description_logic::grammar::ast::Identifier& name, const urd::Store<urd::sequence<runir::kr::description_logic::grammar::ast::Identifier>>& terms, urd::index<ydl::Relation> relation)
+    ydl::AtomView atom(const runir::kr::features::ast::Identifier& name, const urd::Store<urd::sequence<runir::kr::features::ast::Identifier>>& terms, urd::index<ydl::Relation> relation)
     {
         auto data = std::make_unique<urd::data<ydl::Atom>>();
         data->relation = relation;
@@ -224,30 +195,30 @@ private:
         }
         catch (const std::invalid_argument&)
         {
-            m_context.diagnostics().throw_at(name, ArityMismatchError(name.text, datalog().view(relation).arity(), terms.size()));
+            (*m_diagnostics).throw_at(name, ArityMismatchError(name.text, datalog().view(relation).arity(), terms.size()));
         }
     }
 
-    urd::index<ydl::Relation> head_relation(const runir::kr::description_logic::grammar::ast::Identifier& name)
+    urd::index<ydl::Relation> head_relation(const runir::kr::features::ast::Identifier& name)
     {
         const auto it = m_derived.find(name.text);
         if (it == m_derived.end())
-            m_context.diagnostics().throw_at(name, InvalidExpressionError("Not a Datalog head: " + name.text));
+            (*m_diagnostics).throw_at(name, InvalidExpressionError("Not a Datalog head: " + name.text));
         return it->second;
     }
 
     /// The columns _0, ..., _{arity - 1} of an input query, read positionally.
     [[nodiscard]] urd::Store<urd::sequence<urd::child<expression::QueryColumn, expression::Repository>>> columns(size_t arity) const
     {
-        auto names = urd::Store<urd::sequence<runir::kr::description_logic::grammar::ast::Identifier>>(arity);
+        auto names = urd::Store<urd::sequence<runir::kr::features::ast::Identifier>>(arity);
         for (size_t i = 0; i < arity; ++i)
             names[i].text = "_" + std::to_string(i);
-        return constructors::parse_columns(names, queries());
+        return relational::build_columns(names, expressions(), m_builders->relational);
     }
 
     template<typename Tag>
-    [[nodiscard]] urd::index<expression::Query<>> query(urd::index<expression::Query<Tag>> index) const
-    { return constructors::intern_query(queries(), index).index(); }
+    [[nodiscard]] urd::index<expression::Query<>> query(urd::builder<expression::Query<Tag>, expression::Repository>& data) const
+    { return relational::intern_query(data, expressions(), m_builders->relational).index(); }
 
     /// The input relation of an input query, a new input slot for a new query.
     urd::index<ydl::Relation> input(urd::index<expression::Query<>> query, const std::string& name)
@@ -267,74 +238,54 @@ private:
     }
 
     /// A predicate's atoms in the state, or in the goal's positive or negative literals.
-    urd::index<ydl::Relation> predicate(const runir::kr::description_logic::grammar::ast::Identifier& name, size_t arity, bool goal, bool polarity = true)
+    urd::index<ydl::Relation> predicate(const runir::kr::features::ast::Identifier& name, size_t arity, bool goal, bool polarity = true)
     {
         const auto make = [&]<typename T>(T, auto predicate) -> urd::index<expression::Query<>>
         {
             if (goal)
             {
-                auto data = constructors::checkout<expression::Query<expression::AtomicGoalTag<T>>>(queries());
-                constructors::take(data->predicate, predicate);
+                auto data = ygg::formalism::checkout<expression::Query<expression::AtomicGoalTag<T>>>(m_builders->relational);
+                urd::assign(data->predicate, predicate);
                 data->polarity = polarity;
                 data->columns = columns(arity);
-                return query(constructors::intern(queries(), *data).index());
+                return query(*data);
             }
-            auto data = constructors::checkout<expression::Query<expression::AtomicStateTag<T>>>(queries());
-            constructors::take(data->predicate, predicate);
+            auto data = ygg::formalism::checkout<expression::Query<expression::AtomicStateTag<T>>>(m_builders->relational);
+            urd::assign(data->predicate, predicate);
             data->columns = columns(arity);
-            return query(constructors::intern(queries(), *data).index());
+            return query(*data);
         };
-        const auto index = runir::kr::parser::resolve_predicate(m_domain, name, arity, goal ? "goal atom" : "atom", m_context.diagnostics(), make);
+        const auto index = runir::kr::parser::resolve_predicate(m_domain, name, arity, goal ? "goal atom" : "atom", (*m_diagnostics), make);
         return input(index, (goal ? (polarity ? "goal " : "goal not ") : "") + name.text);
     }
 
-    /// A concept or role register or argument of the module, as the constructor that reads it.
-    [[nodiscard]] std::optional<FeatureReference> module_reference(const runir::kr::description_logic::grammar::ast::Identifier& name) const
+    /// A named feature, register or argument, as its feature.
+    [[nodiscard]] std::optional<FeatureReference> named(const runir::kr::features::ast::Identifier& name) const
     {
-        const auto& references = *m_context.references();
-        const auto find = [&](const auto& table) -> std::optional<std::decay_t<decltype(table.by_name.begin()->second)>>
+        if (const auto it = m_names->features.find(name.text); it != m_names->features.end())
+            return it->second;
+        auto result = std::optional<FeatureReference> {};
+        const auto find = [&](const auto& declarations)
         {
-            const auto it = table.by_name.find(name.text);
-            return it == table.by_name.end() ? std::nullopt : std::optional(it->second);
+            for (const auto& declaration : declarations)
+                if (!result && declaration.name == name.text)
+                    result = declaration.feature;
         };
-        // The DL input bound to the register or argument.
-        const auto reading = [&]<typename Category>(auto reference) -> FeatureReference
-        { return ext_constructors::bind_input<Category>(reference, references, m_context).index(); };
-        if (const auto r = find(references.concept_registers))
-            return reading.template operator()<description_logic::ConceptTag>(*r);
-        if (const auto r = find(references.role_registers))
-            return reading.template operator()<description_logic::RoleTag>(*r);
-        if (const auto r = find(references.concept_arguments))
-            return reading.template operator()<description_logic::ConceptTag>(*r);
-        if (const auto r = find(references.role_arguments))
-            return reading.template operator()<description_logic::RoleTag>(*r);
-        if (const auto r = find(references.boolean_arguments))
-            return ext_constructors::intern_indexical_feature<description_logic::BooleanTag>(*r, references);
-        if (const auto r = find(references.numerical_arguments))
-            return ext_constructors::intern_indexical_feature<description_logic::NumericalTag>(*r, references);
-        return std::nullopt;
+        find(m_names->registers);
+        find(m_names->relation_arguments);
+        find(m_names->boolean_arguments);
+        find(m_names->numerical_arguments);
+        return result;
     }
 
     /// The relation of a body atom: a head, a feature, a register or argument of the module, or a domain predicate.
-    urd::index<ydl::Relation> body_relation(const runir::kr::description_logic::grammar::ast::Identifier& name, size_t arity)
+    urd::index<ydl::Relation> body_relation(const runir::kr::features::ast::Identifier& name, size_t arity)
     {
         if (const auto it = m_derived.find(name.text); it != m_derived.end())
             return it->second;
-        auto feature = m_features->resolve(name);
-        if (!feature)
-            feature = module_reference(name);
-        if (feature)
+        if (const auto feature = named(name))
         {
-            auto& repository = *m_context.references()->repository;
-            auto& builder = *m_context.references()->builder;
-            // An input of Tag bound to `feature`, of `arity` columns.
-            const auto bound = [&]<typename Tag, typename FeatureTag>(Tag, urd::index<runir::kr::features::Feature<FeatureTag>> feature, size_t arity)
-            {
-                auto data = constructors::checkout<expression::Query<Tag>>(queries());
-                data->feature = expression::InputIdentifier<Tag>(feature.value);
-                data->columns = columns(arity);
-                return query(constructors::intern(queries(), *data).index());
-            };
+            auto& repository = *m_repository;
             // A feature that reads the program's heads cannot be read by its rules.
             const auto reads_heads = [&]<typename FeatureTag>(urd::index<runir::kr::features::Feature<FeatureTag>> feature)
             {
@@ -342,56 +293,24 @@ private:
                                   { return std::same_as<typename Concrete::value_type, runir::kr::datalog::adaptors::ConcreteFeature<FeatureTag>>; },
                                   repository.view(feature).variant());
             };
+            // An input bound to the feature: a relation in as many columns as its arity, a Boolean in none, a number
+            // in one.
             const auto index = std::visit(
-                [&]<typename T>(urd::index<T> resolved) -> urd::index<expression::Query<>>
+                [&]<runir::kr::features::FeatureTag Category>(urd::index<runir::kr::features::Feature<Category>> resolved) -> urd::index<expression::Query<>>
                 {
-                    if constexpr (std::same_as<T, description_logic::Constructor<description_logic::ConceptTag>>)
-                        return bound(expression::QueryConceptTag {},
-                                     ext_constructors::intern_feature<runir::kr::features::RelationTag>(resolved, "", repository, builder).index(),
-                                     1);
-                    else if constexpr (std::same_as<T, description_logic::Constructor<description_logic::RoleTag>>)
-                        return bound(expression::QueryRoleTag {},
-                                     ext_constructors::intern_feature<runir::kr::features::RelationTag>(resolved, "", repository, builder).index(),
-                                     2);
-                    else if constexpr (std::same_as<T, runir::kr::features::Feature<description_logic::BooleanTag>>)
-                    {
-                        if (reads_heads(resolved))
-                            m_context.diagnostics().throw_at(
-                                name,
-                                InvalidExpressionError("A Datalog rule reads " + name.text + ", a feature that reads the program's heads; define it as a rule."));
-                        return bound(expression::QueryBooleanTag {}, resolved, 0);
-                    }
-                    else if constexpr (std::same_as<T, runir::kr::features::Feature<description_logic::NumericalTag>>)
-                    {
-                        if (reads_heads(resolved))
-                            m_context.diagnostics().throw_at(
-                                name,
-                                InvalidExpressionError("A Datalog rule reads " + name.text + ", a feature that reads the program's heads; define it as a rule."));
-                        return bound(expression::QueryNumericalTag {}, resolved, 1);
-                    }
-                    else
-                    {
-                        // A relational feature's query is read as it is; other features (Datalog heads) read the
-                        // program's heads.
-                        if constexpr (std::same_as<T, runir::kr::features::Feature<runir::kr::features::RelationTag>>)
-                        {
-                            const auto relational = std::visit(
-                                []<typename Concrete>(Concrete concrete) -> std::optional<urd::index<expression::Query<>>>
-                                {
-                                    if constexpr (std::same_as<typename Concrete::value_type,
-                                                               runir::kr::relational::adaptors::ConcreteFeature<runir::kr::features::RelationTag>>)
-                                        return concrete.query().index();
-                                    else
-                                        return std::nullopt;
-                                },
-                                repository.view(resolved).variant());
-                            if (relational)
-                                return *relational;
-                        }
-                        m_context.diagnostics().throw_at(
+                    if (reads_heads(resolved))
+                        (*m_diagnostics).throw_at(
                             name,
                             InvalidExpressionError("A Datalog rule reads " + name.text + ", a feature that reads the program's heads; define it as a rule."));
-                    }
+                    std::size_t arity = 0;
+                    if constexpr (std::same_as<Category, runir::kr::features::RelationTag>)
+                        arity = runir::kr::features::arity(repository.view(resolved));
+                    else if constexpr (std::same_as<Category, runir::kr::features::NumericalTag>)
+                        arity = 1;
+                    auto data = ygg::formalism::checkout<expression::Query<expression::InputTag<Category>>>(m_builders->relational);
+                    data->feature = runir::kr::features::InputIdentifier<Category>(resolved.value);
+                    data->columns = columns(arity);
+                    return query(*data);
                 },
                 *feature);
             return input(index, name.text);
@@ -467,7 +386,7 @@ private:
     {
         using Function = xast::DatalogAggregateFunction;
         if ((syntax.function == Function::COUNT) == syntax.value.has_value())
-            m_context.diagnostics().throw_at(syntax,
+            (*m_diagnostics).throw_at(syntax,
                                              InvalidExpressionError("Expected an aggregate: (count ?n (literal...)) or (sum|min|max ?n ?value (literal...))."));
         auto data = std::make_unique<urd::data<ydl::Aggregate>>();
         data->function = syntax.function == Function::COUNT ? ydl::AggregateFunction::COUNT :
@@ -485,7 +404,7 @@ private:
         }
         catch (const std::invalid_argument& error)
         {
-            m_context.diagnostics().throw_at(syntax, InvalidExpressionError(std::string("Datalog aggregate: ") + error.what()));
+            (*m_diagnostics).throw_at(syntax, InvalidExpressionError(std::string("Datalog aggregate: ") + error.what()));
         }
     }
 };
@@ -495,18 +414,10 @@ private:
 DatalogSection::DatalogSection(const DatalogRules* rules,
                                urd::Store<urd::set<std::string>, urd::sorted> read_heads,
                                tyr::formalism::DomainView domain,
-                               runir::kr::description_logic::Repository& repository,
-                               runir::kr::description_logic::Builder& builder,
-                               FeatureResolver& features,
-                               const ext_constructors::ModuleReferences& references,
                                const ygg::diagnostics::DiagnosticContext& diagnostics) :
     m_rules(rules),
     m_read_heads(std::move(read_heads)),
     m_domain(domain),
-    m_repository(&repository),
-    m_builder(&builder),
-    m_features(&features),
-    m_references(&references),
     m_diagnostics(&diagnostics)
 {
     if (!rules)
@@ -531,39 +442,68 @@ DatalogSection::DatalogSection(const DatalogRules* rules,
             m_weighted.insert(name);
 }
 
-void DatalogSection::build(const runir::kr::description_logic::grammar::ast::Identifier& reference)
+urd::Store<urd::set<std::string>, urd::sorted> DatalogSection::read_names() const
 {
-    m_building = true;
-    auto builder = ProgramTranslator(m_domain, *m_repository, *m_builder, *m_features, *m_references, m_arities, m_weighted, *m_diagnostics);
+    auto result = urd::Store<urd::set<std::string>, urd::sorted>();
+    if (!m_rules)
+        return result;
+    const auto add = [&](const runir::kr::features::ast::Identifier& name)
+    {
+        if (!m_arities.contains(name.text))
+            result.insert(name.text);
+    };
+    const auto add_condition = [&](const runir::kr::policy::ast::DatalogCondition& condition)
+    {
+        boost::apply_visitor(
+            [&]<typename T>(const T& node)
+            {
+                if constexpr (std::same_as<T, runir::kr::policy::ast::DatalogAtom>)
+                    add(node.relation);
+                else if constexpr (std::same_as<T, runir::kr::policy::ast::DatalogNegation>)
+                    add(node.atom.relation);
+            },
+            condition);
+    };
     for (const auto& rule : *m_rules)
-        builder.add_rule(rule);
-    m_programs = builder.finish(reference, m_read_heads);
-    m_built = true;
-    for (const auto& [name, arity] : m_arities)
-        m_heads.emplace(name, builder.derived(name));
-    m_building = false;
+        for (const auto& literal : rule.body)
+            boost::apply_visitor(
+                [&]<typename T>(const T& node)
+                {
+                    if constexpr (std::same_as<T, runir::kr::policy::ast::DatalogAggregate>)
+                    {
+                        for (const auto& condition : node.body)
+                            add_condition(condition);
+                    }
+                    else
+                        add_condition(node);
+                },
+                literal);
+    return result;
 }
 
-std::optional<HeadReference> DatalogSection::head(const runir::kr::description_logic::grammar::ast::Identifier& name)
+void DatalogSection::build(const runir::kr::features::Names& names,
+                           runir::kr::features::Repository& repository,
+                           runir::kr::features::LanguageBuilders& builders,
+                           const runir::kr::features::ast::Identifier& reference)
+{
+    if (!m_rules)
+        return;
+    auto translator = ProgramTranslator(m_domain, names, repository, builders, m_arities, m_weighted, *m_diagnostics);
+    for (const auto& rule : *m_rules)
+        translator.add_rule(rule);
+    m_programs = translator.finish(reference, m_read_heads);
+    for (const auto& [name, arity] : m_arities)
+        m_heads.emplace(name, translator.derived(name));
+}
+
+std::optional<HeadReference> DatalogSection::head(const runir::kr::features::ast::Identifier& name) const
 {
     if (!m_arities.contains(name.text))
         return std::nullopt;
-    if (m_building)
-        m_diagnostics->throw_at(
-            name,
-            InvalidExpressionError("Head " + name.text + ": a Datalog rule reads a feature that reads the program's heads; define that feature as a rule."));
-    if (!m_built)
-        build(name);
     const auto program = m_programs.find(name.text);
     if (program == m_programs.end())
         throw std::logic_error("Head " + name.text + ": the head was not found among the heads that features read.");
     return HeadReference { program->second, m_heads.at(name.text) };
-}
-
-void DatalogSection::validate(const runir::kr::description_logic::grammar::ast::Identifier& reference)
-{
-    if (m_rules && !m_built)
-        build(reference);
 }
 
 }  // namespace runir::kr::parser::datalog

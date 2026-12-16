@@ -14,7 +14,7 @@ namespace runir::kr::description_logic
 void bind_denotation_serialization()
 {
     using DenotationViews =
-        boost::mp11::mp_append<boost::mp11::mp_transform<runir::kr::description_logic::semantics::DenotationView, runir::kr::description_logic::ValueCategoryTags>,
+        boost::mp11::mp_append<boost::mp11::mp_transform<runir::kr::description_logic::semantics::DenotationView, runir::kr::features::ValueCategoryTags>,
                                boost::mp11::mp_list<runir::kr::description_logic::semantics::RegisterValuesView, runir::kr::description_logic::semantics::CallArgumentsView>>;
     ygg::python::bind_serialization(DenotationViews {});
 }

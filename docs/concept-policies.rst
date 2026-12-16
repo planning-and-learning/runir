@@ -33,22 +33,28 @@ Here ``carried`` is a relation feature of arity 1 (a concept) and ``carried_coun
 
 - ``belongs`` and ``not-belongs`` test membership in the source configuration; ``enter`` and ``exit`` test a change
   of membership across the transition.
-- A subject can also be a loaded concept register: ``(belongs (:register (:concept selected)) (:relation carried))``.
+- A subject can also be a loaded register of arity 1: ``(belongs (:register selected) (:relation carried))``.
   Every direct indexical test on an unset register is false, including ``not-belongs``; inside DL expressions an
   unset register denotes the empty set.
 - On each admitted concept-rule transition at least one original action argument must enter a declared concept, also
   when ``:xeffects`` is empty.
 
-A Load branches over the elements of a concept or role and assigns the chosen value to a register. It can constrain
-the resulting feature change:
+A module declares its registers and call arguments by category, a relation one with its arity:
+``(:registers (:relation selected 1))`` and ``(:arguments (:relation X 1) (:boolean b) (:numerical n))``. Features
+read them as ``(register selected)`` and ``(argument X)``. A register holds one tuple of its arity or none (unset);
+read as a feature, it is a relation with at most one tuple. A register of arity 0 holds the empty tuple or nothing. A
+call passes as many arguments of each category as its callee declares, relations of the same arities.
+
+A Load branches over the tuples of a relation feature and assigns the chosen tuple to a register of the feature's
+arity. It can constrain the resulting feature change:
 
 .. code:: lisp
 
    (:load (:conditions) (:relation candidates)
-     (:register (:concept selected))
+     (:register selected)
      (:effects (increases selected_count)))
 
-Role Loads use ``(:relation feature)`` and ``(:register (:role register))``. Load effects compare the source and target
+Load effects compare the source and target
 register assignments in the same planning state; concept-rule effects compare the source and target planning states
 with unchanged registers. Missing or empty ``:effects`` constrain nothing. A Load from an empty denotation has no
 successor, as everywhere in the policy language; rejected action candidates contribute no successor either.

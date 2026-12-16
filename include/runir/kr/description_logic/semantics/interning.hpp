@@ -15,7 +15,7 @@ namespace runir::kr::description_logic::semantics
 
 /// `destination` holding `source` (a denotation or a builder's view of one): a concept's or role's words copied into
 /// its own (its buffer kept; `storage` holds no words of it).
-template<ValueCategoryTag Category, typename Source>
+template<runir::kr::features::ValueCategoryTag Category, typename Source>
     requires DenotationViewConcept<Source, Category>
 DenotationBuilder<Category>& assign(DenotationBuilder<Category>& destination, Source source, RecordStorage& /*storage*/)
 {

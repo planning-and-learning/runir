@@ -67,7 +67,7 @@ ProgramStateView<Kind> SuccessorExpander<Kind, ExecutionStorage, Mode>::material
 template<tyr::TaskKind Kind, ExecutionStorageConcept<Kind> ExecutionStorage, runir::kr::features::EvaluationModeTag Mode>
 template<urd::ViewOf<ProgramState<Kind>> S, typename Emit, policy::StopConcept Stop>
     requires policy::EmitConcept<Emit, policy::ProgramStep<Kind, StorageStoredState<ExecutionStorage>>>
-             && policy::EmitConcept<Emit, detail::Choice<runir::kr::description_logic::ConceptTag>> && policy::EmitConcept<Emit, detail::Choice<runir::kr::description_logic::RoleTag>>
+             && policy::EmitConcept<Emit, detail::Choice>
 bool SuccessorExpander<Kind, ExecutionStorage, Mode>::for_each_successor(S state,
                                                                                      ProgramSearchStatistics& statistics,
                                                                                      const Emit& emit,
@@ -96,9 +96,9 @@ bool SuccessorExpander<Kind, ExecutionStorage, Mode>::for_each_successor(S state
 }
 
 template<tyr::TaskKind Kind, ExecutionStorageConcept<Kind> ExecutionStorage, runir::kr::features::EvaluationModeTag Mode>
-template<runir::kr::description_logic::ValueCategoryTag Category, urd::ViewOf<ProgramState<Kind>> S>
+template<urd::ViewOf<ProgramState<Kind>> S>
 auto SuccessorExpander<Kind, ExecutionStorage, Mode>::apply_choice(S state,
-                                                                               const detail::Choice<Category>& choice,
+                                                                               const detail::Choice& choice,
                                                                                ProgramSearchStatistics& statistics) -> Step
 {
     validate_source(state);

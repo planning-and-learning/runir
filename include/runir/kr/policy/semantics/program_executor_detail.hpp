@@ -464,7 +464,7 @@ policy::ProofStatus depth_first_search(SuccessorExpander<Kind, ExecutionStorage,
     auto stack = urd::Store<urd::sequence<Frame>> {};
     // Each successor with its retained state (StateMemorization::ALL).
     auto successors = urd::Store<urd::sequence<std::pair<Step, std::optional<ProgramStateView<Kind>>>>> {};
-    auto choices = urd::Store<urd::sequence<std::variant<Choice<runir::kr::description_logic::ConceptTag>, Choice<runir::kr::description_logic::RoleTag>>>> {};
+    auto choices = urd::Store<urd::sequence<Choice>> {};
     auto status = policy::ProofStatus::SUCCESS;
     auto first_failure = PathPtr {};
     auto next = PathPtr {};
@@ -671,17 +671,12 @@ policy::ProofStatus depth_first_search(SuccessorExpander<Kind, ExecutionStorage,
         {
             auto step = std::optional<Step> {};
             std::size_t choice_width = 0;
-            std::visit(
-                [&](auto& choice)
-                {
-                    if (!choice.exhausted())
-                    {
-                        choice_width = choice.count();
-                        step = expander.apply_choice(state, choice, statistics);
-                        choice.advance();
-                    }
-                },
-                choices.back());
+            if (auto& choice = choices.back(); !choice.exhausted())
+            {
+                choice_width = choice.count();
+                step = expander.apply_choice(state, choice, statistics);
+                choice.advance();
+            }
             if (!step)
             {
                 frame.succeeded = false;

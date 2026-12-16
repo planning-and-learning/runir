@@ -2,7 +2,7 @@
     (:symbol role_load_dependent)
     (:arguments)
     (:registers
-        (:role r0)
+        (:relation r0 2)
     )
     (:entry m0)
     (:memory m0 m1)
@@ -16,7 +16,7 @@
             (:expression
                 (n_count
                     (c_some
-                        (r_register r0)
+                        (register r0)
                         (c_top)
                     )
                 )
@@ -32,9 +32,7 @@
                 (:load
                     (:conditions)
                     (:relation At)
-                    (:register
-                        (:role r0)
-                    )
+                    (:register r0)
                 )
             )
         )

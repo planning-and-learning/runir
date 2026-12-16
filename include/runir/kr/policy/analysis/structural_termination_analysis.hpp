@@ -80,21 +80,21 @@ struct RuleProfile
     template<typename FeatureTag, typename ObservationTag>
     auto& effects() noexcept
     {
-        if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::BooleanTag> && std::same_as<ObservationTag, Positive>)
+        if constexpr (std::same_as<FeatureTag, runir::kr::features::BooleanTag> && std::same_as<ObservationTag, Positive>)
             return boolean_positive_effects;
-        else if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::BooleanTag> && std::same_as<ObservationTag, Negative>)
+        else if constexpr (std::same_as<FeatureTag, runir::kr::features::BooleanTag> && std::same_as<ObservationTag, Negative>)
             return boolean_negative_effects;
-        else if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::BooleanTag> && std::same_as<ObservationTag, Unchanged>)
+        else if constexpr (std::same_as<FeatureTag, runir::kr::features::BooleanTag> && std::same_as<ObservationTag, Unchanged>)
             return boolean_unchanged_effects;
-        else if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::BooleanTag> && std::same_as<ObservationTag, Unconstrained>)
+        else if constexpr (std::same_as<FeatureTag, runir::kr::features::BooleanTag> && std::same_as<ObservationTag, Unconstrained>)
             return boolean_unconstrained_effects;
-        else if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::NumericalTag> && std::same_as<ObservationTag, Increases>)
+        else if constexpr (std::same_as<FeatureTag, runir::kr::features::NumericalTag> && std::same_as<ObservationTag, Increases>)
             return numerical_increase_effects;
-        else if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::NumericalTag> && std::same_as<ObservationTag, Decreases>)
+        else if constexpr (std::same_as<FeatureTag, runir::kr::features::NumericalTag> && std::same_as<ObservationTag, Decreases>)
             return numerical_decrease_effects;
-        else if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::NumericalTag> && std::same_as<ObservationTag, Unchanged>)
+        else if constexpr (std::same_as<FeatureTag, runir::kr::features::NumericalTag> && std::same_as<ObservationTag, Unchanged>)
             return numerical_unchanged_effects;
-        else if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::NumericalTag> && std::same_as<ObservationTag, Unconstrained>)
+        else if constexpr (std::same_as<FeatureTag, runir::kr::features::NumericalTag> && std::same_as<ObservationTag, Unconstrained>)
             return numerical_unconstrained_effects;
         else
             static_assert(false, "unhandled effect feature or observation tag");

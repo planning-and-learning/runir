@@ -5,6 +5,7 @@
 #define RUNIR_KR_FEATURES_DECLARATIONS_HPP_
 
 #include "runir/kr/description_logic/declarations.hpp"
+#include "runir/kr/features/categories.hpp"
 
 #include <boost/mp11.hpp>
 #include <concepts>
@@ -18,26 +19,10 @@
 namespace runir::kr::features
 {
 
-/// The category of sets of object tuples of one arity: a DL concept's value (arity 1), a role's (arity 2), a query's
-/// or a Datalog head's (its columns). The arity is a feature's, not the category's.
-struct RelationTag
-{
-    static constexpr auto name = "Relation";
-    static constexpr auto keyword = "relation";
-};
-
-/// The categories of features. They are semantic categories, the same in every feature language.
-template<typename T>
-concept FeatureTag = std::same_as<T, RelationTag> || std::same_as<T, runir::kr::description_logic::BooleanTag>
-                     || std::same_as<T, runir::kr::description_logic::NumericalTag>;
-
-/// The feature categories a policy names features of.
-using FeatureCategories = boost::mp11::mp_list<RelationTag, runir::kr::description_logic::BooleanTag, runir::kr::description_logic::NumericalTag>;
-
 /// The feature category of a DL category (a concept or a role is a set of object tuples, of arity 1 or 2), or of a
 /// feature category (itself).
 template<typename Category>
-    requires(runir::kr::description_logic::ValueCategoryTag<Category> || FeatureTag<Category>)
+    requires(runir::kr::features::ValueCategoryTag<Category> || FeatureTag<Category>)
 using feature_category_t = std::conditional_t<std::same_as<Category, runir::kr::description_logic::ConceptTag> || std::same_as<Category, runir::kr::description_logic::RoleTag>,
                                               RelationTag,
                                               Category>;
@@ -71,10 +56,29 @@ struct Feature
 template<FeatureTag Category>
 struct InputSlot
 {
+    static constexpr std::string_view name = urd::joined_name<"InputSlot", Category::name>;
 };
 
 template<FeatureTag Category>
 using InputIdentifier = urd::index<InputSlot<Category>>;
+
+/// Register and argument positions, which register values and call arguments are indexed by. A register holds a tuple of
+/// objects (a relation's element); an argument is a feature value of its category.
+struct RegisterSlot
+{
+    static constexpr std::string_view name = "RegisterSlot";
+};
+
+template<FeatureTag Category>
+struct ArgumentSlot
+{
+    static constexpr std::string_view name = urd::joined_name<"ArgumentSlot", Category::name>;
+};
+
+using RegisterIdentifier = urd::index<RegisterSlot>;
+
+template<FeatureTag Category>
+using ArgumentIdentifier = urd::index<ArgumentSlot<Category>>;
 
 /// The features: Feature<C> and every language's concrete features, over the language repositories (nested), which keep
 /// a pointer back to it (syntax/repository.hpp). What policies and classifiers read.
@@ -84,7 +88,24 @@ using RepositoryPtr = std::shared_ptr<Repository>;
 
 }  // namespace runir::kr::features
 
-/// Input identifiers are positions, not references to stored records: a view reads them as they are.
+/// Input, register and argument identifiers are positions, not references to stored records: a view reads them as they are.
+template<>
+struct urd::resolution<urd::index<runir::kr::features::RegisterSlot>> : urd::resolution<std::size_t>
+{
+    template<typename C>
+    static const urd::index<runir::kr::features::RegisterSlot>& of(const urd::index<runir::kr::features::RegisterSlot>& at, const C& /*context*/) noexcept
+    { return at; }  // NOLINT(bugprone-return-const-ref-from-parameter): the member lives in the record
+};
+
+template<runir::kr::features::FeatureTag Category>
+struct urd::resolution<urd::index<runir::kr::features::ArgumentSlot<Category>>> : urd::resolution<std::size_t>
+{
+    template<typename C>
+    static const urd::index<runir::kr::features::ArgumentSlot<Category>>& of(const urd::index<runir::kr::features::ArgumentSlot<Category>>& at,
+                                                                             const C& /*context*/) noexcept
+    { return at; }  // NOLINT(bugprone-return-const-ref-from-parameter): the member lives in the record
+};
+
 template<runir::kr::features::FeatureTag Category>
 struct urd::resolution<urd::index<runir::kr::features::InputSlot<Category>>> : urd::resolution<std::size_t>
 {

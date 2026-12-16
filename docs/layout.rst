@@ -193,7 +193,7 @@ Headers
        │   │   └── ast/                the module and program syntax tree
        │   ├── semantics/              executions and the executor, the successor expander, proof graphs, the transition
        │   │                           context
-       │   ├── optimization/           the queries of a program, replanned
+       │   ├── optimization/           records rewritten bottom-up (replanning a feature's queries)
        │   └── analysis/               structural termination
        └── classifier/                 classifiers (records of the policy repository)
            ├── syntax/                 records, parser and factory

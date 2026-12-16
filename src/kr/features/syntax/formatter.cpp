@@ -35,55 +35,14 @@ namespace
 template<runir::kr::features::FeatureTag FeatureTag, typename C>
 std::string expression_text(const urd::index_view<runir::kr::features::Feature<FeatureTag>, C>& feature);
 
-/// A DL concept or role input bound to an anonymous relational feature over a projection, as it is written: (c_project x Q)
-/// or (r_project x y Q); none for another feature.
-template<runir::kr::description_logic::CategoryTag Category, typename C>
-std::optional<std::string> projection_text(const urd::index_view<runir::kr::features::Feature<runir::kr::features::feature_category_t<Category>>, C>& feature)
-{
-    if constexpr (runir::kr::description_logic::ConceptOrRoleTag<Category>)
-    {
-        if (!std::string_view(feature.symbol()).empty())
-            return std::nullopt;
-        return std::visit(
-            [&]<typename Concrete>(Concrete concrete) -> std::optional<std::string>
-            {
-                if constexpr (std::same_as<typename Concrete::value_type, runir::kr::relational::adaptors::ConcreteFeature<runir::kr::features::RelationTag>>)
-                    return std::visit(
-                        [&]<typename Query>(Query query) -> std::optional<std::string>
-                        {
-                            if constexpr (std::same_as<urd::view_kind_t<Query>,
-                                                       runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryProjectTag>>)
-                                return fmt::format("({} {} {})",
-                                                   std::same_as<Category, runir::kr::description_logic::ConceptTag>
-                                                       ? runir::kr::relational::expression::ConceptProjectSyntaxTag::keyword
-                                                       : runir::kr::relational::expression::RoleProjectSyntaxTag::keyword,
-                                                   fmt::join(query.columns(), " "),
-                                                   query.operand());
-                            else
-                                return std::nullopt;
-                        },
-                        concrete.query().variant());
-                else
-                    return std::nullopt;
-            },
-            feature.variant());
-    }
-    else
-        return std::nullopt;
-}
-
-/// Prints a DL input of `Category` as the feature of `repository` it is bound to (expression_text; a projection as it is
-/// written).
+/// Prints a DL input of `Category` as the feature of `repository` it is bound to (expression_text).
 template<runir::kr::description_logic::CategoryTag Category, typename C>
 typename runir::kr::description_logic::scoped_input_printer<Category>::Print bound_feature_printer(const C& repository)
 {
     return [&repository](runir::kr::description_logic::InputIdentifier<Category> identifier) -> std::string
     {
         using FeatureTag = runir::kr::features::feature_category_t<Category>;
-        const auto feature = repository.view(urd::index<runir::kr::features::Feature<FeatureTag>>(identifier.value));
-        if (auto projection = projection_text<Category>(feature))
-            return std::move(*projection);
-        return expression_text(feature);
+        return expression_text(repository.view(urd::index<runir::kr::features::Feature<FeatureTag>>(identifier.value)));
     };
 }
 
@@ -100,14 +59,12 @@ typename runir::kr::relational::expression::scoped_input_printer<Tag>::Print bou
 template<typename C, typename Print>
 std::string with_bound_inputs(const C& repository, Print&& print)
 {
-    const auto query_concepts = runir::kr::relational::expression::scoped_input_printer<runir::kr::relational::expression::QueryConceptTag>(
-        bound_query_input_printer<runir::kr::relational::expression::QueryConceptTag>(repository));
-    const auto query_roles = runir::kr::relational::expression::scoped_input_printer<runir::kr::relational::expression::QueryRoleTag>(
-        bound_query_input_printer<runir::kr::relational::expression::QueryRoleTag>(repository));
-    const auto query_booleans = runir::kr::relational::expression::scoped_input_printer<runir::kr::relational::expression::QueryBooleanTag>(
-        bound_query_input_printer<runir::kr::relational::expression::QueryBooleanTag>(repository));
-    const auto query_numericals = runir::kr::relational::expression::scoped_input_printer<runir::kr::relational::expression::QueryNumericalTag>(
-        bound_query_input_printer<runir::kr::relational::expression::QueryNumericalTag>(repository));
+    const auto query_relations = runir::kr::relational::expression::scoped_input_printer<runir::kr::relational::expression::InputTag<runir::kr::features::RelationTag>>(
+        bound_query_input_printer<runir::kr::relational::expression::InputTag<runir::kr::features::RelationTag>>(repository));
+    const auto query_booleans = runir::kr::relational::expression::scoped_input_printer<runir::kr::relational::expression::InputTag<runir::kr::features::BooleanTag>>(
+        bound_query_input_printer<runir::kr::relational::expression::InputTag<runir::kr::features::BooleanTag>>(repository));
+    const auto query_numericals = runir::kr::relational::expression::scoped_input_printer<runir::kr::relational::expression::InputTag<runir::kr::features::NumericalTag>>(
+        bound_query_input_printer<runir::kr::relational::expression::InputTag<runir::kr::features::NumericalTag>>(repository));
     const auto concepts = runir::kr::description_logic::scoped_input_printer<runir::kr::description_logic::ConceptTag>(
         bound_feature_printer<runir::kr::description_logic::ConceptTag>(repository));
     const auto roles = runir::kr::description_logic::scoped_input_printer<runir::kr::description_logic::RoleTag>(
@@ -126,7 +83,7 @@ template<typename Expression>
 std::string scalar_text(Expression expression)
 {
     using Record = urd::view_kind_t<Expression>;
-    const auto truth = [](bool value) { return value ? runir::kr::propositional::TrueTag::keyword : runir::kr::propositional::FalseTag::keyword; };
+    const auto truth = [](bool value) { return runir::kr::features::truth_value_keyword(value); };
     const auto operand_text = [](auto operand) { return std::visit([](auto view) { return scalar_text(view); }, operand); };
     if constexpr (std::same_as<Record, runir::kr::propositional::Input> || std::same_as<Record, runir::kr::arithmetic::Input>)
         return expression_text(expression.feature());
@@ -143,14 +100,14 @@ std::string scalar_text(Expression expression)
                            operand_text(expression.left_operand()),
                            operand_text(expression.right_operand()));
     else if constexpr (std::same_as<Record, runir::kr::arithmetic::BinaryOperator<runir::kr::arithmetic::ArithmeticOperatorKind>>
-                       || std::same_as<Record, runir::kr::arithmetic::BinaryOperator<runir::kr::propositional::ComparisonOperatorKind>>)
+                       || std::same_as<Record, runir::kr::arithmetic::BinaryOperator<runir::kr::arithmetic::ComparisonOperatorKind>>)
         return fmt::format("({} {} {})",
                            runir::kr::arithmetic::keyword(expression.operation()),
                            operand_text(expression.left_operand()),
                            operand_text(expression.right_operand()));
     else
         return fmt::format("({} \"{}\" {})",
-                           runir::kr::description_logic::is_atomic_state_tag_v<typename Record::Tag>
+                           runir::kr::propositional::is_atomic_state_tag_v<typename Record::Tag>
                                ? runir::kr::propositional::AtomicStateSyntaxTag::keyword
                                : runir::kr::propositional::AtomicGoalSyntaxTag::keyword,
                            std::string_view(expression.predicate().name()),
@@ -251,19 +208,19 @@ fmt::format_context::iterator fmt::formatter<urd::index_view<runir::kr::arithmet
 
 // The features over the features repository.
 template struct fmt::formatter<urd::index_view<runir::kr::features::Feature<runir::kr::features::RelationTag>, runir::kr::features::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::features::Feature<runir::kr::description_logic::BooleanTag>, runir::kr::features::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::features::Feature<runir::kr::description_logic::NumericalTag>, runir::kr::features::Repository>>;
+template struct fmt::formatter<urd::index_view<runir::kr::features::Feature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>>;
+template struct fmt::formatter<urd::index_view<runir::kr::features::Feature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>>;
 template struct fmt::formatter<urd::index_view<runir::kr::description_logic::adaptors::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>>;
 template struct fmt::formatter<urd::index_view<runir::kr::indexicals::adaptors::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::indexicals::adaptors::ConcreteFeature<runir::kr::description_logic::BooleanTag>, runir::kr::features::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::indexicals::adaptors::ConcreteFeature<runir::kr::description_logic::NumericalTag>, runir::kr::features::Repository>>;
+template struct fmt::formatter<urd::index_view<runir::kr::indexicals::adaptors::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>>;
+template struct fmt::formatter<urd::index_view<runir::kr::indexicals::adaptors::ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>>;
 template struct fmt::formatter<urd::index_view<runir::kr::datalog::adaptors::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::datalog::adaptors::ConcreteFeature<runir::kr::description_logic::BooleanTag>, runir::kr::features::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::datalog::adaptors::ConcreteFeature<runir::kr::description_logic::NumericalTag>, runir::kr::features::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::measures::adaptors::ConcreteFeature<runir::kr::description_logic::BooleanTag>, runir::kr::features::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::measures::adaptors::ConcreteFeature<runir::kr::description_logic::NumericalTag>, runir::kr::features::Repository>>;
+template struct fmt::formatter<urd::index_view<runir::kr::datalog::adaptors::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>>;
+template struct fmt::formatter<urd::index_view<runir::kr::datalog::adaptors::ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>>;
+template struct fmt::formatter<urd::index_view<runir::kr::measures::adaptors::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>>;
+template struct fmt::formatter<urd::index_view<runir::kr::measures::adaptors::ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>>;
 template struct fmt::formatter<urd::index_view<runir::kr::relational::adaptors::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::relational::adaptors::ConcreteFeature<runir::kr::description_logic::NumericalTag>, runir::kr::features::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::arithmetic::adaptors::ConcreteFeature<runir::kr::description_logic::BooleanTag>, runir::kr::features::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::arithmetic::adaptors::ConcreteFeature<runir::kr::description_logic::NumericalTag>, runir::kr::features::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::propositional::adaptors::ConcreteFeature<runir::kr::description_logic::BooleanTag>, runir::kr::features::Repository>>;
+template struct fmt::formatter<urd::index_view<runir::kr::relational::adaptors::ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>>;
+template struct fmt::formatter<urd::index_view<runir::kr::arithmetic::adaptors::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>>;
+template struct fmt::formatter<urd::index_view<runir::kr::arithmetic::adaptors::ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>>;
+template struct fmt::formatter<urd::index_view<runir::kr::propositional::adaptors::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>>;

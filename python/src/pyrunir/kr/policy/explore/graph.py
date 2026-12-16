@@ -9,24 +9,24 @@ import re
 from collections import deque
 from collections.abc import Mapping
 
-from pytyr.formalism import AtomGroundDerived, AtomGroundFluent, AtomGroundStatic, Object
+from pytyr.formalism import AtomGroundDerived, AtomGroundFluent, AtomGroundStatic
 from pytyr.planning import lifted
 
+from pyrunir.kr.description_logic.semantics import DenotationRepository, RelationSlotIndex
 from pyrunir.kr.policy import ProofStatus
 from pyrunir.kr.policy import (
     LiftedProgramProofGraph,
     LiftedProgramProofResults,
     ModuleState,
-    RuleChooseConcept,
-    RuleChooseRole,
+    RuleChoose,
     RuleVariant,
 )
 from pyrunir.kr.policy.explore.results import Value
 
 
 def is_choose(rule: RuleVariant | None) -> bool:
-    """Return whether `rule` is a concept or role Choose rule."""
-    return rule is not None and isinstance(rule.variant(), (RuleChooseConcept, RuleChooseRole))
+    """Return whether `rule` is a Choose rule."""
+    return rule is not None and isinstance(rule.variant(), RuleChoose)
 
 
 def failure_category(result: LiftedProgramProofResults) -> str | None:
@@ -129,27 +129,27 @@ def deltas(before: Mapping[str, Value], after: Mapping[str, Value]) -> dict[str,
     return {name: (value, after[name]) for name, value in before.items() if after[name] != value}
 
 
-def object_name(value: Object | tuple[Object, Object] | None) -> str | None:
-    """Return the name of an object, `(a b)` for an object pair, or None for no value."""
-    if value is None:
+def tuple_name(repository: DenotationRepository, relation: RelationSlotIndex) -> str | None:
+    """Return the name of the tuple a register's value holds: an object's name, `(a b)` for several, `()` for the empty
+    tuple, or None for no tuple (an unbound register)."""
+    tuples = repository.tuples(relation)
+    if not tuples:
         return None
-    if isinstance(value, tuple):
-        return f"({value[0].name()} {value[1].name()})"
-    return str(value.name())
+    objects = tuples[0]
+    if len(objects) == 1:
+        return str(objects[0].name())
+    return "(" + " ".join(str(o.name()) for o in objects) + ")"
 
 
-def register_value(module_state: ModuleState, rule: RuleVariant) -> str | None:
+def register_value(repository: DenotationRepository, module_state: ModuleState, rule: RuleVariant) -> str | None:
     """Return the name of the value held by the register that the Choose rule `rule` binds.
 
     Raises:
         TypeError: If `rule` is not a Choose rule.
     """
     variant = rule.variant()
-    registers = module_state.registers()
-    if isinstance(variant, RuleChooseConcept):
-        return object_name(registers.concept_values()[variant.slot().identifier().value])
-    if isinstance(variant, RuleChooseRole):
-        return object_name(registers.role_values()[variant.slot().identifier().value])
+    if isinstance(variant, RuleChoose):
+        return tuple_name(repository, module_state.registers().at(variant.slot().identifier()))
     msg = f"{rule.symbol()} is not a Choose rule"
     raise TypeError(msg)
 

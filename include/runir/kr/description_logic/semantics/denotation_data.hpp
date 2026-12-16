@@ -19,9 +19,9 @@ namespace urd
 {
 
 template<>
-struct data<runir::kr::description_logic::semantics::Denotation<runir::kr::description_logic::BooleanTag>>
+struct data<runir::kr::description_logic::semantics::Denotation<runir::kr::features::BooleanTag>>
 {
-    urd::key<runir::kr::description_logic::semantics::Denotation<runir::kr::description_logic::BooleanTag>> index;
+    urd::key<runir::kr::description_logic::semantics::Denotation<runir::kr::features::BooleanTag>> index;
     bool value = false;
 
     data() = default;
@@ -38,14 +38,14 @@ struct data<runir::kr::description_logic::semantics::Denotation<runir::kr::descr
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
-    [[nodiscard]] urd::key<runir::kr::description_logic::semantics::Denotation<runir::kr::description_logic::BooleanTag>> key() const noexcept
-    { return urd::key<runir::kr::description_logic::semantics::Denotation<runir::kr::description_logic::BooleanTag>>(index); }
+    [[nodiscard]] urd::key<runir::kr::description_logic::semantics::Denotation<runir::kr::features::BooleanTag>> key() const noexcept
+    { return urd::key<runir::kr::description_logic::semantics::Denotation<runir::kr::features::BooleanTag>>(index); }
 };
 
 template<>
-struct data<runir::kr::description_logic::semantics::Denotation<runir::kr::description_logic::NumericalTag>>
+struct data<runir::kr::description_logic::semantics::Denotation<runir::kr::features::NumericalTag>>
 {
-    urd::key<runir::kr::description_logic::semantics::Denotation<runir::kr::description_logic::NumericalTag>> index;
+    urd::key<runir::kr::description_logic::semantics::Denotation<runir::kr::features::NumericalTag>> index;
     ygg::uint_t value = 0;
 
     data() = default;
@@ -62,8 +62,8 @@ struct data<runir::kr::description_logic::semantics::Denotation<runir::kr::descr
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
-    [[nodiscard]] urd::key<runir::kr::description_logic::semantics::Denotation<runir::kr::description_logic::NumericalTag>> key() const noexcept
-    { return urd::key<runir::kr::description_logic::semantics::Denotation<runir::kr::description_logic::NumericalTag>>(index); }
+    [[nodiscard]] urd::key<runir::kr::description_logic::semantics::Denotation<runir::kr::features::NumericalTag>> key() const noexcept
+    { return urd::key<runir::kr::description_logic::semantics::Denotation<runir::kr::features::NumericalTag>>(index); }
 };
 
 /// A concept's or role's denotation: what it denotes over num_objects objects (values: a concept's objects, a role's

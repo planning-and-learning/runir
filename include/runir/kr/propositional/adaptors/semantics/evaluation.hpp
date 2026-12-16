@@ -33,7 +33,7 @@ template<tyr::TaskKind Kind>
 class Context
 {
 public:
-    using State = runir::kr::features::ScalarState<runir::kr::description_logic::BooleanTag>;
+    using State = runir::kr::features::ScalarState<runir::kr::features::BooleanTag>;
     /// The planning state, shared (one type per task kind).
     using PlanningState = tyr::planning::SharedStateBuilderView<Kind>;
 
@@ -74,10 +74,10 @@ public:
     [[nodiscard]] const PlanningState& planning_state() const noexcept { return m_planning_state; }
 
     /// A feature evaluated into this state (bind_inputs).
-    [[nodiscard]] const runir::kr::features::ScalarSlot<runir::kr::description_logic::BooleanTag>&
-    slot(urd::index<ConcreteFeature<runir::kr::description_logic::BooleanTag>> feature) const
+    [[nodiscard]] const runir::kr::features::ScalarSlot<runir::kr::features::BooleanTag>&
+    slot(urd::index<ConcreteFeature<runir::kr::features::BooleanTag>> feature) const
     {
-        const auto& result = m_state->template slot<runir::kr::description_logic::BooleanTag>(feature);
+        const auto& result = m_state->template slot<runir::kr::features::BooleanTag>(feature);
         if (result.epoch != m_state->epoch)
             throw std::logic_error("Propositional evaluation: a propositional feature is read before it is evaluated into the state.");
         return result;
@@ -103,14 +103,12 @@ bool truth(Expression expression, const runir::kr::features::BoundValues& values
     else if constexpr (std::same_as<Record, BinaryOperator<LogicalOperatorKind>>)
         return apply(expression.operation(), operand(expression.left_operand()), operand(expression.right_operand()));
     else if constexpr (std::same_as<Record, BinaryOperator<ComparisonOperatorKind>>)
-        return apply(expression.operation(),
-                     static_cast<ygg::uint_t>(operand(expression.left_operand())),
-                     static_cast<ygg::uint_t>(operand(expression.right_operand())));
+        return apply(expression.operation(), operand(expression.left_operand()), operand(expression.right_operand()));
     else
     {
         using Tag = typename Record::Tag;
-        using T = runir::kr::description_logic::TagFactKind<Tag>;
-        if constexpr (runir::kr::description_logic::is_atomic_state_tag_v<Tag>)
+        using T = runir::kr::propositional::TagFactKind<Tag>;
+        if constexpr (runir::kr::propositional::is_atomic_state_tag_v<Tag>)
         {
             auto atoms = context.planning_state().atoms(expression.predicate());
             const auto holds = atoms.begin() != atoms.end();
@@ -168,17 +166,17 @@ public:
 
 /// Compiled once per task kind in src/kr/propositional/adaptors/semantics/evaluation_instantiations.cpp (brokkr's template rules): the driver (features::evaluate)
 /// reaches them through declarations only.
-extern template bool inputs_bound<tyr::GroundTag, runir::kr::description_logic::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::BooleanTag>, runir::kr::features::Repository>, Context<tyr::GroundTag>&);
-extern template void bind_inputs<tyr::GroundTag, runir::kr::description_logic::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::BooleanTag>, runir::kr::features::Repository>, const runir::kr::features::BoundValues&, Context<tyr::GroundTag>&);
-extern template runir::kr::features::Value<runir::kr::description_logic::BooleanTag> evaluate<tyr::GroundTag, runir::kr::description_logic::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::BooleanTag>, runir::kr::features::Repository>, const Context<tyr::GroundTag>&);
-extern template std::optional<runir::kr::features::Change<runir::kr::description_logic::BooleanTag>> change<tyr::GroundTag, runir::kr::description_logic::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::BooleanTag>, runir::kr::features::Repository>, const Context<tyr::GroundTag>&);
+extern template bool inputs_bound<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, Context<tyr::GroundTag>&);
+extern template void bind_inputs<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const runir::kr::features::BoundValues&, Context<tyr::GroundTag>&);
+extern template runir::kr::features::Value<runir::kr::features::BooleanTag> evaluate<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context<tyr::GroundTag>&);
+extern template std::optional<runir::kr::features::Change<runir::kr::features::BooleanTag>> change<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context<tyr::GroundTag>&);
 extern template class Context<tyr::GroundTag>;
 extern template class Evaluation<tyr::GroundTag, runir::kr::features::FullEvaluationTag>;
 extern template class Evaluation<tyr::GroundTag, runir::kr::features::DeltaEvaluationTag>;
-extern template bool inputs_bound<tyr::LiftedTag, runir::kr::description_logic::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::BooleanTag>, runir::kr::features::Repository>, Context<tyr::LiftedTag>&);
-extern template void bind_inputs<tyr::LiftedTag, runir::kr::description_logic::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::BooleanTag>, runir::kr::features::Repository>, const runir::kr::features::BoundValues&, Context<tyr::LiftedTag>&);
-extern template runir::kr::features::Value<runir::kr::description_logic::BooleanTag> evaluate<tyr::LiftedTag, runir::kr::description_logic::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::BooleanTag>, runir::kr::features::Repository>, const Context<tyr::LiftedTag>&);
-extern template std::optional<runir::kr::features::Change<runir::kr::description_logic::BooleanTag>> change<tyr::LiftedTag, runir::kr::description_logic::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::BooleanTag>, runir::kr::features::Repository>, const Context<tyr::LiftedTag>&);
+extern template bool inputs_bound<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, Context<tyr::LiftedTag>&);
+extern template void bind_inputs<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const runir::kr::features::BoundValues&, Context<tyr::LiftedTag>&);
+extern template runir::kr::features::Value<runir::kr::features::BooleanTag> evaluate<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context<tyr::LiftedTag>&);
+extern template std::optional<runir::kr::features::Change<runir::kr::features::BooleanTag>> change<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context<tyr::LiftedTag>&);
 extern template class Context<tyr::LiftedTag>;
 extern template class Evaluation<tyr::LiftedTag, runir::kr::features::FullEvaluationTag>;
 extern template class Evaluation<tyr::LiftedTag, runir::kr::features::DeltaEvaluationTag>;

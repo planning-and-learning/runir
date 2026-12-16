@@ -7,8 +7,7 @@
 #include <boost/mp11.hpp>
 #include <concepts>
 
-/// The categories of constructors: what an expression denotes (a set of objects, of object pairs, a truth value, a
-/// number). The constructor components (propositional, arithmetic, measures) name them.
+/// The categories of DL's constructors: what a concept or a role denotes (a set of objects, of object pairs).
 namespace runir::kr::description_logic
 {
 
@@ -28,44 +27,16 @@ struct RoleTag
     static constexpr auto keyword = "role";
 };
 
-struct BooleanTag
-{
-    static constexpr auto name = "Boolean";
-    static constexpr auto keyword = "boolean";
-};
-
-struct NumericalTag
-{
-    static constexpr auto name = "Numerical";
-    static constexpr auto keyword = "numerical";
-};
-
 /// The categories of DL's constructors: concepts and roles.
 using CategoryTags = boost::mp11::mp_list<ConceptTag, RoleTag>;
 static_assert(boost::mp11::mp_is_set<CategoryTags>::value, "runir::kr::description_logic::CategoryTags: each tag once");
 
-/// The categories a generation grammar has non-terminals of: DL's.
-using GrammarCategoryTags = CategoryTags;
 using ConceptOrRoleTags = CategoryTags;
-using BooleanOrNumericalTags = boost::mp11::mp_list<BooleanTag, NumericalTag>;
-static_assert(boost::mp11::mp_is_set<BooleanOrNumericalTags>::value, "runir::kr::description_logic::BooleanOrNumericalTags: each tag once");
-
-/// The categories of the values DL's denotation repository holds: its own, and the Boolean and numerical values of the
-/// features (until they move to features).
-using ValueCategoryTags = boost::mp11::mp_list<ConceptTag, RoleTag, BooleanTag, NumericalTag>;
-static_assert(boost::mp11::mp_is_set<ValueCategoryTags>::value, "runir::kr::description_logic::ValueCategoryTags: each tag once");
-
 template<typename T>
-concept ValueCategoryTag = boost::mp11::mp_set_contains<ValueCategoryTags, T>::value;
-
-template<typename T>
-concept CategoryTag = ValueCategoryTag<T> && boost::mp11::mp_set_contains<CategoryTags, T>::value;
+concept CategoryTag = boost::mp11::mp_set_contains<CategoryTags, T>::value;
 
 template<typename T>
 concept ConceptOrRoleTag = CategoryTag<T>;
-
-template<typename T>
-concept BooleanOrNumericalTag = ValueCategoryTag<T> && boost::mp11::mp_set_contains<BooleanOrNumericalTags, T>::value;
 
 }  // namespace runir::kr::description_logic
 

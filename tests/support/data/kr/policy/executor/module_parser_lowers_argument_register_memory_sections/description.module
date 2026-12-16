@@ -1,14 +1,14 @@
 (:module
     (:symbol entry)
     (:arguments
-        (:concept X)
-        (:role O)
+        (:relation X 1)
+        (:relation O 2)
         (:boolean B)
         (:numerical N)
     )
     (:registers
-        (:concept r0)
-        (:role r0)
+        (:relation r0 1)
+        (:relation r1 2)
     )
     (:entry m0)
     (:memory m0 m1)
@@ -17,7 +17,7 @@
             (:symbol linked)
             (:expression
                 (c_some
-                    (r_register r0)
+                    (register r1)
                     (c_top)
                 )
             )

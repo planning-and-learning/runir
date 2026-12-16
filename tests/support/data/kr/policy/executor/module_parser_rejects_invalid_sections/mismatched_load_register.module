@@ -2,14 +2,14 @@
     (:symbol entry)
     (:arguments)
     (:registers
-        (:concept r0)
+        (:relation r0 1)
     )
     (:entry m0)
     (:memory m0 m1)
     (:features
         (:relation
             (:symbol B)
-            (:expression (c_top))
+            (:expression (r_universal))
         )
     )
     (:rules
@@ -21,9 +21,7 @@
                 (:load
                     (:conditions)
                     (:relation B)
-                    (:register
-                        (:role r0)
-                    )
+                    (:register r0)
                 )
             )
         )

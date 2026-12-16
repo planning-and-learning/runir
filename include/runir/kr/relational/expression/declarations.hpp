@@ -98,44 +98,26 @@ inline constexpr bool is_atomic_goal_tag_v = IsAtomicGoalTag<T>::value;
  * views it over the features repository); it prints as that feature where the hub formats.
  */
 
-/// A unary relation feature, in one column.
-struct QueryConceptTag
+/// q_input: a feature of another language read into columns: a relation into as many columns as its arity, a Boolean
+/// into none (its one row iff it holds), a number into one (its one row holds the value).
+template<runir::kr::features::FeatureTag C>
+struct InputTag
 {
-    static constexpr auto name = "Concept";
-    static constexpr auto keyword = "q_concept";
+    static constexpr std::string_view name = urd::joined_name<"Input", C::name>;
+    static constexpr auto keyword = "q_input";
+    using Category = C;
 };
 
-/// A binary relation feature, in two columns.
-struct QueryRoleTag
-{
-    static constexpr auto name = "Role";
-    static constexpr auto keyword = "q_role";
-};
-
-/// A Boolean feature as a nullary relation: its one row iff the Boolean holds.
-struct QueryBooleanTag
-{
-    static constexpr auto name = "Boolean";
-    static constexpr auto keyword = "q_boolean";
-};
-
-/// A numerical feature as a relation with one row, holding the value.
-struct QueryNumericalTag
-{
-    static constexpr auto name = "Numerical";
-    static constexpr auto keyword = "q_numerical";
-};
-
-using QueryInputTags = boost::mp11::mp_list<QueryConceptTag, QueryRoleTag, QueryBooleanTag, QueryNumericalTag>;
+using QueryInputTags = boost::mp11::mp_list<InputTag<runir::kr::features::RelationTag>,
+                                            InputTag<runir::kr::features::BooleanTag>,
+                                            InputTag<runir::kr::features::NumericalTag>>;
 
 template<typename T>
 concept QueryInputTag = boost::mp11::mp_contains<QueryInputTags, T>::value;
 
-/// The feature category an input of Tag reads: a relation (q_concept, q_role), a Boolean or a numerical.
+/// The feature category an input of Tag reads.
 template<QueryInputTag Tag>
-using InputCategory = std::conditional_t<std::same_as<Tag, QueryBooleanTag>,
-                                         runir::kr::description_logic::BooleanTag,
-                                         std::conditional_t<std::same_as<Tag, QueryNumericalTag>, runir::kr::description_logic::NumericalTag, runir::kr::features::RelationTag>>;
+using InputCategory = typename Tag::Category;
 
 /// The feature an input of Tag reads (a Feature<C> of the features repository).
 template<QueryInputTag Tag>
@@ -199,32 +181,15 @@ struct QueryEmptyTag
     static constexpr auto keyword = "q_empty";
 };
 
-/// The surface syntax of a query's projection to a concept (c_project) or a role (r_project): a relational feature over
-/// the projection, which a description logic expression reads through an input.
-struct ProjectTag
-{
-};
-
-struct ConceptProjectSyntaxTag
-{
-    static constexpr auto keyword = "c_project";
-};
-
-struct RoleProjectSyntaxTag
-{
-    static constexpr auto keyword = "r_project";
-};
-
 using QueryConstructorTags = boost::mp11::mp_list<AtomicStateTag<tyr::formalism::StaticTag>,
                                                   AtomicStateTag<tyr::formalism::FluentTag>,
                                                   AtomicStateTag<tyr::formalism::DerivedTag>,
                                                   AtomicGoalTag<tyr::formalism::StaticTag>,
                                                   AtomicGoalTag<tyr::formalism::FluentTag>,
                                                   AtomicGoalTag<tyr::formalism::DerivedTag>,
-                                                  QueryConceptTag,
-                                                  QueryRoleTag,
-                                                  QueryBooleanTag,
-                                                  QueryNumericalTag,
+                                                  InputTag<runir::kr::features::RelationTag>,
+                                                  InputTag<runir::kr::features::BooleanTag>,
+                                                  InputTag<runir::kr::features::NumericalTag>,
                                                   QueryJoinTag,
                                                   QueryProjectTag,
                                                   QueryRenameTag,

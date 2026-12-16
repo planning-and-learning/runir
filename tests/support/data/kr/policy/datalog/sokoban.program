@@ -3,7 +3,7 @@
     (:module
         (:symbol sokoban)
         (:arguments)
-        (:registers (:concept current_box))
+        (:registers (:relation current_box 1))
         (:entry select_box)
         (:memory select_box deliver_box)
         (:datalog
@@ -51,9 +51,7 @@
                     (:choose
                         (:conditions)
                         (:relation unfinished_boxes)
-                        (:register
-                            (:concept current_box)
-                        )
+                        (:register current_box)
                         (:effects (unchanged remaining))
                         (:order (min goal_blocking_deliveries))
                     )

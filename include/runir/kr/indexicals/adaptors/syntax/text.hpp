@@ -14,17 +14,14 @@
 namespace runir::kr::indexicals::adaptors
 {
 
-/// The keyword an indexical feature is written with: c_register, r_register, or <c>_argument.
+/// The keyword an indexical feature is written with: register or argument.
 template<typename Reference>
 constexpr std::string_view keyword()
 {
-    using Category = category_of_t<Reference>;
-    if constexpr (is_register<Reference> && std::same_as<Category, runir::kr::description_logic::ConceptTag>)
-        return runir::kr::description_logic::ConceptRegisterSyntaxTag::keyword;
-    else if constexpr (is_register<Reference>)
-        return runir::kr::description_logic::RoleRegisterSyntaxTag::keyword;
+    if constexpr (std::same_as<Reference, Register>)
+        return runir::kr::indexicals::RegisterSyntaxTag::keyword;
     else
-        return runir::kr::description_logic::ArgumentSyntaxTag<Category>::keyword;
+        return runir::kr::indexicals::ArgumentSyntaxTag::keyword;
 }
 
 /// An indexical feature as written, without parentheses: its keyword and the name of its register or argument (the

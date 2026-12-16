@@ -54,8 +54,7 @@ public:
     { return self().template member<&urd::record_of<V>::effects>(); }
 
     auto order() const noexcept
-        requires(std::same_as<Kind, runir::kr::policy::ChooseTag<runir::kr::description_logic::ConceptTag>>
-                 || std::same_as<Kind, runir::kr::policy::ChooseTag<runir::kr::description_logic::RoleTag>>)
+        requires std::same_as<Kind, runir::kr::policy::ChooseTag>
     { return self().template member<&urd::record_of<V>::order>(); }
 
     const auto& action_name() const noexcept

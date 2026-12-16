@@ -2,12 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 #include "runir/kr/description_logic/syntax/formatter.hpp"
-#include "runir/kr/propositional/declarations.hpp"
 
-#include "runir/kr/description_logic/syntax/cnf_grammar/repository.hpp"
-#include "runir/kr/description_logic/syntax/cnf_grammar/formatter.hpp"
-#include "runir/kr/description_logic/syntax/grammar/repository.hpp"
-#include "runir/kr/description_logic/syntax/grammar/formatter.hpp"
 #include "runir/kr/description_logic/syntax/record_view.hpp"
 #include "runir/kr/description_logic/syntax/repository.hpp"
 #include "runir/kr/description_logic/semantics/formatter.hpp"
@@ -78,7 +73,7 @@ fmt::format_context::iterator fmt::formatter<std::pair<urd::index_view<descripti
         if constexpr (is_planning_symbol<T>)
             out = fmt::format_to(out, " {:?}", component.name().view());
         else if constexpr (std::same_as<T, bool>)
-            out = fmt::format_to(out, " {}", component ? runir::kr::propositional::TrueTag::keyword : runir::kr::propositional::FalseTag::keyword);
+            out = fmt::format_to(out, " {}", runir::kr::features::truth_value_keyword(component));
         else if constexpr (SymbolList<T>)
             for (auto symbol : component)
                 out = fmt::format_to(out, " {:?}", symbol.name().view());
@@ -114,7 +109,7 @@ fmt::format_context::iterator fmt::formatter<std::pair<urd::index_view<descripti
         if constexpr (is_planning_symbol<T>)
             out = fmt::format_to(out, " {:?}", component.name().view());
         else if constexpr (std::same_as<T, bool>)
-            out = fmt::format_to(out, " {}", component ? runir::kr::propositional::TrueTag::keyword : runir::kr::propositional::FalseTag::keyword);
+            out = fmt::format_to(out, " {}", runir::kr::features::truth_value_keyword(component));
         else if constexpr (SymbolList<T>)
             for (auto symbol : component)
                 out = fmt::format_to(out, " {:?}", symbol.name().view());
@@ -136,9 +131,6 @@ fmt::format_context::iterator fmt::formatter<urd::index_view<description_logic::
     else
         return fmt::format_to(context.out(), "({})", std::pair { value, description_logic::Unparenthesized {} });
 }
-
-// Each family's constructor tags (F::Tags<Category>: SemanticFamily every constructor tag, the grammar families the base
-// constructor tags), each through the repository its family's records are viewed through.
 
 // description_logic::SemanticFamily through description_logic::Repository.
 template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::BotTag>, description_logic::Repository>>;
@@ -184,221 +176,3 @@ template struct fmt::formatter<urd::index_view<description_logic::Role<descripti
 template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::IdentityTag>, description_logic::Repository>>;
 template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::InputTag>, description_logic::Repository>>;
 
-// description_logic::grammar::GrammarFamily through description_logic::grammar::Repository.
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::BotTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::TopTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::AtomicStateTag<tyr::formalism::StaticTag>>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::AtomicStateTag<tyr::formalism::FluentTag>>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::AtomicStateTag<tyr::formalism::DerivedTag>>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::StaticTag>>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::FluentTag>>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::DerivedTag>>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::IntersectionTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::UnionTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::NegationTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::ValueRestrictionTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::ExistentialQuantificationTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::AtLeastNumberRestrictionTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::AtMostNumberRestrictionTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::ExactNumberRestrictionTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::QualifiedAtLeastNumberRestrictionTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::QualifiedAtMostNumberRestrictionTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::QualifiedExactNumberRestrictionTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::RoleValueMapTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::AgreementTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::RoleFillersTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::OneOfTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::NominalTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::UniversalTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::AtomicStateTag<tyr::formalism::StaticTag>>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::AtomicStateTag<tyr::formalism::FluentTag>>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::AtomicStateTag<tyr::formalism::DerivedTag>>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::StaticTag>>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::FluentTag>>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::DerivedTag>>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::IntersectionTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::UnionTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::ComplementTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::InverseTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::CompositionTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::TransitiveClosureTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::ReflexiveTransitiveClosureTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::RestrictionTag>, description_logic::grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::IdentityTag>, description_logic::grammar::Repository>>;
-
-// description_logic::cnf_grammar::CnfGrammarFamily through description_logic::cnf_grammar::Repository.
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::BotTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::TopTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicStateTag<tyr::formalism::StaticTag>>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicStateTag<tyr::formalism::FluentTag>>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicStateTag<tyr::formalism::DerivedTag>>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::StaticTag>>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::FluentTag>>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::DerivedTag>>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::IntersectionTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::UnionTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::NegationTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::ValueRestrictionTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::ExistentialQuantificationTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtLeastNumberRestrictionTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtMostNumberRestrictionTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::ExactNumberRestrictionTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::QualifiedAtLeastNumberRestrictionTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::QualifiedAtMostNumberRestrictionTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::QualifiedExactNumberRestrictionTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::RoleValueMapTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AgreementTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::RoleFillersTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::OneOfTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::NominalTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::UniversalTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicStateTag<tyr::formalism::StaticTag>>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicStateTag<tyr::formalism::FluentTag>>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicStateTag<tyr::formalism::DerivedTag>>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::StaticTag>>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::FluentTag>>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::DerivedTag>>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::IntersectionTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::UnionTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::ComplementTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::InverseTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::CompositionTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::TransitiveClosureTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::ReflexiveTransitiveClosureTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::RestrictionTag>, description_logic::cnf_grammar::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::IdentityTag>, description_logic::cnf_grammar::Repository>>;
-
-// A grammar rule's alternatives (grammar and cnf_grammar families).
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::BotTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::TopTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::AtomicStateTag<tyr::formalism::StaticTag>>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::AtomicStateTag<tyr::formalism::FluentTag>>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::AtomicStateTag<tyr::formalism::DerivedTag>>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::StaticTag>>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::FluentTag>>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::DerivedTag>>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::IntersectionTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::UnionTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::NegationTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::ValueRestrictionTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::ExistentialQuantificationTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::AtLeastNumberRestrictionTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::AtMostNumberRestrictionTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::ExactNumberRestrictionTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::QualifiedAtLeastNumberRestrictionTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::QualifiedAtMostNumberRestrictionTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::QualifiedExactNumberRestrictionTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::RoleValueMapTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::AgreementTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::RoleFillersTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::OneOfTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Concept<description_logic::grammar::GrammarFamily, description_logic::NominalTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::UniversalTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::AtomicStateTag<tyr::formalism::StaticTag>>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::AtomicStateTag<tyr::formalism::FluentTag>>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::AtomicStateTag<tyr::formalism::DerivedTag>>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::StaticTag>>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::FluentTag>>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::DerivedTag>>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::IntersectionTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::UnionTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::ComplementTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::InverseTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::CompositionTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::TransitiveClosureTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::ReflexiveTransitiveClosureTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::RestrictionTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Role<description_logic::grammar::GrammarFamily, description_logic::IdentityTag>, description_logic::grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::BotTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::TopTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicStateTag<tyr::formalism::StaticTag>>, description_logic::cnf_grammar::Repository>,
-              description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicStateTag<tyr::formalism::FluentTag>>, description_logic::cnf_grammar::Repository>,
-              description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicStateTag<tyr::formalism::DerivedTag>>, description_logic::cnf_grammar::Repository>,
-              description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::StaticTag>>, description_logic::cnf_grammar::Repository>,
-              description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::FluentTag>>, description_logic::cnf_grammar::Repository>,
-              description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::DerivedTag>>, description_logic::cnf_grammar::Repository>,
-              description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::IntersectionTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::UnionTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::NegationTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::ValueRestrictionTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::ExistentialQuantificationTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtLeastNumberRestrictionTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtMostNumberRestrictionTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::ExactNumberRestrictionTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::QualifiedAtLeastNumberRestrictionTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::QualifiedAtMostNumberRestrictionTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::QualifiedExactNumberRestrictionTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::RoleValueMapTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AgreementTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::RoleFillersTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::OneOfTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Concept<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::NominalTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::UniversalTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicStateTag<tyr::formalism::StaticTag>>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicStateTag<tyr::formalism::FluentTag>>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicStateTag<tyr::formalism::DerivedTag>>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::StaticTag>>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::FluentTag>>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::AtomicGoalTag<tyr::formalism::DerivedTag>>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::IntersectionTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::UnionTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::ComplementTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::InverseTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::CompositionTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::TransitiveClosureTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<
-    std::pair<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::ReflexiveTransitiveClosureTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::RestrictionTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;
-template struct fmt::formatter<std::pair<urd::index_view<description_logic::Role<description_logic::cnf_grammar::CnfGrammarFamily, description_logic::IdentityTag>, description_logic::cnf_grammar::Repository>, description_logic::Unparenthesized>>;

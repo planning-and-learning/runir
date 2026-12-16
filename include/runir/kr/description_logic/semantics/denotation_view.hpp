@@ -31,17 +31,17 @@
 namespace runir::kr::description_logic::semantics
 {
 
-template<runir::kr::description_logic::ValueCategoryTag Category>
+template<runir::kr::features::ValueCategoryTag Category>
 struct DenotationElementType;
 
 template<>
-struct DenotationElementType<runir::kr::description_logic::BooleanTag>
+struct DenotationElementType<runir::kr::features::BooleanTag>
 {
     using Type = bool;
 };
 
 template<>
-struct DenotationElementType<runir::kr::description_logic::NumericalTag>
+struct DenotationElementType<runir::kr::features::NumericalTag>
 {
     using Type = ygg::uint_t;
 };
@@ -58,17 +58,17 @@ struct DenotationElementType<runir::kr::description_logic::RoleTag>
     using Type = std::pair<tyr::formalism::ObjectView, tyr::formalism::ObjectView>;
 };
 
-template<runir::kr::description_logic::ValueCategoryTag Category>
+template<runir::kr::features::ValueCategoryTag Category>
 using DenotationElementView = typename DenotationElementType<Category>::Type;
 
-template<runir::kr::description_logic::ValueCategoryTag Category>
+template<runir::kr::features::ValueCategoryTag Category>
 using DenotationElementViewList = urd::Store<urd::sequence<DenotationElementView<Category>>, urd::contiguous>;
 
 }  // namespace runir::kr::description_logic::semantics
 
 namespace urd
 {
-template<runir::kr::description_logic::ValueCategoryTag Category, typename V>
+template<runir::kr::features::ValueCategoryTag Category, typename V>
 struct view_mixin<runir::kr::description_logic::semantics::Denotation<Category>, V>
 {
 private:
@@ -91,9 +91,9 @@ public:
     // One function, not an overload per category: functions() takes its address, which deduces the return type of every
     // overload of the name (see indices()).
     auto value() const
-        requires(runir::kr::description_logic::BooleanOrNumericalTag<Category> || std::same_as<Category, runir::kr::description_logic::ConceptTag>)
+        requires(runir::kr::features::BooleanOrNumericalTag<Category> || std::same_as<Category, runir::kr::description_logic::ConceptTag>)
     {
-        if constexpr (runir::kr::description_logic::BooleanOrNumericalTag<Category>)
+        if constexpr (runir::kr::features::BooleanOrNumericalTag<Category>)
         {
             return self().template member<&urd::record_of<V>::value>();
         }
@@ -195,7 +195,7 @@ namespace runir::kr::description_logic::semantics
 /// The interned and borrowed representations share the denotation interface for this category.
 template<typename V, typename Category>
 concept DenotationViewConcept =
-    ValueCategoryTag<Category>
+    runir::kr::features::ValueCategoryTag<Category>
     && (std::same_as<std::remove_cvref_t<V>, DenotationView<Category>> || std::same_as<std::remove_cvref_t<V>, DenotationBuilderView<Category>>);
 
 }  // namespace runir::kr::description_logic::semantics

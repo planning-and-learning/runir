@@ -40,17 +40,13 @@ private:
 public:
     [[nodiscard]] auto symbol() const noexcept { return self().template member<&urd::record_of<V>::symbol>(); }
 
-    [[nodiscard]] auto concept_arguments() const noexcept { return self().template member<&urd::record_of<V>::concept_arguments>(); }
-
-    [[nodiscard]] auto role_arguments() const noexcept { return self().template member<&urd::record_of<V>::role_arguments>(); }
+    [[nodiscard]] auto relation_arguments() const noexcept { return self().template member<&urd::record_of<V>::relation_arguments>(); }
 
     [[nodiscard]] auto boolean_arguments() const noexcept { return self().template member<&urd::record_of<V>::boolean_arguments>(); }
 
     [[nodiscard]] auto numerical_arguments() const noexcept { return self().template member<&urd::record_of<V>::numerical_arguments>(); }
 
-    [[nodiscard]] auto concept_registers() const noexcept { return self().template member<&urd::record_of<V>::concept_registers>(); }
-
-    [[nodiscard]] auto role_registers() const noexcept { return self().template member<&urd::record_of<V>::role_registers>(); }
+    [[nodiscard]] auto registers() const noexcept { return self().template member<&urd::record_of<V>::registers>(); }
 
     [[nodiscard]] auto relation_features() const noexcept { return self().template member<&urd::record_of<V>::relation_features>(); }
 
@@ -74,28 +70,15 @@ public:
     [[nodiscard]] auto reset_pairs() const noexcept { return self().template member<&urd::record_of<V>::reset_pairs>(); }
 
     // user: one getter templated on the tag over the fields it chooses (next to the record), besides the plain getters.
-    template<runir::kr::description_logic::ValueCategoryTag Category>
+    template<runir::kr::features::FeatureTag Category>
     [[nodiscard]] auto arguments() const noexcept
     {
-        if constexpr (std::same_as<Category, runir::kr::description_logic::ConceptTag>)
-            return concept_arguments();
-        else if constexpr (std::same_as<Category, runir::kr::description_logic::RoleTag>)
-            return role_arguments();
-        else if constexpr (std::same_as<Category, runir::kr::description_logic::BooleanTag>)
+        if constexpr (std::same_as<Category, runir::kr::features::RelationTag>)
+            return relation_arguments();
+        else if constexpr (std::same_as<Category, runir::kr::features::BooleanTag>)
             return boolean_arguments();
-        else if constexpr (std::same_as<Category, runir::kr::description_logic::NumericalTag>)
+        else if constexpr (std::same_as<Category, runir::kr::features::NumericalTag>)
             return numerical_arguments();
-    }
-
-    // user: one getter templated on the tag over the fields it chooses (next to the record), besides the plain getters.
-    template<runir::kr::description_logic::ValueCategoryTag Category>
-    [[nodiscard]] auto registers() const noexcept
-        requires(std::same_as<Category, runir::kr::description_logic::ConceptTag> || std::same_as<Category, runir::kr::description_logic::RoleTag>)
-    {
-        if constexpr (std::same_as<Category, runir::kr::description_logic::ConceptTag>)
-            return concept_registers();
-        else
-            return role_registers();
     }
 
     // user: one getter templated on the tag over the fields it chooses (next to the record), besides the plain getters.
@@ -104,9 +87,9 @@ public:
     {
         if constexpr (std::same_as<FeatureTag, runir::kr::features::RelationTag>)
             return relation_features();
-        else if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::BooleanTag>)
+        else if constexpr (std::same_as<FeatureTag, runir::kr::features::BooleanTag>)
             return boolean_features();
-        else if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::NumericalTag>)
+        else if constexpr (std::same_as<FeatureTag, runir::kr::features::NumericalTag>)
             return numerical_features();
         else
         {

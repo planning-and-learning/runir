@@ -28,7 +28,7 @@ struct IncompleteBlockingReason
 {
     /// The feature whose strict change (numerical) or flip (Boolean) the rule
     /// performs.
-    std::variant<FeatureView<runir::kr::description_logic::BooleanTag>, FeatureView<runir::kr::description_logic::NumericalTag>> feature;
+    std::variant<FeatureView<runir::kr::features::BooleanTag>, FeatureView<runir::kr::features::NumericalTag>> feature;
     /// The remaining rules that oppose the change and survive R3's
     /// marked-complementary-condition check; for a module, the opponents in the
     /// rule's final residual memory component.

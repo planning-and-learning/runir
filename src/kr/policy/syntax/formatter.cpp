@@ -83,7 +83,7 @@ fmt::formatter<std::pair<urd::index_view<X, re::Repository>, ArgumentNames>>::fo
                     out = fmt::format_to(out, " (:argument arg{})", position);
             }
             else
-                out = fmt::format_to(out, " (:register (:concept {}))", reference.name());
+                out = fmt::format_to(out, " (:register {})", reference.name());
         },
         predicate.object());
     return fmt::format_to(out, " (:relation {}))", predicate.feature().symbol());
@@ -131,17 +131,11 @@ fmt::format_context::iterator fmt::formatter<re::RuleView<Kind>>::format(const r
 
         if constexpr (re::BindingRuleKind<Kind>)
         {
-            using Category = re::RuleCategoryFor<Kind>;
             out = fmt::format_to(out, "{}(:relation {})", urd::new_line(), symbol(value.feature()));
-            out = fmt::format_to(out, "{}(:register", urd::new_line());
-            {
-                const auto slot = urd::scoped_indent();
-                out = fmt::format_to(out, "{}(:{} {})", urd::new_line(), Category::keyword, value.slot().name());
-            }
-            out = fmt::format_to(out, "{})", urd::new_line());
+            out = fmt::format_to(out, "{}(:register {})", urd::new_line(), value.slot().name());
             if (!value.effects().empty())
                 write_effects(value);
-            if constexpr (std::same_as<Kind, re::ChooseTag<Category>>)
+            if constexpr (std::same_as<Kind, re::ChooseTag>)
             {
                 if (!value.order().empty())
                 {
@@ -208,20 +202,17 @@ fmt::format_context::iterator fmt::formatter<re::ModuleView>::format(const re::M
         const auto deeper = urd::scoped_indent();
         out = fmt::format_to(out, "{}(:symbol {})", urd::new_line(), value.symbol().name());
 
-        const auto write_declarations = [&]<typename Category>(Category, auto declarations)
-        {
-            for (auto declaration : declarations)
-                out = fmt::format_to(out, " (:{} {})", Category::keyword, declaration.name());
-        };
         out = fmt::format_to(out, "{}(:arguments", urd::new_line());
-        write_declarations(rk::description_logic::ConceptTag {}, value.arguments<rk::description_logic::ConceptTag>());
-        write_declarations(rk::description_logic::RoleTag {}, value.arguments<rk::description_logic::RoleTag>());
-        write_declarations(rk::description_logic::BooleanTag {}, value.arguments<rk::description_logic::BooleanTag>());
-        write_declarations(rk::description_logic::NumericalTag {}, value.arguments<rk::description_logic::NumericalTag>());
+        for (auto declaration : value.arguments<runir::kr::features::RelationTag>())
+            out = fmt::format_to(out, " (:relation {} {})", declaration.name(), declaration.arity());
+        for (auto declaration : value.arguments<runir::kr::features::BooleanTag>())
+            out = fmt::format_to(out, " (:boolean {})", declaration.name());
+        for (auto declaration : value.arguments<runir::kr::features::NumericalTag>())
+            out = fmt::format_to(out, " (:numerical {})", declaration.name());
         out = fmt::format_to(out, ")");
         out = fmt::format_to(out, "{}(:registers", urd::new_line());
-        write_declarations(rk::description_logic::ConceptTag {}, value.registers<rk::description_logic::ConceptTag>());
-        write_declarations(rk::description_logic::RoleTag {}, value.registers<rk::description_logic::RoleTag>());
+        for (auto declaration : value.registers())
+            out = fmt::format_to(out, " (:relation {} {})", declaration.name(), declaration.arity());
         out = fmt::format_to(out, ")");
 
         out = fmt::format_to(out, "{}(:entry {})", urd::new_line(), value.entry_memory_state().name());
@@ -243,8 +234,8 @@ fmt::format_context::iterator fmt::formatter<re::ModuleView>::format(const re::M
                     out = fmt::format_to(out, "{}{}", urd::new_line(), feature);
             };
             write_features(value.features<rk::features::RelationTag>());
-            write_features(value.features<rk::description_logic::BooleanTag>());
-            write_features(value.features<rk::description_logic::NumericalTag>());
+            write_features(value.features<runir::kr::features::BooleanTag>());
+            write_features(value.features<runir::kr::features::NumericalTag>());
         }
         out = fmt::format_to(out, "{})", urd::new_line());
 
@@ -340,10 +331,8 @@ fmt::format_context::iterator fmt::formatter<re::ProgramProofResults<Kind>>::for
                           value.statistics.choice_width);
 }
 
-template struct fmt::formatter<re::RuleView<re::LoadTag<rk::description_logic::ConceptTag>>>;
-template struct fmt::formatter<re::RuleView<re::LoadTag<rk::description_logic::RoleTag>>>;
-template struct fmt::formatter<re::RuleView<re::ChooseTag<rk::description_logic::ConceptTag>>>;
-template struct fmt::formatter<re::RuleView<re::ChooseTag<rk::description_logic::RoleTag>>>;
+template struct fmt::formatter<re::RuleView<re::LoadTag>>;
+template struct fmt::formatter<re::RuleView<re::ChooseTag>>;
 template struct fmt::formatter<re::RuleView<re::PolicyTag>>;
 template struct fmt::formatter<re::RuleView<re::ControlTag>>;
 template struct fmt::formatter<re::RuleView<re::DoTag>>;

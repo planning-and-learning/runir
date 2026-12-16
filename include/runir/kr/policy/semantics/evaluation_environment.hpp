@@ -53,8 +53,8 @@ public:
         m_program(program),
         m_evaluation(task_context,
                      program.template features<runir::kr::features::RelationTag>(),
-                     program.template features<runir::kr::description_logic::BooleanTag>(),
-                     program.template features<runir::kr::description_logic::NumericalTag>())
+                     program.template features<runir::kr::features::BooleanTag>(),
+                     program.template features<runir::kr::features::NumericalTag>())
     {
         for (const auto module_ : program.modules())
             m_module_roots.push_back(runir::kr::features::ModuleEvaluation<Kind, Mode>::make_roots(module_.relation_features(),

@@ -20,13 +20,13 @@ struct data<runir::kr::policy::XEffect>
 {
     urd::key<runir::kr::policy::XEffect> index;
     runir::kr::policy::EffectOperation operation {};
-    urd::flat_variant<runir::kr::policy::ArgumentPosition, urd::index<runir::kr::indexicals::Register<runir::kr::description_logic::ConceptTag>>> object;
+    urd::flat_variant<runir::kr::policy::ArgumentPosition, urd::index<runir::kr::indexicals::Register>> object;
     urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> feature;
 
     data() = default;
 
     data(runir::kr::policy::EffectOperation operation_,
-         urd::flat_variant<runir::kr::policy::ArgumentPosition, urd::index<runir::kr::indexicals::Register<runir::kr::description_logic::ConceptTag>>> object_,
+         urd::flat_variant<runir::kr::policy::ArgumentPosition, urd::index<runir::kr::indexicals::Register>> object_,
          urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> feature_) :
         index(),
         operation(operation_),

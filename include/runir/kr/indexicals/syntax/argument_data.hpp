@@ -11,20 +11,21 @@
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
+#include <yggdrasil/core/config.hpp>
 
 namespace urd
 {
 
-template<runir::kr::description_logic::ValueCategoryTag Category>
+template<runir::kr::features::BooleanOrNumericalTag Category>
 struct data<runir::kr::indexicals::Argument<Category>>
 {
     urd::key<runir::kr::indexicals::Argument<Category>> index;
     urd::flat_string name;
-    runir::kr::description_logic::ArgumentIdentifier<Category> identifier;
+    runir::kr::features::ArgumentIdentifier<Category> identifier;
 
     data() = default;
 
-    data(urd::flat_string name_, runir::kr::description_logic::ArgumentIdentifier<Category> identifier_) : index(), name(std::move(name_)), identifier(identifier_) {}
+    data(urd::flat_string name_, runir::kr::features::ArgumentIdentifier<Category> identifier_) : index(), name(std::move(name_)), identifier(identifier_) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -37,6 +38,39 @@ struct data<runir::kr::indexicals::Argument<Category>>
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<runir::kr::indexicals::Argument<Category>> key() const noexcept { return urd::key<runir::kr::indexicals::Argument<Category>>(index); }
+};
+
+
+/// A relation argument also has its arity.
+template<>
+struct data<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>>
+{
+    urd::key<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>> index;
+    urd::flat_string name;
+    ygg::uint_t arity;
+    runir::kr::features::ArgumentIdentifier<runir::kr::features::RelationTag> identifier;
+
+    data() = default;
+
+    data(urd::flat_string name_, ygg::uint_t arity_, runir::kr::features::ArgumentIdentifier<runir::kr::features::RelationTag> identifier_) :
+        index(),
+        name(std::move(name_)),
+        arity(arity_),
+        identifier(identifier_)
+    {
+    }
+
+    data(const data& other) = delete;
+    data& operator=(const data& other) = delete;
+    data(data&& other) = default;
+    data& operator=(data&& other) = default;
+    ~data() = default;
+
+    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &data::name>, urd::field<"arity", &data::arity>, urd::field<"identifier", &data::identifier>> {}; }
+
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+
+    [[nodiscard]] urd::key<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>> key() const noexcept { return urd::key<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>>(index); }
 };
 
 }  // namespace urd

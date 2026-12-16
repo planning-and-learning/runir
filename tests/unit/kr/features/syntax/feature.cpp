@@ -40,8 +40,8 @@ concept FeatureContract =
        };
 
 using RelationFeature = kr::features::Feature<kr::features::RelationTag>;
-using BooleanFeature = kr::features::Feature<kr::description_logic::BooleanTag>;
-using NumericalFeature = kr::features::Feature<kr::description_logic::NumericalTag>;
+using BooleanFeature = kr::features::Feature<runir::kr::features::BooleanTag>;
+using NumericalFeature = kr::features::Feature<runir::kr::features::NumericalTag>;
 
 template<typename FeatureTag>
 using ConcreteFeature = kr::description_logic::adaptors::ConcreteFeature<FeatureTag>;
@@ -74,17 +74,17 @@ static_assert(FeatureContract<RelationFeature,
                               RelationalFeature<kr::features::RelationTag>,
                               DatalogFeature<kr::features::RelationTag>>);
 static_assert(FeatureContract<BooleanFeature,
-                              IndexicalFeature<kr::description_logic::BooleanTag>,
-                              DatalogFeature<kr::description_logic::BooleanTag>,
-                              MeasureFeature<kr::description_logic::BooleanTag>,
-                              ArithmeticFeature<kr::description_logic::BooleanTag>,
-                              PropositionalFeature<kr::description_logic::BooleanTag>>);
+                              IndexicalFeature<runir::kr::features::BooleanTag>,
+                              DatalogFeature<runir::kr::features::BooleanTag>,
+                              MeasureFeature<runir::kr::features::BooleanTag>,
+                              ArithmeticFeature<runir::kr::features::BooleanTag>,
+                              PropositionalFeature<runir::kr::features::BooleanTag>>);
 static_assert(FeatureContract<NumericalFeature,
-                              IndexicalFeature<kr::description_logic::NumericalTag>,
-                              RelationalFeature<kr::description_logic::NumericalTag>,
-                              DatalogFeature<kr::description_logic::NumericalTag>,
-                              MeasureFeature<kr::description_logic::NumericalTag>,
-                              ArithmeticFeature<kr::description_logic::NumericalTag>>);
+                              IndexicalFeature<runir::kr::features::NumericalTag>,
+                              RelationalFeature<runir::kr::features::NumericalTag>,
+                              DatalogFeature<runir::kr::features::NumericalTag>,
+                              MeasureFeature<runir::kr::features::NumericalTag>,
+                              ArithmeticFeature<runir::kr::features::NumericalTag>>);
 static_assert(std::same_as<View<RelationFeature>, kr::policy::RelationFeatureView>);
 static_assert(std::same_as<View<BooleanFeature>, kr::policy::BooleanFeatureView>);
 static_assert(std::same_as<View<NumericalFeature>, kr::policy::NumericalFeatureView>);

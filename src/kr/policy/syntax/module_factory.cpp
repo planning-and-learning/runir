@@ -126,10 +126,10 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
     (:module
         (:symbol blocks)
         (:arguments
-            (:role O)
+            (:relation O 2)
         )
         (:registers
-            (:concept r0)
+            (:relation r0 1)
         )
         (:entry m0)
         (:memory m0 m1)
@@ -143,13 +143,13 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                                 (r_atomic_state "on")
                             )
                             (c_same_as
-                                (r_argument O)
+                                (argument O)
                                 (r_atomic_state "on")
                             )
                         )
                         (c_not
                             (c_same_as
-                                (r_argument O)
+                                (argument O)
                                 (r_atomic_state "on")
                             )
                         )
@@ -166,13 +166,13 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                                     (r_atomic_state "on")
                                 )
                                 (c_same_as
-                                    (r_argument O)
+                                    (argument O)
                                     (r_atomic_state "on")
                                 )
                             )
                             (c_not
                                 (c_same_as
-                                    (r_argument O)
+                                    (argument O)
                                     (r_atomic_state "on")
                                 )
                             )
@@ -183,13 +183,13 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
             (:relation
                 (:symbol O_arg)
                 (:expression
-                    (r_argument O)
+                    (argument O)
                 )
             )
             (:relation
                 (:symbol R0)
                 (:expression
-                    (c_register r0)
+                    (register r0)
                 )
             )
         )
@@ -204,9 +204,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                             (greater_zero L)
                         )
                         (:relation L_load)
-                        (:register
-                            (:concept r0)
-                        )
+                        (:register r0)
                     )
                 )
             )
@@ -218,7 +216,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                     (:call
                         (:conditions)
                         (:callee tower)
-                        (:arguments O_arg R0)
+                        (:arguments R0 O_arg)
                         (:effects)
                     )
                 )
@@ -228,11 +226,11 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
     (:module
         (:symbol tower)
         (:arguments
-            (:concept X)
-            (:role O)
+            (:relation X 1)
+            (:relation O 2)
         )
         (:registers
-            (:concept r0)
+            (:relation r0 1)
         )
         (:entry m0)
         (:memory m0 m1 m2 m3)
@@ -240,14 +238,14 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
             (:relation
                 (:symbol X)
                 (:expression
-                    (c_argument X)
+                    (argument X)
                 )
             )
             (:numerical
                 (:symbol X_count)
                 (:expression
                     (n_count
-                        (c_argument X)
+                        (argument X)
                     )
                 )
             )
@@ -256,9 +254,9 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                 (:expression
                     (c_some
                         (r_inverse
-                            (r_argument O)
+                            (argument O)
                         )
-                        (c_register r0)
+                        (register r0)
                     )
                 )
             )
@@ -268,9 +266,9 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                     (n_count
                         (c_some
                             (r_inverse
-                                (r_argument O)
+                                (argument O)
                             )
-                            (c_register r0)
+                            (register r0)
                         )
                     )
                 )
@@ -279,8 +277,8 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                 (:symbol M)
                 (:expression
                     (c_some
-                        (r_argument O)
-                        (c_register r0)
+                        (argument O)
+                        (register r0)
                     )
                 )
             )
@@ -289,8 +287,8 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                 (:expression
                     (n_count
                         (c_some
-                            (r_argument O)
-                            (c_register r0)
+                            (argument O)
+                            (register r0)
                         )
                     )
                 )
@@ -298,13 +296,13 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
             (:relation
                 (:symbol R0)
                 (:expression
-                    (c_register r0)
+                    (register r0)
                 )
             )
             (:relation
                 (:symbol O_arg)
                 (:expression
-                    (r_argument O)
+                    (argument O)
                 )
             )
         )
@@ -319,9 +317,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                             (greater_zero X_count)
                         )
                         (:relation X)
-                        (:register
-                            (:concept r0)
-                        )
+                        (:register r0)
                     )
                 )
             )
@@ -365,7 +361,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                             (greater_zero M_count)
                         )
                         (:callee tower)
-                        (:arguments O_arg M)
+                        (:arguments M O_arg)
                         (:effects)
                     )
                 )
@@ -375,7 +371,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
     (:module
         (:symbol on-table)
         (:arguments
-            (:concept X)
+            (:relation X 1)
         )
         (:registers)
         (:entry m0)
@@ -384,7 +380,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
             (:relation
                 (:symbol DO_on_table_1)
                 (:expression
-                    (c_argument X)
+                    (argument X)
                 )
             )
             (:relation
@@ -396,7 +392,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
             (:relation
                 (:symbol DO_on_table_3)
                 (:expression
-                    (c_argument X)
+                    (argument X)
                 )
             )
             (:boolean
@@ -412,7 +408,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                 (:expression
                     (b_nonempty
                         (c_and
-                            (c_argument X)
+                            (argument X)
                             (c_atomic_state "on-table")
                         )
                     )
@@ -478,12 +474,12 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
     (:module
         (:symbol on)
         (:arguments
-            (:concept X)
-            (:concept Y)
+            (:relation X 1)
+            (:relation Y 1)
         )
         (:registers
-            (:concept r0)
-            (:concept r1)
+            (:relation r0 1)
+            (:relation r1 1)
         )
         (:entry m0)
         (:memory m0 m1 m2 m3 m4 m5 m6 m7 m8)
@@ -494,8 +490,8 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                     (n_count
                         (c_and
                             (c_or
-                                (c_argument X)
-                                (c_argument Y)
+                                (argument X)
+                                (argument Y)
                             )
                             (c_not
                                 (c_atomic_state "clear")
@@ -512,7 +508,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                             (r_inverse
                                 (r_atomic_state "on")
                             )
-                            (c_register r0)
+                            (register r0)
                         )
                     )
                 )
@@ -525,7 +521,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                             (r_inverse
                                 (r_atomic_state "on")
                             )
-                            (c_register r1)
+                            (register r1)
                         )
                     )
                 )
@@ -535,8 +531,8 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                 (:expression
                     (c_and
                         (c_or
-                            (c_argument X)
-                            (c_argument Y)
+                            (argument X)
+                            (argument Y)
                         )
                         (c_not
                             (c_atomic_state "clear")
@@ -551,7 +547,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                         (r_inverse
                             (r_atomic_state "on")
                         )
-                        (c_register r0)
+                        (register r0)
                     )
                 )
             )
@@ -562,7 +558,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                         (r_inverse
                             (r_atomic_state "on")
                         )
-                        (c_register r1)
+                        (register r1)
                     )
                 )
             )
@@ -575,7 +571,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
             (:relation
                 (:symbol DO_on_2)
                 (:expression
-                    (c_register r1)
+                    (register r1)
                 )
             )
             (:relation
@@ -587,19 +583,19 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
             (:relation
                 (:symbol DO_on_4)
                 (:expression
-                    (c_register r1)
+                    (register r1)
                 )
             )
             (:relation
                 (:symbol DO_on_5)
                 (:expression
-                    (c_argument X)
+                    (argument X)
                 )
             )
             (:relation
                 (:symbol DO_on_6)
                 (:expression
-                    (c_argument X)
+                    (argument X)
                 )
             )
             (:relation
@@ -611,13 +607,13 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
             (:relation
                 (:symbol DO_on_8)
                 (:expression
-                    (c_argument X)
+                    (argument X)
                 )
             )
             (:relation
                 (:symbol DO_on_9)
                 (:expression
-                    (c_argument Y)
+                    (argument Y)
                 )
             )
             (:boolean
@@ -633,7 +629,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                 (:expression
                     (b_nonempty
                         (c_and
-                            (c_argument X)
+                            (argument X)
                             (c_atomic_state "on-table")
                         )
                     )
@@ -652,9 +648,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                             (greater_zero N)
                         )
                         (:relation N_load)
-                        (:register
-                            (:concept r0)
-                        )
+                        (:register r0)
                     )
                 )
             )
@@ -693,9 +687,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                             (greater_zero T0)
                         )
                         (:relation T0_load)
-                        (:register
-                            (:concept r1)
-                        )
+                        (:register r1)
                     )
                 )
             )
@@ -709,9 +701,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                             (greater_zero T1)
                         )
                         (:relation T1_load)
-                        (:register
-                            (:concept r1)
-                        )
+                        (:register r1)
                     )
                 )
             )
@@ -858,12 +848,12 @@ std::string ModuleFactory::create_on_bonet_et_al_icaps2024_description()
     return R"RUNIR((:module
     (:symbol on)
     (:arguments
-        (:concept X)
-        (:concept Y)
+        (:relation X 1)
+        (:relation Y 1)
     )
     (:registers
-        (:concept r0)
-        (:concept r1)
+        (:relation r0 1)
+        (:relation r1 1)
     )
     (:entry m0)
     (:memory m0 m1 m2 m3 m4 m5 m6 m7 m8)
@@ -874,8 +864,8 @@ std::string ModuleFactory::create_on_bonet_et_al_icaps2024_description()
                 (n_count
                     (c_and
                         (c_or
-                            (c_argument X)
-                            (c_argument Y)
+                            (argument X)
+                            (argument Y)
                         )
                         (c_not
                             (c_atomic_state "clear")
@@ -892,7 +882,7 @@ std::string ModuleFactory::create_on_bonet_et_al_icaps2024_description()
                         (r_inverse
                             (r_atomic_state "on")
                         )
-                        (c_register r0)
+                        (register r0)
                     )
                 )
             )
@@ -905,7 +895,7 @@ std::string ModuleFactory::create_on_bonet_et_al_icaps2024_description()
                         (r_inverse
                             (r_atomic_state "on")
                         )
-                        (c_register r1)
+                        (register r1)
                     )
                 )
             )
@@ -915,8 +905,8 @@ std::string ModuleFactory::create_on_bonet_et_al_icaps2024_description()
             (:expression
                 (c_and
                     (c_or
-                        (c_argument X)
-                        (c_argument Y)
+                        (argument X)
+                        (argument Y)
                     )
                     (c_not
                         (c_atomic_state "clear")
@@ -931,7 +921,7 @@ std::string ModuleFactory::create_on_bonet_et_al_icaps2024_description()
                     (r_inverse
                         (r_atomic_state "on")
                     )
-                    (c_register r0)
+                    (register r0)
                 )
             )
         )
@@ -942,7 +932,7 @@ std::string ModuleFactory::create_on_bonet_et_al_icaps2024_description()
                     (r_inverse
                         (r_atomic_state "on")
                     )
-                    (c_register r1)
+                    (register r1)
                 )
             )
         )
@@ -955,7 +945,7 @@ std::string ModuleFactory::create_on_bonet_et_al_icaps2024_description()
         (:relation
             (:symbol DO_on_2)
             (:expression
-                (c_register r1)
+                (register r1)
             )
         )
         (:relation
@@ -967,19 +957,19 @@ std::string ModuleFactory::create_on_bonet_et_al_icaps2024_description()
         (:relation
             (:symbol DO_on_4)
             (:expression
-                (c_register r1)
+                (register r1)
             )
         )
         (:relation
             (:symbol DO_on_5)
             (:expression
-                (c_argument X)
+                (argument X)
             )
         )
         (:relation
             (:symbol DO_on_6)
             (:expression
-                (c_argument X)
+                (argument X)
             )
         )
         (:relation
@@ -991,13 +981,13 @@ std::string ModuleFactory::create_on_bonet_et_al_icaps2024_description()
         (:relation
             (:symbol DO_on_8)
             (:expression
-                (c_argument X)
+                (argument X)
             )
         )
         (:relation
             (:symbol DO_on_9)
             (:expression
-                (c_argument Y)
+                (argument Y)
             )
         )
         (:boolean
@@ -1013,7 +1003,7 @@ std::string ModuleFactory::create_on_bonet_et_al_icaps2024_description()
             (:expression
                 (b_nonempty
                     (c_and
-                        (c_argument X)
+                        (argument X)
                         (c_atomic_state "on-table")
                     )
                 )
@@ -1032,9 +1022,7 @@ std::string ModuleFactory::create_on_bonet_et_al_icaps2024_description()
                         (greater_zero N)
                     )
                     (:relation N_load)
-                    (:register
-                        (:concept r0)
-                    )
+                    (:register r0)
                 )
             )
         )
@@ -1073,9 +1061,7 @@ std::string ModuleFactory::create_on_bonet_et_al_icaps2024_description()
                         (greater_zero T0)
                     )
                     (:relation T0_load)
-                    (:register
-                        (:concept r1)
-                    )
+                    (:register r1)
                 )
             )
         )
@@ -1089,9 +1075,7 @@ std::string ModuleFactory::create_on_bonet_et_al_icaps2024_description()
                         (greater_zero T1)
                     )
                     (:relation T1_load)
-                    (:register
-                        (:concept r1)
-                    )
+                    (:register r1)
                 )
             )
         )
@@ -1222,7 +1206,7 @@ std::string ModuleFactory::create_on_table_bonet_et_al_icaps2024_description()
     return R"RUNIR((:module
     (:symbol on-table)
     (:arguments
-        (:concept X)
+        (:relation X 1)
     )
     (:registers)
     (:entry m0)
@@ -1231,7 +1215,7 @@ std::string ModuleFactory::create_on_table_bonet_et_al_icaps2024_description()
         (:relation
             (:symbol DO_on_table_1)
             (:expression
-                (c_argument X)
+                (argument X)
             )
         )
         (:relation
@@ -1243,7 +1227,7 @@ std::string ModuleFactory::create_on_table_bonet_et_al_icaps2024_description()
         (:relation
             (:symbol DO_on_table_3)
             (:expression
-                (c_argument X)
+                (argument X)
             )
         )
         (:boolean
@@ -1259,7 +1243,7 @@ std::string ModuleFactory::create_on_table_bonet_et_al_icaps2024_description()
             (:expression
                 (b_nonempty
                     (c_and
-                        (c_argument X)
+                        (argument X)
                         (c_atomic_state "on-table")
                     )
                 )
@@ -1329,11 +1313,11 @@ std::string ModuleFactory::create_tower_bonet_et_al_icaps2024_description()
     return R"RUNIR((:module
     (:symbol tower)
     (:arguments
-        (:concept X)
-        (:role O)
+        (:relation X 1)
+        (:relation O 2)
     )
     (:registers
-        (:concept r0)
+        (:relation r0 1)
     )
     (:entry m0)
     (:memory m0 m1 m2 m3)
@@ -1341,14 +1325,14 @@ std::string ModuleFactory::create_tower_bonet_et_al_icaps2024_description()
         (:relation
             (:symbol X)
             (:expression
-                (c_argument X)
+                (argument X)
             )
         )
         (:numerical
             (:symbol X_count)
             (:expression
                 (n_count
-                    (c_argument X)
+                    (argument X)
                 )
             )
         )
@@ -1357,9 +1341,9 @@ std::string ModuleFactory::create_tower_bonet_et_al_icaps2024_description()
             (:expression
                 (c_some
                     (r_inverse
-                        (r_argument O)
+                        (argument O)
                     )
-                    (c_register r0)
+                    (register r0)
                 )
             )
         )
@@ -1369,9 +1353,9 @@ std::string ModuleFactory::create_tower_bonet_et_al_icaps2024_description()
                 (n_count
                     (c_some
                         (r_inverse
-                            (r_argument O)
+                            (argument O)
                         )
-                        (c_register r0)
+                        (register r0)
                     )
                 )
             )
@@ -1380,8 +1364,8 @@ std::string ModuleFactory::create_tower_bonet_et_al_icaps2024_description()
             (:symbol M)
             (:expression
                 (c_some
-                    (r_argument O)
-                    (c_register r0)
+                    (argument O)
+                    (register r0)
                 )
             )
         )
@@ -1390,8 +1374,8 @@ std::string ModuleFactory::create_tower_bonet_et_al_icaps2024_description()
             (:expression
                 (n_count
                     (c_some
-                        (r_argument O)
-                        (c_register r0)
+                        (argument O)
+                        (register r0)
                     )
                 )
             )
@@ -1399,13 +1383,13 @@ std::string ModuleFactory::create_tower_bonet_et_al_icaps2024_description()
         (:relation
             (:symbol R0)
             (:expression
-                (c_register r0)
+                (register r0)
             )
         )
         (:relation
             (:symbol O_arg)
             (:expression
-                (r_argument O)
+                (argument O)
             )
         )
     )
@@ -1420,9 +1404,7 @@ std::string ModuleFactory::create_tower_bonet_et_al_icaps2024_description()
                         (greater_zero X_count)
                     )
                     (:relation X)
-                    (:register
-                        (:concept r0)
-                    )
+                    (:register r0)
                 )
             )
         )
@@ -1466,7 +1448,7 @@ std::string ModuleFactory::create_tower_bonet_et_al_icaps2024_description()
                         (greater_zero M_count)
                     )
                     (:callee tower)
-                    (:arguments O_arg M)
+                    (:arguments M O_arg)
                     (:effects)
                 )
             )
@@ -1480,10 +1462,10 @@ std::string ModuleFactory::create_blocks_bonet_et_al_icaps2024_description()
     return R"RUNIR((:module
     (:symbol blocks)
     (:arguments
-        (:role O)
+        (:relation O 2)
     )
     (:registers
-        (:concept r0)
+        (:relation r0 1)
     )
     (:entry m0)
     (:memory m0 m1)
@@ -1497,13 +1479,13 @@ std::string ModuleFactory::create_blocks_bonet_et_al_icaps2024_description()
                             (r_atomic_state "on")
                         )
                         (c_same_as
-                            (r_argument O)
+                            (argument O)
                             (r_atomic_state "on")
                         )
                     )
                     (c_not
                         (c_same_as
-                            (r_argument O)
+                            (argument O)
                             (r_atomic_state "on")
                         )
                     )
@@ -1520,13 +1502,13 @@ std::string ModuleFactory::create_blocks_bonet_et_al_icaps2024_description()
                                 (r_atomic_state "on")
                             )
                             (c_same_as
-                                (r_argument O)
+                                (argument O)
                                 (r_atomic_state "on")
                             )
                         )
                         (c_not
                             (c_same_as
-                                (r_argument O)
+                                (argument O)
                                 (r_atomic_state "on")
                             )
                         )
@@ -1537,13 +1519,13 @@ std::string ModuleFactory::create_blocks_bonet_et_al_icaps2024_description()
         (:relation
             (:symbol O_arg)
             (:expression
-                (r_argument O)
+                (argument O)
             )
         )
         (:relation
             (:symbol R0)
             (:expression
-                (c_register r0)
+                (register r0)
             )
         )
     )
@@ -1558,9 +1540,7 @@ std::string ModuleFactory::create_blocks_bonet_et_al_icaps2024_description()
                         (greater_zero L)
                     )
                     (:relation L_load)
-                    (:register
-                        (:concept r0)
-                    )
+                    (:register r0)
                 )
             )
         )
@@ -1572,7 +1552,7 @@ std::string ModuleFactory::create_blocks_bonet_et_al_icaps2024_description()
                 (:call
                     (:conditions)
                     (:callee tower)
-                    (:arguments O_arg R0)
+                    (:arguments R0 O_arg)
                     (:effects)
                 )
             )

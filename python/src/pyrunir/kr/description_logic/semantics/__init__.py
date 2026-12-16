@@ -97,17 +97,17 @@ from pyrunir._pyrunir.kr.description_logic.semantics import (
     ConceptSemanticOneOfIndex as ConceptSemanticOneOfIndex,
     ConceptSemanticQualifiedAtLeastNumberRestriction as ConceptSemanticQualifiedAtLeastNumberRestriction,
     ConceptSemanticQualifiedAtLeastNumberRestrictionBuilder as ConceptSemanticQualifiedAtLeastNumberRestrictionBuilder,
-    ConceptSemanticQualifiedAtLeastNumberRestrictionBuilderView as ConceptSemanticQualifiedAtLeastNumberRestrictionBuilderView,  # noqa: E501  # a re-export alias cannot wrap
+    ConceptSemanticQualifiedAtLeastNumberRestrictionBuilderView as ConceptSemanticQualifiedAtLeastNumberRestrictionBuilderView,
     ConceptSemanticQualifiedAtLeastNumberRestrictionData as ConceptSemanticQualifiedAtLeastNumberRestrictionData,
     ConceptSemanticQualifiedAtLeastNumberRestrictionIndex as ConceptSemanticQualifiedAtLeastNumberRestrictionIndex,
     ConceptSemanticQualifiedAtMostNumberRestriction as ConceptSemanticQualifiedAtMostNumberRestriction,
     ConceptSemanticQualifiedAtMostNumberRestrictionBuilder as ConceptSemanticQualifiedAtMostNumberRestrictionBuilder,
-    ConceptSemanticQualifiedAtMostNumberRestrictionBuilderView as ConceptSemanticQualifiedAtMostNumberRestrictionBuilderView,  # noqa: E501  # a re-export alias cannot wrap
+    ConceptSemanticQualifiedAtMostNumberRestrictionBuilderView as ConceptSemanticQualifiedAtMostNumberRestrictionBuilderView,
     ConceptSemanticQualifiedAtMostNumberRestrictionData as ConceptSemanticQualifiedAtMostNumberRestrictionData,
     ConceptSemanticQualifiedAtMostNumberRestrictionIndex as ConceptSemanticQualifiedAtMostNumberRestrictionIndex,
     ConceptSemanticQualifiedExactNumberRestriction as ConceptSemanticQualifiedExactNumberRestriction,
     ConceptSemanticQualifiedExactNumberRestrictionBuilder as ConceptSemanticQualifiedExactNumberRestrictionBuilder,
-    ConceptSemanticQualifiedExactNumberRestrictionBuilderView as ConceptSemanticQualifiedExactNumberRestrictionBuilderView,  # noqa: E501  # a re-export alias cannot wrap
+    ConceptSemanticQualifiedExactNumberRestrictionBuilderView as ConceptSemanticQualifiedExactNumberRestrictionBuilderView,
     ConceptSemanticQualifiedExactNumberRestrictionData as ConceptSemanticQualifiedExactNumberRestrictionData,
     ConceptSemanticQualifiedExactNumberRestrictionIndex as ConceptSemanticQualifiedExactNumberRestrictionIndex,
     ConceptSemanticRoleFillers as ConceptSemanticRoleFillers,
@@ -264,4 +264,5 @@ from pyrunir._pyrunir.kr.description_logic.semantics import (
     RoleSemanticUniversalData as RoleSemanticUniversalData,
     RoleSemanticUniversalIndex as RoleSemanticUniversalIndex,
     evaluate as evaluate,
+    RelationSlotIndex as RelationSlotIndex,
 )

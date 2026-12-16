@@ -60,13 +60,13 @@ void bind_module_definitions(nb::module_& m)
     auto policy = m.def_submodule("policy");
     runir::kr::policy::bind_module_definitions(policy);
 
-    // The features, records of the policy repository: inserted through its binding.
+    // The features, records of the features repository: inserted through its binding.
     auto features = m.def_submodule("features");
     runir::kr::features::bind_module_definitions(features);
 
-    // The description logic's features, records of the policy repository: inserted through its binding.
+    // The description logic's features, records of the features repository: inserted through its binding.
     auto description_logic_adaptors = description_logic.def_submodule("adaptors");
-    auto repository = nb::borrow<runir::kr::features::RepositoryBinding>(nb::type<runir::kr::policy::Repository>());
+    auto repository = nb::borrow<runir::kr::features::RepositoryBinding>(nb::type<runir::kr::features::Repository>());
     runir::kr::description_logic::adaptors::bind_module_definitions(description_logic_adaptors, repository);
 
     // The registers and call arguments (the indexicals repository's records), and the indexical features (the policy
@@ -105,6 +105,7 @@ void bind_module_definitions(nb::module_& m)
     runir::kr::classifier::bind_module_definitions(classifier);
 
     runir::kr::relational::expression::bind_serialization();
+    runir::kr::features::bind_serialization();
     runir::kr::policy::bind_serialization();
     runir::kr::policy::bind_execution_serialization();
 }

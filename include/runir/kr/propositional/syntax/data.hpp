@@ -10,6 +10,8 @@
 #include <tyr/formalism/declarations.hpp>
 #include <urd/elements/flat_containers.hpp>
 
+#include <utility>
+
 namespace urd
 {
 
@@ -17,10 +19,12 @@ template<typename Tag>
 struct data<runir::kr::propositional::Atom<Tag>>
 {
     urd::key<runir::kr::propositional::Atom<Tag>> index;
-    urd::index<tyr::formalism::Predicate<runir::kr::description_logic::TagFactKind<Tag>>> predicate {};
+    urd::index<tyr::formalism::Predicate<runir::kr::propositional::TagFactKind<Tag>>> predicate {};
     bool polarity = false;
 
     data() = default;
+
+    data(urd::index<tyr::formalism::Predicate<runir::kr::propositional::TagFactKind<Tag>>> predicate_, bool polarity_) : index(), predicate(std::move(predicate_)), polarity(std::move(polarity_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -43,6 +47,8 @@ struct data<runir::kr::propositional::Constant>
 
     data() = default;
 
+    explicit data(bool value_) : index(), value(std::move(value_)) {}
+
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
     data(data&& other) noexcept = default;
@@ -60,9 +66,11 @@ template<>
 struct data<runir::kr::propositional::Input>
 {
     urd::key<runir::kr::propositional::Input> index;
-    runir::kr::features::InputIdentifier<runir::kr::description_logic::BooleanTag> feature;
+    runir::kr::features::InputIdentifier<runir::kr::features::BooleanTag> feature;
 
     data() = default;
+
+    explicit data(runir::kr::features::InputIdentifier<runir::kr::features::BooleanTag> feature_) : index(), feature(std::move(feature_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -84,6 +92,8 @@ struct data<runir::kr::propositional::Not>
     runir::kr::propositional::Expression operand {};
 
     data() = default;
+
+    explicit data(runir::kr::propositional::Expression operand_) : index(), operand(std::move(operand_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -107,6 +117,8 @@ struct data<runir::kr::propositional::BinaryOperator<O>>
     runir::kr::propositional::Expression right_operand {};
 
     data() = default;
+
+    data(O operation_, runir::kr::propositional::Expression left_operand_, runir::kr::propositional::Expression right_operand_) : index(), operation(std::move(operation_)), left_operand(std::move(left_operand_)), right_operand(std::move(right_operand_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

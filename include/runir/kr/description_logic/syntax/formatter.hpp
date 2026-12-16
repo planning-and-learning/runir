@@ -15,13 +15,11 @@
 
 // The constructor records of each family: each record's view has an fmt::formatter whose format is defined in
 // src/kr/description_logic/syntax/formatter.cpp, and explicitly instantiated there for each family F with the repository C its records are
-// viewed through (SemanticFamily with description_logic::Repository, grammar::GrammarFamily with
-// grammar::Repository, cnf_grammar::CnfGrammarFamily with cnf_grammar::Repository) and each of
-// F's constructor tags.
+// viewed through (SemanticFamily with description_logic::Repository) and each of F's constructor tags.
 
 namespace runir::kr::description_logic
 {
-/// Selects a constructor's text without its parentheses, keyword components..., as a grammar rule writes an alternative:
+/// Selects a constructor's text without its parentheses, keyword components...:
 /// std::pair { view, Unparenthesized {} }.
 struct Unparenthesized
 {

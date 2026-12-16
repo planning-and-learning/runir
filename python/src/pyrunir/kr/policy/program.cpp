@@ -3,7 +3,6 @@
 
 #include "bindings.hpp"
 #include "pyrunir/kr/description_logic/conversions.hpp"
-#include "pyrunir/kr/relational/adaptors/optimization_bindings.hpp"
 #include "pyrunir/kr/policy/conversions.hpp"
 #include "pyrunir/module.hpp"
 
@@ -29,7 +28,6 @@ namespace runir::kr::policy
 void bind_program(nb::module_& m, RepositoryBinding& repository)
 {
     urd::python::bind_record<Program, Repository>(m);
-    runir::kr::python::bind_optimize<Repository, ProgramView>(m);
     ygg::bind_insert<Program>(repository);
 }
 

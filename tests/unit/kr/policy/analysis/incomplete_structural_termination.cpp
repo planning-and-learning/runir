@@ -31,7 +31,7 @@ TEST(RunirTests, PolicyIncompleteStructuralTerminationMapsNumericalOpponent)
         kr::policy::parse_module(read_fixture("kr/policy/description_logic/incomplete_numerical_opponent.module"), planning_domain.domain(), *repository);
 
     const auto result = kr::policy::incomplete_structural_termination(module_);
-    const auto numericals = module_.features<kr::description_logic::NumericalTag>();
+    const auto numericals = module_.features<runir::kr::features::NumericalTag>();
 
     ASSERT_FALSE(result.is_terminating());
     ASSERT_EQ(numericals.size(), 1);
@@ -81,7 +81,7 @@ TEST(RunirTests, PolicyIncompleteStructuralTerminationHasNoFeatureLimit)
     const auto result = kr::policy::incomplete_structural_termination(module_);
 
     EXPECT_TRUE(result.is_terminating());
-    EXPECT_EQ(module_.features<kr::description_logic::NumericalTag>().size(), 15);
+    EXPECT_EQ(module_.features<runir::kr::features::NumericalTag>().size(), 15);
 }
 
 TEST(RunirTests, PolicyIncompleteStructuralTerminationAcyclicCallIsLocallyTerminating)
@@ -152,7 +152,7 @@ TEST(RunirTests, PolicyIncompleteStructuralTerminationOneMemoryBooleanOscillator
     const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/description_logic/oscillator.module"), planning_domain.domain(), *repository);
 
     const auto result = kr::policy::incomplete_structural_termination(module_);
-    const auto booleans = module_.features<kr::description_logic::BooleanTag>();
+    const auto booleans = module_.features<runir::kr::features::BooleanTag>();
     ASSERT_FALSE(result.is_terminating());
     ASSERT_EQ(result.surviving_rules.size(), 2);
     ASSERT_EQ(booleans.size(), 1);

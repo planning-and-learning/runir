@@ -12,14 +12,16 @@
 
 namespace urd
 {
-template<runir::kr::description_logic::ConceptOrRoleTag Category, typename V>
-struct view_mixin<runir::kr::indexicals::Register<Category>, V>
+template<typename V>
+struct view_mixin<runir::kr::indexicals::Register, V>
 {
 private:
     [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
 
 public:
     const auto& name() const noexcept { return self().template member<&urd::record_of<V>::name>(); }
+
+    auto arity() const noexcept { return self().template member<&urd::record_of<V>::arity>(); }
 
     auto identifier() const noexcept { return self().template member<&urd::record_of<V>::identifier>(); }
 };

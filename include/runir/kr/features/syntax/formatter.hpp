@@ -30,7 +30,7 @@ struct fmt::formatter<urd::index_view<runir::kr::description_logic::adaptors::Co
                                          fmt::format_context& context) const;
 };
 
-/// An indexical feature: its expression, (:expression (c_register r)).
+/// An indexical feature: its expression, (:expression (register r)).
 template<runir::kr::features::FeatureTag Category, typename C>
 struct fmt::formatter<urd::index_view<runir::kr::indexicals::adaptors::ConcreteFeature<Category>, C>> : runir::detail::without_format_spec
 {
@@ -79,16 +79,16 @@ struct fmt::formatter<urd::index_view<runir::kr::relational::adaptors::ConcreteF
 };
 
 /// A register: its name.
-template<runir::kr::description_logic::ConceptOrRoleTag Category, typename C>
-struct fmt::formatter<urd::index_view<runir::kr::indexicals::Register<Category>, C>> : runir::detail::without_format_spec
+template<typename C>
+struct fmt::formatter<urd::index_view<runir::kr::indexicals::Register, C>> : runir::detail::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::indexicals::Register<Category>, C>& value,
+    fmt::format_context::iterator format(const urd::index_view<runir::kr::indexicals::Register, C>& value,
                                          fmt::format_context& context) const
     { return fmt::format_to(context.out(), "{}", std::string_view(value.name())); }
 };
 
 /// A call argument: its name.
-template<runir::kr::description_logic::ValueCategoryTag Category, typename C>
+template<runir::kr::features::FeatureTag Category, typename C>
 struct fmt::formatter<urd::index_view<runir::kr::indexicals::Argument<Category>, C>> : runir::detail::without_format_spec
 {
     fmt::format_context::iterator format(const urd::index_view<runir::kr::indexicals::Argument<Category>, C>& value,

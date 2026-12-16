@@ -1,7 +1,7 @@
 (:module
     (:symbol entry)
     (:arguments
-        (:concept x)
+        (:relation x 1)
     )
     (:registers)
     (:entry m0)
@@ -10,7 +10,7 @@
         (:relation
             (:symbol Bad)
             (:expression
-                (c_argument missing)
+                (argument missing)
             )
         )
     )

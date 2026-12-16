@@ -6,15 +6,16 @@
 #include <boost/variant/get.hpp>
 #include <gtest/gtest.h>
 #include <optional>
-#include <runir/kr/description_logic/syntax/grammar/repository.hpp>
-#include <runir/kr/description_logic/syntax/grammar/parser.hpp>
+#include <runir/kr/features/syntax/parser/parser.hpp>
 #include <runir/kr/domain_context.hpp>
 #include <runir/kr/errors.hpp>
 #include <runir/kr/policy/syntax/ast/ast.hpp>
 #include <runir/kr/policy/syntax/parser.hpp>
+#include <runir/kr/policy/syntax/parser/parser.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
 #include <runir/kr/classifier/syntax/ast/ast.hpp>
 #include <runir/kr/classifier/syntax/parser.hpp>
+#include <runir/kr/classifier/syntax/parser/parser.hpp>
 
 #include <string>
 #include <tuple>
@@ -64,21 +65,22 @@ void expect_diagnostic(Parse parse,
 
 void check_description_logic_expression_diagnostics()
 {
-    const auto parse = [](const std::string& source) { return kr::description_logic::grammar::parser::parse_concept_ast<>(source); };
+    const auto parse = [](const std::string& source) { return kr::features::parser::parse_ast<kr::features::RelationTag>(source); };
     EXPECT_THROW(parse("c_top"), ygg::diagnostics::ParseError);
     EXPECT_NO_THROW(parse("(c_top)"));
     EXPECT_NO_THROW(parse("(c_and (c_top) (c_bot))"));
-    EXPECT_NO_THROW(parse("(c_and c_0 c_1)"));
+    EXPECT_NO_THROW(parse("(c_and x y)"));
     const auto one_of = parse("(c_one_of \"a\" \"b\")");
-    using OneOf = boost::spirit::x3::forward_ast<kr::description_logic::grammar::ast::ConceptOneOf>;
-    const auto& object_names = boost::get<OneOf>(one_of.get()).get().object_names;
+    using OneOf = boost::spirit::x3::forward_ast<kr::description_logic::ast::ConceptOneOf>;
+    const auto& constructor = boost::get<kr::description_logic::ast::ConceptConstructor>(one_of.get());
+    const auto& object_names = boost::get<OneOf>(constructor.get()).get().object_names;
     ASSERT_EQ(object_names.size(), 2);
     EXPECT_EQ(object_names[0].text, "a");
     EXPECT_EQ(object_names[1].text, "b");
     EXPECT_NO_THROW(parse("(c_fillers (r_universal) \"a\" \"b\")"));
-    EXPECT_THROW(kr::description_logic::grammar::parser::parse_role_ast<>("r_universal"), ygg::diagnostics::ParseError);
-    EXPECT_THROW(kr::description_logic::grammar::parser::parse_boolean_ast<>("b_nonempty (c_top)"), ygg::diagnostics::ParseError);
-    EXPECT_THROW(kr::description_logic::grammar::parser::parse_numerical_ast<>("n_count (c_top)"), ygg::diagnostics::ParseError);
+    EXPECT_THROW(kr::features::parser::parse_ast<kr::features::RelationTag>("r_universal"), ygg::diagnostics::ParseError);
+    EXPECT_THROW(kr::features::parser::parse_ast<kr::features::BooleanTag>("b_nonempty (c_top)"), ygg::diagnostics::ParseError);
+    EXPECT_THROW(kr::features::parser::parse_ast<kr::features::NumericalTag>("n_count (c_top)"), ygg::diagnostics::ParseError);
     for (const auto* keyword : { "c_at_least", "c_at_most", "c_exactly" })
     {
         SCOPED_TRACE(keyword);
@@ -90,12 +92,12 @@ void check_description_logic_expression_diagnostics()
             EXPECT_NO_THROW(parse("(c_and " + incomplete + ") (c_top))"));
             expect_diagnostic(parse, incomplete, keyword, incomplete.size(), 0, "\")\"");
         }
-        EXPECT_NO_THROW(parse(head + " c_0)"));
+        EXPECT_NO_THROW(parse(head + " x)"));
     }
     EXPECT_NO_THROW(parse("; a comment with ) and (\n(c_top) ; )"));
     expect_diagnostic(parse, "(c_top", "c_top", 6, 0, "\")\"");
     expect_diagnostic(parse, "(c_not", "c_not", 6, 0);
-    expect_diagnostic(parse, "(c_top))", "concept expression", 7, 0);
+    expect_diagnostic(parse, "(c_top))", "relation expression", 7, 0);
 
     const auto unopened = std::string("(c_and c_at_least 1 r_universal c_top)");
     expect_diagnostic(parse, unopened, "c_and", unopened.find("c_at_least"), 0);
@@ -107,14 +109,6 @@ void check_description_logic_expression_diagnostics()
     expect_diagnostic(parse, entered, "c_at_least", entered.find("r_universal"), entered.find("(c_at_least"));
     const auto nested_close = std::string("(c_and (c_top) (c_at_least 1 (r_universal)");
     expect_diagnostic(parse, nested_close, "c_at_least", nested_close.size(), nested_close.find("(c_at_least"), "\")\"");
-
-    const auto grammar = kr::description_logic::grammar::parser::parse_grammar_ast<>("((c_0 (c_top))(c_1 ((c_top) or (c_bot)))(c_2 (c_0 or c_1))(c_3 (c_and c_0 c_1))"
-                                                                      "(r_0 (r_universal))(b_0 (b_nonempty c_0))(n_0 (n_count c_0)))");
-    ASSERT_EQ(grammar.rules.size(), 7);
-    using ConceptDerivation = kr::description_logic::grammar::ast::DerivationRule<kr::description_logic::ConceptTag>;
-    EXPECT_EQ(boost::get<ConceptDerivation>(grammar.rules[0].get()).rhs.size(), 1);
-    EXPECT_EQ(boost::get<ConceptDerivation>(grammar.rules[1].get()).rhs.size(), 2);
-    EXPECT_EQ(boost::get<ConceptDerivation>(grammar.rules[2].get()).rhs.size(), 2);
 
     for (const auto& [source, owner, expected, unexpected] : {
              std::tuple { std::string("(c_atomic_state room)"), "c_atomic_state", "quoted predicate name", "room" },
@@ -144,13 +138,8 @@ void check_description_logic_expression_diagnostics()
     EXPECT_NO_THROW(parse("(c_nominal \"rooma\")"));
     EXPECT_NO_THROW(parse("(c_atomic_state ; outside quote\n \"room\")"));
 
-    EXPECT_NO_THROW((kr::description_logic::grammar::parser::parse_role_ast<>("(r_transitive_closure (r_atomic_state \"at\"))")));
+    EXPECT_NO_THROW((kr::features::parser::parse_ast<kr::features::RelationTag>("(r_transitive_closure (r_atomic_state \"at\"))")));
 
-    const auto parse_grammar = [](const std::string& source) { return kr::description_logic::grammar::parser::parse_grammar_ast<>(source); };
-    const auto empty_derivation = std::string("((c_0 ))");
-    expect_diagnostic(parse_grammar, empty_derivation, "concept derivation", empty_derivation.find(')'), 1, "constructor or alternatives");
-    const auto empty_alternatives = std::string("((c_0 ()))");
-    expect_diagnostic(parse_grammar, empty_alternatives, "concept derivation", empty_alternatives.find(')'), 1, "constructor alternatives");
 }
 
 }  // namespace
@@ -175,7 +164,6 @@ TEST(RunirTests, LookupErrorsPreserveIdentifierSpansAcrossLanguages)
     const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
     const auto domain = planning_domain.domain();
     const auto context = kr::DomainContext::create(planning_domain);
-    const auto grammar_repository = std::make_shared<kr::description_logic::grammar::Repository>(planning_domain.repository());
     const auto prefix = std::string("; UTF-8 é\n");
     for (const auto& [expression, name, message] : {
              std::tuple { "(c_atomic_state \"missing\")", "missing", "Undefined predicate: missing" },
@@ -204,8 +192,6 @@ TEST(RunirTests, LookupErrorsPreserveIdentifierSpansAcrossLanguages)
                 EXPECT_EQ(diagnostic.location->source()->text(), source);
             }
         };
-        check(std::string(prefix).append("((c_0 ").append(expression).append("))"),
-              [&](const auto& source) { static_cast<void>(kr::description_logic::grammar::parse_grammar(source, domain, *grammar_repository)); });
         check(std::string(prefix)
                   .append("(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) (:features ")
                   .append(feature)
@@ -273,8 +259,8 @@ TEST(RunirTests, ParserDiagnosticsNameRequiredModuleListsAndDelimiters)
     expect_diagnostic(parse_module, memory, ":memory", memory.find(')', memory.find("(:memory")), memory.find("(:memory"), "one or more memory states");
     const auto rules = prefix + "(:memory s) (:features) (:rules (:rule (:symbol r) (:expression (:source-memory s) (:target-memory s)))))";
     expect_diagnostic(parse_module, rules, "rule expression", rules.find("s)))") + 2, rules.find("(:expression"), "one or more rules");
-    const auto argument = std::string("(:module (:symbol m) (:arguments (:concept c");
-    expect_diagnostic(parse_module, argument, "concept argument", argument.size(), argument.find("(:concept"), "\")\"");
+    const auto argument = std::string("(:module (:symbol m) (:arguments (:relation c 1");
+    expect_diagnostic(parse_module, argument, "relation argument", argument.size(), argument.find("(:relation"), "\")\"");
     const auto action = prefix
                         + "(:memory s) (:features) (:rules (:rule (:symbol r) (:expression (:source-memory s) (:target-memory s) "
                           "(:do (:conditions) (:action \"move";
@@ -284,14 +270,14 @@ TEST(RunirTests, ParserDiagnosticsNameRequiredModuleListsAndDelimiters)
 TEST(RunirTests, ParserDiagnosticsNameConstantScalars)
 {
     const auto boolean = std::string("(b_const invalid)");
-    expect_diagnostic([](const std::string& source) { return kr::description_logic::grammar::parser::parse_boolean_ast<>(source); },
+    expect_diagnostic([](const std::string& source) { return kr::features::parser::parse_ast<kr::features::BooleanTag>(source); },
                       boolean,
                       "b_const",
                       boolean.find("invalid"),
                       0,
                       "true or false");
     const auto numerical = std::string("(n_const invalid)");
-    expect_diagnostic([](const std::string& source) { return kr::description_logic::grammar::parser::parse_numerical_ast<>(source); },
+    expect_diagnostic([](const std::string& source) { return kr::features::parser::parse_ast<kr::features::NumericalTag>(source); },
                       numerical,
                       "n_const",
                       numerical.find("invalid"),

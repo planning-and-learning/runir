@@ -5,7 +5,7 @@
 #define RUNIR_KR_CLASSIFIER_SYNTAX_AST_AST_HPP_
 
 #include "runir/kr/declarations.hpp"
-#include "runir/kr/description_logic/syntax/grammar/ast/ast.hpp"
+#include "runir/kr/features/syntax/ast/ast.hpp"
 
 #include <boost/spirit/home/x3/support/ast/position_tagged.hpp>
 #include <boost/spirit/home/x3/support/ast/variant.hpp>
@@ -26,18 +26,18 @@ struct PositionedVariant : boost::spirit::x3::position_tagged, boost::spirit::x3
 
 struct BooleanFeature : boost::spirit::x3::position_tagged
 {
-    runir::kr::description_logic::grammar::ast::Identifier symbol;
-    runir::kr::description_logic::grammar::ast::Constructor<runir::kr::description_logic::BooleanTag> feature;
+    runir::kr::features::ast::Identifier symbol;
+    runir::kr::features::ast::BooleanExpression feature;
 };
 
 struct PositiveLiteral : boost::spirit::x3::position_tagged
 {
-    runir::kr::description_logic::grammar::ast::Identifier symbol;
+    runir::kr::features::ast::Identifier symbol;
 };
 
 struct NegativeLiteral : boost::spirit::x3::position_tagged
 {
-    runir::kr::description_logic::grammar::ast::Identifier symbol;
+    runir::kr::features::ast::Identifier symbol;
 };
 
 using Literal = PositionedVariant<PositiveLiteral, NegativeLiteral>;
@@ -55,7 +55,7 @@ struct Disjunction : boost::spirit::x3::position_tagged
 struct Classifier : boost::spirit::x3::position_tagged
 {
     using storage = urd::interned;
-    runir::kr::description_logic::grammar::ast::Identifier symbol;
+    runir::kr::features::ast::Identifier symbol;
     urd::Store<urd::sequence<BooleanFeature>> features;
     Disjunction expression;
 };

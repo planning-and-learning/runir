@@ -21,23 +21,23 @@ from pyrunir.kr.policy.explore import Budget, Session, SessionOptions, Task, Tas
 from pyrunir.kr.policy.explore.graph import distinguishing_atoms
 
 CHOOSE_BALL = (
-    "(:choose (:conditions) (:relation located) (:register (:concept selected)) (:effects)"
+    "(:choose (:conditions) (:relation located) (:register selected) (:effects)"
     " (:order (min selected_has_goal)))"
 )
-LOAD_BALL = "(:load (:conditions) (:relation located) (:register (:concept selected)) (:effects))"
+LOAD_BALL = "(:load (:conditions) (:relation located) (:register selected) (:effects))"
 
 # Carry one ball to roomb. Only ball2 has that goal; the order tries ball1 first, which ends in an open state.
-PROGRAM = f"""(:program (:entry carry) (:module (:symbol carry) (:arguments) (:registers (:concept selected))
+PROGRAM = f"""(:program (:entry carry) (:module (:symbol carry) (:arguments) (:registers (:relation selected 1))
   (:entry choose) (:memory choose pick move drop done)
   (:features
     (:relation (:symbol any) (:expression (c_top)))
     (:relation (:symbol located) (:expression (c_some (r_atomic_state "at") (c_top))))
-    (:relation (:symbol selected_ball) (:expression (c_register selected)))
+    (:relation (:symbol selected_ball) (:expression (register selected)))
     (:relation (:symbol free_gripper) (:expression (c_atomic_state "free")))
     (:relation (:symbol here) (:expression (c_atomic_state "at-robby")))
     (:relation (:symbol there) (:expression (c_and (c_atomic_state "room") (c_not (c_atomic_state "at-robby")))))
     (:boolean (:symbol selected_has_goal)
-      (:expression (b_nonempty (c_and (c_register selected) (c_some (r_atomic_goal "at" true) (c_top))))))
+      (:expression (b_nonempty (c_and (register selected) (c_some (r_atomic_goal "at" true) (c_top))))))
     (:numerical (:symbol num_located) (:expression (n_count (c_some (r_atomic_state "at") (c_top))))))
   (:rules
     (:rule (:symbol choose_ball) (:expression (:source-memory choose) (:target-memory pick)
@@ -107,7 +107,7 @@ def test_contrast_ranks_the_feature_that_orders_success_above_failure(session: S
     assert best.consistent
     assert best.higher == 1
     expression = session.feature(
-        '(b_nonempty (c_and (c_register selected) (c_some (r_atomic_goal "at" true) (c_top))))'
+        '(b_nonempty (c_and (register selected) (c_some (r_atomic_goal "at" true) (c_top))))'
     )
     assert expression.category == "boolean"
     # A concept counts as membership of the binding at the Choose source.
@@ -159,10 +159,10 @@ def test_search_from_a_start_state_continues_from_a_proof_graph_vertex(
 def test_standalone_expressions_reference_registers_by_name(gripper_parser: Parser) -> None:
     domain, program = _carry_program(gripper_parser)
     module = program.entry_mod()
-    concept = description_logic.adaptors.parse_concept("(c_register selected)", gripper_parser.domain(), module, domain.policy_repository)
+    concept = description_logic.adaptors.parse_concept("(register selected)", gripper_parser.domain(), module, domain.policy_repository)
     assert "selected" in str(concept)
     with pytest.raises(UndefinedSymbolError, match="missing"):
-        description_logic.adaptors.parse_concept("(c_register missing)", gripper_parser.domain(), module, domain.policy_repository)
+        description_logic.adaptors.parse_concept("(register missing)", gripper_parser.domain(), module, domain.policy_repository)
 
 
 def test_validate_executes_and_proves_every_task(session: Session) -> None:

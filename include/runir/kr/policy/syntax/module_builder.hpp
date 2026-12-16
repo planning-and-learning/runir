@@ -26,15 +26,13 @@ struct builder<runir::kr::policy::Module, C>
 {
     urd::key<runir::kr::policy::Module> index;
     urd::child<runir::kr::policy::ModuleSymbol, C> symbol;
-    urd::Store<urd::sequence<urd::child<runir::kr::indexicals::Argument<runir::kr::description_logic::ConceptTag>, C>>> concept_arguments;
-    urd::Store<urd::sequence<urd::child<runir::kr::indexicals::Argument<runir::kr::description_logic::RoleTag>, C>>> role_arguments;
-    urd::Store<urd::sequence<urd::child<runir::kr::indexicals::Argument<runir::kr::description_logic::BooleanTag>, C>>> boolean_arguments;
-    urd::Store<urd::sequence<urd::child<runir::kr::indexicals::Argument<runir::kr::description_logic::NumericalTag>, C>>> numerical_arguments;
-    urd::Store<urd::sequence<urd::child<runir::kr::indexicals::Register<runir::kr::description_logic::ConceptTag>, C>>> concept_registers;
-    urd::Store<urd::sequence<urd::child<runir::kr::indexicals::Register<runir::kr::description_logic::RoleTag>, C>>> role_registers;
+    urd::Store<urd::sequence<urd::child<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>, C>>> relation_arguments;
+    urd::Store<urd::sequence<urd::child<runir::kr::indexicals::Argument<runir::kr::features::BooleanTag>, C>>> boolean_arguments;
+    urd::Store<urd::sequence<urd::child<runir::kr::indexicals::Argument<runir::kr::features::NumericalTag>, C>>> numerical_arguments;
+    urd::Store<urd::sequence<urd::child<runir::kr::indexicals::Register, C>>> registers;
     urd::Store<urd::sequence<urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C>>> relation_features;
-    urd::Store<urd::sequence<urd::child<runir::kr::features::Feature<runir::kr::description_logic::BooleanTag>, C>>> boolean_features;
-    urd::Store<urd::sequence<urd::child<runir::kr::features::Feature<runir::kr::description_logic::NumericalTag>, C>>> numerical_features;
+    urd::Store<urd::sequence<urd::child<runir::kr::features::Feature<runir::kr::features::BooleanTag>, C>>> boolean_features;
+    urd::Store<urd::sequence<urd::child<runir::kr::features::Feature<runir::kr::features::NumericalTag>, C>>> numerical_features;
     urd::child<runir::kr::policy::MemoryState, C> entry_memory_state;
     urd::Store<urd::sequence<urd::child<runir::kr::policy::MemoryState, C>>> memory_states;
     urd::Store<urd::sequence<urd::Store<urd::sequence<urd::child<runir::kr::policy::RuleVariant, C>>>>> memory_transitions;
@@ -45,12 +43,10 @@ struct builder<runir::kr::policy::Module, C>
     static constexpr auto fields() noexcept
     {
         return urd::Fields<urd::field<"symbol", &builder::symbol>,
-                           urd::field<"concept_arguments", &builder::concept_arguments>,
-                           urd::field<"role_arguments", &builder::role_arguments>,
+                           urd::field<"relation_arguments", &builder::relation_arguments>,
                            urd::field<"boolean_arguments", &builder::boolean_arguments>,
                            urd::field<"numerical_arguments", &builder::numerical_arguments>,
-                           urd::field<"concept_registers", &builder::concept_registers>,
-                           urd::field<"role_registers", &builder::role_registers>,
+                           urd::field<"registers", &builder::registers>,
                            urd::field<"relation_features", &builder::relation_features>,
                            urd::field<"boolean_features", &builder::boolean_features>,
                            urd::field<"numerical_features", &builder::numerical_features>,

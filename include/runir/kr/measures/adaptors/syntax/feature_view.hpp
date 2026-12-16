@@ -15,7 +15,7 @@ namespace runir::kr::measures::adaptors
 /// The relation feature a measure feature measures and its syntactic complexity (defined below), declared before its
 /// view, whose functions() list them.
 template<MeasureCategory Category, typename C>
-urd::index_view<runir::kr::features::Feature<runir::kr::features::RelationTag>, runir::kr::features::Repository> operand(urd::index_view<ConcreteFeature<Category>, C> feature);
+urd::index_view<runir::kr::features::Feature<runir::kr::features::RelationTag>, runir::kr::features::Repository> operand(const urd::index_view<ConcreteFeature<Category>, C>& feature);
 
 template<MeasureCategory Category, typename C>
 std::size_t syntactic_complexity(const urd::index_view<ConcreteFeature<Category>, C>& view);
@@ -40,7 +40,7 @@ public:
         if constexpr (urd::Indexed<V>)
             return urd::Functions<
                 urd::function<"operand",
-                              static_cast<urd::index_view<runir::kr::features::Feature<runir::kr::features::RelationTag>, runir::kr::features::Repository> (*)(V)>(
+                              static_cast<urd::index_view<runir::kr::features::Feature<runir::kr::features::RelationTag>, runir::kr::features::Repository> (*)(const V&)>(
                                   &runir::kr::measures::adaptors::operand)>,
                 urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::measures::adaptors::syntactic_complexity)>> {};
         else
@@ -55,7 +55,7 @@ namespace runir::kr::measures::adaptors
 
 /// The relation feature a measure feature measures: its measure's operand.
 template<MeasureCategory Category, typename C>
-urd::index_view<runir::kr::features::Feature<runir::kr::features::RelationTag>, runir::kr::features::Repository> operand(urd::index_view<ConcreteFeature<Category>, C> feature)
+urd::index_view<runir::kr::features::Feature<runir::kr::features::RelationTag>, runir::kr::features::Repository> operand(const urd::index_view<ConcreteFeature<Category>, C>& feature)
 { return feature.expression().operand(); }
 
 /// The syntactic complexity of a measure feature: 1 plus its operand's (features::syntactic_complexity, found when

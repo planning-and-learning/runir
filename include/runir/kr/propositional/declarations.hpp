@@ -28,16 +28,45 @@ enum class LogicalOperatorKind : std::uint8_t
     Or,
 };
 
-/// The comparisons: of truth values (Eq and Ne only, the parser checks) and of numbers (arithmetic).
+/// The comparisons of truth values.
 enum class ComparisonOperatorKind : std::uint8_t
 {
     Eq,
     Ne,
-    Lt,
-    Le,
-    Gt,
-    Ge,
 };
+
+/// The atoms of a nullary predicate in the state.
+template<tyr::formalism::FactKind T>
+struct AtomicStateTag
+{
+    static constexpr std::string_view name = urd::joined_name<"AtomicState", T::name>;
+    using FactKind = T;
+};
+
+/// The atoms of a nullary predicate in the goal, of a polarity.
+template<tyr::formalism::FactKind T>
+struct AtomicGoalTag
+{
+    static constexpr std::string_view name = urd::joined_name<"AtomicGoal", T::name>;
+    using FactKind = T;
+};
+
+/// Fact kind of an atomic state or goal tag.
+template<typename Tag>
+using TagFactKind = typename Tag::FactKind;
+
+template<typename T>
+struct IsAtomicStateTag : std::false_type
+{
+};
+
+template<tyr::formalism::FactKind T>
+struct IsAtomicStateTag<AtomicStateTag<T>> : std::true_type
+{
+};
+
+template<typename T>
+inline constexpr bool is_atomic_state_tag_v = IsAtomicStateTag<T>::value;
 
 /// An operation of a binary operator record.
 template<typename O>
@@ -55,8 +84,8 @@ constexpr std::string_view keyword(LogicalOperatorKind operation)
     throw std::logic_error("propositional::keyword: an unknown connective.");
 }
 
-/// Written as its enumerator's name (fmt finds it by argument-dependent lookup).
-constexpr std::string_view format_as(LogicalOperatorKind operation)
+/// Its enumerator's name: how ygg formats and serializes it (found by argument-dependent lookup), as in tyr.
+constexpr std::string_view to_string(LogicalOperatorKind operation)
 {
     switch (operation)
     {
@@ -65,7 +94,7 @@ constexpr std::string_view format_as(LogicalOperatorKind operation)
         case LogicalOperatorKind::Or:
             return "Or";
     }
-    throw std::logic_error("format_as: an unknown LogicalOperatorKind.");
+    throw std::logic_error("to_string: an unknown LogicalOperatorKind.");
 }
 
 /// The keyword of a comparison of truth values.
@@ -77,13 +106,12 @@ constexpr std::string_view keyword(ComparisonOperatorKind operation)
             return "b_eq";
         case ComparisonOperatorKind::Ne:
             return "b_neq";
-        default:
-            throw std::logic_error("propositional::keyword: truth values compare by Eq and Ne only.");
     }
+    throw std::logic_error("propositional::keyword: an unknown comparison.");
 }
 
-/// Written as its enumerator's name (fmt finds it by argument-dependent lookup).
-constexpr std::string_view format_as(ComparisonOperatorKind operation)
+/// Its enumerator's name: how ygg formats and serializes it (found by argument-dependent lookup), as in tyr.
+constexpr std::string_view to_string(ComparisonOperatorKind operation)
 {
     switch (operation)
     {
@@ -91,32 +119,14 @@ constexpr std::string_view format_as(ComparisonOperatorKind operation)
             return "Eq";
         case ComparisonOperatorKind::Ne:
             return "Ne";
-        case ComparisonOperatorKind::Lt:
-            return "Lt";
-        case ComparisonOperatorKind::Le:
-            return "Le";
-        case ComparisonOperatorKind::Gt:
-            return "Gt";
-        case ComparisonOperatorKind::Ge:
-            return "Ge";
     }
-    throw std::logic_error("format_as: an unknown ComparisonOperatorKind.");
+    throw std::logic_error("to_string: an unknown ComparisonOperatorKind.");
 }
 
 /**
- * Surface syntax: the keywords the expression parser reads (description_logic/syntax/grammar), each naming the
+ * Surface syntax: the keywords the expression parser reads (description_logic/syntax/parser), each naming the
  * operation it parses to.
  */
-
-struct TrueTag
-{
-    static constexpr auto keyword = "true";
-};
-
-struct FalseTag
-{
-    static constexpr auto keyword = "false";
-};
 
 struct AtomicStateSyntaxTag
 {
@@ -209,12 +219,12 @@ struct BinaryOperator
     using storage = urd::interned;
 };
 
-using AtomTypes = boost::mp11::mp_list<Atom<runir::kr::description_logic::AtomicStateTag<tyr::formalism::StaticTag>>,
-                                       Atom<runir::kr::description_logic::AtomicStateTag<tyr::formalism::FluentTag>>,
-                                       Atom<runir::kr::description_logic::AtomicStateTag<tyr::formalism::DerivedTag>>,
-                                       Atom<runir::kr::description_logic::AtomicGoalTag<tyr::formalism::StaticTag>>,
-                                       Atom<runir::kr::description_logic::AtomicGoalTag<tyr::formalism::FluentTag>>,
-                                       Atom<runir::kr::description_logic::AtomicGoalTag<tyr::formalism::DerivedTag>>>;
+using AtomTypes = boost::mp11::mp_list<Atom<runir::kr::propositional::AtomicStateTag<tyr::formalism::StaticTag>>,
+                                       Atom<runir::kr::propositional::AtomicStateTag<tyr::formalism::FluentTag>>,
+                                       Atom<runir::kr::propositional::AtomicStateTag<tyr::formalism::DerivedTag>>,
+                                       Atom<runir::kr::propositional::AtomicGoalTag<tyr::formalism::StaticTag>>,
+                                       Atom<runir::kr::propositional::AtomicGoalTag<tyr::formalism::FluentTag>>,
+                                       Atom<runir::kr::propositional::AtomicGoalTag<tyr::formalism::DerivedTag>>>;
 
 /// The records a proposition is one of.
 using ExpressionTypes =

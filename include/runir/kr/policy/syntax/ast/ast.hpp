@@ -5,7 +5,7 @@
 #define RUNIR_KR_POLICY_SYNTAX_AST_AST_HPP_
 
 #include "runir/kr/description_logic/declarations.hpp"
-#include "runir/kr/description_logic/syntax/grammar/ast/ast.hpp"
+#include "runir/kr/features/syntax/ast/ast.hpp"
 #include "runir/kr/policy/declarations.hpp"
 
 #include <boost/optional.hpp>
@@ -19,7 +19,7 @@
 
 namespace runir::kr::policy::ast
 {
-using Identifier = runir::kr::description_logic::grammar::ast::Identifier;
+using Identifier = runir::kr::features::ast::Identifier;
 
 template<typename... Alternatives>
 struct PositionedVariant : boost::spirit::x3::position_tagged, boost::spirit::x3::variant<Alternatives...>
@@ -83,44 +83,43 @@ struct Effect : boost::spirit::x3::position_tagged
     Identifier feature;
 };
 
-template<runir::kr::description_logic::ValueCategoryTag Category>
+/// (:boolean b), (:numerical n): a call argument of a Boolean or numerical feature category.
+template<runir::kr::features::BooleanOrNumericalTag Category>
 struct Argument : boost::spirit::x3::position_tagged
 {
     using storage = urd::interned;
     Identifier symbol;
 };
 
-using ArgumentVariant = PositionedVariant<Argument<runir::kr::description_logic::ConceptTag>,
-                                          Argument<runir::kr::description_logic::RoleTag>,
-                                          Argument<runir::kr::description_logic::BooleanTag>,
-                                          Argument<runir::kr::description_logic::NumericalTag>>;
+/// (:relation x k): a relation call argument of arity k.
+struct RelationArgument : boost::spirit::x3::position_tagged
+{
+    using storage = urd::interned;
+    Identifier symbol;
+    unsigned arity = 0;
+};
 
-template<runir::kr::description_logic::ValueCategoryTag Category>
+using ArgumentVariant = PositionedVariant<RelationArgument, Argument<runir::kr::features::BooleanTag>, Argument<runir::kr::features::NumericalTag>>;
+
+/// (:relation r k): a register of arity k, holding one tuple or none.
 struct Register : boost::spirit::x3::position_tagged
 {
     using storage = urd::interned;
     Identifier symbol;
+    unsigned arity = 0;
 };
-
-using RegisterVariant = PositionedVariant<Register<runir::kr::description_logic::ConceptTag>, Register<runir::kr::description_logic::RoleTag>>;
 
 struct SymbolExpression : boost::spirit::x3::position_tagged
 {
     Identifier symbol;
 };
 
-template<runir::kr::description_logic::ValueCategoryTag Category>
+template<runir::kr::features::FeatureTag Category>
 struct Feature : boost::spirit::x3::position_tagged
 {
     using storage = urd::interned;
     Identifier symbol;
-    runir::kr::description_logic::grammar::ast::Constructor<Category> expression;
-};
-
-struct QueryFeature : boost::spirit::x3::position_tagged
-{
-    Identifier symbol;
-    runir::kr::description_logic::grammar::ast::Query expression;
+    runir::kr::features::ast::Expression<Category> expression;
 };
 
 /// A feature read from a head of the module's Datalog program: a relation one is the head's rows (of the head's arity), a
@@ -133,22 +132,19 @@ struct HeadFeature : boost::spirit::x3::position_tagged
     Identifier head;
 };
 
-/// The features of a module: a relation feature's expression is a concept, a role or a query.
+/// The features of a module: an expression of their category, or a head of the module's Datalog program.
 using FeatureVariant = PositionedVariant<HeadFeature<runir::kr::features::RelationTag>,
-                                         Feature<runir::kr::description_logic::ConceptTag>,
-                                         Feature<runir::kr::description_logic::RoleTag>,
-                                         QueryFeature,
-                                         HeadFeature<runir::kr::description_logic::BooleanTag>,
-                                         Feature<runir::kr::description_logic::BooleanTag>,
-                                         HeadFeature<runir::kr::description_logic::NumericalTag>,
-                                         Feature<runir::kr::description_logic::NumericalTag>>;
+                                         Feature<runir::kr::features::RelationTag>,
+                                         HeadFeature<runir::kr::features::BooleanTag>,
+                                         Feature<runir::kr::features::BooleanTag>,
+                                         HeadFeature<runir::kr::features::NumericalTag>,
+                                         Feature<runir::kr::features::NumericalTag>>;
 
 struct NamedValue : boost::spirit::x3::position_tagged
 {
     Identifier value;
 };
 
-template<runir::kr::description_logic::ValueCategoryTag Category>
 struct LoadRule : boost::spirit::x3::position_tagged
 {
     urd::Store<urd::sequence<Condition>> conditions;
@@ -164,7 +160,6 @@ struct OrderTerm : boost::spirit::x3::position_tagged
     Identifier feature;
 };
 
-template<runir::kr::description_logic::ValueCategoryTag Category>
 struct ChooseRule : boost::spirit::x3::position_tagged
 {
     urd::Store<urd::sequence<Condition>> conditions;
@@ -220,7 +215,7 @@ struct ArgumentObject : boost::spirit::x3::position_tagged
     Identifier name;
 };
 
-/// (:register (:concept name)): a concept register's object.
+/// (:register name): the object of a register of arity 1.
 struct RegisterObject : boost::spirit::x3::position_tagged
 {
     Identifier name;
@@ -259,14 +254,12 @@ struct ResetPair : boost::spirit::x3::position_tagged
     Identifier after;
 };
 
-using Rule = PositionedVariant<LoadRule<runir::kr::description_logic::ConceptTag>,
-                               LoadRule<runir::kr::description_logic::RoleTag>,
+using Rule = PositionedVariant<LoadRule,
                                PolicyRule,
                                ControlRule,
                                DoRule,
                                CallRule,
-                               ChooseRule<runir::kr::description_logic::ConceptTag>,
-                               ChooseRule<runir::kr::description_logic::RoleTag>,
+                               ChooseRule,
                                ActionRule,
                                BacktrackRule,
                                Crule>;
@@ -386,7 +379,7 @@ struct Module : boost::spirit::x3::position_tagged
     using storage = urd::interned;
     Identifier name;
     urd::Store<urd::sequence<ArgumentVariant>> arguments;
-    urd::Store<urd::sequence<RegisterVariant>> registers;
+    urd::Store<urd::sequence<Register>> registers;
     Identifier entry;
     urd::Store<urd::sequence<NamedValue>> memory_states;
     boost::optional<urd::Store<urd::sequence<DatalogRule>>> datalog;

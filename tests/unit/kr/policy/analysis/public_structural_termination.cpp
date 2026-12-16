@@ -425,8 +425,8 @@ TEST(RunirTests, PublicStructuralTerminationRequiresCompleteEffectCoverage)
         auto policy = kr::policy::QualitativePolicy(1, num_booleans, num_numericals);
         auto rule = kr::policy::RuleProfile(num_booleans, num_numericals);
         const auto full = [](std::size_t size) { return size == 64 ? std::numeric_limits<std::uint64_t>::max() : (std::uint64_t { 1 } << size) - 1; };
-        EXPECT_EQ((rule.effects<runir::kr::description_logic::BooleanTag, kr::policy::Unconstrained>()), full(num_booleans));
-        EXPECT_EQ((rule.effects<runir::kr::description_logic::NumericalTag, kr::policy::Unconstrained>()), full(num_numericals));
+        EXPECT_EQ((rule.effects<runir::kr::features::BooleanTag, kr::policy::Unconstrained>()), full(num_booleans));
+        EXPECT_EQ((rule.effects<runir::kr::features::NumericalTag, kr::policy::Unconstrained>()), full(num_numericals));
         EXPECT_EQ(rule.boolean_positive_conditions | rule.boolean_negative_conditions | rule.numerical_greater_conditions | rule.numerical_zero_conditions, 0);
         EXPECT_EQ(rule.boolean_positive_effects | rule.boolean_negative_effects | rule.boolean_unchanged_effects, 0);
         EXPECT_EQ(rule.numerical_increase_effects | rule.numerical_decrease_effects | rule.numerical_unchanged_effects, 0);

@@ -1,7 +1,7 @@
 (:module
     (:symbol target)
-    (:arguments (:concept Y) (:concept X))
-    (:registers (:concept RY) (:concept RX))
+    (:arguments (:relation Y 1) (:relation X 1))
+    (:registers (:relation RY 1) (:relation RX 1))
     (:entry m0)
     (:memory m0)
     (:features)

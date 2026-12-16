@@ -43,10 +43,10 @@ searches goal-directed instead of evaluating completely, and how distances and m
 
 ``(:rule HEAD LITERAL...)``, the head an atom over distinct variables. Literals:
 
-- ``(r t...)``: ``r`` is a head of the section, a feature (below), a register or argument of the module (a concept one
-  has one column, a role one two; a concept register holds one object, a role register one pair; a Boolean argument
-  is nullary, with its row iff true; a numerical argument has one row, holding its value), or a domain predicate
-  (static, fluent or derived; names as the PDDL parser stores them, lower case; ``object`` holds every object);
+- ``(r t...)``: ``r`` is a head of the section, a feature (below), a register or argument of the module (a relation one
+  has as many columns as its arity, a register at most one row; a Boolean argument is nullary, with its row iff true;
+  a numerical argument has one row, holding its value), or a domain predicate (static, fluent or derived; names as the
+  PDDL parser stores them, lower case; ``object`` holds every object);
 - ``(goal p t...)``: the goal's positive literals of predicate ``p``; ``(goal (not (p t...)))`` its negative literals;
 - ``(not (r t...))``, and ``(not (goal ...))`` for a goal atom the goal does not contain; ``(= a b)``, ``(!= a b)``,
   ``(< a b)``, ``(<= a b)``, ``(> a b)``, ``(>= a b)``;
@@ -97,8 +97,8 @@ Evaluation
 Each head that a feature reads has its own program (``datalog::adaptors::Program``, a record of the policy
 repository), with that head as its one output, so that reading a head evaluates only the strata it depends on: the
 section's rules in the repository's ``Repository``, and per input slot the relation feature it reads (a DL
-feature over an atomic state or goal query for a predicate, ``q_concept`` / ``q_role`` for a feature's concept or role,
-``q_boolean`` / ``q_numerical`` for a Boolean or numerical one, its query otherwise; ``q_empty`` for the slots the head
+feature over an atomic state or goal query for a predicate, ``q_input`` for any other feature: a relation in as many
+columns as its arity, a Boolean in none, a number in one; ``q_empty`` for the slots the head
 does not depend on). Each relation carries its name (a head's name, or a description of an input), which is part of
 the relation's identity. A head's feature (``datalog::adaptors::ConcreteFeature``) names its program and head.
 

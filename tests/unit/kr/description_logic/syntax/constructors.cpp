@@ -5,8 +5,6 @@
 #include <boost/mp11.hpp>
 #include <concepts>
 #include <gtest/gtest.h>
-#include <runir/kr/description_logic/syntax/cnf_grammar/repository.hpp>
-#include <runir/kr/description_logic/syntax/grammar/repository.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
 #include "runir/kr/features/syntax/repository.hpp"
 #include <tyr/formalism/repository.hpp>
@@ -19,11 +17,7 @@ namespace runir::tests::description_logic_constructors
 namespace
 {
 
-// The constructor records of the three families: the semantic constructors, grammars and CNF grammars.
-
 using SemanticFamily = kr::description_logic::SemanticFamily;
-using GrammarFamily = kr::description_logic::grammar::GrammarFamily;
-using CnfGrammarFamily = kr::description_logic::cnf_grammar::CnfGrammarFamily;
 
 template<typename T, typename Repository>
 concept IndexedDataView = std::constructible_from<urd::index<T>, ygg::uint_t> && urd::Identifiable<urd::index<T>> && urd::Identifiable<urd::data<T>>
@@ -74,33 +68,10 @@ consteval bool family_records_and_views()
 }
 
 static_assert(family_records_and_views<SemanticFamily, kr::description_logic::Repository>());
-static_assert(family_records_and_views<GrammarFamily, kr::description_logic::grammar::Repository>());
-static_assert(family_records_and_views<CnfGrammarFamily, kr::description_logic::cnf_grammar::Repository>());
 
-/// The records of the base constructors have the same members in every family; only their operand types differ.
-template<template<typename, typename> typename Record, typename... Tags>
-consteval bool same_shapes(boost::mp11::mp_list<Tags...>)
-{
-    return ((members<urd::data<Record<SemanticFamily, Tags>>> == members<urd::data<Record<GrammarFamily, Tags>>>
-             && members<urd::data<Record<GrammarFamily, Tags>>> == members<urd::data<Record<CnfGrammarFamily, Tags>>>)
-            && ...);
-}
-
-static_assert(same_shapes<kr::description_logic::Concept>(kr::description_logic::BaseConceptConstructorTags {}));
-static_assert(same_shapes<kr::description_logic::Role>(kr::description_logic::BaseRoleConstructorTags {}));
-
-// Inputs are semantic constructors only.
-static_assert(kr::description_logic::ConstructorOf<kr::description_logic::InputTag, SemanticFamily, kr::description_logic::ConceptTag>);
-static_assert(!kr::description_logic::ConstructorOf<kr::description_logic::InputTag, GrammarFamily, kr::description_logic::ConceptTag>);
-static_assert(!kr::description_logic::ConstructorOf<kr::description_logic::InputTag, CnfGrammarFamily, kr::description_logic::RoleTag>);
-
-// Each tree names its views of the records.
+// The repository names its views of the records.
 static_assert(
     std::same_as<kr::description_logic::ConceptView<kr::description_logic::TopTag>, urd::index_view<kr::description_logic::Concept<SemanticFamily, kr::description_logic::TopTag>, kr::description_logic::Repository>>);
-static_assert(std::same_as<kr::description_logic::grammar::RoleView<kr::description_logic::InverseTag>,
-                           urd::index_view<kr::description_logic::Role<GrammarFamily, kr::description_logic::InverseTag>, kr::description_logic::grammar::Repository>>);
-static_assert(std::same_as<kr::description_logic::cnf_grammar::ConceptView<kr::description_logic::TopTag>,
-                           urd::index_view<kr::description_logic::Concept<CnfGrammarFamily, kr::description_logic::TopTag>, kr::description_logic::cnf_grammar::Repository>>);
 
 }  // namespace
 

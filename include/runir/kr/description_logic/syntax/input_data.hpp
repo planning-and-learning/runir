@@ -20,11 +20,11 @@ template<runir::kr::description_logic::CategoryTag Category>
 struct data<runir::kr::description_logic::Input<Category>>
 {
     urd::key<runir::kr::description_logic::Input<Category>> index;
-    runir::kr::description_logic::InputIdentifier<Category> feature;
+    runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> feature;
 
     data() = default;
 
-    explicit data(runir::kr::description_logic::InputIdentifier<Category> feature_) : index(), feature(feature_) {}
+    explicit data(runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> feature_) : index(), feature(feature_) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

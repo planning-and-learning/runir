@@ -29,7 +29,7 @@ namespace urd
 {
 
 template<runir::kr::policy::BindingRuleKind Kind>
-    requires std::is_same_v<Kind, runir::kr::policy::LoadTag<runir::kr::policy::RuleCategoryFor<Kind>>>
+    requires std::is_same_v<Kind, runir::kr::policy::LoadTag>
 struct data<runir::kr::policy::Rule<Kind>>
 {
     urd::key<runir::kr::policy::Rule<Kind>> index;
@@ -37,17 +37,17 @@ struct data<runir::kr::policy::Rule<Kind>>
     urd::index<runir::kr::policy::MemoryState> target;
     runir::kr::policy::ConditionList conditions;
     urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> feature;
-    urd::index<runir::kr::indexicals::Register<runir::kr::policy::RuleCategoryFor<Kind>>> slot;
+    urd::index<runir::kr::indexicals::Register> slot;
     runir::kr::policy::EffectList effects;
 
     data() = default;
 
-    // Registers live in the description-logic repository, hence the separate context parameter.
+    // Registers live in the indexicals repository (nested in features).
     data(urd::index<runir::kr::policy::MemoryState> source_,
          urd::index<runir::kr::policy::MemoryState> target_,
          runir::kr::policy::ConditionList conditions_,
          urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> feature_,
-         urd::index<runir::kr::indexicals::Register<runir::kr::policy::RuleCategoryFor<Kind>>> slot_,
+         urd::index<runir::kr::indexicals::Register> slot_,
          runir::kr::policy::EffectList effects_) :
         index(),
         source(source_),
@@ -81,7 +81,7 @@ struct data<runir::kr::policy::Rule<Kind>>
 };
 
 template<runir::kr::policy::BindingRuleKind Kind>
-    requires std::is_same_v<Kind, runir::kr::policy::ChooseTag<runir::kr::policy::RuleCategoryFor<Kind>>>
+    requires std::is_same_v<Kind, runir::kr::policy::ChooseTag>
 struct data<runir::kr::policy::Rule<Kind>>
 {
     urd::key<runir::kr::policy::Rule<Kind>> index;
@@ -89,19 +89,19 @@ struct data<runir::kr::policy::Rule<Kind>>
     urd::index<runir::kr::policy::MemoryState> target;
     runir::kr::policy::ConditionList conditions;
     urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> feature;
-    urd::index<runir::kr::indexicals::Register<runir::kr::policy::RuleCategoryFor<Kind>>> slot;
+    urd::index<runir::kr::indexicals::Register> slot;
     runir::kr::policy::EffectList effects;
 
     urd::Store<urd::sequence<urd::index<runir::kr::policy::OrderTerm>>, urd::flat> order;
 
     data() = default;
 
-    // Registers live in the description-logic repository, hence the separate context parameter.
+    // Registers live in the indexicals repository (nested in features).
     data(urd::index<runir::kr::policy::MemoryState> source_,
          urd::index<runir::kr::policy::MemoryState> target_,
          runir::kr::policy::ConditionList conditions_,
          urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> feature_,
-         urd::index<runir::kr::indexicals::Register<runir::kr::policy::RuleCategoryFor<Kind>>> slot_,
+         urd::index<runir::kr::indexicals::Register> slot_,
          runir::kr::policy::EffectList effects_,
          urd::Store<urd::sequence<urd::index<runir::kr::policy::OrderTerm>>, urd::flat> order_) :
         index(),

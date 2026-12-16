@@ -21,8 +21,8 @@
 namespace runir::kr::features
 {
 
-template<runir::kr::features::FeatureTag FeatureTag, typename C, runir::kr::description_logic::CategoryTag Category>
-bool reads_register(urd::index_view<Feature<FeatureTag>, C> feature, runir::kr::description_logic::RegisterIdentifier<Category> reg);
+template<runir::kr::features::FeatureTag FeatureTag, typename C>
+bool reads_register(urd::index_view<Feature<FeatureTag>, C> feature, runir::kr::features::RegisterIdentifier reg);
 
 template<runir::kr::features::FeatureTag FeatureTag, typename C>
 bool reads_indexical(urd::index_view<Feature<FeatureTag>, C> feature);
@@ -33,14 +33,14 @@ namespace runir::kr::indexicals::adaptors
 {
 
 /// Whether an indexical feature is the register `reg`.
-template<runir::kr::features::FeatureTag FeatureCategory, typename C, runir::kr::description_logic::CategoryTag Category>
-bool reads_register(urd::index_view<ConcreteFeature<FeatureCategory>, C> feature, runir::kr::description_logic::RegisterIdentifier<Category> reg)
+template<runir::kr::features::FeatureTag FeatureCategory, typename C>
+bool reads_register(urd::index_view<ConcreteFeature<FeatureCategory>, C> feature, runir::kr::features::RegisterIdentifier reg)
 {
     return std::visit(
         [&](auto reference)
         {
             using Reference = typename decltype(reference)::value_type;
-            if constexpr (is_register<Reference> && std::same_as<Reference, Register<Category>>)
+            if constexpr (std::same_as<Reference, Register>)
                 return reference.identifier() == reg;
             else
                 return false;
@@ -57,8 +57,8 @@ namespace runir::kr::features
 
 /// Whether a feature reads the register `reg`: an indexical feature is it, any other reads it where a feature bound
 /// to its inputs does.
-template<runir::kr::features::FeatureTag FeatureTag, typename C, runir::kr::description_logic::CategoryTag Category>
-bool reads_register(urd::index_view<Feature<FeatureTag>, C> feature, runir::kr::description_logic::RegisterIdentifier<Category> reg)
+template<runir::kr::features::FeatureTag FeatureTag, typename C>
+bool reads_register(urd::index_view<Feature<FeatureTag>, C> feature, runir::kr::features::RegisterIdentifier reg)
 {
     return std::visit(
         [&]<typename Concrete>(Concrete concrete)

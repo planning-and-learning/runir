@@ -9,6 +9,8 @@
 #include "runir/kr/description_logic/semantics/denotation_repository.hpp"
 #include "runir/kr/description_logic/semantics/register_values_view.hpp"
 #include "runir/kr/description_logic/semantics/register_values_view_concepts.hpp"
+#include "runir/kr/features/semantics/relations.hpp"
+#include "runir/kr/relational/semantics/incremental/delta.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/description_logic/semantics/incremental/denotation_delta.hpp"
 #include "runir/kr/features/semantics/bound_values.hpp"
@@ -56,8 +58,7 @@ public:
         std::uint64_t epoch = 0;  ///< The epoch `value` is of; 0 if none.
         bool exact = false;       ///< `change` holds the change into `epoch` from the epoch before.
         std::optional<runir::kr::features::Value<Category>> value;
-        runir::kr::description_logic::semantics::incremental::DenotationDelta<runir::kr::description_logic::ConceptTag> concepts;
-        runir::kr::description_logic::semantics::incremental::DenotationDelta<runir::kr::description_logic::RoleTag> roles;
+        std::optional<runir::kr::relational::incremental::Delta> rows;  ///< A relation's change, drawn when first exact.
         bool changed = false;
     };
 
@@ -83,8 +84,8 @@ private:
 };
 
 /// What indexical features read in a state: a module's call arguments and registers, absent outside a module. A
-/// register's value (an object, or a pair of objects) is read as its singleton denotation, interned in the task's
-/// denotation repository, as call arguments are.
+/// register's and a relation argument's value is a relation interned in the task's denotation repository's relation
+/// repository.
 class Context
 {
     runir::kr::description_logic::semantics::DenotationRepository* m_repository = nullptr;
@@ -156,29 +157,20 @@ runir::kr::features::Value<FeatureTag> evaluate(urd::index_view<ConcreteFeature<
     return std::visit(
         [&](auto reference) -> runir::kr::features::Value<FeatureTag>
         {
-            using Category = category_of_t<typename decltype(reference)::value_type>;
-            using Result = runir::kr::description_logic::semantics::DenotationView<Category>;
-            if constexpr (is_register<typename decltype(reference)::value_type>)
+            using Reference = typename decltype(reference)::value_type;
+            using Category = category_of_t<Reference>;
+            if constexpr (std::same_as<Reference, Register>)
             {
                 const auto identifier = reference.identifier();
-                const auto value = urd::visit_view(context.registers(),
-                                                   [identifier](const auto& registers)
-                                                   {
-                                                       const auto count =
-                                                           static_cast<std::size_t>(std::ranges::size(registers.template values<Category>()));
-                                                       if (ygg::uint_t(identifier.value) >= count)
-                                                           detail::throw_unbound_register(ygg::uint_t(identifier.value), count);
-                                                       return registers.at(identifier);
-                                                   });
-                auto result = context.builder().template builder<runir::kr::description_logic::semantics::Denotation<Category>>(context.num_objects());
-                if (value)
-                {
-                    if constexpr (std::same_as<Category, runir::kr::description_logic::ConceptTag>)
-                        result->get().set(ygg::uint_t(value.value().index().value));
-                    else
-                        result->get(value.value().first.index()).set(ygg::uint_t(value.value().second.index().value));
-                }
-                return Result(context.repository().insert(*result, context.builder().records()).first);
+                const auto relation = urd::visit_view(context.registers(),
+                                                      [identifier](const auto& registers)
+                                                      {
+                                                          const auto count = static_cast<std::size_t>(std::ranges::size(registers.values()));
+                                                          if (ygg::uint_t(identifier.value) >= count)
+                                                              detail::throw_unbound_register(ygg::uint_t(identifier.value), count);
+                                                          return registers.at(identifier);
+                                                      });
+                return runir::kr::features::relation_value(context.repository(), relation);
             }
             else
             {
@@ -186,7 +178,10 @@ runir::kr::features::Value<FeatureTag> evaluate(urd::index_view<ConcreteFeature<
                 const auto identifier = ygg::uint_t(reference.identifier().value);
                 if (identifier >= values.size())
                     detail::throw_unbound_argument(identifier, values.size());
-                return Result(values[identifier]);
+                if constexpr (std::same_as<Category, runir::kr::features::RelationTag>)
+                    return runir::kr::features::relation_value(context.repository(), values[identifier]);
+                else
+                    return runir::kr::description_logic::semantics::DenotationView<Category>(values[identifier]);
             }
         },
         feature.reference());
@@ -194,26 +189,25 @@ runir::kr::features::Value<FeatureTag> evaluate(urd::index_view<ConcreteFeature<
 
 namespace detail
 {
-/// The elements of `before` not in `after`, and those of `after` not in `before`.
-template<typename Delta, typename View>
-void assign_change(Delta& delta, const View& before, const View& after)
+/// The rows of `before` not in `after` (removed), and those of `after` not in `before` (added).
+inline void assign_change(runir::kr::relational::incremental::Delta& delta, ygg::FreeRelationView before, ygg::FreeRelationView after)
 {
     delta.clear();
-    const auto holds = [](const View& value, const auto& element)
-    {
-        if constexpr (requires { element.index(); })
-            return value.contains(element.index());
-        else
-            return value.contains(element.first.index(), element.second.index());
-    };
     if (before.index() == after.index())
         return;
-    for (const auto element : before.views())
-        if (!holds(after, element))
-            delta.removed.push_back(element);
-    for (const auto element : after.views())
-        if (!holds(before, element))
-            delta.added.push_back(element);
+    const auto difference = [](ygg::FreeRelationView from, ygg::FreeRelationView without, ygg::FreeScratchRelation& into)
+    {
+        for (const auto row : from.rows())
+            ygg::with_values(row,
+                             [&](const auto& values)
+                             {
+                                 if (!without.contains(values))
+                                     into.insert(values);
+                                 return true;
+                             });
+    };
+    difference(before, after, *delta.removed);
+    difference(after, before, *delta.added);
 }
 }  // namespace detail
 
@@ -233,19 +227,15 @@ std::optional<runir::kr::features::Change<FeatureTag>> change(urd::index_view<Co
         if (entry.exact)
         {
             if constexpr (std::same_as<FeatureTag, runir::kr::features::RelationTag>)
-                std::visit(
-                    [&](const auto& after)
-                    {
-                        using View = std::remove_cvref_t<decltype(after)>;
-                        const auto& before = std::get<View>(*entry.value);
-                        if constexpr (std::same_as<View, runir::kr::description_logic::semantics::DenotationView<runir::kr::description_logic::ConceptTag>>)
-                            detail::assign_change(entry.concepts, before, after);
-                        else if constexpr (std::same_as<View, runir::kr::description_logic::semantics::DenotationView<runir::kr::description_logic::RoleTag>>)
-                            detail::assign_change(entry.roles, before, after);
-                        else
-                            throw std::logic_error("indexicals: a value form indexicals do not produce.");
-                    },
-                    current);
+            {
+                const auto after = std::get<ygg::FreeRelationView>(current);
+                if (!entry.rows)
+                {
+                    const auto arity = std::visit([](auto reference) { return std::size_t(reference.arity()); }, feature.reference());
+                    entry.rows.emplace(context.builder().scratch_relations(), runir::kr::features::relation_columns(arity));
+                }
+                detail::assign_change(*entry.rows, std::get<ygg::FreeRelationView>(*entry.value), after);
+            }
             else
                 entry.changed = runir::kr::features::value(*entry.value) != runir::kr::features::value(current);
         }
@@ -255,11 +245,7 @@ std::optional<runir::kr::features::Change<FeatureTag>> change(urd::index_view<Co
     if (!entry.exact)
         return std::nullopt;
     if constexpr (std::same_as<FeatureTag, runir::kr::features::RelationTag>)
-    {
-        if (std::holds_alternative<runir::kr::description_logic::semantics::DenotationView<runir::kr::description_logic::ConceptTag>>(*entry.value))
-            return runir::kr::features::Change<FeatureTag>(&entry.concepts);
-        return runir::kr::features::Change<FeatureTag>(&entry.roles);
-    }
+        return runir::kr::features::Change<FeatureTag>(&*entry.rows);
     else
         return entry.changed;
 }
@@ -337,18 +323,18 @@ public:
 /// reaches them through declarations only.
 extern template runir::kr::features::Value<runir::kr::features::RelationTag> evaluate<tyr::GroundTag, runir::kr::features::RelationTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>, const Context&);
 extern template std::optional<runir::kr::features::Change<runir::kr::features::RelationTag>> change<tyr::GroundTag, runir::kr::features::RelationTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>, const Context&);
-extern template runir::kr::features::Value<runir::kr::description_logic::BooleanTag> evaluate<tyr::GroundTag, runir::kr::description_logic::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::BooleanTag>, runir::kr::features::Repository>, const Context&);
-extern template std::optional<runir::kr::features::Change<runir::kr::description_logic::BooleanTag>> change<tyr::GroundTag, runir::kr::description_logic::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::BooleanTag>, runir::kr::features::Repository>, const Context&);
-extern template runir::kr::features::Value<runir::kr::description_logic::NumericalTag> evaluate<tyr::GroundTag, runir::kr::description_logic::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::NumericalTag>, runir::kr::features::Repository>, const Context&);
-extern template std::optional<runir::kr::features::Change<runir::kr::description_logic::NumericalTag>> change<tyr::GroundTag, runir::kr::description_logic::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::NumericalTag>, runir::kr::features::Repository>, const Context&);
+extern template runir::kr::features::Value<runir::kr::features::BooleanTag> evaluate<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context&);
+extern template std::optional<runir::kr::features::Change<runir::kr::features::BooleanTag>> change<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context&);
+extern template runir::kr::features::Value<runir::kr::features::NumericalTag> evaluate<tyr::GroundTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context&);
+extern template std::optional<runir::kr::features::Change<runir::kr::features::NumericalTag>> change<tyr::GroundTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context&);
 extern template class Evaluation<tyr::GroundTag, runir::kr::features::FullEvaluationTag>;
 extern template class Evaluation<tyr::GroundTag, runir::kr::features::DeltaEvaluationTag>;
 extern template runir::kr::features::Value<runir::kr::features::RelationTag> evaluate<tyr::LiftedTag, runir::kr::features::RelationTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>, const Context&);
 extern template std::optional<runir::kr::features::Change<runir::kr::features::RelationTag>> change<tyr::LiftedTag, runir::kr::features::RelationTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>, const Context&);
-extern template runir::kr::features::Value<runir::kr::description_logic::BooleanTag> evaluate<tyr::LiftedTag, runir::kr::description_logic::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::BooleanTag>, runir::kr::features::Repository>, const Context&);
-extern template std::optional<runir::kr::features::Change<runir::kr::description_logic::BooleanTag>> change<tyr::LiftedTag, runir::kr::description_logic::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::BooleanTag>, runir::kr::features::Repository>, const Context&);
-extern template runir::kr::features::Value<runir::kr::description_logic::NumericalTag> evaluate<tyr::LiftedTag, runir::kr::description_logic::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::NumericalTag>, runir::kr::features::Repository>, const Context&);
-extern template std::optional<runir::kr::features::Change<runir::kr::description_logic::NumericalTag>> change<tyr::LiftedTag, runir::kr::description_logic::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::NumericalTag>, runir::kr::features::Repository>, const Context&);
+extern template runir::kr::features::Value<runir::kr::features::BooleanTag> evaluate<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context&);
+extern template std::optional<runir::kr::features::Change<runir::kr::features::BooleanTag>> change<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context&);
+extern template runir::kr::features::Value<runir::kr::features::NumericalTag> evaluate<tyr::LiftedTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context&);
+extern template std::optional<runir::kr::features::Change<runir::kr::features::NumericalTag>> change<tyr::LiftedTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context&);
 extern template class Evaluation<tyr::LiftedTag, runir::kr::features::FullEvaluationTag>;
 extern template class Evaluation<tyr::LiftedTag, runir::kr::features::DeltaEvaluationTag>;
 

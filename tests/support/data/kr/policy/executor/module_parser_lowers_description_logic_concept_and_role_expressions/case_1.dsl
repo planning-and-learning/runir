@@ -1,3 +1,3 @@
-(c_argument
+(argument
     0)
 

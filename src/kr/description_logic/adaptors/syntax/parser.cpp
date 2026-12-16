@@ -3,12 +3,16 @@
 
 #include "runir/kr/description_logic/adaptors/syntax/parser.hpp"
 
-#include "kr/parser/ext_constructors.hpp"
-#include "runir/kr/description_logic/syntax/grammar/ast/ast.hpp"
-#include "runir/kr/description_logic/syntax/grammar/parser.hpp"
-#include "runir/kr/description_logic/syntax/repository.hpp"
+#include "kr/description_logic/adaptors/syntax/ast_builder.hpp"
+#include "kr/features/syntax/ast_builder.hpp"
+#include "kr/indexicals/adaptors/syntax/ast_builder.hpp"
 #include "runir/kr/description_logic/adaptors/syntax/feature_view.hpp"
+#include "runir/kr/description_logic/syntax/inputs.hpp"
+#include "runir/kr/description_logic/syntax/repository.hpp"
+#include "runir/kr/errors.hpp"
+#include "runir/kr/features/syntax/arity.hpp"
 #include "runir/kr/features/syntax/feature_view.hpp"
+#include "runir/kr/features/syntax/parser/parser.hpp"
 #include "runir/kr/policy/syntax/module_view.hpp"
 #include "runir/kr/policy/syntax/repository.hpp"
 
@@ -18,162 +22,110 @@
 
 namespace runir::kr::description_logic::adaptors
 {
-
-using runir::kr::parser::constructors::parse_constructor;
-using runir::kr::parser::ext_constructors::ConstructorContext;
-using runir::kr::parser::ext_constructors::ModuleReferences;
-
 namespace
 {
+using runir::kr::features::AstContext;
+using runir::kr::features::Names;
 
-runir::kr::description_logic::ConstructorView<runir::kr::description_logic::ConceptTag> parse_concept(const std::string& description,
-                                                                        tyr::formalism::DomainView domain,
-                                                                        runir::kr::description_logic::Repository& repository,
-                                                                        runir::kr::description_logic::Builder& builder,
-                                                                        ygg::diagnostics::DiagnosticContext& diagnostics,
-                                                                        const ModuleReferences* references)
+/// Parses `description` as an expression of Category and builds it with `build`, its names those of `names`.
+template<runir::kr::features::FeatureTag Category, typename Build>
+auto parse(const std::string& description, tyr::formalism::DomainView domain, runir::kr::features::Repository& repository, const Names& names, Build&& build)
 {
+    auto diagnostics = ygg::diagnostics::DiagnosticContext {};
     auto diagnostic_output = std::ostringstream {};
     auto error_handler = ygg::diagnostics::StringErrorHandler(description.cbegin(), description.cend(), diagnostic_output);
     auto scope = ygg::diagnostics::DiagnosticContext::Scope(diagnostics, error_handler);
-    auto result = runir::kr::description_logic::grammar::ast::ConceptConstructor {};
-    runir::kr::description_logic::grammar::parser::parse_concept_ast(description, result, error_handler);
-    return parse_constructor(result, domain, ConstructorContext { repository, builder, diagnostics, references });
+    auto result = runir::kr::features::ast::Expression<Category> {};
+    runir::kr::features::parser::parse_ast(description, result, error_handler);
+    auto builders = runir::kr::features::LanguageBuilders {};
+    return build(result, AstContext { domain, diagnostics, repository, names, builders });
 }
 
-runir::kr::description_logic::ConstructorView<runir::kr::description_logic::RoleTag> parse_role(const std::string& description,
-                                                                  tyr::formalism::DomainView domain,
-                                                                  runir::kr::description_logic::Repository& repository,
-                                                                  runir::kr::description_logic::Builder& builder,
-                                                                  ygg::diagnostics::DiagnosticContext& diagnostics,
-                                                                  const ModuleReferences* references)
+/// The registers and arguments a module declares, so that an expression can name them.
+Names module_names(runir::kr::policy::ModuleView module, runir::kr::features::Repository& repository)
 {
-    auto diagnostic_output = std::ostringstream {};
-    auto error_handler = ygg::diagnostics::StringErrorHandler(description.cbegin(), description.cend(), diagnostic_output);
-    auto scope = ygg::diagnostics::DiagnosticContext::Scope(diagnostics, error_handler);
-    auto result = runir::kr::description_logic::grammar::ast::RoleConstructor {};
-    runir::kr::description_logic::grammar::parser::parse_role_ast(description, result, error_handler);
-    return parse_constructor(result, domain, ConstructorContext { repository, builder, diagnostics, references });
-}
-
-}  // namespace
-
-runir::kr::description_logic::ConstructorView<runir::kr::description_logic::ConceptTag>
-parse_concept(const std::string& description, tyr::formalism::DomainView domain, runir::kr::description_logic::Repository& repository)
-{
-    auto diagnostics = ygg::diagnostics::DiagnosticContext {};
-    auto builder = runir::kr::description_logic::Builder {};
-    return parse_concept(description, domain, repository, builder, diagnostics, nullptr);
-}
-
-runir::kr::description_logic::ConstructorView<runir::kr::description_logic::RoleTag>
-parse_role(const std::string& description, tyr::formalism::DomainView domain, runir::kr::description_logic::Repository& repository)
-{
-    auto diagnostics = ygg::diagnostics::DiagnosticContext {};
-    auto builder = runir::kr::description_logic::Builder {};
-    return parse_role(description, domain, repository, builder, diagnostics, nullptr);
-}
-
-namespace
-{
-
-/// The names a module declares, so standalone expressions can refer to its registers and arguments by name, and the
-/// repository the features they are bound to are interned in.
-ModuleReferences module_references(runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository, runir::kr::features::Builder& builder)
-{
-    auto references = ModuleReferences {};
-    references.repository = &repository.get<runir::kr::features::Repository>();
-    references.builder = &builder;
-    const auto add = [](auto& table, auto views)
+    auto names = Names {};
+    auto builder = runir::kr::features::Builder {};
+    const auto add = [&]<runir::kr::features::FeatureTag FeatureTag>(runir::kr::features::Declarations<FeatureTag>& declarations, auto views)
     {
         for (const auto view : views)
-        {
-            table.by_name.emplace(std::string(view.name()), view.index());
-            table.by_identifier.push_back(view.index());
-        }
+            declarations.push_back({ std::string(view.name()), runir::kr::indexicals::adaptors::intern_feature<FeatureTag>(view.index(), repository, builder).index() });
     };
-    add(references.concept_arguments, module.arguments<runir::kr::description_logic::ConceptTag>());
-    add(references.role_arguments, module.arguments<runir::kr::description_logic::RoleTag>());
-    add(references.boolean_arguments, module.arguments<runir::kr::description_logic::BooleanTag>());
-    add(references.numerical_arguments, module.arguments<runir::kr::description_logic::NumericalTag>());
-    add(references.concept_registers, module.registers<runir::kr::description_logic::ConceptTag>());
-    add(references.role_registers, module.registers<runir::kr::description_logic::RoleTag>());
-    return references;
+    add(names.relation_arguments, module.arguments<runir::kr::features::RelationTag>());
+    add(names.boolean_arguments, module.arguments<runir::kr::features::BooleanTag>());
+    add(names.numerical_arguments, module.arguments<runir::kr::features::NumericalTag>());
+    add(names.registers, module.registers());
+    return names;
+}
+
+/// The anonymous feature of Category over an expression in the scope of a module; a concept or a role is a relation
+/// feature of arity 1 or 2.
+template<runir::kr::features::FeatureTag Category>
+runir::kr::features::FeatureView<Category>
+parse_feature(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository, std::size_t arity = 0)
+{
+    auto& features = repository.get<runir::kr::features::Repository>();
+    return parse<Category>(description,
+                           domain,
+                           features,
+                           module_names(module, features),
+                           [&](const auto& node, const AstContext& context)
+                           {
+                               const auto result = runir::kr::features::build_feature(node, context);
+                               if constexpr (std::same_as<Category, runir::kr::features::RelationTag>)
+                                   if (const auto actual = runir::kr::features::arity(result); actual != arity)
+                                       context.diagnostics.throw_at(node,
+                                                                    runir::kr::InvalidExpressionError("Expected a relation of arity " + std::to_string(arity) + ", not "
+                                                                                                      + std::to_string(actual) + "."));
+                               return result;
+                           });
+}
+
+template<ConceptOrRoleTag Category>
+ConstructorView<Category> parse_constructor(const std::string& description, tyr::formalism::DomainView domain, runir::kr::features::Repository& repository)
+{
+    return parse<runir::kr::features::RelationTag>(description,
+                                                   domain,
+                                                   repository,
+                                                   Names {},
+                                                   [](const auto& node, const AstContext& context)
+                                                   {
+                                                       const auto result = build_expression<Category>(node, context);
+                                                       // Standalone, an expression is description logic only: an operand of another language is an input.
+                                                       runir::kr::description_logic::for_each_input(
+                                                           result,
+                                                           [&](const auto&)
+                                                           {
+                                                               context.diagnostics.throw_at(node,
+                                                                                            runir::kr::InvalidExpressionError(
+                                                                                                "A standalone DL expression reads only concepts and roles, not features of other languages."));
+                                                           });
+                                                       return result;
+                                                   });
 }
 
 }  // namespace
+
+ConstructorView<ConceptTag> parse_concept(const std::string& description, tyr::formalism::DomainView domain, runir::kr::features::Repository& repository)
+{ return parse_constructor<ConceptTag>(description, domain, repository); }
+
+ConstructorView<RoleTag> parse_role(const std::string& description, tyr::formalism::DomainView domain, runir::kr::features::Repository& repository)
+{ return parse_constructor<RoleTag>(description, domain, repository); }
 
 urd::index_view<runir::kr::features::Feature<runir::kr::features::RelationTag>, runir::kr::features::Repository>
 parse_concept(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository)
-{
-    auto diagnostics = ygg::diagnostics::DiagnosticContext {};
-    auto builder = runir::kr::description_logic::Builder {};
-    auto features_builder = runir::kr::features::Builder {};
-    const auto references = module_references(module, repository, features_builder);
-    return runir::kr::parser::ext_constructors::intern_feature<runir::kr::features::RelationTag>(
-        parse_concept(description, domain, repository.get<runir::kr::features::Repository>().get<runir::kr::description_logic::Repository>(), builder, diagnostics, &references).index(),
-        "",
-        repository.get<runir::kr::features::Repository>(),
-        features_builder);
-}
+{ return parse_feature<runir::kr::features::RelationTag>(description, domain, module, repository, 1); }
 
 urd::index_view<runir::kr::features::Feature<runir::kr::features::RelationTag>, runir::kr::features::Repository>
 parse_role(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository)
-{
-    auto diagnostics = ygg::diagnostics::DiagnosticContext {};
-    auto builder = runir::kr::description_logic::Builder {};
-    auto features_builder = runir::kr::features::Builder {};
-    const auto references = module_references(module, repository, features_builder);
-    return runir::kr::parser::ext_constructors::intern_feature<runir::kr::features::RelationTag>(
-        parse_role(description, domain, repository.get<runir::kr::features::Repository>().get<runir::kr::description_logic::Repository>(), builder, diagnostics, &references).index(),
-        "",
-        repository.get<runir::kr::features::Repository>(),
-        features_builder);
-}
+{ return parse_feature<runir::kr::features::RelationTag>(description, domain, module, repository, 2); }
 
-namespace
-{
-
-/// The anonymous feature over a Boolean or numerical expression in the scope of a module.
-template<runir::kr::description_logic::BooleanOrNumericalTag Category, typename Parse>
-urd::index_view<runir::kr::features::Feature<Category>, runir::kr::features::Repository>
-parse_scalar_feature(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository, Parse&& parse_ast)
-{
-    auto diagnostics = ygg::diagnostics::DiagnosticContext {};
-    auto builder = runir::kr::description_logic::Builder {};
-    auto features_builder = runir::kr::features::Builder {};
-    const auto references = module_references(module, repository, features_builder);
-    auto diagnostic_output = std::ostringstream {};
-    auto error_handler = ygg::diagnostics::StringErrorHandler(description.cbegin(), description.cend(), diagnostic_output);
-    auto scope = ygg::diagnostics::DiagnosticContext::Scope(diagnostics, error_handler);
-    auto result = runir::kr::description_logic::grammar::ast::Constructor<Category> {};
-    parse_ast(description, result, error_handler);
-    const auto context = ConstructorContext { repository.get<runir::kr::features::Repository>().get<runir::kr::description_logic::Repository>(), builder, diagnostics, &references };
-    return repository.view(runir::kr::parser::ext_constructors::parse_feature(result, domain, context));
-}
-
-}  // namespace
-
-urd::index_view<runir::kr::features::Feature<runir::kr::description_logic::BooleanTag>, runir::kr::features::Repository>
+urd::index_view<runir::kr::features::Feature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>
 parse_boolean(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository)
-{
-    return parse_scalar_feature<runir::kr::description_logic::BooleanTag>(
-        description,
-        domain,
-        module,
-        repository,
-        [](const std::string& text, auto& result, auto& error_handler) { runir::kr::description_logic::grammar::parser::parse_boolean_ast(text, result, error_handler); });
-}
+{ return parse_feature<runir::kr::features::BooleanTag>(description, domain, module, repository); }
 
-urd::index_view<runir::kr::features::Feature<runir::kr::description_logic::NumericalTag>, runir::kr::features::Repository>
+urd::index_view<runir::kr::features::Feature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>
 parse_numerical(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository)
-{
-    return parse_scalar_feature<runir::kr::description_logic::NumericalTag>(
-        description,
-        domain,
-        module,
-        repository,
-        [](const std::string& text, auto& result, auto& error_handler) { runir::kr::description_logic::grammar::parser::parse_numerical_ast(text, result, error_handler); });
-}
+{ return parse_feature<runir::kr::features::NumericalTag>(description, domain, module, repository); }
 
 }  // namespace runir::kr::description_logic::adaptors

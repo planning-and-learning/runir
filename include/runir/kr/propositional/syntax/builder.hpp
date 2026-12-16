@@ -19,7 +19,7 @@ template<typename Tag, typename C>
 struct builder<runir::kr::propositional::Atom<Tag>, C>
 {
     urd::key<runir::kr::propositional::Atom<Tag>> index;
-    urd::child<tyr::formalism::Predicate<runir::kr::description_logic::TagFactKind<Tag>>, ::tyr::formalism::Repository> predicate;
+    urd::child<tyr::formalism::Predicate<runir::kr::propositional::TagFactKind<Tag>>, ::tyr::formalism::Repository> predicate;
     bool polarity {};
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"predicate", &builder::predicate>, urd::field<"polarity", &builder::polarity>> {}; }
@@ -38,7 +38,7 @@ template<typename C>
 struct builder<runir::kr::propositional::Input, C>
 {
     urd::key<runir::kr::propositional::Input> index;
-    runir::kr::features::InputIdentifier<runir::kr::description_logic::BooleanTag> feature;
+    runir::kr::features::InputIdentifier<runir::kr::features::BooleanTag> feature;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &builder::feature>> {}; }
 };

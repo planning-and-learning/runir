@@ -5,17 +5,18 @@
 #define PYRUNIR_KR_FEATURES_MODULE_HPP_
 
 #include <nanobind/nanobind.h>
-#include <runir/kr/policy/declarations.hpp>
+#include <runir/kr/features/syntax/repository.hpp>
 
 namespace nb = nanobind;
 
 namespace runir::kr::features
 {
 
-/// The features' records live in the policy repository: they are inserted through its binding.
-using RepositoryBinding = nb::class_<runir::kr::policy::Repository>;
+/// The features' records live in the features repository: they are inserted through its binding.
+using RepositoryBinding = nb::class_<runir::kr::features::Repository>;
 
 void bind_module_definitions(nb::module_& m);
+void bind_serialization();
 
 }  // namespace runir::kr::features
 

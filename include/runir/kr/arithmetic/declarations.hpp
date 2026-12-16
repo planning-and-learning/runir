@@ -5,7 +5,6 @@
 #define RUNIR_KR_ARITHMETIC_DECLARATIONS_HPP_
 
 #include "runir/kr/description_logic/categories.hpp"
-#include "runir/kr/propositional/declarations.hpp"
 
 #include <boost/mp11.hpp>
 #include <concepts>
@@ -15,6 +14,7 @@
 #include <string_view>
 #include <urd/elements/flat_containers_decl.hpp>
 #include <urd/elements/index.hpp>
+#include <urd/elements/out_of_line.hpp>
 
 /// Arithmetic over numerical features: constants, operations and comparisons (an arithmetic atom is a proposition, a
 /// Boolean feature). Its inputs are features of other languages (arithmetic/adaptors).
@@ -32,9 +32,41 @@ enum class ArithmeticOperatorKind : std::uint8_t
     Max,
 };
 
+/// The comparisons of numbers.
+enum class ComparisonOperatorKind : std::uint8_t
+{
+    Eq,
+    Ne,
+    Lt,
+    Le,
+    Gt,
+    Ge,
+};
+
+/// Its enumerator's name: how ygg formats and serializes it (found by argument-dependent lookup), as in tyr.
+constexpr std::string_view to_string(ComparisonOperatorKind operation)
+{
+    switch (operation)
+    {
+        case ComparisonOperatorKind::Eq:
+            return "Eq";
+        case ComparisonOperatorKind::Ne:
+            return "Ne";
+        case ComparisonOperatorKind::Lt:
+            return "Lt";
+        case ComparisonOperatorKind::Le:
+            return "Le";
+        case ComparisonOperatorKind::Gt:
+            return "Gt";
+        case ComparisonOperatorKind::Ge:
+            return "Ge";
+    }
+    throw std::logic_error("to_string: an unknown ComparisonOperatorKind.");
+}
+
 /// An operation of a binary operator record: an arithmetic operation, or a comparison of numbers.
 template<typename O>
-concept OperatorKind = std::same_as<O, ArithmeticOperatorKind> || std::same_as<O, runir::kr::propositional::ComparisonOperatorKind>;
+concept OperatorKind = std::same_as<O, ArithmeticOperatorKind> || std::same_as<O, ComparisonOperatorKind>;
 
 constexpr std::string_view keyword(ArithmeticOperatorKind operation)
 {
@@ -56,8 +88,8 @@ constexpr std::string_view keyword(ArithmeticOperatorKind operation)
     throw std::logic_error("arithmetic::keyword: an unknown operation.");
 }
 
-/// Written as its enumerator's name (fmt finds it by argument-dependent lookup).
-constexpr std::string_view format_as(ArithmeticOperatorKind operation)
+/// Its enumerator's name: how ygg formats and serializes it (found by argument-dependent lookup), as in tyr.
+constexpr std::string_view to_string(ArithmeticOperatorKind operation)
 {
     switch (operation)
     {
@@ -74,13 +106,12 @@ constexpr std::string_view format_as(ArithmeticOperatorKind operation)
         case ArithmeticOperatorKind::Max:
             return "Max";
     }
-    throw std::logic_error("format_as: an unknown ArithmeticOperatorKind.");
+    throw std::logic_error("to_string: an unknown ArithmeticOperatorKind.");
 }
 
 /// The keyword of a comparison of numbers.
-constexpr std::string_view keyword(runir::kr::propositional::ComparisonOperatorKind operation)
+constexpr std::string_view keyword(ComparisonOperatorKind operation)
 {
-    using runir::kr::propositional::ComparisonOperatorKind;
     switch (operation)
     {
         case ComparisonOperatorKind::Eq:
@@ -100,7 +131,7 @@ constexpr std::string_view keyword(runir::kr::propositional::ComparisonOperatorK
 }
 
 /**
- * Surface syntax: the keywords the expression parser reads (description_logic/syntax/grammar), each naming the
+ * Surface syntax: the keywords the expression parser reads (description_logic/syntax/parser), each naming the
  * operation it parses to.
  */
 
@@ -108,42 +139,42 @@ struct NumericalEqTag
 {
     static constexpr auto name = "NumericalEq";
     static constexpr auto keyword = "n_eq";
-    static constexpr auto operation = runir::kr::propositional::ComparisonOperatorKind::Eq;
+    static constexpr auto operation = ComparisonOperatorKind::Eq;
 };
 
 struct NumericalNeTag
 {
     static constexpr auto name = "NumericalNe";
     static constexpr auto keyword = "n_neq";
-    static constexpr auto operation = runir::kr::propositional::ComparisonOperatorKind::Ne;
+    static constexpr auto operation = ComparisonOperatorKind::Ne;
 };
 
 struct NumericalLtTag
 {
     static constexpr auto name = "NumericalLt";
     static constexpr auto keyword = "n_lt";
-    static constexpr auto operation = runir::kr::propositional::ComparisonOperatorKind::Lt;
+    static constexpr auto operation = ComparisonOperatorKind::Lt;
 };
 
 struct NumericalLeTag
 {
     static constexpr auto name = "NumericalLe";
     static constexpr auto keyword = "n_le";
-    static constexpr auto operation = runir::kr::propositional::ComparisonOperatorKind::Le;
+    static constexpr auto operation = ComparisonOperatorKind::Le;
 };
 
 struct NumericalGtTag
 {
     static constexpr auto name = "NumericalGt";
     static constexpr auto keyword = "n_gt";
-    static constexpr auto operation = runir::kr::propositional::ComparisonOperatorKind::Gt;
+    static constexpr auto operation = ComparisonOperatorKind::Gt;
 };
 
 struct NumericalGeTag
 {
     static constexpr auto name = "NumericalGe";
     static constexpr auto keyword = "n_ge";
-    static constexpr auto operation = runir::kr::propositional::ComparisonOperatorKind::Ge;
+    static constexpr auto operation = ComparisonOperatorKind::Ge;
 };
 
 struct NumericalConstantTag
@@ -225,7 +256,7 @@ struct BinaryOperator
 
 /// The records a term (a number) is one of, and an arithmetic atom (a truth value).
 using NumericalExpressionTypes = boost::mp11::mp_list<Constant, Input, BinaryOperator<ArithmeticOperatorKind>>;
-using BooleanExpressionTypes = boost::mp11::mp_list<BinaryOperator<runir::kr::propositional::ComparisonOperatorKind>>;
+using BooleanExpressionTypes = boost::mp11::mp_list<BinaryOperator<ComparisonOperatorKind>>;
 
 /// A term: an operand.
 using Term = urd::index_variant<NumericalExpressionTypes>;

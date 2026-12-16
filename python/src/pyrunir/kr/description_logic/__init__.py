@@ -4,10 +4,6 @@
 """Description logic constructors, repositories and evaluation."""
 
 from pyrunir._pyrunir.kr.description_logic import (
-    ArgumentSlotBooleanIndex as ArgumentSlotBooleanIndex,
-    ArgumentSlotConceptIndex as ArgumentSlotConceptIndex,
-    ArgumentSlotNumericalIndex as ArgumentSlotNumericalIndex,
-    ArgumentSlotRoleIndex as ArgumentSlotRoleIndex,
     Repository as Repository,
     InputConcept as InputConcept,
     InputConceptBuilder as InputConceptBuilder,
@@ -21,12 +17,8 @@ from pyrunir._pyrunir.kr.description_logic import (
     InputRoleIndex as InputRoleIndex,
     InputSlotConceptIndex as InputSlotConceptIndex,
     InputSlotRoleIndex as InputSlotRoleIndex,
-    RegisterSlotConceptIndex as RegisterSlotConceptIndex,
-    RegisterSlotRoleIndex as RegisterSlotRoleIndex,
 )
 from pyrunir.kr.description_logic import (
     adaptors as adaptors,
-    cnf_grammar as cnf_grammar,
-    grammar as grammar,
     semantics as semantics,
 )

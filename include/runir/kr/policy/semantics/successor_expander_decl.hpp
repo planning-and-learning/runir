@@ -58,12 +58,12 @@ public:
     /// Callbacks may materialize the source, but must not generate successors or apply choices. Apply choices after enumeration.
     template<urd::ViewOf<ProgramState<Kind>> S, typename Emit, policy::StopConcept Stop>
         requires policy::EmitConcept<Emit, policy::ProgramStep<Kind, StorageStoredState<ExecutionStorage>>>
-                 && policy::EmitConcept<Emit, detail::Choice<runir::kr::description_logic::ConceptTag>> && policy::EmitConcept<Emit, detail::Choice<runir::kr::description_logic::RoleTag>>
+                 && policy::EmitConcept<Emit, detail::Choice>
     bool for_each_successor(S state, ProgramSearchStatistics& statistics, const Emit& emit, const Stop& stop);
 
     /// Apply the current admitted binding without advancing its cursor; an exhausted choice reports FAILURE.
-    template<runir::kr::description_logic::ValueCategoryTag Category, urd::ViewOf<ProgramState<Kind>> S>
-    Step apply_choice(S state, const detail::Choice<Category>& choice, ProgramSearchStatistics& statistics);
+    template<urd::ViewOf<ProgramState<Kind>> S>
+    Step apply_choice(S state, const detail::Choice& choice, ProgramSearchStatistics& statistics);
 
     /// Find the first rule that admits this planning successor; control-only rules do not match planning actions.
     std::optional<RuleVariantView> matching_rule(ProgramStateView<Kind> state, const policy::LabeledNode<Kind>& candidate);
@@ -103,59 +103,41 @@ extern template ProgramStateView<tyr::GroundTag>
 SuccessorExpander<tyr::GroundTag>::materialize<ProgramStateView<tyr::GroundTag>>(const ProgramStateView<tyr::GroundTag>&);
 
 extern template policy::ProgramStep<tyr::GroundTag, StorageStoredState<InternedExecutionStorage<tyr::GroundTag>>>
-SuccessorExpander<tyr::GroundTag>::apply_choice<runir::kr::description_logic::ConceptTag, ProgramStateView<tyr::GroundTag>>(ProgramStateView<tyr::GroundTag>,
-                                                                                                             const detail::Choice<runir::kr::description_logic::ConceptTag>&,
+SuccessorExpander<tyr::GroundTag>::apply_choice<ProgramStateView<tyr::GroundTag>>(ProgramStateView<tyr::GroundTag>,
+                                                                                                             const detail::Choice&,
                                                                                                              ProgramSearchStatistics&);
 
-extern template policy::ProgramStep<tyr::GroundTag, StorageStoredState<InternedExecutionStorage<tyr::GroundTag>>>
-SuccessorExpander<tyr::GroundTag>::apply_choice<runir::kr::description_logic::RoleTag, ProgramStateView<tyr::GroundTag>>(ProgramStateView<tyr::GroundTag>,
-                                                                                                          const detail::Choice<runir::kr::description_logic::RoleTag>&,
-                                                                                                          ProgramSearchStatistics&);
 
 extern template ProgramStateView<tyr::GroundTag>
 SuccessorExpander<tyr::GroundTag, TransientExecutionStorage<tyr::GroundTag>>::materialize<ProgramStateBuilderView<tyr::GroundTag>>(
     const ProgramStateBuilderView<tyr::GroundTag>&);
 
 extern template policy::ProgramStep<tyr::GroundTag, StorageStoredState<TransientExecutionStorage<tyr::GroundTag>>>
-SuccessorExpander<tyr::GroundTag, TransientExecutionStorage<tyr::GroundTag>>::apply_choice<runir::kr::description_logic::ConceptTag, ProgramStateBuilderView<tyr::GroundTag>>(
+SuccessorExpander<tyr::GroundTag, TransientExecutionStorage<tyr::GroundTag>>::apply_choice<ProgramStateBuilderView<tyr::GroundTag>>(
     ProgramStateBuilderView<tyr::GroundTag>,
-    const detail::Choice<runir::kr::description_logic::ConceptTag>&,
+    const detail::Choice&,
     ProgramSearchStatistics&);
 
-extern template policy::ProgramStep<tyr::GroundTag, StorageStoredState<TransientExecutionStorage<tyr::GroundTag>>>
-SuccessorExpander<tyr::GroundTag, TransientExecutionStorage<tyr::GroundTag>>::apply_choice<runir::kr::description_logic::RoleTag, ProgramStateBuilderView<tyr::GroundTag>>(
-    ProgramStateBuilderView<tyr::GroundTag>,
-    const detail::Choice<runir::kr::description_logic::RoleTag>&,
-    ProgramSearchStatistics&);
 
 extern template ProgramStateView<tyr::LiftedTag>
 SuccessorExpander<tyr::LiftedTag>::materialize<ProgramStateView<tyr::LiftedTag>>(const ProgramStateView<tyr::LiftedTag>&);
 
 extern template policy::ProgramStep<tyr::LiftedTag, StorageStoredState<InternedExecutionStorage<tyr::LiftedTag>>>
-SuccessorExpander<tyr::LiftedTag>::apply_choice<runir::kr::description_logic::ConceptTag, ProgramStateView<tyr::LiftedTag>>(ProgramStateView<tyr::LiftedTag>,
-                                                                                                             const detail::Choice<runir::kr::description_logic::ConceptTag>&,
+SuccessorExpander<tyr::LiftedTag>::apply_choice<ProgramStateView<tyr::LiftedTag>>(ProgramStateView<tyr::LiftedTag>,
+                                                                                                             const detail::Choice&,
                                                                                                              ProgramSearchStatistics&);
 
-extern template policy::ProgramStep<tyr::LiftedTag, StorageStoredState<InternedExecutionStorage<tyr::LiftedTag>>>
-SuccessorExpander<tyr::LiftedTag>::apply_choice<runir::kr::description_logic::RoleTag, ProgramStateView<tyr::LiftedTag>>(ProgramStateView<tyr::LiftedTag>,
-                                                                                                          const detail::Choice<runir::kr::description_logic::RoleTag>&,
-                                                                                                          ProgramSearchStatistics&);
 
 extern template ProgramStateView<tyr::LiftedTag>
 SuccessorExpander<tyr::LiftedTag, TransientExecutionStorage<tyr::LiftedTag>>::materialize<ProgramStateBuilderView<tyr::LiftedTag>>(
     const ProgramStateBuilderView<tyr::LiftedTag>&);
 
 extern template policy::ProgramStep<tyr::LiftedTag, StorageStoredState<TransientExecutionStorage<tyr::LiftedTag>>>
-SuccessorExpander<tyr::LiftedTag, TransientExecutionStorage<tyr::LiftedTag>>::apply_choice<runir::kr::description_logic::ConceptTag, ProgramStateBuilderView<tyr::LiftedTag>>(
+SuccessorExpander<tyr::LiftedTag, TransientExecutionStorage<tyr::LiftedTag>>::apply_choice<ProgramStateBuilderView<tyr::LiftedTag>>(
     ProgramStateBuilderView<tyr::LiftedTag>,
-    const detail::Choice<runir::kr::description_logic::ConceptTag>&,
+    const detail::Choice&,
     ProgramSearchStatistics&);
 
-extern template policy::ProgramStep<tyr::LiftedTag, StorageStoredState<TransientExecutionStorage<tyr::LiftedTag>>>
-SuccessorExpander<tyr::LiftedTag, TransientExecutionStorage<tyr::LiftedTag>>::apply_choice<runir::kr::description_logic::RoleTag, ProgramStateBuilderView<tyr::LiftedTag>>(
-    ProgramStateBuilderView<tyr::LiftedTag>,
-    const detail::Choice<runir::kr::description_logic::RoleTag>&,
-    ProgramSearchStatistics&);
 
 #endif
 

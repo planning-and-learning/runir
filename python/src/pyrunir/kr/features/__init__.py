@@ -24,4 +24,11 @@ from pyrunir._pyrunir.kr.features import (
     LiftedStateContext as LiftedStateContext,
     Repository as Repository,
     arity as arity,
+    InputSlotBooleanIndex as InputSlotBooleanIndex,
+    InputSlotNumericalIndex as InputSlotNumericalIndex,
+    InputSlotRelationIndex as InputSlotRelationIndex,
+    ArgumentSlotBooleanIndex as ArgumentSlotBooleanIndex,
+    ArgumentSlotNumericalIndex as ArgumentSlotNumericalIndex,
+    ArgumentSlotRelationIndex as ArgumentSlotRelationIndex,
+    RegisterSlotIndex as RegisterSlotIndex,
 )

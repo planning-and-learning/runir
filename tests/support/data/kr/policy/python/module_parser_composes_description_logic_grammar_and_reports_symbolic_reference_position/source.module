@@ -1,7 +1,7 @@
 (:module
     (:symbol entry)
     (:arguments
-        (:concept x)
+        (:relation x 1)
     )
     (:registers)
     (:entry m0)
@@ -12,7 +12,7 @@
             (
                 ; The DL parser shares the outer source and skipper.
                 :expression
-                (c_argument missing)
+                (argument missing)
             )
         )
     )

@@ -2,7 +2,7 @@
     (:symbol entry)
     (:arguments)
     (:registers
-        (:concept r0)
+        (:relation r0 1)
     )
     (:entry m0)
     (:memory m0 m1)
@@ -21,9 +21,7 @@
                 (:load
                     (:conditions)
                     (:relation B)
-                    (:register
-                        (:concept r0)
-                    )
+                    (:register r0)
                     (:action "move")
                 )
             )

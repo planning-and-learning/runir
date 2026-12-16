@@ -10,6 +10,8 @@
 #include "runir/kr/policy/syntax/module_view.hpp"
 #include "runir/kr/policy/syntax/reset_pair_view.hpp"
 #include "runir/kr/features/semantics/evaluation.hpp"
+#include "runir/kr/features/semantics/relations.hpp"
+#include "runir/kr/description_logic/semantics/register_values_data.hpp"
 #include "runir/kr/description_logic/adaptors/semantics/denotations.hpp"
 #include "runir/kr/features/semantics/values.hpp"
 #include "runir/kr/features/syntax/arity.hpp"
@@ -40,6 +42,17 @@ std::size_t original_arity(const Relation& relation)
                               { return tyr::formalism::visit_instantaneous(action, [](const auto& instantaneous) { return instantaneous.original_arity(); }); },
                               variant.variant());
         });
+}
+
+/// A module's registers as it is entered: each unbound, an empty relation of its arity.
+template<tyr::TaskKind Kind>
+auto empty_registers(runir::kr::TaskContext<Kind>& task, ModuleView module_)
+{
+    auto result = task.description_logic_builder.template scratch<runir::kr::description_logic::semantics::RegisterValues>();
+    for (const auto register_ : module_.registers())
+        result->values.push_back(
+            runir::kr::features::empty_relation_value(*task.description_logic_denotation_repository, task.description_logic_builder, register_.arity()));
+    return result;
 }
 
 /// A module's histories as it is entered: for an indexical module an empty history per relation feature (read only for

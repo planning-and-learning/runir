@@ -4,16 +4,6 @@
 """Description logic features: their records and expression parser."""
 
 from pyrunir._pyrunir.kr.description_logic.adaptors import (
-    ConcreteFeatureBoolean as ConcreteFeatureBoolean,
-    ConcreteFeatureBooleanBuilder as ConcreteFeatureBooleanBuilder,
-    ConcreteFeatureBooleanBuilderView as ConcreteFeatureBooleanBuilderView,
-    ConcreteFeatureBooleanData as ConcreteFeatureBooleanData,
-    ConcreteFeatureBooleanIndex as ConcreteFeatureBooleanIndex,
-    ConcreteFeatureNumerical as ConcreteFeatureNumerical,
-    ConcreteFeatureNumericalBuilder as ConcreteFeatureNumericalBuilder,
-    ConcreteFeatureNumericalBuilderView as ConcreteFeatureNumericalBuilderView,
-    ConcreteFeatureNumericalData as ConcreteFeatureNumericalData,
-    ConcreteFeatureNumericalIndex as ConcreteFeatureNumericalIndex,
     ConcreteFeatureRelation as ConcreteFeatureRelation,
     ConcreteFeatureRelationBuilder as ConcreteFeatureRelationBuilder,
     ConcreteFeatureRelationBuilderView as ConcreteFeatureRelationBuilderView,

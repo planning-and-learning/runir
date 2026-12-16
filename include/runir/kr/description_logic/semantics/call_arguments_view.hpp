@@ -21,39 +21,34 @@ private:
     [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
 
 public:
-    auto concept_arguments() const noexcept { return self().template member<&urd::record_of<V>::concept_arguments>(); }
-
-    auto role_arguments() const noexcept { return self().template member<&urd::record_of<V>::role_arguments>(); }
+    auto relation_arguments() const noexcept { return self().template member<&urd::record_of<V>::relation_arguments>(); }
 
     auto boolean_arguments() const noexcept { return self().template member<&urd::record_of<V>::boolean_arguments>(); }
 
     auto numerical_arguments() const noexcept { return self().template member<&urd::record_of<V>::numerical_arguments>(); }
 
-    template<runir::kr::description_logic::ValueCategoryTag Category>
+    template<runir::kr::features::FeatureTag Category>
     auto arguments() const noexcept
     {
-        if constexpr (std::same_as<Category, runir::kr::description_logic::ConceptTag>)
-            return concept_arguments();
-        else if constexpr (std::same_as<Category, runir::kr::description_logic::RoleTag>)
-            return role_arguments();
-        else if constexpr (std::same_as<Category, runir::kr::description_logic::BooleanTag>)
+        if constexpr (std::same_as<Category, runir::kr::features::RelationTag>)
+            return relation_arguments();
+        else if constexpr (std::same_as<Category, runir::kr::features::BooleanTag>)
             return boolean_arguments();
-        else if constexpr (std::same_as<Category, runir::kr::description_logic::NumericalTag>)
+        else if constexpr (std::same_as<Category, runir::kr::features::NumericalTag>)
             return numerical_arguments();
         else
             static_assert(false, "unhandled argument category");
     }
 
-    template<runir::kr::description_logic::ValueCategoryTag Category>
-    auto at(runir::kr::description_logic::ArgumentIdentifier<Category> arg) const
+    template<runir::kr::features::FeatureTag Category>
+    auto at(runir::kr::features::ArgumentIdentifier<Category> arg) const
     { return arguments<Category>().at(static_cast<size_t>(ygg::uint_t(arg.value))); }
 
     static constexpr auto functions() noexcept
     {
-        return urd::Functions<urd::function<"at", &view_mixin::template at<runir::kr::description_logic::ConceptTag>, urd::arg<"arg">>,
-                              urd::function<"at", &view_mixin::template at<runir::kr::description_logic::RoleTag>, urd::arg<"arg">>,
-                              urd::function<"at", &view_mixin::template at<runir::kr::description_logic::BooleanTag>, urd::arg<"arg">>,
-                              urd::function<"at", &view_mixin::template at<runir::kr::description_logic::NumericalTag>, urd::arg<"arg">>> {};
+        return urd::Functions<urd::function<"at", &view_mixin::template at<runir::kr::features::RelationTag>, urd::arg<"arg">>,
+                              urd::function<"at", &view_mixin::template at<runir::kr::features::BooleanTag>, urd::arg<"arg">>,
+                              urd::function<"at", &view_mixin::template at<runir::kr::features::NumericalTag>, urd::arg<"arg">>> {};
     }
 };
 }  // namespace urd

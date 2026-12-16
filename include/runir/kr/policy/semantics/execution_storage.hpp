@@ -155,9 +155,7 @@ public:
     StoredState initial_state(const tyr::planning::StateBuilderView<Kind>& state)
     {
         const auto entry = m_program.entry_mod();
-        auto empty = m_context->description_logic_builder.template scratch<runir::kr::description_logic::semantics::RegisterValues>();
-        empty->concept_values.resize(entry.template registers<runir::kr::description_logic::ConceptTag>().size());
-        empty->role_values.resize(entry.template registers<runir::kr::description_logic::RoleTag>().size());
+        auto empty = detail::empty_registers(*m_context, entry);
         auto arguments = m_context->description_logic_builder.template scratch<runir::kr::description_logic::semantics::CallArguments>();
         return store(state,
                      entry,
@@ -313,9 +311,7 @@ public:
     StoredState initial_state(const tyr::planning::StateBuilderView<Kind>& state)
     {
         const auto entry = m_program.entry_mod();
-        auto empty = m_context->description_logic_builder.template scratch<runir::kr::description_logic::semantics::RegisterValues>();
-        empty->concept_values.resize(entry.template registers<runir::kr::description_logic::ConceptTag>().size());
-        empty->role_values.resize(entry.template registers<runir::kr::description_logic::RoleTag>().size());
+        auto empty = detail::empty_registers(*m_context, entry);
         auto arguments = m_context->description_logic_builder.template scratch<runir::kr::description_logic::semantics::CallArguments>();
         return store(state,
                      entry,

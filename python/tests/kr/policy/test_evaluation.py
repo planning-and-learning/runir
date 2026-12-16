@@ -70,36 +70,36 @@ PROGRAM = """(:program
           (:effects))))))
   (:module
     (:symbol child)
-    (:arguments (:concept B) (:role A) (:boolean flag) (:numerical count))
-    (:registers (:concept selected) (:role location))
+    (:arguments (:relation B 1) (:relation A 2) (:boolean flag) (:numerical count))
+    (:registers (:relation selected 1) (:relation location 2))
     (:entry m0) (:memory m0 m1 m2)
     (:features
-      (:relation (:symbol balls) (:expression (c_argument B)))
-      (:relation (:symbol locations) (:expression (r_argument A)))
-      (:boolean (:symbol argument_flag) (:expression (b_argument flag)))
+      (:relation (:symbol balls) (:expression (argument B)))
+      (:relation (:symbol locations) (:expression (argument A)))
+      (:boolean (:symbol argument_flag) (:expression (argument flag)))
       (:boolean (:symbol concept_match)
-        (:expression (b_nonempty (c_and (c_argument B) (c_register selected)))))
+        (:expression (b_nonempty (c_and (argument B) (register selected)))))
       (:boolean (:symbol role_match)
-        (:expression (b_nonempty (r_and (r_argument A) (r_register location)))))
+        (:expression (b_nonempty (r_and (argument A) (register location)))))
       (:boolean (:symbol selected_goal_ball)
-        (:expression (b_nonempty (c_and (c_register selected)
+        (:expression (b_nonempty (c_and (register selected)
           (c_some (r_atomic_goal "at" true) (c_top))))))
-      (:numerical (:symbol argument_count) (:expression (n_argument count)))
-      (:numerical (:symbol argument_size) (:expression (n_count (c_argument B))))
+      (:numerical (:symbol argument_count) (:expression (argument count)))
+      (:numerical (:symbol argument_size) (:expression (n_count (argument B))))
       (:numerical (:symbol concept_register_size)
-        (:expression (n_count (c_register selected))))
+        (:expression (n_count (register selected))))
       (:numerical (:symbol role_register_size)
-        (:expression (n_count (r_register location))))
+        (:expression (n_count (register location))))
       (:numerical (:symbol nearby_balls)
-        (:expression (n_count (c_and (c_argument B)
+        (:expression (n_count (c_and (argument B)
           (c_some (r_atomic_state "at") (c_atomic_state "at-robby")))))))
     (:rules
       (:rule (:symbol load_ball) (:expression
         (:source-memory m0) (:target-memory m1)
-        (:load (:conditions) (:relation balls) (:register (:concept selected)))))
+        (:load (:conditions) (:relation balls) (:register selected))))
       (:rule (:symbol load_location) (:expression
         (:source-memory m1) (:target-memory m2)
-        (:load (:conditions) (:relation locations) (:register (:role location)))))
+        (:load (:conditions) (:relation locations) (:register location))))
       (:rule (:symbol move_away) (:expression
         (:source-memory m2) (:target-memory m2)
         (:policy (:conditions) (:effects (decreases nearby_balls))))))))
@@ -124,19 +124,6 @@ def _find_solution(task_context: TaskContext, program: policy.Program, options: 
         return policy.find_ground_solution(task_context, program, options)
     assert isinstance(options, policy.LiftedProgramSearchOptions)
     return policy.find_lifted_solution(task_context, program, options)
-
-
-def _object(value: object) -> Object:
-    assert isinstance(value, Object)
-    return value
-
-
-def _object_pair(value: object) -> tuple[Object, Object]:
-    match value:
-        case (Object() as first, Object() as second):
-            return first, second
-        case _:
-            raise AssertionError(value)
 
 
 @dataclass(frozen=True)
@@ -183,48 +170,18 @@ def _loaded_frame(
 
 
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
-@pytest.mark.parametrize(
-    "value_kind", ["concept_register", "role_register", "argument", "concept_iterator", "role_iterator"]
-)
-def test_nested_borrowed_values_retain_owner_after_container_scope(
-    kind: Literal["ground", "lifted"], value_kind: str
-) -> None:
-    def extract() -> tuple[Object | DenotationBoolean, str | bool]:
+def test_nested_borrowed_values_retain_owner_after_container_scope(kind: Literal["ground", "lifted"]) -> None:
+    def extract() -> tuple[DenotationBoolean, bool]:
         _task, _program, _expander, loaded = _loaded_frame(kind)
-        if value_kind.endswith("register"):
-            registers = loaded.module_state().registers()
-            before = sys.getrefcount(registers)
-            if value_kind == "concept_register":
-                value = next(value for value in registers.concept_values() if value is not None)
-            else:
-                value = next(value for value in registers.role_values() if value is not None)[0]
-            assert sys.getrefcount(registers) > before
-            return value, value.name()
         arguments = loaded.module_state().arguments()
-        if value_kind == "argument":
-            before = sys.getrefcount(arguments)
-            boolean = arguments.boolean_arguments()[0]
-            assert sys.getrefcount(arguments) > before
-            return boolean, boolean.value()
-        if value_kind == "concept_iterator":
-            concepts = arguments.concept_arguments()[0]
-            before = sys.getrefcount(concepts)
-            concept_views = concepts.views()
-            value = concept_views[0]
-            del concept_views
-            assert sys.getrefcount(concepts) > before
-            return value, value.name()
-        roles = arguments.role_arguments()[0]
-        before = sys.getrefcount(roles)
-        role_views = roles.views()
-        value = role_views[0][0]
-        del role_views
-        assert sys.getrefcount(roles) > before
-        return value, value.name()
+        before = sys.getrefcount(arguments)
+        boolean = arguments.boolean_arguments()[0]
+        assert sys.getrefcount(arguments) > before
+        return boolean, boolean.value()
 
     value, expected = extract()
     gc.collect()
-    assert (value.value() if isinstance(value, DenotationBoolean) else value.name()) == expected
+    assert value.value() == expected
 
 
 def test_call_rule_arguments_preserve_feature_views_and_order() -> None:
@@ -279,13 +236,12 @@ def test_module_state_and_suspended_caller_preserve_fields_and_dependencies(kind
     assert caller.module_state().mod() == program.entry_mod()
     assert caller.module_state().memory_state().name() == "m1"
     assert caller.caller() is None
-    assert caller.module_state().registers().concept_values() == []
-    assert caller.module_state().arguments().concept_arguments() == []
+    assert caller.module_state().registers().values() == []
+    assert caller.module_state().arguments().relation_arguments() == []
     del task_context, program, expander, loaded
     gc.collect()
-    assert len(module_state.arguments().concept_arguments()) == 1
-    assert module_state.registers().concept_values()[0] is not None
-    assert module_state.registers().role_values()[0] is not None
+    assert len(module_state.arguments().relation_arguments()) == 2
+    assert len(module_state.registers().values()) == 2
     assert caller.module_state().memory_state().name() == "m1"
 
 
@@ -295,12 +251,11 @@ def test_evaluation_restores_arguments_registers_and_owns_dependencies(
 ) -> None:
     task_context, program, expander, loaded = _loaded_frame(kind)
     frame = loaded.module_state()
-    assert len(frame.arguments().concept_arguments()) == 1
-    assert len(frame.arguments().role_arguments()) == 1
+    repository = task_context.description_logic_denotation_repository
+    assert len(frame.arguments().relation_arguments()) == 2
     assert len(frame.arguments().boolean_arguments()) == 1
     assert len(frame.arguments().numerical_arguments()) == 1
-    assert frame.registers().concept_values()[0] is not None
-    assert frame.registers().role_values()[0] is not None
+    assert [len(repository.tuples(value)) for value in frame.registers().values()] == [1, 1]
 
     environment = make_environment(task_context, program)
     references = sys.getrefcount(environment)
@@ -327,12 +282,8 @@ def test_evaluation_restores_arguments_registers_and_owns_dependencies(
     }
     assert {name: policy.evaluate(feature, state_context).value() for name, feature in booleans.items()} == expected_booleans
     assert {name: policy.evaluate(feature, state_context).value() for name, feature in numericals.items()} == expected
-    concept = policy.evaluate(next(f for f in frame.mod().relation_features() if arity(f) == 1), state_context)
-    role = policy.evaluate(next(f for f in frame.mod().relation_features() if arity(f) == 2), state_context)
     boolean = policy.evaluate(booleans["argument_flag"], state_context)
     numerical = policy.evaluate(numericals["argument_count"], state_context)
-    assert concept == frame.arguments().concept_arguments()[0]
-    assert role == frame.arguments().role_arguments()[0]
     assert boolean == frame.arguments().boolean_arguments()[0]
     assert numerical == frame.arguments().numerical_arguments()[0]
     child = collect_steps(expander, initial_program_state(expander, initial_node(task_context).state().unpack()))[
@@ -371,11 +322,6 @@ def test_evaluation_restores_arguments_registers_and_owns_dependencies(
     assert {name: policy.evaluate(feature, state_context).value() for name, feature in booleans.items()} == expected_booleans
     del state_context, environment, booleans, numericals
     gc.collect()
-    assert {obj.name() for obj in concept.views()} == {"ball1", "ball2"}
-    assert {(first.name(), second.name()) for first, second in role.views()} == {
-        ("ball1", "rooma"),
-        ("ball2", "rooma"),
-    }
     assert boolean.value() is True
     assert numerical.value() == 2
 
@@ -424,18 +370,15 @@ def test_state_evaluation_contexts_borrow_distinct_call_arguments(
 
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
 def test_more_than_four_registers_and_interned_binding_views(kind: Literal["ground", "lifted"]) -> None:
-    declarations = " ".join(f"(:concept spare{i}) (:role spare_role{i})" for i in range(5))
+    declarations = " ".join(f"(:relation spare{i} 1) (:relation spare_role{i} 2)" for i in range(5))
     source = PROGRAM.replace(
-        "(:registers (:concept selected) (:role location))",
-        f"(:registers {declarations} (:concept selected) (:role location))",
+        "(:registers (:relation selected 1) (:relation location 2))",
+        f"(:registers {declarations} (:relation selected 1) (:relation location 2))",
     )
     task_context, program, _expander, loaded = _loaded_frame(kind, source)
-    concept_values = loaded.module_state().registers().concept_values()
-    role_values = loaded.module_state().registers().role_values()
-    assert len(concept_values) == len(role_values) == 6
-    assert concept_values[:5] == role_values[:5] == [None] * 5
-    assert concept_values[5] is not None
-    assert role_values[5] is not None
+    repository = task_context.description_logic_denotation_repository
+    register_values = loaded.module_state().registers().values()
+    assert [len(repository.tuples(value)) for value in register_values] == [0] * 10 + [1, 1]
     features = {feature.symbol(): feature for feature in loaded.module_state().mod().numerical_features()}
     environment = make_environment(task_context, program)
     context = make_state_context(task_context, environment, loaded)
@@ -444,17 +387,12 @@ def test_more_than_four_registers_and_interned_binding_views(kind: Literal["grou
 
     arguments = CallArgumentsData()
     module_arguments = loaded.module_state().arguments()
-    arguments.concept_arguments = [value.index() for value in module_arguments.concept_arguments()]
-    arguments.role_arguments = [value.index() for value in module_arguments.role_arguments()]
+    arguments.relation_arguments = list(module_arguments.relation_arguments())
     arguments.boolean_arguments = [value.index() for value in module_arguments.boolean_arguments()]
     arguments.numerical_arguments = [value.index() for value in module_arguments.numerical_arguments()]
     registers = RegisterValuesData()
-    registers.concept_values = [None] * 5 + [concept_values[5].index()]
-    first, second = role_values[5]
-    expected_roles = [None] * 5 + [(first.index(), second.index())]
-    registers.role_values = expected_roles
-    assert registers.role_values == expected_roles
-    repository = task_context.description_logic_denotation_repository
+    registers.values = list(register_values)
+    assert registers.values == list(register_values)
     argument_view = repository.insert(arguments)[0]
     register_view = repository.insert(registers)[0]
     assert isinstance(argument_view, CallArguments)
@@ -471,12 +409,12 @@ def test_choice_callbacks_filter_effects_and_keep_independent_cursors(kind: Lite
     source = (
         PROGRAM.replace("(:load", "(:choose")
         .replace(
-            "(:register (:concept selected))",
-            "(:register (:concept selected)) (:effects (increases concept_register_size))",
+            "(:register selected)",
+            "(:register selected) (:effects (increases concept_register_size))",
         )
         .replace(
-            "(:register (:role location))",
-            "(:register (:role location)) (:effects (increases role_register_size))",
+            "(:register location)",
+            "(:register location) (:effects (increases role_register_size))",
         )
     )
     program = parse_program(source, domain, task_context.domain_context.policy_repository)
@@ -486,7 +424,7 @@ def test_choice_callbacks_filter_effects_and_keep_independent_cursors(kind: Lite
     ].target
     statistics = policy.ProgramSearchStatistics()
 
-    def bindings(state: ProgramState, choice_type: type[policy.ConceptChoice | policy.RoleChoice]) -> list[ExecutionStep]:
+    def bindings(state: ProgramState) -> list[ExecutionStep]:
         choices: list[Outcome] = []
 
         def emit(choice: Outcome) -> bool:
@@ -497,7 +435,7 @@ def test_choice_callbacks_filter_effects_and_keep_independent_cursors(kind: Lite
         assert for_each_successor(expander, state, statistics, emit)
         assert statistics.num_generated == generated
         (choice,) = choices
-        assert isinstance(choice, choice_type)
+        assert isinstance(choice, policy.Choice)
         assert choice.rule is not None
         assert choice.count() == 2
         expected = choice.bindings
@@ -516,65 +454,26 @@ def test_choice_callbacks_filter_effects_and_keep_independent_cursors(kind: Lite
             choice.advance()
         return result
 
-    concept_steps = bindings(child, policy.ConceptChoice)
+    repository = task_context.description_logic_denotation_repository
+
+    def held(state: ProgramState, register: int) -> list[list[Object]]:
+        return repository.tuples(state.module_state().registers().values()[register])
+
+    concept_steps = bindings(child)
     assert len(concept_steps) == 2
-    assert child.module_state().registers().concept_values()[0] is None
+    assert held(child, 0) == []
     selected: set[str] = set()
     for step in concept_steps:
-        value = step.target.module_state().registers().concept_values()[0]
-        assert value is not None
+        ((value,),) = held(step.target, 0)
         selected.add(value.name())
     assert selected == {"ball1", "ball2"}
     for step in concept_steps:
-        role_steps = bindings(step.target, policy.RoleChoice)
+        role_steps = bindings(step.target)
         assert len(role_steps) == 2
-        assert step.target.module_state().registers().role_values()[0] is None
+        assert held(step.target, 1) == []
         for role_step in role_steps:
             assert _same_state(role_step.target.state().unpack(), child.state().unpack())
-            assert role_step.target.module_state().registers().role_values()[0] is not None
-
-
-@pytest.mark.parametrize("kind", ["ground", "lifted"])
-def test_choice_bindings_keep_pool_and_repositories_alive(kind: Literal["ground", "lifted"]) -> None:
-    task_context, domain = _task_context(kind)
-    program = parse_program(PROGRAM.replace("(:load", "(:choose"), domain, task_context.domain_context.policy_repository)
-    expander = make_expander(task_context, program)
-    child = collect_steps(expander, initial_program_state(expander, initial_node(task_context).state().unpack()))[
-        0
-    ].target
-    statistics = policy.ProgramSearchStatistics()
-    choices: list[Outcome] = []
-
-    def emit(choice: Outcome) -> bool:
-        choices.append(choice)
-        return True
-
-    references = sys.getrefcount(expander)
-    for_each_successor(expander, child, statistics, emit)
-    (concept_choice,) = choices
-    assert isinstance(concept_choice, policy.ConceptChoice)
-    assert sys.getrefcount(expander) > references
-    with_concept = apply_choice(expander, child, concept_choice, statistics).target
-    choices.clear()
-    for_each_successor(expander, with_concept, statistics, emit)
-    (role_choice,) = choices
-    assert isinstance(role_choice, policy.RoleChoice)
-    concept = _object(concept_choice.current())
-    role = _object_pair(role_choice.current())
-    concepts = concept_choice.bindings
-    roles = role_choice.bindings
-    names = concept.name(), tuple(value.name() for value in role)
-
-    choices.clear()
-    del expander, with_concept, child, program, task_context, domain
-    gc.collect()
-    assert concept_choice.current() == concept
-    assert role_choice.current() == role
-    del concept_choice, role_choice
-    gc.collect()
-    assert (concept.name(), tuple(value.name() for value in role)) == names
-    assert concept in concepts
-    assert role in roles
+            assert len(held(role_step.target, 1)) == 1
 
 
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
@@ -618,16 +517,16 @@ def test_state_memorization_preserves_axiom_closure(
         context = LiftedTaskContext(domain, LiftedTaskSearchContext(task, execution))
     program = parse_program(
         """(:program (:entry main)
-      (:module (:symbol main) (:arguments) (:registers (:concept selected))
+      (:module (:symbol main) (:arguments) (:registers (:relation selected 1))
         (:entry m0) (:memory m0 m1 m2 m3)
         (:features
           (:relation (:symbol candidates) (:expression (c_atomic_state "candidate")))
           (:relation (:symbol here) (:expression (c_atomic_state "reached")))
           (:relation (:symbol goal) (:expression (c_atomic_goal "reached" true)))
-          (:relation (:symbol target) (:expression (c_register selected))))
+          (:relation (:symbol target) (:expression (register selected))))
         (:rules
           (:rule (:symbol select) (:expression (:source-memory m0) (:target-memory m1)
-            (:choose (:conditions) (:relation candidates) (:register (:concept selected)))))
+            (:choose (:conditions) (:relation candidates) (:register selected))))
           (:rule (:symbol move) (:expression (:source-memory m1) (:target-memory m2)
             (:do (:conditions) (:action "move") (:arguments here target) (:effects))))
           (:rule (:symbol finish) (:expression (:source-memory m2) (:target-memory m3)
@@ -796,16 +695,16 @@ def test_choose_search_statistics_count_choice_depth_and_width(
     options = _options(kind)
     program = parse_program(
         """(:program (:entry search)
-          (:module (:symbol search) (:arguments) (:registers (:concept selected))
+          (:module (:symbol search) (:arguments) (:registers (:relation selected 1))
             (:entry m0) (:memory m0 m1 m2 m3)
             (:features
               (:relation (:symbol candidates) (:expression (c_atomic_state "candidate")))
               (:relation (:symbol here) (:expression (c_atomic_state "at")))
               (:relation (:symbol goal) (:expression (c_atomic_goal "at" true)))
-              (:relation (:symbol target) (:expression (c_register selected))))
+              (:relation (:symbol target) (:expression (register selected))))
             (:rules
               (:rule (:symbol select) (:expression (:source-memory m0) (:target-memory m1)
-                (:choose (:conditions) (:relation candidates) (:register (:concept selected)))))
+                (:choose (:conditions) (:relation candidates) (:register selected))))
               (:rule (:symbol move-selected) (:expression (:source-memory m1) (:target-memory m2)
                 (:do (:conditions) (:action "move") (:arguments here target) (:effects))))
               (:rule (:symbol finish) (:expression (:source-memory m2) (:target-memory m3)
@@ -858,14 +757,14 @@ def test_choose_order_scores_bound_candidates(
         context = LiftedTaskContext(domain, LiftedTaskSearchContext(task, execution))
     options = _options(kind)
     candidates = '(c_atomic_state "candidate")'
-    target = "(c_register selected)"
+    target = "(register selected)"
     if category == "role":
         candidates = f"(r_identity {candidates})"
-        target = "(c_some (r_register selected) (c_top))"
+        target = "(c_some (register selected) (c_top))"
     bad_count = f'(n_count (c_and {target} (c_atomic_state "bad")))'
     program = parse_program(
         f"""(:program (:entry search)
-          (:module (:symbol search) (:arguments) (:registers (:{category} selected))
+          (:module (:symbol search) (:arguments) (:registers (:relation selected {1 if category == "concept" else 2}))
             (:entry m0) (:memory m0 m1 m2 m3)
             (:features
               (:relation (:symbol candidates) (:expression {candidates}))
@@ -879,7 +778,7 @@ def test_choose_order_scores_bound_candidates(
                 (:expression (n_add (n_count (c_and {target} (c_atomic_state "bad"))) (n_const 0)))))
             (:rules
               (:rule (:symbol select) (:expression (:source-memory m0) (:target-memory m1)
-                (:choose (:conditions) (:relation candidates) (:register (:{category} selected)) {case.order})))
+                (:choose (:conditions) (:relation candidates) (:register selected) {case.order})))
               (:rule (:symbol move-selected) (:expression (:source-memory m1) (:target-memory m2)
                 (:do (:conditions) (:action "move") (:arguments here target) (:effects))))
               (:rule (:symbol finish) (:expression (:source-memory m2) (:target-memory m3)

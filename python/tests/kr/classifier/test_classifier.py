@@ -13,8 +13,9 @@ from pyrunir.kr import DomainContext, GroundTaskContext, SemanticError, policy
 from pyrunir.kr.description_logic import semantics
 from pyrunir.kr.classifier import classify
 from pyrunir.kr.features import FeatureBoolean, GroundStateContext
-from pyrunir.kr.description_logic.adaptors import ConcreteFeatureBoolean
+from pyrunir.kr.arithmetic.adaptors import ArithmeticFeatureBoolean
 from pyrunir.kr.measures.adaptors import MeasureFeatureBoolean
+from pyrunir.kr.propositional.adaptors import PropositionalFeatureBoolean
 from pyrunir.kr.classifier import parse_classifier
 
 
@@ -46,8 +47,8 @@ def test_classifier_fixture(
         for feature in classifier.features():
             assert isinstance(feature, FeatureBoolean)
             concrete = feature.variant()
-            # The fixtures' features are b_nonempty (a measure) or a DL expression over it.
-            assert isinstance(concrete, (ConcreteFeatureBoolean, MeasureFeatureBoolean))
+            # The fixtures' features are b_nonempty (a measure), or a propositional or arithmetic expression over features.
+            assert isinstance(concrete, (MeasureFeatureBoolean, PropositionalFeatureBoolean, ArithmeticFeatureBoolean))
         for clause in classifier.clauses():
             for literal in clause.literals():
                 assert isinstance(literal.feature(), FeatureBoolean)
@@ -77,5 +78,7 @@ def test_classifier_and_features_use_the_context_cache(
 
     assert classify(classifier, context) is True
     assert policy.evaluate(feature, context).value() is True
+    # Resetting the storage drops the values a context's states refer to: evaluate in a new context.
     storage.reset_all()
+    context = GroundStateContext(semantics.GroundStateEvaluationContext(state, task.description_logic_builder, storage))
     assert classify(classifier, context) is True

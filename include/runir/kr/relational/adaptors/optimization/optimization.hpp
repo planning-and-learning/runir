@@ -105,8 +105,7 @@ private:
     const runir::kr::features::Repository* m_repository;
 };
 
-/// Optimizes the queries of any policy record (a policy program, module or rule, a classifier, or a single feature) and
-/// returns the rewritten record in the same repositories.
+/// Optimizes the queries of a record of the features repository (a feature) and returns the rewritten record.
 template<typename T>
 runir::kr::policy::RecordView<runir::kr::features::Repository, T> optimize(runir::kr::policy::RecordView<runir::kr::features::Repository, T> object,
                                                                          runir::kr::features::Repository& repository,
@@ -120,7 +119,7 @@ runir::kr::policy::RecordView<runir::kr::features::Repository, T> optimize(runir
     return optimizer.template optimize<T>(object);
 }
 
-/// A sampler for the query leaves of a policy record, to measure sample states one at a time with bounded memory.
+/// A sampler for the query leaves of a record of the features repository, to measure sample states one at a time with bounded memory.
 template<typename T>
 QueryStatisticsSampler query_statistics_sampler(runir::kr::policy::RecordView<runir::kr::features::Repository, T> object)
 {
@@ -129,7 +128,7 @@ QueryStatisticsSampler query_statistics_sampler(runir::kr::policy::RecordView<ru
     return QueryStatisticsSampler(collector.leaves().collector().sampler(), object.context());
 }
 
-/// Leaf statistics of every query in a policy record; contexts holds one state's feature context per sample state.
+/// Leaf statistics of every query in a record of the features repository; contexts holds one state's feature context per sample state.
 /// Leaves empty in every sample are reported in warnings.
 template<tyr::TaskKind Kind, typename T, runir::kr::features::StateEvaluationContextConcept<Kind> Context>
 runir::kr::relational::expression::QueryStatistics collect_query_statistics(runir::kr::policy::RecordView<runir::kr::features::Repository, T> object,

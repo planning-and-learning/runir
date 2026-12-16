@@ -22,11 +22,7 @@ void bind_input(nb::module_& m)
         {
             urd::python::bind_index<InputSlot<Category>>(m);
             urd::python::bind_record<Input<Category>, Repository>(m);
-            // A module's register and call argument positions (their values' identifiers).
-            urd::python::bind_index<ArgumentSlot<Category>>(m);
         });
-    urd::python::bind_index<RegisterSlot<ConceptTag>>(m);
-    urd::python::bind_index<RegisterSlot<RoleTag>>(m);
 }
 
 }  // namespace runir::kr::description_logic

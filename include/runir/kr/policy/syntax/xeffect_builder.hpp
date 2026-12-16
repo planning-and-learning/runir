@@ -25,7 +25,7 @@ struct builder<runir::kr::policy::XEffect, C>
 {
     urd::key<runir::kr::policy::XEffect> index;
     runir::kr::policy::EffectOperation operation {};
-    std::variant<runir::kr::policy::ArgumentPosition, urd::child<runir::kr::indexicals::Register<runir::kr::description_logic::ConceptTag>, C>>
+    std::variant<runir::kr::policy::ArgumentPosition, urd::child<runir::kr::indexicals::Register, C>>
         object;
     urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C> feature;
 

@@ -68,27 +68,25 @@ add_library(kr SHARED
     description_logic/semantics/repository.cpp
     description_logic/semantics/state_evaluation_context.cpp
     description_logic/semantics/syntactic_complexity.cpp
-    description_logic/syntax/cnf_grammar/builder.cpp
-    description_logic/syntax/cnf_grammar/repository.cpp
-    description_logic/syntax/cnf_grammar/formatter.cpp
-    description_logic/syntax/cnf_grammar/generate_ground.cpp
-    description_logic/syntax/cnf_grammar/generate_lifted.cpp
-    description_logic/syntax/cnf_grammar/generation_state.cpp
-    description_logic/syntax/cnf_grammar/translate.cpp
-    description_logic/syntax/grammar/repository.cpp
-    description_logic/syntax/grammar/repository_0.cpp
-    description_logic/syntax/grammar/repository_1.cpp
-    description_logic/syntax/grammar/formatter.cpp
-    description_logic/syntax/grammar/base/grammar_factory.cpp
-    description_logic/syntax/grammar/base/parser.cpp
-    description_logic/syntax/grammar/parser/parser.cpp
-    description_logic/syntax/grammar/parser/parser_instantiations.cpp
+    description_logic/syntax/parser/parser.cpp
+    description_logic/adaptors/syntax/ast_builder.cpp
+    features/syntax/parser/parser.cpp
+    features/syntax/ast_builder.cpp
+    relational/expression/syntax/parser/parser.cpp
+    relational/adaptors/syntax/ast_builder.cpp
+    indexicals/syntax/parser/parser.cpp
+    indexicals/adaptors/syntax/ast_builder.cpp
+    measures/syntax/parser/parser.cpp
+    measures/adaptors/syntax/ast_builder.cpp
+    propositional/syntax/parser/parser.cpp
+    propositional/adaptors/syntax/ast_builder.cpp
+    arithmetic/syntax/parser/parser.cpp
+    arithmetic/adaptors/syntax/ast_builder.cpp
     policy/analysis/formatter_structural_termination.cpp
     policy/analysis/incomplete_structural_termination.cpp
     policy/analysis/program_structural_termination.cpp
     policy/syntax/module_factory.cpp
     policy/syntax/parser/parser.cpp
-    policy/syntax/parser/parser_instantiations.cpp
     description_logic/adaptors/syntax/parser.cpp
     indexicals/adaptors/semantics/evaluation.cpp
     features/semantics/values.cpp
@@ -118,7 +116,6 @@ add_library(kr SHARED
     classifier/syntax/parser.cpp
     classifier/syntax/parser/parser.cpp
     classifier/syntax/formatter.cpp
-    classifier/syntax/parser/parser_instantiations.cpp
 )
 add_library(runir::kr ALIAS kr)
 
@@ -143,18 +140,14 @@ set_source_files_properties(relational/syntax/repository.cpp PROPERTIES SKIP_UNI
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     # GCC 15 reports the value-initialized element Boost.Spirit X3 parses a list's items into as maybe uninitialized.
-    set_source_files_properties(classifier/syntax/parser/parser_instantiations.cpp PROPERTIES COMPILE_OPTIONS -Wno-maybe-uninitialized)
-    # GCC 13's IPA mod/ref pass crashes (segmentation fault) on the builder instantiations of the grammar repositories
-    # (the recursion of yggdrasil's insert_child/find_child over their many record kinds), and so does its LTO streamer
-    # once the pass is off for them alone: compiled without both.
-    set_source_files_properties(description_logic/syntax/grammar/repository_0.cpp description_logic/syntax/grammar/repository_1.cpp description_logic/syntax/cnf_grammar/builder.cpp PROPERTIES COMPILE_OPTIONS "-fno-ipa-modref;-fno-lto")
+    set_source_files_properties(classifier/syntax/parser/parser.cpp PROPERTIES COMPILE_OPTIONS -Wno-maybe-uninitialized)
 endif()
 
 target_compile_features(kr PUBLIC cxx_std_20)
 
 target_compile_definitions(kr
     PUBLIC
-        # The DL grammar AST variants have up to 30 alternatives (include/runir/kr/description_logic/syntax/grammar/ast/ast.hpp).
+        # The AST variants have up to 30 alternatives.
         # The MPL list limit comes from tyr and loki (50); every translation unit must agree on it.
         BOOST_VARIANT_LIMIT_TYPES=30
 )

@@ -2,7 +2,7 @@
     (:symbol module)
     (:arguments)
     (:registers
-        (:concept r0)
+        (:relation r0 1)
     )
     (:entry source)
     (:memory source load-target do-target sketch-target)
@@ -37,9 +37,7 @@
                 (:load
                     (:conditions)
                     (:relation Top)
-                    (:register
-                        (:concept r0)
-                    )
+                    (:register r0)
                 )
             )
         )
@@ -51,9 +49,7 @@
                 (:load
                     (:conditions)
                     (:relation Empty)
-                    (:register
-                        (:concept r0)
-                    )
+                    (:register r0)
                 )
             )
         )

@@ -1,53 +1,38 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "runir/kr/policy/syntax/parser.hpp"
+#include "runir/kr/policy/syntax/parser/parser_def.hpp"
 
-#include <yggdrasil/diagnostics/x3.hpp>
-#include "kr/policy/syntax/parser/parsers.hpp"
-
-#include <sstream>
-
-namespace
+namespace runir::kr::policy::parser::rules
 {
 
-template<typename Parser, typename Ast>
-void parse_ast(const std::string& description,
-               const Parser& parser,
-               Ast& result,
-               ygg::diagnostics::StringErrorHandler& error_handler,
-               const char* failure_message)
-{
-    auto first = description.cbegin();
-    if (!ygg::diagnostics::parse_full(first, description.cend(), parser, result, error_handler))
-        throw ygg::diagnostics::DiagnosticContext::parse_error(error_handler, failure_message, first);
-}
+using iterator_type = ygg::diagnostics::StringIterator;
+using context_type = ygg::diagnostics::StringParserContext;
 
-template<typename Parser, typename Ast>
-Ast parse_ast(const std::string& description, const Parser& parser, const char* failure_message)
-{
-    auto result = Ast {};
-    auto errors = std::ostringstream {};
-    auto error_handler = ygg::diagnostics::StringErrorHandler(description.cbegin(), description.cend(), errors);
-    parse_ast(description, parser, result, error_handler, failure_message);
-    return result;
-}
+BOOST_SPIRIT_INSTANTIATE(module_type, iterator_type, context_type)
+BOOST_SPIRIT_INSTANTIATE(program_type, iterator_type, context_type)
+BOOST_SPIRIT_INSTANTIATE(module_root_type, iterator_type, context_type)
+BOOST_SPIRIT_INSTANTIATE(program_root_type, iterator_type, context_type)
 
-}  // namespace
+}  // namespace runir::kr::policy::parser::rules
 
 namespace runir::kr::policy::parser
 {
 
+rules::module_root_type const& module_root() { return rules::module_root; }
+
+rules::program_root_type const& program_root() { return rules::program_root; }
+
 void parse_module_ast(const std::string& description, ast::Module& result, ygg::diagnostics::StringErrorHandler& error_handler)
-{ parse_ast(description, module_root_parser(), result, error_handler, "Failed to parse DL module description."); }
+{ runir::kr::features::parser::parse_description(description, module_root(), result, error_handler, "Failed to parse DL module description."); }
 
 void parse_program_ast(const std::string& description, ast::Program& result, ygg::diagnostics::StringErrorHandler& error_handler)
-{ parse_ast(description, program_root_parser(), result, error_handler, "Failed to parse DL module program description."); }
+{ runir::kr::features::parser::parse_description(description, program_root(), result, error_handler, "Failed to parse DL module program description."); }
 
 ast::Module parse_module_ast(const std::string& description)
-{ return parse_ast<module_root_type, ast::Module>(description, module_root_parser(), "Failed to parse DL module description."); }
+{ return runir::kr::features::parser::parse_description<ast::Module>(description, module_root(), "Failed to parse DL module description."); }
 
 ast::Program parse_program_ast(const std::string& description)
-{ return parse_ast<program_root_type, ast::Program>(description, program_root_parser(), "Failed to parse DL module program description."); }
+{ return runir::kr::features::parser::parse_description<ast::Program>(description, program_root(), "Failed to parse DL module program description."); }
 
 }  // namespace runir::kr::policy::parser

@@ -25,7 +25,7 @@ template<typename C>
 struct builder<runir::kr::arithmetic::Input, C>
 {
     urd::key<runir::kr::arithmetic::Input> index;
-    runir::kr::features::InputIdentifier<runir::kr::description_logic::NumericalTag> feature;
+    runir::kr::features::InputIdentifier<runir::kr::features::NumericalTag> feature;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &builder::feature>> {}; }
 };

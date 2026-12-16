@@ -72,7 +72,7 @@ template<tyr::TaskKind Kind, typename ConceptResult, typename RoleResult>
 ConceptResult evaluate(kr::description_logic::ConstructorView<kr::description_logic::ConceptTag>, ResultContext<ConceptResult, RoleResult>&);
 template<tyr::TaskKind Kind, typename ConceptResult, typename RoleResult>
 RoleResult evaluate(kr::description_logic::ConstructorView<kr::description_logic::RoleTag>, ResultContext<ConceptResult, RoleResult>&);
-template<tyr::TaskKind Kind, kr::description_logic::BooleanOrNumericalTag Category, typename ConceptResult, typename RoleResult>
+template<tyr::TaskKind Kind, runir::kr::features::BooleanOrNumericalTag Category, typename ConceptResult, typename RoleResult>
 kr::description_logic::semantics::DenotationView<Category> evaluate(kr::description_logic::ConstructorView<Category>, ResultContext<ConceptResult, RoleResult>&);
 
 using ConceptResult = kr::description_logic::semantics::DenotationView<kr::description_logic::ConceptTag>;
@@ -81,7 +81,7 @@ static_assert(kr::description_logic::semantics::EvaluationContextConcept<ResultC
 static_assert(!kr::description_logic::semantics::EvaluationContextConcept<ResultContext<int, RoleResult>, tyr::GroundTag>);
 static_assert(!kr::description_logic::semantics::EvaluationContextConcept<ResultContext<RoleResult, ConceptResult>, tyr::GroundTag>);
 
-template<kr::description_logic::ValueCategoryTag Category>
+template<runir::kr::features::ValueCategoryTag Category>
 constexpr bool denotation_views()
 {
     return kr::description_logic::semantics::DenotationViewConcept<kr::description_logic::semantics::DenotationView<Category>, Category>
@@ -89,8 +89,8 @@ constexpr bool denotation_views()
            && !kr::description_logic::semantics::DenotationViewConcept<int, Category>;
 }
 
-static_assert(denotation_views<kr::description_logic::BooleanTag>());
-static_assert(denotation_views<kr::description_logic::NumericalTag>());
+static_assert(denotation_views<runir::kr::features::BooleanTag>());
+static_assert(denotation_views<runir::kr::features::NumericalTag>());
 static_assert(denotation_views<kr::description_logic::ConceptTag>());
 static_assert(denotation_views<kr::description_logic::RoleTag>());
 
@@ -149,9 +149,9 @@ static_assert(!kr::features::StateEvaluationContextConcept<NameOnlyContext, tyr:
 static_assert(kr::policy::TransitionEvaluationContextConcept<ExtContext, tyr::GroundTag>);
 static_assert(!kr::policy::TransitionEvaluationContextConcept<ExtContext, tyr::LiftedTag>);
 
-using Condition = urd::index<kr::policy::ConcreteCondition<kr::description_logic::BooleanTag, kr::policy::Positive>>;
+using Condition = urd::index<kr::policy::ConcreteCondition<runir::kr::features::BooleanTag, kr::policy::Positive>>;
 using ExtCondition = urd::index_view<typename Condition::element_type, kr::policy::Repository>;
-using ExtEffect = urd::index_view<kr::policy::ConcreteEffect<kr::description_logic::BooleanTag, kr::policy::Positive>, kr::policy::Repository>;
+using ExtEffect = urd::index_view<kr::policy::ConcreteEffect<runir::kr::features::BooleanTag, kr::policy::Positive>, kr::policy::Repository>;
 
 using kr::policy::is_compatible_with;
 

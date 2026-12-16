@@ -28,7 +28,7 @@ namespace runir::kr::parser::observations
 
 template<typename FeatureTag>
 auto require_feature(const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<FeatureTag>>>, urd::stable_refs>& features,
-                     const runir::kr::description_logic::grammar::ast::Identifier& name,
+                     const runir::kr::features::ast::Identifier& name,
                      const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
     const auto it = features.find(name.text);
@@ -60,8 +60,8 @@ auto parse_condition(
     Repository& repository,
     Builder& builder,
     const runir::kr::policy::ast::Condition& condition,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::description_logic::BooleanTag>>>, urd::stable_refs>& boolean_features,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::description_logic::NumericalTag>>>, urd::stable_refs>& numerical_features,
+    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>>, urd::stable_refs>& boolean_features,
+    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>>, urd::stable_refs>& numerical_features,
     const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
     return boost::apply_visitor(
@@ -69,28 +69,28 @@ auto parse_condition(
         {
             if constexpr (std::same_as<Observation, runir::kr::policy::ast::Positive>)
             {
-                return make_condition<runir::kr::description_logic::BooleanTag, runir::kr::policy::Positive>(
+                return make_condition<runir::kr::features::BooleanTag, runir::kr::policy::Positive>(
                     repository,
                     builder,
                     require_feature(boolean_features, condition.feature, diagnostics));
             }
             else if constexpr (std::same_as<Observation, runir::kr::policy::ast::Negative>)
             {
-                return make_condition<runir::kr::description_logic::BooleanTag, runir::kr::policy::Negative>(
+                return make_condition<runir::kr::features::BooleanTag, runir::kr::policy::Negative>(
                     repository,
                     builder,
                     require_feature(boolean_features, condition.feature, diagnostics));
             }
             else if constexpr (std::same_as<Observation, runir::kr::policy::ast::EqualZero>)
             {
-                return make_condition<runir::kr::description_logic::NumericalTag, runir::kr::policy::EqualZero>(
+                return make_condition<runir::kr::features::NumericalTag, runir::kr::policy::EqualZero>(
                     repository,
                     builder,
                     require_feature(numerical_features, condition.feature, diagnostics));
             }
             else if constexpr (std::same_as<Observation, runir::kr::policy::ast::GreaterZero>)
             {
-                return make_condition<runir::kr::description_logic::NumericalTag, runir::kr::policy::GreaterZero>(
+                return make_condition<runir::kr::features::NumericalTag, runir::kr::policy::GreaterZero>(
                     repository,
                     builder,
                     require_feature(numerical_features, condition.feature, diagnostics));
@@ -104,8 +104,8 @@ auto parse_effect(
     Repository& repository,
     Builder& builder,
     const runir::kr::policy::ast::Effect& effect,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::description_logic::BooleanTag>>>, urd::stable_refs>& boolean_features,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::description_logic::NumericalTag>>>, urd::stable_refs>& numerical_features,
+    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>>, urd::stable_refs>& boolean_features,
+    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>>, urd::stable_refs>& numerical_features,
     const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
     return boost::apply_visitor(
@@ -113,13 +113,13 @@ auto parse_effect(
         {
             if constexpr (std::same_as<Observation, runir::kr::policy::ast::Positive>)
             {
-                return make_effect<runir::kr::description_logic::BooleanTag, runir::kr::policy::Positive>(repository,
+                return make_effect<runir::kr::features::BooleanTag, runir::kr::policy::Positive>(repository,
                                                                                            builder,
                                                                                            require_feature(boolean_features, effect.feature, diagnostics));
             }
             else if constexpr (std::same_as<Observation, runir::kr::policy::ast::Negative>)
             {
-                return make_effect<runir::kr::description_logic::BooleanTag, runir::kr::policy::Negative>(repository,
+                return make_effect<runir::kr::features::BooleanTag, runir::kr::policy::Negative>(repository,
                                                                                            builder,
                                                                                            require_feature(boolean_features, effect.feature, diagnostics));
             }
@@ -128,22 +128,22 @@ auto parse_effect(
                 if (boolean_features.contains(effect.feature.text) && numerical_features.contains(effect.feature.text))
                     diagnostics.throw_at(effect.feature, runir::kr::InvalidExpressionError("Ambiguous feature \"" + effect.feature.text + "\"."));
                 if (boolean_features.contains(effect.feature.text))
-                    return make_effect<runir::kr::description_logic::BooleanTag, runir::kr::policy::Unchanged>(repository,
+                    return make_effect<runir::kr::features::BooleanTag, runir::kr::policy::Unchanged>(repository,
                                                                                                 builder,
                                                                                                 require_feature(boolean_features, effect.feature, diagnostics));
-                return make_effect<runir::kr::description_logic::NumericalTag, runir::kr::policy::Unchanged>(repository,
+                return make_effect<runir::kr::features::NumericalTag, runir::kr::policy::Unchanged>(repository,
                                                                                               builder,
                                                                                               require_feature(numerical_features, effect.feature, diagnostics));
             }
             else if constexpr (std::same_as<Observation, runir::kr::policy::ast::Increases>)
             {
-                return make_effect<runir::kr::description_logic::NumericalTag, runir::kr::policy::Increases>(repository,
+                return make_effect<runir::kr::features::NumericalTag, runir::kr::policy::Increases>(repository,
                                                                                               builder,
                                                                                               require_feature(numerical_features, effect.feature, diagnostics));
             }
             else if constexpr (std::same_as<Observation, runir::kr::policy::ast::Decreases>)
             {
-                return make_effect<runir::kr::description_logic::NumericalTag, runir::kr::policy::Decreases>(repository,
+                return make_effect<runir::kr::features::NumericalTag, runir::kr::policy::Decreases>(repository,
                                                                                               builder,
                                                                                               require_feature(numerical_features, effect.feature, diagnostics));
             }
@@ -156,8 +156,8 @@ void append_conditions(
     Repository& repository,
     Builder& builder,
     const urd::Store<urd::sequence<runir::kr::policy::ast::Condition>>& observations,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::description_logic::BooleanTag>>>, urd::stable_refs>& boolean_features,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::description_logic::NumericalTag>>>, urd::stable_refs>& numerical_features,
+    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>>, urd::stable_refs>& boolean_features,
+    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>>, urd::stable_refs>& numerical_features,
     const ygg::diagnostics::DiagnosticContext& diagnostics,
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, Repository>>>& result)
 {
@@ -171,8 +171,8 @@ void append_effects(
     Repository& repository,
     Builder& builder,
     const urd::Store<urd::sequence<runir::kr::policy::ast::Effect>>& observations,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::description_logic::BooleanTag>>>, urd::stable_refs>& boolean_features,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::description_logic::NumericalTag>>>, urd::stable_refs>& numerical_features,
+    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>>, urd::stable_refs>& boolean_features,
+    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>>, urd::stable_refs>& numerical_features,
     const ygg::diagnostics::DiagnosticContext& diagnostics,
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, Repository>>>& result)
 {

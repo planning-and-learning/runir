@@ -25,7 +25,7 @@ auto collect_steps(
     const std::function<bool()>& stop = [] { return false; })
 {
     using Step = kr::policy::ProgramStep<Kind>;
-    using Expansion = std::variant<Step, kr::policy::detail::Choice<kr::description_logic::ConceptTag>, kr::policy::detail::Choice<kr::description_logic::RoleTag>>;
+    using Expansion = std::variant<Step, kr::policy::detail::Choice>;
     auto statistics = kr::policy::ProgramSearchStatistics {};
     auto expansions = urd::Store<urd::sequence<Expansion>> {};
     expander.for_each_successor(

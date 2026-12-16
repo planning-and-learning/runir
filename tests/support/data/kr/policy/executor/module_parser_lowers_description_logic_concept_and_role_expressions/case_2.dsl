@@ -1,3 +1,3 @@
-(c_register
+(register
     1)
 

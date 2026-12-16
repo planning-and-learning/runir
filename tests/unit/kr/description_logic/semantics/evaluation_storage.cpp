@@ -62,7 +62,7 @@ static_assert(!kr::description_logic::semantics::StateEvaluationContextConcept<W
 constexpr auto acquires_builder = []<typename T, typename... Args>()
 { return requires(kr::description_logic::semantics::Builder& builder, Args&&... args) { builder.template builder<T>(std::forward<Args>(args)...); }; };
 static_assert(acquires_builder.template operator()<kr::description_logic::semantics::Denotation<kr::description_logic::ConceptTag>, ygg::uint_t>());
-static_assert(acquires_builder.template operator()<kr::description_logic::semantics::Denotation<kr::description_logic::BooleanTag>, bool>());
+static_assert(acquires_builder.template operator()<kr::description_logic::semantics::Denotation<runir::kr::features::BooleanTag>, bool>());
 static_assert(!acquires_builder.template operator()<ygg::Relation<ygg::Schema>, std::span<const urd::index<ygg::Column>>>());
 static_assert(!acquires_builder.template operator()<int>());
 static_assert(!acquires_builder.template operator()<kr::description_logic::semantics::Denotation<kr::description_logic::ConceptTag>, std::string>());
@@ -78,7 +78,7 @@ TEST(RunirEvaluationStorage, DenotationBuildersInternValuesAndUpdateTheirIndices
     const auto search = query_search();
     auto repository = kr::description_logic::semantics::DenotationRepository(search->task->repository());
     auto builder = kr::description_logic::semantics::Builder();
-    const auto check = [&]<kr::description_logic::ValueCategoryTag Category>()
+    const auto check = [&]<runir::kr::features::ValueCategoryTag Category>()
     {
         using Denotation = kr::description_logic::semantics::Denotation<Category>;
         auto source = urd::builder<Denotation, runir::kr::description_logic::semantics::DenotationRepository>();
@@ -90,7 +90,7 @@ TEST(RunirEvaluationStorage, DenotationBuildersInternValuesAndUpdateTheirIndices
             else
                 source.get(urd::index<tyr::formalism::Object>(0)).set(2);
         }
-        else if constexpr (std::same_as<Category, kr::description_logic::BooleanTag>)
+        else if constexpr (std::same_as<Category, runir::kr::features::BooleanTag>)
             source.get() = true;
         else
             source.get() = 7;
@@ -124,8 +124,8 @@ TEST(RunirEvaluationStorage, DenotationBuildersInternValuesAndUpdateTheirIndices
         else
             EXPECT_EQ(view.value(), expected.value);
     };
-    check.template operator()<kr::description_logic::BooleanTag>();
-    check.template operator()<kr::description_logic::NumericalTag>();
+    check.template operator()<runir::kr::features::BooleanTag>();
+    check.template operator()<runir::kr::features::NumericalTag>();
     check.template operator()<kr::description_logic::ConceptTag>();
     check.template operator()<kr::description_logic::RoleTag>();
 }
@@ -145,9 +145,9 @@ TEST(RunirEvaluationStorage, DenotationBuildersExposeReadOnlyValuesAndMatchIndex
     const auto object = [&](ygg::uint_t index) { return urd::resolve(ObjectIndex(index), *formalism); };
 
     auto boolean =
-        urd::builder<kr::description_logic::semantics::Denotation<kr::description_logic::BooleanTag>, runir::kr::description_logic::semantics::DenotationRepository> { .index = {}, .value = true };
+        urd::builder<kr::description_logic::semantics::Denotation<runir::kr::features::BooleanTag>, runir::kr::description_logic::semantics::DenotationRepository> { .index = {}, .value = true };
     auto numerical =
-        urd::builder<kr::description_logic::semantics::Denotation<kr::description_logic::NumericalTag>, runir::kr::description_logic::semantics::DenotationRepository> { .index = {}, .value = 7 };
+        urd::builder<kr::description_logic::semantics::Denotation<runir::kr::features::NumericalTag>, runir::kr::description_logic::semantics::DenotationRepository> { .index = {}, .value = 7 };
     const auto boolean_view = urd::resolve(boolean, repository);
     const auto numerical_view = urd::resolve(numerical, repository);
     static_assert(std::same_as<decltype(boolean_view.value()), bool>);
@@ -236,15 +236,14 @@ TEST(RunirEvaluationStorage, RegisterInterningUsesRepositoryOwnershipAndPreserve
 {
     const auto search = query_search();
     const auto formalism = search->task->repository();
-    const auto objects = search->task->domain().domain().constants();
     auto repository = kr::description_logic::semantics::DenotationRepository(formalism);
     auto other_repository = kr::description_logic::semantics::DenotationRepository(formalism);
     auto builder = kr::description_logic::semantics::Builder();
     auto values = urd::data<kr::description_logic::semantics::RegisterValues>();
     values.index = urd::index<kr::description_logic::semantics::RegisterValues>(42);
-    values.concept_values.resize(2);
-    values.concept_values[0] = objects[0].index();
-    values.role_values.emplace_back(::cista::pair { objects[1].index(), objects[2].index() });
+    values.values.push_back(kr::description_logic::semantics::RelationIdentifier(0));
+    values.values.push_back(kr::description_logic::semantics::RelationIdentifier(1));
+    values.values.push_back(kr::description_logic::semantics::RelationIdentifier(2));
     const auto expected_index = values.index;
     const auto expected = runir::tests::copy_fields(values);
     const auto borrowed = urd::resolve(values, repository);
@@ -258,7 +257,7 @@ TEST(RunirEvaluationStorage, RegisterInterningUsesRepositoryOwnershipAndPreserve
     EXPECT_TRUE(urd::EqualTo<urd::data<kr::description_logic::semantics::RegisterValues>> {}(values, expected));
 
     auto other_values = runir::tests::copy_fields(expected);
-    other_values.concept_values[0] = objects[1].index();
+    other_values.values[0] = kr::description_logic::semantics::RelationIdentifier(1);
     const auto occupied = other_repository.insert(other_values).first;
     ASSERT_NE(other_repository.layer(), repository.layer());
     ASSERT_EQ(occupied.index(), view.index());
@@ -268,57 +267,41 @@ TEST(RunirEvaluationStorage, RegisterInterningUsesRepositoryOwnershipAndPreserve
     EXPECT_TRUE(urd::EqualTo<urd::data<kr::description_logic::semantics::RegisterValues>> {}(*other_repository[transferred.index()], expected));
     EXPECT_EQ(urd::copy(view, other_repository, builder.records()), transferred.index());
     EXPECT_EQ(other_repository.size<kr::description_logic::semantics::RegisterValues>(), 2);
-
-    const auto foreign_search = query_search();
-    auto foreign_repository = kr::description_logic::semantics::DenotationRepository(foreign_search->task->repository());
-    EXPECT_THROW((void) urd::copy(borrowed, foreign_repository, builder.records()), std::invalid_argument);
-    EXPECT_EQ(foreign_repository.size<kr::description_logic::semantics::RegisterValues>(), 0);
-    auto foreign_values = runir::tests::copy_fields(expected);
-    const auto foreign_view = foreign_repository.insert(foreign_values).first;
-    EXPECT_THROW((void) urd::copy(foreign_view, repository, builder.records()), std::invalid_argument);
-    EXPECT_EQ(repository.size<kr::description_logic::semantics::RegisterValues>(), 1);
 }
 
 TEST(RunirEvaluationStorage, RegisterExtractionClearsIdentityAndRetainsBuffers)
 {
     const auto search = query_search();
     const auto formalism = search->task->repository();
-    const auto objects = search->task->domain().domain().constants();
     auto repository = kr::description_logic::semantics::DenotationRepository(formalism);
     auto values = urd::data<kr::description_logic::semantics::RegisterValues>();
-    values.concept_values.resize(2);
-    values.concept_values[0] = objects[0].index();
-    values.role_values.emplace_back(::cista::pair { objects[1].index(), objects[2].index() });
+    values.values.push_back(kr::description_logic::semantics::RelationIdentifier(0));
+    values.values.push_back(kr::description_logic::semantics::RelationIdentifier(1));
+    values.values.push_back(kr::description_logic::semantics::RelationIdentifier(2));
     const auto view = repository.insert(values).first;
     auto extracted = urd::data<kr::description_logic::semantics::RegisterValues>();
     extracted.index = view.index();
     kr::description_logic::semantics::assign(extracted, view);
     EXPECT_EQ(extracted.index, urd::index<kr::description_logic::semantics::RegisterValues>());
     EXPECT_TRUE(urd::EqualTo<urd::data<kr::description_logic::semantics::RegisterValues>> {}(extracted, values));
-    const auto concept_buffer = extracted.concept_values.data();
-    const auto concept_capacity = extracted.concept_values.capacity();
-    const auto role_buffer = extracted.role_values.data();
-    const auto role_capacity = extracted.role_values.capacity();
+    const auto buffer = extracted.values.data();
+    const auto capacity = extracted.values.capacity();
 
-    values.concept_values.resize(1);
-    values.concept_values[0] = objects[2].index();
-    values.role_values[0].reset();
+    values.values.resize(1);
+    values.values[0] = kr::description_logic::semantics::RelationIdentifier(2);
     extracted.index = view.index();
     kr::description_logic::semantics::assign(extracted, urd::resolve(values, repository));
     EXPECT_EQ(extracted.index, urd::index<kr::description_logic::semantics::RegisterValues>());
     EXPECT_TRUE(urd::EqualTo<urd::data<kr::description_logic::semantics::RegisterValues>> {}(extracted, values));
-    EXPECT_EQ(extracted.concept_values.data(), concept_buffer);
-    EXPECT_EQ(extracted.concept_values.capacity(), concept_capacity);
-    EXPECT_EQ(extracted.role_values.data(), role_buffer);
-    EXPECT_EQ(extracted.role_values.capacity(), role_capacity);
-    EXPECT_EQ(repository[view.index()]->concept_values.size(), 2);
-    EXPECT_EQ(repository[view.index()]->concept_values[0].value(), objects[0].index());
-    EXPECT_TRUE(repository[view.index()]->role_values[0].has_value());
+    EXPECT_EQ(extracted.values.data(), buffer);
+    EXPECT_EQ(extracted.values.capacity(), capacity);
+    EXPECT_EQ(repository[view.index()]->values.size(), 3);
+    EXPECT_EQ(repository[view.index()]->values[0], kr::description_logic::semantics::RelationIdentifier(0));
 
     extracted.index = view.index();
     kr::description_logic::semantics::assign(extracted, urd::resolve(extracted, repository));
     EXPECT_EQ(extracted.index, urd::index<kr::description_logic::semantics::RegisterValues>());
-    EXPECT_EQ(extracted.concept_values.data(), concept_buffer);
+    EXPECT_EQ(extracted.values.data(), buffer);
     EXPECT_TRUE(urd::EqualTo<urd::data<kr::description_logic::semantics::RegisterValues>> {}(extracted, values));
 }
 
@@ -328,7 +311,7 @@ TEST(RunirEvaluationStorage, DenotationConversionsResolvePayloadsAndReuseDestina
     auto source_repository = kr::description_logic::semantics::DenotationRepository(search->task->repository());
     auto target_repository = kr::description_logic::semantics::DenotationRepository(search->task->repository());
     auto scratch = kr::description_logic::semantics::Builder();
-    const auto check = [&]<kr::description_logic::ValueCategoryTag Category>()
+    const auto check = [&]<runir::kr::features::ValueCategoryTag Category>()
     {
         using D = kr::description_logic::semantics::Denotation<Category>;
         auto payload = urd::builder<D, runir::kr::description_logic::semantics::DenotationRepository>();
@@ -371,44 +354,30 @@ TEST(RunirEvaluationStorage, DenotationConversionsResolvePayloadsAndReuseDestina
         kr::description_logic::semantics::assign(payload, copied, scratch.records());
         EXPECT_TRUE((urd::EqualTo<urd::builder<D, runir::kr::description_logic::semantics::DenotationRepository>> {}(destination, payload)));
     };
-    check.template operator()<kr::description_logic::BooleanTag>();
-    check.template operator()<kr::description_logic::NumericalTag>();
+    check.template operator()<runir::kr::features::BooleanTag>();
+    check.template operator()<runir::kr::features::NumericalTag>();
     check.template operator()<kr::description_logic::ConceptTag>();
     check.template operator()<kr::description_logic::RoleTag>();
 }
 
-TEST(RunirEvaluationStorage, TypedRegisterAssignmentPreservesBuffersAndClearsIdentity)
+TEST(RunirEvaluationStorage, RegisterAssignmentPreservesBuffersAndClearsIdentity)
 {
-    const auto search = query_search();
-    const auto objects = search->task->domain().domain().constants();
     auto values = urd::data<kr::description_logic::semantics::RegisterValues>();
-    values.concept_values.resize(2);
-    values.role_values.resize(2);
-    values.concept_values[0] = objects[0].index();
-    const auto concept_buffer = values.concept_values.data();
-    const auto role_buffer = values.role_values.data();
+    values.values.resize(2);
+    values.values[0] = kr::description_logic::semantics::RelationIdentifier(3);
+    const auto buffer = values.values.data();
 
     values.index = urd::index<kr::description_logic::semantics::RegisterValues>(42);
-    kr::description_logic::semantics::assign_register(values, kr::description_logic::RegisterIdentifier<kr::description_logic::ConceptTag>(1), objects[1]);
+    kr::description_logic::semantics::assign_register(values, kr::features::RegisterIdentifier(1), kr::description_logic::semantics::RelationIdentifier(4));
     EXPECT_EQ(values.index, urd::index<kr::description_logic::semantics::RegisterValues>());
-    EXPECT_EQ(values.concept_values[0].value(), objects[0].index());
-    EXPECT_EQ(values.concept_values[1].value(), objects[1].index());
-
-    values.index = urd::index<kr::description_logic::semantics::RegisterValues>(42);
-    kr::description_logic::semantics::assign_register(values, kr::description_logic::RegisterIdentifier<kr::description_logic::RoleTag>(1), std::pair(objects[1], objects[2]));
-    EXPECT_EQ(values.index, urd::index<kr::description_logic::semantics::RegisterValues>());
-    EXPECT_FALSE(values.role_values[0].has_value());
-    EXPECT_EQ(values.role_values[1].value().first, objects[1].index());
-    EXPECT_EQ(values.role_values[1].value().second, objects[2].index());
-    EXPECT_EQ(values.concept_values.data(), concept_buffer);
-    EXPECT_EQ(values.role_values.data(), role_buffer);
+    EXPECT_EQ(values.values[0], kr::description_logic::semantics::RelationIdentifier(3));
+    EXPECT_EQ(values.values[1], kr::description_logic::semantics::RelationIdentifier(4));
+    EXPECT_EQ(values.values.data(), buffer);
 
     values.index = urd::index<kr::description_logic::semantics::RegisterValues>(42);
     const auto expected_index = values.index;
     const auto expected = runir::tests::copy_fields(values);
-    EXPECT_THROW(kr::description_logic::semantics::assign_register(values, kr::description_logic::RegisterIdentifier<kr::description_logic::ConceptTag>(2), objects[2]), std::out_of_range);
-    EXPECT_THROW(kr::description_logic::semantics::assign_register(values, kr::description_logic::RegisterIdentifier<kr::description_logic::RoleTag>(2), std::pair(objects[2], objects[0])),
-                 std::out_of_range);
+    EXPECT_THROW(kr::description_logic::semantics::assign_register(values, kr::features::RegisterIdentifier(2), kr::description_logic::semantics::RelationIdentifier(5)), std::out_of_range);
     EXPECT_EQ(values.index, expected_index);
     EXPECT_TRUE(urd::EqualTo<urd::data<kr::description_logic::semantics::RegisterValues>> {}(values, expected));
 }

@@ -18,14 +18,15 @@ namespace urd
 {
 
 /// The builder of Register: its record's members, each the counterpart of its record's.
-template<runir::kr::description_logic::ConceptOrRoleTag Category, typename C>
-struct builder<runir::kr::indexicals::Register<Category>, C>
+template<typename C>
+struct builder<runir::kr::indexicals::Register, C>
 {
-    urd::key<runir::kr::indexicals::Register<Category>> index;
+    urd::key<runir::kr::indexicals::Register> index;
     urd::flat_string name;
-    ::runir::kr::description_logic::RegisterIdentifier<Category> identifier;
+    ygg::uint_t arity;
+    ::runir::kr::features::RegisterIdentifier identifier;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>, urd::field<"identifier", &builder::identifier>> {}; }
+    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>, urd::field<"arity", &builder::arity>, urd::field<"identifier", &builder::identifier>> {}; }
 };
 
 }  // namespace urd

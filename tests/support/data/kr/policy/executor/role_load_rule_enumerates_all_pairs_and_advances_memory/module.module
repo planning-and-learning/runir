@@ -2,7 +2,7 @@
     (:symbol module)
     (:arguments)
     (:registers
-        (:role r0)
+        (:relation r0 2)
     )
     (:entry source)
     (:memory source target)
@@ -21,9 +21,7 @@
                 (:load
                     (:conditions)
                     (:relation At)
-                    (:register
-                        (:role r0)
-                    )
+                    (:register r0)
                 )
             )
         )

@@ -27,7 +27,7 @@ struct RootState
     { return state.size(root); }
 
     bool changed()
-        requires kr::description_logic::BooleanOrNumericalTag<Category>
+        requires runir::kr::features::BooleanOrNumericalTag<Category>
     { return state.changed(root); }
 };
 

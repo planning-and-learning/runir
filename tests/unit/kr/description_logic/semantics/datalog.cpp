@@ -57,9 +57,9 @@ template<typename Module, typename Context>
 urd::Store<urd::sequence<int64_t>> values(Module module_, Context& context)
 {
     auto result = urd::Store<urd::sequence<int64_t>>();
-    for (const auto feature : module_.template features<kr::description_logic::NumericalTag>())
+    for (const auto feature : module_.template features<runir::kr::features::NumericalTag>())
         result.push_back(static_cast<int64_t>(kr::description_logic::semantics::evaluate<tyr::LiftedTag>(expression_of(feature), context).value()));
-    for (const auto feature : module_.template features<kr::description_logic::BooleanTag>())
+    for (const auto feature : module_.template features<runir::kr::features::BooleanTag>())
         result.push_back(static_cast<int64_t>(kr::description_logic::semantics::evaluate<tyr::LiftedTag>(expression_of(feature), context).value()));
     return result;
 }
@@ -123,7 +123,7 @@ TEST(RunirTests, DatalogRejectsInvalidPrograms)
     EXPECT_THROW(parse("(:rule (r ?x) (marker ?x))",
                        "(:numerical (:symbol f) (:expression (n_add g (n_const 1)))) (:numerical (:symbol g) (:expression (n_add f (n_const 1))))"),
                  kr::InvalidExpressionError);  // cycle
-    // Syntax the grammar rejects: a nested aggregate, a negation without an atom, a count with a value variable.
+    // Syntax the parser rejects: a nested aggregate, a negation without an atom, a count with a value variable.
     EXPECT_THROW(parse("(:rule (r ?x) (marker ?x) (count ?n ((count ?m ((edge ?x ?y))))))", read), ygg::diagnostics::ParseError);
     EXPECT_THROW(parse("(:rule (r ?x) (marker ?x) (not))", read), ygg::diagnostics::ParseError);
     EXPECT_THROW(parse("(:rule (r ?x) (marker ?x) (count ?n ?v ((edge ?x ?v))))", read), kr::InvalidExpressionError);
@@ -163,7 +163,7 @@ urd::Store<urd::sequence<std::string>> contents(const V& value)
         for (const auto [source, target] : value.indices())
             result.push_back(std::to_string(source.value) + "," + std::to_string(target.value));
     }
-    else if constexpr (std::same_as<Category, kr::description_logic::BooleanTag> || std::same_as<Category, kr::description_logic::NumericalTag>)
+    else if constexpr (std::same_as<Category, runir::kr::features::BooleanTag> || std::same_as<Category, runir::kr::features::NumericalTag>)
         result.push_back(std::to_string(value.value()));
     else
     {

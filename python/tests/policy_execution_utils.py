@@ -18,7 +18,7 @@ Expander: TypeAlias = policy.GroundSuccessorExpander | policy.LiftedSuccessorExp
 ProgramState: TypeAlias = policy.ProgramStateGround | policy.ProgramStateLifted
 EvaluationEnvironment: TypeAlias = policy.GroundEvaluationEnvironment | policy.LiftedEvaluationEnvironment
 ExecutionStep: TypeAlias = policy.GroundProgramExecutionStep | policy.LiftedProgramExecutionStep
-Outcome: TypeAlias = ExecutionStep | policy.ConceptChoice | policy.RoleChoice
+Outcome: TypeAlias = ExecutionStep | policy.Choice
 PlanningState: TypeAlias = ground.StateBuilderView | lifted.StateBuilderView
 StateContext: TypeAlias = features.GroundStateContext | features.LiftedStateContext
 DescriptionLogicStateContext: TypeAlias = semantics.GroundStateEvaluationContext | semantics.LiftedStateEvaluationContext
@@ -83,7 +83,7 @@ def for_each_successor(
 def apply_choice(
     expander: Expander,
     state: ProgramState,
-    choice: policy.ConceptChoice | policy.RoleChoice,
+    choice: policy.Choice,
     statistics: policy.ProgramSearchStatistics,
 ) -> ExecutionStep:
     """Apply the current binding of `choice` to `state`."""
@@ -109,7 +109,7 @@ def collect_steps(
     assert for_each_successor(expander, state, statistics, emit)
     steps: list[ExecutionStep] = []
     for outcome in outcomes:
-        if isinstance(outcome, (policy.ConceptChoice, policy.RoleChoice)):
+        if isinstance(outcome, policy.Choice):
             if outcome.exhausted():
                 steps.append(apply_choice(expander, state, outcome, statistics))
             while not outcome.exhausted():

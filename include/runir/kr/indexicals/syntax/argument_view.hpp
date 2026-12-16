@@ -6,13 +6,14 @@
 
 #include "runir/kr/indexicals/syntax/argument_data.hpp"
 
+#include <concepts>
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/formalism/declarations.hpp>
 
 namespace urd
 {
-template<runir::kr::description_logic::ValueCategoryTag Category, typename V>
+template<runir::kr::features::FeatureTag Category, typename V>
 struct view_mixin<runir::kr::indexicals::Argument<Category>, V>
 {
 private:
@@ -20,6 +21,11 @@ private:
 
 public:
     const auto& name() const noexcept { return self().template member<&urd::record_of<V>::name>(); }
+
+    /// A relation argument's arity.
+    auto arity() const noexcept
+        requires std::same_as<Category, runir::kr::features::RelationTag>
+    { return self().template member<&urd::record_of<V>::arity>(); }
 
     auto identifier() const noexcept { return self().template member<&urd::record_of<V>::identifier>(); }
 };

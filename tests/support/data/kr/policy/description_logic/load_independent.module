@@ -2,7 +2,7 @@
     (:symbol load_independent)
     (:arguments)
     (:registers
-        (:concept r0)
+        (:relation r0 1)
     )
     (:entry m0)
     (:memory m0 m1)
@@ -31,9 +31,7 @@
                         (greater_zero fn)
                     )
                     (:relation B)
-                    (:register
-                        (:concept r0)
-                    )
+                    (:register r0)
                 )
             )
         )

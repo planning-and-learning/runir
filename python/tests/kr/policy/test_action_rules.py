@@ -180,9 +180,10 @@ def _ints(row: Iterable[object]) -> tuple[int, ...]:
     return tuple(values)
 
 
-def _register_value(state: ProgramState) -> int:
-    value = state.module_state().registers().concept_values()[0]
-    assert value is not None
+def _register_value(task_context: TaskContext, state: ProgramState) -> int:
+    """The object a register of arity 1 holds."""
+    relation = state.module_state().registers().values()[0]
+    ((value,),) = task_context.description_logic_denotation_repository.tuples(relation)
     return int(value.index())
 
 
@@ -256,11 +257,11 @@ def test_action_and_feature_bindings_round_trip_and_serialize() -> None:
 
     concrete = adaptors.RelationalFeatureRelationData()
     concrete.query = feature.variant().query().index()
-    assert repository.insert(concrete)[0] == feature.variant()
+    assert repository.features_repository().insert(concrete)[0] == feature.variant()
     wrapped = features.FeatureRelationData()
     wrapped.variant = feature.variant().index()
     wrapped.symbol = feature.symbol()
-    assert repository.insert(wrapped)[0] == feature
+    assert repository.features_repository().insert(wrapped)[0] == feature
     data = policy.RuleActionData()
     data.source = rule.source().index()
     data.target = rule.target().index()
@@ -473,7 +474,7 @@ def test_action_rejects_visited_inapplicable_query_tuple(kind: str) -> None:
 
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
 def test_static_query_role_closure_query_composition(kind: str) -> None:
-    closure = '(q_role (from to) (r_transitive_closure (r_project from to (q_atomic_state "edge" (from to)))))'
+    closure = '(q_input (from to) (r_transitive_closure (q_project (from to) (q_atomic_state "edge" (from to)))))'
     task_context, program, expander, state, environment = _runtime(kind, _program(query=closure))
     features = {feature.symbol(): feature for feature in program.entry_mod().relation_features()}
 
@@ -503,17 +504,17 @@ def test_relation_features_follow_module_arguments_and_registers_in_the_same_sta
         (:rules (:rule (:symbol enter) (:expression
           (:source-memory m0) (:target-memory m1)
           (:call (:conditions) (:callee child) (:arguments candidates) (:effects))))))
-      (:module (:symbol child) (:arguments (:concept X)) (:registers (:concept selected))
+      (:module (:symbol child) (:arguments (:relation X 1)) (:registers (:relation selected 1))
         (:entry m0) (:memory m0 m1)
         (:features
-          (:relation (:symbol candidates) (:expression (c_argument X)))
-          (:relation (:symbol argument) (:expression (q_concept choice (c_argument X))))
-          (:relation (:symbol register) (:expression (q_concept choice (c_register selected))))
+          (:relation (:symbol candidates) (:expression (argument X)))
+          (:relation (:symbol argument) (:expression (q_input (choice) (argument X))))
+          (:relation (:symbol register) (:expression (q_input (choice) (register selected))))
           (:relation (:symbol intersection) (:expression
-            (q_join (q_concept choice (c_argument X)) (q_concept choice (c_register selected))))))
+            (q_join (q_input (choice) (argument X)) (q_input (choice) (register selected))))))
         (:rules (:rule (:symbol bind) (:expression
           (:source-memory m0) (:target-memory m1)
-          (:load (:conditions) (:relation candidates) (:register (:concept selected))))))))"""
+          (:load (:conditions) (:relation candidates) (:register selected)))))))"""
     task_context, _program_value, expander, initial, environment = _runtime(kind, source)
     child = collect_steps(expander, initial)[0].target
     choices = [step.target for step in collect_steps(expander, child)]
@@ -521,7 +522,7 @@ def test_relation_features_follow_module_arguments_and_registers_in_the_same_sta
     assert _same_planning_state(choices[0], choices[1])
     assert _same_planning_state(choices[1], initial)
     features = {feature.symbol(): feature for feature in child.module_state().mod().relation_features()}
-    expected = [((_register_value(state),),) for state in choices]
+    expected = [((_register_value(task_context, state),),) for state in choices]
     all_candidates = {row for selected in expected for row in selected}
     assert expected[0] != expected[1]
 
@@ -616,12 +617,12 @@ def test_action_query_preserves_correlated_parameter_tuples(kind: str, tmp_path:
 
 def _load_program(expression: str) -> str:
     return f"""(:program (:entry root)
-      (:module (:symbol root) (:arguments) (:registers (:concept r))
+      (:module (:symbol root) (:arguments) (:registers (:relation r 1))
         (:entry m0) (:memory m0 m1)
         (:features (:relation (:symbol located) (:expression {expression})))
         (:rules (:rule (:symbol load) (:expression
           (:source-memory m0) (:target-memory m1)
-          (:load (:conditions) (:relation located) (:register (:concept r))))))))"""
+          (:load (:conditions) (:relation located) (:register r)))))))"""
 
 
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
@@ -632,10 +633,10 @@ def test_relation_forms_are_read_alike(kind: str) -> None:
         _task_context, _program_, expander, state, _environment = _runtime(kind, _program(query=selected))
         return sorted(_ints(_action(step).values()) for step in collect_steps(expander, state))
 
-    assert actions(f"(r_project from to {QUERY})") == actions(QUERY) != []
+    assert actions(f"(q_project (from to) {QUERY})") == actions(QUERY) != []
 
     def loaded(expression: str) -> list[int]:
-        _task_context, _program_, expander, state, _environment = _runtime(kind, _load_program(expression))
-        return sorted(_register_value(step.target) for step in collect_steps(expander, state))
+        task_context, _program_, expander, state, _environment = _runtime(kind, _load_program(expression))
+        return sorted(_register_value(task_context, step.target) for step in collect_steps(expander, state))
 
     assert loaded('(q_atomic_state "at" (x))') == loaded('(c_atomic_state "at")') != []

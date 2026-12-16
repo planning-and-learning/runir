@@ -10,8 +10,7 @@
 #include <gtest/gtest.h>
 #include <optional>
 #include <runir/kr/relational/syntax/repository.hpp>
-#include <runir/kr/description_logic/syntax/grammar/repository.hpp>
-#include <runir/kr/description_logic/syntax/grammar/parser.hpp>
+#include <runir/kr/features/syntax/parser/parser.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/description_logic/semantics/denotation_repository.hpp>
 #include <runir/kr/description_logic/semantics/formatter.hpp>
@@ -173,64 +172,46 @@ TEST(RunirTests, PolicyBacktrackRulesRejectInvalidTargetsAndConditions)
     EXPECT_THROW(parse("(:backtrack (:conditions) (:effects))"), ygg::diagnostics::ParseError);
 }
 
-TEST(RunirTests, RelationalExpressionsRoundTripAndRejectGenerationGrammars)
+TEST(RunirTests, RelationalExpressionsRoundTripInModules)
 {
     const auto planning_domain = parse_gripper_domain();
     const auto domain = planning_domain.domain();
-    auto grammar_repository = std::make_shared<kr::description_logic::grammar::Repository>(planning_domain.repository());
     auto policy_repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
-    auto repository = policy_repository->get<kr::features::Repository>().pointer<kr::description_logic::Repository>();
+    auto& repository = policy_repository->get<kr::features::Repository>();
     const auto scope = kr::policy::parse_module("(:module (:symbol scope) (:arguments) (:registers) (:entry start) (:memory start) (:features) (:rules))",
                                                 domain,
                                                 *policy_repository);
-    // A query is read in a module's (or a classifier's) features, as a relational feature: here through c_project X over
-    // its join with (q_concept X (c_top)).
+    // A query is read in a module's (or a classifier's) features, as a relational feature: here as a DL operand, the
+    // projection to X of its join with (q_input (X) (c_top)).
     const auto in_module = [&](const std::string& expression) { return kr::description_logic::adaptors::parse_concept(expression, domain, scope, *policy_repository); };
-    const auto projected = [](const std::string& query) { return "(c_project X (q_join " + query + " (q_concept X (c_top))))"; };
+    const auto projected = [](const std::string& query) { return "(q_project (X) (q_join " + query + " (q_input (X) (c_top))))"; };
     const urd::Store<urd::sequence<std::string>> queries { R"((q_project () (q_atomic_state "at" (X Y))))",
                                                            R"((q_atomic_goal "at" false (X Y)))",
-                                                           R"((q_join (q_rename (X) (q_concept a (c_top))) (q_concept Y (c_top))))",
-                                                           R"((q_union (q_concept X (c_top)) (q_concept X (c_bot))))",
-                                                           R"((q_difference (q_concept X (c_top)) (q_concept X (c_bot))))",
-                                                           R"((q_generic_join (X Y) (Y X) (q_atomic_state "at" (X Y)) (q_concept X (c_top))))",
-                                                           R"((q_select_equal X Y (q_role (X Y) (r_identity (c_top)))))",
+                                                           R"((q_join (q_rename (X) (q_input (a) (c_top))) (q_input (Y) (c_top))))",
+                                                           R"((q_union (q_input (X) (c_top)) (q_input (X) (c_bot))))",
+                                                           R"((q_difference (q_input (X) (c_top)) (q_input (X) (c_bot))))",
+                                                           R"((q_generic_join (X Y) (Y X) (q_atomic_state "at" (X Y)) (q_input (X) (c_top))))",
+                                                           R"((q_select_equal X Y (q_input (X Y) (r_identity (c_top)))))",
                                                            R"((q_empty (X Y)))" };
-    // Each round-trips as a module's feature; standalone DL and generation grammars reject it.
+    // Each round-trips as a module's feature; standalone DL rejects it.
     auto features = std::string();
     for (size_t i = 0; i < queries.size(); ++i)
         features += fmt::format("(:relation (:symbol q{}) (:expression {}))", i, projected(queries[i]));
-    features += R"((:relation (:symbol c) (:expression (c_project Y (q_atomic_state "at" (X Y))))))";
-    features += R"((:relation (:symbol r) (:expression (r_project Y X (q_atomic_state "at" (X Y))))))";
+    features += R"((:relation (:symbol c) (:expression (q_project (Y) (q_atomic_state "at" (X Y))))))";
+    features += R"((:relation (:symbol r) (:expression (q_project (Y X) (q_atomic_state "at" (X Y))))))";
     const auto module_text = "(:module (:symbol queries) (:arguments) (:registers) (:entry start) (:memory start) (:features " + features + ") (:rules))";
     const auto formatted = fmt::format("{}", kr::policy::parse_module(module_text, domain, *policy_repository));
     EXPECT_EQ(fmt::format("{}", kr::policy::parse_module(formatted, domain, *policy_repository)), formatted);
     for (const auto& query : queries)
-    {
-        expect_error_containing([&] { kr::description_logic::adaptors::parse_concept(projected(query), domain, *repository); },
-                                "c_project reads a query, not a DL constructor");
-        expect_error_containing([&] { kr::description_logic::grammar::parse_grammar("((c_0 " + projected(query) + "))", domain, *grammar_repository); },
-                                "Relational expressions are not supported in generation grammars");
-    }
+        expect_error_containing([&] { kr::description_logic::adaptors::parse_concept(projected(query), domain, repository); },
+                                "A standalone DL expression reads only concepts and roles");
 
-    for (const auto* grammar : { R"(((c_0 (c_project X (q_atomic_state "at" (X Y))))))", R"(((r_0 (r_project X Y (q_atomic_state "at" (X Y))))))" })
-        expect_error_containing([&] { kr::description_logic::grammar::parse_grammar(grammar, domain, *grammar_repository); },
-                                "Relational expressions are not supported in generation grammars");
-
-    // Generation grammars accept only what generation enumerates.
-    for (const auto& [grammar, expected] : urd::Store<urd::sequence<std::pair<std::string, std::string>>> {
-             { "((c_0 (c_register 0)))", "Registers are not supported in generation grammars" },
-             { "((b_0 (b_const true)))", "Boolean non-terminals are not supported in generation grammars" },
-             { "((n_0 (n_count (c_top))))", "Numerical non-terminals are not supported in generation grammars" },
-             { "((c_0 (c_not typo)))", "Feature names are not supported in generation grammars" } })
-        expect_error_containing([&] { kr::description_logic::grammar::parse_grammar(grammar, domain, *grammar_repository); }, expected);
-    // Policy expressions name features, not nonterminals.
-    expect_error_containing([&] { kr::description_logic::adaptors::parse_concept("(c_not c_1)", domain, *repository); }, "cannot reference grammar nonterminals");
 
     EXPECT_THROW(in_module(projected("(q_atomic_state \"at\" (X X))")), kr::InvalidExpressionError);
-    EXPECT_THROW(in_module(projected("(q_project (missing) (q_concept X (c_top)))")), kr::InvalidExpressionError);
-    for (const auto& parse : { std::function<void()>([&] { in_module("(c_project missing (q_concept X (c_top)))"); }),
-                               std::function<void()>([&] { kr::description_logic::adaptors::parse_role("(r_project X missing (q_role (X Y) (r_universal)))", domain, scope, *policy_repository); }),
-                               std::function<void()>([&] { in_module(projected("(q_select_equal X missing (q_concept X (c_top)))")); }) })
+    EXPECT_THROW(in_module(projected("(q_project (missing) (q_input (X) (c_top)))")), kr::InvalidExpressionError);
+    for (const auto& parse : { std::function<void()>([&] { in_module("(q_project (missing) (q_input (X) (c_top)))"); }),
+                               std::function<void()>([&] { kr::description_logic::adaptors::parse_role("(q_project (X missing) (q_input (X Y) (r_universal)))", domain, scope, *policy_repository); }),
+                               std::function<void()>([&] { in_module(projected("(q_select_equal X missing (q_input (X) (c_top)))")); }) })
     {
         try
         {
@@ -243,12 +224,11 @@ TEST(RunirTests, RelationalExpressionsRoundTripAndRejectGenerationGrammars)
             EXPECT_NE(error.message().find("unknown column label"), std::string::npos) << error.what();
         }
     }
-    EXPECT_THROW(in_module(projected("(q_concept X c_0)")), kr::InvalidExpressionError);
     // Generic join errors name the offending column, so a model writing the expression can repair it.
     for (const auto& [expression, message] : urd::Store<urd::sequence<std::pair<std::string, std::string>>> {
-             { R"((q_generic_join (X) (X Y) (q_atomic_state "at" (X Y)) (q_concept X (c_top))))", "variable order is missing column `Y`" },
-             { R"((q_generic_join (X Y Y) (X Y) (q_atomic_state "at" (X Y)) (q_concept X (c_top))))", "variable order lists column `Y` twice" },
-             { R"((q_generic_join (X Y) (X Z) (q_atomic_state "at" (X Y)) (q_concept X (c_top))))", "output order lists column `Z`, which no input has" } })
+             { R"((q_generic_join (X) (X Y) (q_atomic_state "at" (X Y)) (q_input (X) (c_top))))", "variable order is missing column `Y`" },
+             { R"((q_generic_join (X Y Y) (X Y) (q_atomic_state "at" (X Y)) (q_input (X) (c_top))))", "variable order lists column `Y` twice" },
+             { R"((q_generic_join (X Y) (X Z) (q_atomic_state "at" (X Y)) (q_input (X) (c_top))))", "output order lists column `Z`, which no input has" } })
     {
         try
         {
@@ -262,7 +242,7 @@ TEST(RunirTests, RelationalExpressionsRoundTripAndRejectGenerationGrammars)
     }
     EXPECT_THROW(in_module(projected(R"((q_generic_join (X Y) (X Y) (q_atomic_state "at" (X Y))))")),
                  ygg::diagnostics::ParseError);
-    EXPECT_THROW(in_module(projected("(q_select_value X \"missing\" (q_concept X (c_top)))")),
+    EXPECT_THROW(in_module(projected("(q_select_value X \"missing\" (q_input (X) (c_top)))")),
                  kr::UndefinedSymbolError);
 }
 
@@ -273,19 +253,19 @@ TEST(RunirTests, PolicyQueryFeatureActionRuleRoundTrip)
     auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
     const auto description = R"((:module
       (:symbol query_actions)
-      (:arguments (:concept rooms))
-      (:registers (:concept saved))
+      (:arguments (:relation rooms 1))
+      (:registers (:relation saved 1))
       (:entry start)
       (:memory start done)
       (:features
         (:relation (:symbol moves) (:expression
           (q_project (to from) (q_join
-            (q_concept from (c_argument rooms))
-            (q_concept to (c_register saved))))))
+            (q_input (from) (argument rooms))
+            (q_input (to) (register saved))))))
         (:relation (:symbol paths) (:expression
-          (q_role (from to) (r_transitive_closure
-            (r_project A B (q_atomic_state "at" (A B)))))))
-        (:relation (:symbol exists) (:expression (q_project () (q_concept X (c_top)))))
+          (q_input (from to) (r_transitive_closure
+            (q_project (A B) (q_atomic_state "at" (A B)))))))
+        (:relation (:symbol exists) (:expression (q_project () (q_input (X) (c_top)))))
       )
       (:rules
         (:rule (:symbol move) (:expression (:source-memory start) (:target-memory done)
@@ -345,7 +325,7 @@ TEST(RunirTests, PolicyQueryActionRuleRejectsInvalidReferencesAndArity)
                                              domain,
                                              *repository);
     };
-    const auto binary = std::string(R"((:relation (:symbol Q) (:expression (q_role (X Y) (r_universal)))))");
+    const auto binary = std::string(R"((:relation (:symbol Q) (:expression (q_input (X Y) (r_universal)))))");
     try
     {
         parse("missing", "Q", binary);
@@ -356,14 +336,14 @@ TEST(RunirTests, PolicyQueryActionRuleRejectsInvalidReferencesAndArity)
         EXPECT_EQ(error.message(), fmt::format("Undefined action in domain '{}': missing", domain.name().str()));
         EXPECT_TRUE(error.diagnostic().location.has_value()) << error.what();
     }
-    EXPECT_THROW(parse("move", "(q_role (X Y) (r_universal))", ""), ygg::diagnostics::ParseError);
+    EXPECT_THROW(parse("move", "(q_input (X Y) (r_universal))", ""), ygg::diagnostics::ParseError);
     EXPECT_THROW(parse("move", "missing", binary), kr::UndefinedSymbolError);
     EXPECT_THROW(parse("move", "Q", "(:relation (:symbol Q) (:expression (c_top)))"), kr::ArityMismatchError);
-    EXPECT_THROW(parse("move", "Q", "(:relation (:symbol Q) (:expression (q_concept X (c_top))))"), kr::ArityMismatchError);
-    EXPECT_THROW(parse("move", "Q", "(:relation (:symbol Q) (:expression (q_project () (q_concept X (c_top)))))"), kr::ArityMismatchError);
+    EXPECT_THROW(parse("move", "Q", "(:relation (:symbol Q) (:expression (q_input (X) (c_top))))"), kr::ArityMismatchError);
+    EXPECT_THROW(parse("move", "Q", "(:relation (:symbol Q) (:expression (q_project () (q_input (X) (c_top)))))"), kr::ArityMismatchError);
     EXPECT_THROW(parse("move", "Q", binary + " (:relation (:symbol Q) (:expression (c_top)))"), kr::DuplicateDefinitionError);
-    EXPECT_THROW(parse("move", "Q", "(:relation (:symbol Q) (:expression (q_role (X X) (r_universal))))"), kr::InvalidExpressionError);
-    EXPECT_THROW(parse("move", "Q", "(:relation (:symbol Q) (:expression (q_project (X absent) (q_role (X Y) (r_universal)))))"), kr::InvalidExpressionError);
+    EXPECT_THROW(parse("move", "Q", "(:relation (:symbol Q) (:expression (q_input (X X) (r_universal))))"), kr::InvalidExpressionError);
+    EXPECT_THROW(parse("move", "Q", "(:relation (:symbol Q) (:expression (q_project (X absent) (q_input (X Y) (r_universal)))))"), kr::InvalidExpressionError);
 }
 
 TEST(RunirTests, PolicyQueryActionRuleUsesNormalizedActionArity)
@@ -393,7 +373,7 @@ TEST(RunirTests, PolicyQueryActionRuleUsesNormalizedActionArity)
                                              *repository);
     };
     EXPECT_NO_THROW(parse("(q_atomic_state \"edge\" (X W))"));
-    EXPECT_THROW(parse("(q_concept X (c_top))"), kr::ArityMismatchError);
+    EXPECT_THROW(parse("(q_input (X) (c_top))"), kr::ArityMismatchError);
 }
 
 namespace
@@ -405,26 +385,26 @@ std::string indexical_module()
     return R"((:module
   (:symbol visit)
   (:arguments)
-  (:registers (:concept saved) (:role pair))
+  (:registers (:relation saved 1) (:relation pair 2))
   (:entry start)
   (:memory start done)
   (:features
     (:relation (:symbol all) (:expression (c_top)))
-    (:relation (:symbol selected) (:expression (c_register saved)))
+    (:relation (:symbol selected) (:expression (register saved)))
     (:relation (:symbol empty) (:expression (c_bot)))
-    (:relation (:symbol edge) (:expression (r_register pair)))
-    (:boolean (:symbol ready) (:expression (b_nonempty (q_concept X (c_top)))))
+    (:relation (:symbol edge) (:expression (register pair)))
+    (:boolean (:symbol ready) (:expression (b_nonempty (q_input (X) (c_top)))))
     (:numerical (:symbol size) (:expression (n_count (c_top))))
-    (:relation (:symbol choices) (:expression (q_concept X (c_register saved)))))
+    (:relation (:symbol choices) (:expression (q_input (X) (register saved)))))
   (:rules
     (:rule (:symbol select) (:expression (:source-memory start) (:target-memory start)
-      (:load (:conditions) (:relation all) (:register (:concept saved)) (:effects (positive ready)))
-      (:load (:conditions) (:relation edge) (:register (:role pair)))))
+      (:load (:conditions) (:relation all) (:register saved) (:effects (positive ready)))
+      (:load (:conditions) (:relation edge) (:register pair))))
     (:rule (:symbol move) (:expression (:source-memory start) (:target-memory done)
       (:crule (:action "move") (:arguments from to)
         (:conditions (positive ready) (greater_zero size))
         (:xconditions (belongs (:argument from) (:relation all))
-                      (not-belongs (:register (:concept saved)) (:relation empty)))
+                      (not-belongs (:register saved) (:relation empty)))
         (:xeffects (exit (:argument from) (:relation selected)))
         (:effects (unchanged size))))))
   (:reset-spo (:prec all selected) (:prec selected empty))
@@ -469,7 +449,7 @@ TEST(RunirTests, PolicyIndexicalParserRoundTripAndValidation)
                                  replaced(indexical_module(), "(:arguments from to)", "(:arguments from from)"),
                                  replaced(indexical_module(), "(:arguments from to)", "(:arguments from)"),
                                  replaced(indexical_module(), "(:argument from)", "(:argument absent)"),
-                                 replaced(indexical_module(), "(:register (:concept saved)) (:relation empty)", "(:register (:concept absent)) (:relation empty)"),
+                                 replaced(indexical_module(), "(:register saved) (:relation empty)", "(:register absent) (:relation empty)"),
                                  replaced(indexical_module(), "(:relation all))\n                      ", "(:relation size))\n                      ") })
     {
         try

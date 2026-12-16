@@ -72,13 +72,7 @@ template<typename P>
 auto& built_registers(P& program_state)
 { return built_of(built_of(program_state.module_state).registers); }
 
-inline auto create_register(kr::policy::Repository& repository, const std::string& name, ygg::uint_t identifier)
-{
-    auto data = urd::data<kr::indexicals::Register<kr::description_logic::ConceptTag>>(name, kr::description_logic::RegisterIdentifier<kr::description_logic::ConceptTag>(identifier));
-    return repository.insert(data).first;
-}
-
-template<typename FeatureTag, kr::description_logic::ValueCategoryTag Category>
+template<typename FeatureTag, runir::kr::features::ValueCategoryTag Category>
 auto create_feature(kr::policy::Repository& repository, urd::index<kr::description_logic::Constructor<Category>> expression, const std::string& name)
 {
     auto concrete_data = urd::data<kr::description_logic::adaptors::ConcreteFeature<FeatureTag>>();

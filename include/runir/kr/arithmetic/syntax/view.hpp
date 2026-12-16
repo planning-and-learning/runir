@@ -29,7 +29,7 @@ private:
 
 public:
     /// The numerical feature bound to it, viewed over the features repository (its repository's features()).
-    auto feature() const { return self().context().features().view(urd::index<runir::kr::features::Feature<runir::kr::description_logic::NumericalTag>>(self().template member<&urd::record_of<V>::feature>().value)); }
+    auto feature() const { return self().context().features().view(urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>(self().template member<&urd::record_of<V>::feature>().value)); }
 };
 
 template<runir::kr::arithmetic::OperatorKind O, typename V>

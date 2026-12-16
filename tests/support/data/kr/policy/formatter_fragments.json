@@ -2,7 +2,7 @@
   "empty_nested_do_symbol": "(:do\n                        (:symbol",
   "relation_declaration": "(:relation\n            (:symbol Any)\n            (:expression (c_top))",
   "rule_declaration": "(:rule\n            (:symbol move-once)\n            (:expression",
-  "concept_load_register": "(:register\n                        (:concept r0)\n                    )",
-  "role_load_register": "(:register\n                        (:role r0)\n                    )",
+  "concept_load_register": "(:register\n                        (:relation r0 1)\n                    )",
+  "role_load_register": "(:register\n                        (:relation r0 2)\n                    )",
   "module_factory_control": "(:control\n                        (:conditions"
 }

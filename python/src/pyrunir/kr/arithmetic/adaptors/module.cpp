@@ -20,6 +20,7 @@ namespace runir::kr::arithmetic
 void bind_module_definitions(nb::module_& m)
 {
     nb::enum_<ArithmeticOperatorKind>(m, "ArithmeticOperatorKind").value("Add", ArithmeticOperatorKind::Add).value("Sub", ArithmeticOperatorKind::Sub).value("Mul", ArithmeticOperatorKind::Mul).value("Div", ArithmeticOperatorKind::Div).value("Min", ArithmeticOperatorKind::Min).value("Max", ArithmeticOperatorKind::Max);
+    nb::enum_<ComparisonOperatorKind>(m, "ComparisonOperatorKind").value("Eq", ComparisonOperatorKind::Eq).value("Ne", ComparisonOperatorKind::Ne).value("Lt", ComparisonOperatorKind::Lt).value("Le", ComparisonOperatorKind::Le).value("Gt", ComparisonOperatorKind::Gt).value("Ge", ComparisonOperatorKind::Ge);
     nb::class_<Repository>(m, "Repository", "The terms and arithmetic atoms: records of the arithmetic repository.").def("layer", &Repository::layer);
     boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, RepositoryTypes>>(
         [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/) { urd::python::bind_record<T, Repository>(m); });

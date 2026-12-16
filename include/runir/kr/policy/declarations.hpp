@@ -78,13 +78,13 @@ struct Unconstrained
 
 template<typename Observation, typename Feature>
 concept ConditionObservationTag =
-    (std::same_as<Feature, runir::kr::description_logic::BooleanTag> && (std::same_as<Observation, Positive> || std::same_as<Observation, Negative>) )
-    || (std::same_as<Feature, runir::kr::description_logic::NumericalTag> && (std::same_as<Observation, EqualZero> || std::same_as<Observation, GreaterZero>) );
+    (std::same_as<Feature, runir::kr::features::BooleanTag> && (std::same_as<Observation, Positive> || std::same_as<Observation, Negative>) )
+    || (std::same_as<Feature, runir::kr::features::NumericalTag> && (std::same_as<Observation, EqualZero> || std::same_as<Observation, GreaterZero>) );
 
 template<typename Observation, typename Feature>
-concept EffectObservationTag = (std::same_as<Feature, runir::kr::description_logic::BooleanTag>
+concept EffectObservationTag = (std::same_as<Feature, runir::kr::features::BooleanTag>
                                 && (std::same_as<Observation, Positive> || std::same_as<Observation, Negative> || std::same_as<Observation, Unchanged>) )
-                               || (std::same_as<Feature, runir::kr::description_logic::NumericalTag>
+                               || (std::same_as<Feature, runir::kr::features::NumericalTag>
                                    && (std::same_as<Observation, Increases> || std::same_as<Observation, Decreases> || std::same_as<Observation, Unchanged>) );
 
 
@@ -104,17 +104,17 @@ struct ConcreteEffect
     using storage = urd::interned;
 };
 
-using ConditionTypes = boost::mp11::mp_list<ConcreteCondition<runir::kr::description_logic::BooleanTag, runir::kr::policy::Positive>,
-                                            ConcreteCondition<runir::kr::description_logic::BooleanTag, runir::kr::policy::Negative>,
-                                            ConcreteCondition<runir::kr::description_logic::NumericalTag, runir::kr::policy::EqualZero>,
-                                            ConcreteCondition<runir::kr::description_logic::NumericalTag, runir::kr::policy::GreaterZero>>;
+using ConditionTypes = boost::mp11::mp_list<ConcreteCondition<runir::kr::features::BooleanTag, runir::kr::policy::Positive>,
+                                            ConcreteCondition<runir::kr::features::BooleanTag, runir::kr::policy::Negative>,
+                                            ConcreteCondition<runir::kr::features::NumericalTag, runir::kr::policy::EqualZero>,
+                                            ConcreteCondition<runir::kr::features::NumericalTag, runir::kr::policy::GreaterZero>>;
 
-using EffectTypes = boost::mp11::mp_list<ConcreteEffect<runir::kr::description_logic::BooleanTag, runir::kr::policy::Positive>,
-                                         ConcreteEffect<runir::kr::description_logic::BooleanTag, runir::kr::policy::Negative>,
-                                         ConcreteEffect<runir::kr::description_logic::BooleanTag, runir::kr::policy::Unchanged>,
-                                         ConcreteEffect<runir::kr::description_logic::NumericalTag, runir::kr::policy::Increases>,
-                                         ConcreteEffect<runir::kr::description_logic::NumericalTag, runir::kr::policy::Decreases>,
-                                         ConcreteEffect<runir::kr::description_logic::NumericalTag, runir::kr::policy::Unchanged>>;
+using EffectTypes = boost::mp11::mp_list<ConcreteEffect<runir::kr::features::BooleanTag, runir::kr::policy::Positive>,
+                                         ConcreteEffect<runir::kr::features::BooleanTag, runir::kr::policy::Negative>,
+                                         ConcreteEffect<runir::kr::features::BooleanTag, runir::kr::policy::Unchanged>,
+                                         ConcreteEffect<runir::kr::features::NumericalTag, runir::kr::policy::Increases>,
+                                         ConcreteEffect<runir::kr::features::NumericalTag, runir::kr::policy::Decreases>,
+                                         ConcreteEffect<runir::kr::features::NumericalTag, runir::kr::policy::Unchanged>>;
 
 using CoreTypes = boost::mp11::mp_append<ConditionTypes, EffectTypes>;
 
@@ -254,19 +254,17 @@ struct ControlTag
     static constexpr auto keyword = "control";
 };
 
-template<runir::kr::description_logic::ValueCategoryTag CategoryT>
+/// A load rule: one successor per tuple of a relation feature, the tuple bound to a register of its arity.
 struct LoadTag
 {
-    static constexpr std::string_view name = urd::joined_name<"Load", CategoryT::name>;
-    using Category = CategoryT;
+    static constexpr auto name = "Load";
     static constexpr auto keyword = "load";
 };
 
-template<runir::kr::description_logic::ValueCategoryTag CategoryT>
+/// A choose rule: a choice among the tuples of a relation feature, the chosen one bound to a register of its arity.
 struct ChooseTag
 {
-    static constexpr std::string_view name = urd::joined_name<"Choose", CategoryT::name>;
-    using Category = CategoryT;
+    static constexpr auto name = "Choose";
     static constexpr auto keyword = "choose";
 };
 
@@ -303,8 +301,7 @@ struct CruleTag
 };
 
 template<typename T>
-concept BindingRuleKind = std::same_as<T, LoadTag<runir::kr::description_logic::ConceptTag>> || std::same_as<T, LoadTag<runir::kr::description_logic::RoleTag>>
-                          || std::same_as<T, ChooseTag<runir::kr::description_logic::ConceptTag>> || std::same_as<T, ChooseTag<runir::kr::description_logic::RoleTag>>;
+concept BindingRuleKind = std::same_as<T, LoadTag> || std::same_as<T, ChooseTag>;
 
 template<typename T>
 concept RuleKind = BindingRuleKind<T> || std::same_as<T, PolicyTag> || std::same_as<T, ControlTag> || std::same_as<T, DoTag> || std::same_as<T, CallTag>
@@ -318,10 +315,6 @@ concept TransitionRuleKind = RuleKind<T> && !std::same_as<T, BacktrackTag>;
 template<typename T>
 concept EffectRuleKind = BindingRuleKind<T> || std::same_as<T, PolicyTag> || std::same_as<T, DoTag> || std::same_as<T, ActionTag>
                          || std::same_as<T, CallTag> || std::same_as<T, CruleTag>;
-
-/// DL category bound by a rule tag.
-template<BindingRuleKind Tag>
-using RuleCategoryFor = typename Tag::Category;
 
 template<RuleKind Kind>
 struct Rule
@@ -342,12 +335,8 @@ struct Program
     static constexpr auto name = "Program";
 };
 
-using LoadRuleTypes = boost::mp11::mp_list<Rule<LoadTag<runir::kr::description_logic::ConceptTag>>, Rule<LoadTag<runir::kr::description_logic::RoleTag>>>;
-using ChooseRuleTypes = boost::mp11::mp_list<Rule<ChooseTag<runir::kr::description_logic::ConceptTag>>, Rule<ChooseTag<runir::kr::description_logic::RoleTag>>>;
-using ConcreteRuleTypes = boost::mp11::mp_append<LoadRuleTypes,
-                                                 boost::mp11::mp_transform<Rule, boost::mp11::mp_list<PolicyTag, ControlTag, DoTag, CallTag>>,
-                                                 ChooseRuleTypes,
-                                                 boost::mp11::mp_transform<Rule, boost::mp11::mp_list<ActionTag, BacktrackTag, CruleTag>>>;
+using ConcreteRuleTypes =
+    boost::mp11::mp_transform<Rule, boost::mp11::mp_list<LoadTag, PolicyTag, ControlTag, DoTag, CallTag, ChooseTag, ActionTag, BacktrackTag, CruleTag>>;
 using RuleTypes = boost::mp11::mp_append<boost::mp11::mp_list<RuleVariant>, ConcreteRuleTypes>;
 /// A call rule's argument: a feature of any category.
 using CallArgument =
@@ -364,8 +353,7 @@ using RepositoryPtr = std::shared_ptr<Repository>;
 template<typename FeatureTag>
 using FeatureView = urd::index_view<runir::kr::features::Feature<FeatureTag>, runir::kr::features::Repository>;
 
-using ConceptRegisterView = urd::index_view<runir::kr::indexicals::Register<runir::kr::description_logic::ConceptTag>, runir::kr::indexicals::Repository>;
-using RoleRegisterView = urd::index_view<runir::kr::indexicals::Register<runir::kr::description_logic::RoleTag>, runir::kr::indexicals::Repository>;
+using RegisterView = urd::index_view<runir::kr::indexicals::Register, runir::kr::indexicals::Repository>;
 using OrderTermView = urd::index_view<OrderTerm, Repository>;
 using MemoryStateView = urd::index_view<MemoryState, Repository>;
 using ModuleSymbolView = urd::index_view<ModuleSymbol, Repository>;
@@ -399,10 +387,10 @@ template<typename T>
 using rule_kind_t = typename rule_kind<std::remove_cvref_t<T>>::type;
 
 template<typename R>
-concept LoadRuleView = std::same_as<R, RuleView<LoadTag<runir::kr::description_logic::ConceptTag>>> || std::same_as<R, RuleView<LoadTag<runir::kr::description_logic::RoleTag>>>;
+concept LoadRuleView = std::same_as<R, RuleView<LoadTag>>;
 
 template<typename R>
-concept ChooseRuleView = std::same_as<R, RuleView<ChooseTag<runir::kr::description_logic::ConceptTag>>> || std::same_as<R, RuleView<ChooseTag<runir::kr::description_logic::RoleTag>>>;
+concept ChooseRuleView = std::same_as<R, RuleView<ChooseTag>>;
 
 template<typename R>
 concept BindingRuleView = LoadRuleView<R> || ChooseRuleView<R>;
@@ -412,8 +400,8 @@ template<RuleKind Kind, typename C>
 inline constexpr bool transition_rule<urd::index_view<Rule<Kind>, C>> = TransitionRuleKind<Kind>;
 
 
-using BooleanFeatureView = urd::index_view<runir::kr::features::Feature<runir::kr::description_logic::BooleanTag>, runir::kr::features::Repository>;
-using NumericalFeatureView = urd::index_view<runir::kr::features::Feature<runir::kr::description_logic::NumericalTag>, runir::kr::features::Repository>;
+using BooleanFeatureView = urd::index_view<runir::kr::features::Feature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>;
+using NumericalFeatureView = urd::index_view<runir::kr::features::Feature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>;
 using RelationFeatureView = urd::index_view<runir::kr::features::Feature<runir::kr::features::RelationTag>, runir::kr::features::Repository>;
 
 }  // namespace runir::kr::policy

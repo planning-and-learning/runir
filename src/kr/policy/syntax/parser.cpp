@@ -4,19 +4,25 @@
 #include "runir/kr/policy/syntax/parser.hpp"
 
 #include "kr/parser/datalog.hpp"
-#include "kr/parser/ext_constructors.hpp"
+#include "kr/features/syntax/ast_builder.hpp"
+#include "kr/indexicals/adaptors/syntax/ast_builder.hpp"
 #include "kr/parser/observations.hpp"
 #include "kr/parser/resolution.hpp"
 #include "runir/kr/description_logic/syntax/canonicalization.hpp"
-#include "runir/kr/description_logic/syntax/grammar/ast/ast.hpp"
-#include "runir/kr/description_logic/syntax/grammar/ast/ast_adapted.hpp"
-#include "runir/kr/description_logic/syntax/grammar/parser.hpp"
 #include "runir/kr/description_logic/syntax/repository.hpp"
 #include "runir/kr/features/syntax/arity.hpp"
 #include "runir/kr/errors.hpp"
 #include <yggdrasil/diagnostics/x3.hpp>
 #include "runir/kr/policy/syntax/canonicalization.hpp"
-#include "runir/kr/policy/syntax/ast/ast_adapted.hpp"
+#include "runir/kr/policy/syntax/parser/parser.hpp"
+#include "runir/kr/arithmetic/syntax/parser/ast_adapted.hpp"
+#include "runir/kr/description_logic/syntax/parser/ast_adapted.hpp"
+#include "runir/kr/features/syntax/parser/ast_adapted.hpp"
+#include "runir/kr/indexicals/syntax/parser/ast_adapted.hpp"
+#include "runir/kr/measures/syntax/parser/ast_adapted.hpp"
+#include "runir/kr/policy/syntax/parser/ast_adapted.hpp"
+#include "runir/kr/propositional/syntax/parser/ast_adapted.hpp"
+#include "runir/kr/relational/expression/syntax/parser/ast_adapted.hpp"
 #include "runir/kr/policy/syntax/repository.hpp"
 #include "runir/kr/policy/syntax/xcondition_builder.hpp"
 #include "runir/kr/policy/syntax/xeffect_builder.hpp"
@@ -40,6 +46,7 @@
 #include <urd/elements/children.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/repr/maps/std_map.hpp>
+#include <urd/repr/maps/unordered_flat_map.hpp>
 #include <urd/repr/sequences/segmented.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/repr/values/dense_set.hpp>
@@ -56,15 +63,17 @@ namespace runir::kr::policy
 namespace
 {
 /// Collects the heads that head features name anywhere in a syntax tree.
-struct HeadNames
+/// Walks an abstract syntax tree and calls `visit` on every node it accepts (its children are not walked).
+template<typename Visit>
+struct AstWalk
 {
-    urd::Store<urd::set<std::string>, urd::sorted>* names;
+    Visit visit;
 
     template<typename T>
     void operator()(const T& node) const
     {
-        if constexpr (requires { node.head.text; })
-            names->insert(node.head.text);
+        if constexpr (std::invocable<const Visit&, const T&>)
+            visit(node);
         else if constexpr (std::same_as<T, std::string>)
             return;
         else if constexpr (requires { node.get().which(); })
@@ -89,51 +98,52 @@ struct HeadNames
     }
 };
 
-using runir::kr::parser::ext_constructors::ConstructorContext;
-using runir::kr::parser::ext_constructors::ModuleReferences;
-using runir::kr::parser::ext_constructors::parse;
+template<typename Node, typename Visit>
+void walk(const Node& node, Visit visit)
+{ AstWalk<Visit> { std::move(visit) }(node); }
+
+using runir::kr::features::AstContext;
+
+/// The module's registers by name, which binding rules and concept rules name.
+struct ModuleRegisters
+{
+    urd::Store<urd::map<std::string, urd::index<runir::kr::indexicals::Register>>, urd::stable_refs> indices;
+    urd::Store<urd::map<std::string, std::size_t>, urd::stable_refs> arities;
+};
 
 struct ParserBuilders
 {
-    runir::kr::description_logic::Builder* dl;
     runir::kr::policy::Builder* policy;
     runir::kr::indexicals::Builder* indexicals;
-    runir::kr::features::Builder* features;
 };
 
-using runir::kr::parser::constructors::intern;
-using runir::kr::parser::constructors::parse;
-using runir::kr::parser::constructors::parse_constructor;
 
-/// A feature that reads a head of the module's :datalog section, interned under its symbol: a set of object tuples of
-/// the head's arity, a Boolean over a nullary head, or a numerical over a unary one (its least value).
+/// A feature that reads a head of the module's :datalog section, named `symbol`: a set of object tuples of the head's
+/// arity, a Boolean over a nullary head, or a numerical over a unary one (its least value).
 template<runir::kr::features::FeatureTag Category>
-runir::kr::parser::datalog::FeatureReference
-parse_head_feature(const ast::HeadFeature<Category>& feature, const ast::Identifier& symbol, const ConstructorContext& context)
+runir::kr::features::FeatureReference parse_head_feature(const ast::HeadFeature<Category>& feature,
+                                                         const ast::Identifier& symbol,
+                                                         const runir::kr::parser::datalog::DatalogSection& section,
+                                                         runir::kr::features::Repository& repository,
+                                                         runir::kr::features::Builder& builder,
+                                                         const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
-    using FeatureTag = Category;
-    const auto head = context.references()->datalog->head(feature.head);
+    const auto head = section.head(feature.head);
     if (!head)
-        context.diagnostics().throw_at(feature.head, runir::kr::UndefinedSymbolError("Datalog head", feature.head.text));
-    auto& repository = *context.references()->repository;
-    auto& builder = *context.references()->builder;
-    auto concrete = runir::kr::policy::checkout<runir::kr::datalog::adaptors::ConcreteFeature<FeatureTag>>(builder);
+        diagnostics.throw_at(feature.head, runir::kr::UndefinedSymbolError("Datalog head", feature.head.text));
+    const auto arity = repository.view(head->relation).arity();
+    if constexpr (!std::same_as<Category, runir::kr::features::RelationTag>)
+    {
+        const auto expected = std::same_as<Category, runir::kr::features::BooleanTag> ? std::size_t { 0 } : std::size_t { 1 };
+        if (arity != expected)
+            diagnostics.throw_at(feature.head,
+                                 runir::kr::InvalidExpressionError("Datalog head " + feature.head.text + ": a " + Category::keyword + " feature reads a head of arity "
+                                                                   + std::to_string(expected) + ", not " + std::to_string(arity) + "."));
+    }
+    auto concrete = runir::kr::features::checkout<runir::kr::datalog::adaptors::ConcreteFeature<Category>>(builder);
     urd::assign(concrete->program, repository.view(head->program));
     concrete->relation = head->relation.value;
-    const auto arity = repository.view(head->relation).arity();
-    if constexpr (!std::same_as<FeatureTag, runir::kr::features::RelationTag>)
-    {
-        const auto expected = std::same_as<FeatureTag, runir::kr::description_logic::BooleanTag> ? std::size_t { 0 } : std::size_t { 1 };
-        if (arity != expected)
-            context.diagnostics().throw_at(feature.head,
-                                           runir::kr::InvalidExpressionError("Datalog head " + feature.head.text + ": a " + FeatureTag::keyword
-                                                                             + " feature reads a head of arity " + std::to_string(expected) + ", not "
-                                                                             + std::to_string(arity) + "."));
-    }
-    auto data = runir::kr::policy::checkout<runir::kr::features::Feature<FeatureTag>>(builder);
-    urd::assign(data->variant, repository.insert(*concrete, builder).first);
-    data->symbol = symbol.text;
-    return repository.insert(*data, builder).first.index();
+    return runir::kr::features::intern_concrete_feature<Category>(repository.insert(*concrete, builder).first, symbol.text, repository, builder).index();
 }
 
 template<typename T>
@@ -145,19 +155,19 @@ struct AstCategory
 {
 };
 
-template<runir::kr::description_logic::ValueCategoryTag Category>
+template<runir::kr::features::BooleanOrNumericalTag Category>
 struct AstCategory<ast::Argument<Category>>
 {
     using Type = Category;
 };
 
-template<runir::kr::description_logic::ValueCategoryTag Category>
-struct AstCategory<ast::Register<Category>>
+template<>
+struct AstCategory<ast::RelationArgument>
 {
-    using Type = Category;
+    using Type = runir::kr::features::RelationTag;
 };
 
-template<runir::kr::description_logic::ValueCategoryTag Category>
+template<runir::kr::features::FeatureTag Category>
 struct AstCategory<ast::Feature<Category>>
 {
     using Type = Category;
@@ -170,41 +180,36 @@ struct AstCategory<ast::HeadFeature<Category>>
 };
 
 template<>
-struct AstCategory<ast::QueryFeature>
+struct AstCategory<ast::LoadRule>
 {
-    using Type = runir::kr::features::RelationTag;
+    using Kind = LoadTag;
 };
 
-template<runir::kr::description_logic::ValueCategoryTag Category>
-struct AstCategory<ast::LoadRule<Category>>
+template<>
+struct AstCategory<ast::ChooseRule>
 {
-    using Type = Category;
-    using Kind = LoadTag<Category>;
-};
-
-template<runir::kr::description_logic::ValueCategoryTag Category>
-struct AstCategory<ast::ChooseRule<Category>>
-{
-    using Type = Category;
-    using Kind = ChooseTag<Category>;
+    using Kind = ChooseTag;
 };
 
 template<typename T>
 using AstCategoryT = typename AstCategory<std::remove_cvref_t<T>>::Type;
 
-template<runir::kr::description_logic::ValueCategoryTag Category>
-auto intern_argument(Repository& repository, runir::kr::indexicals::Builder& builder, const ast::Argument<Category>& argument, ygg::uint_t identifier)
+template<runir::kr::features::FeatureTag Category, typename Argument>
+auto intern_argument(Repository& repository, runir::kr::indexicals::Builder& builder, const Argument& argument, ygg::uint_t identifier)
 {
     auto data = runir::kr::indexicals::checkout<runir::kr::indexicals::Argument<Category>>(builder);
     data->name = argument.symbol.text;
-    data->identifier = runir::kr::description_logic::ArgumentIdentifier<Category>(identifier);
+    if constexpr (std::same_as<Category, runir::kr::features::RelationTag>)
+        data->arity = argument.arity;
+    data->identifier = runir::kr::features::ArgumentIdentifier<Category>(identifier);
     return repository.get<runir::kr::features::Repository>().get<runir::kr::indexicals::Repository>().insert(*data, builder).first;
 }
 
+/// A module's arguments as a call passes them: the arities of its relation arguments in order, and the counts of its
+/// Boolean and numerical ones.
 struct SignatureCounts
 {
-    std::size_t concepts = 0;
-    std::size_t roles = 0;
+    std::vector<std::size_t> relations;
     std::size_t booleans = 0;
     std::size_t numericals = 0;
 
@@ -213,67 +218,37 @@ struct SignatureCounts
 
 std::string signature_text(const SignatureCounts& counts)
 {
-    return "concept=" + std::to_string(counts.concepts) + ", role=" + std::to_string(counts.roles) + ", boolean=" + std::to_string(counts.booleans)
-           + ", numerical=" + std::to_string(counts.numericals);
+    auto relations = std::string();
+    for (const auto arity : counts.relations)
+        relations += (relations.empty() ? "" : " ") + std::to_string(arity);
+    return "relation arities=(" + relations + "), boolean=" + std::to_string(counts.booleans) + ", numerical=" + std::to_string(counts.numericals);
 }
 
-template<runir::kr::description_logic::ValueCategoryTag Category>
-void increment(SignatureCounts& counts)
-{
-    if constexpr (std::same_as<Category, runir::kr::description_logic::ConceptTag>)
-        ++counts.concepts;
-    else if constexpr (std::same_as<Category, runir::kr::description_logic::RoleTag>)
-        ++counts.roles;
-    else if constexpr (std::same_as<Category, runir::kr::description_logic::BooleanTag>)
-        ++counts.booleans;
-    else if constexpr (std::same_as<Category, runir::kr::description_logic::NumericalTag>)
-        ++counts.numericals;
-}
-
-/// Per module name, the counts of its arguments by category: a call to it passes as many.
+/// Per module name, its arguments by category: a call to it passes as many, relations of the same arities.
 using Signatures = urd::Store<urd::map<std::string, SignatureCounts>, urd::stable_refs>;
 
 SignatureCounts signature_counts(const ast::Module& module_)
 {
     auto result = SignatureCounts {};
     for (const auto& argument : module_.arguments)
-        boost::apply_visitor([&]<typename Concrete>(const Concrete&) { increment<AstCategoryT<Concrete>>(result); }, argument.get());
-    return result;
-}
-
-template<runir::kr::description_logic::ValueCategoryTag Category>
-void validate_unique_names(const urd::Store<urd::sequence<ast::Register<Category>>>& declarations,
-                           const char* kind,
-                           const ygg::diagnostics::DiagnosticContext& diagnostics)
-{
-    auto names = urd::Store<urd::set<std::string>, urd::stable_refs> {};
-    for (const auto& declaration : declarations)
-        if (!names.emplace(declaration.symbol.text).second)
-            diagnostics.throw_at(declaration.symbol, runir::kr::DuplicateDefinitionError(std::string(kind) + " register", declaration.symbol.text));
-}
-
-template<runir::kr::description_logic::ValueCategoryTag Category>
-urd::Store<urd::sequence<ast::Register<Category>>> collect_registers(const urd::Store<urd::sequence<ast::RegisterVariant>>& registers)
-{
-    auto result = urd::Store<urd::sequence<ast::Register<Category>>> {};
-    for (const auto& reg : registers)
-    {
         boost::apply_visitor(
             [&]<typename Concrete>(const Concrete& concrete)
             {
-                using ConcreteCategory = AstCategoryT<Concrete>;
-                if constexpr (std::same_as<ConcreteCategory, Category>)
-                    result.push_back(concrete);
+                using Category = AstCategoryT<Concrete>;
+                if constexpr (std::same_as<Category, runir::kr::features::RelationTag>)
+                    result.relations.push_back(concrete.arity);
+                else if constexpr (std::same_as<Category, runir::kr::features::BooleanTag>)
+                    ++result.booleans;
+                else
+                    ++result.numericals;
             },
-            reg.get());
-    }
+            argument.get());
     return result;
 }
 
 void validate_module_declarations(const ast::Module& module_, const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
-    auto concept_arguments = urd::Store<urd::set<std::string>, urd::stable_refs> {};
-    auto role_arguments = urd::Store<urd::set<std::string>, urd::stable_refs> {};
+    auto relation_arguments = urd::Store<urd::set<std::string>, urd::stable_refs> {};
     auto boolean_arguments = urd::Store<urd::set<std::string>, urd::stable_refs> {};
     auto numerical_arguments = urd::Store<urd::set<std::string>, urd::stable_refs> {};
 
@@ -289,20 +264,20 @@ void validate_module_declarations(const ast::Module& module_, const ygg::diagnos
             [&]<typename Concrete>(const Concrete& concrete)
             {
                 using Category = AstCategoryT<Concrete>;
-                if constexpr (std::same_as<Category, runir::kr::description_logic::ConceptTag>)
-                    add_argument(concept_arguments, concrete.symbol, "concept");
-                else if constexpr (std::same_as<Category, runir::kr::description_logic::RoleTag>)
-                    add_argument(role_arguments, concrete.symbol, "role");
-                else if constexpr (std::same_as<Category, runir::kr::description_logic::BooleanTag>)
+                if constexpr (std::same_as<Category, runir::kr::features::RelationTag>)
+                    add_argument(relation_arguments, concrete.symbol, "relation");
+                else if constexpr (std::same_as<Category, runir::kr::features::BooleanTag>)
                     add_argument(boolean_arguments, concrete.symbol, "boolean");
-                else if constexpr (std::same_as<Category, runir::kr::description_logic::NumericalTag>)
+                else if constexpr (std::same_as<Category, runir::kr::features::NumericalTag>)
                     add_argument(numerical_arguments, concrete.symbol, "numerical");
             },
             argument.get());
     }
 
-    validate_unique_names(collect_registers<runir::kr::description_logic::ConceptTag>(module_.registers), "concept", diagnostics);
-    validate_unique_names(collect_registers<runir::kr::description_logic::RoleTag>(module_.registers), "role", diagnostics);
+    auto registers = urd::Store<urd::set<std::string>, urd::stable_refs> {};
+    for (const auto& reg : module_.registers)
+        if (!registers.emplace(reg.symbol.text).second)
+            diagnostics.throw_at(reg.symbol, runir::kr::DuplicateDefinitionError("register", reg.symbol.text));
 
     auto feature_symbols = urd::Store<urd::set<std::string>, urd::stable_refs> {};
     for (const auto& feature : module_.features)
@@ -338,10 +313,10 @@ void validate_module_declarations(const ast::Module& module_, const ygg::diagnos
 void append_argument(Repository& repository,
                      runir::kr::indexicals::Builder& builder,
                      urd::builder<Module, Repository>& data,
-                     ModuleReferences& references,
+                     runir::kr::features::Names& names,
+                     runir::kr::features::Builder& features_builder,
                      const ast::ArgumentVariant& argument,
-                     ygg::uint_t& concept_identifier,
-                     ygg::uint_t& role_identifier,
+                     ygg::uint_t& relation_identifier,
                      ygg::uint_t& boolean_identifier,
                      ygg::uint_t& numerical_identifier)
 {
@@ -349,37 +324,27 @@ void append_argument(Repository& repository,
         [&]<typename Concrete>(const Concrete& concrete)
         {
             using Category = AstCategoryT<Concrete>;
-            if constexpr (std::same_as<Category, runir::kr::description_logic::ConceptTag>)
+            auto& features = repository.get<runir::kr::features::Repository>();
+            if constexpr (std::same_as<Category, runir::kr::features::RelationTag>)
             {
-                const auto interned = intern_argument<Category>(repository, builder, concrete, concept_identifier++);
-                const auto index = interned.index();
-                urd::append(data.concept_arguments, interned);
-                references.concept_arguments.by_name.emplace(concrete.symbol.text, index);
-                references.concept_arguments.by_identifier.push_back(index);
+                const auto interned = intern_argument<Category>(repository, builder, concrete, relation_identifier++);
+                urd::append(data.relation_arguments, interned);
+                names.relation_arguments.push_back(
+                    { concrete.symbol.text, runir::kr::indexicals::adaptors::intern_feature<Category>(interned.index(), features, features_builder).index() });
             }
-            else if constexpr (std::same_as<Category, runir::kr::description_logic::RoleTag>)
-            {
-                const auto interned = intern_argument<Category>(repository, builder, concrete, role_identifier++);
-                const auto index = interned.index();
-                urd::append(data.role_arguments, interned);
-                references.role_arguments.by_name.emplace(concrete.symbol.text, index);
-                references.role_arguments.by_identifier.push_back(index);
-            }
-            else if constexpr (std::same_as<Category, runir::kr::description_logic::BooleanTag>)
+            else if constexpr (std::same_as<Category, runir::kr::features::BooleanTag>)
             {
                 const auto interned = intern_argument<Category>(repository, builder, concrete, boolean_identifier++);
-                const auto index = interned.index();
                 urd::append(data.boolean_arguments, interned);
-                references.boolean_arguments.by_name.emplace(concrete.symbol.text, index);
-                references.boolean_arguments.by_identifier.push_back(index);
+                names.boolean_arguments.push_back(
+                    { concrete.symbol.text, runir::kr::indexicals::adaptors::intern_feature<Category>(interned.index(), features, features_builder).index() });
             }
-            else if constexpr (std::same_as<Category, runir::kr::description_logic::NumericalTag>)
+            else
             {
                 const auto interned = intern_argument<Category>(repository, builder, concrete, numerical_identifier++);
-                const auto index = interned.index();
                 urd::append(data.numerical_arguments, interned);
-                references.numerical_arguments.by_name.emplace(concrete.symbol.text, index);
-                references.numerical_arguments.by_identifier.push_back(index);
+                names.numerical_arguments.push_back(
+                    { concrete.symbol.text, runir::kr::indexicals::adaptors::intern_feature<Category>(interned.index(), features, features_builder).index() });
             }
         },
         argument.get());
@@ -392,55 +357,34 @@ using FeatureMap = urd::Store<urd::map<std::string, urd::index<runir::kr::featur
 struct ModuleFeatures
 {
     FeatureMap<runir::kr::features::RelationTag> relations;
-    FeatureMap<runir::kr::description_logic::BooleanTag> booleans;
-    FeatureMap<runir::kr::description_logic::NumericalTag> numericals;
+    FeatureMap<runir::kr::features::BooleanTag> booleans;
+    FeatureMap<runir::kr::features::NumericalTag> numericals;
 };
 
-/// Interns a named feature of the module: a concept or role expression as a DL concrete feature (an expression that is
-/// only an input as the feature bound to it); a feature (a Datalog head's, or one over a Boolean or numerical
-/// expression) under its symbol.
-template<runir::kr::features::FeatureTag FeatureTag>
-void append_feature(Repository& repository,
-                    ParserBuilders& builders,
-                    urd::builder<Module, Repository>& module_data,
-                    const ast::Identifier& symbol,
-                    const runir::kr::parser::datalog::FeatureReference& expression,
-                    ModuleFeatures& features)
+/// Appends a named feature of the module.
+void append_feature(Repository& repository, urd::builder<Module, Repository>& module_data, const std::string& symbol, const runir::kr::features::FeatureReference& feature, ModuleFeatures& features)
 {
     std::visit(
-        [&]<typename Expression>(urd::index<Expression> index)
+        [&]<runir::kr::features::FeatureTag FeatureTag>(urd::index<runir::kr::features::Feature<FeatureTag>> index)
         {
-            constexpr auto is_description_logic = std::same_as<FeatureTag, runir::kr::features::RelationTag>
-                                                  && boost::mp11::mp_contains<typename runir::kr::description_logic::adaptors::FeatureExpression<FeatureTag>::Types, Expression>::value;
-            if constexpr (is_description_logic || std::same_as<Expression, runir::kr::features::Feature<FeatureTag>>)
+            const auto view = repository.view(index);
+            if constexpr (std::same_as<FeatureTag, runir::kr::features::RelationTag>)
             {
-                const auto view = [&]
-                {
-                    if constexpr (is_description_logic)
-                        return runir::kr::parser::ext_constructors::intern_feature<FeatureTag>(index, symbol.text, repository.get<runir::kr::features::Repository>(), *builders.features);
-                    else
-                        return runir::kr::parser::ext_constructors::named_feature(index, symbol.text, repository.get<runir::kr::features::Repository>(), *builders.features);
-                }();
-                if constexpr (std::same_as<FeatureTag, runir::kr::features::RelationTag>)
-                {
-                    features.relations.emplace(symbol.text, view.index());
-                    urd::append(module_data.relation_features, view);
-                }
-                else if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::BooleanTag>)
-                {
-                    features.booleans.emplace(symbol.text, view.index());
-                    urd::append(module_data.boolean_features, view);
-                }
-                else
-                {
-                    features.numericals.emplace(symbol.text, view.index());
-                    urd::append(module_data.numerical_features, view);
-                }
+                features.relations.emplace(symbol, index);
+                urd::append(module_data.relation_features, view);
+            }
+            else if constexpr (std::same_as<FeatureTag, runir::kr::features::BooleanTag>)
+            {
+                features.booleans.emplace(symbol, index);
+                urd::append(module_data.boolean_features, view);
             }
             else
-                throw std::logic_error("Feature " + symbol.text + ": its expression is not of its category.");
+            {
+                features.numericals.emplace(symbol, index);
+                urd::append(module_data.numerical_features, view);
+            }
         },
-        expression);
+        feature);
 }
 
 using runir::kr::parser::observations::append_conditions;
@@ -460,8 +404,7 @@ auto require_relation(Repository& repository,
     return feature;
 }
 
-/// A call rule's argument feature, counted into `counts` by category: a relation feature of arity 1 binds a concept
-/// argument, of arity 2 a role argument.
+/// A call rule's argument feature, counted into `counts` by category (a relation feature with its arity).
 auto parse_call_argument(Repository& repository,
                          const ast::SymbolExpression& expression,
                          const ModuleFeatures& features,
@@ -474,15 +417,7 @@ auto parse_call_argument(Repository& repository,
     if (const auto it = features.relations.find(name.text); it != features.relations.end())
     {
         const auto view = repository.view(it->second);
-        const auto arity = runir::kr::features::arity(view);
-        if (arity == 1)
-            ++counts.concepts;
-        else if (arity == 2)
-            ++counts.roles;
-        else
-            diagnostics.throw_at(name,
-                                 runir::kr::InvalidExpressionError("Call-rule argument feature " + name.text + " has arity " + std::to_string(arity)
-                                                                   + "; an argument has arity 1 or 2."));
+        counts.relations.push_back(runir::kr::features::arity(view));
         urd::assign(result, view);
     }
     else if (const auto boolean = features.booleans.find(name.text); boolean != features.booleans.end())
@@ -520,12 +455,14 @@ auto require_memory_state(const urd::Store<urd::map<std::string, urd::index<poli
     return it->second;
 }
 
-template<typename RegisterMap>
-auto require_register(const RegisterMap& registers, const ast::Identifier& name, const ygg::diagnostics::DiagnosticContext& diagnostics)
+/// A register by name, checked to be of `arity`.
+auto require_register(const ModuleRegisters& registers, const ast::Identifier& name, std::size_t arity, const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
-    const auto it = registers.find(name.text);
-    if (it == registers.end())
+    const auto it = registers.indices.find(name.text);
+    if (it == registers.indices.end())
         diagnostics.throw_at(name, runir::kr::UndefinedSymbolError("register", name.text));
+    if (const auto actual = registers.arities.at(name.text); actual != arity)
+        diagnostics.throw_at(name, runir::kr::ArityMismatchError("register " + name.text, arity, actual));
     return it->second;
 }
 
@@ -579,7 +516,7 @@ auto parse_crule(Repository& repository,
                  urd::index<policy::MemoryState> target,
                  tyr::formalism::DomainView domain,
                  const ModuleFeatures& features,
-                 const ModuleReferences& references,
+                 const ModuleRegisters& registers,
                  const std::string& symbol,
                  ygg::diagnostics::DiagnosticContext& diagnostics)
 {
@@ -608,7 +545,7 @@ auto parse_crule(Repository& repository,
         data->argument_names.emplace_back(argument.text);
     }
     const auto object = [&](const ast::Object& written)
-        -> std::variant<ArgumentPosition, urd::child<runir::kr::indexicals::Register<runir::kr::description_logic::ConceptTag>, Repository>>
+        -> std::variant<ArgumentPosition, urd::child<runir::kr::indexicals::Register, Repository>>
     {
         if (const auto* argument = boost::get<ast::ArgumentObject>(&written.get()))
         {
@@ -618,8 +555,7 @@ auto parse_crule(Repository& repository,
             return ArgumentPosition { static_cast<ygg::uint_t>(arguments.position(found)) };
         }
         const auto& register_ = boost::get<ast::RegisterObject>(written.get());
-        return urd::child<runir::kr::indexicals::Register<runir::kr::description_logic::ConceptTag>, Repository>(
-            require_register(references.concept_registers.by_name, register_.name, diagnostics));
+        return urd::child<runir::kr::indexicals::Register, Repository>(require_register(registers, register_.name, 1, diagnostics));
     };
     for (const auto& condition : rule.xconditions)
     {
@@ -648,17 +584,16 @@ auto parse_binding_rule(
     urd::index<policy::MemoryState> source,
     urd::index<policy::MemoryState> target,
     const ModuleFeatures& features,
-    const ModuleReferences& references,
+    const ModuleRegisters& registers,
     const std::string& symbol,
     ygg::diagnostics::DiagnosticContext& diagnostics)
 {
-    using Category = RuleCategoryFor<Kind>;
     auto data = runir::kr::policy::checkout<Rule<Kind>>(builder);
     data->source = repository.view(source);
     data->target = repository.view(target);
     append_conditions(repository, builder, rule.conditions, features.booleans, features.numericals, diagnostics, data->conditions);
     append_effects(repository, builder, rule.effects, features.booleans, features.numericals, diagnostics, data->effects);
-    if constexpr (std::same_as<Kind, ChooseTag<Category>>)
+    if constexpr (std::same_as<Kind, ChooseTag>)
         for (const auto& term : rule.order)
         {
             auto value = checkout<OrderTerm>(builder);
@@ -671,16 +606,9 @@ auto parse_binding_rule(
                 diagnostics.throw_at(term.feature, runir::kr::UndefinedSymbolError("Boolean or numerical ordering feature", term.feature.text));
             urd::append(data->order, repository.insert(*value, builder).first);
         }
-    if constexpr (std::same_as<Category, runir::kr::description_logic::ConceptTag>)
-    {
-        data->feature = repository.view(require_relation(repository, features, rule.feature, 1, diagnostics));
-        data->slot = repository.view(require_register(references.concept_registers.by_name, rule.slot, diagnostics));
-    }
-    else
-    {
-        data->feature = repository.view(require_relation(repository, features, rule.feature, 2, diagnostics));
-        data->slot = repository.view(require_register(references.role_registers.by_name, rule.slot, diagnostics));
-    }
+    const auto feature = require_feature(features.relations, rule.feature, diagnostics);
+    data->feature = repository.view(feature);
+    data->slot = repository.view(require_register(registers, rule.slot, runir::kr::features::arity(repository.view(feature)), diagnostics));
     return intern_rule_variant(repository, builder, *data, symbol);
 }
 
@@ -694,7 +622,7 @@ auto parse_rule(
     const urd::Store<urd::map<std::string, urd::index<policy::ModuleSymbol>>, urd::stable_refs>& modules,
     const Signatures* signatures,
     const ModuleFeatures& features,
-    const ModuleReferences& references,
+    const ModuleRegisters& registers,
     const std::string& symbol,
     ygg::diagnostics::DiagnosticContext& diagnostics)
 {
@@ -710,7 +638,7 @@ auto parse_rule(
                                                 source,
                                                 *target,
                                                 features,
-                                                references,
+                                                registers,
                                                 symbol,
                                                 diagnostics);
             }
@@ -799,7 +727,7 @@ auto parse_rule(
                                    *target,
                                    domain,
                                    features,
-                                   references,
+                                   registers,
                                    symbol,
                                    diagnostics);
             }
@@ -819,6 +747,108 @@ auto parse_rule(
 namespace
 {
 
+/// Builds a module's named features into `names`, each after what it reads: a feature after the features its expression
+/// names, a Datalog head's feature after the :datalog section, the section after the features its rules read. A cycle is
+/// an error.
+class FeatureOrder
+{
+public:
+    FeatureOrder(const ast::Module& module_, runir::kr::parser::datalog::DatalogSection& section, const AstContext& context, runir::kr::features::Names& names) :
+        m_section(&section),
+        m_context(context),
+        m_names(&names)
+    {
+        for (const auto& feature : module_.features)
+            boost::apply_visitor(
+                [&](const auto& concrete)
+                {
+                    if (section.defines(concrete.symbol.text) || !m_declarations.emplace(concrete.symbol.text, &feature).second)
+                        context.diagnostics.throw_at(concrete.symbol, runir::kr::DuplicateDefinitionError("feature", concrete.symbol.text));
+                },
+                feature.get());
+    }
+
+    void build_all(const ast::Module& module_)
+    {
+        for (const auto& feature : module_.features)
+            boost::apply_visitor([&](const auto& concrete) { build(concrete.symbol); }, feature.get());
+        build_section(module_.name);
+    }
+
+private:
+    runir::kr::parser::datalog::DatalogSection* m_section;
+    AstContext m_context;
+    runir::kr::features::Names* m_names;
+    urd::Store<urd::map<std::string, const ast::FeatureVariant*>> m_declarations;
+    /// The features being built, outermost first; the section is being built from m_section_depth on.
+    urd::Store<urd::sequence<std::string>> m_stack;
+    std::optional<std::size_t> m_section_depth;
+    bool m_section_built = false;
+
+    /// The feature named `reference`, if it is one of the module's.
+    void build(const ast::Identifier& reference)
+    {
+        const auto declaration = m_declarations.find(reference.text);
+        if (declaration == m_declarations.end() || m_names->features.contains(reference.text))
+            return;
+        if (const auto it = std::ranges::find(m_stack, reference.text); it != m_stack.end())
+        {
+            if (m_section_depth && static_cast<std::size_t>(it - m_stack.begin()) < *m_section_depth)
+                m_context.diagnostics.throw_at(reference,
+                                               runir::kr::InvalidExpressionError("A Datalog rule reads " + m_stack[*m_section_depth]
+                                                                                 + ", a feature that reads the program's heads; define it as a rule."));
+            auto cycle = std::string();
+            for (auto i = it; i != m_stack.end(); ++i)
+                cycle += *i + " -> ";
+            m_context.diagnostics.throw_at(reference,
+                                           runir::kr::InvalidExpressionError("Feature `" + reference.text + "` depends on itself: " + cycle + reference.text + "."));
+        }
+        m_stack.push_back(reference.text);
+        const auto feature = boost::apply_visitor(
+            [&]<typename Concrete>(const Concrete& concrete) -> runir::kr::features::FeatureReference
+            {
+                if constexpr (requires { concrete.head; })
+                {
+                    build_section(concrete.head);
+                    return parse_head_feature(concrete, concrete.symbol, *m_section, m_context.repository, m_context.builders.features, m_context.diagnostics);
+                }
+                else
+                {
+                    walk(concrete.expression, [&](const runir::kr::features::ast::FeatureName& name) { build(name.name); });
+                    return runir::kr::features::named_feature(runir::kr::features::build_feature(concrete.expression, m_context),
+                                                              concrete.symbol.text,
+                                                              m_context.repository,
+                                                              m_context.builders.features)
+                        .index();
+                }
+            },
+            declaration->second->get());
+        m_stack.pop_back();
+        m_names->features.emplace(reference.text, feature);
+    }
+
+    /// The :datalog section, after the features its rules read; `reference` locates its errors.
+    void build_section(const ast::Identifier& reference)
+    {
+        if (m_section_built)
+            return;
+        if (m_section_depth)
+            m_context.diagnostics.throw_at(
+                reference,
+                runir::kr::InvalidExpressionError("Head " + reference.text + ": a Datalog rule reads a feature that reads the program's heads; define that feature as a rule."));
+        m_section_depth = m_stack.size();
+        for (const auto& name : m_section->read_names())
+        {
+            auto identifier = reference;
+            identifier.text = name;
+            build(identifier);
+        }
+        m_section->build(*m_names, m_context.repository, m_context.builders, reference);
+        m_section_depth.reset();
+        m_section_built = true;
+    }
+};
+
 ModuleView lower_module(const ast::Module& ast,
                         tyr::formalism::DomainView domain,
                         Repository& repository,
@@ -828,9 +858,10 @@ ModuleView lower_module(const ast::Module& ast,
                         const Signatures* signatures)
 {
     validate_module_declarations(ast, diagnostics);
-    auto references = ModuleReferences {};
-    references.repository = &repository.get<runir::kr::features::Repository>();
-    references.builder = builders.features;
+    auto& features_repository = repository.get<runir::kr::features::Repository>();
+    auto names = runir::kr::features::Names {};
+    auto registers = ModuleRegisters {};
+    auto language_builders = runir::kr::features::LanguageBuilders {};
 
     auto memory_states = urd::Store<urd::map<std::string, urd::index<policy::MemoryState>>, urd::stable_refs> {};
     for (const auto& state : ast.memory_states)
@@ -849,45 +880,25 @@ ModuleView lower_module(const ast::Module& ast,
     data->symbol = repository.view(module_symbols.at(ast.name.text));
     data->entry_memory_state = repository.view(entry->second);
 
-    auto concept_argument = static_cast<ygg::uint_t>(0);
-    auto role_argument = static_cast<ygg::uint_t>(0);
+    auto relation_argument = static_cast<ygg::uint_t>(0);
     auto boolean_argument = static_cast<ygg::uint_t>(0);
     auto numerical_argument = static_cast<ygg::uint_t>(0);
     for (const auto& argument : ast.arguments)
-        append_argument(repository, *builders.indexicals, *data, references, argument, concept_argument, role_argument, boolean_argument, numerical_argument);
+        append_argument(repository, *builders.indexicals, *data, names, language_builders.features, argument, relation_argument, boolean_argument, numerical_argument);
 
-    auto concept_register = static_cast<ygg::uint_t>(0);
-    auto role_register = static_cast<ygg::uint_t>(0);
+    auto next_register = static_cast<ygg::uint_t>(0);
     for (const auto& reg : ast.registers)
     {
-        boost::apply_visitor(
-            [&]<typename Concrete>(const Concrete& concrete)
-            {
-                using Category = AstCategoryT<Concrete>;
-                if constexpr (std::same_as<Category, runir::kr::description_logic::ConceptTag>)
-                {
-                    auto reg_data = runir::kr::indexicals::checkout<runir::kr::indexicals::Register<Category>>(*builders.indexicals);
-                    reg_data->name = concrete.symbol.text;
-                    reg_data->identifier = runir::kr::description_logic::RegisterIdentifier<Category>(concept_register++);
-                    const auto interned = repository.get<runir::kr::features::Repository>().get<runir::kr::indexicals::Repository>().insert(*reg_data, *builders.indexicals).first;
-                    const auto index = interned.index();
-                    urd::append(data->concept_registers, interned);
-                    references.concept_registers.by_name.emplace(concrete.symbol.text, index);
-                    references.concept_registers.by_identifier.push_back(index);
-                }
-                else if constexpr (std::same_as<Category, runir::kr::description_logic::RoleTag>)
-                {
-                    auto reg_data = runir::kr::indexicals::checkout<runir::kr::indexicals::Register<Category>>(*builders.indexicals);
-                    reg_data->name = concrete.symbol.text;
-                    reg_data->identifier = runir::kr::description_logic::RegisterIdentifier<Category>(role_register++);
-                    const auto interned = repository.get<runir::kr::features::Repository>().get<runir::kr::indexicals::Repository>().insert(*reg_data, *builders.indexicals).first;
-                    const auto index = interned.index();
-                    urd::append(data->role_registers, interned);
-                    references.role_registers.by_name.emplace(concrete.symbol.text, index);
-                    references.role_registers.by_identifier.push_back(index);
-                }
-            },
-            reg.get());
+        auto reg_data = runir::kr::indexicals::checkout<runir::kr::indexicals::Register>(*builders.indexicals);
+        reg_data->name = reg.symbol.text;
+        reg_data->arity = reg.arity;
+        reg_data->identifier = runir::kr::features::RegisterIdentifier(next_register++);
+        const auto interned = features_repository.get<runir::kr::indexicals::Repository>().insert(*reg_data, *builders.indexicals).first;
+        urd::append(data->registers, interned);
+        registers.indices.emplace(reg.symbol.text, interned.index());
+        registers.arities.emplace(reg.symbol.text, reg.arity);
+        names.registers.push_back(
+            { reg.symbol.text, runir::kr::indexicals::adaptors::intern_feature<runir::kr::features::RelationTag>(interned.index(), features_repository, language_builders.features).index() });
     }
 
     for (const auto& state : ast.memory_states)
@@ -896,58 +907,16 @@ ModuleView lower_module(const ast::Module& ast,
         data->datalog = diagnostics.source(ast.datalog->front(), ast.datalog->back());
 
     auto features = ModuleFeatures {};
-    // Features may name each other and read Datalog heads, in any order; each is parsed at its first reference.
-    auto resolver = runir::kr::parser::datalog::FeatureResolver(diagnostics);
     // The heads that features read are the program's outputs; the others are evaluated only as far as those need.
     auto read_heads = urd::Store<urd::set<std::string>, urd::sorted>();
-    HeadNames { &read_heads }(ast.features);
-    auto section = runir::kr::parser::datalog::DatalogSection(ast.datalog ? &*ast.datalog : nullptr,
-                                                              std::move(read_heads),
-                                                              domain,
-                                                              repository.get<runir::kr::features::Repository>().get<runir::kr::description_logic::Repository>(),
-                                                              *builders.dl,
-                                                              resolver,
-                                                              references,
-                                                              diagnostics);
-    references.features = &resolver;
-    references.datalog = &section;
-    const auto context = ConstructorContext { repository.get<runir::kr::features::Repository>().get<runir::kr::description_logic::Repository>(), *builders.dl, diagnostics, &references };
+    walk(ast.features, [&]<runir::kr::features::FeatureTag Category>(const ast::HeadFeature<Category>& feature) { read_heads.insert(feature.head.text); });
+    auto section = runir::kr::parser::datalog::DatalogSection(ast.datalog ? &*ast.datalog : nullptr, std::move(read_heads), domain, diagnostics);
+    // Features may name each other and read Datalog heads, in any order.
+    FeatureOrder(ast, section, AstContext { domain, diagnostics, features_repository, names, language_builders }, names).build_all(ast);
     for (const auto& feature : ast.features)
-        boost::apply_visitor(
-            [&]<typename Concrete>(const Concrete& concrete)
-            {
-                if (section.defines(concrete.symbol.text))
-                    diagnostics.throw_at(concrete.symbol, runir::kr::DuplicateDefinitionError("feature", concrete.symbol.text));
-                resolver.declare(concrete.symbol,
-                                 [&]() -> runir::kr::parser::datalog::FeatureReference
-                                 {
-                                     if constexpr (std::same_as<Concrete, ast::QueryFeature>)
-                                         return runir::kr::parser::ext_constructors::intern_relational_feature<runir::kr::features::RelationTag>(
-                                                    runir::kr::parser::ext_constructors::parse_query(concrete.expression, domain, context),
-                                                    concrete.symbol.text,
-                                                    repository.get<runir::kr::features::Repository>(),
-                                                    *builders.features)
-                                             .index();
-                                     else if constexpr (requires { concrete.head; })
-                                         return parse_head_feature(concrete, concrete.symbol, context);
-                                     else if constexpr (runir::kr::description_logic::BooleanOrNumericalTag<AstCategoryT<Concrete>>)
-                                         return runir::kr::parser::ext_constructors::parse_feature(concrete.expression, domain, context);
-                                     else
-                                         return parse_constructor(concrete.expression, domain, context).index();
-                                 });
-            },
-            feature.get());
-    for (const auto& feature : ast.features)
-    {
-        boost::apply_visitor(
-            [&]<typename Concrete>(const Concrete& concrete)
-            {
-                using FeatureTag = runir::kr::features::feature_category_t<AstCategoryT<Concrete>>;
-                append_feature<FeatureTag>(repository, builders, *data, concrete.symbol, *resolver.resolve(concrete.symbol), features);
-            },
-            feature.get());
-    }
-    section.validate(ast.name);
+        boost::apply_visitor([&](const auto& concrete)
+                             { append_feature(repository, *data, concrete.symbol.text, names.features.at(concrete.symbol.text), features); },
+                             feature.get());
 
     data->memory_transitions.reserve(ast.rule_entries.size());
     for (const auto& transition : ast.rule_entries)
@@ -968,7 +937,7 @@ ModuleView lower_module(const ast::Module& ast,
                                    module_symbols,
                                    signatures,
                                    features,
-                                   references,
+                                   registers,
                                    transition.symbol.text,
                                    diagnostics));
     }
@@ -1094,11 +1063,9 @@ ModuleView parse_module(const std::string& description, tyr::formalism::DomainVi
     auto scope = ygg::diagnostics::DiagnosticContext::Scope(diagnostics, error_handler);
     auto ast = runir::kr::policy::ast::Module {};
     parser::parse_module_ast(description, ast, error_handler);
-    auto description_logic_builder = runir::kr::description_logic::Builder {};
     auto policy_builder = runir::kr::policy::Builder {};
     auto indexicals_builder = runir::kr::indexicals::Builder {};
-    auto features_builder = runir::kr::features::Builder {};
-    auto builders = ParserBuilders { &description_logic_builder, &policy_builder, &indexicals_builder, &features_builder };
+    auto builders = ParserBuilders { &policy_builder, &indexicals_builder };
     auto symbol_data = runir::kr::policy::checkout<policy::ModuleSymbol>(policy_builder);
     symbol_data->name = ast.name.text;
     auto module_symbols = urd::Store<urd::map<std::string, urd::index<policy::ModuleSymbol>>, urd::stable_refs> {
@@ -1117,11 +1084,9 @@ ProgramView parse_program(const std::string& description, tyr::formalism::Domain
     parser::parse_program_ast(description, ast, error_handler);
     const auto signatures = validate_program(ast, diagnostics);
 
-    auto description_logic_builder = runir::kr::description_logic::Builder {};
     auto policy_builder = runir::kr::policy::Builder {};
     auto indexicals_builder = runir::kr::indexicals::Builder {};
-    auto features_builder = runir::kr::features::Builder {};
-    auto builders = ParserBuilders { &description_logic_builder, &policy_builder, &indexicals_builder, &features_builder };
+    auto builders = ParserBuilders { &policy_builder, &indexicals_builder };
     auto module_symbols = urd::Store<urd::map<std::string, urd::index<policy::ModuleSymbol>>, urd::stable_refs> {};
     for (const auto& module_ : ast.modules)
     {
@@ -1161,11 +1126,9 @@ parse_modules(const urd::Store<urd::sequence<std::string>>& descriptions, tyr::f
 
     const auto signatures = validate_module_set(asts, diagnostics, &error_handlers);
 
-    auto description_logic_builder = runir::kr::description_logic::Builder {};
     auto policy_builder = runir::kr::policy::Builder {};
     auto indexicals_builder = runir::kr::indexicals::Builder {};
-    auto features_builder = runir::kr::features::Builder {};
-    auto builders = ParserBuilders { &description_logic_builder, &policy_builder, &indexicals_builder, &features_builder };
+    auto builders = ParserBuilders { &policy_builder, &indexicals_builder };
     auto result = urd::Store<urd::sequence<ModuleView>> {};
     result.reserve(asts.size());
     auto module_symbols = urd::Store<urd::map<std::string, urd::index<policy::ModuleSymbol>>, urd::stable_refs> {};

@@ -66,19 +66,8 @@ set(RUNIR_KR_DESCRIPTION_LOGIC_TYPE_TEST_SOURCES
     unit/kr/description_logic/syntax/constructors.cpp
     unit/kr/description_logic/syntax/family_traits.cpp
     unit/kr/description_logic/semantics/denotation.cpp
-    unit/kr/description_logic/syntax/grammar/derivation_rule.cpp
-    unit/kr/description_logic/syntax/grammar/grammar.cpp
-    unit/kr/description_logic/syntax/grammar/non_terminal.cpp
-    unit/kr/description_logic/syntax/cnf_grammar/derivation_rule.cpp
-    unit/kr/description_logic/syntax/cnf_grammar/grammar.cpp
-    unit/kr/description_logic/syntax/cnf_grammar/non_terminal.cpp
-    unit/kr/description_logic/syntax/cnf_grammar/substitution_rule.cpp
 )
 add_runir_test(runir_kr_description_logic_types "${RUNIR_KR_DESCRIPTION_LOGIC_TYPE_TEST_SOURCES}" runir::kr)
-# Type tests of one directory include the same headers and check their types against them: batched, the headers and
-# the types are compiled once (rule 11). Each file has its own namespace, runir::tests::<path>, so that its local names
-# do not meet another file's. unit/kr/description_logic exceeds the heaviest translation unit merged.
-brokkr_unity_directories(runir_kr_description_logic_types ENABLED ${RUNIR_UNITY_BUILD} DIRECTORIES unit/kr/description_logic/syntax/grammar unit/kr/description_logic/syntax/cnf_grammar)
 add_runir_test(runir_kr_description_logic_incremental_set_operations unit/kr/description_logic/semantics/incremental_set_operations.cpp runir::kr)
 
 set(RUNIR_KR_POLICY_TYPE_TEST_SOURCES
@@ -129,7 +118,6 @@ add_runir_test(
     runir::datasets
     runir::kr
 )
-add_runir_test(runir_kr_grammar_factory unit/kr/description_logic/syntax/grammar/grammar_factory.cpp runir::kr)
 add_runir_test(
     runir_kr_description_logic_operators
     "unit/kr/description_logic/syntax/operator_constructors.cpp;unit/kr/description_logic/syntax/operator_parser.cpp"

@@ -20,10 +20,10 @@ namespace runir::kr::description_logic::adaptors
 {
 
 runir::kr::description_logic::ConstructorView<runir::kr::description_logic::ConceptTag>
-parse_concept(const std::string& description, tyr::formalism::DomainView domain, runir::kr::description_logic::Repository& repository);
+parse_concept(const std::string& description, tyr::formalism::DomainView domain, runir::kr::features::Repository& repository);
 
 runir::kr::description_logic::ConstructorView<runir::kr::description_logic::RoleTag>
-parse_role(const std::string& description, tyr::formalism::DomainView domain, runir::kr::description_logic::Repository& repository);
+parse_role(const std::string& description, tyr::formalism::DomainView domain, runir::kr::features::Repository& repository);
 
 /// Parse a standalone expression in the scope of a module: registers and arguments may be referenced by their declared names.
 /// The result is an anonymous feature (empty symbol) over the expression, so that it prints and evaluates with its inputs:
@@ -34,10 +34,10 @@ parse_concept(const std::string& description, tyr::formalism::DomainView domain,
 urd::index_view<runir::kr::features::Feature<runir::kr::features::RelationTag>, runir::kr::features::Repository>
 parse_role(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository);
 
-urd::index_view<runir::kr::features::Feature<runir::kr::description_logic::BooleanTag>, runir::kr::features::Repository>
+urd::index_view<runir::kr::features::Feature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>
 parse_boolean(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository);
 
-urd::index_view<runir::kr::features::Feature<runir::kr::description_logic::NumericalTag>, runir::kr::features::Repository>
+urd::index_view<runir::kr::features::Feature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>
 parse_numerical(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository);
 
 }  // namespace runir::kr::description_logic::adaptors

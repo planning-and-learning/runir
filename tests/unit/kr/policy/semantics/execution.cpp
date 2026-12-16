@@ -28,7 +28,7 @@ constexpr bool flat_view_is_nothrow = noexcept(std::declval<const Repository&>()
 template<typename Repository, typename Entity>
 constexpr bool indexed_access_is_nothrow = noexcept(std::declval<const Repository&>()[std::declval<urd::index<Entity>>()]);
 
-using Register = kr::indexicals::Register<kr::description_logic::ConceptTag>;
+using Register = kr::indexicals::Register;
 using Denotations = kr::description_logic::semantics::DenotationRepository;
 using Registers = kr::description_logic::semantics::RegisterValues;
 static_assert(!flat_view_is_nothrow<kr::policy::Repository, Register>);
@@ -53,11 +53,10 @@ concept RegisterValuesContract =
     && std::totally_ordered<urd::data<kr::description_logic::semantics::RegisterValues>> && std::totally_ordered<SharedView>
     && requires(urd::data<kr::description_logic::semantics::RegisterValues>& data, const SharedView& view) {
            data.index;
-           data.concept_values;
-           data.role_values;
+           data.values;
            view.index();
-           view.template values<kr::description_logic::ConceptTag>();
-           view.template values<kr::description_logic::RoleTag>();
+           view.values();
+           view.at(kr::features::RegisterIdentifier(0));
        };
 
 template<typename SharedView>
@@ -66,15 +65,13 @@ concept CallArgumentsContract =
     && std::totally_ordered<urd::data<kr::description_logic::semantics::CallArguments>> && std::totally_ordered<SharedView>
     && requires(urd::data<kr::description_logic::semantics::CallArguments>& data, const SharedView& view) {
            data.index;
-           data.concept_arguments;
-           data.role_arguments;
+           data.relation_arguments;
            data.boolean_arguments;
            data.numerical_arguments;
            view.index();
-           view.template arguments<kr::description_logic::ConceptTag>();
-           view.template arguments<kr::description_logic::RoleTag>();
-           view.template arguments<kr::description_logic::BooleanTag>();
-           view.template arguments<kr::description_logic::NumericalTag>();
+           view.template arguments<runir::kr::features::RelationTag>();
+           view.template arguments<runir::kr::features::BooleanTag>();
+           view.template arguments<runir::kr::features::NumericalTag>();
        };
 
 /// A control record's view: of the task's control repository, whatever its kind.

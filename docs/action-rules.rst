@@ -66,9 +66,9 @@ calls do not.
 ``ProgramState`` (the planning state with the module's control, registers, arguments and call stack) without
 collecting them. The callback returns ``true`` to continue. Enumeration returns ``true`` only when exhausted.
 
-- **Outcomes.** An ordinary outcome is a ``ProgramExecutionStep``. A Choose rule emits a ``ConceptChoice`` or
-  ``RoleChoice`` holding its effect-filtered bindings and a current position; applying a choice constructs only the
-  current binding's successor. Clearing evaluation caches does not invalidate pending choices. An enabled empty
+- **Outcomes.** An ordinary outcome is a ``ProgramExecutionStep``. A Choose rule emits a ``Choice`` holding its
+  effect-filtered bindings (each a relation holding one tuple of the register's arity, interned in the task's denotation
+  repository) and a current position; applying a choice constructs only the current binding's successor. Clearing evaluation caches does not invalidate pending choices. An enabled empty
   Choose is a failed obligation.
 - **Modes.** Nonuniversal execution stops at its first compatible outcome. Universal execution requires every
   ordinary outcome and one successful binding for each Choose rule.

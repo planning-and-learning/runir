@@ -59,7 +59,7 @@ template<tyr::TaskKind Kind, runir::kr::features::FeatureTag FeatureTag>
 void bind_feature_evaluation(nb::module_& m)
 {
     using namespace nb::literals;
-    using FeatureView = urd::index_view<runir::kr::features::Feature<FeatureTag>, Repository>;
+    using FeatureView = urd::index_view<runir::kr::features::Feature<FeatureTag>, runir::kr::features::Repository>;
     using Context = runir::kr::python::StateContext<Kind>;
 
     m.def(
@@ -70,26 +70,25 @@ void bind_feature_evaluation(nb::module_& m)
         nb::keep_alive<0, 2>());
 }
 
-template<runir::kr::description_logic::ValueCategoryTag Category>
-void bind_choice(nb::module_& m, const char* name)
+void bind_choice(nb::module_& m)
 {
-    using Choice = detail::Choice<Category>;
-    // A binding of a concept choice is an object; one of a role choice is a pair of objects (a tuple): each read from the
-    // choice, which it keeps alive.
-    nb::class_<Choice>(m, name)
+    using Choice = detail::Choice;
+    // A binding is a register's value: the identifier of a relation holding one tuple, in the task's denotation
+    // repository's relation repository.
+    nb::class_<Choice>(m, "Choice")
         .def_prop_ro("rule", &Choice::rule, nb::keep_alive<0, 1>())
-        .def_prop_ro("bindings", nb::overload_cast<>(&Choice::bindings, nb::const_), nb::rv_policy::reference_internal)
+        .def_prop_ro("bindings",
+                     [](const Choice& self)
+                     { return std::vector<runir::kr::description_logic::semantics::RelationIdentifier>(self.bindings().begin(), self.bindings().end()); })
         .def("exhausted", &Choice::exhausted)
         .def("count", &Choice::count)
-        .def(
-            "current",
-            [](const Choice& self) -> const auto&
-            {
-                if (self.exhausted())
-                    throw nb::index_error("Choice is exhausted.");
-                return self.current();
-            },
-            nb::rv_policy::reference_internal)
+        .def("current",
+             [](const Choice& self)
+             {
+                 if (self.exhausted())
+                     throw nb::index_error("Choice is exhausted.");
+                 return self.current();
+             })
         .def("advance",
              [](Choice& self)
              {
@@ -137,8 +136,8 @@ void bind_execution_types(nb::module_& m, const char* prefix)
             nb::rv_policy::reference_internal);
 
     bind_feature_evaluation<Kind, runir::kr::features::RelationTag>(m);
-    bind_feature_evaluation<Kind, runir::kr::description_logic::BooleanTag>(m);
-    bind_feature_evaluation<Kind, runir::kr::description_logic::NumericalTag>(m);
+    bind_feature_evaluation<Kind, runir::kr::features::BooleanTag>(m);
+    bind_feature_evaluation<Kind, runir::kr::features::NumericalTag>(m);
 
     // The control records (no task kind) are bound once, before the kinds (bind_program_executor). The planning state
     // of a program state: the registered state, not the index its record holds.
@@ -188,7 +187,7 @@ void bind_execution_types(nb::module_& m, const char* prefix)
             [](Expander& self,
                StateView state,
                ProgramSearchStatistics& statistics,
-               const nb::typed<nb::callable, bool(std::variant<Step, detail::Choice<runir::kr::description_logic::ConceptTag>, detail::Choice<runir::kr::description_logic::RoleTag>>)>& emit,
+               const nb::typed<nb::callable, bool(std::variant<Step, detail::Choice>)>& emit,
                const std::function<bool()>& stop)
             {
                 const auto owner = nb::cast(&self, nb::rv_policy::reference);
@@ -208,8 +207,7 @@ void bind_execution_types(nb::module_& m, const char* prefix)
             "statistics"_a,
             "emit"_a,
             "stop"_a)
-        .def("apply_choice", &Expander::template apply_choice<runir::kr::description_logic::ConceptTag, StateView>, "state"_a, "choice"_a, "statistics"_a)
-        .def("apply_choice", &Expander::template apply_choice<runir::kr::description_logic::RoleTag, StateView>, "state"_a, "choice"_a, "statistics"_a)
+        .def("apply_choice", &Expander::template apply_choice<StateView>, "state"_a, "choice"_a, "statistics"_a)
         // A planning successor comes from Python as tyr holds one: a successor's labeled node (its label interned, its state
         // registered), or a step's packed one.
         .def(
@@ -257,8 +255,7 @@ void bind_program_executor(nb::module_& m)
 
     nb::enum_<FeatureEvaluation>(m, "FeatureEvaluation").value("FULL", FeatureEvaluation::FULL).value("DELTA", FeatureEvaluation::DELTA);
 
-    bind_choice<runir::kr::description_logic::ConceptTag>(m, "ConceptChoice");
-    bind_choice<runir::kr::description_logic::RoleTag>(m, "RoleChoice");
+    bind_choice(m);
 
     nb::class_<ProgramSearchStatistics>(m, "ProgramSearchStatistics")
         .def(nb::init<>())

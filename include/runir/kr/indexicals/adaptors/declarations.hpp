@@ -23,22 +23,9 @@ struct ConcreteFeature
     using storage = urd::interned;
 };
 
-/// The registers and arguments an indexical feature of Category refers to: of a concept or a role (arity 1 or 2) for a
-/// set of object tuples, of Category itself otherwise.
+/// The registers and arguments an indexical feature of Category refers to.
 template<runir::kr::features::FeatureTag Category>
-struct FeatureReferenceTypesOf
-{
-    using type = ReferenceTypes<Category>;
-};
-
-template<>
-struct FeatureReferenceTypesOf<runir::kr::features::RelationTag>
-{
-    using type = boost::mp11::mp_append<ReferenceTypes<runir::kr::description_logic::ConceptTag>, ReferenceTypes<runir::kr::description_logic::RoleTag>>;
-};
-
-template<runir::kr::features::FeatureTag Category>
-using FeatureReferenceTypes = typename FeatureReferenceTypesOf<Category>::type;
+using FeatureReferenceTypes = ReferenceTypes<Category>;
 
 /// The evaluation of indexical features over states (features::ModuleEvaluation's for indexicals).
 template<typename Kind, typename Mode>

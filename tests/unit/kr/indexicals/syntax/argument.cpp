@@ -29,14 +29,12 @@ template<typename Repository, typename... Ts>
 consteval bool indexed_data_views(boost::mp11::mp_list<Ts...>)
 { return (IndexedDataView<Ts, Repository> && ...); }
 
-using ArgumentTypes = boost::mp11::mp_list<kr::indexicals::Argument<kr::description_logic::ConceptTag>,
-                                           kr::indexicals::Argument<kr::description_logic::RoleTag>,
-                                           kr::indexicals::Argument<kr::description_logic::BooleanTag>,
-                                           kr::indexicals::Argument<kr::description_logic::NumericalTag>>;
-using ArgumentIdentifierTypes = boost::mp11::mp_list<kr::description_logic::ArgumentIdentifier<kr::description_logic::ConceptTag>,
-                                                     kr::description_logic::ArgumentIdentifier<kr::description_logic::RoleTag>,
-                                                     kr::description_logic::ArgumentIdentifier<kr::description_logic::BooleanTag>,
-                                                     kr::description_logic::ArgumentIdentifier<kr::description_logic::NumericalTag>>;
+using ArgumentTypes = boost::mp11::mp_list<kr::indexicals::Argument<runir::kr::features::RelationTag>,
+                                           kr::indexicals::Argument<runir::kr::features::BooleanTag>,
+                                           kr::indexicals::Argument<runir::kr::features::NumericalTag>>;
+using ArgumentIdentifierTypes = boost::mp11::mp_list<kr::features::ArgumentIdentifier<runir::kr::features::RelationTag>,
+                                                     kr::features::ArgumentIdentifier<runir::kr::features::BooleanTag>,
+                                                     kr::features::ArgumentIdentifier<runir::kr::features::NumericalTag>>;
 
 template<typename... Ts>
 consteval bool identifiers(boost::mp11::mp_list<Ts...>)
@@ -51,10 +49,11 @@ TEST(RunirKrIndexicalsArgument, ExposesNameAndIdentifier)
 {
     auto planning_repository = std::make_shared<tyr::formalism::Repository>();
     auto repository = std::make_shared<kr::policy::Repository>(planning_repository);
-    auto data = urd::data<kr::indexicals::Argument<kr::description_logic::ConceptTag>>(std::string("source"), kr::description_logic::ArgumentIdentifier<kr::description_logic::ConceptTag>(3));
+    auto data = urd::data<kr::indexicals::Argument<runir::kr::features::RelationTag>>(std::string("source"), 1, kr::features::ArgumentIdentifier<runir::kr::features::RelationTag>(3));
     const auto argument = repository->insert(data).first;
 
     EXPECT_EQ(argument.name(), "source");
-    EXPECT_EQ(argument.identifier(), kr::description_logic::ArgumentIdentifier<kr::description_logic::ConceptTag>(3));
+    EXPECT_EQ(argument.arity(), 1);
+    EXPECT_EQ(argument.identifier(), kr::features::ArgumentIdentifier<runir::kr::features::RelationTag>(3));
 }
 }

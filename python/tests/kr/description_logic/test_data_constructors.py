@@ -4,12 +4,13 @@
 from fixture_utils import record
 from pytyr.formalism import PlanningDomain
 
-from pyrunir.kr import description_logic
+from pyrunir.kr import description_logic, features
 
 
 def test_value_and_view_constructors_build_equal_data(gripper_planning_domain: PlanningDomain) -> None:
     semantics = description_logic.semantics
-    repository = semantics.Repository(gripper_planning_domain)
+    features_repository = features.Repository(gripper_planning_domain)
+    repository = features_repository.description_logic_repository()
 
     top = repository.insert(semantics.ConceptSemanticTopData())[0]
     concept = repository.insert(record(semantics.ConstructorConceptData, variant=top.index()))[0]
@@ -24,7 +25,8 @@ def test_value_and_view_constructors_build_equal_data(gripper_planning_domain: P
 
 def test_view_variant_constructor_builds_equal_data(gripper_planning_domain: PlanningDomain) -> None:
     semantics = description_logic.semantics
-    repository = semantics.Repository(gripper_planning_domain)
+    features_repository = features.Repository(gripper_planning_domain)
+    repository = features_repository.description_logic_repository()
 
     top = repository.insert(semantics.ConceptSemanticTopData())[0]
     assert record(semantics.ConstructorConceptData, variant=top) == record(

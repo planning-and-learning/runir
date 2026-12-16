@@ -19,8 +19,8 @@ from pyrunir.kr.relational import adaptors, expression
 
 _MODULE_HEAD = "(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) "
 _AT = '(q_atomic_state "at" (ball room))'
-_AT_ROBBY = '(q_concept room (c_atomic_state "at-robby"))'
-_BALL = '(q_concept ball (c_atomic_state "ball"))'
+_AT_ROBBY = '(q_input (room) (c_atomic_state "at-robby"))'
+_BALL = '(q_input (ball) (c_atomic_state "ball"))'
 
 
 def _module(expression_: str, category: str, domain: PlanningDomain, context: DomainContext) -> Module:
@@ -147,22 +147,22 @@ _NAMED_QUERY_PROGRAM = """(:program (:entry root)
     (:entry m0) (:memory m0 m1)
     (:features
       (:relation (:symbol candidates)
-        (:expression (c_project ball (q_atomic_state "at" (ball room)))))
+        (:expression (q_project (ball) (q_atomic_state "at" (ball room)))))
       (:relation (:symbol locations)
-        (:expression (r_project room ball (q_atomic_state "at" (ball room))))))
+        (:expression (q_project (room ball) (q_atomic_state "at" (ball room))))))
     (:rules
       (:rule (:symbol call) (:expression
         (:source-memory m0) (:target-memory m1)
         (:call (:conditions) (:callee worker) (:arguments candidates) (:effects))))))
-  (:module (:symbol worker) (:arguments (:concept X)) (:registers (:role R))
+  (:module (:symbol worker) (:arguments (:relation X 1)) (:registers (:relation R 2))
     (:entry m0) (:memory m0)
     (:features
       (:relation (:symbol matching)
-        (:expression (c_project ball (q_join
-          (q_concept ball (c_argument X))
-          (q_role (ball room) (r_register R))))))
+        (:expression (q_project (ball) (q_join
+          (q_input (ball) (argument X))
+          (q_input (ball room) (register R))))))
       (:numerical (:symbol count)
-        (:expression (n_count (q_role (ball room) (r_register R))))))
+        (:expression (n_count (q_input (ball room) (register R))))))
     (:rules)))"""
 
 
@@ -180,12 +180,12 @@ def test_query_program_round_trip_preserves_named_references(gripper_planning_do
     # A relation feature that is a projection of a query is the relational feature of the projection.
     assert _printed(locations) == f"(q_project (room ball) {_AT})"
     worker = next(module for module in reparsed.modules() if module.symbol().name() == "worker")
-    assert [argument.name() for argument in worker.concept_arguments()] == ["X"]
-    assert [register.name() for register in worker.role_registers()] == ["R"]
+    assert [(argument.name(), argument.arity()) for argument in worker.relation_arguments()] == [("X", 1)]
+    assert [(register.name(), register.arity()) for register in worker.registers()] == [("R", 2)]
     assert str(worker.relation_features()[0].variant()) == (
-        "(:expression (q_project (ball) (q_join (q_concept ball (c_argument X)) (q_role (ball room) (r_register R)))))"
+        "(:expression (q_project (ball) (q_join (q_input (ball) (argument X)) (q_input (ball room) (register R)))))"
     )
-    assert str(worker.numerical_features()[0].variant()) == "(:expression (n_count (q_role (ball room) (r_register R))))"
+    assert str(worker.numerical_features()[0].variant()) == "(:expression (n_count (q_input (ball room) (register R))))"
     join = worker.relation_features()[0].variant().query().variant().operand().variant()
     assert isinstance(join, expression.QueryJoin)
     assert [column.name() for column in join.columns()] == ["ball", "room"]
@@ -195,8 +195,8 @@ def test_query_program_round_trip_preserves_named_references(gripper_planning_do
 @pytest.mark.parametrize(
     ("reference", "missing", "kind"),
     [
-        ("c_argument X", "c_argument missing", "concept argument"),
-        ("r_register R", "r_register missing", "role register"),
+        ("argument X", "argument missing", "relation argument"),
+        ("register R", "register missing", "register"),
     ],
 )
 def test_query_program_rejects_undefined_named_references(
@@ -244,9 +244,9 @@ def test_native_query_construction_derives_schema_and_evaluates(
     assert [column.name() for column in joined.columns()] == ["room", "ball"]
     rewritten = repository.insert(record(expression.QueryData, variant=joined.index()))[0]
 
-    # The rewritten query as a relation feature of the policy repository.
-    relational = domain.policy_repository.insert(record(adaptors.RelationalFeatureRelationData, query=rewritten.index()))[0]
-    wrapped = domain.policy_repository.insert(record(features.FeatureRelationData, variant=relational.index(), symbol=""))[0]
+    # The rewritten query as a relation feature of the features repository.
+    relational = domain.policy_repository.features_repository().insert(record(adaptors.RelationalFeatureRelationData, query=rewritten.index()))[0]
+    wrapped = domain.policy_repository.features_repository().insert(record(features.FeatureRelationData, variant=relational.index(), symbol=""))[0]
     context = _state_context(domain, ground_gripper_search_context)
     assert _num_rows(wrapped, context) == _num_rows(feature, context) == 2
 
@@ -272,8 +272,8 @@ def test_optimized_features_evaluate_like_originals(
     assert statistics.num_leaves() > 0
 
     for optimized in (
-        adaptors.optimize(feature, domain.policy_repository),
-        adaptors.optimize(feature, domain.policy_repository, statistics),
+        adaptors.optimize(feature, domain.policy_repository.features_repository()),
+        adaptors.optimize(feature, domain.policy_repository.features_repository(), statistics),
     ):
         assert optimized.symbol() == feature.symbol()
         assert _num_rows(optimized, context) == _num_rows(feature, context)

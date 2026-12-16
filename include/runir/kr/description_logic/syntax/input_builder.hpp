@@ -22,7 +22,7 @@ template<runir::kr::description_logic::CategoryTag Category, typename C>
 struct builder<runir::kr::description_logic::Input<Category>, C>
 {
     urd::key<runir::kr::description_logic::Input<Category>> index;
-    runir::kr::description_logic::InputIdentifier<Category> feature;
+    runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> feature;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &builder::feature>> {}; }
 };

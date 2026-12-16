@@ -33,12 +33,12 @@ def test_classifier_features_construct_programmatically(gripper_planning_domain:
     feature = classifier.features()[0]
     concrete_data = MeasureFeatureBooleanData()
     concrete_data.expression = feature.variant().expression().index()
-    concrete = repository.insert(concrete_data)[0]
+    concrete = repository.features_repository().insert(concrete_data)[0]
     assert concrete == feature.variant()
     data = features.FeatureBooleanData()
     data.variant = concrete.index()
     data.symbol = feature.symbol()
-    assert repository.insert(data)[0] == feature
+    assert repository.features_repository().insert(data)[0] == feature
 
 
 _FEATURES = """(:features
@@ -68,23 +68,23 @@ def _check_policy(domain: PlanningDomain) -> None:
     (boolean,) = module.boolean_features()
     (numerical,) = module.numerical_features()
     assert boolean.variant().operand() == boolean.variant().operand()
-    concrete_boolean = repository.insert(
+    concrete_boolean = repository.features_repository().insert(
         record(
             MeasureFeatureBooleanData,
             expression=boolean.variant().expression().index(),
         )
     )[0]
     assert concrete_boolean == boolean.variant()
-    assert repository.insert(record(features.FeatureBooleanData, variant=concrete_boolean.index(), symbol=boolean.symbol()))[0] == boolean
+    assert repository.features_repository().insert(record(features.FeatureBooleanData, variant=concrete_boolean.index(), symbol=boolean.symbol()))[0] == boolean
     assert numerical.variant().operand() == numerical.variant().operand()
-    concrete_numerical = repository.insert(
+    concrete_numerical = repository.features_repository().insert(
         record(
             MeasureFeatureNumericalData,
             expression=numerical.variant().expression().index(),
         )
     )[0]
     assert concrete_numerical == numerical.variant()
-    assert repository.insert(record(features.FeatureNumericalData, variant=concrete_numerical.index(), symbol=numerical.symbol()))[0] == numerical
+    assert repository.features_repository().insert(record(features.FeatureNumericalData, variant=concrete_numerical.index(), symbol=numerical.symbol()))[0] == numerical
 
     b, n = boolean.index(), numerical.index()
     _check_observation(

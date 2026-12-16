@@ -1,8 +1,8 @@
 (:module
     (:symbol entry)
     (:arguments
-        (:concept x)
-        (:concept x)
+        (:relation x 1)
+        (:relation x 1)
     )
     (:registers)
     (:entry m0)

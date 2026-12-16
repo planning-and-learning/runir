@@ -26,15 +26,13 @@ struct data<runir::kr::policy::Module>
 {
     urd::key<runir::kr::policy::Module> index;
     urd::index<runir::kr::policy::ModuleSymbol> symbol;
-    urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::description_logic::ConceptTag>>>, urd::flat> concept_arguments;
-    urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::description_logic::RoleTag>>>, urd::flat> role_arguments;
-    urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::description_logic::BooleanTag>>>, urd::flat> boolean_arguments;
-    urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::description_logic::NumericalTag>>>, urd::flat> numerical_arguments;
-    urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Register<runir::kr::description_logic::ConceptTag>>>, urd::flat> concept_registers;
-    urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Register<runir::kr::description_logic::RoleTag>>>, urd::flat> role_registers;
+    urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>>>, urd::flat> relation_arguments;
+    urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::features::BooleanTag>>>, urd::flat> boolean_arguments;
+    urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::features::NumericalTag>>>, urd::flat> numerical_arguments;
+    urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Register>>, urd::flat> registers;
     urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>>, urd::flat> relation_features;
-    urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::description_logic::BooleanTag>>>, urd::flat> boolean_features;
-    urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::description_logic::NumericalTag>>>, urd::flat> numerical_features;
+    urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>>, urd::flat> boolean_features;
+    urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>>, urd::flat> numerical_features;
     urd::index<runir::kr::policy::MemoryState> entry_memory_state;
     urd::Store<urd::sequence<urd::index<runir::kr::policy::MemoryState>>, urd::flat> memory_states;
     urd::Store<urd::sequence<urd::Store<urd::sequence<urd::index<runir::kr::policy::RuleVariant>>, urd::flat>>, urd::flat> memory_transitions;
@@ -47,15 +45,13 @@ struct data<runir::kr::policy::Module>
     data() = default;
 
     data(urd::index<runir::kr::policy::ModuleSymbol> symbol_,
-         urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::description_logic::ConceptTag>>>, urd::flat> concept_arguments_,
-         urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::description_logic::RoleTag>>>, urd::flat> role_arguments_,
-         urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::description_logic::BooleanTag>>>, urd::flat> boolean_arguments_,
-         urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::description_logic::NumericalTag>>>, urd::flat> numerical_arguments_,
-         urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Register<runir::kr::description_logic::ConceptTag>>>, urd::flat> concept_registers_,
-         urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Register<runir::kr::description_logic::RoleTag>>>, urd::flat> role_registers_,
+         urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>>>, urd::flat> relation_arguments_,
+         urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::features::BooleanTag>>>, urd::flat> boolean_arguments_,
+         urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::features::NumericalTag>>>, urd::flat> numerical_arguments_,
+         urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Register>>, urd::flat> registers_,
          urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>>, urd::flat> relation_features_,
-         urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::description_logic::BooleanTag>>>, urd::flat> boolean_features_,
-         urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::description_logic::NumericalTag>>>, urd::flat> numerical_features_,
+         urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>>, urd::flat> boolean_features_,
+         urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>>, urd::flat> numerical_features_,
          urd::index<runir::kr::policy::MemoryState> entry_memory_state_,
          urd::Store<urd::sequence<urd::index<runir::kr::policy::MemoryState>>, urd::flat> memory_states_,
          urd::Store<urd::sequence<urd::Store<urd::sequence<urd::index<runir::kr::policy::RuleVariant>>, urd::flat>>, urd::flat>
@@ -65,12 +61,10 @@ struct data<runir::kr::policy::Module>
          urd::Store<urd::sequence<urd::data<runir::kr::policy::ResetPair>>, urd::flat> reset_pairs_) :
         index(),
         symbol(symbol_),
-        concept_arguments(std::move(concept_arguments_)),
-        role_arguments(std::move(role_arguments_)),
+        relation_arguments(std::move(relation_arguments_)),
         boolean_arguments(std::move(boolean_arguments_)),
         numerical_arguments(std::move(numerical_arguments_)),
-        concept_registers(std::move(concept_registers_)),
-        role_registers(std::move(role_registers_)),
+        registers(std::move(registers_)),
         relation_features(std::move(relation_features_)),
         boolean_features(std::move(boolean_features_)),
         numerical_features(std::move(numerical_features_)),
@@ -92,12 +86,10 @@ struct data<runir::kr::policy::Module>
     static constexpr auto fields() noexcept
     {
         return urd::Fields<urd::field<"symbol", &data::symbol>,
-                           urd::field<"concept_arguments", &data::concept_arguments>,
-                           urd::field<"role_arguments", &data::role_arguments>,
+                           urd::field<"relation_arguments", &data::relation_arguments>,
                            urd::field<"boolean_arguments", &data::boolean_arguments>,
                            urd::field<"numerical_arguments", &data::numerical_arguments>,
-                           urd::field<"concept_registers", &data::concept_registers>,
-                           urd::field<"role_registers", &data::role_registers>,
+                           urd::field<"registers", &data::registers>,
                            urd::field<"relation_features", &data::relation_features>,
                            urd::field<"boolean_features", &data::boolean_features>,
                            urd::field<"numerical_features", &data::numerical_features>,

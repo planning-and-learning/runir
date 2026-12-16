@@ -32,13 +32,13 @@ template<tyr::TaskKind Kind, runir::kr::features::FeatureTag FeatureTag, runir::
 bool is_compatible_with(urd::index_view<runir::kr::policy::ConcreteCondition<FeatureTag, ObservationTag>, C> condition, Context& context)
 {
     const auto value = runir::kr::features::value(runir::kr::features::evaluate<Kind>(condition.feature(), context));
-    if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::BooleanTag> && std::same_as<ObservationTag, runir::kr::policy::Positive>)
+    if constexpr (std::same_as<FeatureTag, runir::kr::features::BooleanTag> && std::same_as<ObservationTag, runir::kr::policy::Positive>)
         return value;
-    else if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::BooleanTag> && std::same_as<ObservationTag, runir::kr::policy::Negative>)
+    else if constexpr (std::same_as<FeatureTag, runir::kr::features::BooleanTag> && std::same_as<ObservationTag, runir::kr::policy::Negative>)
         return !value;
-    else if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::NumericalTag> && std::same_as<ObservationTag, runir::kr::policy::EqualZero>)
+    else if constexpr (std::same_as<FeatureTag, runir::kr::features::NumericalTag> && std::same_as<ObservationTag, runir::kr::policy::EqualZero>)
         return value == 0;
-    else if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::NumericalTag> && std::same_as<ObservationTag, runir::kr::policy::GreaterZero>)
+    else if constexpr (std::same_as<FeatureTag, runir::kr::features::NumericalTag> && std::same_as<ObservationTag, runir::kr::policy::GreaterZero>)
         return value > 0;
 }
 
@@ -47,15 +47,15 @@ bool is_compatible_with(urd::index_view<runir::kr::policy::ConcreteCondition<Fea
 template<runir::kr::features::FeatureTag FeatureTag, runir::kr::policy::EffectObservationTag<FeatureTag> ObservationTag, typename Value, std::invocable Source>
 bool effect_holds(const Value& target, const Source& source)
 {
-    if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::BooleanTag> && std::same_as<ObservationTag, runir::kr::policy::Positive>)
+    if constexpr (std::same_as<FeatureTag, runir::kr::features::BooleanTag> && std::same_as<ObservationTag, runir::kr::policy::Positive>)
         return target;
-    else if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::BooleanTag> && std::same_as<ObservationTag, runir::kr::policy::Negative>)
+    else if constexpr (std::same_as<FeatureTag, runir::kr::features::BooleanTag> && std::same_as<ObservationTag, runir::kr::policy::Negative>)
         return !target;
     else if constexpr (std::same_as<ObservationTag, runir::kr::policy::Unchanged>)
         return source() == target;
-    else if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::NumericalTag> && std::same_as<ObservationTag, runir::kr::policy::Increases>)
+    else if constexpr (std::same_as<FeatureTag, runir::kr::features::NumericalTag> && std::same_as<ObservationTag, runir::kr::policy::Increases>)
         return target > source();
-    else if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::NumericalTag> && std::same_as<ObservationTag, runir::kr::policy::Decreases>)
+    else if constexpr (std::same_as<FeatureTag, runir::kr::features::NumericalTag> && std::same_as<ObservationTag, runir::kr::policy::Decreases>)
         return target < source();
 }
 
@@ -81,7 +81,7 @@ bool call_effects_hold(urd::index_view<runir::kr::policy::Rule<runir::kr::policy
                 urd::index_view<runir::kr::policy::ConcreteEffect<FeatureTag, ObservationTag>, EC> concrete)
             {
                 const auto target = runir::kr::features::value(runir::kr::features::evaluate<Kind>(concrete.feature(), context));
-                const auto position = std::same_as<FeatureTag, runir::kr::description_logic::BooleanTag> ? boolean_position++ : numerical_position++;
+                const auto position = std::same_as<FeatureTag, runir::kr::features::BooleanTag> ? boolean_position++ : numerical_position++;
                 return effect_holds<FeatureTag, ObservationTag>(
                     target,
                     [&] { return values.template arguments<FeatureTag>()[static_cast<std::ptrdiff_t>(position)].value(); });

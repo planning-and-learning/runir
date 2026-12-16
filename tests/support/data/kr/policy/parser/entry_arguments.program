@@ -2,7 +2,7 @@
     (:entry root)
     (:module
         (:symbol root)
-        (:arguments (:concept input))
+        (:arguments (:relation input 1))
         (:registers)
         (:entry m0)
         (:memory m0)

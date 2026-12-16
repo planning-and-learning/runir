@@ -24,7 +24,7 @@ public:
 
     /// Its slot in a DL evaluation's input values: its feature's index.
     [[nodiscard]] runir::kr::description_logic::InputIdentifier<Category> slot() const
-    { return self().template member<&urd::record_of<V>::feature>(); }
+    { return runir::kr::description_logic::InputIdentifier<Category>(self().template member<&urd::record_of<V>::feature>().value); }
 };
 }  // namespace urd
 

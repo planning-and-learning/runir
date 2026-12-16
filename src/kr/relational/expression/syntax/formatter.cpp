@@ -3,7 +3,6 @@
 
 #include "runir/kr/relational/expression/syntax/formatter.hpp"
 
-#include "runir/kr/propositional/declarations.hpp"
 #include "runir/kr/relational/expression/declarations_instantiations.hpp"
 #include "runir/kr/relational/expression/syntax/repository.hpp"
 
@@ -23,8 +22,8 @@ namespace expression = runir::kr::relational::expression;
 // The writers of the repository's builders and their views, and the comparisons and hashes of the builders
 // (urd::out_of_line: runir/kr/relational/expression/declarations.hpp).
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
-static_assert(boost::mp11::mp_size<urd::out_of_line<expression::Repository>::kinds>::value == 21);
-URD_OUT_OF_LINE_KINDS(expression::Repository, 0, 21)
+static_assert(boost::mp11::mp_size<urd::out_of_line<expression::Repository>::kinds>::value == 20);
+URD_OUT_OF_LINE_KINDS(expression::Repository, 0, 20)
 
 fmt::format_context::iterator fmt::formatter<urd::index_view<expression::QueryColumn, expression::Repository>>::format(
     const urd::index_view<expression::QueryColumn, expression::Repository>& value,
@@ -56,7 +55,7 @@ fmt::format_context::iterator fmt::formatter<urd::index_view<expression::Query<T
         else if constexpr (expression::is_atomic_goal_tag_v<Tag>)
             return write(Tag::keyword,
                          fmt::format("{:?}", value.predicate().name().view()),
-                         value.polarity() ? runir::kr::propositional::TrueTag::keyword : runir::kr::propositional::FalseTag::keyword,
+                         runir::kr::features::truth_value_keyword(value.polarity()),
                          columns(value.columns()));
         else if constexpr (expression::QueryInputTag<Tag>)
         {
@@ -64,12 +63,7 @@ fmt::format_context::iterator fmt::formatter<urd::index_view<expression::Query<T
             const auto* print = expression::scoped_input_printer<Tag>::active();
             const auto feature = value.template member<&urd::data<expression::Query<Tag>>::feature>();
             const auto input = print ? (*print)(feature) : fmt::format("(input {})", feature.value);
-            if constexpr (std::same_as<Tag, expression::QueryConceptTag> || std::same_as<Tag, expression::QueryNumericalTag>)
-                return write(Tag::keyword, *value.columns().begin(), input);
-            else if constexpr (std::same_as<Tag, expression::QueryRoleTag>)
-                return write(Tag::keyword, columns(value.columns()), input);
-            else
-                return write(Tag::keyword, input);
+            return write(Tag::keyword, columns(value.columns()), input);
         }
         else if constexpr (std::same_as<Tag, expression::QueryProjectTag> || std::same_as<Tag, expression::QueryRenameTag>)
             return write(Tag::keyword, columns(value.columns()), value.operand());
@@ -97,10 +91,9 @@ template struct fmt::formatter<urd::index_view<expression::Query<expression::Ato
 template struct fmt::formatter<urd::index_view<expression::Query<expression::AtomicGoalTag<tyr::formalism::StaticTag>>, expression::Repository>>;
 template struct fmt::formatter<urd::index_view<expression::Query<expression::AtomicGoalTag<tyr::formalism::FluentTag>>, expression::Repository>>;
 template struct fmt::formatter<urd::index_view<expression::Query<expression::AtomicGoalTag<tyr::formalism::DerivedTag>>, expression::Repository>>;
-template struct fmt::formatter<urd::index_view<expression::Query<expression::QueryConceptTag>, expression::Repository>>;
-template struct fmt::formatter<urd::index_view<expression::Query<expression::QueryRoleTag>, expression::Repository>>;
-template struct fmt::formatter<urd::index_view<expression::Query<expression::QueryBooleanTag>, expression::Repository>>;
-template struct fmt::formatter<urd::index_view<expression::Query<expression::QueryNumericalTag>, expression::Repository>>;
+template struct fmt::formatter<urd::index_view<expression::Query<expression::InputTag<runir::kr::features::RelationTag>>, expression::Repository>>;
+template struct fmt::formatter<urd::index_view<expression::Query<expression::InputTag<runir::kr::features::BooleanTag>>, expression::Repository>>;
+template struct fmt::formatter<urd::index_view<expression::Query<expression::InputTag<runir::kr::features::NumericalTag>>, expression::Repository>>;
 template struct fmt::formatter<urd::index_view<expression::Query<expression::QueryJoinTag>, expression::Repository>>;
 template struct fmt::formatter<urd::index_view<expression::Query<expression::QueryProjectTag>, expression::Repository>>;
 template struct fmt::formatter<urd::index_view<expression::Query<expression::QueryRenameTag>, expression::Repository>>;

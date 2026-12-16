@@ -249,11 +249,10 @@ def test_runir_and_tyr_share_dictionary_references(ground_gripper_search_context
             "caller": None,
         }
     ]
-    assert dictionaries.table(semantics.RegisterValues) == [{"concept_values": [], "role_values": []}]
+    assert dictionaries.table(semantics.RegisterValues) == [{"values": []}]
     assert dictionaries.table(semantics.CallArguments) == [
         {
-            "concept_arguments": [],
-            "role_arguments": [],
+            "relation_arguments": [],
             "boolean_arguments": [],
             "numerical_arguments": [],
         }

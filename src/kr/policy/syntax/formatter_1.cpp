@@ -26,9 +26,9 @@
 #include <yggdrasil/formatting/cista_formatters.hpp>
 
 // The writers of runir::kr::policy::Repository's builders and their views, and the comparisons and hashes of the builders,
-// of its kinds 16 to 32 of 32 (urd::out_of_line: runir/kr/policy/declarations.hpp), split over two sources so that no
+// of its kinds 16 to 30 of 30 (urd::out_of_line: runir/kr/policy/declarations.hpp), split over two sources so that no
 // one source writes them all (brokkr's template rule T5).
 // The number of the repository's kinds, which the two halves cover.
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
-static_assert(boost::mp11::mp_size<urd::out_of_line<runir::kr::policy::Repository>::kinds>::value == 32);
-URD_OUT_OF_LINE_KINDS(runir::kr::policy::Repository, 16, 32)
+static_assert(boost::mp11::mp_size<urd::out_of_line<runir::kr::policy::Repository>::kinds>::value == 30);
+URD_OUT_OF_LINE_KINDS(runir::kr::policy::Repository, 16, 30)

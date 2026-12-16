@@ -15,7 +15,7 @@ namespace runir::kr::propositional::adaptors
 {
 
 /// The categories a propositional feature has: Boolean.
-using Categories = boost::mp11::mp_list<runir::kr::description_logic::BooleanTag>;
+using Categories = boost::mp11::mp_list<runir::kr::features::BooleanTag>;
 
 template<typename Category>
 concept PropositionalCategory = boost::mp11::mp_contains<Categories, Category>::value;

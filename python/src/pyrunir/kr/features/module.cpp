@@ -7,6 +7,8 @@
 #include "pyrunir/module.hpp"
 
 #include <boost/mp11/algorithm.hpp>
+#include <memory>
+#include <nanobind/stl/shared_ptr.h>
 #include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/description_logic/semantics/denotation_repository.hpp>
@@ -104,6 +106,13 @@ void bind_module_definitions(nb::module_& m)
 {
     using namespace nb::literals;
     using FeaturesRepository = runir::kr::features::Repository;
+    // The identifier of an input of every language: the index of the feature bound to it.
+    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, FeatureCategories>>(
+        [&]<typename Category>(boost::mp11::mp_identity<Category> /*category*/) { urd::python::bind_index<InputSlot<Category>>(m); });
+    // A module's register and call argument positions.
+    urd::python::bind_index<RegisterSlot>(m);
+    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, FeatureCategories>>(
+        [&]<typename Category>(boost::mp11::mp_identity<Category> /*category*/) { urd::python::bind_index<ArgumentSlot<Category>>(m); });
     // The features over every language repository, each built by it over the planning repository.
     nb::class_<FeaturesRepository>(m, "Repository")
         .def(nb::new_([](const tyr::formalism::PlanningDomain& planning_domain) { return std::make_shared<FeaturesRepository>(planning_domain.repository()); }),
@@ -140,7 +149,7 @@ void bind_module_definitions(nb::module_& m)
     bind_state_context<tyr::GroundTag>(m, "GroundStateContext");
     bind_state_context<tyr::LiftedTag>(m, "LiftedStateContext");
 
-    auto repository = nb::borrow<RepositoryBinding>(nb::type<runir::kr::policy::Repository>());
+    auto repository = nb::borrow<RepositoryBinding>(nb::type<runir::kr::features::Repository>());
     boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, FeatureCategories>>(
         [&]<typename Category>(boost::mp11::mp_identity<Category> /*category*/)
         {

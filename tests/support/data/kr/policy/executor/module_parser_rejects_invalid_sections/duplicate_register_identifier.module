@@ -2,8 +2,8 @@
     (:symbol entry)
     (:arguments)
     (:registers
-        (:concept r0)
-        (:concept r0)
+        (:relation r0 1)
+        (:relation r0 1)
     )
     (:entry m0)
     (:memory m0)

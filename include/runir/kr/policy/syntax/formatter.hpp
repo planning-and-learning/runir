@@ -103,7 +103,7 @@ struct ArgumentNames
 };
 }  // namespace runir::kr::policy
 
-/// An x-condition or x-effect: (operation (:argument name) (:concept c)), or (:register (:concept r)) for its object.
+/// An x-condition or x-effect: (operation (:argument name) (:relation c)), or (:register r) for its object.
 template<typename X>
 struct fmt::formatter<std::pair<urd::index_view<X, runir::kr::policy::Repository>,
                                 runir::kr::policy::ArgumentNames<runir::kr::policy::RuleView<runir::kr::policy::CruleTag>>>> :

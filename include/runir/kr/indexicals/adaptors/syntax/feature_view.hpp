@@ -56,15 +56,10 @@ void for_each_bound_feature(urd::index_view<ConcreteFeature<Category>, C> /*feat
 {
 }
 
-/// The arity of an indexical relation feature: its register's or argument's (a concept's 1, a role's 2).
+/// The arity of an indexical relation feature: its register's or argument's, as declared.
 template<typename C>
 std::size_t arity(const urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, C>& view)
-{
-    return std::visit(
-        []<typename Reference>(Reference) -> std::size_t
-        { return std::same_as<category_of_t<urd::view_kind_t<Reference>>, runir::kr::description_logic::ConceptTag> ? 1 : 2; },
-        view.reference());
-}
+{ return std::visit([](auto reference) { return std::size_t(reference.arity()); }, view.reference()); }
 
 }  // namespace runir::kr::indexicals::adaptors
 

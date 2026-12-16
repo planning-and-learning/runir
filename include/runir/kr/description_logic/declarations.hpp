@@ -6,6 +6,7 @@
 
 #include "runir/kr/declarations.hpp"
 #include "runir/kr/description_logic/categories.hpp"
+#include "runir/kr/features/categories.hpp"
 
 #include <boost/mp11.hpp>
 #include <concepts>
@@ -240,16 +241,6 @@ struct RoleUnionSyntaxTag
     static constexpr auto keyword = "r_or";
 };
 
-struct ConceptRegisterSyntaxTag
-{
-    static constexpr auto keyword = "c_register";
-};
-
-struct RoleRegisterSyntaxTag
-{
-    static constexpr auto keyword = "r_register";
-};
-
 template<typename T>
 struct IsAtomicStateTag : std::false_type
 {
@@ -302,51 +293,6 @@ struct Input
     static constexpr std::string_view name = urd::joined_name<"Input", Category::name>;
     using storage = urd::interned;
 };
-
-/**
- * The surface syntax of registers and call arguments, which the parser binds to inputs.
- */
-
-struct RegisterSyntaxTag
-{
-    static constexpr auto name = "Register";
-};
-
-template<ValueCategoryTag Category>
-struct ArgumentSyntaxTag
-{
-    static constexpr std::string_view name = urd::joined_name<"Argument", Category::name>;
-    static constexpr auto keyword = []
-    {
-        if constexpr (std::same_as<Category, ConceptTag>)
-            return "c_argument";
-        else if constexpr (std::same_as<Category, RoleTag>)
-            return "r_argument";
-        else if constexpr (std::same_as<Category, BooleanTag>)
-            return "b_argument";
-        else
-            return "n_argument";
-    }();
-};
-
-/// Register and argument positions, which register values and call arguments are indexed by.
-template<ConceptOrRoleTag Category>
-struct RegisterSlot
-{
-    static constexpr std::string_view name = urd::joined_name<"RegisterSlot", Category::name>;
-};
-
-template<ValueCategoryTag Category>
-struct ArgumentSlot
-{
-    static constexpr std::string_view name = urd::joined_name<"ArgumentSlot", Category::name>;
-};
-
-template<ConceptOrRoleTag Category>
-using RegisterIdentifier = urd::index<RegisterSlot<Category>>;
-
-template<ValueCategoryTag Category>
-using ArgumentIdentifier = urd::index<ArgumentSlot<Category>>;
 
 using BaseConceptConstructorTags = boost::mp11::mp_list<BotTag,
                                                         TopTag,
@@ -462,10 +408,9 @@ concept RoleUnaryTag =
 /**
  * Constructor records
  *
- * The semantic constructors and the two grammar forms share one set of records, Concept/Role<Family,
- * Tag>. A family names, as members, the constructor tags of each category (Tags<Category>) and how a record stores its
- * operands: Operand<Category> for a concept or role operand. SemanticFamily is below; GrammarFamily and CnfGrammarFamily are
- * declared with their non-terminals (syntax/grammar/declarations.hpp, syntax/cnf_grammar/declarations.hpp).
+ * Concept/Role<Family, Tag>. A family names, as members, the constructor tags of each category (Tags<Category>) and how
+ * a record stores its operands: Operand<Category> for a concept or role operand. SemanticFamily, below, is the only
+ * family since the generation grammars were removed.
  */
 
 /// Tag is a constructor of Category in Family.
@@ -569,31 +514,13 @@ template<CategoryTag Category>
 using InputView = urd::index_view<Input<Category>, Repository>;
 }
 
-/// Input, register and argument identifiers are positions, not references to stored records: a view reads them as they are.
+/// Input identifiers are positions, not references to stored records: a view reads them as they are.
 template<runir::kr::description_logic::CategoryTag Category>
 struct urd::resolution<urd::index<runir::kr::description_logic::InputSlot<Category>>> : urd::resolution<std::size_t>
 {
     template<typename C>
     static const urd::index<runir::kr::description_logic::InputSlot<Category>>& of(const urd::index<runir::kr::description_logic::InputSlot<Category>>& at,
                                                                     const C& /*context*/) noexcept
-    { return at; }  // NOLINT(bugprone-return-const-ref-from-parameter): the member lives in the record
-};
-
-template<runir::kr::description_logic::ConceptOrRoleTag Category>
-struct urd::resolution<urd::index<runir::kr::description_logic::RegisterSlot<Category>>> : urd::resolution<std::size_t>
-{
-    template<typename C>
-    static const urd::index<runir::kr::description_logic::RegisterSlot<Category>>& of(const urd::index<runir::kr::description_logic::RegisterSlot<Category>>& at,
-                                                                       const C& /*context*/) noexcept
-    { return at; }  // NOLINT(bugprone-return-const-ref-from-parameter): the member lives in the record
-};
-
-template<runir::kr::description_logic::ValueCategoryTag Category>
-struct urd::resolution<urd::index<runir::kr::description_logic::ArgumentSlot<Category>>> : urd::resolution<std::size_t>
-{
-    template<typename C>
-    static const urd::index<runir::kr::description_logic::ArgumentSlot<Category>>& of(const urd::index<runir::kr::description_logic::ArgumentSlot<Category>>& at,
-                                                                       const C& /*context*/) noexcept
     { return at; }  // NOLINT(bugprone-return-const-ref-from-parameter): the member lives in the record
 };
 

@@ -18,7 +18,7 @@ namespace runir::kr::measures::adaptors
 {
 
 /// The categories a measure produces: a Boolean (b_nonempty) and a numerical (n_count).
-using Categories = boost::mp11::mp_list<runir::kr::description_logic::BooleanTag, runir::kr::description_logic::NumericalTag>;
+using Categories = boost::mp11::mp_list<runir::kr::features::BooleanTag, runir::kr::features::NumericalTag>;
 
 template<typename Category>
 concept MeasureCategory = boost::mp11::mp_contains<Categories, Category>::value;
@@ -34,7 +34,7 @@ struct ConcreteFeature
 
 /// The measure a feature of Category is: NonemptyTag or CountTag (its keyword).
 template<MeasureCategory Category>
-using MeasureTagOf = std::conditional_t<std::same_as<Category, runir::kr::description_logic::BooleanTag>, NonemptyTag, CountTag>;
+using MeasureTagOf = std::conditional_t<std::same_as<Category, runir::kr::features::BooleanTag>, NonemptyTag, CountTag>;
 
 /// The records measure features refer to besides themselves, in the hub: none (their measures are the measures repository's).
 using RecordTypes = boost::mp11::mp_list<>;

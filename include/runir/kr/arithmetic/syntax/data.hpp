@@ -10,6 +10,8 @@
 #include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/core/config.hpp>
 
+#include <utility>
+
 namespace urd
 {
 
@@ -20,6 +22,8 @@ struct data<runir::kr::arithmetic::Constant>
     ygg::uint_t value = 0;
 
     data() = default;
+
+    explicit data(ygg::uint_t value_) : index(), value(std::move(value_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -38,9 +42,11 @@ template<>
 struct data<runir::kr::arithmetic::Input>
 {
     urd::key<runir::kr::arithmetic::Input> index;
-    runir::kr::features::InputIdentifier<runir::kr::description_logic::NumericalTag> feature;
+    runir::kr::features::InputIdentifier<runir::kr::features::NumericalTag> feature;
 
     data() = default;
+
+    explicit data(runir::kr::features::InputIdentifier<runir::kr::features::NumericalTag> feature_) : index(), feature(std::move(feature_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -64,6 +70,8 @@ struct data<runir::kr::arithmetic::BinaryOperator<O>>
     runir::kr::arithmetic::Term right_operand {};
 
     data() = default;
+
+    data(O operation_, runir::kr::arithmetic::Term left_operand_, runir::kr::arithmetic::Term right_operand_) : index(), operation(std::move(operation_)), left_operand(std::move(left_operand_)), right_operand(std::move(right_operand_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

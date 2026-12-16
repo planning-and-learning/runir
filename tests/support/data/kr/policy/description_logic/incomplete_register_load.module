@@ -1,7 +1,7 @@
 (:module
         (:symbol load)
         (:arguments)
-        (:registers (:concept r0))
+        (:registers (:relation r0 1))
         (:entry m0)
         (:memory m0 m1)
         (:features
@@ -11,7 +11,7 @@
             )
             (:numerical
                 (:symbol n)
-                (:expression (n_count (c_register r0)))
+                (:expression (n_count (register r0)))
             )
         )
         (:rules
@@ -34,7 +34,7 @@
                     (:load
                         (:conditions)
                         (:relation B)
-                        (:register (:concept r0))
+                        (:register r0)
                     )
                 )
             )

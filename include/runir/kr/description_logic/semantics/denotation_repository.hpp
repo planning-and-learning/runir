@@ -57,8 +57,8 @@ class DenotationRepository :
 
 public:
     /// The kinds its symbol part holds: every kind but its concept and role denotations, which its pools hold.
-    using SymbolKinds = boost::mp11::mp_list<Denotation<BooleanTag>, Denotation<NumericalTag>, RegisterValues, CallArguments>;
-    using Symbols = ygg::formalism::SymbolStores<false, Denotation<BooleanTag>, Denotation<NumericalTag>, RegisterValues, CallArguments>;
+    using SymbolKinds = boost::mp11::mp_list<Denotation<runir::kr::features::BooleanTag>, Denotation<runir::kr::features::NumericalTag>, RegisterValues, CallArguments>;
+    using Symbols = ygg::formalism::SymbolStores<false, Denotation<runir::kr::features::BooleanTag>, Denotation<runir::kr::features::NumericalTag>, RegisterValues, CallArguments>;
 
     /// The kinds of record it holds.
     using SymbolTypes = DenotationRecordTypes;

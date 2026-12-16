@@ -53,6 +53,27 @@ constexpr ygg::uint_t apply(ArithmeticOperatorKind operation, ygg::uint_t lhs, y
     throw std::logic_error("arithmetic::apply: an unknown operation.");
 }
 
+/// A comparison of two numbers.
+constexpr bool apply(ComparisonOperatorKind operation, ygg::uint_t lhs, ygg::uint_t rhs)
+{
+    switch (operation)
+    {
+        case ComparisonOperatorKind::Eq:
+            return lhs == rhs;
+        case ComparisonOperatorKind::Ne:
+            return lhs != rhs;
+        case ComparisonOperatorKind::Lt:
+            return lhs < rhs;
+        case ComparisonOperatorKind::Le:
+            return lhs <= rhs;
+        case ComparisonOperatorKind::Gt:
+            return lhs > rhs;
+        case ComparisonOperatorKind::Ge:
+            return lhs >= rhs;
+    }
+    throw std::logic_error("arithmetic::apply: an unknown comparison.");
+}
+
 }  // namespace runir::kr::arithmetic
 
 #endif

@@ -29,8 +29,8 @@ template<typename Repository, typename... Ts>
 consteval bool indexed_data_views(boost::mp11::mp_list<Ts...>)
 { return (IndexedDataView<Ts, Repository> && ...); }
 
-using RegisterTypes = boost::mp11::mp_list<kr::indexicals::Register<kr::description_logic::ConceptTag>, kr::indexicals::Register<kr::description_logic::RoleTag>>;
-using RegisterIdentifierTypes = boost::mp11::mp_list<kr::description_logic::RegisterIdentifier<kr::description_logic::ConceptTag>, kr::description_logic::RegisterIdentifier<kr::description_logic::RoleTag>>;
+using RegisterTypes = boost::mp11::mp_list<kr::indexicals::Register>;
+using RegisterIdentifierTypes = boost::mp11::mp_list<kr::features::RegisterIdentifier>;
 
 template<typename... Ts>
 consteval bool identifiers(boost::mp11::mp_list<Ts...>)
@@ -41,14 +41,15 @@ static_assert(identifiers(RegisterIdentifierTypes {}));
 
 }  // namespace
 
-TEST(RunirKrIndexicalsRegister, ExposesNameAndUnboundedIdentifier)
+TEST(RunirKrIndexicalsRegister, ExposesNameArityAndUnboundedIdentifier)
 {
     auto planning_repository = std::make_shared<tyr::formalism::Repository>();
     auto repository = std::make_shared<kr::policy::Repository>(planning_repository);
-    auto data = urd::data<kr::indexicals::Register<kr::description_logic::RoleTag>>(std::string("target"), kr::description_logic::RegisterIdentifier<kr::description_logic::RoleTag>(1024));
+    auto data = urd::data<kr::indexicals::Register>(std::string("target"), 2, kr::features::RegisterIdentifier(1024));
     const auto reg = repository->insert(data).first;
 
     EXPECT_EQ(reg.name(), "target");
-    EXPECT_EQ(reg.identifier(), kr::description_logic::RegisterIdentifier<kr::description_logic::RoleTag>(1024));
+    EXPECT_EQ(reg.arity(), 2);
+    EXPECT_EQ(reg.identifier(), kr::features::RegisterIdentifier(1024));
 }
 }

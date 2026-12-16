@@ -20,7 +20,7 @@ Session
        print(point, *session.alternatives(point), sep="\n  ")
    contrast = session.contrast(rule)
    print(contrast)
-   feature = session.feature('(b_nonempty (c_and (c_register dest) (c_atomic_state "cellspace")))')
+   feature = session.feature('(b_nonempty (c_and (register dest) (c_atomic_state "cellspace")))')
    print(session.separation(feature, contrast))
    print(session.try_load(rule))
 

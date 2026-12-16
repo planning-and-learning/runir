@@ -31,9 +31,9 @@ namespace urd
 {
 
 template<typename C>
-struct builder<runir::kr::description_logic::semantics::Denotation<runir::kr::description_logic::BooleanTag>, C>
+struct builder<runir::kr::description_logic::semantics::Denotation<runir::kr::features::BooleanTag>, C>
 {
-    urd::key<runir::kr::description_logic::semantics::Denotation<runir::kr::description_logic::BooleanTag>> index;
+    urd::key<runir::kr::description_logic::semantics::Denotation<runir::kr::features::BooleanTag>> index;
     bool value {};
 
     void initialize(bool value_) noexcept
@@ -51,9 +51,9 @@ struct builder<runir::kr::description_logic::semantics::Denotation<runir::kr::de
 };
 
 template<typename C>
-struct builder<runir::kr::description_logic::semantics::Denotation<runir::kr::description_logic::NumericalTag>, C>
+struct builder<runir::kr::description_logic::semantics::Denotation<runir::kr::features::NumericalTag>, C>
 {
-    urd::key<runir::kr::description_logic::semantics::Denotation<runir::kr::description_logic::NumericalTag>> index;
+    urd::key<runir::kr::description_logic::semantics::Denotation<runir::kr::features::NumericalTag>> index;
     ygg::uint_t value {};
 
     void initialize(ygg::uint_t value_) noexcept

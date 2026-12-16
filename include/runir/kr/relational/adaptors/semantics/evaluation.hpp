@@ -111,7 +111,7 @@ struct Plan
 struct NumericalSlot
 {
     std::uint64_t epoch = 0;
-    urd::index<runir::kr::description_logic::semantics::Denotation<runir::kr::description_logic::NumericalTag>> value {};
+    urd::index<runir::kr::description_logic::semantics::Denotation<runir::kr::features::NumericalTag>> value {};
     bool exact = false;
     bool changed = false;
 };
@@ -200,7 +200,7 @@ public:
         return *it->second;
     }
 
-    NumericalSlot& numerical(urd::index<ConcreteFeature<runir::kr::description_logic::NumericalTag>> feature)
+    NumericalSlot& numerical(urd::index<ConcreteFeature<runir::kr::features::NumericalTag>> feature)
     {
         if (feature.value >= m_numericals.size())
             m_numericals.resize(feature.value + 1);
@@ -339,12 +339,12 @@ public:
         const auto consecutive_leaf = consecutive(leaf);
         const auto fill = [&](ygg::FreeScratchRelation& rows)
         {
-            if constexpr (std::same_as<Category, runir::kr::description_logic::BooleanTag>)
+            if constexpr (std::same_as<Category, runir::kr::features::BooleanTag>)
             {
                 if (runir::kr::features::value(value))
                     rows.insert(std::span<const ygg::Value> {});
             }
-            else if constexpr (std::same_as<Category, runir::kr::description_logic::NumericalTag>)
+            else if constexpr (std::same_as<Category, runir::kr::features::NumericalTag>)
             {
                 const auto encoded = std::array { ygg::encode_value(runir::kr::features::value(value)) };
                 rows.insert(std::span<const ygg::Value>(encoded));
@@ -414,7 +414,7 @@ bool inputs_bound(urd::index_view<ConcreteFeature<Category>, C> feature, Context
     auto& state = language_context.state();
     if (state.plan(feature.query()).epoch != state.epoch)
         return false;
-    if constexpr (std::same_as<Category, runir::kr::description_logic::NumericalTag>)
+    if constexpr (std::same_as<Category, runir::kr::features::NumericalTag>)
         return state.numerical(feature.index()).epoch == state.epoch;
     else
         return true;
@@ -432,13 +432,13 @@ void bind_inputs(urd::index_view<ConcreteFeature<Category>, C> feature, const ru
             enter_leaf<Kind>(language_context.state().leaf(id), feature.context(), values, language_context);
         language_context.state().evaluate(plan);
     }
-    if constexpr (std::same_as<Category, runir::kr::description_logic::NumericalTag>)
+    if constexpr (std::same_as<Category, runir::kr::features::NumericalTag>)
     {
         auto& state = language_context.state();
         auto& slot = state.numerical(feature.index());
         if (slot.epoch == state.epoch)
             return;
-        using Denotation = runir::kr::description_logic::semantics::Denotation<runir::kr::description_logic::NumericalTag>;
+        using Denotation = runir::kr::description_logic::semantics::Denotation<runir::kr::features::NumericalTag>;
         auto& builder = language_context.builder();
         auto result = builder.template builder<Denotation>(runir::kr::relational::least_value(plan.evaluator.result()));
         const auto value = language_context.repository().insert(*result, builder.records()).first.index();
@@ -572,10 +572,10 @@ extern template bool inputs_bound<tyr::GroundTag, runir::kr::features::RelationT
 extern template void bind_inputs<tyr::GroundTag, runir::kr::features::RelationTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>, const runir::kr::features::BoundValues&, Context<tyr::GroundTag>&);
 extern template runir::kr::features::Value<runir::kr::features::RelationTag> evaluate<tyr::GroundTag, runir::kr::features::RelationTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>, const Context<tyr::GroundTag>&);
 extern template std::optional<runir::kr::features::Change<runir::kr::features::RelationTag>> change<tyr::GroundTag, runir::kr::features::RelationTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>, const Context<tyr::GroundTag>&);
-extern template bool inputs_bound<tyr::GroundTag, runir::kr::description_logic::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::NumericalTag>, runir::kr::features::Repository>, Context<tyr::GroundTag>&);
-extern template void bind_inputs<tyr::GroundTag, runir::kr::description_logic::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::NumericalTag>, runir::kr::features::Repository>, const runir::kr::features::BoundValues&, Context<tyr::GroundTag>&);
-extern template runir::kr::features::Value<runir::kr::description_logic::NumericalTag> evaluate<tyr::GroundTag, runir::kr::description_logic::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::NumericalTag>, runir::kr::features::Repository>, const Context<tyr::GroundTag>&);
-extern template std::optional<runir::kr::features::Change<runir::kr::description_logic::NumericalTag>> change<tyr::GroundTag, runir::kr::description_logic::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::NumericalTag>, runir::kr::features::Repository>, const Context<tyr::GroundTag>&);
+extern template bool inputs_bound<tyr::GroundTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, Context<tyr::GroundTag>&);
+extern template void bind_inputs<tyr::GroundTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const runir::kr::features::BoundValues&, Context<tyr::GroundTag>&);
+extern template runir::kr::features::Value<runir::kr::features::NumericalTag> evaluate<tyr::GroundTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context<tyr::GroundTag>&);
+extern template std::optional<runir::kr::features::Change<runir::kr::features::NumericalTag>> change<tyr::GroundTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context<tyr::GroundTag>&);
 extern template void enter_leaf<tyr::GroundTag>(Leaf&, const runir::kr::features::Repository&, const runir::kr::features::BoundValues&, const Context<tyr::GroundTag>&);
 extern template class Context<tyr::GroundTag>;
 extern template class Evaluation<tyr::GroundTag, runir::kr::features::FullEvaluationTag>;
@@ -584,10 +584,10 @@ extern template bool inputs_bound<tyr::LiftedTag, runir::kr::features::RelationT
 extern template void bind_inputs<tyr::LiftedTag, runir::kr::features::RelationTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>, const runir::kr::features::BoundValues&, Context<tyr::LiftedTag>&);
 extern template runir::kr::features::Value<runir::kr::features::RelationTag> evaluate<tyr::LiftedTag, runir::kr::features::RelationTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>, const Context<tyr::LiftedTag>&);
 extern template std::optional<runir::kr::features::Change<runir::kr::features::RelationTag>> change<tyr::LiftedTag, runir::kr::features::RelationTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>, const Context<tyr::LiftedTag>&);
-extern template bool inputs_bound<tyr::LiftedTag, runir::kr::description_logic::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::NumericalTag>, runir::kr::features::Repository>, Context<tyr::LiftedTag>&);
-extern template void bind_inputs<tyr::LiftedTag, runir::kr::description_logic::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::NumericalTag>, runir::kr::features::Repository>, const runir::kr::features::BoundValues&, Context<tyr::LiftedTag>&);
-extern template runir::kr::features::Value<runir::kr::description_logic::NumericalTag> evaluate<tyr::LiftedTag, runir::kr::description_logic::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::NumericalTag>, runir::kr::features::Repository>, const Context<tyr::LiftedTag>&);
-extern template std::optional<runir::kr::features::Change<runir::kr::description_logic::NumericalTag>> change<tyr::LiftedTag, runir::kr::description_logic::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::description_logic::NumericalTag>, runir::kr::features::Repository>, const Context<tyr::LiftedTag>&);
+extern template bool inputs_bound<tyr::LiftedTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, Context<tyr::LiftedTag>&);
+extern template void bind_inputs<tyr::LiftedTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const runir::kr::features::BoundValues&, Context<tyr::LiftedTag>&);
+extern template runir::kr::features::Value<runir::kr::features::NumericalTag> evaluate<tyr::LiftedTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context<tyr::LiftedTag>&);
+extern template std::optional<runir::kr::features::Change<runir::kr::features::NumericalTag>> change<tyr::LiftedTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context<tyr::LiftedTag>&);
 extern template void enter_leaf<tyr::LiftedTag>(Leaf&, const runir::kr::features::Repository&, const runir::kr::features::BoundValues&, const Context<tyr::LiftedTag>&);
 extern template class Context<tyr::LiftedTag>;
 extern template class Evaluation<tyr::LiftedTag, runir::kr::features::FullEvaluationTag>;

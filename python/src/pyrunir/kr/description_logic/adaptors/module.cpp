@@ -24,12 +24,9 @@ namespace runir::kr::description_logic::adaptors
 void bind_module_definitions(nb::module_& m, runir::kr::features::RepositoryBinding& repository)
 {
     using runir::kr::features::Repository;
-    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, runir::kr::features::FeatureCategories>>(
-        [&]<typename Category>(boost::mp11::mp_identity<Category> /*category*/)
-        {
-            urd::python::bind_record<ConcreteFeature<Category>, Repository>(m);
-            ygg::bind_insert<ConcreteFeature<Category>>(repository);
-        });
+    // A DL feature is a relation: a concept (arity 1) or a role (arity 2).
+    urd::python::bind_record<ConcreteFeature<runir::kr::features::RelationTag>, Repository>(m);
+    ygg::bind_insert<ConcreteFeature<runir::kr::features::RelationTag>>(repository);
     bind_parser(m);
 }
 

@@ -13,10 +13,8 @@ from pyrunir.kr import features
 from pyrunir.kr import policy
 from pyrunir.kr.policy import parse_module
 
-BindingRule: TypeAlias = policy.RuleLoadConcept | policy.RuleLoadRole | policy.RuleChooseConcept | policy.RuleChooseRole
-BindingRuleData: TypeAlias = (
-    policy.RuleLoadConceptData | policy.RuleLoadRoleData | policy.RuleChooseConceptData | policy.RuleChooseRoleData
-)
+BindingRule: TypeAlias = policy.RuleLoad | policy.RuleChoose
+BindingRuleData: TypeAlias = policy.RuleLoadData | policy.RuleChooseData
 EffectIndex: TypeAlias = (
     policy.ConcreteEffectBooleanPositiveIndex
     | policy.ConcreteEffectBooleanNegativeIndex
@@ -25,12 +23,7 @@ EffectIndex: TypeAlias = (
     | policy.ConcreteEffectNumericalDecreasesIndex
     | policy.ConcreteEffectNumericalUnchangedIndex
 )
-RULE_TYPES = {
-    ("concept", "load"): policy.RuleLoadConcept,
-    ("role", "load"): policy.RuleLoadRole,
-    ("concept", "choose"): policy.RuleChooseConcept,
-    ("role", "choose"): policy.RuleChooseRole,
-}
+RULE_TYPES = {"load": policy.RuleLoad, "choose": policy.RuleChoose}
 
 
 def _set_common_fields(data: BindingRuleData, rule: BindingRule, effects: Sequence[EffectIndex] | None) -> None:
@@ -49,54 +42,40 @@ def _interns_to(
     order: Sequence[policy.OrderTermIndex] | None = None,
 ) -> bool:
     """Rebuild ``rule``'s data with ``effects`` and ``order`` and report whether it interns to ``rule``."""
-    if isinstance(rule, policy.RuleLoadConcept):
-        concept_load = policy.RuleLoadConceptData()
-        _set_common_fields(concept_load, rule, effects)
-        concept_load.feature = rule.feature().index()
-        concept_load.slot = rule.slot().index()
-        return repository.insert(concept_load)[0] == rule
-    if isinstance(rule, policy.RuleLoadRole):
-        role_load = policy.RuleLoadRoleData()
-        _set_common_fields(role_load, rule, effects)
-        role_load.feature = rule.feature().index()
-        role_load.slot = rule.slot().index()
-        return repository.insert(role_load)[0] == rule
-    if isinstance(rule, policy.RuleChooseConcept):
-        concept_choose = policy.RuleChooseConceptData()
-        _set_common_fields(concept_choose, rule, effects)
-        concept_choose.feature = rule.feature().index()
-        concept_choose.slot = rule.slot().index()
-        if order is not None:
-            concept_choose.order = order
-        return repository.insert(concept_choose)[0] == rule
-    role_choose = policy.RuleChooseRoleData()
-    _set_common_fields(role_choose, rule, effects)
-    role_choose.feature = rule.feature().index()
-    role_choose.slot = rule.slot().index()
+    if isinstance(rule, policy.RuleLoad):
+        load = policy.RuleLoadData()
+        _set_common_fields(load, rule, effects)
+        load.feature = rule.feature().index()
+        load.slot = rule.slot().index()
+        return repository.insert(load)[0] == rule
+    choose = policy.RuleChooseData()
+    _set_common_fields(choose, rule, effects)
+    choose.feature = rule.feature().index()
+    choose.slot = rule.slot().index()
     if order is not None:
-        role_choose.order = order
-    return repository.insert(role_choose)[0] == rule
+        choose.order = order
+    return repository.insert(choose)[0] == rule
 
 
 @pytest.mark.parametrize("kind", ["load", "choose"])
-@pytest.mark.parametrize(("category", "expression"), [("concept", "c_top"), ("role", "r_universal")])
+@pytest.mark.parametrize(("arity", "expression"), [(1, "c_top"), (2, "r_universal")])
 @pytest.mark.parametrize("effects", ["", "(:effects)", "(:effects (increases n))"])
 def test_binding_rules_parse_construct_and_serialize(
-    gripper_planning_domain: PlanningDomain, kind: str, category: str, expression: str, effects: str
+    gripper_planning_domain: PlanningDomain, kind: str, arity: int, expression: str, effects: str
 ) -> None:
     repository = DomainContext(gripper_planning_domain).policy_repository
     source = f"""(:module (:symbol bindings) (:arguments)
-      (:registers (:{category} selected)) (:entry m0) (:memory m0 m1)
+      (:registers (:relation selected {arity})) (:entry m0) (:memory m0 m1)
       (:features
         (:relation (:symbol candidates) (:expression ({expression})))
-        (:numerical (:symbol n) (:expression (n_count ({category[0]}_register selected)))))
+        (:numerical (:symbol n) (:expression (n_count (register selected)))))
       (:rules (:rule (:symbol bind) (:expression (:source-memory m0) (:target-memory m1)
         (:{kind} (:conditions) (:relation candidates)
-          (:register (:{category} selected)) {effects})))))"""
+          (:register selected) {effects})))))"""
     module = parse_module(source, gripper_planning_domain, repository)
     variant = module.memory_transitions()[0][0]
     rule = variant.variant()
-    rule_type = RULE_TYPES[category, kind]
+    rule_type = RULE_TYPES[kind]
     assert isinstance(rule, rule_type)
     assert len(rule.effects()) == int("increases" in effects)
     assert ("(:effects" in str(module)) == ("increases" in effects)
@@ -136,22 +115,20 @@ def test_binding_rules_parse_construct_and_serialize(
     assert dictionaries.table(policy.ConcreteEffectNumericalIncreases) == effects_table
 
 
-@pytest.mark.parametrize(("category", "expression"), [("concept", "c_top"), ("role", "r_universal")])
-def test_choose_order_data_and_serialization(
-    gripper_planning_domain: PlanningDomain, category: str, expression: str
-) -> None:
+@pytest.mark.parametrize(("arity", "expression"), [(1, "c_top"), (2, "r_universal")])
+def test_choose_order_data_and_serialization(gripper_planning_domain: PlanningDomain, arity: int, expression: str) -> None:
     repository = DomainContext(gripper_planning_domain).policy_repository
-    source = f"""(:module (:symbol ranked) (:arguments) (:registers (:{category} selected))
+    source = f"""(:module (:symbol ranked) (:arguments) (:registers (:relation selected {arity}))
       (:entry a) (:memory a b)
       (:features (:relation (:symbol candidates) (:expression ({expression})))
         (:boolean (:symbol flag) (:expression (b_nonempty (c_top))))
         (:numerical (:symbol n) (:expression (n_const 2))))
       (:rules (:rule (:symbol pick) (:expression (:source-memory a) (:target-memory b)
-        (:choose (:conditions) (:relation candidates) (:register (:{category} selected))
+        (:choose (:conditions) (:relation candidates) (:register selected)
           (:order (max flag) (min n) (max flag)))))))"""
     module = parse_module(source, gripper_planning_domain, repository)
     rule = module.memory_transitions()[0][0].variant()
-    assert isinstance(rule, (policy.RuleChooseConcept, policy.RuleChooseRole))
+    assert isinstance(rule, policy.RuleChoose)
     terms = rule.order()
     assert terms[0].index() == terms[2].index()
     assert [t.direction() for t in terms] == [

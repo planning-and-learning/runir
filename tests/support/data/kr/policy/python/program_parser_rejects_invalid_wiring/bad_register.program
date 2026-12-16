@@ -21,9 +21,7 @@
                     (:load
                         (:conditions)
                         (:relation B)
-                        (:register
-                            (:concept r1)
-                        )
+                        (:register r1)
                     )
                 )
             )

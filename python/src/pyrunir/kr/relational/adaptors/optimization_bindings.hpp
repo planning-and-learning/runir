@@ -18,7 +18,7 @@ namespace runir::kr::python
 {
 
 /// optimize(view, repository[, statistics]), collect_query_statistics(view, contexts) and query_statistics_sampler(view)
-/// of any policy record view (a feature, a program, a module or a classifier): its relational features' queries, sampled
+/// of a feature view: its relational features' queries, sampled
 /// in states' feature contexts (GroundStateContext, LiftedStateContext).
 template<typename Repository, typename View>
 void bind_optimize(nanobind::module_& m)

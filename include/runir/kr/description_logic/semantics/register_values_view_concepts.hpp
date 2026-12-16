@@ -4,29 +4,21 @@
 #ifndef RUNIR_KR_DESCRIPTION_LOGIC_SEMANTICS_REGISTER_VALUES_VIEW_CONCEPTS_HPP_
 #define RUNIR_KR_DESCRIPTION_LOGIC_SEMANTICS_REGISTER_VALUES_VIEW_CONCEPTS_HPP_
 
-#include "runir/kr/description_logic/declarations.hpp"
 #include "runir/kr/description_logic/semantics/declarations.hpp"
 
 #include <concepts>
+#include <ranges>
 #include <type_traits>
-#include <tyr/formalism/declarations.hpp>
-#include <urd/elements/flat_containers_decl.hpp>
 
 namespace runir::kr::description_logic::semantics
 {
 
+/// A view of register values in any form: each register's relation, by position.
 template<typename V>
-concept RegisterValuesViewConcept =
-    requires(const std::remove_reference_t<V>& values, RegisterIdentifier<ConceptTag> concept_id, RegisterIdentifier<RoleTag> role_id) {
-        { values.context().template get<tyr::formalism::Repository>() } -> std::same_as<const tyr::formalism::Repository&>;
-        values.template values<ConceptTag>();
-        values.template values<RoleTag>();
-        { values.at(concept_id).has_value() } -> std::same_as<bool>;
-        requires std::same_as<std::remove_cvref_t<decltype(values.at(concept_id).value())>, tyr::formalism::ObjectView>;
-        { values.at(role_id).has_value() } -> std::same_as<bool>;
-        requires std::same_as<std::remove_cvref_t<decltype(values.at(role_id).value().first)>, tyr::formalism::ObjectView>;
-        requires std::same_as<std::remove_cvref_t<decltype(values.at(role_id).value().second)>, tyr::formalism::ObjectView>;
-    };
+concept RegisterValuesViewConcept = requires(const std::remove_reference_t<V>& values, runir::kr::features::RegisterIdentifier reg) {
+    { values.values() } -> std::ranges::sized_range;
+    { values.at(reg) } -> std::convertible_to<RelationIdentifier>;
+};
 
 }  // namespace runir::kr::description_logic::semantics
 

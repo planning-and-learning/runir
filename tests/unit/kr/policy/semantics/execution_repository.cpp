@@ -82,22 +82,16 @@ TEST(RunirTests, PolicyExecutionRecordsAreCistaCompatible)
     auto description_logic_builder = kr::description_logic::semantics::Builder();
     {
         auto data = description_logic_builder.scratch<kr::description_logic::semantics::RegisterValues>();
-        data->concept_values.resize(6);
-        data->role_values.resize(7);
-        data->concept_values[0] = urd::index<tyr::formalism::Object>(3);
-        auto& role = data->role_values[0].emplace();
-        role.first = urd::index<tyr::formalism::Object>(4);
-        role.second = urd::index<tyr::formalism::Object>(5);
-        data->concept_values[5] = urd::index<tyr::formalism::Object>(6);
-        data->role_values[6] = role;
+        for (const auto relation : { 3, 4, 5, 6 })
+            data->values.push_back(kr::description_logic::semantics::RelationIdentifier(relation));
         expect_cista_round_trip(*data);
     }
     {
         auto data = description_logic_builder.scratch<kr::description_logic::semantics::CallArguments>();
-        data->concept_arguments.push_back(urd::index<kr::description_logic::semantics::Denotation<kr::description_logic::ConceptTag>>(1));
-        data->role_arguments.push_back(urd::index<kr::description_logic::semantics::Denotation<kr::description_logic::RoleTag>>(2));
-        data->boolean_arguments.push_back(urd::index<kr::description_logic::semantics::Denotation<kr::description_logic::BooleanTag>>(3));
-        data->numerical_arguments.push_back(urd::index<kr::description_logic::semantics::Denotation<kr::description_logic::NumericalTag>>(4));
+        data->relation_arguments.push_back(kr::description_logic::semantics::RelationIdentifier(1));
+        data->relation_arguments.push_back(kr::description_logic::semantics::RelationIdentifier(2));
+        data->boolean_arguments.push_back(urd::index<kr::description_logic::semantics::Denotation<runir::kr::features::BooleanTag>>(3));
+        data->numerical_arguments.push_back(urd::index<kr::description_logic::semantics::Denotation<runir::kr::features::NumericalTag>>(4));
         expect_cista_round_trip(*data);
     }
     expect_control_records_round_trip();

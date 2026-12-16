@@ -2,7 +2,7 @@
     (:symbol entry)
     (:arguments)
     (:registers
-        (:concept r0)
+        (:relation r0 1)
     )
     (:entry m0)
     (:memory m0)
@@ -10,7 +10,7 @@
         (:relation
             (:symbol X)
             (:expression
-                (c_register missing)
+                (register missing)
             )
         )
     )

@@ -23,7 +23,7 @@ namespace urd
 
 /// The builder of Rule: its record's members, each the counterpart of its record's.
 template<runir::kr::policy::BindingRuleKind Kind, typename C>
-    requires std::is_same_v<Kind, runir::kr::policy::LoadTag<runir::kr::policy::RuleCategoryFor<Kind>>>
+    requires std::is_same_v<Kind, runir::kr::policy::LoadTag>
 struct builder<runir::kr::policy::Rule<Kind>, C>
 {
     urd::key<runir::kr::policy::Rule<Kind>> index;
@@ -31,7 +31,7 @@ struct builder<runir::kr::policy::Rule<Kind>, C>
     urd::child<runir::kr::policy::MemoryState, C> target;
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>>> conditions;
     urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C> feature;
-    urd::child<runir::kr::indexicals::Register<runir::kr::policy::RuleCategoryFor<Kind>>, C> slot;
+    urd::child<runir::kr::indexicals::Register, C> slot;
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>>> effects;
 
     static constexpr auto fields() noexcept
@@ -47,7 +47,7 @@ struct builder<runir::kr::policy::Rule<Kind>, C>
 
 /// The builder of Rule: its record's members, each the counterpart of its record's.
 template<runir::kr::policy::BindingRuleKind Kind, typename C>
-    requires std::is_same_v<Kind, runir::kr::policy::ChooseTag<runir::kr::policy::RuleCategoryFor<Kind>>>
+    requires std::is_same_v<Kind, runir::kr::policy::ChooseTag>
 struct builder<runir::kr::policy::Rule<Kind>, C>
 {
     urd::key<runir::kr::policy::Rule<Kind>> index;
@@ -55,7 +55,7 @@ struct builder<runir::kr::policy::Rule<Kind>, C>
     urd::child<runir::kr::policy::MemoryState, C> target;
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>>> conditions;
     urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C> feature;
-    urd::child<runir::kr::indexicals::Register<runir::kr::policy::RuleCategoryFor<Kind>>, C> slot;
+    urd::child<runir::kr::indexicals::Register, C> slot;
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>>> effects;
     urd::Store<urd::sequence<urd::child<runir::kr::policy::OrderTerm, C>>> order;
 

@@ -21,8 +21,5 @@ from pyrunir._pyrunir.kr.classifier import (
     ClassifierLiteralData as ClassifierLiteralData,
     ClassifierLiteralIndex as ClassifierLiteralIndex,
     classify as classify,
-    collect_query_statistics as collect_query_statistics,
-    optimize as optimize,
     parse_classifier as parse_classifier,
-    query_statistics_sampler as query_statistics_sampler,
 )

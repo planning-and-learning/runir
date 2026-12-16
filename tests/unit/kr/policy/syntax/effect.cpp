@@ -35,21 +35,21 @@ concept EffectContract = IndexedDataView<Entity> && requires(urd::data<Entity>& 
 template<typename Feature, typename Observation>
 using Effect = kr::policy::ConcreteEffect<Feature, Observation>;
 
-using ConcreteTypes = boost::mp11::mp_list<Effect<kr::description_logic::BooleanTag, kr::policy::Positive>,
-                                           Effect<kr::description_logic::BooleanTag, kr::policy::Negative>,
-                                           Effect<kr::description_logic::BooleanTag, kr::policy::Unchanged>,
-                                           Effect<kr::description_logic::NumericalTag, kr::policy::Increases>,
-                                           Effect<kr::description_logic::NumericalTag, kr::policy::Decreases>,
-                                           Effect<kr::description_logic::NumericalTag, kr::policy::Unchanged>>;
+using ConcreteTypes = boost::mp11::mp_list<Effect<runir::kr::features::BooleanTag, kr::policy::Positive>,
+                                           Effect<runir::kr::features::BooleanTag, kr::policy::Negative>,
+                                           Effect<runir::kr::features::BooleanTag, kr::policy::Unchanged>,
+                                           Effect<runir::kr::features::NumericalTag, kr::policy::Increases>,
+                                           Effect<runir::kr::features::NumericalTag, kr::policy::Decreases>,
+                                           Effect<runir::kr::features::NumericalTag, kr::policy::Unchanged>>;
 static_assert(std::same_as<kr::policy::EffectVariant, urd::index_variant<ConcreteTypes>>);
 static_assert(std::same_as<kr::policy::EffectTypes, ConcreteTypes>);
 
-static_assert(EffectContract<Effect<kr::description_logic::BooleanTag, kr::policy::Positive>>);
-static_assert(EffectContract<Effect<kr::description_logic::BooleanTag, kr::policy::Negative>>);
-static_assert(EffectContract<Effect<kr::description_logic::BooleanTag, kr::policy::Unchanged>>);
-static_assert(EffectContract<Effect<kr::description_logic::NumericalTag, kr::policy::Increases>>);
-static_assert(EffectContract<Effect<kr::description_logic::NumericalTag, kr::policy::Decreases>>);
-static_assert(EffectContract<Effect<kr::description_logic::NumericalTag, kr::policy::Unchanged>>);
+static_assert(EffectContract<Effect<runir::kr::features::BooleanTag, kr::policy::Positive>>);
+static_assert(EffectContract<Effect<runir::kr::features::BooleanTag, kr::policy::Negative>>);
+static_assert(EffectContract<Effect<runir::kr::features::BooleanTag, kr::policy::Unchanged>>);
+static_assert(EffectContract<Effect<runir::kr::features::NumericalTag, kr::policy::Increases>>);
+static_assert(EffectContract<Effect<runir::kr::features::NumericalTag, kr::policy::Decreases>>);
+static_assert(EffectContract<Effect<runir::kr::features::NumericalTag, kr::policy::Unchanged>>);
 
 }  // namespace
 

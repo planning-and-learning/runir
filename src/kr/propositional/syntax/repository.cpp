@@ -10,6 +10,7 @@
 #include <yggdrasil/formalism/keyed_instantiations.hpp>
 #include <yggdrasil/formalism/symbol_context_impl.hpp>
 #include <yggdrasil/formalism/symbol_context_instantiations.hpp>
+#include <yggdrasil/formatting/formatter.hpp>  // the operator kinds, written by name (to_string)
 
 // The repository's symbols, which the library's other sources only declare (yggdrasil/formalism/symbol_context.hpp).
 YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::propositional::Repository, 11)

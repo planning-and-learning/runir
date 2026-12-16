@@ -23,7 +23,7 @@ namespace runir::kr::classifier
 {
 
 /// The boolean feature of a classifier literal (one alternative, mirroring the policy's condition layering).
-using ClassifierLiteralVariant = urd::flat_variant<urd::index<runir::kr::features::Feature<runir::kr::description_logic::BooleanTag>>>;
+using ClassifierLiteralVariant = urd::flat_variant<urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>>;
 
 }  // namespace runir::kr::classifier
 
@@ -85,13 +85,13 @@ struct data<runir::kr::classifier::Classifier>
 {
     urd::key<runir::kr::classifier::Classifier> index;
     urd::flat_string symbol;
-    urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::description_logic::BooleanTag>>>, urd::flat> features;
+    urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>>, urd::flat> features;
     urd::Store<urd::sequence<urd::index<runir::kr::classifier::ClassifierClause>>, urd::flat> clauses;
 
     data() = default;
 
     data(urd::flat_string symbol_,
-         urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::description_logic::BooleanTag>>>, urd::flat> features_,
+         urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>>, urd::flat> features_,
          urd::Store<urd::sequence<urd::index<runir::kr::classifier::ClassifierClause>>, urd::flat> clauses_) :
         index(),
         symbol(std::move(symbol_)),

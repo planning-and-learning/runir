@@ -35,17 +35,17 @@ concept ConditionContract = IndexedDataView<Entity> && requires(urd::data<Entity
 template<typename Feature, typename Observation>
 using Condition = kr::policy::ConcreteCondition<Feature, Observation>;
 
-using ConcreteTypes = boost::mp11::mp_list<Condition<kr::description_logic::BooleanTag, kr::policy::Positive>,
-                                           Condition<kr::description_logic::BooleanTag, kr::policy::Negative>,
-                                           Condition<kr::description_logic::NumericalTag, kr::policy::EqualZero>,
-                                           Condition<kr::description_logic::NumericalTag, kr::policy::GreaterZero>>;
+using ConcreteTypes = boost::mp11::mp_list<Condition<runir::kr::features::BooleanTag, kr::policy::Positive>,
+                                           Condition<runir::kr::features::BooleanTag, kr::policy::Negative>,
+                                           Condition<runir::kr::features::NumericalTag, kr::policy::EqualZero>,
+                                           Condition<runir::kr::features::NumericalTag, kr::policy::GreaterZero>>;
 static_assert(std::same_as<kr::policy::ConditionVariant, urd::index_variant<ConcreteTypes>>);
 static_assert(std::same_as<kr::policy::ConditionTypes, ConcreteTypes>);
 
-static_assert(ConditionContract<Condition<kr::description_logic::BooleanTag, kr::policy::Positive>>);
-static_assert(ConditionContract<Condition<kr::description_logic::BooleanTag, kr::policy::Negative>>);
-static_assert(ConditionContract<Condition<kr::description_logic::NumericalTag, kr::policy::EqualZero>>);
-static_assert(ConditionContract<Condition<kr::description_logic::NumericalTag, kr::policy::GreaterZero>>);
+static_assert(ConditionContract<Condition<runir::kr::features::BooleanTag, kr::policy::Positive>>);
+static_assert(ConditionContract<Condition<runir::kr::features::BooleanTag, kr::policy::Negative>>);
+static_assert(ConditionContract<Condition<runir::kr::features::NumericalTag, kr::policy::EqualZero>>);
+static_assert(ConditionContract<Condition<runir::kr::features::NumericalTag, kr::policy::GreaterZero>>);
 
 }  // namespace
 

@@ -16,7 +16,7 @@ namespace runir::kr::relational::adaptors
 
 /// The categories a query produces: a relation (its rows, of its columns' arity), and a numerical (n_value: the least
 /// value in its one column, infinity if it has no row).
-using Categories = boost::mp11::mp_list<runir::kr::features::RelationTag, runir::kr::description_logic::NumericalTag>;
+using Categories = boost::mp11::mp_list<runir::kr::features::RelationTag, runir::kr::features::NumericalTag>;
 
 template<typename Category>
 concept QueryCategory = boost::mp11::mp_contains<Categories, Category>::value;

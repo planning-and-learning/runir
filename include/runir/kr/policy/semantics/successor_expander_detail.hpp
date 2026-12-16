@@ -10,6 +10,7 @@
 #include "runir/kr/description_logic/semantics/denotation_view.hpp"
 #include "runir/kr/description_logic/semantics/interning.hpp"
 #include "runir/kr/description_logic/semantics/register_values_view_concepts.hpp"
+#include "runir/kr/features/semantics/relations.hpp"
 #include "runir/kr/policy/semantics/compatibility.hpp"
 #include "runir/kr/features/semantics/evaluation.hpp"
 #include "runir/kr/policy/semantics/evaluation_environment.hpp"
@@ -75,38 +76,30 @@ applied(StorageStoredState<Storage> state, RuleVariantView rule, const runir::kr
     return step;
 }
 
+/// The values a choice binds its register to in turn: each a relation holding one tuple.
+using RegisterBindings = urd::Store<urd::sequence<runir::kr::description_logic::semantics::RelationIdentifier>, urd::contiguous>;
+
 /// Retains candidate bindings while child evaluations clear their denotation caches.
 /// The expander owns the binding pool and must outlive the choice in every memorization mode.
-template<runir::kr::description_logic::ValueCategoryTag Category>
 struct Choice
 {
 private:
-    urd::unique_slot_ptr<runir::kr::features::ElementList<Category>> m_bindings;
+    urd::unique_slot_ptr<RegisterBindings> m_bindings;
     RuleVariantView m_rule;
     size_t m_position = 0;
 
 public:
-    template<typename Denotation>
-        requires std::ranges::input_range<Denotation>
-                     && std::same_as<std::ranges::range_value_t<Denotation>, runir::kr::features::Element<Category>>
-    Choice(RuleVariantView rule_, Denotation denotation, urd::Store<urd::slots<runir::kr::features::ElementList<Category>>>& pool) :
-        m_bindings(pool.make_unique()),
-        m_rule(rule_)
-    {
-        m_bindings->clear();
-        for (const auto binding : denotation)
-            m_bindings->push_back(binding);
-    }
+    Choice(RuleVariantView rule_, urd::Store<urd::slots<RegisterBindings>>& pool) : m_bindings(pool.make_unique()), m_rule(rule_) { m_bindings->clear(); }
 
     [[nodiscard]] RuleVariantView rule() const noexcept { return m_rule; }
 
-    runir::kr::features::ElementList<Category>& bindings() noexcept { return *m_bindings; }
+    RegisterBindings& bindings() noexcept { return *m_bindings; }
 
-    [[nodiscard]] const runir::kr::features::ElementList<Category>& bindings() const noexcept { return *m_bindings; }
+    [[nodiscard]] const RegisterBindings& bindings() const noexcept { return *m_bindings; }
 
     [[nodiscard]] bool exhausted() const noexcept { return m_position == bindings().size(); }
 
-    [[nodiscard]] const auto& current() const { return bindings().at(m_position); }
+    [[nodiscard]] runir::kr::description_logic::semantics::RelationIdentifier current() const { return bindings().at(m_position); }
 
     void advance() noexcept { ++m_position; }
 
@@ -152,8 +145,7 @@ struct PreparedRule<CallTag>
 
 struct ChooseRuleWorkspace
 {
-    urd::Store<urd::slots<runir::kr::features::ElementList<runir::kr::description_logic::ConceptTag>>> concept_bindings;
-    urd::Store<urd::slots<runir::kr::features::ElementList<runir::kr::description_logic::RoleTag>>> role_bindings;
+    urd::Store<urd::slots<RegisterBindings>> bindings;
     urd::Store<urd::sequence<ygg::uint_t>> order_scores;
     urd::Store<urd::sequence<size_t>> order_indices;
 };
@@ -167,7 +159,7 @@ struct DoRuleWorkspace
 template<tyr::TaskKind Kind, BindingRuleKind Tag, urd::ReadsAs<runir::kr::description_logic::semantics::RegisterValues> R, ExecutionStorageConcept<Kind> Storage>
 auto bound_registers(RuleView<Tag> rule,
                      const R& source,
-                     const runir::kr::features::Element<typename Tag::Category>& value,
+                     runir::kr::description_logic::semantics::RelationIdentifier value,
                      urd::data<runir::kr::description_logic::semantics::RegisterValues>& registers,
                      Storage& storage)
 {
@@ -184,17 +176,20 @@ inline void require_applicable(tyr::planning::ActionBindingStatus status)
         throw std::logic_error("Action rule: offered action is not applicable.");
 }
 
+/// Whether a call passes as many arguments of each category as its callee declares (relation arities are checked when
+/// parsing).
 inline bool arguments_match(ModuleView callee, runir::kr::description_logic::semantics::CallArgumentsView arguments)
 {
-    return arguments.template arguments<runir::kr::description_logic::ConceptTag>().size() == callee.template arguments<runir::kr::description_logic::ConceptTag>().size()
-           && arguments.template arguments<runir::kr::description_logic::RoleTag>().size() == callee.template arguments<runir::kr::description_logic::RoleTag>().size()
-           && arguments.template arguments<runir::kr::description_logic::BooleanTag>().size() == callee.template arguments<runir::kr::description_logic::BooleanTag>().size()
-           && arguments.template arguments<runir::kr::description_logic::NumericalTag>().size() == callee.template arguments<runir::kr::description_logic::NumericalTag>().size();
+    return arguments.template arguments<runir::kr::features::RelationTag>().size() == callee.template arguments<runir::kr::features::RelationTag>().size()
+           && arguments.template arguments<runir::kr::features::BooleanTag>().size() == callee.template arguments<runir::kr::features::BooleanTag>().size()
+           && arguments.template arguments<runir::kr::features::NumericalTag>().size() == callee.template arguments<runir::kr::features::NumericalTag>().size();
 }
 
-/// The object a concept rule's reference names: a binding's argument, or a concept register's (none while it is unbound).
+/// The object a concept rule's reference names: a binding's argument, or the object of a register of arity 1 (none while
+/// it is unbound).
 template<urd::ReadsAs<runir::kr::description_logic::semantics::RegisterValues> R, ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
-std::optional<urd::index<tyr::formalism::Object>> referenced_object(const auto& reference, const R& registers, Binding binding)
+std::optional<urd::index<tyr::formalism::Object>>
+referenced_object(const auto& reference, const R& registers, Binding binding, const runir::kr::description_logic::semantics::DenotationRepository& repository)
 {
     return std::visit(
         [&]<typename Reference>(const Reference& written) -> std::optional<urd::index<tyr::formalism::Object>>
@@ -206,8 +201,16 @@ std::optional<urd::index<tyr::formalism::Object>> referenced_object(const auto& 
                 return urd::visit_view(registers,
                                        [&](const auto& values) -> std::optional<urd::index<tyr::formalism::Object>>
                                        {
-                                           const auto value = values.at(written.identifier());
-                                           return value.has_value() ? std::optional(value.value().index()) : std::nullopt;
+                                           auto result = std::optional<urd::index<tyr::formalism::Object>>();
+                                           runir::kr::features::for_each_tuple(
+                                               runir::kr::features::Value<runir::kr::features::RelationTag>(
+                                                   runir::kr::features::relation_value(repository, values.at(written.identifier()))),
+                                               [&](const auto& tuple)
+                                               {
+                                                   result = urd::index<tyr::formalism::Object>(static_cast<ygg::uint_t>(*std::ranges::begin(tuple)));
+                                                   return false;
+                                               });
+                                           return result;
                                        });
         },
         reference);
@@ -237,16 +240,12 @@ template<tyr::TaskKind Kind,
          runir::kr::features::EvaluationModeTag Mode = runir::kr::features::DeltaEvaluationTag>
 class RuleEvaluators
 {
-    using Concept = runir::kr::description_logic::ConceptTag;
-    using Role = runir::kr::description_logic::RoleTag;
-    using PreparedRules = boost::mp11::mp_list<PreparedRule<LoadTag<Concept>>,
-                                               PreparedRule<LoadTag<Role>>,
+    using PreparedRules = boost::mp11::mp_list<PreparedRule<LoadTag>,
                                                PreparedRule<PolicyTag>,
                                                PreparedRule<ControlTag>,
                                                PreparedRule<DoTag>,
                                                PreparedRule<CallTag>,
-                                               PreparedRule<ChooseTag<Concept>>,
-                                               PreparedRule<ChooseTag<Role>>,
+                                               PreparedRule<ChooseTag>,
                                                PreparedRule<ActionTag>,
                                                PreparedRule<BacktrackTag>,
                                                PreparedRule<CruleTag>>;
@@ -600,18 +599,15 @@ class RuleEvaluators
             std::visit(
                 [&]<typename FeatureTag, typename FC>(urd::index_view<runir::kr::features::Feature<FeatureTag>, FC> feature)
                 {
-                    // A call context interns its values in the task's storage: a relation as a DL denotation of an argument's
-                    // category (another form throws).
+                    // A call context interns its values in the task's storage: a relation as a relation of the feature's
+                    // arity, whatever its form.
                     const auto value = runir::kr::features::evaluate<Kind>(feature, state_context);
                     if constexpr (std::same_as<FeatureTag, runir::kr::features::RelationTag>)
-                    {
-                        if (const auto* objects = std::get_if<runir::kr::description_logic::semantics::DenotationView<runir::kr::description_logic::ConceptTag>>(&value))
-                            result->concept_arguments.push_back(objects->index());
-                        else
-                            result->role_arguments.push_back(
-                                std::get<runir::kr::description_logic::semantics::DenotationView<runir::kr::description_logic::RoleTag>>(value).index());
-                    }
-                    else if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::BooleanTag>)
+                        result->relation_arguments.push_back(runir::kr::features::intern_relation_value(*m_task_context->description_logic_denotation_repository,
+                                                                                                        m_task_context->description_logic_builder,
+                                                                                                        value,
+                                                                                                        runir::kr::features::arity(feature)));
+                    else if constexpr (std::same_as<FeatureTag, runir::kr::features::BooleanTag>)
                         result->boolean_arguments.push_back(std::get<runir::kr::description_logic::semantics::DenotationView<FeatureTag>>(value).index());
                     else
                         result->numerical_arguments.push_back(std::get<runir::kr::description_logic::semantics::DenotationView<FeatureTag>>(value).index());
@@ -636,7 +632,7 @@ class RuleEvaluators
                 {
                     const auto denotation = std::get<runir::kr::description_logic::semantics::DenotationView<FeatureTag>>(
                         runir::kr::features::evaluate<Kind>(concrete.feature(), state_context));
-                    if constexpr (std::same_as<FeatureTag, runir::kr::description_logic::BooleanTag>)
+                    if constexpr (std::same_as<FeatureTag, runir::kr::features::BooleanTag>)
                         result->boolean_arguments.push_back(denotation.index());
                     else
                         result->numerical_arguments.push_back(denotation.index());
@@ -663,9 +659,7 @@ class RuleEvaluators
 
         const auto values = evaluate_call_values(rule, state, planning_state);
         auto caller = m_storage.save_caller(state, rule.target(), rule, values);
-        auto registers = m_task_context->description_logic_builder.template scratch<runir::kr::description_logic::semantics::RegisterValues>();
-        registers->concept_values.resize(callee->template registers<runir::kr::description_logic::ConceptTag>().size());
-        registers->role_values.resize(callee->template registers<runir::kr::description_logic::RoleTag>().size());
+        auto registers = empty_registers(*m_task_context, *callee);
         auto target = m_storage.store(planning_state,
                                       *callee,
                                       callee->entry_memory_state(),
@@ -678,21 +672,10 @@ class RuleEvaluators
 
     // Choose rules: a choice among a feature's values, each binding a register.
 
-    template<runir::kr::description_logic::ConceptOrRoleTag Category, typename Denotation>
-        requires std::ranges::input_range<Denotation>
-                 && std::same_as<std::ranges::range_value_t<Denotation>, runir::kr::features::Element<Category>>
-    Choice<Category> make_choice(RuleVariantView rule, Denotation denotation)
-    {
-        if constexpr (std::same_as<Category, runir::kr::description_logic::ConceptTag>)
-            return Choice<Category>(rule, denotation, m_choose.concept_bindings);
-        else
-            return Choice<Category>(rule, denotation, m_choose.role_bindings);
-    }
-
     /// Resume a retained choice after child search; expand() only enumerates and prepares its alternatives.
     /// Bind a register and move memory while preserving the planning state and caller stack.
-    template<runir::kr::description_logic::ConceptOrRoleTag Category, ExecutionStateViewConcept<Storage> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
-    Step choice_step(const PreparedRule<ChooseTag<Category>>& prepared, State state, const PlanningState& planning_state, const Choice<Category>& choice)
+    template<ExecutionStateViewConcept<Storage> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
+    Step choice_step(const PreparedRule<ChooseTag>& prepared, State state, const PlanningState& planning_state, const Choice& choice)
     {
         if (choice.exhausted())
         {
@@ -724,24 +707,25 @@ class RuleEvaluators
     }
 
     /// Ordering is evaluated after binding, and only rearranges the admitted values.
-    template<runir::kr::description_logic::ConceptOrRoleTag Category,
-             policy::EmitConcept<Choice<Category>> Emit,
+    template<policy::EmitConcept<Choice> Emit,
              policy::StopConcept Stop,
              urd::ViewOf<ProgramState<Kind>> State,
-             tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
-             typename Denotation>
-        requires std::ranges::input_range<Denotation>
-                 && std::same_as<std::ranges::range_value_t<Denotation>, runir::kr::features::Element<Category>>
-    bool emit_choice(const PreparedRule<ChooseTag<Category>>& prepared,
+             tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
+    bool emit_choice(const PreparedRule<ChooseTag>& prepared,
                      State state,
                      const PlanningState& planning_state,
-                     Denotation denotation,
+                     const runir::kr::features::Value<runir::kr::features::RelationTag>& value,
                      const Emit& emit,
                      const Stop& stop)
     {
         const auto rule = prepared.rule;
         auto& workspace = m_choose;
-        auto choice = make_choice<Category>(prepared.variant, denotation);
+        auto choice = Choice(prepared.variant, workspace.bindings);
+        runir::kr::features::intern_tuple_values(*m_task_context->description_logic_denotation_repository,
+                                                 m_task_context->description_logic_builder,
+                                                 value,
+                                                 runir::kr::features::arity(rule.feature()),
+                                                 choice.bindings());
         if (stop())
             return false;
         // Its alternatives are those its effects and its module's histories admit (next_histories).
@@ -751,7 +735,7 @@ class RuleEvaluators
             auto registers = m_task_context->description_logic_builder.template scratch<runir::kr::description_logic::semantics::RegisterValues>();
             auto& bindings = choice.bindings();
             auto admitted = bindings.begin();
-            for (const auto& value : bindings)
+            for (const auto value : bindings)
             {
                 if (stop())
                     return false;
@@ -773,7 +757,7 @@ class RuleEvaluators
         workspace.order_indices.clear();
         const auto width = rule.order().size();
         auto registers = m_task_context->description_logic_builder.template scratch<runir::kr::description_logic::semantics::RegisterValues>();
-        for (const auto& value : choice.bindings())
+        for (const auto value : choice.bindings())
         {
             if (stop())
                 return false;
@@ -835,20 +819,16 @@ class RuleEvaluators
         return !stop() && emit(std::move(choice));
     }
 
-    template<runir::kr::description_logic::ConceptOrRoleTag Category,
-             policy::EmitConcept<Choice<Category>> Emit,
+    template<policy::EmitConcept<Choice> Emit,
              policy::StopConcept Stop,
              ExecutionStateViewConcept<Storage> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
-    bool expand(const PreparedRule<ChooseTag<Category>>& prepared, State state, const PlanningState& planning_state, const Emit& emit, const Stop& stop)
+    bool expand(const PreparedRule<ChooseTag>& prepared, State state, const PlanningState& planning_state, const Emit& emit, const Stop& stop)
     {
         if (!policy::rule_is_applicable(prepared.rule, state, planning_state, *m_task_context, m_environment))
             return true;
         auto state_context = make_state_context(state, planning_state);
-        return runir::kr::features::visit_elements<Category>(evaluate<Kind>(prepared.rule.feature(), state_context),
-                                                             objects(),
-                                                             [&](const auto& denotation)
-                                                             { return emit_choice(prepared, state, planning_state, denotation.views(), emit, stop); });
+        return emit_choice(prepared, state, planning_state, evaluate<Kind>(prepared.rule.feature(), state_context), emit, stop);
     }
 
     // Control rules: a memory move without a planning step.
@@ -894,7 +874,7 @@ class RuleEvaluators
                                {
                                    for (const auto condition : prepared.rule.xconditions())
                                    {
-                                       const auto found = referenced_object(condition.object(), module_.registers(), binding);
+                                       const auto found = referenced_object(condition.object(), module_.registers(), binding, *m_task_context->description_logic_denotation_repository);
                                        if (!found
                                            || runir::kr::features::contains_tuple(evaluate<Kind>(condition.feature(), source), std::array { ygg::encode_value(*found) })
                                                   != (condition.operation() == ConditionOperation::BELONGS))
@@ -920,7 +900,7 @@ class RuleEvaluators
                                                    {
                                                        for (const auto effect : prepared.rule.xeffects())
                                                        {
-                                                           const auto found = referenced_object(effect.object(), module_.registers(), candidate.label());
+                                                           const auto found = referenced_object(effect.object(), module_.registers(), candidate.label(), *m_task_context->description_logic_denotation_repository);
                                                            if (!found)
                                                                return false;
                                                            const auto before = runir::kr::features::contains_tuple(evaluate<Kind>(effect.feature(), transition.source_context()),
@@ -1080,51 +1060,51 @@ class RuleEvaluators
 
     // Load rules: one successor per value of a feature, bound to a register.
 
-    template<runir::kr::description_logic::ConceptOrRoleTag Category,
-             policy::EmitConcept<Step> Emit,
+    template<policy::EmitConcept<Step> Emit,
              policy::StopConcept Stop,
              ExecutionStateViewConcept<Storage> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
-    bool expand(const PreparedRule<LoadTag<Category>>& prepared, State state, const PlanningState& planning_state, const Emit& emit, const Stop& stop)
+    bool expand(const PreparedRule<LoadTag>& prepared, State state, const PlanningState& planning_state, const Emit& emit, const Stop& stop)
     {
         const auto rule = prepared.rule;
         if (!policy::rule_is_applicable(rule, state, planning_state, *m_task_context, m_environment))
             return true;
         auto state_context = make_state_context(state, planning_state);
+        auto values = m_choose.bindings.make_unique();
+        values->clear();
+        runir::kr::features::intern_tuple_values(*m_task_context->description_logic_denotation_repository,
+                                                 m_task_context->description_logic_builder,
+                                                 evaluate<Kind>(rule.feature(), state_context),
+                                                 runir::kr::features::arity(rule.feature()),
+                                                 *values);
         auto registers = m_task_context->description_logic_builder.template scratch<runir::kr::description_logic::semantics::RegisterValues>();
-        return runir::kr::features::visit_elements<Category>(
-            evaluate<Kind>(rule.feature(), state_context),
-            objects(),
-            [&](const auto& denotation) -> bool
-            {
-                for (const auto& value : denotation.views())
-                {
-                    if (stop())
-                        return false;
-                    const auto target_registers = urd::visit_view(state.module_state(),
-                                                                  [&](const auto& activation)
-                                                                  { return bound_registers<Kind>(rule, activation.registers(), value, *registers, m_storage); });
-                    if (!binding_effects_match(rule, state, planning_state, target_registers))
-                        continue;
-                    const auto histories = binding_histories(state, planning_state, target_registers);
-                    if (!histories)
-                        continue;
-                    auto target = urd::visit_view(state.module_state(),
-                                                  [&](const auto& activation)
-                                                  {
-                                                      return m_storage.store(planning_state,
-                                                                             activation.mod(),
-                                                                             rule.target(),
-                                                                             target_registers,
-                                                                             activation.arguments(),
-                                                                             *histories,
-                                                                             call_stack(state));
-                                                  });
-                    if (!emit(applied<Kind, Storage>(std::move(target), prepared.variant, m_task_context)))
-                        return false;
-                }
-                return true;
-            });
+        for (const auto value : *values)
+        {
+            if (stop())
+                return false;
+            const auto target_registers = urd::visit_view(state.module_state(),
+                                                          [&](const auto& activation)
+                                                          { return bound_registers<Kind>(rule, activation.registers(), value, *registers, m_storage); });
+            if (!binding_effects_match(rule, state, planning_state, target_registers))
+                continue;
+            const auto histories = binding_histories(state, planning_state, target_registers);
+            if (!histories)
+                continue;
+            auto target = urd::visit_view(state.module_state(),
+                                          [&](const auto& activation)
+                                          {
+                                              return m_storage.store(planning_state,
+                                                                     activation.mod(),
+                                                                     rule.target(),
+                                                                     target_registers,
+                                                                     activation.arguments(),
+                                                                     *histories,
+                                                                     call_stack(state));
+                                          });
+            if (!emit(applied<Kind, Storage>(std::move(target), prepared.variant, m_task_context)))
+                return false;
+        }
+        return true;
     }
 
     // Policy rules: matched on the planning successors of the shared batch (one transition each).
@@ -1350,16 +1330,16 @@ public:
                          });
     }
 
-    template<runir::kr::description_logic::ConceptOrRoleTag Category, ExecutionStateViewConcept<Storage> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
-    Step apply_choice(State state, const PlanningState& planning_state, const Choice<Category>& choice)
+    template<ExecutionStateViewConcept<Storage> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
+    Step apply_choice(State state, const PlanningState& planning_state, const Choice& choice)
     {
         return with_rule(choice.rule(),
                          [&]<typename Concrete>(const Concrete& prepared) -> Step
                          {
-                             if constexpr (std::same_as<Concrete, PreparedRule<ChooseTag<Category>>>)
+                             if constexpr (std::same_as<Concrete, PreparedRule<ChooseTag>>)
                                  return choice_step(prepared, state, planning_state, choice);
                              else
-                                 throw std::invalid_argument("Choice requires a rule of its binding category.");
+                                 throw std::invalid_argument("Choice requires a choose rule.");
                          });
     }
 };

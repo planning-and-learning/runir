@@ -17,6 +17,7 @@
 #include <yggdrasil/formalism/builder.hpp>
 #include <yggdrasil/formalism/columns_builder.hpp>
 #include <yggdrasil/formalism/free_relations.hpp>
+#include <yggdrasil/formalism/scratch_relation.hpp>
 #include <yggdrasil/formalism/relation_builder.hpp>
 #include <yggdrasil/formalism/row_builder.hpp>
 
@@ -44,6 +45,7 @@ class Builder
 private:
     RecordStorage m_records;
     RelationStorage m_relations;
+    ygg::FreeScratchRelations m_scratch_relations;
     EvaluationWorkspace m_workspace;
 
 public:
@@ -83,6 +85,9 @@ public:
 
     /// The storage of the query relations' builders and scratch records.
     [[nodiscard]] RelationStorage& relations() noexcept { return m_relations; }
+
+    /// The scratch relations a relation is filled in before it is interned (register values, call arguments).
+    [[nodiscard]] ygg::FreeScratchRelations& scratch_relations() noexcept { return m_scratch_relations; }
 
     /// A cleared scratch record of a record the denotation repository holds.
     template<typename T>

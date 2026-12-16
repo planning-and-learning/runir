@@ -1,7 +1,7 @@
 (:module
     (:symbol seed)
-    (:arguments (:concept Z) (:concept X))
-    (:registers (:concept RZ) (:concept RX))
+    (:arguments (:relation Z 1) (:relation X 1))
+    (:registers (:relation RZ 1) (:relation RX 1))
     (:entry m0)
     (:memory m0)
     (:features)

@@ -39,10 +39,10 @@ consteval bool indexed_data_views(boost::mp11::mp_list<Ts...>)
 template<typename Category>
 using Denotation = kr::description_logic::semantics::Denotation<Category>;
 
-using DenotationTypes = boost::mp11::mp_transform<Denotation, kr::description_logic::ValueCategoryTags>;
+using DenotationTypes = boost::mp11::mp_transform<Denotation, runir::kr::features::ValueCategoryTags>;
 static_assert(indexed_data_views<kr::description_logic::semantics::DenotationRepository>(DenotationTypes {}));
 
-using ScalarDenotations = boost::mp11::mp_list<Denotation<kr::description_logic::BooleanTag>, Denotation<kr::description_logic::NumericalTag>>;
+using ScalarDenotations = boost::mp11::mp_list<Denotation<runir::kr::features::BooleanTag>, Denotation<runir::kr::features::NumericalTag>>;
 
 template<typename T>
 consteval bool scalar_denotation()
@@ -98,7 +98,7 @@ template<typename B>
 concept ReadsItself = requires(const B& builder) { builder.storage_bits(); };
 static_assert(!ReadsItself<urd::builder<Concept, kr::description_logic::semantics::DenotationRepository>>);
 static_assert(!ReadsItself<urd::builder<Role, kr::description_logic::semantics::DenotationRepository>>);
-static_assert(view_aliases(kr::description_logic::ValueCategoryTags {}));
+static_assert(view_aliases(runir::kr::features::ValueCategoryTags {}));
 static_assert(std::same_as<kr::description_logic::semantics::ConceptDenotationView, urd::index_view<Denotation<kr::description_logic::ConceptTag>, kr::description_logic::semantics::DenotationRepository>>);
 
 using runir::tests::own_words;
@@ -109,7 +109,7 @@ using runir::tests::Words;
 TEST(RunirKrDescriptionLogicSemanticsDenotation, BuilderIdentityUsesValuesRatherThanRegistration)
 {
     auto words = Words();
-    const auto check = [&words]<kr::description_logic::ValueCategoryTag Category>()
+    const auto check = [&words]<runir::kr::features::ValueCategoryTag Category>()
     {
         using Denotation = kr::description_logic::semantics::Denotation<Category>;
         auto original = urd::builder<Denotation, kr::description_logic::semantics::DenotationRepository> {};
@@ -133,8 +133,8 @@ TEST(RunirKrDescriptionLogicSemanticsDenotation, BuilderIdentityUsesValuesRather
             copy.get() = 1;
         EXPECT_FALSE(urd::EqualTo<> {}(original, copy));
     };
-    check.template operator()<kr::description_logic::BooleanTag>();
-    check.template operator()<kr::description_logic::NumericalTag>();
+    check.template operator()<runir::kr::features::BooleanTag>();
+    check.template operator()<runir::kr::features::NumericalTag>();
     check.template operator()<kr::description_logic::ConceptTag>();
     check.template operator()<kr::description_logic::RoleTag>();
 }
@@ -145,8 +145,8 @@ TEST(RunirKrDescriptionLogicSemanticsDenotation, ExposesScalarValues)
     auto words = Words(planning_repository);
     auto& repository = words.repository;
 
-    auto boolean_data = urd::data<kr::description_logic::semantics::Denotation<kr::description_logic::BooleanTag>>(true);
-    auto numerical_data = urd::data<kr::description_logic::semantics::Denotation<kr::description_logic::NumericalTag>>(9);
+    auto boolean_data = urd::data<kr::description_logic::semantics::Denotation<runir::kr::features::BooleanTag>>(true);
+    auto numerical_data = urd::data<kr::description_logic::semantics::Denotation<runir::kr::features::NumericalTag>>(9);
     EXPECT_TRUE(repository.insert(boolean_data).first.value());
     EXPECT_EQ(repository.insert(numerical_data).first.value(), 9);
 }
@@ -257,7 +257,7 @@ TEST(RunirKrDescriptionLogicSemanticsDenotation, RoleMutationsClearIdentityAndPr
 TEST(RunirKrDescriptionLogicSemanticsDenotation, BuilderAssignmentClearsIdentityAndRetainsBuffersIncludingSelfAssignment)
 {
     auto words = Words();
-    const auto check = [&]<kr::description_logic::ValueCategoryTag Category>()
+    const auto check = [&]<runir::kr::features::ValueCategoryTag Category>()
     {
         using D = kr::description_logic::semantics::Denotation<Category>;
         auto source = urd::builder<D, kr::description_logic::semantics::DenotationRepository>();
@@ -294,8 +294,8 @@ TEST(RunirKrDescriptionLogicSemanticsDenotation, BuilderAssignmentClearsIdentity
             EXPECT_TRUE(urd::EqualTo<> {}(destination, source));
         }
     };
-    check.template operator()<kr::description_logic::BooleanTag>();
-    check.template operator()<kr::description_logic::NumericalTag>();
+    check.template operator()<runir::kr::features::BooleanTag>();
+    check.template operator()<runir::kr::features::NumericalTag>();
     check.template operator()<kr::description_logic::ConceptTag>();
     check.template operator()<kr::description_logic::RoleTag>();
 }

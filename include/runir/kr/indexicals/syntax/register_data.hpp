@@ -11,20 +11,28 @@
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
+#include <yggdrasil/core/config.hpp>
 
 namespace urd
 {
 
-template<runir::kr::description_logic::ConceptOrRoleTag Category>
-struct data<runir::kr::indexicals::Register<Category>>
+template<>
+struct data<runir::kr::indexicals::Register>
 {
-    urd::key<runir::kr::indexicals::Register<Category>> index;
+    urd::key<runir::kr::indexicals::Register> index;
     urd::flat_string name;
-    runir::kr::description_logic::RegisterIdentifier<Category> identifier;
+    ygg::uint_t arity;
+    runir::kr::features::RegisterIdentifier identifier;
 
     data() = default;
 
-    data(urd::flat_string name_, runir::kr::description_logic::RegisterIdentifier<Category> identifier_) : index(), name(std::move(name_)), identifier(identifier_) {}
+    data(urd::flat_string name_, ygg::uint_t arity_, runir::kr::features::RegisterIdentifier identifier_) :
+        index(),
+        name(std::move(name_)),
+        arity(arity_),
+        identifier(identifier_)
+    {
+    }
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -32,11 +40,11 @@ struct data<runir::kr::indexicals::Register<Category>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &data::name>, urd::field<"identifier", &data::identifier>> {}; }
+    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &data::name>, urd::field<"arity", &data::arity>, urd::field<"identifier", &data::identifier>> {}; }
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
-    [[nodiscard]] urd::key<runir::kr::indexicals::Register<Category>> key() const noexcept { return urd::key<runir::kr::indexicals::Register<Category>>(index); }
+    [[nodiscard]] urd::key<runir::kr::indexicals::Register> key() const noexcept { return urd::key<runir::kr::indexicals::Register>(index); }
 };
 
 }  // namespace urd

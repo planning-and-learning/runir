@@ -20,6 +20,7 @@
 #include <runir/kr/description_logic/semantics/denotation_repository.hpp>
 #include <runir/kr/description_logic/semantics/formatter.hpp>
 #include <runir/kr/description_logic/semantics/register_values_view.hpp>
+#include <runir/kr/features/semantics/relations.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
 #include <tyr/formalism/planning/planning_domain.hpp>
 #include <tyr/planning/tasks/ground/task.hpp>
@@ -42,11 +43,30 @@ template<typename... Types>
 void bind_constructors(nb::class_<Repository>& repository, boost::mp11::mp_list<Types...>)
 { (ygg::bind_insert<Types>(repository), ...); }
 
+// A relation value's tuples, each a list of objects.
+std::vector<std::vector<tyr::formalism::ObjectView>> tuples(const semantics::DenotationRepository& self,
+                                                            const runir::kr::features::Value<runir::kr::features::RelationTag>& value)
+{
+    auto result = std::vector<std::vector<tyr::formalism::ObjectView>>();
+    runir::kr::features::for_each_tuple(value,
+                                        [&](const auto& tuple)
+                                        {
+                                            auto& objects = result.emplace_back();
+                                            for (const auto element : tuple)
+                                                objects.push_back(self.get<tyr::formalism::Repository>().view(
+                                                    urd::index<tyr::formalism::Object>(static_cast<ygg::uint_t>(element))));
+                                            return true;
+                                        });
+    return result;
+}
+
 }  // namespace
 
 void bind_semantics_repositories(nb::module_& m)
 {
     using DenotationRepository = semantics::DenotationRepository;
+    // A register's or relation call argument's value: a relation of the relation repository.
+    urd::python::bind_index<semantics::RelationSlot>(m);
     boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, boost::mp11::mp_list<semantics::CallArguments, semantics::RegisterValues>>>(
         [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/) { urd::python::bind_record<T, semantics::DenotationRepository>(m); });
 
@@ -62,7 +82,24 @@ void bind_semantics_repositories(nb::module_& m)
                                "object",
                                [](const DenotationRepository& self, urd::index<tyr::formalism::Object> index) -> tyr::formalism::ObjectView
                                { return self.get<tyr::formalism::Repository>().view(index); },
-                               nb::arg("index"));
+                               nb::arg("index"))
+                           .def(
+                               "tuples",
+                               [](const DenotationRepository& self, semantics::RelationIdentifier relation)
+                               {
+                                   // A register's or relation call argument's value: its tuples, each a list of objects.
+                                   return tuples(self, runir::kr::features::Value<runir::kr::features::RelationTag>(
+                                                           runir::kr::features::relation_value(self, relation)));
+                               },
+                               nb::arg("relation"))
+                           .def(
+                               "tuples",
+                               [](const DenotationRepository& self, const runir::kr::features::Value<runir::kr::features::RelationTag>& value)
+                               {
+                                   // A relation feature's value, as evaluate returns it: its tuples, each a list of objects.
+                                   return tuples(self, value);
+                               },
+                               nb::arg("value"));
     ygg::bind_insert<semantics::CallArguments>(denotations);
     ygg::bind_insert<semantics::RegisterValues>(denotations);
 

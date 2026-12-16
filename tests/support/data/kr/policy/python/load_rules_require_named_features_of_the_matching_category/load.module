@@ -1,7 +1,7 @@
 (:module
     (:symbol load)
     (:arguments)
-    (:registers (:concept r0))
+    (:registers (:relation r0 1))
     (:entry m0)
     (:memory m0 m1)
     (:features {features})
@@ -14,7 +14,7 @@
                 (:load
                     (:conditions)
                     (:relation {feature})
-                    (:register (:concept r0))
+                    (:register r0)
                 )
             )
         )

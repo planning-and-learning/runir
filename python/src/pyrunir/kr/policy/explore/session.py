@@ -45,7 +45,7 @@ from pyrunir.kr.description_logic.semantics import (
 )
 from pyrunir.kr.policy import ProofStatus
 from pyrunir.kr.policy import (
-    ConceptChoice,
+    Choice,
     LiftedProgramProofGraph,
     LiftedProgramProofResults,
     LiftedProgramSearchOptions,
@@ -56,9 +56,7 @@ from pyrunir.kr.policy import (
     Program,
     ProgramSearchStatistics,
     ProgramStateLifted,
-    RoleChoice,
-    RuleChooseConcept,
-    RuleChooseRole,
+    RuleChoose,
     RuleVariant,
     StateMemorization,
     evaluate,
@@ -84,7 +82,7 @@ from pyrunir.kr.policy.explore.graph import (
     failure_category,
     is_choose,
     object_atoms,
-    object_name,
+    tuple_name,
     object_types,
     reachable_count,
     register_value,
@@ -196,7 +194,7 @@ def _choose_rules(module: Module) -> dict[str, ChooseRule]:
     for bodies in module.memory_transitions():
         for body in bodies:
             variant = body.variant()
-            if isinstance(variant, RuleChooseConcept | RuleChooseRole):
+            if isinstance(variant, RuleChoose):
                 rules[body.symbol()] = ChooseRule(body.symbol(), str(variant.slot().name()))
     return rules
 
@@ -515,8 +513,9 @@ class Session:
         search = self._search(ref.task, prove=ref.proof)
         graph = search.graph
         rule, bindings = self._bindings(ref)
+        repository = self._task_context(ref.task).description_logic_denotation_repository
         tried = {
-            register_value(graph.vertex_value(graph.target(edge)).program_state.module_state(), rule): edge
+            register_value(repository, graph.vertex_value(graph.target(edge)).program_state.module_state(), rule): edge
             for edge in graph.out_edges(ref.vertex)
             if is_choose(graph.edge_value(edge).rule)
         }
@@ -683,17 +682,12 @@ class Session:
         program_state = label.program_state
         module_state = program_state.module_state()
         module = module_state.mod()
-        registers: dict[str, str | None] = {
-            **{
-                str(r.name()): object_name(v)
-                for r, v in zip(module.concept_registers(), module_state.registers().concept_values(), strict=True)
-            },
-            **{
-                str(r.name()): object_name(v)
-                for r, v in zip(module.role_registers(), module_state.registers().role_values(), strict=True)
-            },
-        }
         task_context = self._task_context(ref.task)
+        repository = task_context.description_logic_denotation_repository
+        registers: dict[str, str | None] = {
+            str(r.name()): tuple_name(repository, v)
+            for r, v in zip(module.registers(), module_state.registers().values(), strict=True)
+        }
         features = self._feature_values(task_context, program_state, program_state, None, None)
         return Vertex(
             ref=ref,
@@ -974,10 +968,10 @@ class Session:
         graph = self._search(ref.task, prove=ref.proof).graph
         source = graph.vertex_value(ref.vertex).program_state
         expander = LiftedSuccessorExpander(task_context, self._program)
-        choices: list[ConceptChoice | RoleChoice] = []
+        choices: list[Choice] = []
 
         def emit(expansion: object) -> bool:
-            if isinstance(expansion, (ConceptChoice, RoleChoice)):
+            if isinstance(expansion, Choice):
                 choices.append(expansion)
             return True
 
@@ -988,7 +982,7 @@ class Session:
         bindings: list[tuple[str | None, ProgramStateLifted]] = []
         while not choice.exhausted():
             step = expander.apply_choice(source, choice, ProgramSearchStatistics())
-            bindings.append((register_value(step.target.module_state(), rule), step.target))
+            bindings.append((register_value(task_context.description_logic_denotation_repository, step.target.module_state(), rule), step.target))
             choice.advance()
         self._binding_cache[key] = (rule, bindings)
         return rule, bindings
@@ -1075,7 +1069,8 @@ class Session:
         parsed = self._parse(feature)
         context = self._context(task_context, program_state)
         if isinstance(parsed, FeatureRelation):
-            members = {str(member.name()) for member in evaluate(parsed, context).views()}
+            repository = task_context.description_logic_denotation_repository
+            members = {str(objects[0].name()) for objects in repository.tuples(evaluate(parsed, context))}
             return binding in members if binding is not None else len(members)
         return evaluate(parsed, context).value()
 

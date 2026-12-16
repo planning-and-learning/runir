@@ -46,9 +46,6 @@ concept HasEffects = requires(urd::data<Entity<Kind>>& data, const View<Kind>& v
     view.effects();
 };
 
-template<kr::description_logic::ValueCategoryTag Category>
-using Load = kr::policy::LoadTag<Category>;
-
 template<typename Kind>
 concept BindingRuleContract =
     kr::policy::BindingRuleKind<Kind> && TransitionRuleContract<Kind> && requires(urd::data<Entity<Kind>>& data, const View<Kind>& view) {
@@ -70,12 +67,10 @@ static_assert(RuleContract<Backtrack>);
 static_assert(!TransitionRuleContract<Backtrack>);
 static_assert(!HasEffects<Backtrack>);
 
-static_assert(BindingRuleContract<Load<kr::description_logic::ConceptTag>>);
-static_assert(BindingRuleContract<Load<kr::description_logic::RoleTag>>);
-static_assert(BindingRuleContract<kr::policy::ChooseTag<kr::description_logic::ConceptTag>>);
-static_assert(BindingRuleContract<kr::policy::ChooseTag<kr::description_logic::RoleTag>>);
-static_assert(kr::policy::ChooseRuleView<View<kr::policy::ChooseTag<kr::description_logic::ConceptTag>>>);
-static_assert(!kr::policy::LoadRuleView<View<kr::policy::ChooseTag<kr::description_logic::RoleTag>>>);
+static_assert(BindingRuleContract<kr::policy::LoadTag>);
+static_assert(BindingRuleContract<kr::policy::ChooseTag>);
+static_assert(kr::policy::ChooseRuleView<View<kr::policy::ChooseTag>>);
+static_assert(!kr::policy::LoadRuleView<View<kr::policy::ChooseTag>>);
 static_assert(TransitionRuleContract<Sketch> && requires(urd::data<Entity<Sketch>>& data, const View<Sketch>& view) {
     data.effects;
     view.effects();

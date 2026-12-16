@@ -157,8 +157,10 @@ void prepare(urd::data<Query<Tag>>& data, const Repository& repository)
         const auto arity = data.schema.size();
         if constexpr (is_atomic_state_tag_v<Tag> || is_atomic_goal_tag_v<Tag>)
             require_query_arity(arity, urd::resolve(data.predicate, repository.template get<tyr::formalism::Repository>()).arity());
-        else if constexpr (std::same_as<Tag, QueryBooleanTag> || std::same_as<Tag, QueryNumericalTag>)
-            require_query_arity(arity, std::same_as<Tag, QueryBooleanTag> ? 0 : 1);
+        else if constexpr (std::same_as<Tag, InputTag<runir::kr::features::BooleanTag>>)
+            require_query_arity(arity, 0);
+        else if constexpr (std::same_as<Tag, InputTag<runir::kr::features::NumericalTag>>)
+            require_query_arity(arity, 1);
         else if constexpr (std::same_as<Tag, QueryRenameTag>)
             require_query_arity(arity, schema_of(urd::resolve(data.operand, repository)).size());
     }
