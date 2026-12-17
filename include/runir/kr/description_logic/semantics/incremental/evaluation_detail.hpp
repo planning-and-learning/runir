@@ -26,6 +26,7 @@
 #include <optional>
 #include <ranges>
 #include <runir/kr/relational/semantics/incremental/delta.hpp>
+#include <runir/kr/relational/semantics/operations.hpp>
 #include <span>
 #include <stdexcept>
 #include <tuple>
@@ -74,7 +75,7 @@ public:
     /// A complete result copied in, its storage retained, previous changes cleared.
     template<ygg::RelationViewConcept<ygg::Schema> R>
     void assign(const R& source, ygg::FreeScratchRelations& scratch)
-    { semantics::assign(initialize(scratch), source); }
+    { runir::kr::relational::assign(initialize(scratch), source); }
 
     void clear_delta() { m_delta->clear(); }
 

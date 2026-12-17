@@ -69,17 +69,18 @@ private:
     runir::kr::description_logic::semantics::EvaluationStorage m_storage;
     runir::kr::description_logic::semantics::EvaluationStorage m_target_storage;
     runir::kr::description_logic::semantics::DenotationCaches m_call_caches;
+    /// The states of the source, target and call contexts (their epochs, and the inputs bound in them), before the
+    /// policy that evaluates over the first two.
+    runir::kr::features::KindStates<runir::kr::features::EvaluationState> m_states;
     Policy m_policy;
-    /// The inputs the selected roots read, and those bound for the latest source, target and call context.
+    /// The inputs the selected roots read.
     InputBindings m_bindings;
-    runir::kr::features::EvaluationState m_source;
-    runir::kr::features::EvaluationState m_target;
-    runir::kr::features::EvaluationState m_call;
     runir::kr::TaskContext<Kind>* m_task;
 
 public:
     Evaluation(runir::kr::TaskContext<Kind>& task_context, std::span<const Root> roots) :
-        m_policy(*task_context.search_context->task, roots),
+        m_states(std::same_as<Mode, runir::kr::features::DeltaEvaluationTag>),
+        m_policy(*task_context.search_context->task, roots, *m_states.source(), *m_states.target()),
         m_task(&task_context)
     {
     }
@@ -98,25 +99,23 @@ public:
     /// them).
     void reset_source() noexcept
     {
-        m_source.inputs().clear();
+        m_states.reset_source();
         m_call_caches.reset_dynamic();
         m_storage.reset_dynamic();
-        m_policy.reset_source();
     }
 
     /// A new target state: its denotations and inputs are built again.
     void reset_target() noexcept
     {
-        m_target.inputs().clear();
+        m_states.reset_target();
         m_target_storage.reset_dynamic();
-        m_policy.reset_target();
     }
 
     /// Another call: its arguments' inputs are bound again.
-    void reset_call() noexcept { m_call.inputs().clear(); }
+    void reset_call() noexcept { m_states.reset_call(); }
 
     /// Another invocation (module, arguments, caller): the incremental evaluation starts again.
-    void invalidate() noexcept { m_policy.invalidate(); }
+    void invalidate() noexcept { m_states.invalidate(); }
 
     /// Contexts bind the inputs of `roots` (a module's) from now on.
     void select(std::span<const Root> roots)
@@ -148,9 +147,9 @@ public:
     }
 
     /// The inputs of the next source, target and call context, bound before it is made.
-    runir::kr::features::EvaluationState& source_inputs() noexcept { return m_source; }
-    runir::kr::features::EvaluationState& target_inputs() noexcept { return m_target; }
-    runir::kr::features::EvaluationState& call_inputs() noexcept { return m_call; }
+    runir::kr::features::EvaluationState& source_inputs() noexcept { return *m_states.source(); }
+    runir::kr::features::EvaluationState& target_inputs() noexcept { return *m_states.target(); }
+    runir::kr::features::EvaluationState& call_inputs() noexcept { return *m_states.call(); }
 
     /// Over a planning state alone (no module's arguments or registers): the inputs are unbound.
     template<tyr::planning::StateBuilderViewConcept<Kind> S>
@@ -165,21 +164,21 @@ public:
     auto make_source_context(runir::kr::TaskContext<Kind>& task_context, S state, const A&, const R&)
     {
         return m_policy.make_source_context(
-            runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state), m_storage, m_source.inputs()));
+            runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state), m_storage, m_states.source()->inputs()));
     }
 
     template<tyr::planning::StateBuilderViewConcept<Kind> S, typename A, typename R>
     auto make_target_context(runir::kr::TaskContext<Kind>& task_context, S state, const A&, const R&)
     {
         return m_policy.make_target_context(
-            runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state), m_target_storage, m_target.inputs()));
+            runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state), m_target_storage, m_states.target()->inputs()));
     }
 
     /// Call argument roots enter task storage directly; their intermediates use the ordinary source storage.
     template<tyr::planning::StateBuilderViewConcept<Kind> S, typename A, typename R>
     auto make_call_context(runir::kr::TaskContext<Kind>& task_context, S state, const A&, const R&)
     {
-        return runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state), m_call_caches, m_storage, m_call.inputs());
+        return runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state), m_call_caches, m_storage, m_states.call()->inputs());
     }
 };
 

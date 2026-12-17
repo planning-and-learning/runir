@@ -99,15 +99,12 @@ public:
     /// Another invocation (module, arguments, caller): no value is kept from the previous state.
     void invalidate() noexcept { m_states.invalidate(); }
 
-    void select(std::span<const Root>) noexcept { invalidate(); }
+    void select(std::span<const Root>) noexcept {}
 
     /// Over a planning state alone (no module's arguments or registers).
     template<tyr::planning::StateBuilderViewConcept<Kind> S>
     Context make_source_context(runir::kr::TaskContext<Kind>&, const S& state)
-    {
-        invalidate();
-        return Context(m_states.source(), *m_task, state);
-    }
+    { return Context(m_states.source(), *m_task, state); }
 
     template<tyr::planning::StateBuilderViewConcept<Kind> S, typename A, typename R>
     Context make_source_context(runir::kr::TaskContext<Kind>&, const S& state, const A&, const R&)

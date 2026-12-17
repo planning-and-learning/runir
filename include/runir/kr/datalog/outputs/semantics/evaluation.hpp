@@ -249,16 +249,12 @@ public:
     /// Another invocation (module, arguments, caller): the evaluators read their inputs afresh.
     void invalidate() noexcept { m_states.invalidate(); }
 
-    /// Another module's roots: its programs read their inputs afresh.
-    void select(std::span<const Root>) noexcept { invalidate(); }
+    void select(std::span<const Root>) noexcept {}
 
     /// Over a planning state alone (no module's arguments or registers): Datalog features read no state.
     template<tyr::planning::StateBuilderViewConcept<Kind> S>
     Context make_source_context(runir::kr::TaskContext<Kind>&, const S&)
-    {
-        invalidate();
-        return Context {};
-    }
+    { return Context {}; }
 
     template<tyr::planning::StateBuilderViewConcept<Kind> S, typename A, typename R>
     Context make_source_context(runir::kr::TaskContext<Kind>&, const S&, const A&, const R&)

@@ -19,6 +19,7 @@
 #include <concepts>
 #include <limits>
 #include <runir/kr/relational/semantics/distance.hpp>
+#include <runir/kr/relational/semantics/operations.hpp>
 #include <stdexcept>
 #include <type_traits>
 #include <tyr/formalism/conjunctive_condition_view.hpp>
@@ -52,7 +53,7 @@ template<tyr::TaskKind Kind, ConceptOrRoleTag Category, StateEvaluationContextCo
 urd::handle<ygg::FreeScratchRelation> input_denotation(runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> identifier, Context& context)
 {
     auto result = draw<Category>(context.caches().scratch());
-    std::visit([&](const auto& form) { assign(*result, form); }, context.inputs().value(identifier));
+    std::visit([&](const auto& form) { runir::kr::relational::assign(*result, form); }, context.inputs().value(identifier));
     return result;
 }
 

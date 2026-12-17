@@ -143,7 +143,7 @@ void bind_binary(nb::module_& m)
             nb::arg("out"));
     };
     bind_set("union", &union_<L, R>);
-    bind_set("difference", &difference<L, R>);
+    bind_set("difference", static_cast<void (*)(const L&, const R&, const urd::data<SetPlan>&, ScratchRelation&)>(&difference<L, R>));
 }
 
 /// The relations the operations write and the evaluators draw: each a builder with a repository of its own rows.

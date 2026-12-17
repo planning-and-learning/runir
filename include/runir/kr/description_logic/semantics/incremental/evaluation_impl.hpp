@@ -88,7 +88,7 @@ template<tyr::TaskKind Kind>
 template<StateEvaluationContextConcept<Kind> Context>
 void IncrementalEvaluation<Kind>::demand(ygg::uint_t index, Context& context, const StateDelta* delta)
 {
-    if (m_nodes.at(index).epoch == m_epoch)
+    if (m_state->current(m_nodes.at(index)))
         return;
     std::visit(
         [&](auto& evaluator)
@@ -98,15 +98,15 @@ void IncrementalEvaluation<Kind>::demand(ygg::uint_t index, Context& context, co
             for (const auto child : evaluator.get_dependencies())
             {
                 demand(child, context, delta);
-                children_exact = children_exact && m_nodes[child].has_delta;
+                children_exact = children_exact && m_nodes[child].exact;
             }
             auto& node = m_nodes[index];
-            const auto updatable = delta && node.epoch != 0 && node.epoch + 1 == m_epoch && children_exact;
-            node = NodeState {};
+            const auto updatable = delta && m_state->consecutive(node) && children_exact;
+            node = features::Stamp {};
             const auto updated = updatable && evaluator.update(m_graph, *delta);
             if (!updated)
                 evaluator.initialize(m_graph, context);
-            node = NodeState { m_epoch, updated };
+            m_state->enter(node, updated);
         },
         m_graph.m_nodes[index]);
 }

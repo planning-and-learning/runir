@@ -82,7 +82,11 @@ void join(const L& left_operand, const R& right_operand, const urd::data<JoinPla
 template<ygg::RelationViewConcept<ygg::Schema> L, ygg::RelationViewConcept<ygg::Schema> R>
 void union_(const L& left_operand, const R& right_operand, const urd::data<SetPlan>& plan, ygg::FreeScratchRelation& out);
 
-/// The left rows not in right.
+/// The left rows not in right (both of the same columns).
+template<ygg::RelationViewConcept<ygg::Schema> L, ygg::RelationViewConcept<ygg::Schema> R>
+void difference(const L& left_operand, const R& right_operand, ygg::FreeScratchRelation& out);
+
+/// The left rows not in right, both of the plan's columns.
 template<ygg::RelationViewConcept<ygg::Schema> L, ygg::RelationViewConcept<ygg::Schema> R>
 void difference(const L& left_operand, const R& right_operand, const urd::data<SetPlan>& plan, ygg::FreeScratchRelation& out);
 
@@ -295,6 +299,12 @@ template<ygg::RelationViewConcept<ygg::Schema> L, ygg::RelationViewConcept<ygg::
 void difference(const L& left_operand, const R& right_operand, [[maybe_unused]] const urd::data<SetPlan>& plan, ygg::FreeScratchRelation& out)
 {
     assert(std::ranges::equal(left_operand.columns(), plan.output_columns) && std::ranges::equal(right_operand.columns(), plan.output_columns));
+    difference(left_operand, right_operand, out);
+}
+
+template<ygg::RelationViewConcept<ygg::Schema> L, ygg::RelationViewConcept<ygg::Schema> R>
+void difference(const L& left_operand, const R& right_operand, ygg::FreeScratchRelation& out)
+{
     detail::prepare_output(out, left_operand, right_operand);
     for (const auto& held : left_operand.rows())
         ygg::with_values(held,

@@ -18,7 +18,7 @@
 #include <urd/store.hpp>
 #include <utility>
 
-/// The bookkeeping of a language that evaluates its features lazily (relational, Datalog, measures, arithmetic,
+/// The bookkeeping of every language's evaluation (DL, relational, Datalog, indexicals, measures, arithmetic,
 /// propositional): per kind of context (a source's, a target's, a call's) one state, in which each thing it evaluates
 /// carries a Stamp, and its inputs are bound once per state.
 namespace runir::kr::features

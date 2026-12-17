@@ -130,15 +130,6 @@ template<typename M>
 void erase(ygg::FreeScratchRelation& relation, const M& member)
 { relation.erase(values_of(member)); }
 
-/// Replaces a relation's rows by those of `source`.
-template<ygg::RelationViewConcept<ygg::Schema> R>
-void assign(ygg::FreeScratchRelation& relation, const R& source)
-{
-    relation.clear();
-    for (const auto row : source.rows())
-        ygg::with_values(row, [&](const auto& values) { relation.insert(values); });
-}
-
 }  // namespace runir::kr::description_logic::semantics
 
 #endif

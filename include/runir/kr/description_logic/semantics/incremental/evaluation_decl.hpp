@@ -8,11 +8,11 @@
 #include "runir/kr/description_logic/semantics/incremental/declarations.hpp"
 #include "runir/kr/description_logic/semantics/incremental/evaluation_detail.hpp"
 #include "runir/kr/description_logic/semantics/state_evaluation_context.hpp"
+#include "runir/kr/features/semantics/evaluation_state.hpp"
 
 #include <algorithm>
 #include <concepts>
 #include <cstdint>
-#include <initializer_list>
 #include <memory>
 #include <optional>
 #include <ranges>
@@ -140,8 +140,9 @@ public:
 template<tyr::TaskKind Kind, StateEvaluationContextConcept<Kind> Context>
 class StateEvaluation;
 
-/// Demand-driven evaluation of an EvaluationGraph over a sequence of states. Each node records the epoch (entered
-/// state) it was last evaluated in, a verifying trace as in build systems (Mokhov, Mitchell & Peyton Jones, "Build
+/// Demand-driven evaluation of an EvaluationGraph over a sequence of states, those of a kind of context's
+/// features::EvaluationState (its epochs; Delta mode keeps changes from one to the next). Each node records the epoch
+/// it was last evaluated in (a features::Stamp), a verifying trace as in build systems (Mokhov, Mitchell & Peyton Jones, "Build
 /// Systems à la Carte", ICFP 2018), and nodes are brought up to date only when demanded, as in Adapton (Hammer et al.,
 /// "Adapton: Composable, Demand-Driven Incremental Computation", PLDI 2014). Demanding a node first brings its children
 /// up to date. A node evaluated in the previous epoch whose children all hold the exact delta of this transition is
@@ -155,16 +156,11 @@ class IncrementalEvaluation
     template<tyr::TaskKind K, StateEvaluationContextConcept<K> C>
     friend class StateEvaluation;
 
-    struct NodeState
-    {
-        uint64_t epoch = 0;      ///< The epoch the node was last evaluated in; 0 if never, or its last evaluation failed.
-        bool has_delta = false;  ///< Updated from the transition delta, so its delta is exact.
-    };
-
     EvaluationGraph<Kind> m_graph;
-    urd::Store<urd::sequence<NodeState>> m_nodes;
-    uint64_t m_epoch = 0;
-    bool m_transition = false;  ///< m_epoch was entered from the previous one by a delta.
+    /// Per node: the epoch it was last evaluated in (0 if never, or its last evaluation failed), and whether it was
+    /// updated from the transition delta, so that its delta is exact.
+    urd::Store<urd::sequence<features::Stamp>> m_nodes;
+    const features::EvaluationState* m_state;
 
     template<StateEvaluationContextConcept<Kind> Context>
     void require_task(const Context& context) const
@@ -175,26 +171,19 @@ class IncrementalEvaluation
 
     void require_exact(ygg::uint_t index) const
     {
-        if (!m_nodes[index].has_delta)
+        if (!m_nodes[index].exact)
             throw std::logic_error("Incremental evaluation: exact deltas exist only for results updated from the state's delta.");
-    }
-
-    template<StateEvaluationContextConcept<Kind> Context>
-    StateEvaluation<Kind, Context> next(Context context, const StateDelta* delta)
-    {
-        ++m_epoch;
-        m_transition = delta != nullptr;
-        return StateEvaluation<Kind, Context>(*this, std::move(context), delta);
     }
 
     template<StateEvaluationContextConcept<Kind> Context>
     void demand(ygg::uint_t index, Context& context, const StateDelta* delta);
 
 public:
-    IncrementalEvaluation(const tyr::planning::Task<Kind>& task, std::span<const EvaluationRoot> roots) : m_graph(task, roots), m_nodes(m_graph.node_count()) {}
-
-    IncrementalEvaluation(const tyr::planning::Task<Kind>& task, std::initializer_list<EvaluationRoot> roots) :
-        IncrementalEvaluation(task, std::span<const EvaluationRoot>(roots.begin(), roots.size()))
+    /// Over the states of `state`, which outlives it.
+    IncrementalEvaluation(const tyr::planning::Task<Kind>& task, std::span<const EvaluationRoot> roots, const features::EvaluationState& state) :
+        m_graph(task, roots),
+        m_nodes(m_graph.node_count()),
+        m_state(&state)
     {
     }
 
@@ -206,31 +195,16 @@ public:
 
     [[nodiscard]] const EvaluationGraph<Kind>& graph() const noexcept { return m_graph; }
 
-    /// Enters a state unrelated to the previous one: every demanded node is initialized.
-    template<StateEvaluationContextConcept<Kind> Context>
-    StateEvaluation<Kind, Context> enter(Context context)
-    {
-        require_task(context);
-        return next(std::move(context), nullptr);
-    }
+    /// The states it evaluates over.
+    [[nodiscard]] const features::EvaluationState& state() const noexcept { return *m_state; }
 
-    /// Enters the state reached from the previous one by `delta`.
+    /// Evaluates in the current state of its EvaluationState, reached from the previous one by `delta` (nullptr:
+    /// unknown, every demanded node is initialized). Nodes evaluated in the current state are kept.
     template<StateEvaluationContextConcept<Kind> Context>
-    StateEvaluation<Kind, Context> enter(Context context, const StateDelta& delta)
+    StateEvaluation<Kind, Context> enter(Context context, const StateDelta* delta)
     {
         require_task(context);
-        return next(std::move(context), &delta);
-    }
-
-    /// Continues the current state, keeping what it evaluated. `delta` must be the one the state was entered by; it
-    /// is ignored if the state was entered without one.
-    template<StateEvaluationContextConcept<Kind> Context>
-    StateEvaluation<Kind, Context> resume(Context context, const StateDelta& delta)
-    {
-        require_task(context);
-        if (m_epoch == 0)
-            throw std::logic_error("Incremental evaluation: enter a state before resuming it.");
-        return StateEvaluation<Kind, Context>(*this, std::move(context), m_transition ? &delta : nullptr);
+        return StateEvaluation<Kind, Context>(*this, std::move(context), delta);
     }
 
 private:
@@ -252,7 +226,7 @@ private:
     }
 
     /// Whether a node of the current state was updated from the transition, so that its delta is exact.
-    [[nodiscard]] bool exact(ygg::uint_t index) const noexcept { return m_nodes[index].has_delta; }
+    [[nodiscard]] bool exact(ygg::uint_t index) const noexcept { return m_nodes[index].exact; }
 };
 
 template<tyr::TaskKind Kind, StateEvaluationContextConcept<Kind> Context>
@@ -267,7 +241,7 @@ class StateEvaluation
 
     StateEvaluation(IncrementalEvaluation<Kind>& evaluation, Context context, const StateDelta* delta) :
         m_evaluation(&evaluation),
-        m_epoch(evaluation.m_epoch),
+        m_epoch(evaluation.m_state->epoch),
         m_context(std::move(context)),
         m_delta(delta)
     {
@@ -275,7 +249,7 @@ class StateEvaluation
 
     IncrementalEvaluation<Kind>& current(ygg::uint_t index)
     {
-        if (m_epoch != m_evaluation->m_epoch)
+        if (m_epoch != m_evaluation->m_state->epoch)
             throw std::logic_error("Incremental evaluation: this state evaluation is stale.");
         m_evaluation->demand(index, m_context, m_delta);
         return *m_evaluation;

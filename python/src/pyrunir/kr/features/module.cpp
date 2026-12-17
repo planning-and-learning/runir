@@ -73,7 +73,7 @@ void bind_state_context(nb::module_& m, const char* name)
                     runir::kr::features::ValueRowView arguments,
                     runir::kr::features::ValueRowView registers)
                  {
-                     auto indexical_context = runir::kr::indexicals::outputs::Context(task_context, description_logic_context.state(), arguments, registers);
+                     auto indexical_context = runir::kr::indexicals::outputs::Context(task_context, description_logic_context.state(), arguments, registers, nullptr);
                      auto measure_context = runir::kr::measures::outputs::Context();
                      auto relational_context = RelationalContext(description_logic_context.state());
                      auto arithmetic_context = runir::kr::arithmetic::outputs::Context();

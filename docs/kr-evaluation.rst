@@ -30,13 +30,15 @@ Incremental evaluation
 ``incremental::EvaluationGraph`` interns the features' expressions into nodes in topological order.
 Each node holds its denotation in a scratch relation and its change as the rows it gained and lost
 (``features::incremental::Delta<features::RelationTag>``, the change every language reports for a relation).
-``incremental::IncrementalEvaluation`` schedules them over a sequence of states:
+``incremental::IncrementalEvaluation`` schedules them over the states of a ``features::EvaluationState``, the
+bookkeeping every language shares (an epoch per state, ``advance()`` per state, ``invalidate()`` per invocation):
 
-- ``enter(context, delta)`` starts the state reached by ``delta``, and ``enter(context)`` starts an unrelated one. Both
-  return a ``StateEvaluation`` handle, which evaluates nodes on demand.
-- A demanded node is updated from the delta if it was evaluated in the previous state and its children hold exact
-  deltas. Otherwise it is initialized from the state.
-- ``DeltaEvaluationPolicy`` computes the deltas between successive source and target states.
+- ``enter(context, delta)`` evaluates in the current state, reached from the previous one by ``delta`` (``nullptr``:
+  unknown). It returns a ``StateEvaluation`` handle, which evaluates nodes on demand.
+- Each node carries a ``features::Stamp``. A demanded node is updated from the delta if it was evaluated in the
+  previous state (``consecutive``) and its children hold exact deltas. Otherwise it is initialized from the state.
+- ``DeltaEvaluationPolicy`` computes the delta from the state entered in the previous epoch to the current one, for
+  source and target states each.
 
 Storage and lifetime
 --------------------

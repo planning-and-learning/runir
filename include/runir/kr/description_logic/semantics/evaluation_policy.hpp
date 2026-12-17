@@ -7,6 +7,7 @@
 #include "runir/kr/description_logic/semantics/evaluation_context.hpp"
 #include "runir/kr/description_logic/semantics/incremental/state_delta.hpp"
 #include "runir/kr/description_logic/semantics/incremental/evaluation.hpp"
+#include "runir/kr/features/semantics/evaluation_state.hpp"
 
 #include <concepts>
 #include <span>
@@ -23,13 +24,12 @@ template<tyr::TaskKind Kind>
 class FullEvaluationPolicy
 {
 public:
-    FullEvaluationPolicy(const tyr::planning::Task<Kind>&, std::span<const incremental::EvaluationRoot>) noexcept {}
-
-    void reset_source() noexcept {}
-
-    void reset_target() noexcept {}
-
-    void invalidate() noexcept {}
+    FullEvaluationPolicy(const tyr::planning::Task<Kind>&,
+                         std::span<const incremental::EvaluationRoot>,
+                         const features::EvaluationState&,
+                         const features::EvaluationState&) noexcept
+    {
+    }
 
     template<StateEvaluationContextConcept<Kind> Context>
     auto make_source_context(Context context)
@@ -47,9 +47,9 @@ template<tyr::TaskKind Kind, runir::kr::description_logic::CategoryTag Category,
 auto evaluate(runir::kr::description_logic::ConstructorView<Category> expression, incremental::StateEvaluation<Kind, Context>& context)
 { return context.evaluate(context.graph().index(expression)); }
 
-/// Independent source and target evaluations retain their input snapshots and result buffers.
-/// Differences are computed between evaluations, including backward search moves;
-/// invocation changes explicitly invalidate dynamic baselines.
+/// Independent source and target evaluations retain their input snapshots and result buffers, each over the states of
+/// its kind of context (a features::EvaluationState: advanced per state, invalidated per invocation). A state entered
+/// right after the one entered before is reached by the delta between them (backward search moves included).
 template<tyr::TaskKind Kind>
 class DeltaEvaluationPolicy
 {
@@ -60,8 +60,7 @@ class DeltaEvaluationPolicy
         /// a repository's: the states entered may come from repositories this evaluation outlives.
         tyr::planning::StateBuilder<Kind> m_state = owned_state_builder();
         incremental::StateDelta m_delta;
-        bool m_has_previous = false;  ///< m_state holds the previously entered state.
-        bool m_entered = false;       ///< The current state is entered.
+        features::Stamp m_entered;  ///< The state m_state holds, and whether it was reached by m_delta.
 
         static tyr::planning::StateBuilder<Kind> owned_state_builder()
         {
@@ -79,30 +78,29 @@ class DeltaEvaluationPolicy
         }
 
     public:
-        Evaluation(const tyr::planning::Task<Kind>& task, std::span<const incremental::EvaluationRoot> roots) : m_evaluation(task, roots) {}
+        Evaluation(const tyr::planning::Task<Kind>& task, std::span<const incremental::EvaluationRoot> roots, const features::EvaluationState& kind) :
+            m_evaluation(task, roots, kind)
+        {
+        }
 
-        void reset() noexcept { m_entered = false; }
-
-        void invalidate() noexcept { m_has_previous = m_entered = false; }
-
-        /// Enters the context's state: from the delta of the transition from the state entered before (its atom changes,
-        /// and its inputs, each of which knows its change or its value).
+        /// Enters the context's state: once per state of its kind, from the delta of the transition from the state
+        /// entered right before (its atom changes, and its inputs, each of which knows its change or its value).
         template<StateEvaluationContextConcept<Kind> Context>
         incremental::StateEvaluation<Kind, Context> prepare(Context& context)
         {
-            if (m_entered)
-                return m_evaluation.resume(context, m_delta);
-            auto evaluation = [&]
+            const auto& kind = m_evaluation.state();
+            if (!kind.current(m_entered))
             {
-                if (!std::exchange(m_has_previous, false))
-                    return m_evaluation.enter(context);
-                m_delta.template assign<Kind>(urd::resolve(m_state, context.state().context()), context.state());
-                m_delta.inputs = &context.inputs();
-                return m_evaluation.enter(context, m_delta);
-            }();
-            m_state.assign(context.state());
-            m_has_previous = m_entered = true;
-            return evaluation;
+                const auto exact = kind.consecutive(m_entered);
+                if (exact)
+                {
+                    m_delta.template assign<Kind>(urd::resolve(m_state, context.state().context()), context.state());
+                    m_delta.inputs = &context.inputs();
+                }
+                m_state.assign(context.state());
+                kind.enter(m_entered, exact);
+            }
+            return m_evaluation.enter(context, m_entered.exact ? &m_delta : nullptr);
         }
     };
 
@@ -110,9 +108,12 @@ class DeltaEvaluationPolicy
     Evaluation m_target;
 
 public:
-    DeltaEvaluationPolicy(const tyr::planning::Task<Kind>& task, std::span<const incremental::EvaluationRoot> roots) :
-        m_source(task, roots),
-        m_target(task, roots)
+    DeltaEvaluationPolicy(const tyr::planning::Task<Kind>& task,
+                          std::span<const incremental::EvaluationRoot> roots,
+                          const features::EvaluationState& source,
+                          const features::EvaluationState& target) :
+        m_source(task, roots, source),
+        m_target(task, roots, target)
     {
     }
 
@@ -121,16 +122,6 @@ public:
     DeltaEvaluationPolicy(DeltaEvaluationPolicy&&) = default;
     DeltaEvaluationPolicy& operator=(DeltaEvaluationPolicy&&) = default;
     ~DeltaEvaluationPolicy() = default;
-
-    void reset_source() noexcept { m_source.reset(); }
-
-    void reset_target() noexcept { m_target.reset(); }
-
-    void invalidate() noexcept
-    {
-        m_source.invalidate();
-        m_target.invalidate();
-    }
 
     template<StateEvaluationContextConcept<Kind> Context>
     auto make_source_context(Context context)
@@ -141,14 +132,17 @@ public:
     { return m_target.prepare(context); }
 };
 
-/// Provide source and target feature contexts while retaining reusable evaluation storage.
+/// Provide source and target feature contexts while retaining reusable evaluation storage, over the states of the
+/// source and target kinds of context.
 template<typename Policy, typename Kind>
 concept EvaluationPolicyConcept =
-    tyr::TaskKind<Kind> && std::constructible_from<Policy, const tyr::planning::Task<Kind>&, std::span<const incremental::EvaluationRoot>>
+    tyr::TaskKind<Kind>
+    && std::constructible_from<Policy,
+                               const tyr::planning::Task<Kind>&,
+                               std::span<const incremental::EvaluationRoot>,
+                               const features::EvaluationState&,
+                               const features::EvaluationState&>
     && requires(Policy& policy, StateEvaluationContext<Kind> context) {
-           { policy.reset_source() } noexcept -> std::same_as<void>;
-           { policy.reset_target() } noexcept -> std::same_as<void>;
-           { policy.invalidate() } noexcept -> std::same_as<void>;
            { policy.make_source_context(context) } -> EvaluationContextConcept<Kind>;
            { policy.make_target_context(context) } -> EvaluationContextConcept<Kind>;
        };
