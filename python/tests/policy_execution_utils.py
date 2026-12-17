@@ -21,6 +21,7 @@ ExecutionStep: TypeAlias = policy.GroundProgramExecutionStep | policy.LiftedProg
 Outcome: TypeAlias = ExecutionStep | policy.Choice
 PlanningState: TypeAlias = ground.StateBuilderView | lifted.StateBuilderView
 StateContext: TypeAlias = features.GroundStateContext | features.LiftedStateContext
+ModuleStateContext: TypeAlias = policy.GroundModuleStateContext | policy.LiftedModuleStateContext
 DescriptionLogicStateContext: TypeAlias = semantics.GroundStateEvaluationContext | semantics.LiftedStateEvaluationContext
 
 
@@ -55,7 +56,7 @@ def initial_program_state(expander: Expander, state: PlanningState) -> ProgramSt
     return expander.initial_state(state)
 
 
-def make_state_context(task_context: TaskContext, environment: EvaluationEnvironment, state: ProgramState) -> StateContext:
+def make_state_context(task_context: TaskContext, environment: EvaluationEnvironment, state: ProgramState) -> ModuleStateContext:
     """Return the evaluation context of `state` of `task_context` in `environment`."""
     if isinstance(environment, policy.GroundEvaluationEnvironment):
         assert isinstance(task_context, GroundTaskContext)

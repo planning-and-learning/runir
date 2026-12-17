@@ -5,7 +5,7 @@
 #define RUNIR_KR_POLICY_SEMANTICS_SUCCESSOR_EXPANDER_DECL_HPP_
 
 #include "runir/kr/declarations.hpp"
-#include "runir/kr/description_logic/semantics/evaluation_policy.hpp"
+#include "runir/kr/description_logic/semantics/incremental/evaluation_decl.hpp"
 #include "runir/kr/policy/semantics/successor_expander_detail.hpp"
 #include "runir/kr/policy/semantics/evaluation_environment.hpp"
 #include "runir/kr/policy/semantics/execution_storage.hpp"

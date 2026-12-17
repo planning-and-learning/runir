@@ -9,9 +9,7 @@
 
 #include "runir/kr/arithmetic/outputs/semantics/evaluation.hpp"
 #include "runir/kr/datalog/outputs/semantics/evaluation.hpp"
-#include "runir/kr/description_logic/inputs/semantics/bind.hpp"
 #include "runir/kr/description_logic/outputs/semantics/evaluation.hpp"
-#include "runir/kr/description_logic/outputs/semantics/language_evaluation.hpp"
 #include "runir/kr/features/languages_syntax.hpp"
 #include "runir/kr/indexicals/outputs/semantics/evaluation.hpp"
 #include "runir/kr/measures/outputs/semantics/evaluation.hpp"

@@ -1,0 +1,5 @@
+Exploring Choose rules
+======================
+
+Session
+-------

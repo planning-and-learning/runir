@@ -4,7 +4,7 @@
 #include <concepts>
 #include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/features/semantics/value_repository.hpp>
-#include <runir/kr/description_logic/semantics/evaluation_policy.hpp>
+#include <runir/kr/description_logic/semantics/incremental/evaluation_decl.hpp>
 #include <runir/kr/description_logic/semantics/evaluation_storage.hpp>
 #include <runir/kr/datalog/outputs/semantics/evaluation.hpp>
 #include <runir/kr/measures/outputs/semantics/evaluation.hpp>
@@ -47,20 +47,6 @@ constexpr bool mapped_context()
 static_assert(mapped_context<tyr::GroundTag>());
 static_assert(mapped_context<tyr::LiftedTag>());
 
-static_assert(kr::description_logic::semantics::EvaluationPolicyConcept<kr::description_logic::semantics::FullEvaluationPolicy<tyr::GroundTag>, tyr::GroundTag>);
-static_assert(kr::description_logic::semantics::EvaluationPolicyConcept<kr::description_logic::semantics::FullEvaluationPolicy<tyr::LiftedTag>, tyr::LiftedTag>);
-static_assert(kr::description_logic::semantics::EvaluationPolicyConcept<kr::description_logic::semantics::DeltaEvaluationPolicy<tyr::GroundTag>, tyr::GroundTag>);
-static_assert(kr::description_logic::semantics::EvaluationPolicyConcept<kr::description_logic::semantics::DeltaEvaluationPolicy<tyr::LiftedTag>, tyr::LiftedTag>);
-static_assert(!kr::description_logic::semantics::EvaluationPolicyConcept<kr::description_logic::semantics::FullEvaluationPolicy<tyr::GroundTag>, tyr::LiftedTag>);
-
-struct InvalidTargetPolicy : kr::description_logic::semantics::FullEvaluationPolicy<tyr::GroundTag>
-{
-    using FullEvaluationPolicy::FullEvaluationPolicy;
-    int make_target_context(kr::description_logic::semantics::StateEvaluationContext<tyr::GroundTag>);
-};
-
-static_assert(!kr::description_logic::semantics::EvaluationPolicyConcept<InvalidTargetPolicy, tyr::GroundTag>);
-
 template<typename ConceptResult, typename RoleResult>
 struct ResultContext
 {
@@ -78,17 +64,15 @@ static_assert(!kr::description_logic::semantics::EvaluationContextConcept<Result
 static_assert(!kr::description_logic::semantics::EvaluationContextConcept<ResultContext<ConceptResult, int>, tyr::GroundTag>);
 
 template<tyr::TaskKind Kind>
-constexpr bool evaluation_policies_accept_borrowed_states()
+constexpr bool evaluation_contexts_accept_borrowed_states()
 {
     using Inputs = kr::description_logic::semantics::StateEvaluationContext<Kind>;
-    return kr::description_logic::semantics::EvaluationPolicyConcept<kr::description_logic::semantics::FullEvaluationPolicy<Kind>, Kind>
-           && kr::description_logic::semantics::EvaluationPolicyConcept<kr::description_logic::semantics::DeltaEvaluationPolicy<Kind>, Kind>
-           && kr::description_logic::semantics::EvaluationContextConcept<Inputs, Kind>
+    return kr::description_logic::semantics::EvaluationContextConcept<Inputs, Kind>
            && kr::description_logic::semantics::EvaluationContextConcept<kr::description_logic::semantics::incremental::StateEvaluation<Kind, Inputs>, Kind>;
 }
 
-static_assert(evaluation_policies_accept_borrowed_states<tyr::GroundTag>());
-static_assert(evaluation_policies_accept_borrowed_states<tyr::LiftedTag>());
+static_assert(evaluation_contexts_accept_borrowed_states<tyr::GroundTag>());
+static_assert(evaluation_contexts_accept_borrowed_states<tyr::LiftedTag>());
 
 struct NameOnlyContext
 {

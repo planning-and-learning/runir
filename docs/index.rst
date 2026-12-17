@@ -11,36 +11,80 @@ The rules the planning-and-learning libraries share are documented in
 
 .. toctree::
    :maxdepth: 2
-   :caption: Source
+   :caption: Overview
 
-   layout
-
-.. toctree::
-   :maxdepth: 2
-   :caption: Policies
-
-   action-rules
-   datalog
-   proof-search
-   concept-policies
-   explore
+   overview/layout
 
 .. toctree::
    :maxdepth: 2
-   :caption: Database
+   :caption: Features
 
-   relational-algebra
-   incremental-relations
+   features/categories-and-values
+   features/features-inputs-outputs
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Languages
+
+   languages/indexicals
+   languages/description-logic
+   languages/relational-expressions
+   languages/datalog
+   languages/measures
+   languages/arithmetic
+   languages/propositional
 
 .. toctree::
    :maxdepth: 2
    :caption: Evaluation
 
-   kr-evaluation
+   evaluation/full-and-delta
+   evaluation/joint-evaluation
+   evaluation/indexicals
+   evaluation/description-logic
+   evaluation/relational-expressions
+   evaluation/datalog
+   evaluation/measures
+   evaluation/arithmetic
+   evaluation/propositional
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Policies
+
+   policies/policies
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Modules
+
+   modules/modules
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Programs
+
+   programs/programs
+   programs/proof-search
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Classifiers
+
+   classifiers/classifiers
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Relational engine
+
+   relational/algebra
+   relational/incremental-relations
+   relational/distances
+   relational/query-optimization
 
 .. toctree::
    :maxdepth: 2
    :caption: Python
 
-   serialization/index
-   integration-notes
+   python/serialization
+   python/explore

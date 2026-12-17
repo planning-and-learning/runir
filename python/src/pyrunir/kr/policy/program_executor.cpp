@@ -32,7 +32,7 @@
 #include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/features/semantics/value_repository.hpp>
-#include <runir/kr/description_logic/semantics/evaluation_policy.hpp>
+#include <runir/kr/description_logic/semantics/incremental/evaluation_decl.hpp>
 #include <runir/kr/features/declarations.hpp>
 #include <runir/kr/features/languages.hpp>
 #include <runir/kr/features/semantics/evaluation.hpp>
@@ -49,6 +49,7 @@
 #include <urd/dot.hpp>
 #include <urd/python/bindings.hpp>
 #include <urd/python/graphs.hpp>
+#include <type_traits>
 #include <utility>
 #include <vefr/python/bindings.hpp>
 #include <yggdrasil/python/bindings.hpp>
@@ -59,12 +60,13 @@ namespace runir::kr::policy
 namespace
 {
 
-template<tyr::TaskKind Kind, runir::kr::features::FeatureTag FeatureTag>
+/// `evaluate(feature, context)` over a context of type Context: a standalone StateContext, or a module's (an
+/// EvaluationEnvironment's).
+template<tyr::TaskKind Kind, runir::kr::features::FeatureTag FeatureTag, typename Context>
 void bind_feature_evaluation(nb::module_& m)
 {
     using namespace nb::literals;
     using FeatureView = urd::index_view<runir::kr::features::Feature<FeatureTag>, runir::kr::features::Repository>;
-    using Context = runir::kr::python::StateContext<Kind>;
 
     const auto evaluate = [](const FeatureView& feature, Context& context) { return runir::kr::features::evaluate<Kind>(feature, context); };
     // A relation is a view into the context's storage, which it keeps alive; a bool or a number is a value.
@@ -150,9 +152,18 @@ void bind_execution_types(nb::module_& m, const char* prefix)
             [](Environment& self) -> auto& { return self.evaluation().template language<runir::kr::features::DescriptionLogicTag>().target_caches(); },
             nb::rv_policy::reference_internal);
 
-    bind_feature_evaluation<Kind, runir::kr::features::RelationTag>(m);
-    bind_feature_evaluation<Kind, runir::kr::features::BooleanTag>(m);
-    bind_feature_evaluation<Kind, runir::kr::features::NumericalTag>(m);
+    // A module's state context, as the environment makes it: its DL context evaluates the module's features in the
+    // environment's graph (valid until the environment enters another state).
+    using ModuleStateContext = std::remove_cvref_t<decltype(std::declval<Environment&>().make_state_context(std::declval<runir::kr::TaskContext<Kind>&>(), std::declval<StateView>()))>;
+    nb::class_<ModuleStateContext>(m, (std::string(prefix) + "ModuleStateContext").c_str());
+
+    using StateContext = runir::kr::python::StateContext<Kind>;
+    bind_feature_evaluation<Kind, runir::kr::features::RelationTag, StateContext>(m);
+    bind_feature_evaluation<Kind, runir::kr::features::BooleanTag, StateContext>(m);
+    bind_feature_evaluation<Kind, runir::kr::features::NumericalTag, StateContext>(m);
+    bind_feature_evaluation<Kind, runir::kr::features::RelationTag, ModuleStateContext>(m);
+    bind_feature_evaluation<Kind, runir::kr::features::BooleanTag, ModuleStateContext>(m);
+    bind_feature_evaluation<Kind, runir::kr::features::NumericalTag, ModuleStateContext>(m);
 
     // The control records (no task kind) are bound once, before the kinds (bind_program_executor). The planning state
     // of a program state: the registered state, not the index its record holds.

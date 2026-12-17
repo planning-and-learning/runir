@@ -5,7 +5,7 @@
 #define RUNIR_KR_POLICY_SEMANTICS_RULE_EVALUATOR_CONCEPTS_HPP_
 
 #include "runir/kr/declarations.hpp"
-#include "runir/kr/description_logic/semantics/evaluation_policy.hpp"
+#include "runir/kr/description_logic/semantics/incremental/evaluation_decl.hpp"
 #include "runir/kr/policy/declarations.hpp"
 
 #include <concepts>

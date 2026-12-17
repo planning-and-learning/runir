@@ -7,6 +7,7 @@
 #include "runir/kr/description_logic/syntax/repository.hpp"
 #include "runir/kr/description_logic/semantics/incremental/declarations.hpp"
 #include "runir/kr/description_logic/semantics/incremental/evaluation_detail.hpp"
+#include "runir/kr/description_logic/semantics/incremental/state_delta.hpp"
 #include "runir/kr/description_logic/semantics/state_evaluation_context.hpp"
 #include "runir/kr/features/semantics/evaluation_state.hpp"
 
@@ -22,6 +23,8 @@
 #include <stdexcept>
 #include <tuple>
 #include <tyr/planning/declarations.hpp>
+#include <tyr/planning/states/state_repository.hpp>
+#include <type_traits>
 #include <urd/repr/maps/postings.hpp>
 #include <urd/repr/maps/unordered_flat_map.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -161,6 +164,27 @@ class IncrementalEvaluation
     /// updated from the transition delta, so that its delta is exact.
     urd::Store<urd::sequence<features::Stamp>> m_nodes;
     const features::EvaluationState* m_state;
+    /// A copy of the state entered last (Delta mode): the entered state may be a builder view of scratch storage. Its
+    /// parts are its own (on the heap), not a repository's: the states entered may come from repositories this
+    /// evaluation outlives.
+    tyr::planning::StateBuilder<Kind> m_entered_state = owned_state_builder();
+    StateDelta m_delta;  ///< The transition into the state entered last, where it is exact.
+    features::Stamp m_entered;  ///< When a state was entered last, and whether by m_delta.
+
+    static tyr::planning::StateBuilder<Kind> owned_state_builder()
+    {
+        auto state = tyr::planning::StateBuilder<Kind> {};
+        const auto own = [](auto& part)
+        {
+            using Part = std::remove_cvref_t<decltype(urd::built(part))>;
+            urd::builder_of(part, [] { return urd::make_owned<Part>(); });
+        };
+        own(state.fact_storage);
+        own(state.atom_storage);
+        own(state.numeric_storage);
+        own(state.timeline);
+        return state;
+    }
 
     template<StateEvaluationContextConcept<Kind> Context>
     void require_task(const Context& context) const
@@ -198,13 +222,27 @@ public:
     /// The states it evaluates over.
     [[nodiscard]] const features::EvaluationState& state() const noexcept { return *m_state; }
 
-    /// Evaluates in the current state of its EvaluationState, reached from the previous one by `delta` (nullptr:
-    /// unknown, every demanded node is initialized). Nodes evaluated in the current state are kept.
+    /// Evaluates in the context's state, the current one of its EvaluationState: entered once per state, from the delta
+    /// of the transition from the state entered right before (its atom changes, and its inputs, each of which knows its
+    /// change or its value) where the EvaluationState keeps changes (Delta mode); otherwise every demanded node is
+    /// initialized (Full mode). Nodes evaluated in the current state are kept.
     template<StateEvaluationContextConcept<Kind> Context>
-    StateEvaluation<Kind, Context> enter(Context context, const StateDelta* delta)
+    StateEvaluation<Kind, Context> enter(Context context)
     {
         require_task(context);
-        return StateEvaluation<Kind, Context>(*this, std::move(context), delta);
+        if (!m_state->current(m_entered))
+        {
+            const auto exact = m_state->consecutive(m_entered);
+            if (exact)
+            {
+                m_delta.template assign<Kind>(urd::resolve(m_entered_state, context.state().context()), context.state());
+                m_delta.inputs = &context.inputs();
+            }
+            if (m_state->delta)
+                m_entered_state.assign(context.state());
+            m_state->enter(m_entered, exact);
+        }
+        return StateEvaluation<Kind, Context>(*this, std::move(context), m_entered.exact ? &m_delta : nullptr);
     }
 
 private:
@@ -283,5 +321,16 @@ public:
 };
 
 }  // namespace runir::kr::description_logic::semantics::incremental
+
+namespace runir::kr::description_logic::semantics
+{
+
+/// Evaluates in the graph: first demand in a state brings a node up to date; results already read in this state remain
+/// stable as other roots are evaluated.
+template<tyr::TaskKind Kind, runir::kr::description_logic::CategoryTag Category, StateEvaluationContextConcept<Kind> Context>
+auto evaluate(runir::kr::description_logic::ConstructorView<Category> expression, incremental::StateEvaluation<Kind, Context>& context)
+{ return context.evaluate(context.graph().index(expression)); }
+
+}  // namespace runir::kr::description_logic::semantics
 
 #endif

@@ -2,10 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 // The evaluation of the description logic features, instantiated once per task kind and mode (the extern lists in
-// runir/kr/description_logic/outputs/semantics/evaluation.hpp, runir/kr/description_logic/outputs/semantics/language_evaluation.hpp).
+// runir/kr/description_logic/outputs/semantics/evaluation.hpp).
 
 #include "runir/kr/description_logic/outputs/semantics/evaluation.hpp"
-#include "runir/kr/description_logic/outputs/semantics/language_evaluation.hpp"
 
 namespace runir::kr::description_logic::outputs
 {

@@ -271,7 +271,9 @@ def test_evaluation_restores_arguments_registers_and_owns_dependencies(
     environment.reset_source()
     other_state_context = make_state_context(task_context, environment, other_frame)
     assert policy.evaluate(booleans["selected_goal_ball"], other_state_context) is True
+    # A module's context is valid in its state: after another state, the context is made again.
     environment.reset_source()
+    state_context = make_state_context(task_context, environment, loaded)
     assert policy.evaluate(booleans["selected_goal_ball"], state_context) is False
     del child, other_concept, other_frame, other_state_context
 
@@ -329,19 +331,16 @@ def test_state_evaluation_contexts_borrow_distinct_call_arguments(
     task_context, program, expander, loaded = _loaded_frame(kind)
     initial = initial_program_state(expander, initial_node(task_context).state().unpack())
     environment = make_environment(task_context, program)
-    contexts = [
-        make_state_context(task_context, environment, loaded),
-        make_state_context(task_context, environment, initial),
-    ]
+    states = [loaded, initial]
     features = [
         loaded.module_state().mod().numerical_features()[0],
         initial.module_state().mod().numerical_features()[0],
     ]
-    del loaded, initial
-    gc.collect()
+    # A module's context is valid in its state: each state's context is made after entering it.
     for position in (0, 1, 0):
         environment.reset_source()
-        assert policy.evaluate(features[position], contexts[position]) == 2
+        context = make_state_context(task_context, environment, states[position])
+        assert policy.evaluate(features[position], context) == 2
 
 
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
