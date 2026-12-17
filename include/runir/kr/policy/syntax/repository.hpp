@@ -30,10 +30,6 @@
 #include "runir/kr/policy/syntax/rule_variant_builder.hpp"
 #include "runir/kr/policy/syntax/rule_variant_data.hpp"
 #include "runir/kr/policy/syntax/rule_variant_view.hpp"
-#include "runir/kr/classifier/syntax/canonicalization.hpp"
-#include "runir/kr/classifier/syntax/classifier_builder.hpp"
-#include "runir/kr/classifier/syntax/classifier_data.hpp"
-#include "runir/kr/classifier/syntax/classifier_view.hpp"
 
 #include <utility>
 #include <yggdrasil/formalism/builder.hpp>
@@ -52,8 +48,7 @@
 namespace runir::kr::policy
 {
 
-/// The policy language's records, the classifiers among them, over the features repository (nested), which holds the
-/// features they observe. Numbered by ygg::next_layer(), the process-wide counter, so that no two contexts share a number.
+/// The policy language's records, over the features repository (nested), which holds the features they observe. Numbered by ygg::next_layer(), the process-wide counter, so that no two contexts share a number.
 class Repository final :
     public ygg::formalism::SymbolContext<Repository, RepositoryTypes>,
     public ygg::formalism::Nests<Repository, ygg::formalism::Nested<runir::kr::features::Repository>>
@@ -67,13 +62,16 @@ public:
     /// The types of the records it holds.
     using RepositoryTypes = runir::kr::policy::RepositoryTypes;
 
-    /// Over a features repository of its own, over the planning repository.
-    explicit Repository(std::shared_ptr<const tyr::formalism::Repository> planning_repository) :
-        Base(),
-        NestsBase(std::make_shared<runir::kr::features::Repository>(std::move(planning_repository))),
-        m_index(ygg::next_layer())
+    /// Over a features repository, shared with the classifier repository whose classifiers judge its programs.
+    explicit Repository(runir::kr::features::RepositoryPtr features) : Base(), NestsBase(std::move(features)), m_index(ygg::next_layer())
     {
         this->clear();
+    }
+
+    /// Over a features repository of its own, over the planning repository.
+    explicit Repository(std::shared_ptr<const tyr::formalism::Repository> planning_repository) :
+        Repository(std::make_shared<runir::kr::features::Repository>(std::move(planning_repository)))
+    {
     }
 
     Repository(const Repository&) = delete;
@@ -105,6 +103,6 @@ using ygg::formalism::checkout;
 
 // Its symbols' reads, finds and inserts instantiated once, where the library instantiates the repository (brokkr's
 // include rule I7): a file that reads records through it completes none of its stores.
-YGG_FORMALISM_SYMBOL_CONTEXT(extern, runir::kr::policy::Repository, 30)
+YGG_FORMALISM_SYMBOL_CONTEXT(extern, runir::kr::policy::Repository, 27)
 
 #endif

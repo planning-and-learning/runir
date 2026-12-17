@@ -38,5 +38,5 @@
 #include <vefr/python/bindings.hpp>
 #include <yggdrasil/python/bindings.hpp>
 
-URD_PYTHON_CONVERSIONS(, runir::kr::policy::Repository, ygg::formalism::symbol_types_t<runir::kr::policy::Repository>, 30)
+URD_PYTHON_CONVERSIONS(, runir::kr::policy::Repository, ygg::formalism::symbol_types_t<runir::kr::policy::Repository>, 27)
 URD_PYTHON_CONVERSIONS(, runir::kr::policy::ControlRepository, ygg::formalism::symbol_types_t<runir::kr::policy::ControlRepository>, 3)

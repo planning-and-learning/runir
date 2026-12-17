@@ -40,7 +40,7 @@ def test_france_et_al_aaai2021_gripper_module_solves_the_task(
 
     options = policy.GroundProgramSearchOptions()
     options.classifier = parse_classifier(
-        read_fixture("kr/classifier/always.classifier"), gripper_planning_domain, context.domain_context.policy_repository
+        read_fixture("kr/classifier/always.classifier"), gripper_planning_domain, context.domain_context.classifier_repository
     )
     classified = policy.find_ground_solution(context, program, options)
     assert classified.status == ProofStatus.FAILURE

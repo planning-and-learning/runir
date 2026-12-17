@@ -13,6 +13,8 @@ namespace runir::kr::classifier
 
 void bind_module_definitions(nb::module_& m);
 
+void bind_serialization();
+
 }  // namespace runir::kr::classifier
 
 #endif

@@ -83,13 +83,14 @@ A component is a directory of ``include/runir/`` and, where it is bound, the dir
      - ``include/runir/kr/policy/``
      - ``pyrunir.kr.policy``
      - The policy language: conditions and effects over features, modules, programs, their rules and executions, the
-       executor, and the repository that also holds the classifiers. :doc:`action-rules`, :doc:`proof-search`,
+       executor, and its repository, over the domain's features repository. :doc:`action-rules`, :doc:`proof-search`,
        :doc:`concept-policies`.
    * - kr/classifier
      - ``include/runir/kr/classifier/``
      - ``pyrunir.kr.classifier``
-     - Classifiers over states: a DNF over literals of the policy language's boolean features,
-       records of the policy repository, evaluated on a state.
+     - Classifiers over states: a DNF over literals of boolean features, evaluated on a state. Their repository
+       (``classifier::Repository``) nests the features repository, which ``DomainContext`` shares with the policy
+       repository (``features_repository``, ``policy_repository``, ``classifier_repository``).
 
 Beside the components, ``include/runir/`` has ``runir.hpp``, which includes everything. A record's ``fmt::formatter``
 is declared in its view header over its own repository and defined in the component's ``src/.../formatter.cpp``;
@@ -215,7 +216,7 @@ Headers
        │   │                           context
        │   ├── optimization/           records rewritten bottom-up (replanning a feature's queries)
        │   └── analysis/               structural termination
-       └── classifier/                 classifiers (records of the policy repository)
+       └── classifier/                 classifiers and their repository
            ├── syntax/                 records, parser and factory
            │   └── ast/
            └── semantics/              their evaluation on a state

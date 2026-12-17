@@ -26,7 +26,7 @@ def test_policy_repository_constructs_programmatically(gripper_planning_domain: 
 
 
 def test_classifier_features_construct_programmatically(gripper_planning_domain: PlanningDomain) -> None:
-    repository = DomainContext(gripper_planning_domain).policy_repository
+    repository = DomainContext(gripper_planning_domain).classifier_repository
     classifier = parse_classifier(
         read_fixture("kr/classifier/positive.classifier"), gripper_planning_domain, repository
     )

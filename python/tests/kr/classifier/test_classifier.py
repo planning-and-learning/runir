@@ -42,7 +42,7 @@ def test_classifier_fixture(
     if case["valid"]:
         symbol = case.get("symbol")
         assert isinstance(symbol, str)
-        classifier = parse_classifier(description, gripper_planning_domain, domain_context.policy_repository)
+        classifier = parse_classifier(description, gripper_planning_domain, domain_context.classifier_repository)
         assert classifier.symbol() == symbol
         for feature in classifier.features():
             assert isinstance(feature, FeatureBoolean)
@@ -52,14 +52,14 @@ def test_classifier_fixture(
         for clause in classifier.clauses():
             for literal in clause.literals():
                 assert isinstance(literal.feature(), FeatureBoolean)
-        assert str(parse_classifier(str(classifier), gripper_planning_domain, domain_context.policy_repository)) == str(
+        assert str(parse_classifier(str(classifier), gripper_planning_domain, domain_context.classifier_repository)) == str(
             classifier
         )
     else:
         error = case.get("error")
         assert isinstance(error, str)
         with pytest.raises(SemanticError, match=re.escape(error)):
-            parse_classifier(description, gripper_planning_domain, domain_context.policy_repository)
+            parse_classifier(description, gripper_planning_domain, domain_context.classifier_repository)
 
 
 def test_classifier_and_features_use_the_context_cache(
@@ -72,7 +72,7 @@ def test_classifier_and_features_use_the_context_cache(
     storage = semantics.EvaluationStorage()
     context = GroundStateContext(semantics.GroundStateEvaluationContext(state, storage))
     classifier = parse_classifier(
-        read_fixture("kr/classifier/always.classifier"), gripper_planning_domain, domain.policy_repository
+        read_fixture("kr/classifier/always.classifier"), gripper_planning_domain, domain.classifier_repository
     )
     feature = classifier.features()[0]
 

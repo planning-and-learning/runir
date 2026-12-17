@@ -19,7 +19,6 @@
 #include "runir/kr/features/syntax/feature_view.hpp"
 #include "runir/kr/policy/syntax/formatter.hpp"
 #include "runir/kr/policy/semantics/proof_status.hpp"
-#include "runir/kr/classifier/syntax/classifier_view.hpp"
 
 #include <boost/mp11.hpp>
 #include <tyr/formalism/declarations_instantiations.hpp>
@@ -28,9 +27,9 @@
 #include <yggdrasil/formatting/cista_formatters.hpp>
 
 // The writers of runir::kr::policy::Repository's builders and their views, and the comparisons and hashes of the builders,
-// of its kinds 16 to 30 of 30 (urd::out_of_line: runir/kr/policy/declarations.hpp), split over two sources so that no
+// of its kinds 16 to 27 of 27 (urd::out_of_line: runir/kr/policy/declarations.hpp), split over two sources so that no
 // one source writes them all (brokkr's template rule T5).
 // The number of the repository's kinds, which the two halves cover.
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
-static_assert(boost::mp11::mp_size<urd::out_of_line<runir::kr::policy::Repository>::kinds>::value == 30);
-URD_OUT_OF_LINE_KINDS(runir::kr::policy::Repository, 16, 30)
+static_assert(boost::mp11::mp_size<urd::out_of_line<runir::kr::policy::Repository>::kinds>::value == 27);
+URD_OUT_OF_LINE_KINDS(runir::kr::policy::Repository, 16, 27)

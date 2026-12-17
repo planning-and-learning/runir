@@ -71,7 +71,7 @@ TEST(RunirTests, PolicyFindSolutionTreatsClassifierMatchesAsTerminalFailures)
                                       *repository);
     const auto program = create_program(*repository, module_, { module_ });
 
-    auto classifier_repository = task_context->domain_context->policy_repository;
+    auto classifier_repository = task_context->domain_context->classifier_repository;
     const auto classifier = kr::classifier::parse_classifier(read_fixture("kr/classifier/always.classifier"), task->domain().domain(), *classifier_repository);
 
     auto options = kr::policy::ProgramSearchOptions<tyr::GroundTag> {};
@@ -484,7 +484,7 @@ void check_ordinary_execution_keeps_complete_graph()
             (:features (:boolean (:symbol bad) (:expression (b_nonempty (c_and (c_atomic_state "at") (c_atomic_state "bad"))))))
             (:expression (or (and bad)))))",
         task->domain().domain(),
-        *context->domain_context->policy_repository);
+        *context->domain_context->classifier_repository);
     const auto skip = std::string("(:control (:conditions))");
     const auto load = std::string("(:load (:conditions) (:relation Candidates) (:register r0))");
 

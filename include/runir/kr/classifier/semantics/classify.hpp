@@ -7,6 +7,7 @@
 #include "runir/kr/features/semantics/state_evaluation_context.hpp"
 #include "runir/kr/features/semantics/evaluation.hpp"
 #include "runir/kr/classifier/syntax/classifier_view.hpp"
+#include "runir/kr/classifier/syntax/repository.hpp"
 
 #include <tyr/planning/declarations.hpp>
 #include <urd/elements/flat_containers.hpp>

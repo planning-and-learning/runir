@@ -40,6 +40,7 @@
 #include <runir/kr/policy/semantics/evaluation_environment.hpp>
 #include <runir/kr/policy/syntax/formatter.hpp>
 #include <runir/kr/policy/semantics/program_executor.hpp>
+#include <runir/kr/classifier/syntax/repository.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
 #include <runir/kr/policy/semantics/labeled_node.hpp>
 #include <runir/kr/task_context.hpp>

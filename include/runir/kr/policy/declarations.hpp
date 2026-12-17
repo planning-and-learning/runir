@@ -9,7 +9,6 @@
 #include "runir/kr/description_logic/semantics/declarations.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/features/languages.hpp"
-#include "runir/kr/classifier/declarations.hpp"
 
 #include <boost/mp11.hpp>
 #include <concepts>
@@ -345,9 +344,8 @@ using CallArgument =
     urd::index_variant<boost::mp11::mp_transform<runir::kr::features::Feature, runir::kr::features::FeatureCategories>>;
 using ProgramTypes = boost::mp11::mp_list<MemoryState, ModuleSymbol, Module, Program, OrderTerm>;
 using IndexicalTypes = boost::mp11::mp_list<XCondition, XEffect>;
-/// Its kinds: the policy language's, and the unsolvability classifiers' (classifier/declarations.hpp).
-using RepositoryTypes =
-    boost::mp11::mp_append<CoreTypes, RuleTypes, ProgramTypes, IndexicalTypes, runir::kr::classifier::ClassifierTypes>;
+/// Its kinds: the policy language's.
+using RepositoryTypes = boost::mp11::mp_append<CoreTypes, RuleTypes, ProgramTypes, IndexicalTypes>;
 /// The policy language's records (repository.hpp).
 class Repository;
 using RepositoryPtr = std::shared_ptr<Repository>;

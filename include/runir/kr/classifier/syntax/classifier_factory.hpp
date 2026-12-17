@@ -14,7 +14,7 @@ namespace runir::kr::classifier
 class ClassifierFactory
 {
 public:
-    static ClassifierView create_empty(runir::kr::policy::Repository& repository);
+    static ClassifierView create_empty(Repository& repository);
 
     static std::string create_empty_description();
 };

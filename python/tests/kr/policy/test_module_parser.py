@@ -386,8 +386,7 @@ def test_terminating_program_executes_and_proves_from_python() -> None:
     assert search_result.plan.length() == 2
     assert search_result.statistics.choice_depth == 0
 
-    classifier_description_logic_repository = task_context.domain_context.policy_repository.features_repository().description_logic_repository()
-    classifier_repository = task_context.domain_context.policy_repository
+    classifier_repository = task_context.domain_context.classifier_repository
     classifier = parse_classifier(read_fixture("kr/classifier/always.classifier"), planning_domain, classifier_repository)
     classified_options = policy.GroundProgramSearchOptions()
     classified_options.classifier = classifier
@@ -396,7 +395,7 @@ def test_terminating_program_executes_and_proves_from_python() -> None:
     lifted_options.classifier = classifier
     assert lifted_options.classifier.index() == classifier.index()
 
-    del classifier, classifier_repository, classifier_description_logic_repository
+    del classifier, classifier_repository
     gc.collect()
     classified_result = policy.find_ground_solution(task_context, program, classified_options)
     assert classified_result.status == ProofStatus.FAILURE

@@ -6,7 +6,7 @@
 
 #include <nanobind/stl/string.h>
 #include <runir/kr/classifier/syntax/classifier_factory.hpp>
-#include <runir/kr/policy/syntax/repository.hpp>
+#include <runir/kr/classifier/syntax/repository.hpp>
 
 namespace runir::kr::classifier
 {

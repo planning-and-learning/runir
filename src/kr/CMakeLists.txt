@@ -118,6 +118,7 @@ add_library(kr SHARED
     classifier/syntax/parser.cpp
     classifier/syntax/parser/parser.cpp
     classifier/syntax/formatter.cpp
+    classifier/syntax/repository.cpp
 )
 add_library(runir::kr ALIAS kr)
 

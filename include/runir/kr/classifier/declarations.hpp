@@ -8,12 +8,8 @@
 #include "runir/kr/description_logic/declarations.hpp"
 
 #include <boost/mp11.hpp>
+#include <memory>
 #include <urd/elements/flat_containers_decl.hpp>
-
-namespace runir::kr::policy
-{
-class Repository;
-}
 
 namespace runir::kr::classifier
 {
@@ -40,13 +36,24 @@ struct Classifier
     static constexpr auto keyword = "classifier";
 };
 
-/// The classifiers' kinds, records of the policy repository (policy/declarations.hpp).
-using ClassifierTypes = boost::mp11::mp_list<ClassifierLiteral, ClassifierClause, Classifier>;
+/// The classifiers' kinds, the records of the classifier repository.
+using RepositoryTypes = boost::mp11::mp_list<ClassifierLiteral, ClassifierClause, Classifier>;
+/// The classifiers' records (syntax/repository.hpp).
+class Repository;
+using RepositoryPtr = std::shared_ptr<Repository>;
 
-using ClassifierLiteralView = urd::index_view<runir::kr::classifier::ClassifierLiteral, runir::kr::policy::Repository>;
-using ClassifierClauseView = urd::index_view<runir::kr::classifier::ClassifierClause, runir::kr::policy::Repository>;
-using ClassifierView = urd::index_view<runir::kr::classifier::Classifier, runir::kr::policy::Repository>;
+using ClassifierLiteralView = urd::index_view<runir::kr::classifier::ClassifierLiteral, Repository>;
+using ClassifierClauseView = urd::index_view<runir::kr::classifier::ClassifierClause, Repository>;
+using ClassifierView = urd::index_view<runir::kr::classifier::Classifier, Repository>;
 
 }  // namespace runir::kr::classifier
+
+/// The repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in
+/// src/kr/classifier/syntax/repository.cpp (urd/elements/out_of_line.hpp).
+template<>
+struct urd::out_of_line<runir::kr::classifier::Repository>
+{
+    using kinds = runir::kr::classifier::RepositoryTypes;
+};
 
 #endif

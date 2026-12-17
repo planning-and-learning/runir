@@ -4,7 +4,7 @@
 #include "bindings.hpp"
 #include "pyrunir/kr/description_logic/conversions.hpp"
 #include "pyrunir/kr/features/state_context.hpp"
-#include "pyrunir/kr/policy/conversions.hpp"
+#include "pyrunir/kr/classifier/conversions.hpp"
 #include "pyrunir/module.hpp"
 #include "runir/kr/classifier/declarations.hpp"
 
@@ -19,7 +19,7 @@
 #include <runir/kr/classifier/syntax/classifier_view.hpp>
 #include <runir/kr/classifier/semantics/classify.hpp>
 #include <runir/kr/classifier/syntax/classifier_view.hpp>
-#include <runir/kr/policy/syntax/repository.hpp>
+#include <runir/kr/classifier/syntax/repository.hpp>
 #include <runir/kr/classifier/syntax/syntactic_complexity.hpp>
 #include <tyr/planning/states/state_repository.hpp>
 #include <urd/elements/flat_containers.hpp>
@@ -32,7 +32,7 @@ namespace runir::kr::classifier
 void bind_classifier(nb::module_& m)
 {
     using namespace nb::literals;
-    urd::python::bind_record<runir::kr::classifier::Classifier, runir::kr::policy::Repository>(m);
+    urd::python::bind_record<runir::kr::classifier::Classifier, runir::kr::classifier::Repository>(m);
     m.def(
         "classify",
         [](const ClassifierView& classifier, runir::kr::python::StateContext<tyr::GroundTag>& context)

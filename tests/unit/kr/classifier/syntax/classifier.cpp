@@ -9,12 +9,12 @@
 #include <gtest/gtest.h>
 #include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/errors.hpp>
-#include <runir/kr/policy/syntax/formatter.hpp>
+#include <runir/kr/features/syntax/formatter.hpp>
 #include <runir/kr/classifier/syntax/classifier_data.hpp>
 #include <runir/kr/classifier/syntax/classifier_view.hpp>
 #include <runir/kr/classifier/syntax/parser.hpp>
 #include <runir/kr/classifier/syntax/classifier_view.hpp>
-#include <runir/kr/policy/syntax/repository.hpp>
+#include <runir/kr/classifier/syntax/repository.hpp>
 #include <runir/kr/classifier/syntax/syntactic_complexity.hpp>
 #include <string>
 #include <tyr/formalism/planning/parser.hpp>
@@ -27,7 +27,7 @@ namespace
 {
 
 template<typename Entity>
-using View = urd::index_view<Entity, kr::policy::Repository>;
+using View = urd::index_view<Entity, kr::classifier::Repository>;
 
 template<typename Entity>
 concept IndexedDataView = std::constructible_from<urd::index<Entity>, ygg::uint_t> && std::totally_ordered<urd::index<Entity>>
@@ -68,11 +68,11 @@ static_assert(IndexedDataView<Classifier> && std::same_as<View<Classifier>, kr::
 struct Fixture
 {
     tyr::formalism::PlanningDomain planning_domain;
-    kr::policy::RepositoryPtr repository;
+    kr::classifier::RepositoryPtr repository;
 
     Fixture() :
         planning_domain(tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain()),
-        repository(std::make_shared<kr::policy::Repository>(planning_domain.repository()))
+        repository(std::make_shared<kr::classifier::Repository>(planning_domain.repository()))
     {
     }
 

@@ -3,6 +3,7 @@
 
 #include "runir/kr/domain_context.hpp"
 
+#include "runir/kr/classifier/syntax/repository.hpp"
 #include "runir/kr/description_logic/syntax/repository.hpp"
 #include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/policy/syntax/repository.hpp"
@@ -16,7 +17,9 @@ namespace runir::kr
 DomainContextPtr DomainContext::create(const tyr::formalism::PlanningDomain& domain) { return DomainContextPtr(new DomainContext(domain)); }
 
 DomainContext::DomainContext(const tyr::formalism::PlanningDomain& domain) :
-    policy_repository(std::make_shared<runir::kr::policy::Repository>(domain.repository()))
+    features_repository(std::make_shared<runir::kr::features::Repository>(domain.repository())),
+    policy_repository(std::make_shared<runir::kr::policy::Repository>(features_repository)),
+    classifier_repository(std::make_shared<runir::kr::classifier::Repository>(features_repository))
 {
 }
 

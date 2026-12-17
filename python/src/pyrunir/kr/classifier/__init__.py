@@ -20,6 +20,7 @@ from pyrunir._pyrunir.kr.classifier import (
     ClassifierLiteralBuilderView as ClassifierLiteralBuilderView,
     ClassifierLiteralData as ClassifierLiteralData,
     ClassifierLiteralIndex as ClassifierLiteralIndex,
+    Repository as Repository,
     classify as classify,
     parse_classifier as parse_classifier,
 )

@@ -5,10 +5,8 @@
 
 #include "runir/kr/description_logic/declarations_instantiations.hpp"
 #include "runir/kr/features/syntax/feature_view.hpp"
-#include "runir/kr/policy/syntax/formatter.hpp"
-#include "runir/kr/classifier/syntax/classifier_view.hpp"
-#include "runir/kr/policy/declarations_instantiations.hpp"
-#include "runir/kr/policy/syntax/repository.hpp"
+#include "runir/kr/classifier/syntax/repository.hpp"
+#include "runir/kr/features/syntax/formatter.hpp"
 
 #include <fmt/format.h>
 #include <tyr/formalism/declarations_instantiations.hpp>

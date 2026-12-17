@@ -101,7 +101,7 @@ def test_nested_query_owner_round_trip_bindings_complexity_and_serialization(
         owner = parse_classifier(
             f"(:classifier (:symbol root) (:features {feature}) (:expression (or (and value))))",
             gripper_planning_domain,
-            context.policy_repository,
+            context.classifier_repository,
         )
         feature_view = owner.features()[0]
 
@@ -111,7 +111,7 @@ def test_nested_query_owner_round_trip_bindings_complexity_and_serialization(
     if family == "policy":
         reparsed = parse_program(formatted, gripper_planning_domain, fresh_context.policy_repository)
     else:
-        reparsed = parse_classifier(formatted, gripper_planning_domain, fresh_context.policy_repository)
+        reparsed = parse_classifier(formatted, gripper_planning_domain, fresh_context.classifier_repository)
     assert str(reparsed) == formatted
 
     assert str(feature_view.variant()) == source

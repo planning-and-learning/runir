@@ -12,7 +12,7 @@
 namespace runir::kr::classifier
 {
 
-ClassifierView parse_classifier(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::Repository& repository);
+ClassifierView parse_classifier(const std::string& description, tyr::formalism::DomainView domain, Repository& repository);
 
 }
 

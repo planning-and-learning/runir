@@ -55,8 +55,7 @@ void bind_module_definitions(nb::module_& m)
     auto description_logic = m.def_submodule("description_logic");
     runir::kr::description_logic::bind_module_definitions(description_logic);
 
-    // The policy language, then the classifiers of its repository, whose types its serialization and the execution
-    // serialization use.
+    // The policy language, whose types its serialization and the execution serialization use.
     auto policy = m.def_submodule("policy");
     runir::kr::policy::bind_module_definitions(policy);
 
@@ -107,6 +106,7 @@ void bind_module_definitions(nb::module_& m)
     runir::kr::relational::expression::bind_serialization();
     runir::kr::features::bind_serialization();
     runir::kr::policy::bind_serialization();
+    runir::kr::classifier::bind_serialization();
     runir::kr::policy::bind_execution_serialization();
 }
 

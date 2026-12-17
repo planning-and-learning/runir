@@ -505,7 +505,7 @@ def test_state_memorization_preserves_axiom_closure(
         (b_nonempty (c_and (c_atomic_state "reached") (c_atomic_state "bad"))))))
       (:expression (or (and bad))))""",
         parser.domain(),
-        domain.policy_repository,
+        domain.classifier_repository,
     )
     result = _find_solution(context, program, options)
     assert result.is_successful()
@@ -590,7 +590,7 @@ def test_initial_goal_classifier_and_zero_time_results(
     options.classifier = parse_classifier(
         read_fixture("kr/classifier/always.classifier"),
         parser.domain(),
-        domain.policy_repository,
+        domain.classifier_repository,
     )
     result = _find_solution(context, program, options)
     assert result.status == (ProofStatus.SUCCESS if initial_goal_satisfied else ProofStatus.FAILURE)
