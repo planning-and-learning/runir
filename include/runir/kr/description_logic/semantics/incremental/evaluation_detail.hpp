@@ -165,11 +165,12 @@ struct InputEvaluator
     void initialize(EvaluationGraph<Kind>& graph, Context& context)
     { value.assign(semantics::detail::input_denotation<Kind, Category>(identifier, context), graph.records(), graph.denotations()); }
 
-    void update(EvaluationGraph<Kind>& graph, const Delta& delta, runir::kr::relational::Workspace&)
+    /// From its feature's change; false where that is not known (the node is then evaluated afresh).
+    bool update(EvaluationGraph<Kind>& graph, const Delta& delta, runir::kr::relational::Workspace&)
     {
         const auto& change = delta.inputs->change(identifier);
         if (!change)
-            throw std::logic_error("Incremental DL: an input's feature reports no exact change.");
+            return false;
         runir::kr::features::for_each_element_change<Category>(*change,
                                                                graph.repository(),
                                                                [&](const auto& element, bool added)
@@ -178,6 +179,7 @@ struct InputEvaluator
                                                                        throw std::invalid_argument("Incremental DL: an input's change does not match its value.");
                                                                    value.set(element, added);
                                                                });
+        return true;
     }
 };
 
@@ -210,12 +212,13 @@ struct AtomicEvaluator
         }
     }
 
-    void update(EvaluationGraph<Kind>&, const Delta& delta, runir::kr::relational::Workspace&)
+    bool update(EvaluationGraph<Kind>&, const Delta& delta, runir::kr::relational::Workspace&)
     {
         if constexpr (std::same_as<Fact, tyr::formalism::FluentTag>)
             update_atoms(delta.added.fluent_atoms, delta.removed.fluent_atoms);
         else
             update_atoms(delta.added.derived_atoms, delta.removed.derived_atoms);
+        return true;
     }
 
 private:
@@ -1029,8 +1032,11 @@ struct FillersEvaluator
     void initialize(EvaluationGraph<Kind>& graph, Context&)
     { initialize_set(RoleFillersTag {}, value, graph.result(role), graph.change(role), expression.objects(), graph.set_workspace()); }
 
-    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::relational::Workspace&)
-    { update_set(RoleFillersTag {}, value, graph.result(role), graph.change(role), expression.objects(), graph.set_workspace()); }
+    bool update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::relational::Workspace&)
+    {
+        update_set(RoleFillersTag {}, value, graph.result(role), graph.change(role), expression.objects(), graph.set_workspace());
+        return true;
+    }
 };
 
 }  // namespace runir::kr::description_logic::semantics::incremental::detail
@@ -1051,8 +1057,11 @@ struct NumberRestrictionEvaluator
     void initialize(EvaluationGraph<Kind>& graph, Context&)
     { initialize_set(Tag {}, value, graph.result(role), graph.change(role), threshold, graph.set_workspace()); }
 
-    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::relational::Workspace&)
-    { update_set(Tag {}, value, graph.result(role), graph.change(role), threshold, graph.set_workspace()); }
+    bool update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::relational::Workspace&)
+    {
+        update_set(Tag {}, value, graph.result(role), graph.change(role), threshold, graph.set_workspace());
+        return true;
+    }
 };
 
 template<tyr::TaskKind Kind, typename Tag>
@@ -1083,8 +1092,11 @@ struct QualifiedNumberRestrictionEvaluator
                        graph.set_workspace());
     }
 
-    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::relational::Workspace&)
-    { update_set(Tag {}, value, graph.result(role), graph.change(role), graph.result(qualifier), graph.change(qualifier), threshold, graph.set_workspace()); }
+    bool update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::relational::Workspace&)
+    {
+        update_set(Tag {}, value, graph.result(role), graph.change(role), graph.result(qualifier), graph.change(qualifier), threshold, graph.set_workspace());
+        return true;
+    }
 };
 
 }  // namespace runir::kr::description_logic::semantics::incremental::detail
@@ -1109,8 +1121,11 @@ struct UnarySetEvaluator
     void initialize(EvaluationGraph<Kind>& graph, Context&)
     { initialize_set(Tag {}, value, graph.result(child), graph.change(child), graph.set_workspace()); }
 
-    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::relational::Workspace&)
-    { update_set(Tag {}, value, graph.result(child), graph.change(child), graph.set_workspace()); }
+    bool update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::relational::Workspace&)
+    {
+        update_set(Tag {}, value, graph.result(child), graph.change(child), graph.set_workspace());
+        return true;
+    }
 };
 
 template<tyr::TaskKind Kind, CategoryTag Category, typename Tag, ConceptOrRoleTag Left, ConceptOrRoleTag Right>
@@ -1126,8 +1141,11 @@ struct BinarySetEvaluator
     void initialize(EvaluationGraph<Kind>& graph, Context&)
     { initialize_set(Tag {}, value, graph.result(lhs), graph.change(lhs), graph.result(rhs), graph.change(rhs), graph.set_workspace()); }
 
-    void update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::relational::Workspace&)
-    { update_set(Tag {}, value, graph.result(lhs), graph.change(lhs), graph.result(rhs), graph.change(rhs), graph.set_workspace()); }
+    bool update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::relational::Workspace&)
+    {
+        update_set(Tag {}, value, graph.result(lhs), graph.change(lhs), graph.result(rhs), graph.change(rhs), graph.set_workspace());
+        return true;
+    }
 };
 
 }  // namespace runir::kr::description_logic::semantics::incremental::detail
@@ -1154,7 +1172,7 @@ struct StaticEvaluator
         }
     }
 
-    void update(EvaluationGraph<Kind>&, const Delta&, runir::kr::relational::Workspace&) {}
+    bool update(EvaluationGraph<Kind>&, const Delta&, runir::kr::relational::Workspace&) { return true; }
 };
 
 }  // namespace runir::kr::description_logic::semantics::incremental::detail
@@ -1174,7 +1192,8 @@ public:
 
     template<StateEvaluationContextConcept<Kind> Context>
     void initialize(EvaluationGraph<Kind>& graph, Context& context);
-    void update(EvaluationGraph<Kind>& graph, const Delta& delta, runir::kr::relational::Workspace& workspace);
+    /// Whether it could be brought up to date from the delta (else it is initialized).
+    bool update(EvaluationGraph<Kind>& graph, const Delta& delta, runir::kr::relational::Workspace& workspace);
 
     [[nodiscard]] std::span<const ygg::uint_t> get_dependencies() const noexcept { return m_dependencies; }
 
@@ -1285,13 +1304,13 @@ void FeatureNode<Kind, Category>::initialize(EvaluationGraph<Kind>& graph, Conte
 }
 
 template<tyr::TaskKind Kind, CategoryTag Category>
-void FeatureNode<Kind, Category>::update(EvaluationGraph<Kind>& graph, const Delta& delta, runir::kr::relational::Workspace& workspace)
+bool FeatureNode<Kind, Category>::update(EvaluationGraph<Kind>& graph, const Delta& delta, runir::kr::relational::Workspace& workspace)
 {
-    std::visit(
+    return std::visit(
         [&](auto& evaluator)
         {
             evaluator.value.clear_delta();
-            evaluator.update(graph, delta, workspace);
+            return evaluator.update(graph, delta, workspace);
         },
         m_evaluator);
 }

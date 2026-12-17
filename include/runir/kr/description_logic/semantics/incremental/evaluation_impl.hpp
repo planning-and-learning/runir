@@ -101,13 +101,12 @@ void IncrementalEvaluation<Kind>::demand(ygg::uint_t index, Context& context, co
                 children_exact = children_exact && m_nodes[child].has_delta;
             }
             auto& node = m_nodes[index];
-            const auto update = delta && node.epoch != 0 && node.epoch + 1 == m_epoch && children_exact;
+            const auto updatable = delta && node.epoch != 0 && node.epoch + 1 == m_epoch && children_exact;
             node = NodeState {};
-            if (update)
-                evaluator.update(m_graph, *delta, *workspace);
-            else
+            const auto updated = updatable && evaluator.update(m_graph, *delta, *workspace);
+            if (!updated)
                 evaluator.initialize(m_graph, context);
-            node = NodeState { m_epoch, update };
+            node = NodeState { m_epoch, updated };
         },
         m_graph.m_nodes[index]);
 }

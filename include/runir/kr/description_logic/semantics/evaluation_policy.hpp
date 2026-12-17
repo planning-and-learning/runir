@@ -45,14 +45,6 @@ public:
     auto make_target_context(Context context)
     { return context; }
 
-    /// Full evaluation reads no changes.
-    template<StateEvaluationContextConcept<Kind> Context, typename InputChanges>
-    auto make_source_context(Context context, const InputChanges&)
-    { return context; }
-
-    template<StateEvaluationContextConcept<Kind> Context, typename InputChanges>
-    auto make_target_context(Context context, const InputChanges&)
-    { return context; }
 };
 
 /// Evaluates in the graph of a DeltaEvaluationPolicy: first demand in a state brings a node up to date; results
@@ -99,11 +91,10 @@ class DeltaEvaluationPolicy
 
         void invalidate() noexcept { m_has_previous = m_entered = false; }
 
-        /// Enters the context's state: from the delta of the transition from the state entered before, which
-        /// `assign_delta(delta, previous_state)` fills (false where an input's change is not known exactly: the state is
-        /// then entered afresh).
-        template<StateEvaluationContextConcept<Kind> Context, typename AssignDelta>
-        incremental::StateEvaluation<Kind, Context> prepare(Context& context, const AssignDelta& assign_delta)
+        /// Enters the context's state: from the delta of the transition from the state entered before (its atom changes,
+        /// and its inputs, each of which knows its change or its value).
+        template<StateEvaluationContextConcept<Kind> Context>
+        incremental::StateEvaluation<Kind, Context> prepare(Context& context)
         {
             if (m_entered)
                 return m_evaluation.resume(context, m_delta, detail::database_workspace(context.workspace()));
@@ -111,8 +102,8 @@ class DeltaEvaluationPolicy
             {
                 if (!std::exchange(m_has_previous, false))
                     return m_evaluation.enter(context);
-                if (!assign_delta(m_delta, urd::resolve(m_state, context.state().context())))
-                    return m_evaluation.enter(context);
+                m_delta.template assign<Kind>(urd::resolve(m_state, context.state().context()), context.state());
+                m_delta.inputs = &context.inputs();
                 return m_evaluation.enter(context, m_delta, detail::database_workspace(context.workspace()));
             }();
             m_state.assign(context.state());
@@ -147,38 +138,13 @@ public:
         m_target.invalidate();
     }
 
-    /// A context whose inputs report their changes as the feature hub binds them.
     template<StateEvaluationContextConcept<Kind> Context>
     auto make_source_context(Context context)
-    { return m_source.prepare(context, with_atoms(context, [] { return true; })); }
+    { return m_source.prepare(context); }
 
     template<StateEvaluationContextConcept<Kind> Context>
     auto make_target_context(Context context)
-    { return m_target.prepare(context, with_atoms(context, [] { return true; })); }
-
-    /// A context made over bound inputs: `inputs_exact()` tells whether every input's change is known exactly.
-    template<StateEvaluationContextConcept<Kind> Context, typename InputsExact>
-    auto make_source_context(Context context, const InputsExact& inputs_exact)
-    { return m_source.prepare(context, with_atoms(context, inputs_exact)); }
-
-    template<StateEvaluationContextConcept<Kind> Context, typename InputsExact>
-    auto make_target_context(Context context, const InputsExact& inputs_exact)
-    { return m_target.prepare(context, with_atoms(context, inputs_exact)); }
-
-private:
-    /// The atom changes, and the inputs whose changes the input nodes read.
-    template<StateEvaluationContextConcept<Kind> Context, typename InputsExact>
-    static auto with_atoms(Context& context, const InputsExact& inputs_exact)
-    {
-        return [&context, inputs_exact](incremental::Delta& delta, auto previous_state)
-        {
-            delta.template assign<Kind>(previous_state, context.state());
-            delta.inputs = &context.inputs();
-            return inputs_exact();
-        };
-    }
-
-public:
+    { return m_target.prepare(context); }
 };
 
 /// Provide source and target feature contexts while retaining reusable evaluation storage.

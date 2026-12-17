@@ -37,18 +37,11 @@ class Repository;
 namespace runir::kr::description_logic::outputs
 {
 
-/// The inputs a DL feature reads, per category.
+/// The inputs DL features read, per category.
 using InputBindings = boost::mp11::mp_apply<
     std::tuple,
     boost::mp11::mp_transform_q<boost::mp11::mp_bind<urd::Store, boost::mp11::mp_bind<urd::sequence, boost::mp11::mp_bind<runir::kr::description_logic::inputs::InputView, boost::mp11::_1>>>,
                                 runir::kr::description_logic::CategoryTags>>;
-
-/// A DL feature as a root: its constructor, and the inputs it reads.
-struct Root
-{
-    runir::kr::description_logic::semantics::incremental::EvaluationRoot expression;
-    InputBindings bindings;
-};
 
 /// The evaluation of DL features over states: the storages their denotations are built in (a source's, a target's,
 /// and a call's argument caches) and the evaluation policy of the mode (Full: each state from scratch; Delta: the
@@ -60,21 +53,13 @@ class Evaluation
 
 public:
     using TaskKind = Kind;
-    using Root = runir::kr::description_logic::outputs::Root;
+    /// A DL feature as a root: its constructor.
+    using Root = runir::kr::description_logic::semantics::incremental::EvaluationRoot;
 
-    /// The root a concrete DL feature evaluates through: its constructor, and the inputs it reads.
+    /// The root a concrete DL feature evaluates through: its constructor.
     template<OutputCategory Category>
     static Root root(urd::index_view<ConcreteFeature<Category>, runir::kr::features::Repository> feature)
-    {
-        auto root = Root { std::visit([](auto expression) -> runir::kr::description_logic::semantics::incremental::EvaluationRoot { return expression; }, feature.expression()), {} };
-        runir::kr::description_logic::inputs::for_each_input(feature.expression(),
-                                                             [&]<typename InputCategory>(runir::kr::description_logic::inputs::InputView<InputCategory> input)
-                                                             {
-                                                                 constexpr auto position = boost::mp11::mp_find<runir::kr::description_logic::CategoryTags, InputCategory>::value;
-                                                                 std::get<position>(root.bindings).push_back(input);
-                                                             });
-        return root;
-    }
+    { return std::visit([](auto expression) -> Root { return expression; }, feature.expression()); }
 
 private:
     using Policy = std::conditional_t<std::same_as<Mode, runir::kr::features::FullEvaluationTag>,
@@ -91,39 +76,12 @@ private:
     runir::kr::features::EvaluationState m_target;
     runir::kr::features::EvaluationState m_call;
     runir::kr::TaskContext<Kind>* m_task;
-    /// Whether the source's (target's) latest context had its inputs filled: only then are the producers' changes
-    /// relative to the inputs entered before.
-    bool m_source_filled = false;
-    bool m_target_filled = false;
-
-    static urd::Store<urd::sequence<runir::kr::description_logic::semantics::incremental::EvaluationRoot>> expressions(std::span<const Root> roots)
-    {
-        auto result = urd::Store<urd::sequence<runir::kr::description_logic::semantics::incremental::EvaluationRoot>> {};
-        for (const auto& root : roots)
-            result.push_back(root.expression);
-        return result;
-    }
-
-    /// Whether every input the selected roots read reports an exact change into the state (`state`).
-    bool inputs_exact(runir::kr::features::EvaluationState& state) const
-    {
-        auto exact = true;
-        for_each_context_input([&](auto input) { exact = exact && state.inputs().change(input.identifier()).has_value(); });
-        return exact;
-    }
-
-    /// Whether the input changes of a context, made after its inputs were bound (`state`), are exact: not unless the
-    /// context before had its inputs bound too (`filled`, then set).
-    auto input_changes(runir::kr::features::EvaluationState& state, bool& filled) const
-    {
-        return [this, &state, before = std::exchange(filled, true)] { return before && inputs_exact(state); };
-    }
 
 public:
     Evaluation(runir::kr::TaskContext<Kind>& task_context, std::span<const Root> roots) :
         m_storage(*task_context.description_logic_denotation_repository),
         m_target_storage(*task_context.description_logic_denotation_repository),
-        m_policy(*task_context.search_context->task, expressions(roots)),
+        m_policy(*task_context.search_context->task, roots),
         m_task(&task_context)
     {
     }
@@ -165,17 +123,17 @@ public:
     /// Contexts bind the inputs of `roots` (a module's) from now on.
     void select(std::span<const Root> roots)
     {
-        boost::mp11::mp_for_each<boost::mp11::mp_iota<boost::mp11::mp_size<runir::kr::description_logic::CategoryTags>>>(
-            [&](auto position)
-            {
-                auto& bindings = std::get<position>(m_bindings);
-                bindings.clear();
-                // An input that several roots read is bound once.
-                for (const auto& root : roots)
-                    for (const auto& input : std::get<position>(root.bindings))
-                        if (std::ranges::none_of(bindings, [&](const auto& bound) { return bound.identifier() == input.identifier(); }))
-                            bindings.push_back(input);
-            });
+        std::apply([](auto&... bindings) { (bindings.clear(), ...); }, m_bindings);
+        for (const auto& root : roots)
+            runir::kr::description_logic::inputs::for_each_input(
+                root,
+                [&]<typename Category>(runir::kr::description_logic::inputs::InputView<Category> input)
+                {
+                    auto& bindings = std::get<boost::mp11::mp_find<runir::kr::description_logic::CategoryTags, Category>::value>(m_bindings);
+                    // An input that several roots read is bound once.
+                    if (std::ranges::none_of(bindings, [&](const auto& bound) { return bound.identifier() == input.identifier(); }))
+                        bindings.push_back(input);
+                });
     }
 
     /// Calls visit(input) with each input the selected roots read: its contexts read them when made, bound before
@@ -200,7 +158,6 @@ public:
     template<tyr::planning::StateBuilderViewConcept<Kind> S>
     auto make_source_context(runir::kr::TaskContext<Kind>& task_context, const S& state)
     {
-        m_source_filled = false;
         return m_policy.make_source_context(runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state), task_context.description_logic_builder, m_storage));
     }
 
@@ -210,16 +167,14 @@ public:
     auto make_source_context(runir::kr::TaskContext<Kind>& task_context, S state, const A&, const R&)
     {
         return m_policy.make_source_context(
-            runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state), task_context.description_logic_builder, m_storage, m_source.inputs()),
-            input_changes(m_source, m_source_filled));
+            runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state), task_context.description_logic_builder, m_storage, m_source.inputs()));
     }
 
     template<tyr::planning::StateBuilderViewConcept<Kind> S, typename A, typename R>
     auto make_target_context(runir::kr::TaskContext<Kind>& task_context, S state, const A&, const R&)
     {
         return m_policy.make_target_context(
-            runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state), task_context.description_logic_builder, m_target_storage, m_target.inputs()),
-            input_changes(m_target, m_target_filled));
+            runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state), task_context.description_logic_builder, m_target_storage, m_target.inputs()));
     }
 
     /// Call argument roots enter task storage directly; their intermediates use the ordinary source storage.
