@@ -11,7 +11,7 @@
 
 #include <cstddef>
 #include <nanobind/nanobind.h>
-#include <runir/kr/description_logic/semantics/denotation_repository.hpp>
+#include <runir/kr/features/semantics/value_repository.hpp>
 #include <runir/kr/description_logic/semantics/evaluation_storage.hpp>
 #include <tyr/planning/states/state_repository.hpp>
 #include <urd/elements/pack.hpp>
@@ -53,31 +53,19 @@ void bind_state_evaluation_context(nanobind::module_& m, const char* name)
     constexpr std::size_t first_argument = 2;
     constexpr std::size_t second_argument = 3;
     constexpr std::size_t third_argument = 4;
-    constexpr std::size_t fourth_argument = 5;
-    constexpr std::size_t fifth_argument = 6;
-    cls.def(nb::new_([](const tyr::planning::StateBuilderView<Kind>& state, runir::kr::description_logic::semantics::Builder& builder, Storage& storage)
-                     { return Context(urd::unpacked(state.pack()), builder, storage); }),
+    cls.def(nb::new_([](const tyr::planning::StateBuilderView<Kind>& state, Storage& storage) { return Context(urd::unpacked(state.pack()), storage); }),
             nb::arg("state"),
-            nb::arg("builder"),
             nb::arg("storage"),
             nb::keep_alive<0, first_argument>(),
-            nb::keep_alive<0, second_argument>(),
-            nb::keep_alive<0, third_argument>());
-    cls.def(nb::new_([](const tyr::planning::StateBuilderView<Kind>& state,
-                        runir::kr::description_logic::semantics::Builder& builder,
-                        Caches& caches,
-                        runir::kr::description_logic::semantics::DenotationRepository& repository,
-                        Storage& intermediates) { return Context(urd::unpacked(state.pack()), builder, caches, repository, intermediates); }),
+            nb::keep_alive<0, second_argument>());
+    cls.def(nb::new_([](const tyr::planning::StateBuilderView<Kind>& state, Caches& caches, Storage& intermediates)
+                     { return Context(urd::unpacked(state.pack()), caches, intermediates, intermediates.inputs()); }),
             nb::arg("state"),
-            nb::arg("builder"),
             nb::arg("caches"),
-            nb::arg("repository"),
             nb::arg("intermediates"),
             nb::keep_alive<0, first_argument>(),
             nb::keep_alive<0, second_argument>(),
-            nb::keep_alive<0, third_argument>(),
-            nb::keep_alive<0, fourth_argument>(),
-            nb::keep_alive<0, fifth_argument>());
+            nb::keep_alive<0, third_argument>());
     cls.def("state", &Context::state, nb::rv_policy::copy, nb::keep_alive<0, 1>());
 }
 
@@ -86,12 +74,12 @@ inline void bind_evaluation_storage(nanobind::module_& m)
     namespace nb = nanobind;
     using Caches = runir::kr::description_logic::semantics::DenotationCaches;
     using Storage = runir::kr::description_logic::semantics::EvaluationStorage;
-    nb::class_<Caches>(m, "DenotationCaches", "Memoized interned views; does not own result storage.")
+    nb::class_<Caches>(m, "DenotationCaches", "Memoized denotations, in scratch relations it owns.")
         .def(nb::init<>())
         .def("reset_dynamic", &Caches::reset_dynamic)
         .def("reset_all", &Caches::reset_all);
-    nb::class_<Storage>(m, "EvaluationStorage", "Reusable result repositories and matching memoization.")
-        .def(nb::init<const runir::kr::description_logic::semantics::DenotationRepository&>(), nb::arg("prototype"))
+    nb::class_<Storage>(m, "EvaluationStorage", "Memoization of an evaluation and the inputs of contexts made without bound inputs.")
+        .def(nb::init<>())
         .def("caches", nb::overload_cast<>(&Storage::caches), nb::rv_policy::reference_internal)
         .def("reset_dynamic", &Storage::reset_dynamic)
         .def("reset_all", &Storage::reset_all);

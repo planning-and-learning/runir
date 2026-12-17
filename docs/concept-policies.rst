@@ -56,7 +56,7 @@ arity. It can constrain the resulting feature change:
 
 Load effects compare the source and target
 register assignments in the same planning state; concept-rule effects compare the source and target planning states
-with unchanged registers. Missing or empty ``:effects`` constrain nothing. A Load from an empty denotation has no
+with unchanged registers. Missing or empty ``:effects`` constrain nothing. A Load from an empty relation has no
 successor, as everywhere in the policy language; rejected action candidates contribute no successor either.
 
 Histories and resets

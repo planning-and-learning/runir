@@ -31,4 +31,6 @@ from pyrunir._pyrunir.kr.features import (
     ArgumentSlotNumericalIndex as ArgumentSlotNumericalIndex,
     ArgumentSlotRelationIndex as ArgumentSlotRelationIndex,
     RegisterSlotIndex as RegisterSlotIndex,
+    RelationSlotIndex as RelationSlotIndex,
+    ValueBuilder as ValueBuilder,
 )

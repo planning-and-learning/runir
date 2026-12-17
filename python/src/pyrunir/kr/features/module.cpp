@@ -11,7 +11,7 @@
 #include <nanobind/stl/shared_ptr.h>
 #include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
-#include <runir/kr/description_logic/semantics/denotation_repository.hpp>
+#include <runir/kr/features/semantics/value_repository.hpp>
 #include <runir/kr/description_logic/semantics/state_evaluation_context.hpp>
 #include <runir/kr/features/declarations.hpp>
 #include <runir/kr/features/languages.hpp>
@@ -53,10 +53,10 @@ void bind_state_context(nb::module_& m, const char* name)
         .def(nb::new_(
                  [](DescriptionLogicContext description_logic_context)
                  {
-                     auto relational_context = RelationalContext(description_logic_context.state(), description_logic_context.builder(), description_logic_context.denotation_repository());
-                     auto measure_context = runir::kr::measures::outputs::Context(description_logic_context.builder(), description_logic_context.denotation_repository());
-                     auto arithmetic_context = runir::kr::arithmetic::outputs::Context(description_logic_context.builder(), description_logic_context.denotation_repository());
-                     auto propositional_context = runir::kr::propositional::outputs::Context<Kind>(description_logic_context.state(), description_logic_context.builder(), description_logic_context.denotation_repository());
+                     auto relational_context = RelationalContext(description_logic_context.state());
+                     auto measure_context = runir::kr::measures::outputs::Context();
+                     auto arithmetic_context = runir::kr::arithmetic::outputs::Context();
+                     auto propositional_context = runir::kr::propositional::outputs::Context<Kind>(description_logic_context.state());
                      return Context(runir::kr::indexicals::outputs::Context {},
                                     std::move(description_logic_context),
                                     std::move(relational_context),
@@ -70,14 +70,14 @@ void bind_state_context(nb::module_& m, const char* name)
         .def(nb::new_(
                  [](DescriptionLogicContext description_logic_context,
                     runir::kr::TaskContext<Kind>& task_context,
-                    runir::kr::description_logic::semantics::CallArgumentsView arguments,
-                    runir::kr::description_logic::semantics::RegisterValuesView registers)
+                    runir::kr::features::ValueRowView arguments,
+                    runir::kr::features::ValueRowView registers)
                  {
                      auto indexical_context = runir::kr::indexicals::outputs::Context(task_context, description_logic_context.state(), arguments, registers);
-                     auto measure_context = runir::kr::measures::outputs::Context(description_logic_context.builder(), description_logic_context.denotation_repository());
-                     auto relational_context = RelationalContext(description_logic_context.state(), description_logic_context.builder(), description_logic_context.denotation_repository());
-                     auto arithmetic_context = runir::kr::arithmetic::outputs::Context(description_logic_context.builder(), description_logic_context.denotation_repository());
-                     auto propositional_context = runir::kr::propositional::outputs::Context<Kind>(description_logic_context.state(), description_logic_context.builder(), description_logic_context.denotation_repository());
+                     auto measure_context = runir::kr::measures::outputs::Context();
+                     auto relational_context = RelationalContext(description_logic_context.state());
+                     auto arithmetic_context = runir::kr::arithmetic::outputs::Context();
+                     auto propositional_context = runir::kr::propositional::outputs::Context<Kind>(description_logic_context.state());
                      return Context(std::move(indexical_context),
                                     std::move(description_logic_context),
                                     std::move(relational_context),
@@ -106,6 +106,7 @@ void bind_module_definitions(nb::module_& m)
 {
     using namespace nb::literals;
     using FeaturesRepository = runir::kr::features::Repository;
+    bind_values(m);
     // The identifier of an input of every language: the index of the feature bound to it.
     boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, FeatureCategories>>(
         [&]<typename Category>(boost::mp11::mp_identity<Category> /*category*/) { urd::python::bind_index<InputSlot<Category>>(m); });

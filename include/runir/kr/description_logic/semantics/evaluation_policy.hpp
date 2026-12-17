@@ -18,12 +18,6 @@
 namespace runir::kr::description_logic::semantics
 {
 
-namespace detail
-{
-/// Defined in the library, so that the policy does not need the definition of EvaluationWorkspace.
-runir::kr::relational::Workspace& database_workspace(EvaluationWorkspace& workspace) noexcept;
-}
-
 /// Preserve the ordinary memoized, interned evaluation contexts.
 template<tyr::TaskKind Kind>
 class FullEvaluationPolicy
@@ -97,14 +91,14 @@ class DeltaEvaluationPolicy
         incremental::StateEvaluation<Kind, Context> prepare(Context& context)
         {
             if (m_entered)
-                return m_evaluation.resume(context, m_delta, detail::database_workspace(context.workspace()));
+                return m_evaluation.resume(context, m_delta);
             auto evaluation = [&]
             {
                 if (!std::exchange(m_has_previous, false))
                     return m_evaluation.enter(context);
                 m_delta.template assign<Kind>(urd::resolve(m_state, context.state().context()), context.state());
                 m_delta.inputs = &context.inputs();
-                return m_evaluation.enter(context, m_delta, detail::database_workspace(context.workspace()));
+                return m_evaluation.enter(context, m_delta);
             }();
             m_state.assign(context.state());
             m_has_previous = m_entered = true;

@@ -4,20 +4,23 @@
 #ifndef RUNIR_KR_FEATURES_SEMANTICS_RELATIONS_HPP_
 #define RUNIR_KR_FEATURES_SEMANTICS_RELATIONS_HPP_
 
-#include "runir/kr/description_logic/semantics/builder.hpp"
-#include "runir/kr/description_logic/semantics/denotation_repository.hpp"
+#include "runir/kr/features/semantics/value_builder.hpp"
+#include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/features/semantics/values.hpp"
 
 #include <cstddef>
 #include <ranges>
 #include <span>
 #include <urd/elements/copy.hpp>
+#include <urd/elements/pack.hpp>
+#include <urd/elements/view.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <yggdrasil/formalism/column_layout.hpp>
 #include <yggdrasil/formalism/copy.hpp>
 #include <yggdrasil/formalism/free_relations.hpp>
 #include <yggdrasil/formalism/scratch_relation.hpp>
+#include <yggdrasil/formalism/values.hpp>
 
 namespace runir::kr::features
 {
@@ -68,74 +71,55 @@ inline ygg::FreeRelationView intern_relation(const Value<RelationTag>& value,
         storage);
 }
 
-/// A register's or relation call argument's value: its relation, read through the denotation repository's relation
-/// repository.
-inline ygg::FreeRelationView relation_value(const runir::kr::description_logic::semantics::DenotationRepository& repository,
-                                            runir::kr::description_logic::semantics::RelationIdentifier relation)
-{ return repository.relation_repository().view(urd::index<ygg::Relation<ygg::Schema>>(relation.value)); }
+/// A relation call argument's or a history's value: its relation, read through the value repository.
+inline ygg::FreeRelationView relation_value(const ValueRepository& repository, RelationIdentifier relation)
+{ return repository.view(urd::index<ygg::Relation<ygg::Schema>>(relation.value)); }
 
-/// The rows `fill` writes into a relation of `arity` columns, interned as a register's or call argument's value.
+/// The rows `fill` writes into a relation of `arity` columns, interned as a relation call argument's or a history's
+/// value.
 template<typename Fill>
-runir::kr::description_logic::semantics::RelationIdentifier intern_relation_value(runir::kr::description_logic::semantics::DenotationRepository& repository,
-                                                                                 runir::kr::description_logic::semantics::Builder& builder,
-                                                                                 std::size_t arity,
-                                                                                 Fill&& fill)
+RelationIdentifier intern_relation_value(ValueRepository& repository, ValueBuilder& builder, std::size_t arity, Fill&& fill)
 {
-    const auto interned = intern_relation(arity, fill, builder.scratch_relations(), repository.relation_repository(), builder.relations());
-    return runir::kr::description_logic::semantics::RelationIdentifier(interned.index().value);
+    const auto interned = intern_relation(arity, fill, builder.scratch_relations(), repository, builder.relations());
+    return RelationIdentifier(interned.index().value);
 }
 
-/// A set of object tuples of `arity` (any form) interned as a call argument's value.
-inline runir::kr::description_logic::semantics::RelationIdentifier intern_relation_value(runir::kr::description_logic::semantics::DenotationRepository& repository,
-                                                                                        runir::kr::description_logic::semantics::Builder& builder,
-                                                                                        const Value<RelationTag>& value,
-                                                                                        std::size_t arity)
+/// A set of object tuples of `arity` (any form) interned as a relation call argument's value.
+inline RelationIdentifier intern_relation_value(ValueRepository& repository, ValueBuilder& builder, const Value<RelationTag>& value, std::size_t arity)
 {
-    const auto interned = intern_relation(value, arity, builder.scratch_relations(), repository.relation_repository(), builder.relations());
-    return runir::kr::description_logic::semantics::RelationIdentifier(interned.index().value);
+    const auto interned = intern_relation(value, arity, builder.scratch_relations(), repository, builder.relations());
+    return RelationIdentifier(interned.index().value);
 }
 
-/// A tuple of object values (a sized range of ygg::Value) interned as a relation of its arity holding it alone: a
-/// register's value once a rule binds it.
-template<typename Values>
-runir::kr::description_logic::semantics::RelationIdentifier intern_tuple_value(runir::kr::description_logic::semantics::DenotationRepository& repository,
-                                                                              runir::kr::description_logic::semantics::Builder& builder,
-                                                                              const Values& values)
-{ return intern_relation_value(repository, builder, std::ranges::size(values), [&](ygg::FreeScratchRelation& rows) { rows.insert(values); }); }
-
-/// An empty relation of `arity`: an unbound register's value.
-inline runir::kr::description_logic::semantics::RelationIdentifier
-empty_relation_value(runir::kr::description_logic::semantics::DenotationRepository& repository, runir::kr::description_logic::semantics::Builder& builder, std::size_t arity)
+/// An empty relation of `arity`: an empty history.
+inline RelationIdentifier empty_relation_value(ValueRepository& repository, ValueBuilder& builder, std::size_t arity)
 { return intern_relation_value(repository, builder, arity, [](ygg::FreeScratchRelation&) {}); }
 
-/// Each tuple of a set of object tuples of `arity` (any form) interned as a relation holding it alone, appended to
-/// `result`: the values a load or a choose rule binds a register to. The tuples are copied out first, since interning
-/// may move the relations a form reads.
-template<typename Identifiers>
-void intern_tuple_values(runir::kr::description_logic::semantics::DenotationRepository& repository,
-                         runir::kr::description_logic::semantics::Builder& builder,
-                         const Value<RelationTag>& value,
-                         std::size_t arity,
-                         Identifiers& result)
+/// The interned schema of rows of values of these column types (ygg::TypeId).
+template<std::ranges::input_range Types>
+urd::index_view<ygg::Schema, ValueRepository> value_schema(const Types& types, ValueRepository& repository, ValueBuilder& builder)
 {
-    auto values = urd::Store<urd::sequence<ygg::Value>, urd::contiguous>();
-    for_each_tuple(value,
-                   [&](const auto& tuple)
-                   {
-                       for (const auto element : tuple)
-                           values.push_back(element);
-                       return true;
-                   });
-    // A nullary relation holds the empty tuple or nothing.
-    if (arity == 0)
-    {
-        if (!empty(value))
-            result.push_back(intern_tuple_value(repository, builder, std::span<const ygg::Value>()));
-        return;
-    }
-    for (std::size_t begin = 0; begin < values.size(); begin += arity)
-        result.push_back(intern_tuple_value(repository, builder, std::span<const ygg::Value>(values.data() + begin, arity)));
+    auto schema = builder.relations().template checkout<ygg::Schema>();
+    schema->column_types.clear();
+    for (const auto type : types)
+        schema->column_types.push_back(type);
+    return repository.insert(*schema, builder.relations()).first;
 }
+
+/// A row of values written from one read in any form (its schema and its values), its own index cleared.
+template<urd::ReadsAs<ValueRow> R>
+ValueRowBuilder& assign_row(ValueRowBuilder& target, const R& source)
+{
+    urd::visit_view(source, [&target](const auto& row) { urd::build_from(row, target); });
+    target.index = {};
+    return target;
+}
+
+/// Whether the register whose bound flag is column `column` of a row of registers (a view of one form) is bound; its
+/// objects follow the flag.
+template<typename Row>
+bool register_bound(const Row& registers, std::size_t column)
+{ return ygg::decode_value<bool>(registers.value(column)); }
 
 }  // namespace runir::kr::features
 

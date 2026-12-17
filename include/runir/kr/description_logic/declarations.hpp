@@ -395,6 +395,10 @@ concept RoleComparisonTag = std::same_as<T, RoleValueMapTag> || std::same_as<T, 
 template<typename T>
 concept RoleBinaryTag = std::same_as<T, IntersectionTag> || std::same_as<T, UnionTag> || std::same_as<T, CompositionTag>;
 
+/// A role's (reflexive) transitive closure: operand.
+template<typename T>
+concept ClosureTag = std::same_as<T, TransitiveClosureTag> || std::same_as<T, ReflexiveTransitiveClosureTag>;
+
 /// One role: operand.
 template<typename T>
 concept RoleUnaryTag =

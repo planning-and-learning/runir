@@ -40,15 +40,15 @@ void expect_control_records_round_trip()
         auto data = builder.template scratch<kr::policy::ModuleState>();
         urd::assign(data->mod, urd::index<kr::policy::Module>(1));
         urd::assign(data->memory_state, urd::index<kr::policy::MemoryState>(2));
-        urd::assign(data->registers, urd::index<kr::description_logic::semantics::RegisterValues>(3));
-        urd::assign(data->arguments, urd::index<kr::description_logic::semantics::CallArguments>(4));
+        urd::assign(data->registers, runir::kr::features::ValueRowKey(urd::index<ygg::Schema>(3), urd::index<runir::kr::features::ValueRow>(1)));
+        urd::assign(data->arguments, runir::kr::features::ValueRowKey(urd::index<ygg::Schema>(4), urd::index<runir::kr::features::ValueRow>(2)));
         expect_cista_round_trip(*data);
     }
     {
         auto data = builder.template scratch<kr::policy::CallStack>();
         urd::assign(data->module_state, urd::index<kr::policy::ModuleState>(6));
         urd::assign(data->rule, urd::index<kr::policy::Rule<kr::policy::CallTag>>(8));
-        urd::assign(data->values, urd::index<kr::description_logic::semantics::CallArguments>(9));
+        urd::assign(data->values, runir::kr::features::ValueRowKey(urd::index<ygg::Schema>(9), urd::index<runir::kr::features::ValueRow>(3)));
         expect_cista_round_trip(*data);
         data->caller = urd::index<kr::policy::CallStack>(7);
         expect_cista_round_trip(*data);
@@ -79,21 +79,6 @@ void expect_execution_records_round_trip()
 
 TEST(RunirTests, PolicyExecutionRecordsAreCistaCompatible)
 {
-    auto description_logic_builder = kr::description_logic::semantics::Builder();
-    {
-        auto data = description_logic_builder.scratch<kr::description_logic::semantics::RegisterValues>();
-        for (const auto relation : { 3, 4, 5, 6 })
-            data->values.push_back(kr::description_logic::semantics::RelationIdentifier(relation));
-        expect_cista_round_trip(*data);
-    }
-    {
-        auto data = description_logic_builder.scratch<kr::description_logic::semantics::CallArguments>();
-        data->relation_arguments.push_back(kr::description_logic::semantics::RelationIdentifier(1));
-        data->relation_arguments.push_back(kr::description_logic::semantics::RelationIdentifier(2));
-        data->boolean_arguments.push_back(urd::index<kr::description_logic::semantics::Denotation<runir::kr::features::BooleanTag>>(3));
-        data->numerical_arguments.push_back(urd::index<kr::description_logic::semantics::Denotation<runir::kr::features::NumericalTag>>(4));
-        expect_cista_round_trip(*data);
-    }
     expect_control_records_round_trip();
     expect_execution_records_round_trip<tyr::GroundTag>();
     expect_execution_records_round_trip<tyr::LiftedTag>();

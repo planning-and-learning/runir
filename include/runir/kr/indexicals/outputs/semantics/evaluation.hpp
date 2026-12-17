@@ -4,15 +4,12 @@
 #ifndef RUNIR_KR_INDEXICALS_OUTPUTS_SEMANTICS_EVALUATION_HPP_
 #define RUNIR_KR_INDEXICALS_OUTPUTS_SEMANTICS_EVALUATION_HPP_
 
-#include "runir/kr/description_logic/semantics/call_arguments_view.hpp"
 #include "runir/kr/description_logic/semantics/declarations.hpp"
-#include "runir/kr/description_logic/semantics/denotation_repository.hpp"
-#include "runir/kr/description_logic/semantics/register_values_view.hpp"
-#include "runir/kr/description_logic/semantics/register_values_view_concepts.hpp"
+#include "runir/kr/features/semantics/value_builder.hpp"
+#include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/features/semantics/relations.hpp"
 #include "runir/kr/relational/semantics/incremental/delta.hpp"
 #include "runir/kr/features/declarations.hpp"
-#include "runir/kr/description_logic/semantics/incremental/delta.hpp"
 #include "runir/kr/features/semantics/changes.hpp"
 #include "runir/kr/features/semantics/values.hpp"
 #include "runir/kr/indexicals/outputs/syntax/feature_view.hpp"
@@ -46,17 +43,32 @@ namespace detail
 
 }  // namespace detail
 
+/// A value as a change entry keeps it: a bool or a number as it is, a relation copied (its value is read from a
+/// context's row of values, which the next state replaces).
+template<runir::kr::features::FeatureTag Category>
+struct Kept
+{
+    using type = runir::kr::features::Value<Category>;
+};
+
+template<>
+struct Kept<runir::kr::features::RelationTag>
+{
+    using type = urd::handle<ygg::FreeScratchRelation>;
+};
+
 /// The values indexical features had in the states a context kind (source or target) entered, by epoch: a feature's
 /// change into a state is exact where its value of the epoch before is known.
 class Changes
 {
 public:
+
     template<runir::kr::features::FeatureTag Category>
     struct Entry
     {
         std::uint64_t epoch = 0;  ///< The epoch `value` is of; 0 if none.
         bool exact = false;       ///< `delta` holds the change into `epoch` from the epoch before.
-        std::optional<runir::kr::features::Value<Category>> value;
+        std::optional<typename Kept<Category>::type> value;
         std::optional<runir::kr::features::incremental::Delta<Category>> delta;  ///< Made when first exact (a relation's rows drawn then).
     };
 
@@ -81,35 +93,42 @@ private:
     std::uint64_t m_epoch = 0;
 };
 
-/// What indexical features read in a state: a module's call arguments and registers, absent outside a module. A
-/// register's and a relation argument's value is a relation interned in the task's denotation repository's relation
-/// repository.
+/// What indexical features read in a state: a module's call arguments and registers (rows of values), absent outside a
+/// module. A relation argument's value is a relation interned in the task's value repository; a register's is read
+/// into a scratch relation of the context's (one tuple, or none while it is unbound), which lives as long as it does.
 class Context
 {
-    runir::kr::description_logic::semantics::DenotationRepository* m_repository = nullptr;
-    runir::kr::description_logic::semantics::Builder* m_builder = nullptr;
+    runir::kr::features::ValueRepository* m_repository = nullptr;
+    runir::kr::features::ValueBuilder* m_builder = nullptr;
     ygg::uint_t m_num_objects = 0;
-    std::optional<runir::kr::description_logic::semantics::CallArgumentsView> m_arguments;
-    std::optional<runir::kr::description_logic::semantics::RegisterValuesChild> m_registers;
+    std::optional<runir::kr::features::ValueRowView> m_arguments;
+    std::optional<runir::kr::features::ValueRowRead> m_registers;
     Changes* m_changes = nullptr;
     std::uint64_t m_epoch = 0;
+    /// The relations registers were read into, by their first column (a register's value is the same throughout).
+    mutable urd::Store<urd::map<std::size_t, urd::handle<ygg::FreeScratchRelation>>> m_register_values;
 
 public:
     /// Outside a module: evaluating a register or an argument throws.
     Context() = default;
+    /// Move-only: it owns the scratch relations of the registers it has read.
+    Context(const Context&) = delete;
+    Context& operator=(const Context&) = delete;
+    Context(Context&&) = default;
+    Context& operator=(Context&&) = default;
 
     /// A module's arguments, and its registers as read (a view, or a builder's child resolved), in a state of a task.
-    template<tyr::TaskKind Kind, tyr::planning::StateBuilderViewConcept<Kind> S, urd::ReadsAs<runir::kr::description_logic::semantics::RegisterValues> R>
+    template<tyr::TaskKind Kind, tyr::planning::StateBuilderViewConcept<Kind> S, urd::ReadsAs<runir::kr::features::ValueRow> R>
     Context(runir::kr::TaskContext<Kind>& task_context,
             const S& state,
-            runir::kr::description_logic::semantics::CallArgumentsView arguments,
+            runir::kr::features::ValueRowView arguments,
             const R& registers,
             Changes* changes = nullptr) :
-        m_repository(task_context.description_logic_denotation_repository.get()),
-        m_builder(&task_context.description_logic_builder),
+        m_repository(task_context.value_repository.get()),
+        m_builder(&task_context.value_builder),
         m_num_objects(static_cast<ygg::uint_t>(state.context().task()->task().num_objects())),
         m_arguments(arguments),
-        m_registers(urd::visit_view(registers, [](const auto& form) -> runir::kr::description_logic::semantics::RegisterValuesChild { return form; })),
+        m_registers(urd::visit_view(registers, [](const auto& form) -> runir::kr::features::ValueRowRead { return form; })),
         m_changes(changes),
         m_epoch(changes ? changes->enter() : 0)
     {
@@ -119,22 +138,45 @@ public:
     [[nodiscard]] Changes* changes() const noexcept { return m_changes; }
     [[nodiscard]] std::uint64_t epoch() const noexcept { return m_epoch; }
 
-    [[nodiscard]] runir::kr::description_logic::semantics::DenotationRepository& repository() const noexcept { return *m_repository; }
-    [[nodiscard]] runir::kr::description_logic::semantics::Builder& builder() const noexcept { return *m_builder; }
+    [[nodiscard]] runir::kr::features::ValueRepository& repository() const noexcept { return *m_repository; }
+    [[nodiscard]] runir::kr::features::ValueBuilder& builder() const noexcept { return *m_builder; }
     [[nodiscard]] ygg::uint_t num_objects() const noexcept { return m_num_objects; }
 
-    [[nodiscard]] runir::kr::description_logic::semantics::CallArgumentsView arguments() const
+    [[nodiscard]] runir::kr::features::ValueRowView arguments() const
     {
         if (!m_arguments)
             detail::throw_unbound_indexicals();
         return *m_arguments;
     }
 
-    [[nodiscard]] runir::kr::description_logic::semantics::RegisterValuesChild registers() const
+    [[nodiscard]] const runir::kr::features::ValueRowRead& registers() const
     {
         if (!m_registers)
             detail::throw_unbound_indexicals();
         return *m_registers;
+    }
+
+    /// The value of the register of `arity` whose bound flag is column `column`: its tuple, or none while it is unbound.
+    [[nodiscard]] ygg::FreeRelationBuilderView register_value(std::size_t column, std::size_t arity) const
+    {
+        const auto found = m_register_values.find(column);
+        if (found != m_register_values.end())
+            return found->second->view();
+        auto relation = m_builder->scratch_relations().draw(runir::kr::features::relation_columns(arity));
+        urd::visit_view(registers(),
+                        [&](const auto& row)
+                        {
+                            const auto count = static_cast<std::size_t>(std::ranges::size(row.values()));
+                            if (column + arity >= count)
+                                detail::throw_unbound_register(column, count);
+                            if (!runir::kr::features::register_bound(row, column))
+                                return;
+                            auto tuple = urd::Store<urd::sequence<ygg::Value>>();
+                            for (std::size_t i = 0; i < arity; ++i)
+                                tuple.push_back(row.value(column + 1 + i));
+                            relation->insert(tuple);
+                        });
+        return m_register_values.emplace(column, std::move(relation)).first->second->view();
     }
 };
 
@@ -148,28 +190,19 @@ runir::kr::features::Value<FeatureTag> evaluate(urd::index_view<ConcreteFeature<
             using Reference = typename decltype(reference)::value_type;
             using Category = category_of_t<Reference>;
             if constexpr (std::same_as<Reference, Register>)
-            {
-                const auto identifier = reference.identifier();
-                const auto relation = urd::visit_view(context.registers(),
-                                                      [identifier](const auto& registers)
-                                                      {
-                                                          const auto count = static_cast<std::size_t>(std::ranges::size(registers.values()));
-                                                          if (ygg::uint_t(identifier.value) >= count)
-                                                              detail::throw_unbound_register(ygg::uint_t(identifier.value), count);
-                                                          return registers.at(identifier);
-                                                      });
-                return runir::kr::features::relation_value(context.repository(), relation);
-            }
+                return context.register_value(static_cast<std::size_t>(ygg::uint_t(reference.identifier().value)), reference.arity());
             else
             {
-                const auto values = context.arguments().template arguments<Category>();
-                const auto identifier = ygg::uint_t(reference.identifier().value);
-                if (identifier >= values.size())
-                    detail::throw_unbound_argument(identifier, values.size());
+                const auto arguments = context.arguments();
+                const auto column = static_cast<std::size_t>(ygg::uint_t(reference.identifier().value));
+                const auto count = static_cast<std::size_t>(std::ranges::size(arguments.values()));
+                if (column >= count)
+                    detail::throw_unbound_argument(column, count);
                 if constexpr (std::same_as<Category, runir::kr::features::RelationTag>)
-                    return runir::kr::features::relation_value(context.repository(), values[identifier]);
+                    return runir::kr::features::relation_value(context.repository(),
+                                                               runir::kr::features::RelationIdentifier(arguments.template get<ygg::uint_t>(column)));
                 else
-                    return runir::kr::description_logic::semantics::DenotationView<Category>(values[identifier]);
+                    return arguments.template get<runir::kr::features::Value<Category>>(column);
             }
         },
         feature.reference());
@@ -178,24 +211,36 @@ runir::kr::features::Value<FeatureTag> evaluate(urd::index_view<ConcreteFeature<
 namespace detail
 {
 /// The rows of `before` not in `after` (removed), and those of `after` not in `before` (added).
-inline void assign_change(runir::kr::features::incremental::Delta<runir::kr::features::RelationTag>& delta, ygg::FreeRelationView before, ygg::FreeRelationView after)
+inline void assign_change(runir::kr::features::incremental::Delta<runir::kr::features::RelationTag>& delta,
+                          const runir::kr::features::Value<runir::kr::features::RelationTag>& before,
+                          const runir::kr::features::Value<runir::kr::features::RelationTag>& after)
 {
     delta.clear();
-    if (before.index() == after.index())
-        return;
-    const auto difference = [](ygg::FreeRelationView from, ygg::FreeRelationView without, ygg::FreeScratchRelation& into)
+    const auto difference =
+        [](const runir::kr::features::Value<runir::kr::features::RelationTag>& from, const runir::kr::features::Value<runir::kr::features::RelationTag>& without, ygg::FreeScratchRelation& into)
     {
-        for (const auto row : from.rows())
-            ygg::with_values(row,
-                             [&](const auto& values)
-                             {
-                                 if (!without.contains(values))
-                                     into.insert(values);
-                                 return true;
-                             });
+        runir::kr::features::for_each_tuple(from,
+                                            [&](const auto& values)
+                                            {
+                                                if (!runir::kr::features::contains_tuple(without, values))
+                                                    into.insert(values);
+                                                return true;
+                                            });
     };
     difference(before, after, *delta.removed);
     difference(after, before, *delta.added);
+}
+
+/// `value` copied into `kept` (its rows replaced).
+inline void keep(ygg::FreeScratchRelation& kept, const runir::kr::features::Value<runir::kr::features::RelationTag>& value)
+{
+    kept.clear();
+    runir::kr::features::for_each_tuple(value,
+                                        [&](const auto& values)
+                                        {
+                                            kept.insert(values);
+                                            return true;
+                                        });
 }
 }  // namespace detail
 
@@ -212,23 +257,26 @@ std::optional<runir::kr::features::Change<FeatureTag>> change(urd::index_view<Co
     {
         const auto current = evaluate<Kind>(feature, context);
         entry.exact = entry.value.has_value() && entry.epoch + 1 == context.epoch();
-        if (entry.exact)
+        if constexpr (std::same_as<FeatureTag, runir::kr::features::RelationTag>)
         {
-            if constexpr (std::same_as<FeatureTag, runir::kr::features::RelationTag>)
+            const auto arity = std::visit([](auto reference) { return std::size_t(reference.arity()); }, feature.reference());
+            if (entry.exact)
             {
-                const auto after = std::get<ygg::FreeRelationView>(current);
                 if (!entry.delta)
-                {
-                    const auto arity = std::visit([](auto reference) { return std::size_t(reference.arity()); }, feature.reference());
                     entry.delta.emplace(context.builder().scratch_relations(), runir::kr::features::relation_columns(arity));
-                }
-                detail::assign_change(*entry.delta, std::get<ygg::FreeRelationView>(*entry.value), after);
+                detail::assign_change(*entry.delta, runir::kr::features::Value<FeatureTag>((*entry.value)->view()), current);
             }
-            else
-                entry.delta.emplace().changed = runir::kr::features::value(*entry.value) != runir::kr::features::value(current);
+            if (!entry.value)
+                entry.value.emplace(context.builder().scratch_relations().draw(runir::kr::features::relation_columns(arity)));
+            detail::keep(**entry.value, current);
+        }
+        else
+        {
+            if (entry.exact)
+                entry.delta.emplace().changed = *entry.value != current;
+            entry.value = current;
         }
         entry.epoch = context.epoch();
-        entry.value = current;
     }
     if (!entry.exact)
         return std::nullopt;
@@ -284,24 +332,24 @@ public:
     { return Context {}; }
 
     template<tyr::planning::StateBuilderViewConcept<Kind> S,
-             urd::ReadsAs<runir::kr::description_logic::semantics::CallArguments> A,
-             urd::ReadsAs<runir::kr::description_logic::semantics::RegisterValues> R>
+             urd::ReadsAs<runir::kr::features::ValueRow> A,
+             urd::ReadsAs<runir::kr::features::ValueRow> R>
     Context make_source_context(runir::kr::TaskContext<Kind>& task_context, const S& state, const A& arguments, const R& registers)
     { return Context(task_context, state, urd::interned_view(arguments), registers, &m_source_changes); }
 
     template<tyr::planning::StateBuilderViewConcept<Kind> S,
-             urd::ReadsAs<runir::kr::description_logic::semantics::CallArguments> A,
-             urd::ReadsAs<runir::kr::description_logic::semantics::RegisterValues> R>
+             urd::ReadsAs<runir::kr::features::ValueRow> A,
+             urd::ReadsAs<runir::kr::features::ValueRow> R>
     Context make_target_context(runir::kr::TaskContext<Kind>& task_context, const S& state, const A& arguments, const R& registers)
     { return Context(task_context, state, urd::interned_view(arguments), registers, &m_target_changes); }
 
     template<tyr::planning::StateBuilderViewConcept<Kind> S,
-             urd::ReadsAs<runir::kr::description_logic::semantics::CallArguments> A,
-             urd::ReadsAs<runir::kr::description_logic::semantics::RegisterValues> R>
+             urd::ReadsAs<runir::kr::features::ValueRow> A,
+             urd::ReadsAs<runir::kr::features::ValueRow> R>
     Context make_call_context(runir::kr::TaskContext<Kind>& task_context, const S& state, const A& read_arguments, const R& registers)
     {
         const auto arguments = urd::interned_view(read_arguments);
-        if (&arguments.context() != task_context.description_logic_denotation_repository.get())
+        if (&arguments.context() != task_context.value_repository.get())
             throw std::invalid_argument("Call argument evaluation requires arguments from the selected task repository.");
         return Context(task_context, state, arguments, registers);
     }

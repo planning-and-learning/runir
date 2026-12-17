@@ -17,7 +17,6 @@ void bind_module_definitions(nb::module_& m);
 void bind_concept_serialization();
 void bind_role_serialization();
 void bind_constructor_serialization();
-void bind_denotation_serialization();
 
 }
 

@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "runir/kr/description_logic/semantics/denotation_repository.hpp"
+#include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/policy/semantics/program_executor_detail.hpp"
 #include "runir/kr/policy/semantics/program_executor.hpp"
 

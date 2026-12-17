@@ -28,7 +28,7 @@ Feature evaluation
 
 ``ProgramSearchOptions::evaluation`` selects the evaluation for policy proof search and for UNS classification
 during search: ``FeatureEvaluation::DELTA`` (the default, ``features::DeltaEvaluationTag``) or ``FeatureEvaluation::FULL``
-(``features::FullEvaluationTag``, memoized, interned results); C++ expanders can also name the mode explicitly. The
+(``features::FullEvaluationTag``, memoized results); C++ expanders can also name the mode explicitly. The
 features evaluate through ``features::ModuleEvaluation<Kind, Mode>``: one evaluation per feature language over the
 features in that language, its state contexts (``features::StateContext``) holding one context per language. DL
 evaluates with ``description_logic::semantics::DeltaEvaluationPolicy<Kind>`` or ``FullEvaluationPolicy<Kind>``.
@@ -90,7 +90,7 @@ The modes change neither the AND/OR semantics nor the state and control data nee
   alternative failed nor records all obligations of a universal search. The result status reports the outcome of
   the whole search.
 - **Task repository.** Caller frames (each call interns the current module's saved registers and its caller frame;
-  frames form an immutable chain), call arguments and their final denotations are interned in the task repository
+  frames form an immutable chain), call arguments and their final values are interned in the task's value repository
   in every mode, and can accumulate across calls; reduced memorization does not bound this storage. Tyr also
   registers the initial planning state for goal checks and plan reconstruction.
 - **Builders.** In the reduced modes, paths and memo entries hold program builders that own pooled execution values,
@@ -257,7 +257,7 @@ Choose ordering
 An optional trailing ``(:order (min feature) (max feature) ...)`` ranks the admitted bindings lexicographically.
 
 - Features are Boolean or numerical and are evaluated with the chosen register tentatively bound, after effect
-  filtering. Ties keep the denotation's iteration order.
+  filtering. Ties keep the relation's row order.
 - Each candidate is scored once per term, then the candidates are sorted.
 - Ranking neither prunes bindings nor changes the AND/OR obligations, and scoring does not count as generating
   states; the search time limit includes it.

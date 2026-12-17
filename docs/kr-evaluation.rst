@@ -3,35 +3,37 @@ KR evaluation storage and rule evaluators
 
 Every DL expression is evaluated with ``evaluate<Kind>(expression, context)`` in C++ or
 ``semantics.evaluate(expression, context)`` in Python, and a policy feature with ``evaluate<Kind>(feature, context)``.
-The caller names the task kind (``tyr::GroundTag`` or ``tyr::LiftedTag``); the context selects the result repositories
-and the memoization.
+The caller names the task kind (``tyr::GroundTag`` or ``tyr::LiftedTag``); the context selects the memoization.
 
-All results belong to a ``DenotationRepository``. Concept, role, Boolean and numerical results are interned
-denotation views. A query returns a ``QueryDenotationView``, a Yggdrasil relation view over typed Tyr object indices
-whose rows are borrowed ``ObjectSpanView`` values.
+Evaluation interns nothing. A concept's or a role's denotation is a Yggdrasil free relation of arity 1 or 2 whose rows
+are object indices, held in a scratch relation the evaluation owns and read as a ``ygg::FreeRelationBuilderView``: the
+same representation as a query's or a Datalog head's rows. ``semantics/relations.hpp`` reads and writes them by their
+members (``contains``, ``for_each_member``, ``for_each_successor``, ``count_successors``, ``insert``). A Boolean
+feature evaluates to a ``bool``, a numerical one to a number.
 
-``semantics/interning.hpp`` provides three conversions:
+Whoever keeps a value beyond an evaluation interns it in the task's ``features::ValueRepository``
+(``features/semantics/value_repository.hpp``), a Yggdrasil free relation repository (Python: a pyyggdrasil
+``RelationRepository``). It holds the relations of relation arguments and histories (``RelationIdentifier``;
+``intern_relation_value`` in ``features/semantics/relations.hpp``) and a module's rows (``features::ValueRow``):
 
-- ``insert(repository, data)`` publishes prepared records. It returns ``(view, inserted)``, the flag describing only
-  the top-level record; in Python, ``view, inserted = repository.insert(data)``.
-- ``assign(destination, view)`` replaces mutable values, keeping buffers and clearing the destination's old identity.
-- ``copy(view, CopyContext { repository, builder })`` transfers register values or denotations into another
-  repository of the same planning formalism; results of the same owner are reused. Stored relation records and
-  denotations hold indices, so copying a record alone does not transfer the storage it refers to.
+- registers: per register a bound flag, then its objects; a register's identifier is its flag's column;
+- call arguments: the relation arguments (relation identifiers), then the Boolean, then the numerical ones, each in
+  declaration order; an argument's identifier is its column;
+- a call's effect values: one column per effect.
 
-``urd::resolve`` (or ``context.view(index)``) reads an existing representation. Each language supplies
-``prepare_for_insert``, which canonicalizes once before the raw insertion; DL constructors also prepare their schema
-and staticness metadata there. ``register_values_data.hpp`` provides bounds-checked
-``assign_register(data, identifier, value)`` overloads.
+The ``features::ValueBuilder`` (``features/semantics/value_builder.hpp``) owns the pooled row builders and the scratch
+relations a relation is filled in before it is interned.
 
 Incremental evaluation
 ----------------------
 
 ``incremental::EvaluationGraph`` interns the features' expressions into nodes in topological order.
+Each node holds its denotation in a scratch relation and its change as the rows it gained and lost
+(``features::incremental::Delta<features::RelationTag>``, the change every language reports for a relation).
 ``incremental::IncrementalEvaluation`` schedules them over a sequence of states:
 
-- ``enter(context, delta, workspace)`` starts the state reached by ``delta``, and ``enter(context)`` starts an
-  unrelated one. Both return a ``StateEvaluation`` handle, which evaluates nodes on demand.
+- ``enter(context, delta)`` starts the state reached by ``delta``, and ``enter(context)`` starts an unrelated one. Both
+  return a ``StateEvaluation`` handle, which evaluates nodes on demand.
 - A demanded node is updated from the delta if it was evaluated in the previous state and its children hold exact
   deltas. Otherwise it is initialized from the state.
 - ``DeltaEvaluationPolicy`` computes the deltas between successive source and target states.
@@ -39,31 +41,22 @@ Incremental evaluation
 Storage and lifetime
 --------------------
 
-- ``DenotationCaches`` stores memoized views and owns no results. A cache belongs to one evaluation configuration:
-  do not reuse its entries with other result repositories.
-- ``EvaluationStorage`` owns reusable static and dynamic result repositories and their caches. Construct it from a
-  prototype denotation repository (``EvaluationStorage(prototype)``) and pass it to the context; roots and children
-  use its caches and repositories. Create new storage for another planning task.
-- The semantic ``Builder`` (``semantics/builder.hpp``) owns pooled builders and the evaluation workspace, and keeps
-  their buffers across evaluations. ``checkout<T>(builder)`` gives cleared pooled ``Data`` with its buffers;
-  ``get_data<T>()`` gives raw ``Data``, and ``builder<T>(...)`` initializes a mutable denotation or relation
-  builder.
+- ``DenotationCaches`` memoizes denotations in the scratch relations it owns, in a static and a dynamic partition.
+- ``EvaluationStorage`` owns the caches of an evaluation and the inputs of contexts made without bound inputs. Pass it
+  to the context; roots and children use its caches.
 
 .. code:: python
 
    from pyrunir.kr.description_logic import semantics
 
-   scratch = semantics.EvaluationStorage(denotation_repository)
-   context = semantics.GroundStateEvaluationContext(
-       state, builder, scratch, arguments, registers
-   )
+   storage = semantics.EvaluationStorage()
+   context = semantics.GroundStateEvaluationContext(state, storage)
    value = semantics.evaluate(expression, context)
 
 Use ``LiftedStateEvaluationContext`` for lifted states; C++ constructors take the same arguments in the same order.
-Contexts for classifiers omit ``arguments`` and ``registers``, and evaluating a register or argument
-expression in them throws. Arguments and registers must come from the state's planning repository, which is checked
-when the context is constructed. ``for_result(is_static)`` returns a context for the current result's static or
-dynamic repository, and ``child_context()`` one for the intermediate storage; both borrow the same inputs.
+``child_context()`` returns a context over the storage's caches; it borrows the same inputs. A context over separate
+root caches, ``GroundStateEvaluationContext(state, caches, intermediates)``, memoizes its roots there and their
+children in the intermediate storage.
 
 The resets differ in what they release:
 
@@ -72,66 +65,17 @@ The resets differ in what they release:
 
    * - Operation
      - Memo entries
-     - Owned results
-   * - ``caches.reset_dynamic()``
-     - Clear dynamic entries
-     - Unchanged
-   * - ``caches.reset_all()``
-     - Clear both partitions
-     - Unchanged
-   * - ``storage.reset_dynamic()``
-     - Clear dynamic entries
-     - Reset dynamic repositories
-   * - ``storage.reset_all()``
-     - Clear both partitions
-     - Reset both repositories
+   * - ``caches.reset_dynamic()``, ``storage.reset_dynamic()``
+     - Clear dynamic entries and free their relations
+   * - ``caches.reset_all()``, ``storage.reset_all()``
+     - Clear both partitions and free their relations
 
-- An environment's ``reset_source()`` and ``reset_target()`` apply the dynamic storage reset to their side. Successor
+- An environment's ``reset_source()`` and ``reset_target()`` apply the dynamic reset to their side. Successor
   expansion resets once per source and once per candidate target, so rules inspecting the same configuration share
   computed features. Low-level callers reset themselves when the state, registers or arguments change.
-- A result view is valid until its repository is reset or destroyed. Python keeps owners alive but does not prevent
-  resets. Memo-only resets invalidate no results; storage resets clear the affected memo entries first, and a full
-  reset also clears the static join indexes.
-- Row identities come from one process-wide counter, so cached joins never confuse rows of different repositories or
-  resets.
-- In C++, builders, caches and storage must outlive the contexts that borrow them; interned results depend only on
-  their repositories.
-
-Durable final results with scratch intermediates
-------------------------------------------------
-
-Module-call arguments and retained grammar results need durable roots without keeping every intermediate result. Pass
-separate root caches, the durable repository and the intermediate storage:
-
-.. code:: python
-
-   from pyrunir.kr.description_logic import semantics
-
-   root_memo = semantics.DenotationCaches()
-   context = semantics.GroundStateEvaluationContext(
-       state, builder, root_memo, denotation_repository, scratch, arguments, registers
-   )
-   value = semantics.evaluate(expression, context)
-
-   root_memo.reset_dynamic()
-   scratch.reset_dynamic()
-   # A computed root in denotation_repository remains valid here.
-
-Reset the root memo when its input state, registers or arguments change; that leaves the durable repository intact.
-Use fresh memoization when changing result repositories. Call execution and grammar evaluation configure these
-contexts themselves.
-
-- **Argument leaves** return their interned argument views as they are, whatever output repository the context
-  selects. Supply task-owned arguments when storing their indices in task-owned call bundles.
-- **A query rename** interns a schema change and shares its child's canonical rows; the renamed result lives in the
-  child's partition.
-- **Query identity** is the ordered numeric column schema and the row set: equal schemas and rows share a result
-  whatever constructor repository or insertion order produced them, and variable names stay on the expressions.
-  Iteration follows interned row indices.
-- **Relation storage.** ``DenotationRepository::relation_repository()`` is the Yggdrasil relation storage
-  (``pyyggdrasil.formalism.RelationRepository`` in Python, with ``RelationView`` results). Clear the expression
-  caches before clearing or reusing a constructor repository; interned query results own their schemas and rows and
-  stay valid.
+- A result view is valid until its cache entry is reset or destroyed: intern what must outlive it. Python keeps owners
+  alive but does not prevent resets.
+- In C++, caches and storage must outlive the contexts that borrow them.
 
 Rule evaluators
 ---------------

@@ -4,28 +4,30 @@
 #ifndef RUNIR_KR_POLICY_SEMANTICS_EXECUTION_STORAGE_DETAIL_HPP_
 #define RUNIR_KR_POLICY_SEMANTICS_EXECUTION_STORAGE_DETAIL_HPP_
 
-#include "runir/kr/description_logic/semantics/interning.hpp"
 #include "runir/kr/policy/semantics/control_view.hpp"
 #include "runir/kr/policy/semantics/execution_builder.hpp"
 #include "runir/kr/policy/syntax/module_view.hpp"
 #include "runir/kr/policy/syntax/reset_pair_view.hpp"
 #include "runir/kr/features/semantics/evaluation.hpp"
 #include "runir/kr/features/semantics/relations.hpp"
-#include "runir/kr/description_logic/semantics/register_values_data.hpp"
-#include "runir/kr/description_logic/inputs/semantics/denotations.hpp"
 #include "runir/kr/features/semantics/values.hpp"
 #include "runir/kr/features/syntax/arity.hpp"
 #include "runir/kr/policy/semantics/transition_evaluation_context.hpp"
 #include "runir/kr/task_context.hpp"
 
+#include <algorithm>
+#include <array>
 #include <cstddef>
 #include <optional>
+#include <ranges>
 #include <tyr/formalism/declarations.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/repr/values/dense_set.hpp>
 #include <urd/store.hpp>
 #include <variant>
+#include <yggdrasil/formalism/canonicalization.hpp>
 #include <yggdrasil/formalism/row_view.hpp>
+#include <yggdrasil/formalism/values.hpp>
 
 namespace runir::kr::policy::detail
 {
@@ -44,32 +46,54 @@ std::size_t original_arity(const Relation& relation)
         });
 }
 
-/// A module's registers as it is entered: each unbound, an empty relation of its arity.
-template<tyr::TaskKind Kind>
-auto empty_registers(runir::kr::TaskContext<Kind>& task, ModuleView module_)
+/// A row of values of these column types, all 0 (an unbound register's flag and objects), not interned.
+template<tyr::TaskKind Kind, typename Types>
+auto zero_row(runir::kr::TaskContext<Kind>& task, const Types& types)
 {
-    auto result = task.description_logic_builder.template scratch<runir::kr::description_logic::semantics::RegisterValues>();
-    for (const auto register_ : module_.registers())
-        result->values.push_back(
-            runir::kr::features::empty_relation_value(*task.description_logic_denotation_repository, task.description_logic_builder, register_.arity()));
+    auto result = task.value_builder.relations().template checkout<runir::kr::features::ValueRow>();
+    urd::copy_child(result->relation, runir::kr::features::value_schema(types, *task.value_repository, task.value_builder));
+    result->values.clear();
+    for (std::size_t column = 0; column < std::ranges::size(types); ++column)
+        result->values.push_back(ygg::Value {});
     return result;
 }
 
-/// A module's histories as it is entered: for an indexical module an empty history per relation feature (read only for
-/// those of arity 1), for any other none (docs/concept-policies.rst).
+/// A row of values as written, interned in the task's value repository.
+template<tyr::TaskKind Kind>
+runir::kr::features::ValueRowView intern_row(runir::kr::TaskContext<Kind>& task, runir::kr::features::ValueRowBuilder& row)
+{ return task.value_repository->insert(row, task.value_builder.relations()).first; }
+
+/// A module's registers as it is entered: each unbound (its flag false), its objects following its flag.
+template<tyr::TaskKind Kind>
+auto empty_registers(runir::kr::TaskContext<Kind>& task, ModuleView module_)
+{
+    auto types = urd::Store<urd::sequence<ygg::TypeId>>();
+    for (const auto register_ : module_.registers())
+    {
+        types.push_back(ygg::type_id<bool>);
+        for (std::size_t i = 0; i < register_.arity(); ++i)
+            types.push_back(ygg::type_id<ygg::uint_t>);
+    }
+    return zero_row(task, types);
+}
+
+/// The call arguments of the entry module: none.
+template<tyr::TaskKind Kind>
+auto no_arguments(runir::kr::TaskContext<Kind>& task)
+{ return zero_row(task, urd::Store<urd::sequence<ygg::TypeId>>()); }
+
+/// A module's histories as it is entered: for an indexical module an empty history (a relation of arity 1) per relation
+/// feature (read only for those of arity 1), for any other none (docs/concept-policies.rst).
 template<tyr::TaskKind Kind>
 HistoriesView fresh_histories(runir::kr::TaskContext<Kind>& task, ModuleView module_)
 {
-    using Denotation = runir::kr::description_logic::semantics::Denotation<runir::kr::description_logic::ConceptTag>;
     auto histories = task.control_builder.template checkout<Histories>();
     if (module_.indexical())
     {
-        const auto num_objects = static_cast<ygg::uint_t>(task.search_context->task->task().num_objects());
-        auto empty = task.description_logic_builder.template builder<Denotation>(num_objects);
-        const auto stored = task.description_logic_denotation_repository->insert(*empty, task.description_logic_builder.records()).first;
+        const auto empty = runir::kr::features::empty_relation_value(*task.value_repository, task.value_builder, 1);
         // ponytail: features of another arity keep an unread empty history, so that a history's position is its feature's.
         for (std::size_t i = 0; i < module_.relation_features().size(); ++i)
-            histories->concepts.emplace_back() = stored.index();
+            histories->concepts.push_back(empty);
     }
     return task.control_repository->insert(*histories, task.control_builder).first;
 }
@@ -87,49 +111,55 @@ next_histories(runir::kr::TaskContext<Kind>& task, ModuleView module_, Histories
 {
     if (!module_.indexical())
         return previous;
-    using Denotation = runir::kr::description_logic::semantics::Denotation<runir::kr::description_logic::ConceptTag>;
+    auto& repository = *task.value_repository;
     const auto features = module_.relation_features();
     const auto before_histories = previous.concepts();
     auto histories = task.control_builder.template checkout<Histories>();
     for (const auto history : before_histories)
-        histories->concepts.emplace_back() = history.index();
+        histories->concepts.push_back(history);
     auto changed = urd::Store<urd::set<std::size_t>, urd::dense> {};
+    auto entered = urd::Store<urd::sequence<ygg::Value>> {};
     bool progress = !binding.has_value();
     for (std::size_t i = 0; i < features.size(); ++i)
     {
         const auto feature = features[static_cast<std::ptrdiff_t>(i)];
         if (runir::kr::features::arity(feature) != 1)
             continue;
-        // Whether the feature's new objects are admitted (none was in its history before).
-        const auto admitted = runir::kr::description_logic::inputs::visit_denotation<runir::kr::description_logic::ConceptTag>(
-            evaluate<Kind>(feature, transition.source_context()),
-            task,
-            [&](const auto& before)
-            {
-                return runir::kr::description_logic::inputs::visit_denotation<runir::kr::description_logic::ConceptTag>(
-                    evaluate<Kind>(feature, transition.target_context()),
-                    task,
-                    [&](const auto& after) -> bool
-            {
-                auto entered = task.description_logic_builder.template builder<Denotation>(before.num_objects());
-                entered->get().copy_from(after.value());
-                entered->get() -= before.value();
-                if (entered->get().intersects(before_histories[i].value()))
-                    return false;
-                if (before.value() != after.value())
-                    changed.insert(i);
-                if (!entered->get().any())
-                    return true;
-                if (!progress)
-                    for (std::size_t j = 0; j < original_arity(binding->relation()) && !progress; ++j)
-                        progress = entered->get().test(static_cast<ygg::uint_t>(binding->value(j)));  // object columns: the objects' indices
-                entered->get() |= before_histories[i].value();
-                histories->concepts[i] = task.description_logic_denotation_repository->insert(*entered, task.description_logic_builder.records()).first;
-                return true;
-                    });
-            });
+        const auto before = evaluate<Kind>(feature, transition.source_context());
+        const auto after = evaluate<Kind>(feature, transition.target_context());
+        const auto history = runir::kr::features::relation_value(repository, before_histories[i]);
+        // The feature's new objects are admitted when none was in its history before.
+        auto admitted = true;
+        entered.clear();
+        runir::kr::features::for_each_tuple(after,
+                                            [&](const auto& values)
+                                            {
+                                                if (!runir::kr::features::contains_tuple(before, values))
+                                                {
+                                                    admitted = admitted && !history.contains(values);
+                                                    entered.push_back(std::ranges::begin(values)[0]);
+                                                }
+                                                return true;
+                                            });
         if (!admitted)
             return std::nullopt;
+        if (!entered.empty() || !runir::kr::features::for_each_tuple(before, [&](const auto& values) { return runir::kr::features::contains_tuple(after, values); }))
+            changed.insert(i);
+        if (entered.empty())
+            continue;
+        if (!progress)
+            for (std::size_t j = 0; j < original_arity(binding->relation()) && !progress; ++j)
+                progress = std::ranges::find(entered, static_cast<ygg::Value>(binding->value(j))) != entered.end();  // object columns: the objects' indices
+        histories->concepts[i] = runir::kr::features::intern_relation_value(repository,
+                                                                            task.value_builder,
+                                                                            1,
+                                                                            [&](ygg::FreeScratchRelation& rows)
+                                                                            {
+                                                                                for (const auto row : history.rows())
+                                                                                    ygg::with_values(row, [&](const auto& values) { rows.insert(values); });
+                                                                                for (const auto object : entered)
+                                                                                    rows.insert(std::array { object });
+                                                                            });
     }
     if (!progress)
         return std::nullopt;
@@ -140,11 +170,7 @@ next_histories(runir::kr::TaskContext<Kind>& task, ModuleView module_, Histories
             if (changed.contains(after) && pair.after().index() == features[static_cast<std::ptrdiff_t>(after)].index())
                 for (std::size_t before = 0; before < features.size(); ++before)
                     if (pair.before().index() == features[static_cast<std::ptrdiff_t>(before)].index())
-                    {
-                        auto empty = task.description_logic_builder.template builder<Denotation>(
-                            static_cast<ygg::uint_t>(task.search_context->task->task().num_objects()));
-                        histories->concepts[before] = task.description_logic_denotation_repository->insert(*empty, task.description_logic_builder.records()).first;
-                    }
+                        histories->concepts[before] = runir::kr::features::empty_relation_value(repository, task.value_builder, 1);
     return task.control_repository->insert(*histories, task.control_builder).first;
 }
 

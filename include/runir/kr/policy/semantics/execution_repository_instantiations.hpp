@@ -15,20 +15,20 @@
 
 // The number of types the entry points below cover, as the macro takes it.
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
-static_assert(boost::mp11::mp_size<runir::kr::policy::ControlBuilder::Types>::value == 9,
+static_assert(boost::mp11::mp_size<runir::kr::policy::ControlBuilder::Types>::value == 4,
               "runir/kr/policy/semantics/execution_repository_instantiations.hpp: the builder types changed: declare each one's entry point");
-YGG_FORMALISM_INTERNING_ENTRIES(runir::kr::policy::ControlBuilder, 0, 9)
+YGG_FORMALISM_INTERNING_ENTRIES(runir::kr::policy::ControlBuilder, 0, 4)
 
 // The number of types the entry points below cover, as the macro takes it.
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
-static_assert(boost::mp11::mp_size<runir::kr::policy::GroundExecutionBuilder::Types>::value == 15,
+static_assert(boost::mp11::mp_size<runir::kr::policy::GroundExecutionBuilder::Types>::value == 10,
               "runir/kr/policy/semantics/execution_repository_instantiations.hpp: the builder types changed: declare each one's entry point");
-YGG_FORMALISM_INTERNING_ENTRIES(runir::kr::policy::GroundExecutionBuilder, 0, 15)
+YGG_FORMALISM_INTERNING_ENTRIES(runir::kr::policy::GroundExecutionBuilder, 0, 10)
 
 // The number of types the entry points below cover, as the macro takes it.
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
-static_assert(boost::mp11::mp_size<runir::kr::policy::LiftedExecutionBuilder::Types>::value == 15,
+static_assert(boost::mp11::mp_size<runir::kr::policy::LiftedExecutionBuilder::Types>::value == 10,
               "runir/kr/policy/semantics/execution_repository_instantiations.hpp: the builder types changed: declare each one's entry point");
-YGG_FORMALISM_INTERNING_ENTRIES(runir::kr::policy::LiftedExecutionBuilder, 0, 15)
+YGG_FORMALISM_INTERNING_ENTRIES(runir::kr::policy::LiftedExecutionBuilder, 0, 10)
 
 #endif

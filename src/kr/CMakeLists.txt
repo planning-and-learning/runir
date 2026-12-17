@@ -67,10 +67,7 @@ add_library(kr SHARED
     description_logic/syntax/repository_1.cpp
     description_logic/semantics/denotation_caches.cpp
     description_logic/semantics/evaluation.cpp
-    description_logic/semantics/formatter.cpp
     datalog/outputs/syntax/ast_builder.cpp
-    description_logic/semantics/repository.cpp
-    description_logic/semantics/state_evaluation_context.cpp
     description_logic/semantics/syntactic_complexity.cpp
     description_logic/syntax/parser/parser.cpp
     description_logic/outputs/syntax/ast_builder.cpp
@@ -93,6 +90,7 @@ add_library(kr SHARED
     policy/syntax/parser/parser.cpp
     description_logic/outputs/syntax/parser.cpp
     indexicals/outputs/semantics/evaluation.cpp
+    features/semantics/value_repository.cpp
     features/semantics/values.cpp
     features/syntax/formatter.cpp
     features/syntax/repository.cpp

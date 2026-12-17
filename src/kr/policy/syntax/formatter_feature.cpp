@@ -6,7 +6,6 @@
 #include "runir/kr/description_logic/declarations_instantiations.hpp"
 #include "runir/kr/description_logic/inputs/syntax/input_view.hpp"
 #include "runir/kr/description_logic/semantics/constructor_view.hpp"
-#include "runir/kr/description_logic/semantics/denotation_view.hpp"
 #include "runir/kr/description_logic/syntax/formatter.hpp"
 #include "runir/kr/policy/syntax/condition_view.hpp"
 #include "runir/kr/policy/syntax/effect_view.hpp"

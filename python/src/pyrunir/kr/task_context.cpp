@@ -5,7 +5,13 @@
 #include "pyrunir/module.hpp"
 
 #include <nanobind/stl/shared_ptr.h>
-#include <runir/kr/description_logic/semantics/denotation_repository.hpp>
+#include <nanobind/stl/variant.h>
+#include <nanobind/stl/vector.h>
+#include <runir/kr/features/semantics/relations.hpp>
+#include <runir/kr/features/semantics/value_repository.hpp>
+#include <runir/kr/features/semantics/values.hpp>
+#include <tyr/formalism/object_view.hpp>
+#include <vector>
 #include <runir/kr/domain_context.hpp>
 #include <runir/kr/policy/semantics/execution_repository.hpp>
 #include <runir/kr/policy/semantics/execution_data.hpp>
@@ -18,6 +24,23 @@ namespace runir::kr
 namespace
 {
 
+/// A relation value's tuples, each a list of the task's objects.
+template<tyr::TaskKind Kind>
+std::vector<std::vector<tyr::formalism::ObjectView>> tuples(const TaskContext<Kind>& self, const features::Value<features::RelationTag>& value)
+{
+    const auto& objects = *self.search_context->task->repository();
+    auto result = std::vector<std::vector<tyr::formalism::ObjectView>>();
+    features::for_each_tuple(value,
+                             [&](const auto& tuple)
+                             {
+                                 auto& named = result.emplace_back();
+                                 for (const auto element : tuple)
+                                     named.push_back(objects.view(urd::index<tyr::formalism::Object>(static_cast<ygg::uint_t>(element))));
+                                 return true;
+                             });
+    return result;
+}
+
 template<tyr::TaskKind Kind>
 void bind_task_context_for_kind(nb::module_& m, const char* prefix)
 {
@@ -28,10 +51,26 @@ void bind_task_context_for_kind(nb::module_& m, const char* prefix)
         .def(nb::new_(&TaskContextT::create), "domain_context"_a, "search_context"_a)
         .def_ro("domain_context", &TaskContextT::domain_context)
         .def_ro("search_context", &TaskContextT::search_context)
-        .def_ro("description_logic_builder", &TaskContextT::description_logic_builder)
-        .def_ro("description_logic_denotation_repository", &TaskContextT::description_logic_denotation_repository)
+        .def_ro("value_builder", &TaskContextT::value_builder)
+        .def_ro("value_repository", &TaskContextT::value_repository)
         .def_ro("execution_repository", &TaskContextT::execution_repository)
-        .def_ro("execution_builder", &TaskContextT::execution_builder);
+        .def_ro("execution_builder", &TaskContextT::execution_builder)
+        .def(
+            "tuples",
+            [](const TaskContextT& self, features::RelationIdentifier relation)
+            { return tuples(self, features::Value<features::RelationTag>(features::relation_value(*self.value_repository, relation))); },
+            "relation"_a,
+            "The tuples of a relation of the value repository (a relation call argument's, a history's), each a list of objects.")
+        .def(
+            "tuples",
+            [](const TaskContextT& self, const features::Value<features::RelationTag>& value) { return tuples(self, value); },
+            "value"_a,
+            "The tuples of a relation feature's value, as evaluate returns it, each a list of objects.")
+        .def(
+            "object",
+            [](const TaskContextT& self, ygg::uint_t index) { return self.search_context->task->repository()->view(urd::index<tyr::formalism::Object>(index)); },
+            "index"_a,
+            "The task's object of this index (a register's object, as its row holds it).");
 }
 
 }  // namespace

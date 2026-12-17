@@ -5,7 +5,6 @@
 #define RUNIR_KR_DESCRIPTION_LOGIC_SEMANTICS_INCREMENTAL_STATE_DELTA_HPP_
 
 #include "runir/kr/description_logic/semantics/incremental/declarations.hpp"
-#include "runir/kr/description_logic/semantics/denotation_view.hpp"
 #include "runir/kr/features/semantics/input_values.hpp"
 
 #include <algorithm>

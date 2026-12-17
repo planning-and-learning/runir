@@ -4,9 +4,6 @@
 #ifndef RUNIR_KR_POLICY_SEMANTICS_EXECUTION_VIEW_HPP_
 #define RUNIR_KR_POLICY_SEMANTICS_EXECUTION_VIEW_HPP_
 
-#include "runir/kr/description_logic/semantics/call_arguments_view.hpp"
-#include "runir/kr/description_logic/semantics/register_values_view.hpp"
-#include "runir/kr/description_logic/semantics/register_values_view_concepts.hpp"
 #include "runir/kr/policy/semantics/execution_repository.hpp"
 #include "runir/kr/policy/semantics/control_view.hpp"
 #include "runir/kr/policy/semantics/execution_builder.hpp"

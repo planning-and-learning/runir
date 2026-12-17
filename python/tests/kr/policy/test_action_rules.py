@@ -182,9 +182,9 @@ def _ints(row: Iterable[object]) -> tuple[int, ...]:
 
 def _register_value(task_context: TaskContext, state: ProgramState) -> int:
     """The object a register of arity 1 holds."""
-    relation = state.module_state().registers().values()[0]
-    ((value,),) = task_context.description_logic_denotation_repository.tuples(relation)
-    return int(value.index())
+    registers = state.module_state().registers()
+    assert registers.get(0)
+    return int(registers.get(1))
 
 
 def _runtime(
@@ -306,9 +306,8 @@ def test_query_relation_preserves_rows_column_order_nullary_truth_and_lifetimes(
     assert len({relation, policy.evaluate(features["selected"], state_context)}) == 1
     assert all(isinstance(row, formalism.RowSchemaBuilderView) and len(row.values()) == 2 for row in relation.rows())
     rows = {_ints(values(row)) for row in relation.rows()}
-    objects = task_context.description_logic_denotation_repository
-    assert all(isinstance(objects.object(ObjectIndex(value)), Object) for row in rows for value in row)
-    assert {tuple(objects.object(ObjectIndex(value)).name() for value in row) for row in rows} == {
+    assert all(isinstance(task_context.object(value), Object) for row in rows for value in row)
+    assert {tuple(task_context.object(value).name() for value in row) for row in rows} == {
         ("start", "bad"),
         ("start", "good"),
     }
@@ -361,7 +360,6 @@ def test_query_relation_preserves_rows_column_order_nullary_truth_and_lifetimes(
         expander,
         program,
         task_context,
-        objects,
     )
     gc.collect()
     assert {values(value) for value in relation.rows()} == new_rows
@@ -375,11 +373,11 @@ def _retained(
 ) -> tuple[T, tuple[object, ...]]:
     """Project the first query relation of a fresh runtime, interned, and drop every other owner."""
     task_context, program, _expander, state, environment = _runtime(kind)
-    repository = task_context.description_logic_denotation_repository
+    repository = task_context.value_repository
     feature = program.entry_mod().relation_features()[0]
-    relation = intern(repository.relation_repository(), policy.evaluate(feature, make_state_context(task_context, environment, state)))[0]
+    relation = intern(repository, policy.evaluate(feature, make_state_context(task_context, environment, state)))[0]
     expected = values(relation.row(0))
-    return project(relation, repository.relation_repository()), expected
+    return project(relation, repository), expected
 
 
 def _renamed(relation: formalism.RelationSchema, relations: formalism.RelationRepository) -> formalism.RelationSchema:

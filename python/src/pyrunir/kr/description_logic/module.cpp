@@ -21,7 +21,6 @@ void bind_module_definitions(nb::module_& m)
     bind_concept_serialization();
     bind_role_serialization();
     bind_constructor_serialization();
-    bind_denotation_serialization();
 }
 
 }  // namespace runir::kr::description_logic

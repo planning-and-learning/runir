@@ -14,12 +14,10 @@
 #include <numeric>
 #include <random>
 #include <runir/kr/description_logic/syntax/repository.hpp>
-#include <runir/kr/description_logic/semantics/builder.hpp>
+#include <runir/kr/features/semantics/value_builder.hpp>
 #include <runir/kr/description_logic/semantics/evaluation.hpp>
 #include <runir/kr/description_logic/semantics/evaluation_storage.hpp>
-#include <runir/kr/description_logic/semantics/incremental/delta.hpp>
 #include <runir/kr/description_logic/semantics/incremental/evaluation.hpp>
-#include <runir/kr/description_logic/semantics/interning.hpp>
 #include <runir/kr/description_logic/semantics/state_evaluation_context.hpp>
 #include <runir/kr/domain_context.hpp>
 #include <runir/kr/errors.hpp>
@@ -39,6 +37,16 @@ namespace runir::tests
 {
 namespace
 {
+
+using GroundContext = kr::description_logic::semantics::StateEvaluationContext<tyr::GroundTag>;
+
+struct WrongKindContext : GroundContext
+{
+    [[nodiscard]] kr::description_logic::semantics::StateEvaluationContext<tyr::LiftedTag> child_context() const;
+};
+
+static_assert(kr::description_logic::semantics::StateEvaluationContextConcept<GroundContext, tyr::GroundTag>);
+static_assert(!kr::description_logic::semantics::StateEvaluationContextConcept<WrongKindContext, tyr::GroundTag>);
 
 auto query_search_context()
 {

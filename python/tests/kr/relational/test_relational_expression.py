@@ -38,8 +38,8 @@ def _relation_feature(expression_: str, domain: PlanningDomain, context: DomainC
 def _state_context(domain: DomainContext, search: GroundTaskSearchContext) -> features.GroundStateContext:
     task = GroundTaskContext(domain, search)
     state = search.state_repository.initial_state(search.axiom_evaluator)
-    storage = semantics.EvaluationStorage(task.description_logic_denotation_repository)
-    return features.GroundStateContext(semantics.GroundStateEvaluationContext(state, task.description_logic_builder, storage))
+    storage = semantics.EvaluationStorage()
+    return features.GroundStateContext(semantics.GroundStateEvaluationContext(state, storage))
 
 
 def _printed(feature: features.FeatureRelation) -> str:

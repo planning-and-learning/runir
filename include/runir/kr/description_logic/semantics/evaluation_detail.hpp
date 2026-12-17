@@ -7,17 +7,12 @@
 /// Building blocks of the evaluator definitions, shared with the incremental evaluators.
 
 #include "runir/kr/description_logic/declarations.hpp"
-#include "runir/kr/description_logic/inputs/semantics/denotations.hpp"
 #include "runir/kr/description_logic/semantics/constructor_view.hpp"
 #include "runir/kr/description_logic/semantics/declarations.hpp"
-#include "runir/kr/description_logic/semantics/denotation_builder.hpp"
 #include "runir/kr/description_logic/semantics/denotation_caches.hpp"
-#include "runir/kr/description_logic/semantics/denotation_data.hpp"
-#include "runir/kr/description_logic/semantics/denotation_repository.hpp"
-#include "runir/kr/description_logic/semantics/denotation_view.hpp"
+#include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/description_logic/semantics/evaluation_decl.hpp"
-#include "runir/kr/description_logic/semantics/evaluation_workspace.hpp"
-#include "runir/kr/description_logic/semantics/interning.hpp"
+#include "runir/kr/description_logic/semantics/relations.hpp"
 
 #include <algorithm>
 #include <cassert>
@@ -51,96 +46,55 @@ auto num_objects(const Context& context) noexcept -> ygg::uint_t
     return static_cast<ygg::uint_t>(task.num_objects());
 }
 
-/// An input's value in a context: the value of the feature bound to it (context.inputs()), as a DL denotation.
-template<tyr::TaskKind Kind, CategoryTag Category, StateEvaluationContextConcept<Kind> Context>
-auto input_denotation(runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> identifier, Context& context) -> DenotationView<Category>
+/// An input's value in a context: the value of the feature bound to it (context.inputs()), copied into a relation drawn
+/// from the context's caches.
+template<tyr::TaskKind Kind, ConceptOrRoleTag Category, StateEvaluationContextConcept<Kind> Context>
+urd::handle<ygg::FreeScratchRelation> input_denotation(runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> identifier, Context& context)
 {
-    return runir::kr::description_logic::inputs::as_denotation<Category>(context.inputs().value(identifier),
-                                                                         context.builder(),
-                                                                         context.denotation_repository(),
-                                                                         num_objects<Kind>(context));
+    auto result = draw<Category>(context.caches().scratch());
+    std::visit([&](const auto& form) { assign(*result, form); }, context.inputs().value(identifier));
+    return result;
 }
-
-template<tyr::TaskKind Kind, StateEvaluationContextConcept<Kind> Context>
-auto make_concept_builder(Context& context)
-{ return context.builder().template builder<Denotation<ConceptTag>>(num_objects<Kind>(context)); }
-
-template<tyr::TaskKind Kind, StateEvaluationContextConcept<Kind> Context>
-auto make_role_builder(Context& context)
-{ return context.builder().template builder<Denotation<RoleTag>>(num_objects<Kind>(context)); }
 
 template<tyr::formalism::FactKind T>
-auto object_index(tyr::formalism::AtomView<::tyr::GroundTag, T> atom, size_t position) -> urd::index<tyr::formalism::Object>
-{ return atom.row().template get<urd::index<tyr::formalism::Object>>(position); }
+auto object_index(tyr::formalism::AtomView<::tyr::GroundTag, T> atom, size_t position) -> Object
+{ return atom.row().template get<Object>(position); }
 
-template<tyr::TaskKind Kind, tyr::formalism::FactKind T, StateEvaluationContextConcept<Kind> Context, typename C>
-void evaluate_atomic_state_concept(urd::index_view<Concept<SemanticFamily, AtomicStateTag<T>>, C> constructor,
-                                   Context& context,
-                                   urd::builder<Denotation<ConceptTag>, runir::kr::description_logic::semantics::DenotationRepository>& result)
+/// The members a state's (or the goal's) atoms of a predicate give a concept or role, added to `result`.
+template<ConceptOrRoleTag Category, typename Atoms>
+void insert_atoms(Atoms&& atoms, ygg::FreeScratchRelation& result)
 {
-    [[maybe_unused]] const auto num_objects = detail::num_objects<Kind>(context);
-    auto bitset = result.get();
-
-    const auto predicate = constructor.predicate();
-    for (const auto atom : context.state().atoms(predicate))
+    for (const auto atom : atoms)
     {
-        const auto object = detail::object_index(atom, 0);
-        assert(ygg::uint_t(object.value) < num_objects);
-        bitset.set(ygg::uint_t(object.value));
+        if constexpr (std::same_as<Category, ConceptTag>)
+            insert(result, object_index(atom, 0));
+        else
+            insert(result, std::pair(object_index(atom, 0), object_index(atom, 1)));
     }
 }
 
-template<tyr::TaskKind Kind, tyr::formalism::FactKind T, StateEvaluationContextConcept<Kind> Context, typename C>
-void evaluate_atomic_goal_concept(urd::index_view<Concept<SemanticFamily, AtomicGoalTag<T>>, C> constructor,
-                                  Context& context,
-                                  urd::builder<Denotation<ConceptTag>, runir::kr::description_logic::semantics::DenotationRepository>& result)
+/// Whether `count` satisfies a number restriction's threshold.
+template<typename Tag>
+bool satisfies(std::size_t count, ygg::uint_t threshold)
 {
-    [[maybe_unused]] const auto num_objects = detail::num_objects<Kind>(context);
-    auto bitset = result.get();
-
-    const auto predicate = constructor.predicate();
-    for (const auto atom : context.state().context().task()->task().goal().template atoms<T>(constructor.polarity(), predicate))
+    if constexpr (std::same_as<Tag, AtLeastNumberRestrictionTag> || std::same_as<Tag, QualifiedAtLeastNumberRestrictionTag>)
+        return count >= threshold;
+    else if constexpr (std::same_as<Tag, AtMostNumberRestrictionTag> || std::same_as<Tag, QualifiedAtMostNumberRestrictionTag>)
+        return count <= threshold;
+    else
     {
-        const auto object = detail::object_index(atom, 0);
-        assert(ygg::uint_t(object.value) < num_objects);
-        bitset.set(ygg::uint_t(object.value));
+        static_assert(std::same_as<Tag, ExactNumberRestrictionTag> || std::same_as<Tag, QualifiedExactNumberRestrictionTag>);
+        return count == threshold;
     }
 }
 
-template<tyr::TaskKind Kind, tyr::formalism::FactKind T, StateEvaluationContextConcept<Kind> Context, typename C>
-void evaluate_atomic_state_role(urd::index_view<Role<SemanticFamily, AtomicStateTag<T>>, C> constructor,
-                                Context& context,
-                                urd::builder<Denotation<RoleTag>, runir::kr::description_logic::semantics::DenotationRepository>& result)
+/// Whether every target of `source` in `lhs` is one in `rhs` (equal: and as many).
+template<ygg::RelationViewConcept<ygg::Schema> L, ygg::RelationViewConcept<ygg::Schema> R>
+bool successors_included(const L& lhs, const R& rhs, Object source, bool equal)
 {
-    [[maybe_unused]] const auto num_objects = detail::num_objects<Kind>(context);
-
-    const auto predicate = constructor.predicate();
-    for (const auto atom : context.state().atoms(predicate))
-    {
-        const auto lhs = detail::object_index(atom, 0);
-        const auto rhs = detail::object_index(atom, 1);
-        assert(ygg::uint_t(lhs.value) < num_objects);
-        assert(ygg::uint_t(rhs.value) < num_objects);
-        result.get(lhs).set(ygg::uint_t(rhs.value));
-    }
-}
-
-template<tyr::TaskKind Kind, tyr::formalism::FactKind T, StateEvaluationContextConcept<Kind> Context, typename C>
-void evaluate_atomic_goal_role(urd::index_view<Role<SemanticFamily, AtomicGoalTag<T>>, C> constructor,
-                               Context& context,
-                               urd::builder<Denotation<RoleTag>, runir::kr::description_logic::semantics::DenotationRepository>& result)
-{
-    [[maybe_unused]] const auto num_objects = detail::num_objects<Kind>(context);
-
-    const auto predicate = constructor.predicate();
-    for (const auto atom : context.state().context().task()->task().goal().template atoms<T>(constructor.polarity(), predicate))
-    {
-        const auto lhs = detail::object_index(atom, 0);
-        const auto rhs = detail::object_index(atom, 1);
-        assert(ygg::uint_t(lhs.value) < num_objects);
-        assert(ygg::uint_t(rhs.value) < num_objects);
-        result.get(lhs).set(ygg::uint_t(rhs.value));
-    }
+    auto included = true;
+    for_each_successor(lhs, source, [&](Object target) { included = included && contains(rhs, source, target); });
+    return included && (!equal || count_successors(lhs, source) == count_successors(rhs, source));
 }
 
 }  // namespace runir::kr::description_logic::semantics::detail

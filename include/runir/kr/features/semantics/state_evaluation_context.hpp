@@ -75,6 +75,11 @@ class StateContext
 
 public:
     explicit StateContext(Contexts... contexts) { std::apply([&](auto&... stores) { (stores.push_back(std::move(contexts)), ...); }, m_contexts); }
+    /// Move-only: a language's context may own scratch values (the indexicals' register relations).
+    StateContext(const StateContext&) = delete;
+    StateContext& operator=(const StateContext&) = delete;
+    StateContext(StateContext&&) = default;
+    StateContext& operator=(StateContext&&) = default;
 
     /// Its features' strata, for a context of more than one stratum (borrowed from its ModuleEvaluation).
     void stratify(const FeatureStrata& strata) noexcept { m_strata = &strata; }

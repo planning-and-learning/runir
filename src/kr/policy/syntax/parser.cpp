@@ -852,19 +852,35 @@ ModuleView lower_module(const ast::Module& ast,
     data->symbol = repository.view(module_symbols.at(ast.name.text));
     data->entry_memory_state = repository.view(entry->second);
 
+    // An argument's identifier is its column in the row of call arguments: relations, then bools, then numbers, each
+    // in declaration order.
+    auto relation_count = static_cast<ygg::uint_t>(0);
+    auto boolean_count = static_cast<ygg::uint_t>(0);
+    for (const auto& argument : ast.arguments)
+        boost::apply_visitor(
+            [&]<typename Concrete>(const Concrete& /*concrete*/)
+            {
+                if constexpr (std::same_as<AstCategoryT<Concrete>, runir::kr::features::RelationTag>)
+                    ++relation_count;
+                else if constexpr (std::same_as<AstCategoryT<Concrete>, runir::kr::features::BooleanTag>)
+                    ++boolean_count;
+            },
+            argument.get());
     auto relation_argument = static_cast<ygg::uint_t>(0);
-    auto boolean_argument = static_cast<ygg::uint_t>(0);
-    auto numerical_argument = static_cast<ygg::uint_t>(0);
+    auto boolean_argument = relation_count;
+    auto numerical_argument = static_cast<ygg::uint_t>(relation_count + boolean_count);
     for (const auto& argument : ast.arguments)
         append_argument(repository, *builders.indexicals, *data, names, language_builders.features, argument, relation_argument, boolean_argument, numerical_argument);
 
+    // A register's identifier is the column of its bound flag in the row of registers, its objects the columns after.
     auto next_register = static_cast<ygg::uint_t>(0);
     for (const auto& reg : ast.registers)
     {
         auto reg_data = runir::kr::indexicals::checkout<runir::kr::indexicals::Register>(*builders.indexicals);
         reg_data->name = reg.symbol.text;
         reg_data->arity = reg.arity;
-        reg_data->identifier = runir::kr::features::RegisterIdentifier(next_register++);
+        reg_data->identifier = runir::kr::features::RegisterIdentifier(next_register);
+        next_register += 1 + static_cast<ygg::uint_t>(reg.arity);
         const auto interned = features_repository.get<runir::kr::indexicals::Repository>().insert(*reg_data, *builders.indexicals).first;
         urd::append(data->registers, interned);
         registers.indices.emplace(reg.symbol.text, interned.index());

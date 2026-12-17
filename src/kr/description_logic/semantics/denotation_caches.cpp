@@ -18,7 +18,7 @@ namespace runir::kr::description_logic::semantics
 struct DenotationCaches::Impl
 {
     template<CategoryTag Category>
-    using Cache = urd::Store<urd::map<ConstructorView<Category>, DenotationView<Category>>>;
+    using Cache = urd::Store<urd::map<ConstructorView<Category>, urd::handle<ygg::FreeScratchRelation>>>;
 
     struct Partition
     {
@@ -34,6 +34,8 @@ struct DenotationCaches::Impl
     Cache<Category>& get(bool is_static) noexcept
     { return std::get<Cache<Category>>(partitions[is_static].values); }
 
+    /// Declared first, so that the partitions' relations go back to it before it is destroyed.
+    ygg::FreeScratchRelations scratch;
     std::array<Partition, 2> partitions;
 };
 
@@ -44,17 +46,17 @@ DenotationCaches& DenotationCaches::operator=(DenotationCaches&&) noexcept = def
 DenotationCaches::~DenotationCaches() = default;
 
 template<CategoryTag Category>
-std::optional<DenotationView<Category>> DenotationCaches::find(bool is_static, ConstructorView<Category> constructor) const
+std::optional<ygg::FreeRelationBuilderView> DenotationCaches::find(bool is_static, ConstructorView<Category> constructor) const
 {
     const auto& cache = m_impl->template get<Category>(is_static);
     if (const auto it = cache.find(constructor); it != cache.end())
-        return it->second;
+        return it->second->view();
     return std::nullopt;
 }
 
 template<CategoryTag Category>
-DenotationView<Category> DenotationCaches::insert(bool is_static, ConstructorView<Category> constructor, DenotationView<Category> denotation)
-{ return m_impl->template get<Category>(is_static).emplace(constructor, denotation).first->second; }
+ygg::FreeRelationBuilderView DenotationCaches::insert(bool is_static, ConstructorView<Category> constructor, urd::handle<ygg::FreeScratchRelation> denotation)
+{ return m_impl->template get<Category>(is_static).emplace(constructor, std::move(denotation)).first->second->view(); }
 
 template<CategoryTag Category>
 void DenotationCaches::erase(bool is_static, ConstructorView<Category> constructor)
@@ -63,6 +65,8 @@ void DenotationCaches::erase(bool is_static, ConstructorView<Category> construct
 template<CategoryTag Category>
 std::size_t DenotationCaches::size(bool is_static) const
 { return m_impl->template get<Category>(is_static).size(); }
+
+ygg::FreeScratchRelations& DenotationCaches::scratch() noexcept { return m_impl->scratch; }
 
 void DenotationCaches::reset_dynamic() noexcept { m_impl->partitions[false].clear(); }
 
@@ -74,8 +78,8 @@ void DenotationCaches::reset_all() noexcept
 
 // NOLINTBEGIN(cppcoreguidelines-macro-usage,bugprone-macro-parentheses): explicit instantiations, declarations, which no function gives
 #define RUNIR_DENOTATION_CACHES(Category)                                                                                            \
-    template std::optional<DenotationView<Category>> DenotationCaches::find<Category>(bool, ConstructorView<Category>) const;        \
-    template DenotationView<Category> DenotationCaches::insert<Category>(bool, ConstructorView<Category>, DenotationView<Category>); \
+    template std::optional<ygg::FreeRelationBuilderView> DenotationCaches::find<Category>(bool, ConstructorView<Category>) const; \
+    template ygg::FreeRelationBuilderView DenotationCaches::insert<Category>(bool, ConstructorView<Category>, urd::handle<ygg::FreeScratchRelation>); \
     template void DenotationCaches::erase<Category>(bool, ConstructorView<Category>);                                                \
     template std::size_t DenotationCaches::size<Category>(bool) const;
 // NOLINTEND(cppcoreguidelines-macro-usage,bugprone-macro-parentheses)

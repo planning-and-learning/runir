@@ -11,11 +11,11 @@ from policy_execution_utils import collect_steps, initial_node
 from fixture_utils import read_fixture
 from pytyr import formalism
 from pytyr.planning import ground
+from pyyggdrasil.formalism import RowSchema, Schema
 from pyyggdrasil.serialization import Dictionaries
 
 from pyrunir.datasets import GroundTaskSearchContext, StateGraphEdgeLabelData
 from pyrunir.kr import DomainContext, GroundTaskContext
-from pyrunir.kr.description_logic import semantics
 from pyrunir.kr import policy
 from pyrunir.kr.policy import parse_module, parse_program
 from pyrunir.kr.measures.outputs import MeasureFeatureBoolean, MeasureFeatureNumerical
@@ -210,8 +210,8 @@ def test_runir_and_tyr_share_dictionary_references(ground_gripper_search_context
     dictionaries.register_table(policy.Module, "modules", "m", fields=())
     dictionaries.register_table(policy.MemoryState, "memory_states", "q", fields=())
     dictionaries.register_table(policy.RuleCall, "call_rules", "u", fields=())
-    dictionaries.register_table(semantics.RegisterValues, "registers", "r")
-    dictionaries.register_table(semantics.CallArguments, "arguments", "b")
+    dictionaries.register_table(RowSchema, "rows", "r")
+    dictionaries.register_table(Schema, "schemas", "x")
     dictionaries.register_table(
         policy.Program,
         "programs",
@@ -236,7 +236,7 @@ def test_runir_and_tyr_share_dictionary_references(ground_gripper_search_context
         "mod": "m0",
         "memory_state": "q0",
         "registers": "r0",
-        "arguments": "b0",
+        "arguments": "r0",
         "histories": "h0",
     }
     call_stack = step.target.call_stack()
@@ -245,18 +245,12 @@ def test_runir_and_tyr_share_dictionary_references(ground_gripper_search_context
         {
             "module_state": dictionaries.serialize(call_stack.module_state()),
             "rule": "u0",
-            "values": "b0",
+            "values": "r0",
             "caller": None,
         }
     ]
-    assert dictionaries.table(semantics.RegisterValues) == [{"values": []}]
-    assert dictionaries.table(semantics.CallArguments) == [
-        {
-            "relation_arguments": [],
-            "boolean_arguments": [],
-            "numerical_arguments": [],
-        }
-    ]
+    # The empty module's registers, arguments and call values are one row: no columns.
+    assert dictionaries.table(RowSchema) == [{"relation": "x0", "values": []}]
     assert dictionaries.table(ground.State) == [{}]
     assert dictionaries.tables()["program_states"]["rows"] == [first, second]
 

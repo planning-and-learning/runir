@@ -6,7 +6,6 @@
 
 #include "runir/kr/description_logic/syntax/repository.hpp"
 #include "runir/kr/description_logic/semantics/incremental/declarations.hpp"
-#include "runir/kr/description_logic/semantics/incremental/delta.hpp"
 #include "runir/kr/description_logic/semantics/incremental/evaluation_detail.hpp"
 #include "runir/kr/description_logic/semantics/state_evaluation_context.hpp"
 
@@ -45,10 +44,10 @@ class EvaluationGraph
     friend class IncrementalEvaluation;
     friend class detail::GraphBuilder<Kind>;
 
-    /// The storage the nodes' denotations draw their words from, and the denotation repository they are read through
-    /// (over the task's planning repository); behind pointers, so they stay where they are when the graph moves.
-    std::unique_ptr<RecordStorage> m_records = std::make_unique<RecordStorage>();
-    std::unique_ptr<DenotationRepository> m_denotations;
+    /// The scratch relations the nodes' denotations are drawn from, and the denotation repository over the task's
+    /// planning repository; behind pointers, so they stay where they are when the graph moves.
+    std::unique_ptr<ygg::FreeScratchRelations> m_scratch = std::make_unique<ygg::FreeScratchRelations>();
+    std::shared_ptr<const tyr::formalism::Repository> m_repository;
     urd::Store<urd::sequence<std::variant<detail::FeatureNode<Kind, ConceptTag>,
                                           detail::FeatureNode<Kind, RoleTag>>>>
         m_nodes;
@@ -99,18 +98,16 @@ public:
     /// The results and changes of nodes, read by evaluators from their children (brought to the current state first,
     /// see IncrementalEvaluation).
     template<CategoryTag Category>
-    [[nodiscard]] DenotationBuilderView<Category> result(EvaluationIndex<Category> index) const;
+    [[nodiscard]] ygg::FreeRelationBuilderView result(EvaluationIndex<Category> index) const;
     template<ConceptOrRoleTag Category>
-    [[nodiscard]] const features::incremental::Delta<Category>& change(EvaluationIndex<Category> index) const;
+    [[nodiscard]] const features::incremental::Delta<features::RelationTag>& change(EvaluationIndex<Category> index) const;
     template<ConceptOrRoleTag Category>
     [[nodiscard]] size_t cardinality(EvaluationIndex<Category> index) const;
 
     /// The task's planning repository, which the denotation repository nests.
-    [[nodiscard]] const tyr::formalism::Repository& repository() const { return *m_denotations->template pointer<tyr::formalism::Repository>(); }
+    [[nodiscard]] const tyr::formalism::Repository& repository() const { return *m_repository; }
 
-    [[nodiscard]] RecordStorage& records() noexcept { return *m_records; }
-
-    [[nodiscard]] const DenotationRepository& denotations() const noexcept { return *m_denotations; }
+    [[nodiscard]] ygg::FreeScratchRelations& scratch() noexcept { return *m_scratch; }
 
     detail::SetOperationWorkspace& set_workspace() noexcept { return m_set_workspace; }
 };
@@ -183,15 +180,15 @@ class IncrementalEvaluation
     }
 
     template<StateEvaluationContextConcept<Kind> Context>
-    StateEvaluation<Kind, Context> next(Context context, const StateDelta* delta, runir::kr::relational::Workspace* workspace)
+    StateEvaluation<Kind, Context> next(Context context, const StateDelta* delta)
     {
         ++m_epoch;
         m_transition = delta != nullptr;
-        return StateEvaluation<Kind, Context>(*this, std::move(context), delta, workspace);
+        return StateEvaluation<Kind, Context>(*this, std::move(context), delta);
     }
 
     template<StateEvaluationContextConcept<Kind> Context>
-    void demand(ygg::uint_t index, Context& context, const StateDelta* delta, runir::kr::relational::Workspace* workspace);
+    void demand(ygg::uint_t index, Context& context, const StateDelta* delta);
 
 public:
     IncrementalEvaluation(const tyr::planning::Task<Kind>& task, std::span<const EvaluationRoot> roots) : m_graph(task, roots), m_nodes(m_graph.node_count()) {}
@@ -214,32 +211,32 @@ public:
     StateEvaluation<Kind, Context> enter(Context context)
     {
         require_task(context);
-        return next(std::move(context), nullptr, nullptr);
+        return next(std::move(context), nullptr);
     }
 
     /// Enters the state reached from the previous one by `delta`.
     template<StateEvaluationContextConcept<Kind> Context>
-    StateEvaluation<Kind, Context> enter(Context context, const StateDelta& delta, runir::kr::relational::Workspace& workspace)
+    StateEvaluation<Kind, Context> enter(Context context, const StateDelta& delta)
     {
         require_task(context);
-        return next(std::move(context), &delta, &workspace);
+        return next(std::move(context), &delta);
     }
 
     /// Continues the current state, keeping what it evaluated. `delta` must be the one the state was entered by; it
     /// is ignored if the state was entered without one.
     template<StateEvaluationContextConcept<Kind> Context>
-    StateEvaluation<Kind, Context> resume(Context context, const StateDelta& delta, runir::kr::relational::Workspace& workspace)
+    StateEvaluation<Kind, Context> resume(Context context, const StateDelta& delta)
     {
         require_task(context);
         if (m_epoch == 0)
             throw std::logic_error("Incremental evaluation: enter a state before resuming it.");
-        return StateEvaluation<Kind, Context>(*this, std::move(context), m_transition ? &delta : nullptr, &workspace);
+        return StateEvaluation<Kind, Context>(*this, std::move(context), m_transition ? &delta : nullptr);
     }
 
 private:
     /// Results of nodes evaluated in the current state, read through StateEvaluation, which demands them first.
     template<CategoryTag Category>
-    [[nodiscard]] DenotationBuilderView<Category> result(EvaluationIndex<Category> index) const
+    [[nodiscard]] ygg::FreeRelationBuilderView result(EvaluationIndex<Category> index) const
     { return m_graph.result(index); }
 
     template<ConceptOrRoleTag Category>
@@ -248,7 +245,7 @@ private:
 
     /// Changes of nodes updated from the transition into the current state.
     template<ConceptOrRoleTag Category>
-    [[nodiscard]] const features::incremental::Delta<Category>& delta(EvaluationIndex<Category> index) const
+    [[nodiscard]] const features::incremental::Delta<features::RelationTag>& delta(EvaluationIndex<Category> index) const
     {
         require_exact(static_cast<ygg::uint_t>(index.value));
         return m_graph.change(index);
@@ -265,16 +262,14 @@ class StateEvaluation
     uint64_t m_epoch;
     Context m_context;
     const StateDelta* m_delta;  ///< The transition into the state, if known.
-    runir::kr::relational::Workspace* m_workspace;
 
     friend class IncrementalEvaluation<Kind>;
 
-    StateEvaluation(IncrementalEvaluation<Kind>& evaluation, Context context, const StateDelta* delta, runir::kr::relational::Workspace* workspace) :
+    StateEvaluation(IncrementalEvaluation<Kind>& evaluation, Context context, const StateDelta* delta) :
         m_evaluation(&evaluation),
         m_epoch(evaluation.m_epoch),
         m_context(std::move(context)),
-        m_delta(delta),
-        m_workspace(workspace)
+        m_delta(delta)
     {
     }
 
@@ -282,7 +277,7 @@ class StateEvaluation
     {
         if (m_epoch != m_evaluation->m_epoch)
             throw std::logic_error("Incremental evaluation: this state evaluation is stale.");
-        m_evaluation->demand(index, m_context, m_delta, m_workspace);
+        m_evaluation->demand(index, m_context, m_delta);
         return *m_evaluation;
     }
 
@@ -295,7 +290,7 @@ public:
     auto& inputs() noexcept { return m_context.inputs(); }
 
     template<CategoryTag Category>
-    DenotationBuilderView<Category> evaluate(EvaluationIndex<Category> index)
+    ygg::FreeRelationBuilderView evaluate(EvaluationIndex<Category> index)
     { return current(static_cast<ygg::uint_t>(index.value)).result(index); }
 
     template<ConceptOrRoleTag Category>
@@ -303,7 +298,7 @@ public:
     { return current(static_cast<ygg::uint_t>(index.value)).size(index); }
 
     template<ConceptOrRoleTag Category>
-    const features::incremental::Delta<Category>& delta(EvaluationIndex<Category> index)
+    const features::incremental::Delta<features::RelationTag>& delta(EvaluationIndex<Category> index)
     { return current(static_cast<ygg::uint_t>(index.value)).delta(index); }
 
     /// Whether a node, brought up to date, was updated from the transition into this state: its delta() exists only

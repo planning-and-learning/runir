@@ -29,12 +29,12 @@ size_t EvaluationGraph<Kind>::node_count() const noexcept
 
 template<tyr::TaskKind Kind>
 template<CategoryTag Category>
-[[nodiscard]] DenotationBuilderView<Category> EvaluationGraph<Kind>::result(EvaluationIndex<Category> index) const
-{ return node(index).result(denotations()); }
+[[nodiscard]] ygg::FreeRelationBuilderView EvaluationGraph<Kind>::result(EvaluationIndex<Category> index) const
+{ return node(index).result(); }
 
 template<tyr::TaskKind Kind>
 template<ConceptOrRoleTag Category>
-[[nodiscard]] const features::incremental::Delta<Category>& EvaluationGraph<Kind>::change(EvaluationIndex<Category> index) const
+[[nodiscard]] const features::incremental::Delta<features::RelationTag>& EvaluationGraph<Kind>::change(EvaluationIndex<Category> index) const
 { return node(index).delta(); }
 
 template<tyr::TaskKind Kind>
@@ -62,9 +62,9 @@ template<CategoryTag Category>
 
 template<tyr::TaskKind Kind>
 EvaluationGraph<Kind>::EvaluationGraph(const tyr::planning::Task<Kind>& task, std::span<const EvaluationRoot> roots) :
-    m_denotations(std::make_unique<DenotationRepository>(task.repository()))
+    m_repository(task.repository())
 {
-    m_set_workspace.initialize(ygg::to_uint_t(task.task().num_objects()), *m_records, *m_denotations);
+    m_set_workspace.initialize(ygg::to_uint_t(task.task().num_objects()), *m_scratch);
     for (const auto& root : roots)
         std::visit([&](auto expression) { prepare(expression); }, root);
 }
@@ -86,7 +86,7 @@ EvaluationIndex<Category> EvaluationGraph<Kind>::prepare(ConstructorView<Categor
 
 template<tyr::TaskKind Kind>
 template<StateEvaluationContextConcept<Kind> Context>
-void IncrementalEvaluation<Kind>::demand(ygg::uint_t index, Context& context, const StateDelta* delta, runir::kr::relational::Workspace* workspace)
+void IncrementalEvaluation<Kind>::demand(ygg::uint_t index, Context& context, const StateDelta* delta)
 {
     if (m_nodes.at(index).epoch == m_epoch)
         return;
@@ -97,13 +97,13 @@ void IncrementalEvaluation<Kind>::demand(ygg::uint_t index, Context& context, co
             auto children_exact = true;
             for (const auto child : evaluator.get_dependencies())
             {
-                demand(child, context, delta, workspace);
+                demand(child, context, delta);
                 children_exact = children_exact && m_nodes[child].has_delta;
             }
             auto& node = m_nodes[index];
             const auto updatable = delta && node.epoch != 0 && node.epoch + 1 == m_epoch && children_exact;
             node = NodeState {};
-            const auto updated = updatable && evaluator.update(m_graph, *delta, *workspace);
+            const auto updated = updatable && evaluator.update(m_graph, *delta);
             if (!updated)
                 evaluator.initialize(m_graph, context);
             node = NodeState { m_epoch, updated };

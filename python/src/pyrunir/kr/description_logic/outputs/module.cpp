@@ -8,7 +8,7 @@
 #include <boost/mp11/algorithm.hpp>
 #include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
-#include <runir/kr/description_logic/semantics/denotation_repository.hpp>
+#include <runir/kr/features/semantics/value_repository.hpp>
 #include <runir/kr/features/declarations.hpp>
 #include <runir/kr/features/syntax/formatter.hpp>
 #include <runir/kr/features/syntax/syntactic_complexity.hpp>

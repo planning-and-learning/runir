@@ -69,16 +69,16 @@ def test_classifier_and_features_use_the_context_cache(
     domain = DomainContext(gripper_planning_domain)
     task = GroundTaskContext(domain, ground_gripper_search_context)
     state = ground_gripper_search_context.state_repository.initial_state(ground_gripper_search_context.axiom_evaluator)
-    storage = semantics.EvaluationStorage(task.description_logic_denotation_repository)
-    context = GroundStateContext(semantics.GroundStateEvaluationContext(state, task.description_logic_builder, storage))
+    storage = semantics.EvaluationStorage()
+    context = GroundStateContext(semantics.GroundStateEvaluationContext(state, storage))
     classifier = parse_classifier(
         read_fixture("kr/classifier/always.classifier"), gripper_planning_domain, domain.policy_repository
     )
     feature = classifier.features()[0]
 
     assert classify(classifier, context) is True
-    assert policy.evaluate(feature, context).value() is True
+    assert policy.evaluate(feature, context) is True
     # Resetting the storage drops the values a context's states refer to: evaluate in a new context.
     storage.reset_all()
-    context = GroundStateContext(semantics.GroundStateEvaluationContext(state, task.description_logic_builder, storage))
+    context = GroundStateContext(semantics.GroundStateEvaluationContext(state, storage))
     assert classify(classifier, context) is True

@@ -16,6 +16,8 @@ namespace runir::kr::features
 using RepositoryBinding = nb::class_<runir::kr::features::Repository>;
 
 void bind_module_definitions(nb::module_& m);
+/// The value repository, its builder and its records (register values, call arguments).
+void bind_values(nb::module_& m);
 void bind_serialization();
 
 }  // namespace runir::kr::features

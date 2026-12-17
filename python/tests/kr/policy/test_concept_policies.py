@@ -29,7 +29,7 @@ from pyrunir.datasets import GroundTaskSearchContext, LiftedTaskSearchContext
 from pyrunir.kr import DomainContext, GroundTaskContext, LiftedTaskContext
 from pyrunir.kr import features
 from pyrunir.kr import policy
-from pyrunir.kr.description_logic.semantics import DenotationConcept, GroundStateEvaluationContext, LiftedStateEvaluationContext
+from pyrunir.kr.description_logic.semantics import GroundStateEvaluationContext, LiftedStateEvaluationContext
 from pyrunir.kr.policy import ProofStatus
 
 PROGRAM = """(:program (:entry main)
@@ -198,8 +198,8 @@ def check_loaded_features(
 ) -> None:
     """Check the features of the gripper program after loading the selected balls."""
     numericals = {feature.symbol(): feature for feature in module.numerical_features()}
-    assert policy.evaluate(numericals["selected_count"], state_context).value() == 1
-    assert policy.evaluate(numericals["carried_count"], state_context).value() == 0
+    assert policy.evaluate(numericals["selected_count"], state_context) == 1
+    assert policy.evaluate(numericals["carried_count"], state_context) == 0
     query = next(feature for feature in module.relation_features() if feature.symbol() == "locations")
     relation = policy.evaluate(query, state_context)
     assert relation.arity() == 2
@@ -207,7 +207,7 @@ def check_loaded_features(
     assert len(rows) == 2
     assert len({ball for ball, _ in rows}) == 2
     robot = next(feature for feature in module.relation_features() if feature.symbol() == "robot")
-    assert {room for _, room in rows} == {int(room.index()) for room in policy.evaluate(robot, state_context).views()}
+    assert {room for _, room in rows} == {values(row)[0] for row in policy.evaluate(robot, state_context).rows()}
 
 
 def check_history_tables(initial: ProgramState, loaded: ProgramState) -> None:
@@ -215,12 +215,6 @@ def check_history_tables(initial: ProgramState, loaded: ProgramState) -> None:
     dictionaries = Dictionaries()
     dictionaries.register_table(policy.ModuleState, "module_states", "m", fields=("histories",))
     dictionaries.register_table(policy.Histories, "histories", "h")
-    dictionaries.register_table(
-        DenotationConcept,
-        "concepts",
-        "c",
-        project=lambda value: {"values": [obj.name() for obj in value.views()]},
-    )
     assert dictionaries.serialize(initial.module_state()) == "m0"
     assert dictionaries.serialize(loaded.module_state()) == "m1"
     assert dictionaries.table(policy.ModuleState) == [{"histories": "h0"}, {"histories": "h1"}]
@@ -235,7 +229,7 @@ def test_histories_evaluation_and_owned_views(kind: str) -> None:
     context, program = context_and_program(kind)
     expander = make_expander(context, program)
     initial = initial_program_state(expander, initial_node(context).state().unpack())
-    assert all(len(history.views()) == 0 for history in initial.module_state().histories().concepts())
+    assert all(len(context.tuples(history)) == 0 for history in initial.module_state().histories().concepts())
     (step,) = collect_steps(context, program, initial)
     loaded = step.target
     assert loaded.state() == initial.state()
@@ -246,12 +240,13 @@ def test_histories_evaluation_and_owned_views(kind: str) -> None:
     check_loaded_features(loaded.module_state().mod(), state_context)
     assert len(collect_steps(context, program, loaded)) == 2
     histories = loaded.module_state().histories()
-    counts = [len(history.views()) for history in histories.concepts()]
+    counts = [len(context.tuples(history)) for history in histories.concepts()]
     assert sum(counts) == 1
+    identifiers = list(histories.concepts())
     check_history_tables(initial, loaded)
     del context, program, environment, state_context, expander, initial, loaded, step
     gc.collect()
-    assert [len(history.views()) for history in histories.concepts()] == counts
+    assert list(histories.concepts()) == identifiers
 
 
 def test_modules_without_reset_section_have_no_histories() -> None:

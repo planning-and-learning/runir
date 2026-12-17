@@ -19,8 +19,7 @@
 #include <runir/kr/relational/semantics/incremental/projection.hpp>
 #include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
-#include <runir/kr/description_logic/semantics/denotation_repository.hpp>
-#include <runir/kr/description_logic/semantics/incremental/delta.hpp>
+#include <runir/kr/features/semantics/value_repository.hpp>
 #include "runir/kr/description_logic/semantics/incremental/evaluation_detail.hpp"
 #include <runir/kr/description_logic/semantics/incremental/evaluation.hpp>
 #include "runir/kr/policy/semantics/program_executor_detail.hpp"
@@ -55,9 +54,8 @@ TEST(RunirQueries, QueryResultResetReusesCistaSchemaAndRowCapacity)
     using ColumnIndex = urd::index<ygg::Column>;
     const auto directory = std::filesystem::path(__FILE__).parent_path() / "../../../../support/data/kr/description_logic/query";
     const auto search = make_ground_context(directory / "domain.pddl", directory / "task.pddl");
-    auto denotations = kr::description_logic::semantics::DenotationRepository(search->task->repository());
-    auto& repository = denotations.relation_repository();
-    auto description_logic_builder = kr::description_logic::semantics::Builder();
+    auto repository = runir::kr::features::ValueRepository();
+    auto value_builder = runir::kr::features::ValueBuilder();
     const auto columns = std::array { ygg::ColumnLayout { ColumnIndex(0), ygg::type_id<urd::index<tyr::formalism::Object>> },
                                       ygg::ColumnLayout { ColumnIndex(1), ygg::type_id<urd::index<tyr::formalism::Object>> } };
     const auto renamed = std::array { ygg::ColumnLayout { ColumnIndex(2), ygg::type_id<urd::index<tyr::formalism::Object>> },
@@ -67,7 +65,7 @@ TEST(RunirQueries, QueryResultResetReusesCistaSchemaAndRowCapacity)
     for (ygg::uint_t i = 0; i < 32; ++i)
         result->insert(std::array<ygg::Value, 2> { ygg::encode_value<ygg::uint_t>(i), ygg::encode_value<ygg::uint_t>(static_cast<ygg::uint_t>(i + 1)) });
     const auto* slot = result.get();
-    const auto stored = denotations.relation_repository().view(urd::copy(result->view(), denotations.relation_repository(), description_logic_builder.relations()));
+    const auto stored = repository.view(urd::copy(result->view(), repository, value_builder.relations()));
     const auto* stored_schema_buffer = stored.columns().data();
     const auto* stored_row_buffer = stored.row(0).values().data();
     const auto* stored_row_indices = stored.rows().base().data();
@@ -77,14 +75,14 @@ TEST(RunirQueries, QueryResultResetReusesCistaSchemaAndRowCapacity)
     const urd::testing::Counted measured;
     for (size_t repeat = 0; repeat < 1000; ++repeat)
     {
-        denotations.reset();
+        repository.clear();
         reused &= repository.template size<ygg::Relation<ygg::Schema>>() == 0;
         // A scratch relation of the same arity is drawn again: its repository's and its records' buffers kept.
         auto next = relations.draw(repeat % 2 ? renamed : columns);
         reused &= next.get() == slot;
         for (ygg::uint_t i = 0; i < 32; ++i)
             next->insert(std::array<ygg::Value, 2> { ygg::encode_value<ygg::uint_t>(i), ygg::encode_value<ygg::uint_t>(static_cast<ygg::uint_t>(i + 1)) });
-        const auto value = denotations.relation_repository().view(urd::copy(next->view(), denotations.relation_repository(), description_logic_builder.relations()));
+        const auto value = repository.view(urd::copy(next->view(), repository, value_builder.relations()));
         reused &= value.columns().data() == stored_schema_buffer;
         reused &= value.row(0).values().data() == stored_row_buffer;
         reused &= value.rows().base().data() == stored_row_indices;

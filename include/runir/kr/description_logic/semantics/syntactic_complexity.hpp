@@ -6,10 +6,7 @@
 
 #include "runir/kr/description_logic/declarations.hpp"
 #include "runir/kr/description_logic/syntax/record_view.hpp"
-#include "runir/kr/description_logic/semantics/call_arguments_view.hpp"
 #include "runir/kr/description_logic/semantics/constructor_view.hpp"
-#include "runir/kr/description_logic/semantics/denotation_view.hpp"
-#include "runir/kr/description_logic/semantics/register_values_view.hpp"
 
 #include <concepts>
 #include <cstddef>

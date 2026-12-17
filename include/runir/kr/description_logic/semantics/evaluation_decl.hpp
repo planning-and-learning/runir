@@ -11,23 +11,26 @@
 #include <tyr/planning/declarations.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/core/config.hpp>
+#include <urd/elements/handle.hpp>
+#include <yggdrasil/formalism/free_relations.hpp>
+#include <yggdrasil/formalism/scratch_relation.hpp>
 
 namespace runir::kr::description_logic::semantics
 {
 
 template<tyr::TaskKind Kind, CategoryTag Category, StateEvaluationContextConcept<Kind> Context>
-auto evaluate_impl(ConstructorView<Category> constructor, Context& context) -> DenotationView<Category>;
+auto evaluate_impl(ConstructorView<Category> constructor, Context& context) -> urd::handle<ygg::FreeScratchRelation>;
 
 template<tyr::TaskKind Kind, typename Tag, StateEvaluationContextConcept<Kind> Context, typename C>
     requires ConceptConstructorTag<Tag>
-auto evaluate_impl(urd::index_view<Concept<SemanticFamily, Tag>, C> constructor, Context& context) -> DenotationView<ConceptTag>;
+auto evaluate_impl(urd::index_view<Concept<SemanticFamily, Tag>, C> constructor, Context& context) -> urd::handle<ygg::FreeScratchRelation>;
 
 template<tyr::TaskKind Kind, typename Tag, StateEvaluationContextConcept<Kind> Context, typename C>
     requires RoleConstructorTag<Tag>
-auto evaluate_impl(urd::index_view<Role<SemanticFamily, Tag>, C> constructor, Context& context) -> DenotationView<RoleTag>;
+auto evaluate_impl(urd::index_view<Role<SemanticFamily, Tag>, C> constructor, Context& context) -> urd::handle<ygg::FreeScratchRelation>;
 
 template<tyr::TaskKind Kind, CategoryTag Category, StateEvaluationContextConcept<Kind> Context>
-auto evaluate(ConstructorView<Category> constructor, Context& context) -> DenotationView<Category>;
+auto evaluate(ConstructorView<Category> constructor, Context& context) -> ygg::FreeRelationBuilderView;
 }
 
 #endif

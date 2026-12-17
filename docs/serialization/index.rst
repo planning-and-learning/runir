@@ -40,11 +40,12 @@ Policy modules expose their named relation features through ``relation_features`
 existing query serializers; see :doc:`relation features and Action rules <../action-rules>`.
 
 Tyr state rows contain changing state facts. Task metadata and static facts are available from a registered formalism
-task view. Runir register values and denotations also use Tyr serializers for their objects and object pairs.
+task view. Runir register values and call arguments are records; concepts, roles and registers' tuples are
+Yggdrasil relations.
 
 A record is serialized by its fields (``fields()``), in order, each under its name: Yggdrasil does this for every record
 of every library (``yggdrasil/serialization/fields.hpp``). A type that is no record, or a record serialized otherwise
-(a denotation by its elements, a query by what identifies it), declares ``describe_fields`` beside its type. In Python,
+(a query by what identifies it), declares ``describe_fields`` beside its type. In Python,
 import the shared ``Dictionaries`` registry from ``pyyggdrasil.serialization``: its methods
 ``register_table(native_type, name, prefix, fields=None, project=None)``, ``serialize(value)`` and
 ``table(native_type)`` serve the native types of every library, Runir's and Tyr's alike, and ``tables()`` returns the

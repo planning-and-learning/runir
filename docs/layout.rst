@@ -167,7 +167,7 @@ Headers
        │   │   ├── grammar/            grammars over the constructors (GrammarFamily), and their factory
        │   │   │   └── ast/            the full DL syntax
        │   │   └── cnf_grammar/        CNF grammars (CnfGrammarFamily): translated from a grammar, generating features
-       │   ├── semantics/              denotations and their repository, evaluation in full
+       │   ├── semantics/              evaluation in full
        │   │   └── incremental/        evaluation by deltas: the graph of prepared feature nodes
        │   ├── optimization/           the queries of a constructor, replanned
        │   ├── translations/           a DL expression as a yggdrasil query
@@ -191,7 +191,7 @@ Headers
        │   └── outputs/               measure features and their evaluation
        ├── features/                   features over the feature languages
        │   ├── syntax/                 their records, complexity, formatter and the registers they read
-       │   └── semantics/              their evaluation
+       │   └── semantics/              their evaluation, and the value repository of values kept beyond it
        ├── indexicals/                 registers and call arguments
        │   ├── syntax/                 their records
        │   └── outputs/               indexical features and their evaluation

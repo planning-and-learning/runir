@@ -3,7 +3,7 @@
 
 #include <concepts>
 #include <runir/kr/relational/syntax/repository.hpp>
-#include <runir/kr/description_logic/semantics/denotation_repository.hpp>
+#include <runir/kr/features/semantics/value_repository.hpp>
 #include <runir/kr/description_logic/semantics/evaluation_policy.hpp>
 #include <runir/kr/description_logic/semantics/evaluation_storage.hpp>
 #include <runir/kr/datalog/outputs/semantics/evaluation.hpp>
@@ -36,14 +36,12 @@ constexpr bool mapped_context()
                                                     kr::arithmetic::outputs::Context,
                                                     kr::propositional::outputs::Context<Kind>>;
     using Context = kr::policy::TransitionEvaluationContext<Kind, StateContext, StateContext>;
-    using ResultContext = decltype(std::declval<const DescriptionLogicContext&>().for_result(false));
     using ChildContext = decltype(std::declval<const DescriptionLogicContext&>().child_context());
     return kr::policy::TransitionEvaluationContextConcept<Context, Kind> && kr::features::StateEvaluationContextConcept<StateContext, Kind>
            && std::same_as<decltype(std::declval<Context&>().source_context()), StateContext&>
            && std::same_as<decltype(std::declval<Context&>().target_context()), StateContext&>
-           && kr::description_logic::semantics::StateEvaluationContextConcept<DescriptionLogicContext&, Kind> && kr::description_logic::semantics::StateEvaluationContextConcept<ResultContext, Kind>
-           && kr::description_logic::semantics::StateEvaluationContextConcept<ChildContext, Kind>
-           && (std::same_as<ResultContext, DescriptionLogicContext> && std::same_as<ChildContext, DescriptionLogicContext>);
+           && kr::description_logic::semantics::StateEvaluationContextConcept<DescriptionLogicContext&, Kind>
+           && kr::description_logic::semantics::StateEvaluationContextConcept<ChildContext, Kind> && std::same_as<ChildContext, DescriptionLogicContext>;
 }
 
 static_assert(mapped_context<tyr::GroundTag>());
@@ -72,27 +70,12 @@ template<tyr::TaskKind Kind, typename ConceptResult, typename RoleResult>
 ConceptResult evaluate(kr::description_logic::ConstructorView<kr::description_logic::ConceptTag>, ResultContext<ConceptResult, RoleResult>&);
 template<tyr::TaskKind Kind, typename ConceptResult, typename RoleResult>
 RoleResult evaluate(kr::description_logic::ConstructorView<kr::description_logic::RoleTag>, ResultContext<ConceptResult, RoleResult>&);
-template<tyr::TaskKind Kind, runir::kr::features::BooleanOrNumericalTag Category, typename ConceptResult, typename RoleResult>
-kr::description_logic::semantics::DenotationView<Category> evaluate(kr::description_logic::ConstructorView<Category>, ResultContext<ConceptResult, RoleResult>&);
 
-using ConceptResult = kr::description_logic::semantics::DenotationView<kr::description_logic::ConceptTag>;
-using RoleResult = kr::description_logic::semantics::DenotationView<kr::description_logic::RoleTag>;
+using ConceptResult = ygg::FreeRelationView;
+using RoleResult = ygg::FreeRelationView;
 static_assert(kr::description_logic::semantics::EvaluationContextConcept<ResultContext<ConceptResult, RoleResult>, tyr::GroundTag>);
 static_assert(!kr::description_logic::semantics::EvaluationContextConcept<ResultContext<int, RoleResult>, tyr::GroundTag>);
-static_assert(!kr::description_logic::semantics::EvaluationContextConcept<ResultContext<RoleResult, ConceptResult>, tyr::GroundTag>);
-
-template<runir::kr::features::ValueCategoryTag Category>
-constexpr bool denotation_views()
-{
-    return kr::description_logic::semantics::DenotationViewConcept<kr::description_logic::semantics::DenotationView<Category>, Category>
-           && kr::description_logic::semantics::DenotationViewConcept<const kr::description_logic::semantics::DenotationBuilderView<Category>&, Category>
-           && !kr::description_logic::semantics::DenotationViewConcept<int, Category>;
-}
-
-static_assert(denotation_views<runir::kr::features::BooleanTag>());
-static_assert(denotation_views<runir::kr::features::NumericalTag>());
-static_assert(denotation_views<kr::description_logic::ConceptTag>());
-static_assert(denotation_views<kr::description_logic::RoleTag>());
+static_assert(!kr::description_logic::semantics::EvaluationContextConcept<ResultContext<ConceptResult, int>, tyr::GroundTag>);
 
 template<tyr::TaskKind Kind>
 constexpr bool evaluation_policies_accept_borrowed_states()

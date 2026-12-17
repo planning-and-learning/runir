@@ -11,6 +11,7 @@
 #include "runir/kr/description_logic/semantics/evaluation.hpp"
 #include "runir/kr/description_logic/semantics/state_evaluation_context.hpp"
 
+#include <concepts>
 #include <functional>
 #include <nanobind/stl/chrono.h>
 #include <nanobind/stl/function.h>
@@ -21,6 +22,8 @@
 #include <nanobind/stl/string_view.h>
 #include <nanobind/stl/variant.h>
 #include <nanobind/stl/vector.h>
+#include <span>
+#include <vector>
 #include <optional>
 #include <runir/kr/datalog/outputs/semantics/evaluation.hpp>
 #include <runir/kr/measures/outputs/semantics/evaluation.hpp>
@@ -28,7 +31,7 @@
 #include <runir/kr/indexicals/outputs/semantics/evaluation.hpp>
 #include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
-#include <runir/kr/description_logic/semantics/denotation_repository.hpp>
+#include <runir/kr/features/semantics/value_repository.hpp>
 #include <runir/kr/description_logic/semantics/evaluation_policy.hpp>
 #include <runir/kr/features/declarations.hpp>
 #include <runir/kr/features/languages.hpp>
@@ -62,32 +65,43 @@ void bind_feature_evaluation(nb::module_& m)
     using FeatureView = urd::index_view<runir::kr::features::Feature<FeatureTag>, runir::kr::features::Repository>;
     using Context = runir::kr::python::StateContext<Kind>;
 
-    m.def(
-        "evaluate",
-        [](const FeatureView& feature, Context& context) { return runir::kr::features::evaluate<Kind>(feature, context); },
-        "feature"_a,
-        "context"_a,
-        nb::keep_alive<0, 2>());
+    const auto evaluate = [](const FeatureView& feature, Context& context) { return runir::kr::features::evaluate<Kind>(feature, context); };
+    // A relation is a view into the context's storage, which it keeps alive; a bool or a number is a value.
+    if constexpr (std::same_as<FeatureTag, runir::kr::features::RelationTag>)
+        m.def("evaluate", evaluate, "feature"_a, "context"_a, nb::keep_alive<0, 2>());
+    else
+        m.def("evaluate", evaluate, "feature"_a, "context"_a);
 }
 
 void bind_choice(nb::module_& m)
 {
     using Choice = detail::Choice;
-    // A binding is a register's value: the identifier of a relation holding one tuple, in the task's denotation
-    // repository's relation repository.
+    // A binding is the tuple a register is bound to: its objects' indices.
+    const auto tuple = [](std::span<const ygg::Value> values)
+    {
+        auto result = std::vector<ygg::uint_t>();
+        for (const auto value : values)
+            result.push_back(static_cast<ygg::uint_t>(value));
+        return result;
+    };
     nb::class_<Choice>(m, "Choice")
         .def_prop_ro("rule", &Choice::rule, nb::keep_alive<0, 1>())
         .def_prop_ro("bindings",
-                     [](const Choice& self)
-                     { return std::vector<runir::kr::description_logic::semantics::RelationIdentifier>(self.bindings().begin(), self.bindings().end()); })
+                     [tuple](const Choice& self)
+                     {
+                         auto result = std::vector<std::vector<ygg::uint_t>>();
+                         for (std::size_t position = 0; position < self.count(); ++position)
+                             result.push_back(tuple(self.bindings().at(position)));
+                         return result;
+                     })
         .def("exhausted", &Choice::exhausted)
         .def("count", &Choice::count)
         .def("current",
-             [](const Choice& self)
+             [tuple](const Choice& self)
              {
                  if (self.exhausted())
                      throw nb::index_error("Choice is exhausted.");
-                 return self.current();
+                 return tuple(self.current());
              })
         .def("advance",
              [](Choice& self)

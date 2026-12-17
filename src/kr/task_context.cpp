@@ -4,7 +4,7 @@
 #include "runir/kr/task_context.hpp"
 
 #include "runir/kr/description_logic/syntax/repository.hpp"
-#include "runir/kr/description_logic/semantics/denotation_repository.hpp"
+#include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/policy/semantics/execution_repository.hpp"
 #include "runir/kr/policy/semantics/execution_repository_instantiations.hpp"
 #include "runir/kr/policy/semantics/execution_data.hpp"
@@ -42,10 +42,10 @@ template<tyr::TaskKind Kind>
 TaskContext<Kind>::TaskContext(DomainContextPtr domain_context_, runir::datasets::TaskSearchContextPtr<Kind> search_context_) :
     domain_context(std::move(domain_context_)),
     search_context(std::move(search_context_)),
-    description_logic_builder(),
-    description_logic_denotation_repository(std::make_shared<runir::kr::description_logic::semantics::DenotationRepository>(search_context->task->repository())),
+    value_builder(),
+    value_repository(std::make_shared<runir::kr::features::ValueRepository>()),
     control_builder(),
-    control_repository(std::make_shared<runir::kr::policy::ControlRepository>(description_logic_denotation_repository, domain_context->policy_repository)),
+    control_repository(std::make_shared<runir::kr::policy::ControlRepository>(value_repository, domain_context->policy_repository)),
     execution_builder(),
     execution_repository(
         std::make_shared<runir::kr::policy::ExecutionRepository<Kind>>(search_context->state_repository, control_repository))
@@ -61,15 +61,15 @@ template struct TaskContext<tyr::LiftedTag>;
 YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::policy::ControlRepository, 3)
 YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::policy::GroundExecutionRepository, 1)
 YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::policy::LiftedExecutionRepository, 1)
-YGG_FORMALISM_BUILDER(, runir::kr::policy::ControlBuilder, 9)
-YGG_FORMALISM_BUILDER(, runir::kr::policy::GroundExecutionBuilder, 15)
-YGG_FORMALISM_BUILDER(, runir::kr::policy::LiftedExecutionBuilder, 15)
-YGG_FORMALISM_INTERNING(, runir::kr::policy::ControlBuilder, 0, 9)
-YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::policy::ControlBuilder, 0, 9)
-YGG_FORMALISM_INTERNING(, runir::kr::policy::GroundExecutionBuilder, 0, 15)
-YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::policy::GroundExecutionBuilder, 0, 15)
-YGG_FORMALISM_INTERNING(, runir::kr::policy::LiftedExecutionBuilder, 0, 15)
-YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::policy::LiftedExecutionBuilder, 0, 15)
+YGG_FORMALISM_BUILDER(, runir::kr::policy::ControlBuilder, 4)
+YGG_FORMALISM_BUILDER(, runir::kr::policy::GroundExecutionBuilder, 10)
+YGG_FORMALISM_BUILDER(, runir::kr::policy::LiftedExecutionBuilder, 10)
+YGG_FORMALISM_INTERNING(, runir::kr::policy::ControlBuilder, 0, 4)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::policy::ControlBuilder, 0, 4)
+YGG_FORMALISM_INTERNING(, runir::kr::policy::GroundExecutionBuilder, 0, 10)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::policy::GroundExecutionBuilder, 0, 10)
+YGG_FORMALISM_INTERNING(, runir::kr::policy::LiftedExecutionBuilder, 0, 10)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::policy::LiftedExecutionBuilder, 0, 10)
 // Interning a program state being built, through a view of its builder.
 YGG_FORMALISM_VIEW_INTERNING_OF(, runir::kr::policy::GroundExecutionBuilder, runir::kr::policy::ProgramState<tyr::GroundTag>)
 YGG_FORMALISM_VIEW_INTERNING_OF(, runir::kr::policy::LiftedExecutionBuilder, runir::kr::policy::ProgramState<tyr::LiftedTag>)

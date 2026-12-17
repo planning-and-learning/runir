@@ -7,8 +7,8 @@
 #include "runir/kr/arithmetic/outputs/declarations.hpp"
 #include "runir/kr/arithmetic/outputs/syntax/feature_view.hpp"
 #include "runir/kr/arithmetic/semantics/operations.hpp"
-#include "runir/kr/description_logic/semantics/builder.hpp"
-#include "runir/kr/description_logic/semantics/denotation_repository.hpp"
+#include "runir/kr/features/semantics/value_builder.hpp"
+#include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/arithmetic/inputs/semantics/bind.hpp"
 #include "runir/kr/features/semantics/evaluation_state.hpp"
@@ -45,7 +45,7 @@ ygg::uint_t term_value(Term term, const runir::kr::features::InputValues& values
     if constexpr (std::same_as<Record, Constant>)
         return term.value();
     else if constexpr (std::same_as<Record, inputs::Input>)
-        return static_cast<ygg::uint_t>(runir::kr::features::value(values.value(term.identifier())));
+        return static_cast<ygg::uint_t>(values.value(term.identifier()));
     else
         return runir::kr::arithmetic::apply(term.operation(), operand_value(term.left_operand(), values), operand_value(term.right_operand(), values));
 }
@@ -74,15 +74,13 @@ const runir::kr::features::ScalarSlot<Category>& enter(urd::index_view<ConcreteF
     using Result = std::conditional_t<std::same_as<Category, runir::kr::features::BooleanTag>, bool, ygg::uint_t>;
     return context.state().template enter<Category>(
         feature.index(),
-        context.builder(),
-        context.repository(),
         [&] { return std::visit([&](auto expression) { return static_cast<Result>(value_of(expression, context.inputs())); }, feature.expression()); });
 }
 
 /// An arithmetic feature's value: interned.
 template<tyr::TaskKind Kind, OutputCategory Category, typename C>
 runir::kr::features::Value<Category> evaluate(urd::index_view<ConcreteFeature<Category>, C> feature, const Context& context)
-{ return runir::kr::features::value(enter<Kind>(feature, context), context.repository()); }
+{ return enter<Kind>(feature, context).value; }
 
 /// Whether an arithmetic feature's value changed from the previous state, where that is known.
 template<tyr::TaskKind Kind, OutputCategory Category, typename C>

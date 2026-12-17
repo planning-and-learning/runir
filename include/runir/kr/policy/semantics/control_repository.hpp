@@ -6,7 +6,7 @@
 
 #include "runir/kr/description_logic/syntax/repository.hpp"
 #include "runir/kr/description_logic/semantics/declarations.hpp"
-#include "runir/kr/description_logic/semantics/denotation_repository.hpp"
+#include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/policy/declarations.hpp"
 #include "runir/kr/policy/semantics/execution_declarations.hpp"
 
@@ -33,11 +33,11 @@ namespace runir::kr::policy
 /// repositories.
 class ControlRepository :
     public ygg::formalism::SymbolContext<ControlRepository, runir::kr::policy::ControlRepositoryTypes>,
-    public ygg::formalism::Nests<ControlRepository, ygg::formalism::Nested<const runir::kr::policy::Repository, runir::kr::description_logic::semantics::DenotationRepository>>
+    public ygg::formalism::Nests<ControlRepository, ygg::formalism::Nested<const runir::kr::policy::Repository, runir::kr::features::ValueRepository>>
 {
     using Base = ygg::formalism::SymbolContext<ControlRepository, runir::kr::policy::ControlRepositoryTypes>;
     using NestsBase =
-        ygg::formalism::Nests<ControlRepository, ygg::formalism::Nested<const runir::kr::policy::Repository, runir::kr::description_logic::semantics::DenotationRepository>>;
+        ygg::formalism::Nests<ControlRepository, ygg::formalism::Nested<const runir::kr::policy::Repository, runir::kr::features::ValueRepository>>;
     using ProgramRepositoryPtr = std::shared_ptr<runir::kr::policy::Repository>;
 
 private:
@@ -46,9 +46,9 @@ private:
 public:
     /// Over the task's denotation repository (interned into: registers, call arguments) and program repository (read
     /// only). Numbered by ygg::next_layer(), the process-wide counter, so that no two contexts share a number.
-    ControlRepository(runir::kr::description_logic::semantics::DenotationRepositoryPtr denotation_repository, ProgramRepositoryPtr program_repository) :
+    ControlRepository(runir::kr::features::ValueRepositoryPtr value_repository, ProgramRepositoryPtr program_repository) :
         Base(),
-        NestsBase(std::move(program_repository), std::move(denotation_repository)),
+        NestsBase(std::move(program_repository), std::move(value_repository)),
         m_index(ygg::next_layer())
     {
     }

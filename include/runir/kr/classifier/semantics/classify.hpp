@@ -25,7 +25,7 @@ bool classify(urd::index_view<runir::kr::classifier::Classifier, C> classifier, 
         bool satisfied = true;
         for (auto literal : clause.literals())
         {
-            const bool value = std::visit([&](auto feature) { return runir::kr::features::value(runir::kr::features::evaluate<Kind>(feature, context)); }, literal.feature());
+            const bool value = std::visit([&](auto feature) { return runir::kr::features::evaluate<Kind>(feature, context); }, literal.feature());
             if (literal.polarity() ? !value : value)
             {
                 satisfied = false;

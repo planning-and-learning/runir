@@ -4,7 +4,7 @@
 #ifndef RUNIR_KR_DESCRIPTION_LOGIC_OUTPUTS_SEMANTICS_LANGUAGE_EVALUATION_HPP_
 #define RUNIR_KR_DESCRIPTION_LOGIC_OUTPUTS_SEMANTICS_LANGUAGE_EVALUATION_HPP_
 
-#include "runir/kr/description_logic/semantics/denotation_repository.hpp"
+#include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/description_logic/semantics/evaluation_policy.hpp"
 #include "runir/kr/description_logic/semantics/evaluation_storage.hpp"
 #include "runir/kr/description_logic/semantics/state_evaluation_context.hpp"
@@ -79,8 +79,6 @@ private:
 
 public:
     Evaluation(runir::kr::TaskContext<Kind>& task_context, std::span<const Root> roots) :
-        m_storage(*task_context.description_logic_denotation_repository),
-        m_target_storage(*task_context.description_logic_denotation_repository),
         m_policy(*task_context.search_context->task, roots),
         m_task(&task_context)
     {
@@ -158,7 +156,7 @@ public:
     template<tyr::planning::StateBuilderViewConcept<Kind> S>
     auto make_source_context(runir::kr::TaskContext<Kind>& task_context, const S& state)
     {
-        return m_policy.make_source_context(runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state), task_context.description_logic_builder, m_storage));
+        return m_policy.make_source_context(runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state), m_storage));
     }
 
     /// Over a planning state, with the inputs the selected roots read bound (source_inputs()): to features that read a
@@ -167,26 +165,21 @@ public:
     auto make_source_context(runir::kr::TaskContext<Kind>& task_context, S state, const A&, const R&)
     {
         return m_policy.make_source_context(
-            runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state), task_context.description_logic_builder, m_storage, m_source.inputs()));
+            runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state), m_storage, m_source.inputs()));
     }
 
     template<tyr::planning::StateBuilderViewConcept<Kind> S, typename A, typename R>
     auto make_target_context(runir::kr::TaskContext<Kind>& task_context, S state, const A&, const R&)
     {
         return m_policy.make_target_context(
-            runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state), task_context.description_logic_builder, m_target_storage, m_target.inputs()));
+            runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state), m_target_storage, m_target.inputs()));
     }
 
     /// Call argument roots enter task storage directly; their intermediates use the ordinary source storage.
     template<tyr::planning::StateBuilderViewConcept<Kind> S, typename A, typename R>
     auto make_call_context(runir::kr::TaskContext<Kind>& task_context, S state, const A&, const R&)
     {
-        return runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state),
-                                                                         task_context.description_logic_builder,
-                                                                         m_call_caches,
-                                                                         *task_context.description_logic_denotation_repository,
-                                                                         m_storage,
-                                                                         m_call.inputs());
+        return runir::kr::description_logic::semantics::StateEvaluationContext<Kind>(urd::unpacked(state), m_call_caches, m_storage, m_call.inputs());
     }
 };
 

@@ -12,7 +12,8 @@ from collections.abc import Mapping
 from pytyr.formalism import AtomGroundDerived, AtomGroundFluent, AtomGroundStatic
 from pytyr.planning import lifted
 
-from pyrunir.kr.description_logic.semantics import DenotationRepository, RelationSlotIndex
+from pyrunir.kr import LiftedTaskContext
+from pyrunir.kr.indexicals import Register
 from pyrunir.kr.policy import ProofStatus
 from pyrunir.kr.policy import (
     LiftedProgramProofGraph,
@@ -129,19 +130,21 @@ def deltas(before: Mapping[str, Value], after: Mapping[str, Value]) -> dict[str,
     return {name: (value, after[name]) for name, value in before.items() if after[name] != value}
 
 
-def tuple_name(repository: DenotationRepository, relation: RelationSlotIndex) -> str | None:
-    """Return the name of the tuple a register's value holds: an object's name, `(a b)` for several, `()` for the empty
-    tuple, or None for no tuple (an unbound register)."""
-    tuples = repository.tuples(relation)
-    if not tuples:
+def register_name(task_context: LiftedTaskContext, module_state: ModuleState, register: Register) -> str | None:
+    """Return the name of the tuple a register holds: an object's name, `(a b)` for several, `()` for the empty tuple,
+    or None while it is unbound. Its identifier is the column of its bound flag in the row of registers, its objects
+    the columns after."""
+    registers = module_state.registers()
+    column = register.identifier().value
+    if not registers.get(column):
         return None
-    objects = tuples[0]
+    objects = [task_context.object(registers.get(column + 1 + i)) for i in range(register.arity())]
     if len(objects) == 1:
         return str(objects[0].name())
     return "(" + " ".join(str(o.name()) for o in objects) + ")"
 
 
-def register_value(repository: DenotationRepository, module_state: ModuleState, rule: RuleVariant) -> str | None:
+def register_value(task_context: LiftedTaskContext, module_state: ModuleState, rule: RuleVariant) -> str | None:
     """Return the name of the value held by the register that the Choose rule `rule` binds.
 
     Raises:
@@ -149,7 +152,7 @@ def register_value(repository: DenotationRepository, module_state: ModuleState, 
     """
     variant = rule.variant()
     if isinstance(variant, RuleChoose):
-        return tuple_name(repository, module_state.registers().at(variant.slot().identifier()))
+        return register_name(task_context, module_state, variant.slot())
     msg = f"{rule.symbol()} is not a Choose rule"
     raise TypeError(msg)
 

@@ -65,7 +65,6 @@ set(RUNIR_KR_DESCRIPTION_LOGIC_TYPE_TEST_SOURCES
     unit/kr/description_logic/syntax/constructor.cpp
     unit/kr/description_logic/syntax/constructors.cpp
     unit/kr/description_logic/syntax/family_traits.cpp
-    unit/kr/description_logic/semantics/denotation.cpp
 )
 add_runir_test(runir_kr_description_logic_types "${RUNIR_KR_DESCRIPTION_LOGIC_TYPE_TEST_SOURCES}" runir::kr)
 add_runir_test(runir_kr_description_logic_incremental_set_operations unit/kr/description_logic/semantics/incremental_set_operations.cpp runir::kr)
@@ -134,7 +133,6 @@ add_runir_test(runir_kr_classifier_classifier
 )
 
 add_runir_test(runir_kr_description_logic_datalog unit/kr/description_logic/semantics/datalog.cpp runir::kr runir_test_planning_fixtures)
-add_runir_test(runir_kr_description_logic_evaluation_storage unit/kr/description_logic/semantics/evaluation_storage.cpp runir::kr runir::datasets runir_test_planning_fixtures)
 
 # Keep allocation replacements isolated from all other test executables.
 add_runir_test(runir_kr_description_logic_query_allocations unit/kr/description_logic/semantics/query_allocations.cpp runir::kr runir::datasets runir_test_planning_fixtures

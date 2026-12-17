@@ -29,10 +29,7 @@ template<typename Repository, typename Entity>
 constexpr bool indexed_access_is_nothrow = noexcept(std::declval<const Repository&>()[std::declval<urd::index<Entity>>()]);
 
 using Register = kr::indexicals::Register;
-using Denotations = kr::description_logic::semantics::DenotationRepository;
-using Registers = kr::description_logic::semantics::RegisterValues;
 static_assert(!flat_view_is_nothrow<kr::policy::Repository, Register>);
-static_assert(!flat_view_is_nothrow<Denotations, Registers>);
 static_assert(!flat_view_is_nothrow<kr::policy::Repository, kr::policy::MemoryState>);
 static_assert(!flat_view_is_nothrow<kr::policy::ControlRepository, kr::policy::ModuleState>);
 static_assert(!indexed_access_is_nothrow<kr::policy::ControlRepository, kr::policy::ModuleState>);
@@ -46,33 +43,6 @@ using View = urd::index_view<Entity, kr::policy::ExecutionRepository<Kind>>;
 template<typename Entity, typename Kind>
 concept IndexedDataView = tyr::TaskKind<Kind> && std::constructible_from<urd::index<Entity>, ygg::uint_t> && std::totally_ordered<urd::index<Entity>>
                           && std::totally_ordered<urd::data<Entity>> && std::totally_ordered<View<Entity, Kind>>;
-
-template<typename SharedView>
-concept RegisterValuesContract =
-    std::same_as<SharedView, kr::description_logic::semantics::RegisterValuesView> && std::totally_ordered<urd::index<kr::description_logic::semantics::RegisterValues>>
-    && std::totally_ordered<urd::data<kr::description_logic::semantics::RegisterValues>> && std::totally_ordered<SharedView>
-    && requires(urd::data<kr::description_logic::semantics::RegisterValues>& data, const SharedView& view) {
-           data.index;
-           data.values;
-           view.index();
-           view.values();
-           view.at(kr::features::RegisterIdentifier(0));
-       };
-
-template<typename SharedView>
-concept CallArgumentsContract =
-    std::same_as<SharedView, kr::description_logic::semantics::CallArgumentsView> && std::totally_ordered<urd::index<kr::description_logic::semantics::CallArguments>>
-    && std::totally_ordered<urd::data<kr::description_logic::semantics::CallArguments>> && std::totally_ordered<SharedView>
-    && requires(urd::data<kr::description_logic::semantics::CallArguments>& data, const SharedView& view) {
-           data.index;
-           data.relation_arguments;
-           data.boolean_arguments;
-           data.numerical_arguments;
-           view.index();
-           view.template arguments<runir::kr::features::RelationTag>();
-           view.template arguments<runir::kr::features::BooleanTag>();
-           view.template arguments<runir::kr::features::NumericalTag>();
-       };
 
 /// A control record's view: of the task's control repository, whatever its kind.
 template<typename Entity, typename SharedView>
@@ -131,8 +101,6 @@ template<tyr::TaskKind Kind>
 consteval bool execution_contracts()
 { return ProgramStateContract<Kind>; }
 
-static_assert(RegisterValuesContract<kr::description_logic::semantics::RegisterValuesView>);
-static_assert(CallArgumentsContract<kr::description_logic::semantics::CallArgumentsView>);
 static_assert(ModuleStateContract<kr::policy::ModuleStateView>);
 static_assert(CallStackContract<kr::policy::CallStackView>);
 static_assert(execution_contracts<tyr::GroundTag>());

@@ -48,15 +48,6 @@ using BooleanOrNumericalTags = boost::mp11::mp_list<BooleanTag, NumericalTag>;
 template<typename T>
 concept BooleanOrNumericalTag = boost::mp11::mp_set_contains<BooleanOrNumericalTags, T>::value;
 
-/// The categories of the values DL's denotation repository holds: DL's own, and the Boolean and numerical values of the
-/// features (until they move to features).
-using ValueCategoryTags =
-    boost::mp11::mp_list<runir::kr::description_logic::ConceptTag, runir::kr::description_logic::RoleTag, BooleanTag, NumericalTag>;
-static_assert(boost::mp11::mp_is_set<ValueCategoryTags>::value, "runir::kr::features::ValueCategoryTags: each tag once");
-
-template<typename T>
-concept ValueCategoryTag = runir::kr::description_logic::ConceptOrRoleTag<T> || BooleanOrNumericalTag<T>;
-
 }  // namespace runir::kr::features
 
 #endif

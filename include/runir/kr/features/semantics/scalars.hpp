@@ -4,7 +4,6 @@
 #ifndef RUNIR_KR_FEATURES_SEMANTICS_SCALARS_HPP_
 #define RUNIR_KR_FEATURES_SEMANTICS_SCALARS_HPP_
 
-#include "runir/kr/description_logic/semantics/denotation_repository.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/features/semantics/evaluation_state.hpp"
 #include "runir/kr/task_context.hpp"
@@ -26,43 +25,29 @@ namespace runir::kr::features
 {
 
 /// What a language of Boolean and numerical features without state atoms (measures, arithmetic) reads in a state: its
-/// kind's state (State, a ScalarState), and where a value is interned.
+/// kind's state (State, a ScalarState).
 template<typename S>
 class ScalarContext
 {
     std::shared_ptr<S> m_state;
-    runir::kr::description_logic::semantics::Builder* m_builder;
-    runir::kr::description_logic::semantics::DenotationRepository* m_repository;
 
 public:
     using State = S;
 
-    ScalarContext(std::shared_ptr<State> state,
-                  runir::kr::description_logic::semantics::Builder& builder,
-                  runir::kr::description_logic::semantics::DenotationRepository& repository) :
-        m_state(std::move(state)),
-        m_builder(&builder),
-        m_repository(&repository)
-    {
-    }
+    explicit ScalarContext(std::shared_ptr<State> state) : m_state(std::move(state)) {}
 
     /// Over a state alone: its features are evaluated there only.
-    ScalarContext(runir::kr::description_logic::semantics::Builder& builder, runir::kr::description_logic::semantics::DenotationRepository& repository) :
-        ScalarContext(std::make_shared<State>(), builder, repository)
-    {
-    }
+    ScalarContext() : ScalarContext(std::make_shared<State>()) {}
 
     /// One kind of context of an evaluation (ScalarEvaluation).
     template<tyr::TaskKind Kind, typename PlanningState>
-    ScalarContext(std::shared_ptr<State> state, runir::kr::TaskContext<Kind>& task_context, const PlanningState& /*planning_state*/) :
-        ScalarContext(std::move(state), task_context.description_logic_builder, *task_context.description_logic_denotation_repository)
+    ScalarContext(std::shared_ptr<State> state, runir::kr::TaskContext<Kind>& /*task_context*/, const PlanningState& /*planning_state*/) :
+        ScalarContext(std::move(state))
     {
     }
 
     [[nodiscard]] State& state() const noexcept { return *m_state; }
     [[nodiscard]] InputValues& inputs() const noexcept { return m_state->inputs(); }
-    [[nodiscard]] runir::kr::description_logic::semantics::Builder& builder() const noexcept { return *m_builder; }
-    [[nodiscard]] runir::kr::description_logic::semantics::DenotationRepository& repository() const noexcept { return *m_repository; }
 };
 
 /// The evaluation of a language's Boolean and numerical features over states: per kind of context one ScalarState,

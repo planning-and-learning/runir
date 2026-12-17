@@ -22,7 +22,7 @@ namespace runir::kr::features
 /// The feature category of a DL category (a concept or a role is a set of object tuples, of arity 1 or 2), or of a
 /// feature category (itself).
 template<typename Category>
-    requires(runir::kr::features::ValueCategoryTag<Category> || FeatureTag<Category>)
+    requires(runir::kr::description_logic::ConceptOrRoleTag<Category> || FeatureTag<Category>)
 using feature_category_t = std::conditional_t<std::same_as<Category, runir::kr::description_logic::ConceptTag> || std::same_as<Category, runir::kr::description_logic::RoleTag>,
                                               RelationTag,
                                               Category>;
@@ -62,8 +62,9 @@ struct InputSlot
 template<FeatureTag Category>
 using InputIdentifier = urd::index<InputSlot<Category>>;
 
-/// Register and argument positions, which register values and call arguments are indexed by. A register holds a tuple of
-/// objects (a relation's element); an argument is a feature value of its category.
+/// Register and argument columns in a module's rows of values (features::ValueRow): a register's bound flag, its objects
+/// after it; an argument's value. A register holds a tuple of objects (a relation's element) or none; an argument is a
+/// feature value of its category.
 struct RegisterSlot
 {
     static constexpr std::string_view name = "RegisterSlot";

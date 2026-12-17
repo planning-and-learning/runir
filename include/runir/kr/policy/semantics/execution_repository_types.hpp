@@ -5,6 +5,7 @@
 #define RUNIR_KR_POLICY_SEMANTICS_EXECUTION_REPOSITORY_TYPES_HPP_
 
 #include "runir/kr/description_logic/semantics/declarations.hpp"
+#include "runir/kr/features/semantics/value_builder.hpp"
 #include "runir/kr/policy/semantics/execution_builder.hpp"
 #include "runir/kr/policy/semantics/execution_data.hpp"
 
@@ -16,24 +17,24 @@
 namespace runir::kr::policy
 {
 
-/// The builders and scratch records of the control records, and the scratch records of the denotation repository's
-/// records, which interning a control record's builder interns there (its registers, its arguments).
+/// The builders and scratch records of the control records, and the scratch records of the value repository's rows
+/// (each naming an interned schema), which interning a control record's builder interns there (its registers, its arguments).
 struct ControlBuilders :
-    boost::mp11::mp_apply<ygg::formalism::Builders, boost::mp11::mp_append<ControlRepositoryTypes, runir::kr::description_logic::semantics::DenotationRecordTypes>>
+    boost::mp11::mp_apply<ygg::formalism::Builders, boost::mp11::mp_append<ControlRepositoryTypes, boost::mp11::mp_list<runir::kr::features::ValueRow>>>
 {
 };
 
 using ControlBuilder = ygg::formalism::BasicBuilderStorage<ControlRepository, ControlBuilders>;
 
-/// The builders and scratch records of the execution records, and the scratch records of the control and denotation
-/// repositories' records and of the planning states, which interning an execution record's builder interns there (its
-/// activation, its frames; its planning state and its storages, in the state repository).
+/// The builders and scratch records of the execution records, and the scratch records of the control records, of the
+/// value repository's rows (each naming an interned schema) and of the planning states, which interning an execution record's builder
+/// interns there (its activation, its frames; its planning state and its storages, in the state repository).
 template<tyr::TaskKind Kind>
 struct ExecutionBuilders :
     boost::mp11::mp_apply<ygg::formalism::Builders,
                           boost::mp11::mp_append<ExecutionRepositoryTypes<Kind>,
                                                  ControlRepositoryTypes,
-                                                 runir::kr::description_logic::semantics::DenotationRecordTypes,
+                                                 boost::mp11::mp_list<runir::kr::features::ValueRow>,
                                                  boost::mp11::mp_list<tyr::planning::State<Kind>,
                                                                       tyr::planning::FactStorage<Kind>,
                                                                       tyr::planning::AtomStorage<Kind>,

@@ -20,7 +20,7 @@
 #include <gtest/gtest.h>
 #include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
-#include <runir/kr/description_logic/semantics/denotation_repository.hpp>
+#include <runir/kr/features/semantics/value_repository.hpp>
 #include <runir/kr/policy/semantics/execution_repository.hpp>
 #include "runir/kr/policy/semantics/successor_expander_detail.hpp"
 #include "runir/kr/policy/semantics/successor_expander_impl.hpp"
@@ -72,7 +72,7 @@ template<typename P>
 auto& built_registers(P& program_state)
 { return built_of(built_of(program_state.module_state).registers); }
 
-template<typename FeatureTag, runir::kr::features::ValueCategoryTag Category>
+template<typename FeatureTag, kr::description_logic::CategoryTag Category>
 auto create_feature(kr::policy::Repository& repository, urd::index<kr::description_logic::Constructor<Category>> expression, const std::string& name)
 {
     auto concrete_data = urd::data<kr::description_logic::outputs::ConcreteFeature<FeatureTag>>();

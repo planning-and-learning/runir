@@ -7,7 +7,7 @@
 #include "runir/kr/datalog/outputs/declarations.hpp"
 #include "runir/kr/datalog/outputs/syntax/feature_view.hpp"
 #include "runir/kr/datalog/semantics/incremental/evaluator.hpp"
-#include "runir/kr/description_logic/semantics/denotation_repository.hpp"
+#include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/description_logic/semantics/evaluation_detail.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/features/languages.hpp"
@@ -127,26 +127,16 @@ public:
     using ScalarState::enter;
 };
 
-/// What Datalog features read in a state: their programs, evaluated into it on demand, and where a Boolean or numerical
-/// value is interned.
+/// What Datalog features read in a state: their programs, evaluated into it on demand.
 class Context
 {
     ContextState* m_state = nullptr;
-    runir::kr::description_logic::semantics::Builder* m_builder = nullptr;
-    runir::kr::description_logic::semantics::DenotationRepository* m_repository = nullptr;
 
 public:
     /// Over no module: reading a Datalog feature throws (its inputs are unbound).
     Context() = default;
 
-    Context(ContextState& state,
-            runir::kr::description_logic::semantics::Builder& builder,
-            runir::kr::description_logic::semantics::DenotationRepository& repository) :
-        m_state(&state),
-        m_builder(&builder),
-        m_repository(&repository)
-    {
-    }
+    explicit Context(ContextState& state) : m_state(&state) {}
 
     [[nodiscard]] ContextState& state() const
     {
@@ -157,9 +147,6 @@ public:
 
     /// The inputs bound in this state.
     [[nodiscard]] runir::kr::features::InputValues& inputs() const { return state().inputs(); }
-
-    [[nodiscard]] runir::kr::description_logic::semantics::Builder& builder() const noexcept { return *m_builder; }
-    [[nodiscard]] runir::kr::description_logic::semantics::DenotationRepository& repository() const noexcept { return *m_repository; }
 };
 
 /// A Boolean or numerical Datalog feature evaluated into the state, once: whether its nullary head has its row, or the
@@ -168,8 +155,6 @@ template<tyr::TaskKind Kind, runir::kr::features::FeatureTag Category, typename 
 const runir::kr::features::ScalarSlot<Category>& enter(urd::index_view<ConcreteFeature<Category>, C> feature, const Context& context)
 {
     return context.state().template enter<Category>(feature.index(),
-                                                    context.builder(),
-                                                    context.repository(),
                                                     [&]
                                                     {
                                                         const auto rows = context.state().enter(feature.program()).evaluator.result(feature.output());
@@ -187,7 +172,7 @@ runir::kr::features::Value<Category> evaluate(urd::index_view<ConcreteFeature<Ca
     if constexpr (std::same_as<Category, runir::kr::features::RelationTag>)
         return context.state().enter(feature.program()).evaluator.result(feature.output());
     else
-        return runir::kr::features::value(enter<Kind>(feature, context), context.repository());
+        return enter<Kind>(feature, context).value;
 }
 
 /// A Datalog feature's change into the state: its head's delta where its program was updated from the previous state, or
@@ -233,7 +218,7 @@ private:
     runir::kr::features::KindStates<ContextState> m_states;
 
     Context make_context(const std::shared_ptr<ContextState>& kind)
-    { return Context(*kind, m_task->description_logic_builder, *m_task->description_logic_denotation_repository); }
+    { return Context(*kind); }
 
 public:
     Evaluation(runir::kr::TaskContext<Kind>& task_context, std::span<const Root> roots) :

@@ -27,7 +27,7 @@ private:
     struct Invocation
     {
         ModuleView module_;
-        runir::kr::description_logic::semantics::CallArgumentsView arguments;
+        runir::kr::features::ValueRowView arguments;
         std::optional<CallStackView> caller;
 
         bool operator==(const Invocation&) const = default;

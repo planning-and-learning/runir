@@ -8,6 +8,7 @@
 #include "successor_fixtures.hpp"
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <filesystem>
 #include <fmt/format.h>
@@ -15,7 +16,7 @@
 #include <limits>
 #include <ranges>
 #include <runir/kr/relational/syntax/repository.hpp>
-#include <runir/kr/description_logic/semantics/denotation_repository.hpp>
+#include <runir/kr/features/semantics/value_repository.hpp>
 #include <runir/kr/description_logic/semantics/evaluation.hpp>
 #include <runir/kr/features/semantics/relations.hpp>
 #include "runir/kr/policy/semantics/program_executor_detail.hpp"
@@ -92,8 +93,6 @@ TEST(RunirTests, PolicyFindSolutionTreatsClassifierMatchesAsTerminalFailures)
     EXPECT_EQ(label.program_state.module_state().memory_state().name(), "source");
     EXPECT_EQ(result.statistics.num_expanded, 0);
     EXPECT_EQ(result.statistics.num_generated, 0);
-    // The classifier's one Boolean feature, (b_const true), is evaluated once: its value interned once.
-    EXPECT_EQ(task_context->description_logic_denotation_repository->size<kr::description_logic::semantics::Denotation<runir::kr::features::BooleanTag>>(), 1);
 }
 
 namespace
@@ -535,18 +534,10 @@ void check_ordinary_execution_keeps_complete_graph()
             EXPECT_EQ(failure.is_alive, !classify);
             EXPECT_EQ(failure.is_unsolvable, classify);
             // The register holds the object "bad".
-            const auto& denotations = *context->description_logic_denotation_repository;
-            auto held = std::string();
-            kr::features::for_each_tuple(kr::features::Value<kr::features::RelationTag>(kr::features::relation_value(
-                                             denotations, failure.program_state.module_state().registers().at(kr::features::RegisterIdentifier(0)))),
-                                         [&](const auto& tuple)
-                                         {
-                                             held = denotations.template get<tyr::formalism::Repository>()
-                                                        .view(urd::index<tyr::formalism::Object>(static_cast<ygg::uint_t>(*std::ranges::begin(tuple))))
-                                                        .name();
-                                             return false;
-                                         });
-            EXPECT_EQ(held, "bad");
+            const auto registers = failure.program_state.module_state().registers();
+            ASSERT_TRUE(kr::features::register_bound(registers, 0));
+            const auto held = context->search_context->task->repository()->view(urd::index<tyr::formalism::Object>(registers.template get<ygg::uint_t>(1)));
+            EXPECT_EQ(held.name(), "bad");
 
             const auto& first = complete;
             const auto second = kr::policy::find_solution(context, program, options);
@@ -586,13 +577,8 @@ namespace
 template<tyr::TaskKind Kind>
 void check_transient_builder_values_and_reuse()
 {
-    static_assert(kr::description_logic::semantics::RegisterValuesViewConcept<kr::description_logic::semantics::RegisterValuesView>);
-    static_assert(kr::description_logic::semantics::RegisterValuesViewConcept<kr::description_logic::semantics::RegisterValuesDataView>);
     static_assert(urd::ViewOf<kr::policy::ProgramStateView<Kind>, kr::policy::ProgramState<Kind>>);
     static_assert(urd::ViewOf<kr::policy::ProgramStateBuilderView<Kind>, kr::policy::ProgramState<Kind>>);
-    static_assert(kr::description_logic::semantics::RegisterValuesViewConcept<kr::description_logic::semantics::RegisterValuesView&>);
-    static_assert(kr::description_logic::semantics::RegisterValuesViewConcept<const kr::description_logic::semantics::RegisterValuesDataView&>);
-    static_assert(!kr::description_logic::semantics::RegisterValuesViewConcept<volatile kr::description_logic::semantics::RegisterValuesView&>);
     static_assert(urd::ReadsAs<kr::policy::ModuleStateView&, kr::policy::ModuleState>);
     static_assert(urd::ReadsAs<const kr::policy::ModuleStateBuilderView&, kr::policy::ModuleState>);
     static_assert(urd::ViewOf<kr::policy::ProgramStateView<Kind>&, kr::policy::ProgramState<Kind>>);
@@ -618,10 +604,10 @@ void check_transient_builder_values_and_reuse()
     using CallStackView = kr::policy::CallStackView;
     auto& executions = *context->execution_repository;
     auto& controls = *context->control_repository;
-    auto& denotations = *context->description_logic_denotation_repository;
+    auto& value_repository = *context->value_repository;
     // The pools the built children come from, before the program states that hold them.
     const auto state_pool = [&search] { return search->state_repository->state_builder(); };
-    auto register_pool = urd::Store<urd::slots<urd::builder<kr::description_logic::semantics::RegisterValues, runir::kr::description_logic::semantics::DenotationRepository>>> {};
+    auto register_pool = urd::Store<urd::slots<runir::kr::features::ValueRowBuilder>> {};
     auto module_pool = urd::Store<urd::slots<ModuleStateBuilder>> {};
     auto pool = urd::Store<urd::slots<ProgramStateBuilder>> {};
     auto first = pool.make_shared();
@@ -630,8 +616,8 @@ void check_transient_builder_values_and_reuse()
     auto& first_registers = urd::builder_of(first_module.registers, register_pool);
     first_module.mod = module_;
     first_module.memory_state = module_.entry_memory_state();
-    auto arguments = context->description_logic_builder.template scratch<kr::description_logic::semantics::CallArguments>();
-    const auto argument_view = denotations.insert(*arguments).first;
+    auto arguments = kr::policy::detail::no_arguments(*context);
+    const auto argument_view = kr::policy::detail::intern_row(*context, *arguments);
     first_module.arguments = argument_view;
     const auto program_state = urd::resolve(*first, executions);
     // A transient state holds its planning state, its activation and its registers built.
@@ -644,17 +630,18 @@ void check_transient_builder_values_and_reuse()
     EXPECT_EQ(&planning_state.numeric_storage().values(), &urd::built(first_state.numeric_storage).values);
     EXPECT_TRUE(urd::is_interned_as(module_state.arguments(), argument_view));
     EXPECT_FALSE(program_state.call_stack());
-    first_registers.values.push_back(kr::description_logic::semantics::RelationIdentifier(0));
-    first_registers.values.push_back(kr::description_logic::semantics::RelationIdentifier(1));
-    ASSERT_EQ(std::ranges::size(registers_of(module_state).values()), 2U);
-    auto registered_data = context->description_logic_builder.template builder<kr::description_logic::semantics::RegisterValues>();
-    kr::description_logic::semantics::assign(*registered_data, registers_of(module_state));
-    const auto registered_registers = denotations.insert(*registered_data, context->description_logic_builder.records()).first;
+    // Two registers of arity 1 (their flags in columns 0 and 2), bound to objects 0 and 1.
+    const auto types = std::array { ygg::type_id<bool>, ygg::type_id<ygg::uint_t>, ygg::type_id<bool>, ygg::type_id<ygg::uint_t> };
+    urd::copy_child(first_registers.relation, runir::kr::features::value_schema(types, value_repository, context->value_builder));
+    for (const auto value : { 1, 0, 1, 1 })
+        first_registers.values.push_back(ygg::Value(value));
+    ASSERT_EQ(std::ranges::size(registers_of(module_state).values()), 4U);
+    auto registered_data = context->value_builder.relations().template checkout<runir::kr::features::ValueRow>();
+    runir::kr::features::assign_row(*registered_data, registers_of(module_state));
+    const auto registered_registers = kr::policy::detail::intern_row(*context, *registered_data);
     const auto built_registers = registers_of(module_state);
-    const auto first_id = kr::features::RegisterIdentifier(0);
-    const auto second_id = kr::features::RegisterIdentifier(1);
-    EXPECT_EQ(built_registers.at(first_id), registered_registers.at(first_id));
-    EXPECT_EQ(built_registers.at(second_id), registered_registers.at(second_id));
+    EXPECT_EQ(built_registers.value(1), registered_registers.value(1));
+    EXPECT_EQ(built_registers.value(3), registered_registers.value(3));
     auto& facts = urd::built(first_state.fact_storage);
     if constexpr (std::same_as<Kind, tyr::GroundTag>)
         facts.values = { 1, 0 };
@@ -665,7 +652,7 @@ void check_transient_builder_values_and_reuse()
     urd::built(first_state.numeric_storage).values = { 3.0 };
 
     // Transient program states use the same interned frames as registered ones: an activation and its caller.
-    const auto activation_of = [&](kr::description_logic::semantics::RegisterValuesView values)
+    const auto activation_of = [&](runir::kr::features::ValueRowView values)
     {
         auto data = context->control_builder.template scratch<kr::policy::ModuleState>();
         urd::assign(data->mod, module_.index());
@@ -683,10 +670,10 @@ void check_transient_builder_values_and_reuse()
         return controls.insert(*data).first;
     };
     const auto tail = frame_of(activation_of(registered_registers), std::nullopt);
-    auto head_registers = urd::data<kr::description_logic::semantics::RegisterValues>();
-    kr::description_logic::semantics::assign(head_registers, registers_of(module_state));
-    head_registers.values.front() = kr::description_logic::semantics::RelationIdentifier(1);
-    const auto head_register_values = denotations.insert(head_registers).first;
+    auto head_registers = context->value_builder.relations().template checkout<runir::kr::features::ValueRow>();
+    runir::kr::features::assign_row(*head_registers, registers_of(module_state));
+    head_registers->values[1] = 1;
+    const auto head_register_values = kr::policy::detail::intern_row(*context, *head_registers);
     const auto head = frame_of(activation_of(head_register_values), tail);
     first->call_stack.emplace() = head.index();
     EXPECT_EQ(frame_of(activation_of(head_register_values), tail).index(), head.index());
@@ -696,17 +683,16 @@ void check_transient_builder_values_and_reuse()
     EXPECT_EQ(head_frame.index(), head.index());
     EXPECT_TRUE(urd::EqualTo<kr::policy::ModuleView> {}(head_frame.module_state().mod(), module_));
     EXPECT_TRUE(urd::EqualTo<kr::policy::MemoryStateView> {}(head_frame.module_state().memory_state(), module_.entry_memory_state()));
-    EXPECT_TRUE(urd::EqualTo<kr::description_logic::semantics::CallArgumentsView> {}(head_frame.module_state().arguments(), argument_view));
-    EXPECT_EQ(head_frame.module_state().registers().at(first_id), kr::description_logic::semantics::RelationIdentifier(1));
+    EXPECT_EQ(head_frame.module_state().arguments().index(), argument_view.index());
+    EXPECT_EQ(head_frame.module_state().registers().value(1), ygg::Value(1));
     const auto caller = head_frame.caller();
     ASSERT_TRUE(caller);
     EXPECT_EQ(caller.value().index(), tail.index());
-    EXPECT_EQ(caller.value().module_state().registers().at(first_id), kr::description_logic::semantics::RelationIdentifier(0));
+    EXPECT_EQ(caller.value().module_state().registers().value(1), ygg::Value(0));
     EXPECT_FALSE(caller.value().caller());
 
     // Program copies own their mutable values and share immutable frames. Two copies hold the same values when their
     // planning states, registers and frames do (a module's builder is not compared: modules are recursive kinds).
-    using RegistersBuilder = urd::builder<kr::description_logic::semantics::RegisterValues, runir::kr::description_logic::semantics::DenotationRepository>;
     const auto same = [&](const ProgramStateBuilder& lhs, const ProgramStateBuilder& rhs)
     {
         const auto& lhs_module = (*std::get<urd::built_child<kr::policy::ModuleState, kr::policy::ControlRepository>>(lhs.module_state));
@@ -716,7 +702,7 @@ void check_transient_builder_values_and_reuse()
                && std::get<0>(lhs_module.memory_state) == std::get<0>(rhs_module.memory_state) && lhs.call_stack.has_value() == rhs.call_stack.has_value()
                && (!lhs.call_stack.has_value() || std::get<0>(*lhs.call_stack) == std::get<0>(*rhs.call_stack));
     };
-    static_assert(urd::EqualityComparableByEqualTo<RegistersBuilder>);
+    static_assert(urd::EqualityComparableByEqualTo<runir::kr::features::ValueRowBuilder>);
     auto separate = pool.make_shared();
     auto& separate_state = urd::builder_of(separate->state, state_pool);
     auto& separate_module = urd::builder_of(separate->module_state, module_pool);
@@ -724,7 +710,7 @@ void check_transient_builder_values_and_reuse()
     separate_state.assign(urd::resolve(first_state, *search->state_repository));
     separate_module.mod = module_;
     separate_module.memory_state = module_.entry_memory_state();
-    kr::description_logic::semantics::assign(separate_registers, registers_of(module_state));
+    runir::kr::features::assign_row(separate_registers, registers_of(module_state));
     separate_module.arguments = argument_view;
     separate->call_stack.emplace() = head.index();
     EXPECT_NE(std::ranges::data(urd::built(separate_state.numeric_storage).values), std::ranges::data(urd::built(first_state.numeric_storage).values));
@@ -745,10 +731,10 @@ void check_transient_builder_values_and_reuse()
     EXPECT_EQ(urd::built(first_state.numeric_storage).values.front(), 3.0);
     EXPECT_FALSE(same(*first, *separate));
     separate_state.assign(urd::resolve(first_state, *search->state_repository));
-    separate_registers.values.front() = kr::description_logic::semantics::RelationIdentifier(1);
-    EXPECT_EQ(first_registers.values.front(), kr::description_logic::semantics::RelationIdentifier(0));
+    separate_registers.values[1] = 1;
+    EXPECT_EQ(first_registers.values[1], ygg::Value(0));
     EXPECT_FALSE(same(*first, *separate));
-    kr::description_logic::semantics::assign(separate_registers, registers_of(module_state));
+    runir::kr::features::assign_row(separate_registers, registers_of(module_state));
     separate->call_stack.emplace() = tail.index();
     EXPECT_EQ(urd::interned_view(program_state.call_stack().value()).index(), head.index());
     EXPECT_FALSE(same(*first, *separate));
@@ -767,7 +753,7 @@ void check_transient_builder_values_and_reuse()
     EXPECT_EQ(std::ranges::data(urd::built(reused_state.numeric_storage).values), buffer);
     EXPECT_EQ(urd::built(reused_state.numeric_storage).values.capacity(), capacity);
     EXPECT_EQ(std::ranges::data(reused_registers.values), values_buffer);
-    EXPECT_EQ(caller.value().module_state().registers().at(first_id), kr::description_logic::semantics::RelationIdentifier(0));
+    EXPECT_EQ(caller.value().module_state().registers().value(1), ygg::Value(0));
 }
 
 }  // namespace

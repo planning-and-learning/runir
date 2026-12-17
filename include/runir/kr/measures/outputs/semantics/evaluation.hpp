@@ -4,7 +4,7 @@
 #ifndef RUNIR_KR_MEASURES_OUTPUTS_SEMANTICS_EVALUATION_HPP_
 #define RUNIR_KR_MEASURES_OUTPUTS_SEMANTICS_EVALUATION_HPP_
 
-#include "runir/kr/description_logic/semantics/denotation_repository.hpp"
+#include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/features/semantics/evaluation_state.hpp"
 #include "runir/kr/measures/inputs/semantics/bind.hpp"
@@ -38,17 +38,7 @@ auto measure(const runir::kr::features::Value<runir::kr::features::RelationTag>&
     if constexpr (std::same_as<Category, runir::kr::features::BooleanTag>)
         return !runir::kr::features::empty(value);
     else
-        return std::visit(
-            []<typename Form>(const Form& form) -> ygg::uint_t
-            {
-                if constexpr (runir::kr::features::RelationForm<Form>)
-                    return ygg::to_uint_t(form.rows().size());
-                else if constexpr (requires { form.value().count(); })
-                    return ygg::to_uint_t(form.value().count());
-                else
-                    return ygg::to_uint_t(form.values().bits().storage_bits().count());
-            },
-            value);
+        return std::visit([](const auto& form) { return ygg::to_uint_t(std::ranges::size(form.rows())); }, value);
 }
 
 /// The state of a kind of context of measure features: their values, by concrete feature.
@@ -62,15 +52,13 @@ template<tyr::TaskKind Kind, OutputCategory Category, typename C>
 const runir::kr::features::ScalarSlot<Category>& enter(urd::index_view<ConcreteFeature<Category>, C> feature, const Context& context)
 {
     return context.state().template enter<Category>(feature.index(),
-                                                    context.builder(),
-                                                    context.repository(),
                                                     [&] { return measure<Category>(context.inputs().value(feature.expression().operand().identifier())); });
 }
 
 /// A measure feature's value: interned.
 template<tyr::TaskKind Kind, OutputCategory Category, typename C>
 runir::kr::features::Value<Category> evaluate(urd::index_view<ConcreteFeature<Category>, C> feature, const Context& context)
-{ return runir::kr::features::value(enter<Kind>(feature, context), context.repository()); }
+{ return enter<Kind>(feature, context).value; }
 
 /// Whether a measure feature's value changed from the previous state, where that is known.
 template<tyr::TaskKind Kind, OutputCategory Category, typename C>

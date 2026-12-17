@@ -19,7 +19,7 @@
 #include <optional>
 #include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
-#include <runir/kr/description_logic/semantics/denotation_repository.hpp>
+#include <runir/kr/features/semantics/value_repository.hpp>
 #include <runir/kr/description_logic/semantics/evaluation_policy.hpp>
 #include <runir/kr/features/declarations.hpp>
 #include <runir/kr/features/semantics/evaluation.hpp>

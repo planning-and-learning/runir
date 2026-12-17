@@ -67,8 +67,7 @@ calls do not.
 collecting them. The callback returns ``true`` to continue. Enumeration returns ``true`` only when exhausted.
 
 - **Outcomes.** An ordinary outcome is a ``ProgramExecutionStep``. A Choose rule emits a ``Choice`` holding its
-  effect-filtered bindings (each a relation holding one tuple of the register's arity, interned in the task's denotation
-  repository) and a current position; applying a choice constructs only the current binding's successor. Clearing evaluation caches does not invalidate pending choices. An enabled empty
+  effect-filtered bindings (each a tuple of the register's arity, its objects' indices) and a current position; applying a choice constructs only the current binding's successor. Clearing evaluation caches does not invalidate pending choices. An enabled empty
   Choose is a failed obligation.
 - **Modes.** Nonuniversal execution stops at its first compatible outcome. Universal execution requires every
   ordinary outcome and one successful binding for each Choose rule.
@@ -114,8 +113,8 @@ produces, with the matching ``GroundEvaluationEnvironment`` or ``LiftedEvaluatio
 ``ActionRule.feature()`` the rule's selector, ``features.arity(feature)`` its arity and
 ``feature.get_expression().columns()`` a query's schema.
 ``environment.make_state_context(task_context, program_state)`` creates a context that borrows the state's registers and
-arguments, and ``policy.evaluate(feature, state_context)`` returns the feature's denotation: Boolean and numerical ones give their value
-through ``.get_value()``, concept and role ones give their objects (or object pairs) through ``.views()``.
+arguments, and ``policy.evaluate(feature, state_context)`` returns the feature's value: a ``bool`` or a number for Boolean and numerical ones,
+a relation whose rows are object indices for relation ones (concepts and roles included).
 
 .. code:: python
 
@@ -127,29 +126,30 @@ through ``.get_value()``, concept and role ones give their objects (or object pa
    relation = policy.evaluate(feature, state_context)
    snapshot = tuple(tuple(row) for row in relation)
 
-``relation`` is an interned ``pyyggdrasil.formalism.RelationView`` with ``index()``, ``columns()``, ``arity()``,
+``relation`` is a ``pyyggdrasil.formalism`` relation view with ``index()``, ``columns()``, ``arity()``,
 ``at()``, ``len()`` and iteration. Each row yields object indices as integers in column order; look an object up with
-``denotation_repository.object(ObjectIndex(value))`` (``pyyggdrasil.formalism.ObjectIndex``). Rows form a
+``value_repository.object(ObjectIndex(value))`` (``pyyggdrasil.formalism.ObjectIndex``). Rows form a
 canonical set iterated by interned row identity, not insertion order, so the tuple order can change which binding a
 nonuniversal search visits first.
 
 **Resets.** Before evaluating another source state, register binding or argument binding, call
 ``environment.reset_source()`` and create a new context; ``environment.reset_target()`` resets target evaluations
-between candidate transitions. Both clear the dynamic memo entries and their result repositories and keep static
-results; creating a context resets nothing. Resetting a result repository invalidates its views even though Python
-keeps their owners alive, so take a snapshot first, as above. Memo-only ``DenotationCaches.reset_dynamic()`` and
-``reset_all()`` leave result storage intact.
+between candidate transitions. Both clear the dynamic memo entries, freeing their relations, and keep static
+results; creating a context resets nothing. A reset invalidates the views of the entries it clears even though Python
+keeps their owners alive, so take a snapshot first, as above.
 
-**Arguments.** Argument features return views of the stored call arguments. In every memorization mode the final
-argument values are evaluated in the caller's state and interned with their bundle in the task's denotation
-repository, where they stay until that repository is cleared; clearing feature caches does not invalidate them.
+**Arguments.** Argument features read the stored call arguments. In every memorization mode the final argument values
+are evaluated in the caller's state and interned as one row in the task's value repository (``value_repository``, a
+Yggdrasil ``RelationRepository``), where they stay until that repository is cleared; clearing feature caches does not
+invalidate them.
 
-**Low-level contexts.** ``pyrunir.kr.description_logic.semantics`` contexts take ``(state, builder, storage, arguments, registers)``,
-or ``(state, builder, caches, denotation_repository, intermediates, arguments, registers)`` when the final result
-needs other ownership than its children; both exist without ``arguments`` and ``registers``.
-``CallArgumentsData`` holds the four lists of denotation indices and ``RegisterValuesData`` optional object indices or
-pairs of them; intern a bundle with ``arguments, inserted = denotation_repository.insert(data)`` and pass the views to
-the context. Supplied argument indices must already refer to the task repository. See :doc:`kr-evaluation`.
+**Low-level contexts.** ``pyrunir.kr.description_logic.semantics`` contexts take ``(state, storage)``, or
+``(state, caches, intermediates)`` when the roots are memoized apart from their children.
+A module's call arguments and registers are Yggdrasil rows (``RowSchema``): the arguments row holds the relation
+arguments (relation identifiers), then the Boolean, then the numerical ones, each in declaration order; the registers row
+holds per register a bound flag followed by its objects. An argument's or a register's identifier is its column (a
+register's: its flag's). ``task_context.tuples(relation)`` and ``task_context.object(index)`` name what they hold.
+See :doc:`kr-evaluation`.
 
 **Serialization.** An Action rule serializes ``source``, ``target``, ``conditions``, ``effects``, ``action_name`` and
 ``feature``; see the :doc:`serialization reference <serialization/index>`.

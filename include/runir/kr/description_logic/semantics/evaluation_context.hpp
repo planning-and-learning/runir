@@ -4,10 +4,10 @@
 #ifndef RUNIR_KR_DESCRIPTION_LOGIC_SEMANTICS_EVALUATION_CONTEXT_HPP_
 #define RUNIR_KR_DESCRIPTION_LOGIC_SEMANTICS_EVALUATION_CONTEXT_HPP_
 
-#include "runir/kr/description_logic/semantics/denotation_view.hpp"
 #include "runir/kr/description_logic/semantics/evaluation.hpp"
 
-#include <runir/kr/relational/semantics/relation_view.hpp>
+#include <yggdrasil/formalism/free_relations.hpp>
+#include <yggdrasil/formalism/relation_view_concepts.hpp>
 
 namespace runir::kr::description_logic::semantics
 {
@@ -18,8 +18,8 @@ concept EvaluationContextConcept = tyr::TaskKind<Kind>
                                    && requires(Context& context,
                                                ConstructorView<ConceptTag> concept_,
                                                ConstructorView<RoleTag> role) {
-                                          { evaluate<Kind>(concept_, context) } -> DenotationViewConcept<ConceptTag>;
-                                          { evaluate<Kind>(role, context) } -> DenotationViewConcept<RoleTag>;
+                                          { evaluate<Kind>(concept_, context) } -> ygg::RelationViewConcept<ygg::Schema>;
+                                          { evaluate<Kind>(role, context) } -> ygg::RelationViewConcept<ygg::Schema>;
                                       };
 
 }  // namespace runir::kr::description_logic::semantics

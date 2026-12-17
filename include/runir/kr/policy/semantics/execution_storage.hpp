@@ -5,8 +5,6 @@
 #define RUNIR_KR_POLICY_SEMANTICS_EXECUTION_STORAGE_HPP_
 
 #include "runir/kr/description_logic/semantics/evaluation.hpp"
-#include "runir/kr/description_logic/semantics/interning.hpp"
-#include "runir/kr/description_logic/semantics/register_values_view_concepts.hpp"
 #include "runir/kr/features/semantics/evaluation.hpp"
 #include "runir/kr/policy/semantics/execution_repository.hpp"
 #include "runir/kr/policy/semantics/execution_storage_detail.hpp"
@@ -77,9 +75,9 @@ concept ExecutionStorageConcept = requires(Storage& storage,
                                            MemoryStateView memory,
                                            RuleView<CallTag> call_rule,
                                            ModuleStateView module_state,
-                                           urd::data<runir::kr::description_logic::semantics::RegisterValues>& registers,
-                                           runir::kr::description_logic::semantics::RegisterValuesView saved_registers,
-                                           runir::kr::description_logic::semantics::CallArgumentsView arguments,
+                                           runir::kr::features::ValueRowBuilder& registers,
+                                           runir::kr::features::ValueRowView saved_registers,
+                                           runir::kr::features::ValueRowView arguments,
                                            HistoriesView histories,
                                            std::optional<CallStackView> caller,
                                            const typename Storage::PlanningState& planning_state,
@@ -93,7 +91,7 @@ concept ExecutionStorageConcept = requires(Storage& storage,
     { storage.start_state(std::declval<ProgramStateView<Kind>>()) } -> std::same_as<StorageStoredState<Storage>>;
     { const_storage.view(stored) } -> std::same_as<StorageStateView<Storage>>;
     { storage.retain(state) } -> std::same_as<StorageStoredState<Storage>>;
-    { storage.registers(registers) } -> urd::ReadsAs<runir::kr::description_logic::semantics::RegisterValues>;
+    { storage.registers(registers) } -> urd::ReadsAs<runir::kr::features::ValueRow>;
     { storage.store(planning_state, module_, memory, storage.registers(registers), arguments, histories, caller) } -> std::same_as<StorageStoredState<Storage>>;
     { storage.store(initial, module_, memory, saved_registers, arguments, histories, caller) } -> std::same_as<StorageStoredState<Storage>>;
     { storage.store(initial, module_state, caller) } -> std::same_as<StorageStoredState<Storage>>;
@@ -123,8 +121,8 @@ public:
 
     InternedExecutionStorage(runir::kr::TaskContextPtr<Kind> context, ProgramView program) : m_context(std::move(context)), m_program(program) {}
 
-    runir::kr::description_logic::semantics::RegisterValuesView registers(urd::data<runir::kr::description_logic::semantics::RegisterValues>& data)
-    { return m_context->description_logic_denotation_repository->insert(data).first; }
+    /// Registers as written, interned.
+    runir::kr::features::ValueRowView registers(runir::kr::features::ValueRowBuilder& row) { return detail::intern_row(*m_context, row); }
 
     [[nodiscard]] StateView view(StoredState state) const noexcept { return state; }
 
@@ -146,8 +144,8 @@ public:
     StoredState store(const tyr::planning::StateBuilderView<Kind>& planning_state,
                       ModuleView module_,
                       MemoryStateView memory_state,
-                      runir::kr::description_logic::semantics::RegisterValuesView registers,
-                      runir::kr::description_logic::semantics::CallArgumentsView arguments,
+                      runir::kr::features::ValueRowView registers,
+                      runir::kr::features::ValueRowView arguments,
                       HistoriesView histories,
                       std::optional<CallStackView> caller)
     { return store(planning_state, activation(module_, memory_state, registers, arguments, histories), caller); }
@@ -156,12 +154,12 @@ public:
     {
         const auto entry = m_program.entry_mod();
         auto empty = detail::empty_registers(*m_context, entry);
-        auto arguments = m_context->description_logic_builder.template scratch<runir::kr::description_logic::semantics::CallArguments>();
+        auto arguments = detail::no_arguments(*m_context);
         return store(state,
                      entry,
                      entry.entry_memory_state(),
                      registers(*empty),
-                     m_context->description_logic_denotation_repository->insert(*arguments).first,
+                     detail::intern_row(*m_context, *arguments),
                      detail::fresh_histories(*m_context, entry),
                      std::optional<CallStackView>());
     }
@@ -173,7 +171,7 @@ public:
 
     /// The caller's frame: its activation, returning to `return_state`, the call rule and its effect features' values
     /// at the call, and its own caller.
-    CallStackView save_caller(ProgramStateView<Kind> state, MemoryStateView return_state, RuleView<CallTag> rule, runir::kr::description_logic::semantics::CallArgumentsView values)
+    CallStackView save_caller(ProgramStateView<Kind> state, MemoryStateView return_state, RuleView<CallTag> rule, runir::kr::features::ValueRowView values)
     {
         const auto current = state.module_state();
         auto& builder = m_context->control_builder;
@@ -211,8 +209,8 @@ private:
     /// The activation of these parts, interned.
     ModuleStateView activation(ModuleView module_,
                                MemoryStateView memory_state,
-                               runir::kr::description_logic::semantics::RegisterValuesView registers,
-                               runir::kr::description_logic::semantics::CallArgumentsView arguments,
+                               runir::kr::features::ValueRowView registers,
+                               runir::kr::features::ValueRowView arguments,
                                HistoriesView histories)
     {
         auto& builder = m_context->control_builder;
@@ -228,7 +226,7 @@ private:
 
 /// Pooled per-state construction used by NONE and CHOICE. Selected output paths and
 /// CHOICE sources with Choose obligations are materialized in the task repositories.
-/// Call arguments and their final denotations are always interned in the task repository.
+/// Call arguments are always interned in the task's value repository.
 /// Caller frames and their saved registers are interned only when a call occurs.
 /// Returned transient states and handles must be released before this storage is destroyed.
 template<tyr::TaskKind Kind>
@@ -240,7 +238,7 @@ class TransientExecutionStorage
     /// The pools the program states' built children come from (urd::handle), each declared before what holds its
     /// handles, so that it outlives them: registers, then activations (module states), then program states. Their
     /// planning states are state builders of the task's state repository (its parts drawn from its pools).
-    urd::Store<urd::slots<urd::builder<runir::kr::description_logic::semantics::RegisterValues, runir::kr::description_logic::semantics::DenotationRepository>>> m_registers;
+    urd::Store<urd::slots<runir::kr::features::ValueRowBuilder>> m_registers;
     urd::Store<urd::slots<urd::builder<ModuleState, ControlRepository>>> m_module_states;
     urd::Store<urd::slots<urd::builder<ProgramState<Kind>, policy::ExecutionRepository<Kind>>>> m_program_states;
     /// The frame being saved: its activation is built from the pools above, so it is this storage's own (a context's
@@ -262,8 +260,8 @@ public:
 
     StoredState retain(StateView state) { return store(planning_state(state), state.module_state(), call_stack(state)); }
 
-    runir::kr::description_logic::semantics::RegisterValuesDataView registers(const urd::data<runir::kr::description_logic::semantics::RegisterValues>& data)
-    { return urd::resolve(data, *m_context->description_logic_denotation_repository); }
+    /// Registers as written, read through the value repository (not interned).
+    auto registers(const runir::kr::features::ValueRowBuilder& row) { return urd::resolve(row, *m_context->value_repository); }
 
     /// A program state in this activation (as read: an interned one shared, a built one copied into a builder of its
     /// own), with this planning state (copied into a builder of its own) and call stack (interned).
@@ -293,8 +291,8 @@ public:
     template<tyr::planning::StateBuilderViewConcept<Kind> S,
              urd::ReadsAs<Module> M,
              urd::ReadsAs<policy::MemoryState> Memory,
-             urd::ReadsAs<runir::kr::description_logic::semantics::RegisterValues> R,
-             urd::ReadsAs<runir::kr::description_logic::semantics::CallArguments> A>
+             urd::ReadsAs<runir::kr::features::ValueRow> R,
+             urd::ReadsAs<runir::kr::features::ValueRow> A>
     StoredState store(const S& planning_state,
                       const M& module_,
                       const Memory& memory_state,
@@ -312,12 +310,12 @@ public:
     {
         const auto entry = m_program.entry_mod();
         auto empty = detail::empty_registers(*m_context, entry);
-        auto arguments = m_context->description_logic_builder.template scratch<runir::kr::description_logic::semantics::CallArguments>();
+        auto arguments = detail::no_arguments(*m_context);
         return store(state,
                      entry,
                      entry.entry_memory_state(),
                      registers(*empty),
-                     m_context->description_logic_denotation_repository->insert(*arguments).first,
+                     detail::intern_row(*m_context, *arguments),
                      detail::fresh_histories(*m_context, entry),
                      std::optional<CallStackView>());
     }
@@ -326,13 +324,13 @@ public:
     StoredState start_state(ProgramStateView<Kind> state) { return store(planning_state(state), state.module_state(), call_stack(state)); }
 
     /// The program state interned: its builder's children through the repositories that hold them (its planning
-    /// state registered in the state repository, its registers in the denotation repository), then itself.
+    /// state registered in the state repository, its registers in the value repository), then itself.
     ProgramStateView<Kind> materialize(ProgramStateBuilderView<Kind> state)
     { return m_context->execution_repository->insert(state, m_context->execution_builder).first; }
 
     /// The caller's frame, interned: its activation, returning to `return_state`, the call rule and its effect features'
     /// values at the call, and its own caller.
-    CallStackView save_caller(ProgramStateBuilderView<Kind> state, MemoryStateView return_state, RuleView<CallTag> rule, runir::kr::description_logic::semantics::CallArgumentsView values)
+    CallStackView save_caller(ProgramStateBuilderView<Kind> state, MemoryStateView return_state, RuleView<CallTag> rule, runir::kr::features::ValueRowView values)
     {
         auto frame = m_frames.make_shared();
         urd::visit_view(state.module_state(),
@@ -394,8 +392,8 @@ private:
     /// theirs, its other parts interned (urd::copy_child).
     template<urd::ReadsAs<Module> M,
              urd::ReadsAs<policy::MemoryState> Memory,
-             urd::ReadsAs<runir::kr::description_logic::semantics::RegisterValues> R,
-             urd::ReadsAs<runir::kr::description_logic::semantics::CallArguments> A>
+             urd::ReadsAs<runir::kr::features::ValueRow> R,
+             urd::ReadsAs<runir::kr::features::ValueRow> A>
     void write_activation(urd::child<ModuleState, ControlRepository>& target,
                           const M& module_,
                           const Memory& memory_state,
@@ -406,7 +404,7 @@ private:
         auto& activation = urd::builder_of(target, m_module_states);
         urd::copy_child(activation.mod, module_);
         urd::copy_child(activation.memory_state, memory_state);
-        urd::visit_view(registers, [&](const auto& values) { runir::kr::description_logic::semantics::assign(urd::builder_of(activation.registers, m_registers), values); });
+        runir::kr::features::assign_row(urd::builder_of(activation.registers, m_registers), registers);
         urd::copy_child(activation.arguments, arguments);
         urd::copy_child(activation.histories, histories);
     }

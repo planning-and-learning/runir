@@ -4,7 +4,6 @@
 #ifndef RUNIR_KR_FEATURES_SEMANTICS_EVALUATION_STATE_HPP_
 #define RUNIR_KR_FEATURES_SEMANTICS_EVALUATION_STATE_HPP_
 
-#include "runir/kr/description_logic/semantics/denotation_repository.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/features/semantics/changes.hpp"
 #include "runir/kr/features/semantics/input_values.hpp"
@@ -74,12 +73,12 @@ public:
     }
 };
 
-/// A Boolean or numerical feature's value in the state of its stamp, interned, and its delta.
+/// A Boolean or numerical feature's value in the state of its stamp, and its delta.
 template<typename Category>
 struct ScalarSlot
 {
     Stamp stamp;
-    urd::index<runir::kr::description_logic::semantics::Denotation<Category>> value {};
+    Value<Category> value {};
     incremental::Delta<Category> delta;  ///< Whether its value differs from the previous state's (where its stamp is exact).
 };
 
@@ -94,18 +93,14 @@ class ScalarState : public EvaluationState
     std::tuple<Slots<Categories>...> m_slots;
 
 public:
-    /// A feature's slot, evaluated into the current state once: its value `compute()`, interned in `repository`.
+    /// A feature's slot, evaluated into the current state once: its value `compute()`.
     template<typename Category, typename Compute>
-    const ScalarSlot<Category>& enter(urd::index<Concrete<Category>> feature,
-                                      runir::kr::description_logic::semantics::Builder& builder,
-                                      runir::kr::description_logic::semantics::DenotationRepository& repository,
-                                      Compute&& compute)
+    const ScalarSlot<Category>& enter(urd::index<Concrete<Category>> feature, Compute&& compute)
     {
         auto& slot = std::get<Slots<Category>>(m_slots)[feature];
         if (current(slot.stamp))
             return slot;
-        auto result = builder.template builder<runir::kr::description_logic::semantics::Denotation<Category>>(compute());
-        const auto value = repository.insert(*result, builder.records()).first.index();
+        const Value<Category> value = compute();
         const auto exact = consecutive(slot.stamp);
         slot.delta.changed = exact && value != slot.value;
         slot.value = value;
@@ -113,11 +108,6 @@ public:
         return slot;
     }
 };
-
-/// A feature's value from its slot.
-template<typename Category>
-Value<Category> value(const ScalarSlot<Category>& slot, const runir::kr::description_logic::semantics::DenotationRepository& repository)
-{ return repository.view(slot.value); }
 
 /// A feature's change from its slot, where that is known.
 template<typename Category>

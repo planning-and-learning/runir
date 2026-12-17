@@ -30,7 +30,7 @@ from pyrunir.kr import (
     SemanticError,
     UndefinedSymbolError,
 )
-from pyrunir.kr.description_logic.semantics import CallArguments, RegisterValues
+from pyyggdrasil.formalism import RowSchema
 from pyrunir.kr import policy
 from pyrunir.kr.policy import ProofStatus
 from pyrunir.kr.classifier import parse_classifier
@@ -430,7 +430,7 @@ def test_terminating_program_executes_and_proves_from_python() -> None:
     vertex_label = proof.graph.vertex_value(vertex)
     assert vertex_label.program_state.module_state().memory_state() is not None
     frame = vertex_label.program_state.module_state()
-    assert len(frame.registers().values()) == len(frame.mod().registers())
+    assert len(frame.registers().values()) == sum(1 + register.arity() for register in frame.mod().registers())
     assert len(proof.deadend_states) == 0
     assert len(proof.open_states) == 0
 
@@ -685,9 +685,9 @@ def test_ground_execution_views_own_their_task_and_program_contexts() -> None:
     assert isinstance(initial, policy.ProgramStateGround)
     assert initial.call_stack() is None
     assert isinstance(initial.module_state(), policy.ModuleState)
-    assert isinstance(initial.module_state().registers(), RegisterValues)
-    assert isinstance(initial.module_state().arguments(), CallArguments)
-    assert initial.module_state().arguments().relation_arguments() == []
+    assert isinstance(initial.module_state().registers(), RowSchema)
+    assert isinstance(initial.module_state().arguments(), RowSchema)
+    assert initial.module_state().arguments().values() == []
     assert initial == duplicate_initial
     assert initial.module_state() == duplicate_initial.module_state()
     assert initial.module_state().registers() == duplicate_initial.module_state().registers()

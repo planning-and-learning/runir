@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_PROPOSITIONAL_OUTPUTS_SEMANTICS_EVALUATION_HPP_
 #define RUNIR_KR_PROPOSITIONAL_OUTPUTS_SEMANTICS_EVALUATION_HPP_
 
-#include "runir/kr/description_logic/semantics/builder.hpp"
-#include "runir/kr/description_logic/semantics/denotation_repository.hpp"
+#include "runir/kr/features/semantics/value_builder.hpp"
+#include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/features/semantics/evaluation_state.hpp"
 #include "runir/kr/propositional/inputs/semantics/bind.hpp"
@@ -41,33 +41,17 @@ public:
 private:
     std::shared_ptr<State> m_state;
     PlanningState m_planning_state;
-    runir::kr::description_logic::semantics::Builder* m_builder;
-    runir::kr::description_logic::semantics::DenotationRepository* m_repository;
 
 public:
-    Context(std::shared_ptr<State> state,
-            PlanningState planning_state,
-            runir::kr::description_logic::semantics::Builder& builder,
-            runir::kr::description_logic::semantics::DenotationRepository& repository) :
-        m_state(std::move(state)),
-        m_planning_state(std::move(planning_state)),
-        m_builder(&builder),
-        m_repository(&repository)
-    {
-    }
+    Context(std::shared_ptr<State> state, PlanningState planning_state) : m_state(std::move(state)), m_planning_state(std::move(planning_state)) {}
 
     /// Over a state alone: its propositional features are evaluated there only.
-    Context(PlanningState planning_state,
-            runir::kr::description_logic::semantics::Builder& builder,
-            runir::kr::description_logic::semantics::DenotationRepository& repository) :
-        Context(std::make_shared<State>(), std::move(planning_state), builder, repository)
-    {
-    }
+    explicit Context(PlanningState planning_state) : Context(std::make_shared<State>(), std::move(planning_state)) {}
 
     /// One kind of context of an evaluation (ScalarEvaluation).
     template<tyr::planning::StateBuilderViewConcept<Kind> S>
-    Context(std::shared_ptr<State> state, runir::kr::TaskContext<Kind>& task_context, const S& planning_state) :
-        Context(std::move(state), urd::unpacked(planning_state), task_context.description_logic_builder, *task_context.description_logic_denotation_repository)
+    Context(std::shared_ptr<State> state, runir::kr::TaskContext<Kind>& /*task_context*/, const S& planning_state) :
+        Context(std::move(state), urd::unpacked(planning_state))
     {
     }
 
@@ -76,9 +60,6 @@ public:
 
     /// The inputs bound in this state.
     [[nodiscard]] runir::kr::features::InputValues& inputs() const noexcept { return m_state->inputs(); }
-
-    [[nodiscard]] runir::kr::description_logic::semantics::Builder& builder() const noexcept { return *m_builder; }
-    [[nodiscard]] runir::kr::description_logic::semantics::DenotationRepository& repository() const noexcept { return *m_repository; }
 };
 
 /// The truth value of a proposition in the state of `context`, its inputs' values read from those bound there.
@@ -90,7 +71,7 @@ bool truth(Expression expression, const Context<Kind>& context)
     if constexpr (std::same_as<Record, Constant>)
         return expression.value();
     else if constexpr (std::same_as<Record, inputs::Input>)
-        return static_cast<bool>(runir::kr::features::value(context.inputs().value(expression.identifier())));
+        return static_cast<bool>(context.inputs().value(expression.identifier()));
     else if constexpr (std::same_as<Record, Not>)
         return !operand(expression.operand());
     else if constexpr (std::same_as<Record, BinaryOperator<LogicalOperatorKind>>)
@@ -120,15 +101,13 @@ template<tyr::TaskKind Kind, OutputCategory Category, typename C>
 const runir::kr::features::ScalarSlot<Category>& enter(urd::index_view<ConcreteFeature<Category>, C> feature, const Context<Kind>& context)
 {
     return context.state().template enter<Category>(feature.index(),
-                                                    context.builder(),
-                                                    context.repository(),
                                                     [&] { return std::visit([&](auto expression) { return truth<Kind>(expression, context); }, feature.expression()); });
 }
 
 /// A propositional feature's value: interned.
 template<tyr::TaskKind Kind, OutputCategory Category, typename C>
 runir::kr::features::Value<Category> evaluate(urd::index_view<ConcreteFeature<Category>, C> feature, const Context<Kind>& context)
-{ return runir::kr::features::value(enter<Kind>(feature, context), context.repository()); }
+{ return enter<Kind>(feature, context).value; }
 
 /// Whether a propositional feature's value changed from the previous state, where that is known.
 template<tyr::TaskKind Kind, OutputCategory Category, typename C>

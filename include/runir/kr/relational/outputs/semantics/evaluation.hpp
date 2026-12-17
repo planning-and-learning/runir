@@ -4,7 +4,7 @@
 #ifndef RUNIR_KR_RELATIONAL_OUTPUTS_SEMANTICS_EVALUATION_HPP_
 #define RUNIR_KR_RELATIONAL_OUTPUTS_SEMANTICS_EVALUATION_HPP_
 
-#include "runir/kr/description_logic/semantics/denotation_repository.hpp"
+#include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/features/semantics/evaluation_state.hpp"
 #include "runir/kr/relational/inputs/semantics/bind.hpp"
@@ -192,8 +192,6 @@ public:
 private:
     std::shared_ptr<ContextState> m_state;
     State m_planning_state;
-    runir::kr::description_logic::semantics::Builder* m_builder;
-    runir::kr::description_logic::semantics::DenotationRepository* m_repository;
 
     /// Inserts the atoms of an atomic query: the state's, or the goal's of a polarity.
     template<typename Tag, typename C>
@@ -215,32 +213,16 @@ private:
     }
 
 public:
-    Context(std::shared_ptr<ContextState> state,
-            State planning_state,
-            runir::kr::description_logic::semantics::Builder& builder,
-            runir::kr::description_logic::semantics::DenotationRepository& repository) :
-        m_state(std::move(state)),
-        m_planning_state(std::move(planning_state)),
-        m_builder(&builder),
-        m_repository(&repository)
-    {
-    }
+    Context(std::shared_ptr<ContextState> state, State planning_state) : m_state(std::move(state)), m_planning_state(std::move(planning_state)) {}
 
     /// Over a state alone: its relational features are evaluated there only.
-    Context(State planning_state,
-            runir::kr::description_logic::semantics::Builder& builder,
-            runir::kr::description_logic::semantics::DenotationRepository& repository) :
-        Context(std::make_shared<ContextState>(), std::move(planning_state), builder, repository)
-    {
-    }
+    explicit Context(State planning_state) : Context(std::make_shared<ContextState>(), std::move(planning_state)) {}
 
     [[nodiscard]] ContextState& state() const noexcept { return *m_state; }
 
     /// The inputs bound in this state.
     [[nodiscard]] runir::kr::features::InputValues& inputs() const noexcept { return m_state->inputs(); }
     [[nodiscard]] const State& planning_state() const noexcept { return m_planning_state; }
-    [[nodiscard]] runir::kr::description_logic::semantics::Builder& builder() const noexcept { return *m_builder; }
-    [[nodiscard]] runir::kr::description_logic::semantics::DenotationRepository& repository() const noexcept { return *m_repository; }
 
     /// The number of objects of the state's task.
     [[nodiscard]] std::size_t objects() const { return static_cast<std::size_t>(m_planning_state.context().task()->task().num_objects()); }
@@ -297,12 +279,12 @@ public:
         {
             if constexpr (std::same_as<Category, runir::kr::features::BooleanTag>)
             {
-                if (runir::kr::features::value(value))
+                if (value)
                     rows.insert(std::span<const ygg::Value> {});
             }
             else if constexpr (std::same_as<Category, runir::kr::features::NumericalTag>)
             {
-                const auto encoded = std::array { ygg::encode_value(runir::kr::features::value(value)) };
+                const auto encoded = std::array { ygg::encode_value(value) };
                 rows.insert(std::span<const ygg::Value>(encoded));
             }
             else
@@ -383,8 +365,6 @@ enter(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, C> fea
 {
     return language_context.state().template enter<runir::kr::features::NumericalTag>(
         feature.index(),
-        language_context.builder(),
-        language_context.repository(),
         [&] { return runir::kr::relational::least_value(enter<Kind>(feature.query(), language_context).evaluator.result()); });
 }
 
@@ -395,7 +375,7 @@ runir::kr::features::Value<Category> evaluate(urd::index_view<ConcreteFeature<Ca
     if constexpr (std::same_as<Category, runir::kr::features::RelationTag>)
         return enter<Kind>(feature.query(), context).evaluator.result();
     else
-        return runir::kr::features::value(enter<Kind>(feature, context), context.repository());
+        return enter<Kind>(feature, context).value;
 }
 
 /// A relational feature's change from the previous state, where its plan was updated from its leaves' changes.
@@ -438,7 +418,7 @@ private:
 
     template<tyr::planning::StateBuilderViewConcept<Kind> S>
     Context<Kind> make_context(const std::shared_ptr<ContextState>& kind, const S& state)
-    { return Context<Kind>(kind, urd::unpacked(state), m_task->description_logic_builder, *m_task->description_logic_denotation_repository); }
+    { return Context<Kind>(kind, urd::unpacked(state)); }
 
 public:
     Evaluation(runir::kr::TaskContext<Kind>& task_context, std::span<const Root>) :
