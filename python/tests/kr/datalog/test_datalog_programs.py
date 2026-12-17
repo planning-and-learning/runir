@@ -42,7 +42,7 @@ def rows(value: formalism.RelationSchemaBuilderView) -> Rows:
 
 
 def make_evaluator(
-    program: db.DatalogProgram, outputs: list[db.DatalogRelation], static_slots: list[int] | None = None
+    program: db.DatalogProgram, outputs: list[db.DatalogRelationSymbol], static_slots: list[int] | None = None
 ) -> db.DatalogEvaluator:
     return db.DatalogEvaluator(SCRATCH, program, outputs, static_slots or [])
 
@@ -62,9 +62,9 @@ class Programs:
     def __init__(self) -> None:
         self.repository = db.Repository()
 
-    def relation(self, relation_id: int, arity: int, input_slot: int | None = None) -> db.DatalogRelation:
+    def relation(self, relation_id: int, arity: int, input_slot: int | None = None) -> db.DatalogRelationSymbol:
         data = record(
-            db.DatalogRelationData,
+            db.DatalogRelationSymbolData,
             id=relation_id,
             arity=arity,
             input=input_slot is not None,
@@ -72,7 +72,7 @@ class Programs:
         )
         return self.repository.insert(data)[0]
 
-    def atom(self, relation: db.DatalogRelation, *variables: int) -> db.DatalogAtom:
+    def atom(self, relation: db.DatalogRelationSymbol, *variables: int) -> db.DatalogAtom:
         data = record(db.DatalogAtomData, relation=relation, terms=[db.DatalogTerm.variable(v) for v in variables])
         return self.repository.insert(data)[0]
 
@@ -143,7 +143,7 @@ def test_weighted_shortest_paths() -> None:
     # dist(x, w): the least number of edges from 0; the weight is the last column, least per vertex.
     p = Programs()
     e, start = p.relation(100, 2, 0), p.relation(101, 1, 1)
-    dist = p.repository.insert(record(db.DatalogRelationData, id=0, arity=2, weighted=True))[0]
+    dist = p.repository.insert(record(db.DatalogRelationSymbolData, id=0, arity=2, weighted=True))[0]
     assert dist.weighted()
     x, y, w, v = 0, 1, 2, 3
     var, const = db.DatalogTerm.variable, db.DatalogTerm.constant

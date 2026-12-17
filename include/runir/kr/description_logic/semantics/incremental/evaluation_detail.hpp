@@ -13,8 +13,8 @@
 #include "runir/kr/description_logic/semantics/evaluation.hpp"
 #include "runir/kr/description_logic/semantics/evaluation_detail.hpp"
 #include "runir/kr/description_logic/semantics/incremental/declarations.hpp"
+#include "runir/kr/description_logic/semantics/incremental/state_delta.hpp"
 #include "runir/kr/description_logic/semantics/incremental/delta.hpp"
-#include "runir/kr/description_logic/semantics/incremental/denotation_delta.hpp"
 #include "runir/kr/description_logic/semantics/interning.hpp"
 #include "runir/kr/description_logic/semantics/state_evaluation_context.hpp"
 
@@ -56,7 +56,7 @@ template<ConceptOrRoleTag Category>
 class DenotationState
 {
     urd::builder<Denotation<Category>, runir::kr::description_logic::semantics::DenotationRepository> m_result;
-    DenotationDelta<Category> m_delta;
+    features::incremental::Delta<Category> m_delta;
     /// The repository its result is read through (a view of its builder).
     const DenotationRepository* m_denotations = nullptr;
 
@@ -166,7 +166,7 @@ struct InputEvaluator
     { value.assign(semantics::detail::input_denotation<Kind, Category>(identifier, context), graph.records(), graph.denotations()); }
 
     /// From its feature's change; false where that is not known (the node is then evaluated afresh).
-    bool update(EvaluationGraph<Kind>& graph, const Delta& delta, runir::kr::relational::Workspace&)
+    bool update(EvaluationGraph<Kind>& graph, const StateDelta& delta, runir::kr::relational::Workspace&)
     {
         const auto& change = delta.inputs->change(identifier);
         if (!change)
@@ -212,7 +212,7 @@ struct AtomicEvaluator
         }
     }
 
-    bool update(EvaluationGraph<Kind>&, const Delta& delta, runir::kr::relational::Workspace&)
+    bool update(EvaluationGraph<Kind>&, const StateDelta& delta, runir::kr::relational::Workspace&)
     {
         if constexpr (std::same_as<Fact, tyr::formalism::FluentTag>)
             update_atoms(delta.added.fluent_atoms, delta.removed.fluent_atoms);
@@ -437,7 +437,7 @@ namespace runir::kr::description_logic::semantics::incremental::detail
 {
 
 template<ConceptOrRoleTag Category, std::invocable<DenotationElementView<Category>> Function>
-void for_changed(const DenotationDelta<Category>& delta, Function function)
+void for_changed(const features::incremental::Delta<Category>& delta, Function function)
 {
     for (const auto& value : delta.added)
         function(value);
@@ -454,7 +454,7 @@ bool contains(DenotationBuilderView<Category> input, DenotationElementView<Categ
         return input.value(value.first.index()).test(static_cast<ygg::uint_t>(value.second.index().value));
 }
 
-inline void mark_sources(SetOperationWorkspace& workspace, const DenotationDelta<RoleTag>& delta)
+inline void mark_sources(SetOperationWorkspace& workspace, const features::incremental::Delta<RoleTag>& delta)
 {
     for_changed(delta, [&](auto edge) { workspace.mark(edge.first.index()); });
 }
@@ -468,7 +468,7 @@ inline void mark_predecessors(SetOperationWorkspace& workspace, DenotationBuilde
 }
 
 template<ConceptOrRoleTag Category>
-void mark_predecessors(SetOperationWorkspace& workspace, DenotationBuilderView<RoleTag> role, const DenotationDelta<Category>& delta)
+void mark_predecessors(SetOperationWorkspace& workspace, DenotationBuilderView<RoleTag> role, const features::incremental::Delta<Category>& delta)
 {
     if (delta.empty())
         return;
@@ -613,9 +613,9 @@ template<ConceptOrRoleTag Category>
 void initialize_set(IntersectionTag,
                     DenotationState<Category>& output,
                     DenotationBuilderView<Category> lhs,
-                    const DenotationDelta<Category>&,
+                    const features::incremental::Delta<Category>&,
                     DenotationBuilderView<Category> rhs,
-                    const DenotationDelta<Category>&,
+                    const features::incremental::Delta<Category>&,
                     SetOperationWorkspace& workspace)
 {
     auto& result = output.initialize(lhs.num_objects(), *workspace.records, *workspace.denotations);
@@ -628,9 +628,9 @@ template<ConceptOrRoleTag Category>
 void update_set(IntersectionTag,
                 DenotationState<Category>& output,
                 DenotationBuilderView<Category> lhs,
-                const DenotationDelta<Category>& lhs_delta,
+                const features::incremental::Delta<Category>& lhs_delta,
                 DenotationBuilderView<Category> rhs,
-                const DenotationDelta<Category>& rhs_delta,
+                const features::incremental::Delta<Category>& rhs_delta,
                 SetOperationWorkspace& /*workspace*/)
 {
     output.clear_delta();
@@ -643,9 +643,9 @@ template<ConceptOrRoleTag Category>
 void initialize_set(UnionTag,
                     DenotationState<Category>& output,
                     DenotationBuilderView<Category> lhs,
-                    const DenotationDelta<Category>&,
+                    const features::incremental::Delta<Category>&,
                     DenotationBuilderView<Category> rhs,
-                    const DenotationDelta<Category>&,
+                    const features::incremental::Delta<Category>&,
                     SetOperationWorkspace& workspace)
 {
     auto& result = output.initialize(lhs.num_objects(), *workspace.records, *workspace.denotations);
@@ -658,9 +658,9 @@ template<ConceptOrRoleTag Category>
 void update_set(UnionTag,
                 DenotationState<Category>& output,
                 DenotationBuilderView<Category> lhs,
-                const DenotationDelta<Category>& lhs_delta,
+                const features::incremental::Delta<Category>& lhs_delta,
                 DenotationBuilderView<Category> rhs,
-                const DenotationDelta<Category>& rhs_delta,
+                const features::incremental::Delta<Category>& rhs_delta,
                 SetOperationWorkspace& /*workspace*/)
 {
     output.clear_delta();
@@ -672,14 +672,14 @@ void update_set(UnionTag,
 inline void initialize_set(NegationTag,
                            DenotationState<ConceptTag>& output,
                            DenotationBuilderView<ConceptTag> input,
-                           const DenotationDelta<ConceptTag>&,
+                           const features::incremental::Delta<ConceptTag>&,
                            SetOperationWorkspace& workspace)
 { output.assign(input, *workspace.records, *workspace.denotations).flip(); }
 
 inline void update_set(NegationTag,
                        DenotationState<ConceptTag>& output,
                        DenotationBuilderView<ConceptTag> input,
-                       const DenotationDelta<ConceptTag>& delta,
+                       const features::incremental::Delta<ConceptTag>& delta,
                        SetOperationWorkspace& /*workspace*/)
 {
     output.clear_delta();
@@ -689,14 +689,14 @@ inline void update_set(NegationTag,
 inline void initialize_set(ComplementTag,
                            DenotationState<RoleTag>& output,
                            DenotationBuilderView<RoleTag> input,
-                           const DenotationDelta<RoleTag>&,
+                           const features::incremental::Delta<RoleTag>&,
                            SetOperationWorkspace& workspace)
 { output.assign(input, *workspace.records, *workspace.denotations).flip(); }
 
 inline void update_set(ComplementTag,
                        DenotationState<RoleTag>& output,
                        DenotationBuilderView<RoleTag> input,
-                       const DenotationDelta<RoleTag>& delta,
+                       const features::incremental::Delta<RoleTag>& delta,
                        SetOperationWorkspace& /*workspace*/)
 {
     output.clear_delta();
@@ -706,7 +706,7 @@ inline void update_set(ComplementTag,
 inline void initialize_set(InverseTag,
                            DenotationState<RoleTag>& output,
                            DenotationBuilderView<RoleTag> input,
-                           const DenotationDelta<RoleTag>&,
+                           const features::incremental::Delta<RoleTag>&,
                            SetOperationWorkspace& workspace)
 {
     auto& result = output.initialize(input.num_objects(), *workspace.records, *workspace.denotations);
@@ -717,7 +717,7 @@ inline void initialize_set(InverseTag,
 inline void update_set(InverseTag,
                        DenotationState<RoleTag>& output,
                        DenotationBuilderView<RoleTag> input,
-                       const DenotationDelta<RoleTag>& delta,
+                       const features::incremental::Delta<RoleTag>& delta,
                        SetOperationWorkspace& /*workspace*/)
 {
     output.clear_delta();
@@ -727,7 +727,7 @@ inline void update_set(InverseTag,
 inline void initialize_set(IdentityTag,
                            DenotationState<RoleTag>& output,
                            DenotationBuilderView<ConceptTag> input,
-                           const DenotationDelta<ConceptTag>&,
+                           const features::incremental::Delta<ConceptTag>&,
                            SetOperationWorkspace& workspace)
 {
     auto& result = output.initialize(input.num_objects(), *workspace.records, *workspace.denotations);
@@ -738,7 +738,7 @@ inline void initialize_set(IdentityTag,
 inline void update_set(IdentityTag,
                        DenotationState<RoleTag>& output,
                        DenotationBuilderView<ConceptTag> input,
-                       const DenotationDelta<ConceptTag>& delta,
+                       const features::incremental::Delta<ConceptTag>& delta,
                        SetOperationWorkspace& /*workspace*/)
 {
     output.clear_delta();
@@ -748,9 +748,9 @@ inline void update_set(IdentityTag,
 inline void initialize_set(RestrictionTag,
                            DenotationState<RoleTag>& output,
                            DenotationBuilderView<RoleTag> role,
-                           const DenotationDelta<RoleTag>&,
+                           const features::incremental::Delta<RoleTag>&,
                            DenotationBuilderView<ConceptTag> concept_,
-                           const DenotationDelta<ConceptTag>&,
+                           const features::incremental::Delta<ConceptTag>&,
                            SetOperationWorkspace& workspace)
 {
     auto& result = output.initialize(role.num_objects(), *workspace.records, *workspace.denotations);
@@ -761,9 +761,9 @@ inline void initialize_set(RestrictionTag,
 inline void update_set(RestrictionTag,
                        DenotationState<RoleTag>& output,
                        DenotationBuilderView<RoleTag> role,
-                       const DenotationDelta<RoleTag>& role_delta,
+                       const features::incremental::Delta<RoleTag>& role_delta,
                        DenotationBuilderView<ConceptTag> concept_,
-                       const DenotationDelta<ConceptTag>& concept_delta,
+                       const features::incremental::Delta<ConceptTag>& concept_delta,
                        SetOperationWorkspace& workspace)
 {
     output.clear_delta();
@@ -781,9 +781,9 @@ template<BaseConceptConstructorTag Tag>
 void initialize_set(Tag,
                     DenotationState<ConceptTag>& output,
                     DenotationBuilderView<RoleTag> role,
-                    const DenotationDelta<RoleTag>&,
+                    const features::incremental::Delta<RoleTag>&,
                     DenotationBuilderView<ConceptTag> concept_,
-                    const DenotationDelta<ConceptTag>&,
+                    const features::incremental::Delta<ConceptTag>&,
                     SetOperationWorkspace& workspace)
 {
     auto& result = output.initialize(role.num_objects(), *workspace.records, *workspace.denotations);
@@ -795,9 +795,9 @@ template<BaseConceptConstructorTag Tag>
 void update_set(Tag,
                 DenotationState<ConceptTag>& output,
                 DenotationBuilderView<RoleTag> role,
-                const DenotationDelta<RoleTag>& role_delta,
+                const features::incremental::Delta<RoleTag>& role_delta,
                 DenotationBuilderView<ConceptTag> concept_,
-                const DenotationDelta<ConceptTag>& concept_delta,
+                const features::incremental::Delta<ConceptTag>& concept_delta,
                 SetOperationWorkspace& workspace)
 {
     output.clear_delta();
@@ -815,7 +815,7 @@ template<BaseConceptConstructorTag Tag>
 void initialize_set(Tag,
                     DenotationState<ConceptTag>& output,
                     DenotationBuilderView<RoleTag> role,
-                    const DenotationDelta<RoleTag>&,
+                    const features::incremental::Delta<RoleTag>&,
                     ygg::uint_t threshold,
                     SetOperationWorkspace& workspace)
 {
@@ -828,7 +828,7 @@ template<BaseConceptConstructorTag Tag>
 void update_set(Tag,
                 DenotationState<ConceptTag>& output,
                 DenotationBuilderView<RoleTag> role,
-                const DenotationDelta<RoleTag>& delta,
+                const features::incremental::Delta<RoleTag>& delta,
                 ygg::uint_t threshold,
                 SetOperationWorkspace& workspace)
 {
@@ -846,9 +846,9 @@ template<BaseConceptConstructorTag Tag>
 void initialize_set(Tag,
                     DenotationState<ConceptTag>& output,
                     DenotationBuilderView<RoleTag> role,
-                    const DenotationDelta<RoleTag>&,
+                    const features::incremental::Delta<RoleTag>&,
                     DenotationBuilderView<ConceptTag> concept_,
-                    const DenotationDelta<ConceptTag>&,
+                    const features::incremental::Delta<ConceptTag>&,
                     ygg::uint_t threshold,
                     SetOperationWorkspace& workspace)
 {
@@ -861,9 +861,9 @@ template<BaseConceptConstructorTag Tag>
 void update_set(Tag,
                 DenotationState<ConceptTag>& output,
                 DenotationBuilderView<RoleTag> role,
-                const DenotationDelta<RoleTag>& role_delta,
+                const features::incremental::Delta<RoleTag>& role_delta,
                 DenotationBuilderView<ConceptTag> concept_,
-                const DenotationDelta<ConceptTag>& concept_delta,
+                const features::incremental::Delta<ConceptTag>& concept_delta,
                 ygg::uint_t threshold,
                 SetOperationWorkspace& workspace)
 {
@@ -883,9 +883,9 @@ template<BaseConceptConstructorTag Tag>
 void initialize_set(Tag,
                     DenotationState<ConceptTag>& output,
                     DenotationBuilderView<RoleTag> lhs,
-                    const DenotationDelta<RoleTag>&,
+                    const features::incremental::Delta<RoleTag>&,
                     DenotationBuilderView<RoleTag> rhs,
-                    const DenotationDelta<RoleTag>&,
+                    const features::incremental::Delta<RoleTag>&,
                     SetOperationWorkspace& workspace)
 {
     auto& result = output.initialize(lhs.num_objects(), *workspace.records, *workspace.denotations);
@@ -897,9 +897,9 @@ template<BaseConceptConstructorTag Tag>
 void update_set(Tag,
                 DenotationState<ConceptTag>& output,
                 DenotationBuilderView<RoleTag> lhs,
-                const DenotationDelta<RoleTag>& lhs_delta,
+                const features::incremental::Delta<RoleTag>& lhs_delta,
                 DenotationBuilderView<RoleTag> rhs,
-                const DenotationDelta<RoleTag>& rhs_delta,
+                const features::incremental::Delta<RoleTag>& rhs_delta,
                 SetOperationWorkspace& workspace)
 {
     output.clear_delta();
@@ -920,7 +920,7 @@ template<typename Objects>
 void initialize_set(RoleFillersTag,
                     DenotationState<ConceptTag>& output,
                     DenotationBuilderView<RoleTag> role,
-                    const DenotationDelta<RoleTag>&,
+                    const features::incremental::Delta<RoleTag>&,
                     const Objects& fillers,
                     SetOperationWorkspace& workspace)
 {
@@ -936,7 +936,7 @@ template<typename Objects>
 void update_set(RoleFillersTag,
                 DenotationState<ConceptTag>& output,
                 DenotationBuilderView<RoleTag> role,
-                const DenotationDelta<RoleTag>& delta,
+                const features::incremental::Delta<RoleTag>& delta,
                 const Objects& fillers,
                 SetOperationWorkspace& workspace)
 {
@@ -953,9 +953,9 @@ void update_set(RoleFillersTag,
 inline void initialize_set(CompositionTag,
                            DenotationState<RoleTag>& output,
                            DenotationBuilderView<RoleTag> lhs,
-                           const DenotationDelta<RoleTag>&,
+                           const features::incremental::Delta<RoleTag>&,
                            DenotationBuilderView<RoleTag> rhs,
-                           const DenotationDelta<RoleTag>&,
+                           const features::incremental::Delta<RoleTag>&,
                            SetOperationWorkspace& workspace)
 {
     auto& result = output.initialize(lhs.num_objects(), *workspace.records, *workspace.denotations);
@@ -966,9 +966,9 @@ inline void initialize_set(CompositionTag,
 inline void update_set(CompositionTag,
                        DenotationState<RoleTag>& output,
                        DenotationBuilderView<RoleTag> lhs,
-                       const DenotationDelta<RoleTag>& lhs_delta,
+                       const features::incremental::Delta<RoleTag>& lhs_delta,
                        DenotationBuilderView<RoleTag> rhs,
-                       const DenotationDelta<RoleTag>& rhs_delta,
+                       const features::incremental::Delta<RoleTag>& rhs_delta,
                        SetOperationWorkspace& workspace)
 {
     output.clear_delta();
@@ -987,7 +987,7 @@ template<BaseRoleConstructorTag Tag>
 void initialize_set(Tag,
                     DenotationState<RoleTag>& output,
                     DenotationBuilderView<RoleTag> role,
-                    const DenotationDelta<RoleTag>&,
+                    const features::incremental::Delta<RoleTag>&,
                     SetOperationWorkspace& workspace)
 {
     auto& result = output.initialize(role.num_objects(), *workspace.records, *workspace.denotations);
@@ -999,7 +999,7 @@ template<BaseRoleConstructorTag Tag>
 void update_set(Tag,
                 DenotationState<RoleTag>& output,
                 DenotationBuilderView<RoleTag> role,
-                const DenotationDelta<RoleTag>& delta,
+                const features::incremental::Delta<RoleTag>& delta,
                 SetOperationWorkspace& workspace)
 {
     output.clear_delta();
@@ -1032,7 +1032,7 @@ struct FillersEvaluator
     void initialize(EvaluationGraph<Kind>& graph, Context&)
     { initialize_set(RoleFillersTag {}, value, graph.result(role), graph.change(role), expression.objects(), graph.set_workspace()); }
 
-    bool update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::relational::Workspace&)
+    bool update(EvaluationGraph<Kind>& graph, const StateDelta&, runir::kr::relational::Workspace&)
     {
         update_set(RoleFillersTag {}, value, graph.result(role), graph.change(role), expression.objects(), graph.set_workspace());
         return true;
@@ -1057,7 +1057,7 @@ struct NumberRestrictionEvaluator
     void initialize(EvaluationGraph<Kind>& graph, Context&)
     { initialize_set(Tag {}, value, graph.result(role), graph.change(role), threshold, graph.set_workspace()); }
 
-    bool update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::relational::Workspace&)
+    bool update(EvaluationGraph<Kind>& graph, const StateDelta&, runir::kr::relational::Workspace&)
     {
         update_set(Tag {}, value, graph.result(role), graph.change(role), threshold, graph.set_workspace());
         return true;
@@ -1092,7 +1092,7 @@ struct QualifiedNumberRestrictionEvaluator
                        graph.set_workspace());
     }
 
-    bool update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::relational::Workspace&)
+    bool update(EvaluationGraph<Kind>& graph, const StateDelta&, runir::kr::relational::Workspace&)
     {
         update_set(Tag {}, value, graph.result(role), graph.change(role), graph.result(qualifier), graph.change(qualifier), threshold, graph.set_workspace());
         return true;
@@ -1121,7 +1121,7 @@ struct UnarySetEvaluator
     void initialize(EvaluationGraph<Kind>& graph, Context&)
     { initialize_set(Tag {}, value, graph.result(child), graph.change(child), graph.set_workspace()); }
 
-    bool update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::relational::Workspace&)
+    bool update(EvaluationGraph<Kind>& graph, const StateDelta&, runir::kr::relational::Workspace&)
     {
         update_set(Tag {}, value, graph.result(child), graph.change(child), graph.set_workspace());
         return true;
@@ -1141,7 +1141,7 @@ struct BinarySetEvaluator
     void initialize(EvaluationGraph<Kind>& graph, Context&)
     { initialize_set(Tag {}, value, graph.result(lhs), graph.change(lhs), graph.result(rhs), graph.change(rhs), graph.set_workspace()); }
 
-    bool update(EvaluationGraph<Kind>& graph, const Delta&, runir::kr::relational::Workspace&)
+    bool update(EvaluationGraph<Kind>& graph, const StateDelta&, runir::kr::relational::Workspace&)
     {
         update_set(Tag {}, value, graph.result(lhs), graph.change(lhs), graph.result(rhs), graph.change(rhs), graph.set_workspace());
         return true;
@@ -1172,7 +1172,7 @@ struct StaticEvaluator
         }
     }
 
-    bool update(EvaluationGraph<Kind>&, const Delta&, runir::kr::relational::Workspace&) { return true; }
+    bool update(EvaluationGraph<Kind>&, const StateDelta&, runir::kr::relational::Workspace&) { return true; }
 };
 
 }  // namespace runir::kr::description_logic::semantics::incremental::detail
@@ -1193,7 +1193,7 @@ public:
     template<StateEvaluationContextConcept<Kind> Context>
     void initialize(EvaluationGraph<Kind>& graph, Context& context);
     /// Whether it could be brought up to date from the delta (else it is initialized).
-    bool update(EvaluationGraph<Kind>& graph, const Delta& delta, runir::kr::relational::Workspace& workspace);
+    bool update(EvaluationGraph<Kind>& graph, const StateDelta& delta, runir::kr::relational::Workspace& workspace);
 
     [[nodiscard]] std::span<const ygg::uint_t> get_dependencies() const noexcept { return m_dependencies; }
 
@@ -1304,7 +1304,7 @@ void FeatureNode<Kind, Category>::initialize(EvaluationGraph<Kind>& graph, Conte
 }
 
 template<tyr::TaskKind Kind, CategoryTag Category>
-bool FeatureNode<Kind, Category>::update(EvaluationGraph<Kind>& graph, const Delta& delta, runir::kr::relational::Workspace& workspace)
+bool FeatureNode<Kind, Category>::update(EvaluationGraph<Kind>& graph, const StateDelta& delta, runir::kr::relational::Workspace& workspace)
 {
     return std::visit(
         [&](auto& evaluator)

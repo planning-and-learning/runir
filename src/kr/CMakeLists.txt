@@ -17,7 +17,7 @@ add_library(kr SHARED
     relational/semantics/bound/union_normal_form.cpp
     datalog/semantics/aggregate.cpp
     datalog/syntax/construction.cpp
-    datalog/semantics/evaluator.cpp
+    datalog/semantics/incremental/evaluator.cpp
     datalog/syntax/formatter.cpp
     datalog/semantics/goal_search.cpp
     datalog/semantics/plain.cpp

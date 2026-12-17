@@ -1,8 +1,8 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#ifndef RUNIR_KR_DATALOG_SEMANTICS_EVALUATOR_HPP_
-#define RUNIR_KR_DATALOG_SEMANTICS_EVALUATOR_HPP_
+#ifndef RUNIR_KR_DATALOG_SEMANTICS_INCREMENTAL_EVALUATOR_HPP_
+#define RUNIR_KR_DATALOG_SEMANTICS_INCREMENTAL_EVALUATOR_HPP_
 
 #include "runir/kr/datalog/syntax/repository.hpp"
 #include "runir/kr/relational/semantics/incremental/delta.hpp"
@@ -16,7 +16,7 @@
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 
-namespace runir::kr::datalog
+namespace runir::kr::datalog::incremental
 {
 /// Evaluates a program rule by rule over indexed relations, without intermediate relations: each rule is an index
 /// nested-loop join compiled once per literal that reads a change (semi-naive evaluation, counting, DRed). Atoms that
@@ -98,7 +98,7 @@ public:
     [[nodiscard]] bool reads(size_t slot) const;
     /// Evaluates the requested relations of a program; static slots hold the same rows in every call. Its results are
     /// drawn from `scratch`, which must outlive it.
-    Evaluator(ygg::FreeScratchRelations& scratch, ProgramView program, std::span<const RelationView> outputs, std::span<const size_t> static_slots = {});
+    Evaluator(ygg::FreeScratchRelations& scratch, ProgramView program, std::span<const RelationSymbolView> outputs, std::span<const size_t> static_slots = {});
     ~Evaluator();
     Evaluator(const Evaluator&) = delete;
     Evaluator& operator=(const Evaluator&) = delete;
@@ -142,9 +142,9 @@ public:
 
     [[nodiscard]] ygg::FreeRelationBuilderView result(size_t output = 0) const;
     /// The last update's exact change of an output.
-    [[nodiscard]] const relational::incremental::Delta& delta(size_t output = 0) const;
+    [[nodiscard]] const features::incremental::Delta<features::RelationTag>& delta(size_t output = 0) const;
     [[nodiscard]] size_t memory_usage() const;
 };
-}  // namespace runir::kr::datalog
+}  // namespace runir::kr::datalog::incremental
 
 #endif

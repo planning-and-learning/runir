@@ -53,7 +53,7 @@ void require_bound(const Atoms& atoms, std::span<const Comparison> comparisons, 
 }
 }  // namespace
 
-void prepare_for_insert(const Repository&, urd::data<Relation>& data)
+void prepare_for_insert(const Repository&, urd::data<RelationSymbol>& data)
 {
     if (data.weighted && (data.input || data.arity == 0))
         throw std::invalid_argument("Datalog: a weighted relation is derived and has a weight column.");

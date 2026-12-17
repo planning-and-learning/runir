@@ -70,12 +70,12 @@ void bind_distance(nb::module_& m)
         .def(nb::init<const urd::data<DistancePlan>&>(), nb::arg("plan"))
         .def("memory_usage", &DistanceWorkspace::memory_usage);
 
-    nb::class_<incremental::Delta>(m, "RelationDelta", "Read-only added and removed rows from the last evaluator update. The next update replaces them.")
+    nb::class_<runir::kr::features::incremental::Delta<runir::kr::features::RelationTag>>(m, "RelationDelta", "Read-only added and removed rows from the last evaluator update. The next update replaces them.")
         .def_prop_ro(
             "added",
-            [](const incremental::Delta& delta) { return delta.change().first; },
+            [](const runir::kr::features::incremental::Delta<runir::kr::features::RelationTag>& delta) { return delta.change().first; },
             nb::keep_alive<0, 1>())
-        .def_prop_ro("removed", [](const incremental::Delta& delta) { return delta.change().second; }, nb::keep_alive<0, 1>());
+        .def_prop_ro("removed", [](const runir::kr::features::incremental::Delta<runir::kr::features::RelationTag>& delta) { return delta.change().second; }, nb::keep_alive<0, 1>());
 
     auto evaluator =
         nb::class_<incremental::DistanceEvaluator>(m,
@@ -94,7 +94,7 @@ void bind_distance(nb::module_& m)
             "A view of the result builder; the next initialize or update invalidates it.")
         .def(
             "delta",
-            [](const incremental::DistanceEvaluator& self) -> const incremental::Delta& { return self.delta(); },
+            [](const incremental::DistanceEvaluator& self) -> const runir::kr::features::incremental::Delta<runir::kr::features::RelationTag>& { return self.delta(); },
             nb::rv_policy::reference_internal)
         .def("memory_usage", &incremental::DistanceEvaluator::memory_usage);
 

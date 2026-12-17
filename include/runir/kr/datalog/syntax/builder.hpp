@@ -14,11 +14,11 @@
 
 namespace urd
 {
-/// The builder of Relation: its record's members, each the counterpart of its record's.
+/// The builder of RelationSymbol: its record's members, each the counterpart of its record's.
 template<typename C>
-struct builder<runir::kr::datalog::Relation, C>
+struct builder<runir::kr::datalog::RelationSymbol, C>
 {
-    urd::key<runir::kr::datalog::Relation> index;
+    urd::key<runir::kr::datalog::RelationSymbol> index;
     size_t id {};
     size_t arity {};
     bool input {};
@@ -42,7 +42,7 @@ template<typename C>
 struct builder<runir::kr::datalog::Atom, C>
 {
     urd::key<runir::kr::datalog::Atom> index;
-    urd::child<runir::kr::datalog::Relation, C> relation;
+    urd::child<runir::kr::datalog::RelationSymbol, C> relation;
     urd::Store<urd::sequence<runir::kr::datalog::Term>> terms;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"relation", &builder::relation>, urd::field<"terms", &builder::terms>> {}; }

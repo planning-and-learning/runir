@@ -34,7 +34,7 @@ class SemijoinEvaluator
     detail::RowsByKey m_left_index;
     detail::RowsByKey m_right_index;
     urd::handle<ygg::FreeScratchRelation> m_result;
-    Delta m_delta;
+    features::incremental::Delta<features::RelationTag> m_delta;
     bool m_initialized = false;
 
     /// Whether a row of L, by its values, has a match in the current R on the plan's keys.
@@ -188,13 +188,13 @@ public:
 
     [[nodiscard]] ygg::FreeRelationBuilderView result() const&& = delete;
 
-    [[nodiscard]] const Delta& delta() const&
+    [[nodiscard]] const features::incremental::Delta<features::RelationTag>& delta() const&
     {
         detail::require_initialized(m_initialized);
         return m_delta;
     }
 
-    [[nodiscard]] const Delta& delta() const&& = delete;
+    [[nodiscard]] const features::incremental::Delta<features::RelationTag>& delta() const&& = delete;
 
     [[nodiscard]] size_t memory_usage() const
     {

@@ -79,7 +79,7 @@ class JoinEvaluator
     detail::RowsByKey m_left_index;
     detail::RowsByKey m_right_index;
     urd::handle<ygg::FreeScratchRelation> m_result;
-    Delta m_delta;
+    features::incremental::Delta<features::RelationTag> m_delta;
     bool m_initialized = false;
 
     template<ygg::RelationViewConcept<ygg::Schema> L, ygg::RelationViewConcept<ygg::Schema> R>
@@ -109,8 +109,8 @@ public:
 
     [[nodiscard]] ygg::FreeRelationBuilderView result() const&;
     [[nodiscard]] ygg::FreeRelationBuilderView result() const&& = delete;
-    [[nodiscard]] const Delta& delta() const&;
-    [[nodiscard]] const Delta& delta() const&& = delete;
+    [[nodiscard]] const features::incremental::Delta<features::RelationTag>& delta() const&;
+    [[nodiscard]] const features::incremental::Delta<features::RelationTag>& delta() const&& = delete;
 
     /// Retained inputs, result, delta and indexes; excludes plan and caller workspace.
     [[nodiscard]] size_t memory_usage() const;

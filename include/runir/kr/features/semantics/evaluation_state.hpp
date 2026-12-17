@@ -74,13 +74,13 @@ public:
     }
 };
 
-/// A Boolean or numerical feature's value in the state of its stamp, interned, and whether it changed.
+/// A Boolean or numerical feature's value in the state of its stamp, interned, and its delta.
 template<typename Category>
 struct ScalarSlot
 {
     Stamp stamp;
     urd::index<runir::kr::description_logic::semantics::Denotation<Category>> value {};
-    bool changed = false;  ///< Whether its value differs from the previous state's (where its stamp is exact).
+    incremental::Delta<Category> delta;  ///< Whether its value differs from the previous state's (where its stamp is exact).
 };
 
 /// A state with the Boolean and numerical features of a language (`Concrete`, its ConcreteFeature) evaluated in it, by
@@ -107,7 +107,7 @@ public:
         auto result = builder.template builder<runir::kr::description_logic::semantics::Denotation<Category>>(compute());
         const auto value = repository.insert(*result, builder.records()).first.index();
         const auto exact = consecutive(slot.stamp);
-        slot.changed = exact && value != slot.value;
+        slot.delta.changed = exact && value != slot.value;
         slot.value = value;
         EvaluationState::enter(slot.stamp, exact);
         return slot;
@@ -119,13 +119,13 @@ template<typename Category>
 Value<Category> value(const ScalarSlot<Category>& slot, const runir::kr::description_logic::semantics::DenotationRepository& repository)
 { return repository.view(slot.value); }
 
-/// A feature's change from its slot: whether its value changed, where that is known.
+/// A feature's change from its slot, where that is known.
 template<typename Category>
 std::optional<Change<Category>> change(const ScalarSlot<Category>& slot)
 {
     if (!slot.stamp.exact)
         return std::nullopt;
-    return slot.changed;
+    return slot.delta;
 }
 
 /// The states of a language's three kinds of context, each shared with the contexts made over it.

@@ -228,7 +228,7 @@ added and removed rows, in the same typed schemas and rows:
 - Semijoin and antijoin re-examine only the changed left rows and the left rows sharing a key with a changed right row.
 
 Every evaluator takes the layer first, and its ``update`` takes one change per input: an ``(added, removed)`` pair
-read with ``std::get``, such as ``Delta::change()`` or ``std::tie(added, removed)`` of views
+read with ``std::get``, such as ``features::incremental::Delta<features::RelationTag>::change()`` or ``std::tie(added, removed)`` of views
 (``incremental::RelationChange`` states the requirement). Results are ``RelationBuilderView``\ s. See
 :doc:`incremental-relations`.
 
@@ -333,16 +333,16 @@ Incremental distance
 
    incremental::DistanceEvaluator evaluator(repository, plan);
    evaluator.initialize(sources, edges, targets);
-   incremental::Delta source_change(repository, sources.columns());
-   incremental::Delta edge_change(repository, edges.columns());
-   incremental::Delta target_change(repository, targets.columns());
+   features::incremental::Delta<features::RelationTag> source_change(repository, sources.columns());
+   features::incremental::Delta<features::RelationTag> edge_change(repository, edges.columns());
+   features::incremental::Delta<features::RelationTag> target_change(repository, targets.columns());
    edge_change.removed.insert(std::array{encode_value(uint_t(7)), encode_value(uint_t(9))});
    evaluator.update(source_change.change(), edge_change.change(), target_change.change());
    assert(evaluator.result().empty());
    assert(evaluator.delta().removed.contains(
        std::array{encode_value(uint_t(4)), encode_value(uint_t(9)), encode_value(uint_t(2))}));
 
-The evaluator owns the graph, the source and target membership, the distances, the output and the last ``Delta``;
+The evaluator owns the graph, the source and target membership, the distances, the output and the last delta;
 inputs are borrowed only during a call.
 
 - **Changes** must be actual set changes with disjoint additions and removals, in each input's original schema. Pass
@@ -699,7 +699,7 @@ evaluator over relations of object columns, with aggregates and weighted relatio
 Evaluation
 ~~~~~~~~~~
 
-``Evaluator(scratch, program, outputs, static_slots)`` (``evaluator.hpp``) evaluates the requested relations rule by
+``Evaluator(scratch, program, outputs, static_slots)`` (``datalog/semantics/incremental/evaluator.hpp``) evaluates the requested relations rule by
 rule over indexed relations, without intermediate relations. Its inputs are relation views of ``uint_t`` columns, one
 per input slot; its results (``result(i)``, columns labeled 0, …, arity − 1) are scratch relations drawn from
 ``scratch``, and ``delta(i)`` is an output's exact change by the last update.
@@ -784,7 +784,7 @@ includes the probe that the targets do not bind, by criteria 1 and 2.
 The tests ``runir_kr_datalog_datalog`` check both programs against naive evaluation under updates, and the must-pass
 program against breadth-first searches as well.
 
-Python exposes the records as ``DatalogRelationData``, ``DatalogAtomData``, ``DatalogAggregateData``,
+Python exposes the records as ``DatalogRelationSymbolData``, ``DatalogAtomData``, ``DatalogAggregateData``,
 ``DatalogRuleData``, ``DatalogProgramData`` (built through their empty ``__init__`` and their fields, interned by
 ``Repository().insert``) and the evaluator as ``DatalogEvaluator(scratch, program, outputs, static_slots=[])``,
 with ``evaluate``, ``initialize`` and ``update`` as above.

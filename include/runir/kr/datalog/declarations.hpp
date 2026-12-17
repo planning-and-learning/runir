@@ -27,9 +27,9 @@
 namespace runir::kr::datalog
 {
 /// An input relation (an input slot of the evaluator) or a derived relation (the heads of rules).
-struct Relation
+struct RelationSymbol
 {
-    static constexpr std::string_view name = "DatalogRelation";
+    static constexpr std::string_view name = "DatalogRelationSymbol";
     using storage = urd::interned;
 };
 
@@ -71,7 +71,7 @@ struct Input
 };
 }
 
-using RepositoryTypes = boost::mp11::mp_list<Relation, Atom, Aggregate, Rule, Program, inputs::Input>;
+using RepositoryTypes = boost::mp11::mp_list<RelationSymbol, Atom, Aggregate, Rule, Program, inputs::Input>;
 
 class Repository;
 

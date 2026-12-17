@@ -6,7 +6,7 @@
 
 #include "runir/kr/datalog/outputs/declarations.hpp"
 #include "runir/kr/datalog/outputs/syntax/feature_view.hpp"
-#include "runir/kr/datalog/semantics/evaluator.hpp"
+#include "runir/kr/datalog/semantics/incremental/evaluator.hpp"
 #include "runir/kr/description_logic/semantics/denotation_repository.hpp"
 #include "runir/kr/description_logic/semantics/evaluation_detail.hpp"
 #include "runir/kr/features/declarations.hpp"
@@ -46,7 +46,7 @@ using ProgramView = urd::index_view<Program, runir::kr::features::Repository>;
 /// A program's evaluator in one kind of context (a source's, a target's, a call's).
 struct ProgramState
 {
-    runir::kr::datalog::Evaluator evaluator;
+    runir::kr::datalog::incremental::Evaluator evaluator;
     runir::kr::features::Stamp stamp;  ///< Its outputs' deltas are exact where the stamp's is.
 };
 
@@ -71,13 +71,13 @@ public:
     {
         if (m_programs.contains(program.index()))
             return;
-        auto outputs = urd::Store<urd::sequence<runir::kr::datalog::RelationView>> {};
+        auto outputs = urd::Store<urd::sequence<runir::kr::datalog::RelationSymbolView>> {};
         for (const auto output : program.outputs())
             outputs.push_back(output);
         auto static_slots = urd::Store<urd::sequence<std::size_t>> {};
         for (const auto slot : program.static_slots())
             static_slots.push_back(slot);
-        m_programs.try_emplace(program.index(), ProgramState { runir::kr::datalog::Evaluator(scratch, program.program(), outputs, static_slots), {} });
+        m_programs.try_emplace(program.index(), ProgramState { runir::kr::datalog::incremental::Evaluator(scratch, program.program(), outputs, static_slots), {} });
     }
 
     /// A program evaluated into the current state, once, from the values bound to its input slots' inputs. In Delta

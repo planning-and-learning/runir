@@ -26,7 +26,7 @@ ygg::FreeRelationBuilderView JoinEvaluator::result() const&
 
 namespace runir::kr::relational::incremental
 {
-const Delta& JoinEvaluator::delta() const&
+const features::incremental::Delta<features::RelationTag>& JoinEvaluator::delta() const&
 {
     detail::require_initialized(m_initialized);
     return m_delta;

@@ -5,7 +5,7 @@
 #include "pyrunir/kr/description_logic/conversions.hpp"
 #include "pyrunir/module.hpp"
 #include "runir/kr/datalog/syntax/construction.hpp"
-#include "runir/kr/datalog/semantics/evaluator.hpp"
+#include "runir/kr/datalog/semantics/incremental/evaluator.hpp"
 #include "runir/kr/relational/semantics/relation_view.hpp"
 #include "yggdrasil/formalism/free_relations.hpp"
 #include "yggdrasil/python/bindings.hpp"
@@ -29,13 +29,13 @@ template<typename T>
 using Sequence = urd::Store<urd::sequence<T>>;
 
 template<typename Input>
-void bind_inputs(nb::class_<datalog::Evaluator>& cls)
+void bind_inputs(nb::class_<datalog::incremental::Evaluator>& cls)
 {
     using Inputs = Sequence<Input>;
     using Changes = Sequence<std::pair<Input, Input>>;
-    cls.def("evaluate", &datalog::Evaluator::template evaluate<Inputs>, nb::arg("inputs"))
-        .def("initialize", &datalog::Evaluator::template initialize<Inputs>, nb::arg("inputs"))
-        .def("update", &datalog::Evaluator::template update<Changes>, nb::arg("changes"), "One exact (added, removed) pair per input slot.");
+    cls.def("evaluate", &datalog::incremental::Evaluator::template evaluate<Inputs>, nb::arg("inputs"))
+        .def("initialize", &datalog::incremental::Evaluator::template initialize<Inputs>, nb::arg("inputs"))
+        .def("update", &datalog::incremental::Evaluator::template update<Changes>, nb::arg("changes"), "One exact (added, removed) pair per input slot.");
 }
 
 }  // namespace
@@ -95,12 +95,12 @@ void bind_module_definitions(nb::module_& m)
         });
 
     {
-        using E = datalog::Evaluator;
+        using E = datalog::incremental::Evaluator;
         auto cls = nb::class_<E>(m,
                                  "DatalogEvaluator",
                                  "Evaluate a program's relations rule by rule (semi-naive), and maintain them under input changes (counting, "
                                  "Delete and Rederive). Its results are drawn from the scratch relations. Static input slots are read once.");
-        cls.def(nb::init<ygg::FreeScratchRelations&, datalog::ProgramView, std::span<const datalog::RelationView>, std::span<const size_t>>(),
+        cls.def(nb::init<ygg::FreeScratchRelations&, datalog::ProgramView, std::span<const datalog::RelationSymbolView>, std::span<const size_t>>(),
                 "scratch"_a,
                 "program"_a,
                 "outputs"_a,

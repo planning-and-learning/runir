@@ -12,7 +12,7 @@
 namespace runir::kr::description_logic::semantics::incremental
 {
 
-struct Delta;
+struct StateDelta;
 
 /// Identifies a prepared result in its owning evaluation graph.
 template<CategoryTag Category>

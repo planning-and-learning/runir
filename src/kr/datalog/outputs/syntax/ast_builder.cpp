@@ -17,7 +17,7 @@
 #include <concepts>
 #include <memory>
 #include <runir/kr/datalog/syntax/construction.hpp>
-#include <runir/kr/datalog/semantics/evaluator.hpp>
+#include <runir/kr/datalog/semantics/incremental/evaluator.hpp>
 #include <stdexcept>
 #include <string_view>
 #include <urd/repr/sequences/flat_sequence.hpp>
@@ -56,7 +56,7 @@ public:
     {
         for (const auto& [name, arity] : arities)
         {
-            auto data = std::make_unique<urd::data<ydl::Relation>>();
+            auto data = std::make_unique<urd::data<ydl::RelationSymbol>>();
             data->id = m_derived.size();
             data->arity = arity;
             data->name = name;
@@ -108,10 +108,10 @@ public:
         try
         {
             // Validates the stratification.
-            auto heads = urd::Store<urd::sequence<ydl::RelationView>>();
+            auto heads = urd::Store<urd::sequence<ydl::RelationSymbolView>>();
             for (const auto& [name, relation] : m_derived)
                 heads.push_back(datalog().view(relation));
-            [[maybe_unused]] const auto evaluator = ydl::Evaluator(scratch, view, heads);
+            [[maybe_unused]] const auto evaluator = ydl::incremental::Evaluator(scratch, view, heads);
         }
         catch (const std::invalid_argument& error)
         {
@@ -125,7 +125,7 @@ public:
             if (!read_heads.contains(name))
                 continue;
             const auto output = datalog().view(relation);
-            const auto evaluator = ydl::Evaluator(scratch, view, std::span(&output, 1));
+            const auto evaluator = ydl::incremental::Evaluator(scratch, view, std::span(&output, 1));
             auto data = runir::kr::policy::checkout<runir::kr::datalog::outputs::Program>(builder);
             data->program = view.index().value;
             for (size_t slot = 0; slot < m_inputs.size(); ++slot)
@@ -150,7 +150,7 @@ public:
         return programs;
     }
 
-    [[nodiscard]] urd::index<ydl::Relation> derived(const std::string& name) const { return m_derived.at(name); }
+    [[nodiscard]] urd::index<ydl::RelationSymbol> derived(const std::string& name) const { return m_derived.at(name); }
 
 private:
     tyr::formalism::DomainView m_domain;
@@ -158,9 +158,9 @@ private:
     runir::kr::features::Repository* m_repository;
     runir::kr::features::LanguageBuilders* m_builders;
     const ygg::diagnostics::DiagnosticContext* m_diagnostics;
-    urd::Store<urd::map<std::string, urd::index<ydl::Relation>>, urd::sorted> m_derived;
+    urd::Store<urd::map<std::string, urd::index<ydl::RelationSymbol>>, urd::sorted> m_derived;
     urd::Store<urd::sequence<urd::index<expression::Query<>>>> m_inputs;
-    urd::Store<urd::map<ygg::uint_t, urd::index<ydl::Relation>>, urd::sorted> m_input_relations;  ///< By input query index.
+    urd::Store<urd::map<ygg::uint_t, urd::index<ydl::RelationSymbol>>, urd::sorted> m_input_relations;  ///< By input query index.
     urd::Store<urd::map<std::string, ygg::uint_t>, urd::sorted> m_variables;
     urd::Store<urd::sequence<urd::index<ydl::Rule>>> m_rules;
 
@@ -186,7 +186,7 @@ private:
         return ydl::Term::constant(runir::kr::features::require_object(m_domain, name, (*m_diagnostics)).index().value);
     }
 
-    ydl::AtomView atom(const runir::kr::features::ast::Identifier& name, const urd::Store<urd::sequence<runir::kr::features::ast::Identifier>>& terms, urd::index<ydl::Relation> relation)
+    ydl::AtomView atom(const runir::kr::features::ast::Identifier& name, const urd::Store<urd::sequence<runir::kr::features::ast::Identifier>>& terms, urd::index<ydl::RelationSymbol> relation)
     {
         auto data = std::make_unique<urd::data<ydl::Atom>>();
         data->relation = relation;
@@ -202,7 +202,7 @@ private:
         }
     }
 
-    urd::index<ydl::Relation> head_relation(const runir::kr::features::ast::Identifier& name)
+    urd::index<ydl::RelationSymbol> head_relation(const runir::kr::features::ast::Identifier& name)
     {
         const auto it = m_derived.find(name.text);
         if (it == m_derived.end())
@@ -224,11 +224,11 @@ private:
     { return relational::intern_query(data, expressions(), m_builders->relational).index(); }
 
     /// The input relation of an input query, a new input slot for a new query.
-    urd::index<ydl::Relation> input(urd::index<expression::Query<>> query, const std::string& name)
+    urd::index<ydl::RelationSymbol> input(urd::index<expression::Query<>> query, const std::string& name)
     {
         if (const auto it = m_input_relations.find(query.value); it != m_input_relations.end())
             return it->second;
-        auto data = std::make_unique<urd::data<ydl::Relation>>();
+        auto data = std::make_unique<urd::data<ydl::RelationSymbol>>();
         data->id = m_inputs.size();
         data->arity = expression::schema_of(expressions().view(query)).size();
         data->input = true;
@@ -241,7 +241,7 @@ private:
     }
 
     /// A predicate's atoms in the state, or in the goal's positive or negative literals.
-    urd::index<ydl::Relation> predicate(const runir::kr::features::ast::Identifier& name, size_t arity, bool goal, bool polarity = true)
+    urd::index<ydl::RelationSymbol> predicate(const runir::kr::features::ast::Identifier& name, size_t arity, bool goal, bool polarity = true)
     {
         const auto make = [&]<typename T>(T, auto predicate) -> urd::index<expression::Query<>>
         {
@@ -282,7 +282,7 @@ private:
     }
 
     /// The relation of a body atom: a head, a feature, a register or argument of the module, or a domain predicate.
-    urd::index<ydl::Relation> body_relation(const runir::kr::features::ast::Identifier& name, size_t arity)
+    urd::index<ydl::RelationSymbol> body_relation(const runir::kr::features::ast::Identifier& name, size_t arity)
     {
         if (const auto it = m_derived.find(name.text); it != m_derived.end())
             return it->second;

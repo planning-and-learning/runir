@@ -34,7 +34,7 @@ template<CategoryTag Category>
 
 template<tyr::TaskKind Kind>
 template<ConceptOrRoleTag Category>
-[[nodiscard]] const DenotationDelta<Category>& EvaluationGraph<Kind>::change(EvaluationIndex<Category> index) const
+[[nodiscard]] const features::incremental::Delta<Category>& EvaluationGraph<Kind>::change(EvaluationIndex<Category> index) const
 { return node(index).delta(); }
 
 template<tyr::TaskKind Kind>
@@ -86,7 +86,7 @@ EvaluationIndex<Category> EvaluationGraph<Kind>::prepare(ConstructorView<Categor
 
 template<tyr::TaskKind Kind>
 template<StateEvaluationContextConcept<Kind> Context>
-void IncrementalEvaluation<Kind>::demand(ygg::uint_t index, Context& context, const Delta* delta, runir::kr::relational::Workspace* workspace)
+void IncrementalEvaluation<Kind>::demand(ygg::uint_t index, Context& context, const StateDelta* delta, runir::kr::relational::Workspace* workspace)
 {
     if (m_nodes.at(index).epoch == m_epoch)
         return;

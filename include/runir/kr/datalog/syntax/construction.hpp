@@ -14,7 +14,7 @@
 namespace runir::kr::datalog
 {
 
-void prepare_for_insert(const Repository& repository, urd::data<Relation>& data);
+void prepare_for_insert(const Repository& repository, urd::data<RelationSymbol>& data);
 
 /// Requires as many terms as the relation's arity.
 void prepare_for_insert(const Repository& repository, urd::data<Atom>& data);

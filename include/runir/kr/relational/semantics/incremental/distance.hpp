@@ -70,7 +70,7 @@ class DistanceEvaluator
     urd::Store<urd::sequence<VertexSet::handle_type>> m_targets;
     urd::Store<urd::sequence<Flag, VertexSet::handle_type>> m_target_flags;
     urd::handle<ygg::FreeScratchRelation> m_result;
-    Delta m_delta;
+    features::incremental::Delta<features::RelationTag> m_delta;
     bool m_initialized = false;
 
     // One scratch area serves all source trees sequentially.
@@ -129,8 +129,8 @@ public:
 
     [[nodiscard]] ygg::FreeRelationBuilderView result() const&;
     [[nodiscard]] ygg::FreeRelationBuilderView result() const&& = delete;
-    [[nodiscard]] const Delta& delta() const&;
-    [[nodiscard]] const Delta& delta() const&& = delete;
+    [[nodiscard]] const features::incremental::Delta<features::RelationTag>& delta() const&;
+    [[nodiscard]] const features::incremental::Delta<features::RelationTag>& delta() const&& = delete;
     /// Retained storage, including inactive reusable source arrays; excludes the plan.
     [[nodiscard]] size_t memory_usage() const;
 };

@@ -3,7 +3,7 @@ Datalog programs in policies
 
 A module (``policy``) may define relations by stratified Datalog rules in a ``:datalog`` section, placed after
 ``:memory`` and before ``:features``. A feature reads a rule head, ``(:head r)``: Datalog is a feature language of its
-own, next to description logics and the indexicals. Rules are evaluated by ``runir::kr::datalog::Evaluator``
+own, next to description logics and the indexicals. Rules are evaluated by ``runir::kr::datalog::incremental::Evaluator``
 (:doc:`relational-algebra`, section *Datalog*).
 
 .. code:: text

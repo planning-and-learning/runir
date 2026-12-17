@@ -4,6 +4,8 @@
 #ifndef RUNIR_KR_RELATIONAL_SEMANTICS_INCREMENTAL_DELTA_HPP_
 #define RUNIR_KR_RELATIONAL_SEMANTICS_INCREMENTAL_DELTA_HPP_
 
+#include "runir/kr/features/categories.hpp"
+#include "runir/kr/features/semantics/incremental/delta.hpp"
 #include "runir/kr/relational/semantics/operations.hpp"
 
 #include <cassert>
@@ -15,19 +17,15 @@
 #include <tuple>
 #include <utility>
 
-namespace runir::kr::relational::incremental
+namespace runir::kr::features::incremental
 {
-namespace detail
-{
-template<typename Tag>
-struct NodeRules;
-}
 
 /// Actual set changes with one ordered schema. Added and removed rows are
 /// disjoint. The caller guarantees additions were absent and removals present.
 /// Exchanging the two inputs to update() reverses the change. Its relations are drawn from scratch relations, which
 /// must outlive it.
-struct Delta
+template<>
+struct Delta<RelationTag>
 {
     urd::handle<ygg::FreeScratchRelation> added;
     urd::handle<ygg::FreeScratchRelation> removed;
@@ -47,6 +45,16 @@ struct Delta
 
     [[nodiscard]] size_t memory_usage() const { return urd::memory_usage(added->relation) + urd::memory_usage(removed->relation); }
 };
+
+}  // namespace runir::kr::features::incremental
+
+namespace runir::kr::relational::incremental
+{
+namespace detail
+{
+template<typename Tag>
+struct NodeRules;
+}
 
 /// An actual set change of one input: disjoint (added, removed) relations, read with std::get.
 template<typename C>
@@ -85,7 +93,7 @@ void require_initialized(bool initialized);
 
 /// Inputs are borrowed during a call and must not be the evaluator's own result or delta.
 template<ygg::RelationViewConcept<ygg::Schema> V>
-void require_unaliased(const V& input, const ygg::FreeScratchRelation& result, const Delta& delta)
+void require_unaliased(const V& input, const ygg::FreeScratchRelation& result, const features::incremental::Delta<features::RelationTag>& delta)
 {
     if (reads(input, result) || reads(input, *delta.added) || reads(input, *delta.removed))
         throw std::invalid_argument("Incremental evaluation: input aliases the evaluator's result or delta.");
@@ -93,7 +101,7 @@ void require_unaliased(const V& input, const ygg::FreeScratchRelation& result, c
 
 /// A change of an input with the given columns is disjoint and borrows no evaluator storage.
 template<RelationChange C>
-void require_change(const C& change, std::span<const ygg::ColumnLayout> columns, const ygg::FreeScratchRelation& result, const Delta& delta)
+void require_change(const C& change, std::span<const ygg::ColumnLayout> columns, const ygg::FreeScratchRelation& result, const features::incremental::Delta<features::RelationTag>& delta)
 {
     const auto& [added, removed] = change;
     require_delta(added, removed, columns);
@@ -102,7 +110,7 @@ void require_change(const C& change, std::span<const ygg::ColumnLayout> columns,
 }
 
 /// Applies an exact delta of the result: removed rows are present, added rows absent.
-void apply_delta(const Delta& delta, ygg::FreeScratchRelation& result);
+void apply_delta(const features::incremental::Delta<features::RelationTag>& delta, ygg::FreeScratchRelation& result);
 }  // namespace detail
 
 }  // namespace runir::kr::relational::incremental

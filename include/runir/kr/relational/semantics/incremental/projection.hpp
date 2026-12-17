@@ -37,7 +37,7 @@ class ProjectionEvaluator
     /// The supporting input rows of each result row, by the slot of its record in the result's records (a dense index,
     /// stable while the result holds the row: its position shifts); its memory kept, as the evaluator is pooled.
     urd::Store<urd::map<Slot, size_t>, urd::dense, urd::retains> m_supports;
-    Delta m_delta;
+    features::incremental::Delta<features::RelationTag> m_delta;
     urd::Store<urd::sequence<Slot>> m_pending_removals;
     bool m_initialized = false;
 
@@ -76,8 +76,8 @@ public:
 
     [[nodiscard]] ygg::FreeRelationBuilderView result() const&;
     [[nodiscard]] ygg::FreeRelationBuilderView result() const&& = delete;
-    [[nodiscard]] const Delta& delta() const&;
-    [[nodiscard]] const Delta& delta() const&& = delete;
+    [[nodiscard]] const features::incremental::Delta<features::RelationTag>& delta() const&;
+    [[nodiscard]] const features::incremental::Delta<features::RelationTag>& delta() const&& = delete;
 
     /// Retained working storage; excludes the immutable plan and caller workspace.
     [[nodiscard]] size_t memory_usage() const;

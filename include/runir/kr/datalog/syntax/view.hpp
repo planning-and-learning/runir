@@ -13,7 +13,7 @@
 namespace urd
 {
 template<typename V>
-struct view_mixin<runir::kr::datalog::Relation, V>
+struct view_mixin<runir::kr::datalog::RelationSymbol, V>
 {
 private:
     [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
@@ -104,7 +104,7 @@ public:
 
 namespace runir::kr::datalog
 {
-using RelationView = urd::index_view<Relation, Repository>;
+using RelationSymbolView = urd::index_view<RelationSymbol, Repository>;
 using AtomView = urd::index_view<Atom, Repository>;
 using AggregateView = urd::index_view<Aggregate, Repository>;
 using RuleView = urd::index_view<Rule, Repository>;

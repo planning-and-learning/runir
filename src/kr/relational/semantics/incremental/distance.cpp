@@ -218,7 +218,7 @@ ygg::FreeRelationBuilderView DistanceEvaluator::result() const&
 
 namespace runir::kr::relational::incremental
 {
-const Delta& DistanceEvaluator::delta() const&
+const features::incremental::Delta<features::RelationTag>& DistanceEvaluator::delta() const&
 {
     detail::require_initialized(m_initialized);
     return m_delta;

@@ -6,7 +6,7 @@
 
 #include "runir/kr/description_logic/syntax/repository.hpp"
 #include "runir/kr/description_logic/semantics/incremental/declarations.hpp"
-#include "runir/kr/description_logic/semantics/incremental/denotation_delta.hpp"
+#include "runir/kr/description_logic/semantics/incremental/delta.hpp"
 #include "runir/kr/description_logic/semantics/incremental/evaluation_detail.hpp"
 #include "runir/kr/description_logic/semantics/state_evaluation_context.hpp"
 
@@ -101,7 +101,7 @@ public:
     template<CategoryTag Category>
     [[nodiscard]] DenotationBuilderView<Category> result(EvaluationIndex<Category> index) const;
     template<ConceptOrRoleTag Category>
-    [[nodiscard]] const DenotationDelta<Category>& change(EvaluationIndex<Category> index) const;
+    [[nodiscard]] const features::incremental::Delta<Category>& change(EvaluationIndex<Category> index) const;
     template<ConceptOrRoleTag Category>
     [[nodiscard]] size_t cardinality(EvaluationIndex<Category> index) const;
 
@@ -183,7 +183,7 @@ class IncrementalEvaluation
     }
 
     template<StateEvaluationContextConcept<Kind> Context>
-    StateEvaluation<Kind, Context> next(Context context, const Delta* delta, runir::kr::relational::Workspace* workspace)
+    StateEvaluation<Kind, Context> next(Context context, const StateDelta* delta, runir::kr::relational::Workspace* workspace)
     {
         ++m_epoch;
         m_transition = delta != nullptr;
@@ -191,7 +191,7 @@ class IncrementalEvaluation
     }
 
     template<StateEvaluationContextConcept<Kind> Context>
-    void demand(ygg::uint_t index, Context& context, const Delta* delta, runir::kr::relational::Workspace* workspace);
+    void demand(ygg::uint_t index, Context& context, const StateDelta* delta, runir::kr::relational::Workspace* workspace);
 
 public:
     IncrementalEvaluation(const tyr::planning::Task<Kind>& task, std::span<const EvaluationRoot> roots) : m_graph(task, roots), m_nodes(m_graph.node_count()) {}
@@ -219,7 +219,7 @@ public:
 
     /// Enters the state reached from the previous one by `delta`.
     template<StateEvaluationContextConcept<Kind> Context>
-    StateEvaluation<Kind, Context> enter(Context context, const Delta& delta, runir::kr::relational::Workspace& workspace)
+    StateEvaluation<Kind, Context> enter(Context context, const StateDelta& delta, runir::kr::relational::Workspace& workspace)
     {
         require_task(context);
         return next(std::move(context), &delta, &workspace);
@@ -228,7 +228,7 @@ public:
     /// Continues the current state, keeping what it evaluated. `delta` must be the one the state was entered by; it
     /// is ignored if the state was entered without one.
     template<StateEvaluationContextConcept<Kind> Context>
-    StateEvaluation<Kind, Context> resume(Context context, const Delta& delta, runir::kr::relational::Workspace& workspace)
+    StateEvaluation<Kind, Context> resume(Context context, const StateDelta& delta, runir::kr::relational::Workspace& workspace)
     {
         require_task(context);
         if (m_epoch == 0)
@@ -248,7 +248,7 @@ private:
 
     /// Changes of nodes updated from the transition into the current state.
     template<ConceptOrRoleTag Category>
-    [[nodiscard]] const DenotationDelta<Category>& delta(EvaluationIndex<Category> index) const
+    [[nodiscard]] const features::incremental::Delta<Category>& delta(EvaluationIndex<Category> index) const
     {
         require_exact(static_cast<ygg::uint_t>(index.value));
         return m_graph.change(index);
@@ -264,12 +264,12 @@ class StateEvaluation
     IncrementalEvaluation<Kind>* m_evaluation;
     uint64_t m_epoch;
     Context m_context;
-    const Delta* m_delta;  ///< The transition into the state, if known.
+    const StateDelta* m_delta;  ///< The transition into the state, if known.
     runir::kr::relational::Workspace* m_workspace;
 
     friend class IncrementalEvaluation<Kind>;
 
-    StateEvaluation(IncrementalEvaluation<Kind>& evaluation, Context context, const Delta* delta, runir::kr::relational::Workspace* workspace) :
+    StateEvaluation(IncrementalEvaluation<Kind>& evaluation, Context context, const StateDelta* delta, runir::kr::relational::Workspace* workspace) :
         m_evaluation(&evaluation),
         m_epoch(evaluation.m_epoch),
         m_context(std::move(context)),
@@ -303,7 +303,7 @@ public:
     { return current(static_cast<ygg::uint_t>(index.value)).size(index); }
 
     template<ConceptOrRoleTag Category>
-    const DenotationDelta<Category>& delta(EvaluationIndex<Category> index)
+    const features::incremental::Delta<Category>& delta(EvaluationIndex<Category> index)
     { return current(static_cast<ygg::uint_t>(index.value)).delta(index); }
 
     /// Whether a node, brought up to date, was updated from the transition into this state: its delta() exists only

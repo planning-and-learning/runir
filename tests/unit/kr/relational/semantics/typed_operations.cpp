@@ -38,7 +38,7 @@ void apply_changes(RelationBuilder& input, const C& delta, bool undo = false)
         input.insert(values_of(row));
 }
 
-void expect_delta(const kr::relational::incremental::Delta& actual, const RelationBuilder& before, const RelationBuilder& after)
+void expect_delta(const kr::features::incremental::Delta<kr::features::RelationTag>& actual, const RelationBuilder& before, const RelationBuilder& after)
 {
     RelationBuilder added(after.columns());
     RelationBuilder removed(before.columns());

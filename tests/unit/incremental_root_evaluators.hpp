@@ -62,7 +62,7 @@ public:
     /// it can be, otherwise initialized; its delta() / changed() throw std::logic_error in the latter case.
     template<kr::description_logic::semantics::StateEvaluationContextConcept<Kind> Context>
     RootState<Kind, Category, Context>
-    update(const Context& context, const kr::description_logic::semantics::incremental::Delta& delta, runir::kr::relational::Workspace& workspace)
+    update(const Context& context, const kr::description_logic::semantics::incremental::StateDelta& delta, runir::kr::relational::Workspace& workspace)
     { return evaluated(m_evaluation.enter(context, delta, workspace)); }
 };
 

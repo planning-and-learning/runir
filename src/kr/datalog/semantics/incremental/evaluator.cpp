@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "runir/kr/datalog/semantics/evaluator.hpp"
+#include "runir/kr/datalog/semantics/incremental/evaluator.hpp"
 
 #include "kr/datalog/semantics/executor.hpp"
 #include "kr/datalog/semantics/program.hpp"
@@ -11,7 +11,7 @@
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 
-namespace runir::kr::datalog
+namespace runir::kr::datalog::incremental
 {
 using namespace detail;
 
@@ -20,14 +20,14 @@ struct Evaluator::Impl
     CompiledProgram program;
     Executor executor;
     urd::Store<urd::sequence<urd::handle<ygg::FreeScratchRelation>>> results;
-    urd::Store<urd::sequence<relational::incremental::Delta>> deltas;
+    urd::Store<urd::sequence<features::incremental::Delta<features::RelationTag>>> deltas;
     bool ready = false;
     bool initialized = false;
     /// initialize() of an initialized evaluator: input rows are compared with the current ones (in `frontier`).
     bool rebinding = false;
     urd::Store<urd::sequence<ygg::Value>> values;  ///< The output row being encoded.
 
-    Impl(ygg::FreeScratchRelations& scratch, ProgramView view, std::span<const RelationView> outputs, std::span<const size_t> static_slots) :
+    Impl(ygg::FreeScratchRelations& scratch, ProgramView view, std::span<const RelationSymbolView> outputs, std::span<const size_t> static_slots) :
         program(translate(view, outputs, static_slots)),
         executor(program)
     {
@@ -130,7 +130,7 @@ struct Evaluator::Impl
     }
 };
 
-Evaluator::Evaluator(ygg::FreeScratchRelations& scratch, ProgramView program, std::span<const RelationView> outputs, std::span<const size_t> static_slots) :
+Evaluator::Evaluator(ygg::FreeScratchRelations& scratch, ProgramView program, std::span<const RelationSymbolView> outputs, std::span<const size_t> static_slots) :
     m_impl(std::make_unique<Impl>(scratch, program, outputs, static_slots))
 {
 }
@@ -235,7 +235,7 @@ ygg::FreeRelationBuilderView Evaluator::result(size_t output) const
     return m_impl->results.at(output)->view();
 }
 
-const relational::incremental::Delta& Evaluator::delta(size_t output) const
+const features::incremental::Delta<features::RelationTag>& Evaluator::delta(size_t output) const
 {
     if (!m_impl->ready)
         throw std::logic_error("Datalog evaluator: evaluate before reading results.");
@@ -253,4 +253,4 @@ size_t Evaluator::memory_usage() const
         result += urd::memory_usage(output->relation);
     return result;
 }
-}  // namespace runir::kr::datalog
+}  // namespace runir::kr::datalog::incremental

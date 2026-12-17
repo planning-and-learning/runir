@@ -28,7 +28,7 @@ public:
 
     [[nodiscard]] urd::Store<urd::sequence<AggregateTable>>& aggregates() noexcept { return m_aggregates; }
 
-    size_t table_of(RelationView relation)
+    size_t table_of(RelationSymbolView relation)
     {
         auto& map = relation.input() ? m_input_tables : m_derived_tables;
         const auto key = relation.input() ? relation.input_slot() : relation.id();
@@ -265,7 +265,7 @@ urd::Store<urd::sequence<bool>> needed_tables(const CompiledProgram& program, st
 }
 }  // namespace
 
-CompiledProgram translate(ProgramView view, std::span<const RelationView> outputs, std::span<const size_t> static_slots)
+CompiledProgram translate(ProgramView view, std::span<const RelationSymbolView> outputs, std::span<const size_t> static_slots)
 {
     auto translator = Translator {};
     for (const auto rule : view.rules())

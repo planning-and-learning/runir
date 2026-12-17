@@ -19,9 +19,9 @@
 namespace urd
 {
 template<>
-struct data<runir::kr::datalog::Relation>
+struct data<runir::kr::datalog::RelationSymbol>
 {
-    urd::key<runir::kr::datalog::Relation> index;
+    urd::key<runir::kr::datalog::RelationSymbol> index;
     /// A derived relation's id is its relation in the compiled program.
     size_t id = 0;
     size_t arity = 0;
@@ -62,19 +62,19 @@ struct data<runir::kr::datalog::Relation>
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
-    [[nodiscard]] urd::key<runir::kr::datalog::Relation> key() const noexcept { return urd::key<runir::kr::datalog::Relation>(index); }
+    [[nodiscard]] urd::key<runir::kr::datalog::RelationSymbol> key() const noexcept { return urd::key<runir::kr::datalog::RelationSymbol>(index); }
 };
 
 template<>
 struct data<runir::kr::datalog::Atom>
 {
     urd::key<runir::kr::datalog::Atom> index;
-    urd::index<runir::kr::datalog::Relation> relation;
+    urd::index<runir::kr::datalog::RelationSymbol> relation;
     urd::Store<urd::sequence<runir::kr::datalog::Term>, urd::flat> terms;
 
     data() = default;
 
-    data(urd::index<runir::kr::datalog::Relation> relation_, urd::Store<urd::sequence<runir::kr::datalog::Term>, urd::flat> terms_) :
+    data(urd::index<runir::kr::datalog::RelationSymbol> relation_, urd::Store<urd::sequence<runir::kr::datalog::Term>, urd::flat> terms_) :
         relation(relation_),
         terms(std::move(terms_))
     {

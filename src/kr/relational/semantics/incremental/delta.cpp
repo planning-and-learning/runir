@@ -16,7 +16,7 @@ void require_initialized(bool initialized)
 
 namespace runir::kr::relational::incremental::detail
 {
-void apply_delta(const Delta& delta, ygg::FreeScratchRelation& result)
+void apply_delta(const features::incremental::Delta<features::RelationTag>& delta, ygg::FreeScratchRelation& result)
 {
     const auto [added, removed] = delta.change();
     for (const auto& held : removed.rows())

@@ -27,7 +27,7 @@ namespace detail
 struct QueryValue
 {
     urd::handle<ygg::FreeScratchRelation> m_result;
-    Delta m_delta;
+    features::incremental::Delta<features::RelationTag> m_delta;
 
     QueryValue(ygg::FreeScratchRelations& scratch, std::span<const ygg::ColumnLayout> columns) : m_result(scratch.draw(columns)), m_delta(scratch, columns) {}
 
@@ -238,12 +238,12 @@ class QueryEvaluator
 
     [[nodiscard]] ygg::FreeRelationBuilderView result(QueryView<> query) const { return result(query.index()); }
 
-    [[nodiscard]] const Delta& delta(NodeId id) const
+    [[nodiscard]] const features::incremental::Delta<features::RelationTag>& delta(NodeId id) const
     {
-        return std::visit([](const auto& node) -> const Delta& { return node.state.delta(); }, m_nodes[id]);
+        return std::visit([](const auto& node) -> const features::incremental::Delta<features::RelationTag>& { return node.state.delta(); }, m_nodes[id]);
     }
 
-    [[nodiscard]] const Delta& delta(QueryView<> query) const { return delta(query.index()); }
+    [[nodiscard]] const features::incremental::Delta<features::RelationTag>& delta(QueryView<> query) const { return delta(query.index()); }
 
     /// Whether an input reads one of its results or deltas.
     template<ygg::RelationViewConcept<ygg::Schema> V>
@@ -332,7 +332,7 @@ public:
 
     [[nodiscard]] ygg::FreeRelationBuilderView result(size_t = 0) const&& = delete;
 
-    [[nodiscard]] const Delta& delta(size_t root = 0) const&
+    [[nodiscard]] const features::incremental::Delta<features::RelationTag>& delta(size_t root = 0) const&
     {
         detail::require_initialized(m_initialized);
         if (root >= m_plan.root_count())
@@ -340,7 +340,7 @@ public:
         return delta(m_plan.roots()[root]);
     }
 
-    [[nodiscard]] const Delta& delta(size_t = 0) const&& = delete;
+    [[nodiscard]] const features::incremental::Delta<features::RelationTag>& delta(size_t = 0) const&& = delete;
 
     /// Retained runtime storage; excludes the immutable query plan.
     [[nodiscard]] size_t memory_usage() const

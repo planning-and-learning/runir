@@ -32,7 +32,7 @@ using runir::kr::features::FeatureReference;
 struct HeadReference
 {
     urd::index<runir::kr::datalog::outputs::Program> program;
-    urd::index<runir::kr::datalog::Relation> relation;
+    urd::index<runir::kr::datalog::RelationSymbol> relation;
 };
 
 using DatalogRules = urd::Store<urd::sequence<runir::kr::policy::ast::DatalogRule>>;
@@ -80,7 +80,7 @@ private:
     urd::Store<urd::map<std::string, size_t>, urd::sorted> m_arities;
     /// Per head that a feature reads, its program (ProgramTranslator::finish).
     urd::Store<urd::map<std::string, urd::index<runir::kr::datalog::outputs::Program>>, urd::sorted> m_programs;
-    urd::Store<urd::map<std::string, urd::index<runir::kr::datalog::Relation>>> m_heads;
+    urd::Store<urd::map<std::string, urd::index<runir::kr::datalog::RelationSymbol>>> m_heads;
 };
 
 /// A feature that reads a head of the section, named `symbol`: a set of object tuples of the head's arity, a Boolean

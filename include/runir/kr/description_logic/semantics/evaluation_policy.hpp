@@ -5,7 +5,7 @@
 #define RUNIR_KR_DESCRIPTION_LOGIC_SEMANTICS_EVALUATION_POLICY_HPP_
 
 #include "runir/kr/description_logic/semantics/evaluation_context.hpp"
-#include "runir/kr/description_logic/semantics/incremental/delta.hpp"
+#include "runir/kr/description_logic/semantics/incremental/state_delta.hpp"
 #include "runir/kr/description_logic/semantics/incremental/evaluation.hpp"
 
 #include <concepts>
@@ -65,7 +65,7 @@ class DeltaEvaluationPolicy
         /// A copy: the entered state may be a builder view of scratch storage. Its parts are its own (on the heap), not
         /// a repository's: the states entered may come from repositories this evaluation outlives.
         tyr::planning::StateBuilder<Kind> m_state = owned_state_builder();
-        incremental::Delta m_delta;
+        incremental::StateDelta m_delta;
         bool m_has_previous = false;  ///< m_state holds the previously entered state.
         bool m_entered = false;       ///< The current state is entered.
 

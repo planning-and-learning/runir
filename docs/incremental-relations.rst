@@ -25,7 +25,7 @@ Projection
    incremental::ProjectionEvaluator projection(repository, ProjectionPlan(input->columns(), kept));
    projection.initialize(repository.view(*input), workspace);
 
-   incremental::Delta change(repository, input->columns());
+   features::incremental::Delta<features::RelationTag> change(repository, input->columns());
    change.removed.insert(std::array { encode_value(uint_t(7)), encode_value(uint_t(10)) });
    projection.update(change.change(), workspace);
    // (7) still has one witness, so delta() is empty and result() contains it.
@@ -79,7 +79,7 @@ once they are warm.
 Delta and lifetime contract
 ---------------------------
 
-- **Delta.** ``Delta`` owns reusable ``added`` and ``removed`` builders with identical ordered schemas, read through
+- **Delta.** ``features::incremental::Delta<features::RelationTag>`` owns reusable ``added`` and ``removed`` builders with identical ordered schemas, read through
   the layer it holds (``change()`` gives their views). ``clear()`` keeps their buffers.
 - **Changes** must be actual set changes: added rows were absent, removed rows were present, and the two sets are
   disjoint. Overlap is checked before mutation, and schemas against the plan are asserted in debug builds. For

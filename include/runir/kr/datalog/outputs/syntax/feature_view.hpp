@@ -49,7 +49,7 @@ public:
     {
         return self().template member<&urd::record_of<V>::outputs>()
                | std::views::transform([repository = &self().context().template get<runir::kr::datalog::Repository>()](ygg::uint_t relation)
-                                       { return repository->view(urd::index<runir::kr::datalog::Relation>(relation)); });
+                                       { return repository->view(urd::index<runir::kr::datalog::RelationSymbol>(relation)); });
     }
 };
 
@@ -66,7 +66,7 @@ public:
     auto relation() const noexcept
     {
         return self().context().template get<runir::kr::datalog::Repository>().view(
-            urd::index<runir::kr::datalog::Relation>(self().template member<&urd::record_of<V>::relation>()));
+            urd::index<runir::kr::datalog::RelationSymbol>(self().template member<&urd::record_of<V>::relation>()));
     }
 
     /// The position of its head among its program's outputs.

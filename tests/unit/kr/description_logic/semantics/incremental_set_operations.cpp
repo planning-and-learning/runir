@@ -87,8 +87,8 @@ void check_composition_and_closures()
 
     const auto check = [&](bool initialize = false)
     {
-        auto lhs_delta = kr::description_logic::semantics::incremental::DenotationDelta<kr::description_logic::RoleTag>();
-        auto rhs_delta = kr::description_logic::semantics::incremental::DenotationDelta<kr::description_logic::RoleTag>();
+        auto lhs_delta = kr::features::incremental::Delta<kr::description_logic::RoleTag>();
+        auto rhs_delta = kr::features::incremental::Delta<kr::description_logic::RoleTag>();
         for (ygg::uint_t source = 0; source < size; ++source)
             for (ygg::uint_t target = 0; target < size; ++target)
             {
@@ -250,7 +250,7 @@ TEST(RunirIncrementalSetOperations, ConceptIntersectionAndUnionAcrossWordBoundar
         for (const auto i : { ygg::uint_t { 0 }, digits, digits + 1 })
             rhs.get().set(i);
         const auto left = urd::resolve(lhs, words.repository), right = urd::resolve(rhs, words.repository);
-        auto lhs_delta = kr::description_logic::semantics::incremental::DenotationDelta<kr::description_logic::ConceptTag>(), rhs_delta = lhs_delta;
+        auto lhs_delta = kr::features::incremental::Delta<kr::description_logic::ConceptTag>(), rhs_delta = lhs_delta;
         auto output = kr::description_logic::semantics::incremental::detail::DenotationState<kr::description_logic::ConceptTag>();
         auto workspace = kr::description_logic::semantics::incremental::detail::SetOperationWorkspace();
         workspace.initialize(size, words.storage.records(), words.repository);
@@ -297,8 +297,8 @@ TEST(RunirIncrementalSetOperations, RestrictionBatchesConceptChangesWithChangedR
     role.get(urd::index<tyr::formalism::Object>(2)).set(size - 1);
     role.get(urd::index<tyr::formalism::Object>(3)).set(2);
     concept_.get().set(1);
-    auto role_delta = kr::description_logic::semantics::incremental::DenotationDelta<kr::description_logic::RoleTag>();
-    auto concept_delta = kr::description_logic::semantics::incremental::DenotationDelta<kr::description_logic::ConceptTag>();
+    auto role_delta = kr::features::incremental::Delta<kr::description_logic::RoleTag>();
+    auto concept_delta = kr::features::incremental::Delta<kr::description_logic::ConceptTag>();
     auto restricted = kr::description_logic::semantics::incremental::detail::DenotationState<kr::description_logic::RoleTag>();
     auto existential = kr::description_logic::semantics::incremental::detail::DenotationState<kr::description_logic::ConceptTag>();
     auto workspace = kr::description_logic::semantics::incremental::detail::SetOperationWorkspace();
@@ -364,7 +364,7 @@ TEST(RunirIncrementalSetOperations, InverseAndComplementPreservePaddingAcrossWor
     role.get(urd::index<tyr::formalism::Object>(size - 1)).set(1);
     auto inverse = kr::description_logic::semantics::incremental::detail::DenotationState<kr::description_logic::RoleTag>();
     auto complement = kr::description_logic::semantics::incremental::detail::DenotationState<kr::description_logic::RoleTag>();
-    auto delta = kr::description_logic::semantics::incremental::DenotationDelta<kr::description_logic::RoleTag>();
+    auto delta = kr::features::incremental::Delta<kr::description_logic::RoleTag>();
     auto workspace = kr::description_logic::semantics::incremental::detail::SetOperationWorkspace();
     workspace.initialize(size, words.storage.records(), words.repository);
     const auto view = urd::resolve(role, words.repository);

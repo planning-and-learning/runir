@@ -57,7 +57,7 @@ namespace runir::kr::description_logic::semantics::incremental
     template DenotationBuilderView<At<CategoryTags, (I)>> EvaluationGraph<Kind>::result<At<CategoryTags, (I)>>(EvaluationIndex<At<CategoryTags, (I)>>) const;
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage): it expands to explicit instantiations, declarations, which no function gives
 #define RUNIR_CONCEPT_OR_ROLE_AT(z, I, Kind)                                                                               \
-    template const DenotationDelta<At<ConceptOrRoleTags, (I)>>& EvaluationGraph<Kind>::change<At<ConceptOrRoleTags, (I)>>( \
+    template const features::incremental::Delta<At<ConceptOrRoleTags, (I)>>& EvaluationGraph<Kind>::change<At<ConceptOrRoleTags, (I)>>( \
         EvaluationIndex<At<ConceptOrRoleTags, (I)>>) const;                                                                \
     template size_t EvaluationGraph<Kind>::cardinality<At<ConceptOrRoleTags, (I)>>(EvaluationIndex<At<ConceptOrRoleTags, (I)>>) const;
 /// The evaluation classes of a task kind, their members per category, and demand over registered and builder states.
@@ -70,7 +70,7 @@ namespace runir::kr::description_logic::semantics::incremental
     BOOST_PP_REPEAT(2, RUNIR_CONCEPT_OR_ROLE_AT, Kind)                                                                \
     template void IncrementalEvaluation<Kind>::demand<StateEvaluationContext<Kind>>(ygg::uint_t,                      \
                                                                                     StateEvaluationContext<Kind>&,    \
-                                                                                    const Delta*,                     \
+                                                                                    const StateDelta*,                     \
                                                                                     runir::kr::relational::Workspace*);
 // NOLINTEND(cppcoreguidelines-macro-usage,bugprone-macro-parentheses)
 

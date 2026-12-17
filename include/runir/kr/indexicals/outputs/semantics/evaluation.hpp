@@ -12,7 +12,7 @@
 #include "runir/kr/features/semantics/relations.hpp"
 #include "runir/kr/relational/semantics/incremental/delta.hpp"
 #include "runir/kr/features/declarations.hpp"
-#include "runir/kr/description_logic/semantics/incremental/denotation_delta.hpp"
+#include "runir/kr/description_logic/semantics/incremental/delta.hpp"
 #include "runir/kr/features/semantics/changes.hpp"
 #include "runir/kr/features/semantics/values.hpp"
 #include "runir/kr/indexicals/outputs/syntax/feature_view.hpp"
@@ -55,10 +55,9 @@ public:
     struct Entry
     {
         std::uint64_t epoch = 0;  ///< The epoch `value` is of; 0 if none.
-        bool exact = false;       ///< `change` holds the change into `epoch` from the epoch before.
+        bool exact = false;       ///< `delta` holds the change into `epoch` from the epoch before.
         std::optional<runir::kr::features::Value<Category>> value;
-        std::optional<runir::kr::relational::incremental::Delta> rows;  ///< A relation's change, drawn when first exact.
-        bool changed = false;
+        std::optional<runir::kr::features::incremental::Delta<Category>> delta;  ///< Made when first exact (a relation's rows drawn then).
     };
 
     /// A new state entered: its epoch.
@@ -179,7 +178,7 @@ runir::kr::features::Value<FeatureTag> evaluate(urd::index_view<ConcreteFeature<
 namespace detail
 {
 /// The rows of `before` not in `after` (removed), and those of `after` not in `before` (added).
-inline void assign_change(runir::kr::relational::incremental::Delta& delta, ygg::FreeRelationView before, ygg::FreeRelationView after)
+inline void assign_change(runir::kr::features::incremental::Delta<runir::kr::features::RelationTag>& delta, ygg::FreeRelationView before, ygg::FreeRelationView after)
 {
     delta.clear();
     if (before.index() == after.index())
@@ -218,15 +217,15 @@ std::optional<runir::kr::features::Change<FeatureTag>> change(urd::index_view<Co
             if constexpr (std::same_as<FeatureTag, runir::kr::features::RelationTag>)
             {
                 const auto after = std::get<ygg::FreeRelationView>(current);
-                if (!entry.rows)
+                if (!entry.delta)
                 {
                     const auto arity = std::visit([](auto reference) { return std::size_t(reference.arity()); }, feature.reference());
-                    entry.rows.emplace(context.builder().scratch_relations(), runir::kr::features::relation_columns(arity));
+                    entry.delta.emplace(context.builder().scratch_relations(), runir::kr::features::relation_columns(arity));
                 }
-                detail::assign_change(*entry.rows, std::get<ygg::FreeRelationView>(*entry.value), after);
+                detail::assign_change(*entry.delta, std::get<ygg::FreeRelationView>(*entry.value), after);
             }
             else
-                entry.changed = runir::kr::features::value(*entry.value) != runir::kr::features::value(current);
+                entry.delta.emplace().changed = runir::kr::features::value(*entry.value) != runir::kr::features::value(current);
         }
         entry.epoch = context.epoch();
         entry.value = current;
@@ -234,9 +233,9 @@ std::optional<runir::kr::features::Change<FeatureTag>> change(urd::index_view<Co
     if (!entry.exact)
         return std::nullopt;
     if constexpr (std::same_as<FeatureTag, runir::kr::features::RelationTag>)
-        return runir::kr::features::Change<FeatureTag>(&*entry.rows);
+        return runir::kr::features::Change<FeatureTag>(&*entry.delta);
     else
-        return entry.changed;
+        return *entry.delta;
 }
 
 /// The evaluation of indexical features over states: reading them needs no storage; their values in the states
