@@ -44,7 +44,7 @@ FeatureView<RelationTag> build_feature(const ast::RelationExpression& node, cons
             else if constexpr (std::same_as<Node, runir::kr::atoms::ast::Atoms>)
                 return runir::kr::atoms::outputs::build_feature(alternative, context);
             else if constexpr (std::same_as<Node, dl::ast::ConceptConstructor> || std::same_as<Node, dl::ast::RoleConstructor>)
-                return dl::outputs::intern_feature(dl::outputs::build_constructor(alternative, context), "", context.repository, context.builders.features);
+                return dl::outputs::intern_feature(dl::outputs::build_constructor(alternative, context), "", context.repository, context.builders);
             else if constexpr (requires { runir::kr::relational::outputs::build_feature(alternative, context); })
                 return runir::kr::relational::outputs::build_feature(alternative, context);
             else

@@ -12,9 +12,9 @@
 #include <yggdrasil/formalism/symbol_context_impl.hpp>
 #include <yggdrasil/formalism/symbol_context_instantiations.hpp>
 
-YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::atoms::Repository, 6)
-YGG_FORMALISM_BUILDER(, runir::kr::atoms::Builder, 6)
-YGG_FORMALISM_INTERNING(, runir::kr::atoms::Builder, 0, 6)
-YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::atoms::Builder, 0, 6)
+YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::atoms::Repository, 7)
+YGG_FORMALISM_BUILDER(, runir::kr::atoms::Builder, 7)
+YGG_FORMALISM_INTERNING(, runir::kr::atoms::Builder, 0, 7)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::atoms::Builder, 0, 7)
 
-URD_OUT_OF_LINE(runir::kr::atoms::Repository, 6)
+URD_OUT_OF_LINE(runir::kr::atoms::Repository, 7)

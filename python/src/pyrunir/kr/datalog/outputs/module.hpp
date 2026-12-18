@@ -11,8 +11,8 @@
 namespace runir::kr::datalog::outputs
 {
 
-/// The Datalog features and their programs: records of the policy repository, inserted through its binding.
-void bind_module_definitions(nb::module_& m, runir::kr::features::RepositoryBinding& repository);
+/// The Datalog features and their programs: records of its language's repository, inserted through that repository's binding.
+void bind_module_definitions(nb::module_& m);
 
 }  // namespace runir::kr::datalog::outputs
 

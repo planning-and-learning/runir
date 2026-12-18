@@ -50,9 +50,9 @@ public:
 
 /// A constructor of a category: the constructor record it holds. Defined in src/kr/description_logic/syntax/formatter.cpp.
 template<runir::kr::description_logic::CategoryTag Category>
-struct fmt::formatter<urd::index_view<runir::kr::description_logic::Constructor<Category>, runir::kr::description_logic::Repository>> : ygg::without_format_spec
+struct fmt::formatter<runir::kr::description_logic::ConstructorView<Category>> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::description_logic::Constructor<Category>, runir::kr::description_logic::Repository>& value, fmt::format_context& context) const;
+    fmt::format_context::iterator format(const runir::kr::description_logic::ConstructorView<Category>& value, fmt::format_context& context) const;
 };
 
 #endif

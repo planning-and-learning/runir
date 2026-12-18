@@ -11,6 +11,7 @@
 #include <memory>
 #include <string_view>
 #include <urd/elements/concepts.hpp>
+#include <urd/elements/index.hpp>
 
 namespace runir::kr::indexicals
 {
@@ -47,7 +48,7 @@ struct ArgumentSyntaxTag
 };
 
 /// The registers and call arguments of every category: the kinds of its repository.
-using RepositoryTypes = boost::mp11::mp_list<Register,
+using SyntaxTypes = boost::mp11::mp_list<Register,
                                              Argument<runir::kr::features::RelationTag>,
                                              Argument<runir::kr::features::BooleanTag>,
                                              Argument<runir::kr::features::NumericalTag>>;
@@ -87,20 +88,17 @@ struct category_of<Register>
 template<typename T>
 using category_of_t = typename category_of<T>::type;
 
-/// The repository of RepositoryTypes (indexicals/syntax/repository.hpp), a class of its own.
+/// The repository of RepositoryTypes (its syntax, concrete features and output records:
+/// indexicals/outputs/declarations.hpp) (indexicals/syntax/repository.hpp), a class of its own.
 class Repository;
 
 using RepositoryPtr = std::shared_ptr<Repository>;
 
-}  // namespace runir::kr::indexicals
+using RegisterView = urd::index_view<Register, Repository>;
 
-/// The repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in
-/// src/kr/indexicals/syntax/repository.cpp: a source writing or comparing a record calls them instead of compiling them for
-/// every record below it (urd/elements/out_of_line.hpp).
-template<>
-struct urd::out_of_line<runir::kr::indexicals::Repository>
-{
-    using kinds = runir::kr::indexicals::RepositoryTypes;
-};
+template<runir::kr::features::FeatureTag Category>
+using ArgumentView = urd::index_view<Argument<Category>, Repository>;
+
+}  // namespace runir::kr::indexicals
 
 #endif

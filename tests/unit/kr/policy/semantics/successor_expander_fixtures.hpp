@@ -77,9 +77,10 @@ auto create_feature(kr::policy::Repository& repository, urd::index<kr::descripti
 {
     auto concrete_data = urd::data<kr::description_logic::outputs::ConcreteFeature<FeatureTag>>();
     concrete_data.expression = expression;
-    const auto concrete = repository.insert(concrete_data).first;
+    auto& features = repository.get<kr::features::Repository>();
+    const auto concrete = features.get<kr::description_logic::Repository>().insert(concrete_data).first;
     auto feature_data = urd::data<kr::features::Feature<FeatureTag>>(concrete.index(), name, false);  // is_static derived on insert
-    return repository.insert(feature_data).first;
+    return features.insert(feature_data).first;
 }
 
 inline auto create_concept_feature(kr::policy::Repository& repository, urd::index<kr::description_logic::Constructor<kr::description_logic::ConceptTag>> expression, const std::string& name)

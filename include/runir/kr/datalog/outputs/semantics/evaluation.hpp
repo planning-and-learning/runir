@@ -12,8 +12,7 @@
 #include "runir/kr/features/languages.hpp"
 #include "runir/kr/datalog/inputs/semantics/bind.hpp"
 #include "runir/kr/features/semantics/units.hpp"
-#include "runir/kr/features/syntax/repository.hpp"
-#include "runir/kr/features/semantics/units.hpp"
+#include "runir/kr/datalog/syntax/repository.hpp"
 #include "runir/kr/features/semantics/changes.hpp"
 #include "runir/kr/features/semantics/values.hpp"
 
@@ -41,8 +40,6 @@ class Repository;
 
 namespace runir::kr::datalog::outputs
 {
-
-using ProgramView = urd::index_view<Program, runir::kr::features::Repository>;
 
 /// A Datalog feature's key: its program (its heads share a unit).
 template<OutputCategory Category>
@@ -79,7 +76,7 @@ using Context = runir::kr::features::UnitContext<Units, Kind>;
 
 /// A Datalog feature's unit is its program's.
 template<OutputCategory Category>
-Key<Category> key(urd::index_view<ConcreteFeature<Category>, runir::kr::features::Repository> feature)
+Key<Category> key(ConcreteFeatureView<Category> feature)
 { return feature.program(); }
 
 /// A program is static where every input is.
@@ -156,7 +153,7 @@ runir::kr::features::Change<runir::kr::features::RelationTag> delta(const Unit<r
 
 /// Compiled once per task kind and category in src/kr/datalog/outputs/semantics/evaluation_instantiations.cpp (brokkr's
 /// template rules): the hub (features::read) reaches them through declarations only.
-extern template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::RelationTag, runir::kr::datalog::outputs::Units, urd::index_view<runir::kr::datalog::outputs::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>>(urd::index_view<runir::kr::datalog::outputs::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>, runir::kr::features::UnitContext<runir::kr::datalog::outputs::Units, tyr::GroundTag>&);
-extern template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::RelationTag, runir::kr::datalog::outputs::Units, urd::index_view<runir::kr::datalog::outputs::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>>(urd::index_view<runir::kr::datalog::outputs::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>, runir::kr::features::UnitContext<runir::kr::datalog::outputs::Units, tyr::LiftedTag>&);
+extern template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::RelationTag, runir::kr::datalog::outputs::Units, runir::kr::datalog::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(runir::kr::datalog::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>, runir::kr::features::UnitContext<runir::kr::datalog::outputs::Units, tyr::GroundTag>&);
+extern template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::RelationTag, runir::kr::datalog::outputs::Units, runir::kr::datalog::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(runir::kr::datalog::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>, runir::kr::features::UnitContext<runir::kr::datalog::outputs::Units, tyr::LiftedTag>&);
 
 #endif

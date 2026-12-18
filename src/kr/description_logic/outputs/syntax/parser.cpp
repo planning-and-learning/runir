@@ -44,11 +44,11 @@ auto parse(const std::string& description, tyr::formalism::DomainView domain, ru
 Names module_names(runir::kr::policy::ModuleView module, runir::kr::features::Repository& repository)
 {
     auto names = Names {};
-    auto builder = runir::kr::features::Builder {};
+    auto builders = runir::kr::features::LanguageBuilders {};
     const auto add = [&]<runir::kr::features::FeatureTag FeatureTag>(runir::kr::features::Declarations<FeatureTag>& declarations, auto views)
     {
         for (const auto view : views)
-            declarations.push_back({ std::string(view.name()), runir::kr::indexicals::outputs::intern_feature<FeatureTag>(view.index(), repository, builder).index() });
+            declarations.push_back({ std::string(view.name()), runir::kr::indexicals::outputs::intern_feature<FeatureTag>(view.index(), repository, builders).index() });
     };
     add(names.relation_arguments, module.arguments<runir::kr::features::RelationTag>());
     add(names.boolean_arguments, module.arguments<runir::kr::features::BooleanTag>());
@@ -98,19 +98,19 @@ ConstructorView<ConceptTag> parse_concept(const std::string& description, tyr::f
 ConstructorView<RoleTag> parse_role(const std::string& description, tyr::formalism::DomainView domain, runir::kr::features::Repository& repository)
 { return parse_constructor<RoleTag>(description, domain, repository); }
 
-urd::index_view<runir::kr::features::Feature<runir::kr::features::RelationTag>, runir::kr::features::Repository>
+runir::kr::features::FeatureView<runir::kr::features::RelationTag>
 parse_concept(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository)
 { return parse_feature<runir::kr::features::RelationTag>(description, domain, module, repository, 1); }
 
-urd::index_view<runir::kr::features::Feature<runir::kr::features::RelationTag>, runir::kr::features::Repository>
+runir::kr::features::FeatureView<runir::kr::features::RelationTag>
 parse_role(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository)
 { return parse_feature<runir::kr::features::RelationTag>(description, domain, module, repository, 2); }
 
-urd::index_view<runir::kr::features::Feature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>
+runir::kr::features::FeatureView<runir::kr::features::BooleanTag>
 parse_boolean(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository)
 { return parse_feature<runir::kr::features::BooleanTag>(description, domain, module, repository); }
 
-urd::index_view<runir::kr::features::Feature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>
+runir::kr::features::FeatureView<runir::kr::features::NumericalTag>
 parse_numerical(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository)
 { return parse_feature<runir::kr::features::NumericalTag>(description, domain, module, repository); }
 

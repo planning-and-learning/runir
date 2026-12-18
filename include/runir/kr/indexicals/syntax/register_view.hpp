@@ -31,9 +31,9 @@ public:
 
 /// A register: its name. Defined in src/kr/indexicals/syntax/formatter.cpp.
 template<>
-struct fmt::formatter<urd::index_view<runir::kr::indexicals::Register, runir::kr::indexicals::Repository>> : ygg::without_format_spec
+struct fmt::formatter<runir::kr::indexicals::RegisterView> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::indexicals::Register, runir::kr::indexicals::Repository>& value, fmt::format_context& context) const;
+    fmt::format_context::iterator format(const runir::kr::indexicals::RegisterView& value, fmt::format_context& context) const;
 };
 
 #endif

@@ -73,9 +73,9 @@ std::size_t arity(const urd::index_view<ConcreteFeature<runir::kr::features::Rel
 /// An atoms feature: its atoms, (q_atomic_state "p") or (q_atomic_goal "p" true). Defined in
 /// src/kr/atoms/syntax/formatter.cpp.
 template<runir::kr::atoms::outputs::OutputCategory Category>
-struct fmt::formatter<urd::index_view<runir::kr::atoms::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>> : ygg::without_format_spec
+struct fmt::formatter<runir::kr::atoms::outputs::ConcreteFeatureView<Category>> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::atoms::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>& value,
+    fmt::format_context::iterator format(const runir::kr::atoms::outputs::ConcreteFeatureView<Category>& value,
                                          fmt::format_context& context) const;
 };
 

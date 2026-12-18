@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Dominik Drexler
 # SPDX-License-Identifier: AGPL-3.0-only
 
-"""Relational features (queries): records of the policy repository, and their queries' statistics and optimization."""
+"""Relational features (queries): records of the relational expression repository, and their queries' statistics and optimization."""
 
 from pyrunir._pyrunir.kr.relational.outputs import (
     QueryStatistics as QueryStatistics,

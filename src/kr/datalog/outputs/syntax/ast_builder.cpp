@@ -112,13 +112,13 @@ public:
             (*m_diagnostics).throw_at(reference, InvalidExpressionError(std::string("Datalog program: ") + error.what()));
         }
         auto& repository = *m_repository;
-        auto& builder = m_builders->features;
+        auto& builder = m_builders->datalog;
         auto programs = urd::Store<urd::map<std::string, urd::index<runir::kr::datalog::outputs::Program>>, urd::sorted>();
         for (const auto& [name, relation] : m_derived)
         {
             if (!read_heads.contains(name))
                 continue;
-            auto data = runir::kr::policy::checkout<runir::kr::datalog::outputs::Program>(builder);
+            auto data = checkout<runir::kr::datalog::outputs::Program>(builder);
             data->program = view.index().value;
             for (const auto input : m_inputs)
             {
@@ -127,7 +127,7 @@ public:
                 data->inputs.push_back(datalog().insert(*bound).first.index().value);
             }
             data->outputs.push_back(relation.value);
-            programs.emplace(name, repository.insert(*data, builder).first.index());
+            programs.emplace(name, datalog().insert(*data, builder).first.index());
         }
         return programs;
     }
@@ -468,23 +468,25 @@ runir::kr::features::FeatureReference build_feature(const runir::kr::policy::ast
                                                     const runir::kr::features::ast::Identifier& symbol,
                                                     const DatalogSection& section,
                                                          runir::kr::features::Repository& repository,
-                                                         runir::kr::features::Builder& builder,
+                                                         runir::kr::features::LanguageBuilders& builders,
                                                          const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
     const auto head = section.head(feature.head);
     if (!head)
         diagnostics.throw_at(feature.head, runir::kr::UndefinedSymbolError("Datalog head", feature.head.text));
-    auto concrete = runir::kr::features::checkout<runir::kr::datalog::outputs::ConcreteFeature<Category>>(builder);
-    urd::assign(concrete->program, repository.view(head->program));
+    auto& datalog = repository.get<runir::kr::datalog::Repository>();
+    auto concrete = checkout<runir::kr::datalog::outputs::ConcreteFeature<Category>>(builders.datalog);
+    urd::assign(concrete->program, datalog.view(head->program));
     concrete->relation = head->relation.value;
-    return runir::kr::features::intern_concrete_feature<Category>(repository.insert(*concrete, builder).first, symbol.text, repository, builder).index();
+    const auto interned = datalog.insert(*concrete, builders.datalog).first;
+    return runir::kr::features::intern_concrete_feature<Category>(interned, symbol.text, repository, builders.features).index();
 }
 
 template runir::kr::features::FeatureReference build_feature(const runir::kr::policy::ast::HeadFeature<runir::kr::features::RelationTag>&,
                                                              const runir::kr::features::ast::Identifier&,
                                                              const DatalogSection&,
                                                              runir::kr::features::Repository&,
-                                                             runir::kr::features::Builder&,
+                                                             runir::kr::features::LanguageBuilders&,
                                                              const ygg::diagnostics::DiagnosticContext&);
 
 }  // namespace runir::kr::datalog::outputs

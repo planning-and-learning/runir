@@ -47,18 +47,18 @@ fmt::format_context::iterator fmt::formatter<dl::Arithmetic, char>::format(const
 #endif
 
 // The writers of runir::kr::datalog::Repository's builders and their views, and the comparisons and hashes of the builders
-// (urd::out_of_line: runir/kr/datalog/declarations.hpp).
-URD_OUT_OF_LINE(runir::kr::datalog::Repository, 6)
+// (urd::out_of_line: runir/kr/datalog/outputs/declarations.hpp).
+URD_OUT_OF_LINE(runir::kr::datalog::Repository, 8)
 
-fmt::format_context::iterator fmt::formatter<urd::index_view<runir::kr::datalog::inputs::Input, runir::kr::datalog::Repository>>::format(const urd::index_view<runir::kr::datalog::inputs::Input, runir::kr::datalog::Repository>& value,
+fmt::format_context::iterator fmt::formatter<runir::kr::datalog::inputs::InputView>::format(const runir::kr::datalog::inputs::InputView& value,
                                                                                                  fmt::format_context& context) const
 { return fmt::format_to(context.out(), "{}", std::pair { value.feature(), runir::kr::features::ExpressionFormatting {} }); }
 
 template<runir::kr::datalog::outputs::OutputCategory Category>
-fmt::format_context::iterator fmt::formatter<urd::index_view<runir::kr::datalog::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>>::format(const urd::index_view<runir::kr::datalog::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>& value,
+fmt::format_context::iterator fmt::formatter<runir::kr::datalog::outputs::ConcreteFeatureView<Category>>::format(const runir::kr::datalog::outputs::ConcreteFeatureView<Category>& value,
                                                                                                  fmt::format_context& context) const
 { return fmt::format_to(context.out(), "{}", std::string_view(value.relation().name())); }
 
 // The inputs, and the Datalog features.
-template struct fmt::formatter<urd::index_view<runir::kr::datalog::inputs::Input, runir::kr::datalog::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::datalog::outputs::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>>;
+template struct fmt::formatter<runir::kr::datalog::inputs::InputView>;
+template struct fmt::formatter<runir::kr::datalog::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>;

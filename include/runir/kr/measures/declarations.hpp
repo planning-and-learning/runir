@@ -61,9 +61,10 @@ struct Input
 }
 
 /// The kinds of its repository.
-using RepositoryTypes = boost::mp11::mp_list<inputs::Input, Measure<NonemptyTag>, Measure<CountTag>, Measure<MinTag>>;
+using SyntaxTypes = boost::mp11::mp_list<inputs::Input, Measure<NonemptyTag>, Measure<CountTag>, Measure<MinTag>>;
 
-/// The repository of RepositoryTypes (measures/syntax/repository.hpp), a class of its own.
+/// The repository of RepositoryTypes (its syntax, concrete features and output records:
+/// measures/outputs/declarations.hpp) (measures/syntax/repository.hpp), a class of its own.
 class Repository;
 
 using RepositoryPtr = std::shared_ptr<Repository>;
@@ -71,15 +72,11 @@ using RepositoryPtr = std::shared_ptr<Repository>;
 template<MeasureTag Tag>
 using MeasureView = urd::index_view<Measure<Tag>, Repository>;
 
-}  // namespace runir::kr::measures
-
-/// The repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in
-/// src/kr/measures/syntax/repository.cpp: a source writing or comparing a record calls them instead of compiling them for
-/// every record below it (urd/elements/out_of_line.hpp).
-template<>
-struct urd::out_of_line<runir::kr::measures::Repository>
+namespace inputs
 {
-    using kinds = runir::kr::measures::RepositoryTypes;
-};
+using InputView = urd::index_view<Input, Repository>;
+}
+
+}  // namespace runir::kr::measures
 
 #endif

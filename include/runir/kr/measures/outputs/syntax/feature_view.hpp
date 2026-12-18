@@ -19,7 +19,7 @@ namespace runir::kr::measures::outputs
 /// The relation feature a measure feature measures and its syntactic complexity (defined below), declared before its
 /// view, whose functions() list them.
 template<OutputCategory Category, typename C>
-urd::index_view<runir::kr::features::Feature<runir::kr::features::RelationTag>, runir::kr::features::Repository> operand(const urd::index_view<ConcreteFeature<Category>, C>& feature);
+runir::kr::features::FeatureView<runir::kr::features::RelationTag> operand(const urd::index_view<ConcreteFeature<Category>, C>& feature);
 
 template<OutputCategory Category, typename C>
 std::size_t syntactic_complexity(const urd::index_view<ConcreteFeature<Category>, C>& view);
@@ -44,7 +44,7 @@ public:
         if constexpr (urd::Indexed<V>)
             return urd::Functions<
                 urd::function<"operand",
-                              static_cast<urd::index_view<runir::kr::features::Feature<runir::kr::features::RelationTag>, runir::kr::features::Repository> (*)(const V&)>(
+                              static_cast<runir::kr::features::FeatureView<runir::kr::features::RelationTag> (*)(const V&)>(
                                   &runir::kr::measures::outputs::operand)>,
                 urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::measures::outputs::syntactic_complexity)>> {};
         else
@@ -59,7 +59,7 @@ namespace runir::kr::measures::outputs
 
 /// The relation feature a measure feature measures: its measure's operand.
 template<OutputCategory Category, typename C>
-urd::index_view<runir::kr::features::Feature<runir::kr::features::RelationTag>, runir::kr::features::Repository> operand(const urd::index_view<ConcreteFeature<Category>, C>& feature)
+runir::kr::features::FeatureView<runir::kr::features::RelationTag> operand(const urd::index_view<ConcreteFeature<Category>, C>& feature)
 { return std::visit([](auto measure) { return measure.operand().feature(); }, feature.expression()); }
 
 /// The syntactic complexity of a measure feature: 1 plus its operand's (features::syntactic_complexity, found when
@@ -82,9 +82,9 @@ bool is_static(urd::index_view<ConcreteFeature<Category>, C> feature)
 
 /// A measure feature: (b_nonempty R), (n_count R), (n_min x R). Defined in src/kr/measures/syntax/formatter.cpp.
 template<runir::kr::measures::outputs::OutputCategory Category>
-struct fmt::formatter<urd::index_view<runir::kr::measures::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>> : ygg::without_format_spec
+struct fmt::formatter<runir::kr::measures::outputs::ConcreteFeatureView<Category>> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::measures::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>& value, fmt::format_context& context) const;
+    fmt::format_context::iterator format(const runir::kr::measures::outputs::ConcreteFeatureView<Category>& value, fmt::format_context& context) const;
 };
 
 #endif

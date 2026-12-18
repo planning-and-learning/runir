@@ -34,8 +34,9 @@ What keeps the languages apart:
 
 - **Records name features by index.** An input stores the index of the feature bound to it
   (``features::InputIdentifier<C>``) as plain data, so no record type refers to another language's types and the
-  repositories do not form a type cycle. Each language has its own repository, instantiated in its own source
-  (``src/kr/<language>/syntax/repository.cpp``); ``features::Repository`` nests them.
+  repositories do not form a type cycle. Each language has its own repository, holding its expressions, inputs and
+  concrete features, instantiated in its own source (``src/kr/<language>/syntax/repository.cpp``);
+  ``features::Repository`` holds only ``Feature<C>`` and nests them.
 - **The hub drives, languages never call back.** The hub binds a feature's inputs before it reads the feature's unit
   (:doc:`/evaluation/joint-evaluation`); a language reads its inputs from the context and never calls into the hub's
   evaluation or into another language. There is no type erasure in between.

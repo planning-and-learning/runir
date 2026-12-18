@@ -10,8 +10,7 @@
 #include "runir/kr/propositional/inputs/semantics/bind.hpp"
 #include "runir/kr/features/semantics/changes.hpp"
 #include "runir/kr/features/semantics/units.hpp"
-#include "runir/kr/features/syntax/repository.hpp"
-#include "runir/kr/features/semantics/units.hpp"
+#include "runir/kr/propositional/syntax/repository.hpp"
 #include "runir/kr/features/semantics/values.hpp"
 #include "runir/kr/propositional/outputs/declarations.hpp"
 #include "runir/kr/propositional/outputs/syntax/feature_view.hpp"
@@ -29,7 +28,7 @@ namespace runir::kr::propositional::outputs
 {
 
 template<OutputCategory Category>
-using Key = urd::index_view<ConcreteFeature<Category>, runir::kr::features::Repository>;
+using Key = ConcreteFeatureView<Category>;
 
 template<OutputCategory Category>
 using Unit = runir::kr::features::Unit<Category, Key<Category>>;
@@ -79,7 +78,7 @@ void initialize(Unit<Category>& unit, Context<Kind>& language_context)
 
 /// Compiled once per task kind and category in src/kr/propositional/outputs/semantics/evaluation_instantiations.cpp (brokkr's
 /// template rules): the hub (features::read) reaches them through declarations only.
-extern template runir::kr::features::Read<runir::kr::features::BooleanTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::propositional::outputs::Units, urd::index_view<runir::kr::propositional::outputs::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>>(urd::index_view<runir::kr::propositional::outputs::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, runir::kr::features::UnitContext<runir::kr::propositional::outputs::Units, tyr::GroundTag>&);
-extern template runir::kr::features::Read<runir::kr::features::BooleanTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::propositional::outputs::Units, urd::index_view<runir::kr::propositional::outputs::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>>(urd::index_view<runir::kr::propositional::outputs::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, runir::kr::features::UnitContext<runir::kr::propositional::outputs::Units, tyr::LiftedTag>&);
+extern template runir::kr::features::Read<runir::kr::features::BooleanTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::propositional::outputs::Units, runir::kr::propositional::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>(runir::kr::propositional::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>, runir::kr::features::UnitContext<runir::kr::propositional::outputs::Units, tyr::GroundTag>&);
+extern template runir::kr::features::Read<runir::kr::features::BooleanTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::propositional::outputs::Units, runir::kr::propositional::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>(runir::kr::propositional::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>, runir::kr::features::UnitContext<runir::kr::propositional::outputs::Units, tyr::LiftedTag>&);
 
 #endif

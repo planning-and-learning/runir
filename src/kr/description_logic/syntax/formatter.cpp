@@ -124,61 +124,61 @@ fmt::format_context::iterator fmt::formatter<urd::index_view<description_logic::
 }
 
 template<description_logic::CategoryTag Category>
-fmt::format_context::iterator fmt::formatter<urd::index_view<description_logic::inputs::Input<Category>, description_logic::Repository>>::format(
-    const urd::index_view<description_logic::inputs::Input<Category>, description_logic::Repository>& value,
+fmt::format_context::iterator fmt::formatter<description_logic::inputs::InputView<Category>>::format(
+    const description_logic::inputs::InputView<Category>& value,
     fmt::format_context& context) const
 {
     return fmt::format_to(context.out(), "{}", std::pair { value.feature(), runir::kr::features::ExpressionFormatting {} });
 }
 
 template<description_logic::CategoryTag Category>
-fmt::format_context::iterator fmt::formatter<urd::index_view<description_logic::Constructor<Category>, description_logic::Repository>>::format(
-    const urd::index_view<description_logic::Constructor<Category>, description_logic::Repository>& value,
+fmt::format_context::iterator fmt::formatter<description_logic::ConstructorView<Category>>::format(
+    const description_logic::ConstructorView<Category>& value,
     fmt::format_context& context) const
 { return fmt::format_to(context.out(), "{}", value.variant()); }
 
 template<runir::kr::description_logic::outputs::OutputCategory Category>
-fmt::format_context::iterator fmt::formatter<urd::index_view<runir::kr::description_logic::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>>::format(
-    const urd::index_view<runir::kr::description_logic::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>& value,
+fmt::format_context::iterator fmt::formatter<runir::kr::description_logic::outputs::ConcreteFeatureView<Category>>::format(
+    const runir::kr::description_logic::outputs::ConcreteFeatureView<Category>& value,
     fmt::format_context& context) const
 { return std::visit([&](auto expression) { return fmt::format_to(context.out(), "{}", expression); }, value.expression()); }
 
 // description_logic::SemanticFamily through description_logic::Repository.
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::BotTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::TopTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::IntersectionTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::UnionTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::NegationTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::ValueRestrictionTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::ExistentialQuantificationTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::AtLeastNumberRestrictionTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::AtMostNumberRestrictionTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::ExactNumberRestrictionTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::QualifiedAtLeastNumberRestrictionTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::QualifiedAtMostNumberRestrictionTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::QualifiedExactNumberRestrictionTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::RoleValueMapTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::AgreementTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::RoleFillersTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::OneOfTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::NominalTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::InputTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::UniversalTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::IntersectionTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::UnionTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::ComplementTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::InverseTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::CompositionTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::TransitiveClosureTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::ReflexiveTransitiveClosureTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::RestrictionTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::IdentityTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::InputTag>, description_logic::Repository>>;
+template struct fmt::formatter<description_logic::ConceptView<description_logic::BotTag>>;
+template struct fmt::formatter<description_logic::ConceptView<description_logic::TopTag>>;
+template struct fmt::formatter<description_logic::ConceptView<description_logic::IntersectionTag>>;
+template struct fmt::formatter<description_logic::ConceptView<description_logic::UnionTag>>;
+template struct fmt::formatter<description_logic::ConceptView<description_logic::NegationTag>>;
+template struct fmt::formatter<description_logic::ConceptView<description_logic::ValueRestrictionTag>>;
+template struct fmt::formatter<description_logic::ConceptView<description_logic::ExistentialQuantificationTag>>;
+template struct fmt::formatter<description_logic::ConceptView<description_logic::AtLeastNumberRestrictionTag>>;
+template struct fmt::formatter<description_logic::ConceptView<description_logic::AtMostNumberRestrictionTag>>;
+template struct fmt::formatter<description_logic::ConceptView<description_logic::ExactNumberRestrictionTag>>;
+template struct fmt::formatter<description_logic::ConceptView<description_logic::QualifiedAtLeastNumberRestrictionTag>>;
+template struct fmt::formatter<description_logic::ConceptView<description_logic::QualifiedAtMostNumberRestrictionTag>>;
+template struct fmt::formatter<description_logic::ConceptView<description_logic::QualifiedExactNumberRestrictionTag>>;
+template struct fmt::formatter<description_logic::ConceptView<description_logic::RoleValueMapTag>>;
+template struct fmt::formatter<description_logic::ConceptView<description_logic::AgreementTag>>;
+template struct fmt::formatter<description_logic::ConceptView<description_logic::RoleFillersTag>>;
+template struct fmt::formatter<description_logic::ConceptView<description_logic::OneOfTag>>;
+template struct fmt::formatter<description_logic::ConceptView<description_logic::NominalTag>>;
+template struct fmt::formatter<description_logic::ConceptView<description_logic::InputTag>>;
+template struct fmt::formatter<description_logic::RoleView<description_logic::UniversalTag>>;
+template struct fmt::formatter<description_logic::RoleView<description_logic::IntersectionTag>>;
+template struct fmt::formatter<description_logic::RoleView<description_logic::UnionTag>>;
+template struct fmt::formatter<description_logic::RoleView<description_logic::ComplementTag>>;
+template struct fmt::formatter<description_logic::RoleView<description_logic::InverseTag>>;
+template struct fmt::formatter<description_logic::RoleView<description_logic::CompositionTag>>;
+template struct fmt::formatter<description_logic::RoleView<description_logic::TransitiveClosureTag>>;
+template struct fmt::formatter<description_logic::RoleView<description_logic::ReflexiveTransitiveClosureTag>>;
+template struct fmt::formatter<description_logic::RoleView<description_logic::RestrictionTag>>;
+template struct fmt::formatter<description_logic::RoleView<description_logic::IdentityTag>>;
+template struct fmt::formatter<description_logic::RoleView<description_logic::InputTag>>;
 
 
 // The inputs and constructors of each category, and the DL features.
-template struct fmt::formatter<urd::index_view<description_logic::inputs::Input<description_logic::ConceptTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::inputs::Input<description_logic::RoleTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Constructor<description_logic::ConceptTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Constructor<description_logic::RoleTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::description_logic::outputs::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>>;
+template struct fmt::formatter<description_logic::inputs::InputView<description_logic::ConceptTag>>;
+template struct fmt::formatter<description_logic::inputs::InputView<description_logic::RoleTag>>;
+template struct fmt::formatter<description_logic::ConstructorView<description_logic::ConceptTag>>;
+template struct fmt::formatter<description_logic::ConstructorView<description_logic::RoleTag>>;
+template struct fmt::formatter<runir::kr::description_logic::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>;

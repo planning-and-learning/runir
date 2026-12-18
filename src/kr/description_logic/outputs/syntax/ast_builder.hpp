@@ -25,7 +25,7 @@ ConstructorView<Category> build_expression(const runir::kr::features::ast::Relat
 /// feature it is bound to.
 template<ConceptOrRoleTag Category>
 runir::kr::features::FeatureView<runir::kr::features::RelationTag>
-intern_feature(ConstructorView<Category> constructor, std::string_view symbol, runir::kr::features::Repository& repository, runir::kr::features::Builder& builder);
+intern_feature(ConstructorView<Category> constructor, std::string_view symbol, runir::kr::features::Repository& repository, runir::kr::features::LanguageBuilders& builders);
 
 }  // namespace runir::kr::description_logic::outputs
 

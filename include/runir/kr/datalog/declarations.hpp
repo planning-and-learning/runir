@@ -71,9 +71,24 @@ struct Input
 };
 }
 
-using RepositoryTypes = boost::mp11::mp_list<RelationSymbol, Atom, Aggregate, Rule, Program, inputs::Input>;
+using SyntaxTypes = boost::mp11::mp_list<RelationSymbol, Atom, Aggregate, Rule, Program, inputs::Input>;
 
 class Repository;
+
+using RelationSymbolView = urd::index_view<RelationSymbol, Repository>;
+
+using AtomView = urd::index_view<Atom, Repository>;
+
+using AggregateView = urd::index_view<Aggregate, Repository>;
+
+using RuleView = urd::index_view<Rule, Repository>;
+
+using ProgramView = urd::index_view<Program, Repository>;
+
+namespace inputs
+{
+using InputView = urd::index_view<Input, Repository>;
+}
 
 enum class AggregateFunction : uint8_t
 {
@@ -203,15 +218,6 @@ struct Arithmetic
     { return urd::Members<&Arithmetic::operation, &Arithmetic::lhs, &Arithmetic::rhs, &Arithmetic::result> {}; }
 };
 }  // namespace runir::kr::datalog
-
-/// The repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in
-/// src/kr/datalog/syntax/formatter.cpp: a source writing or comparing a record calls them instead of compiling them for every record
-/// below it (urd/elements/out_of_line.hpp).
-template<>
-struct urd::out_of_line<runir::kr::datalog::Repository>
-{
-    using kinds = runir::kr::datalog::RepositoryTypes;
-};
 
 #if YGG_ENABLE_FMT_FORMATTERS
 /// COUNT, SUM, MIN or MAX.

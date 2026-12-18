@@ -16,13 +16,14 @@
 namespace runir::kr::relational::outputs
 {
 
-void bind_module_definitions(nb::module_& m, runir::kr::features::RepositoryBinding& repository)
+void bind_module_definitions(nb::module_& m)
 {
-    using runir::kr::features::Repository;
+    // Its concrete features (and output records), records of its own repository.
+    auto repository = nb::borrow<nb::class_<runir::kr::relational::expression::Repository>>(nb::type<runir::kr::relational::expression::Repository>());
     boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, boost::mp11::mp_transform<ConcreteFeature, Categories>>>(
         [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/)
         {
-            urd::python::bind_record<T, Repository>(m);
+            urd::python::bind_record<T, runir::kr::relational::expression::Repository>(m);
             ygg::bind_insert<T>(repository);
         });
 
@@ -47,7 +48,7 @@ void bind_module_definitions(nb::module_& m, runir::kr::features::RepositoryBind
     // A feature of any category: its queries optimized.
     boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, runir::kr::features::FeatureCategories>>(
         [&]<typename Category>(boost::mp11::mp_identity<Category> /*category*/)
-        { runir::kr::python::bind_optimize<Repository, urd::index_view<runir::kr::features::Feature<Category>, Repository>>(m); });
+        { runir::kr::python::bind_optimize<runir::kr::features::Repository, runir::kr::features::FeatureView<Category>>(m); });
 }
 
 }  // namespace runir::kr::relational::outputs

@@ -32,9 +32,9 @@ public:
 
 /// A connective or comparison: (b_and A B), (b_eq A B).
 template<typename O>
-struct fmt::formatter<urd::index_view<runir::kr::propositional::BinaryOperator<O>, runir::kr::propositional::Repository>> : ygg::without_format_spec
+struct fmt::formatter<runir::kr::propositional::BinaryOperatorView<O>> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::propositional::BinaryOperator<O>, runir::kr::propositional::Repository>& value, fmt::format_context& context) const;
+    fmt::format_context::iterator format(const runir::kr::propositional::BinaryOperatorView<O>& value, fmt::format_context& context) const;
 };
 
 #endif

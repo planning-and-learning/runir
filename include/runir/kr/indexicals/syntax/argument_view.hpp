@@ -35,9 +35,9 @@ public:
 
 /// A call argument: its name. Defined in src/kr/indexicals/syntax/formatter.cpp.
 template<runir::kr::features::FeatureTag Category>
-struct fmt::formatter<urd::index_view<runir::kr::indexicals::Argument<Category>, runir::kr::indexicals::Repository>> : ygg::without_format_spec
+struct fmt::formatter<runir::kr::indexicals::ArgumentView<Category>> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::indexicals::Argument<Category>, runir::kr::indexicals::Repository>& value, fmt::format_context& context) const;
+    fmt::format_context::iterator format(const runir::kr::indexicals::ArgumentView<Category>& value, fmt::format_context& context) const;
 };
 
 #endif

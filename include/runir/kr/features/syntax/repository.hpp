@@ -4,41 +4,17 @@
 #ifndef RUNIR_KR_FEATURES_SYNTAX_REPOSITORY_HPP_
 #define RUNIR_KR_FEATURES_SYNTAX_REPOSITORY_HPP_
 
-#include "runir/kr/arithmetic/outputs/syntax/feature_builder.hpp"
-#include "runir/kr/arithmetic/outputs/syntax/feature_data.hpp"
-#include "runir/kr/arithmetic/outputs/syntax/feature_view.hpp"
 #include "runir/kr/arithmetic/syntax/repository.hpp"
-#include "runir/kr/datalog/outputs/syntax/feature_builder.hpp"
-#include "runir/kr/datalog/outputs/syntax/feature_data.hpp"
-#include "runir/kr/datalog/outputs/syntax/feature_view.hpp"
 #include "runir/kr/datalog/syntax/repository.hpp"
-#include "runir/kr/atoms/outputs/syntax/feature_builder.hpp"
-#include "runir/kr/atoms/outputs/syntax/feature_data.hpp"
-#include "runir/kr/atoms/outputs/syntax/feature_view.hpp"
 #include "runir/kr/atoms/syntax/repository.hpp"
-#include "runir/kr/description_logic/outputs/syntax/feature_builder.hpp"
-#include "runir/kr/description_logic/outputs/syntax/feature_data.hpp"
-#include "runir/kr/description_logic/outputs/syntax/feature_view.hpp"
 #include "runir/kr/description_logic/syntax/repository.hpp"
 #include "runir/kr/features/languages.hpp"
 #include "runir/kr/features/syntax/feature_builder.hpp"
 #include "runir/kr/features/syntax/feature_data.hpp"
 #include "runir/kr/features/syntax/feature_view.hpp"
-#include "runir/kr/indexicals/outputs/syntax/feature_builder.hpp"
-#include "runir/kr/indexicals/outputs/syntax/feature_data.hpp"
-#include "runir/kr/indexicals/outputs/syntax/feature_view.hpp"
 #include "runir/kr/indexicals/syntax/repository.hpp"
-#include "runir/kr/measures/outputs/syntax/feature_builder.hpp"
-#include "runir/kr/measures/outputs/syntax/feature_data.hpp"
-#include "runir/kr/measures/outputs/syntax/feature_view.hpp"
 #include "runir/kr/measures/syntax/repository.hpp"
-#include "runir/kr/propositional/outputs/syntax/feature_builder.hpp"
-#include "runir/kr/propositional/outputs/syntax/feature_data.hpp"
-#include "runir/kr/propositional/outputs/syntax/feature_view.hpp"
 #include "runir/kr/propositional/syntax/repository.hpp"
-#include "runir/kr/relational/outputs/syntax/feature_builder.hpp"
-#include "runir/kr/relational/outputs/syntax/feature_data.hpp"
-#include "runir/kr/relational/outputs/syntax/feature_view.hpp"
 #include "runir/kr/relational/expression/syntax/repository.hpp"
 
 #include <boost/mp11.hpp>
@@ -54,8 +30,9 @@
 namespace runir::kr::features
 {
 
-/// The language repositories nested in the features repository: those holding the expressions its concrete features
-/// are (interned into). Those with inputs keep a pointer back to it (features()): an input names a Feature<C> by index.
+/// The language repositories nested in the features repository: each holds its language's expressions and concrete
+/// features, which a Feature<C> names. Those with inputs keep a pointer back to it (features()): an input names a
+/// Feature<C> by index.
 using NestedLanguageRepositories = ygg::formalism::Nested<runir::kr::atoms::Repository,
                                                           runir::kr::description_logic::Repository,
                                                           runir::kr::relational::expression::Repository,
@@ -126,6 +103,6 @@ using ygg::formalism::checkout;
 
 // Its symbols' reads, finds and inserts instantiated once, where the library instantiates the repository (brokkr's
 // include rule I7): a file that reads records through it completes none of its stores.
-YGG_FORMALISM_SYMBOL_CONTEXT(extern, runir::kr::features::Repository, 16)
+YGG_FORMALISM_SYMBOL_CONTEXT(extern, runir::kr::features::Repository, 3)
 
 #endif

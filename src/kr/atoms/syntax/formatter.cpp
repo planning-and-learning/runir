@@ -12,7 +12,7 @@
 #include <variant>
 
 template<typename Tag>
-fmt::format_context::iterator fmt::formatter<urd::index_view<runir::kr::atoms::Atom<Tag>, runir::kr::atoms::Repository>>::format(const urd::index_view<runir::kr::atoms::Atom<Tag>, runir::kr::atoms::Repository>& value,
+fmt::format_context::iterator fmt::formatter<runir::kr::atoms::AtomView<Tag>>::format(const runir::kr::atoms::AtomView<Tag>& value,
                                                                                          fmt::format_context& context) const
 {
     if constexpr (runir::kr::atoms::is_atomic_state_tag_v<Tag>)
@@ -26,14 +26,14 @@ fmt::format_context::iterator fmt::formatter<urd::index_view<runir::kr::atoms::A
 }
 
 template<runir::kr::atoms::outputs::OutputCategory Category>
-fmt::format_context::iterator fmt::formatter<urd::index_view<runir::kr::atoms::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>>::format(const urd::index_view<runir::kr::atoms::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>& value,
+fmt::format_context::iterator fmt::formatter<runir::kr::atoms::outputs::ConcreteFeatureView<Category>>::format(const runir::kr::atoms::outputs::ConcreteFeatureView<Category>& value,
                                                                                          fmt::format_context& context) const
 { return std::visit([&](auto atom) { return fmt::format_to(context.out(), "{}", atom); }, value.expression()); }
 
-template struct fmt::formatter<urd::index_view<runir::kr::atoms::Atom<runir::kr::atoms::AtomicStateTag<tyr::formalism::StaticTag>>, runir::kr::atoms::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::atoms::Atom<runir::kr::atoms::AtomicStateTag<tyr::formalism::FluentTag>>, runir::kr::atoms::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::atoms::Atom<runir::kr::atoms::AtomicStateTag<tyr::formalism::DerivedTag>>, runir::kr::atoms::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::atoms::Atom<runir::kr::atoms::AtomicGoalTag<tyr::formalism::StaticTag>>, runir::kr::atoms::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::atoms::Atom<runir::kr::atoms::AtomicGoalTag<tyr::formalism::FluentTag>>, runir::kr::atoms::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::atoms::Atom<runir::kr::atoms::AtomicGoalTag<tyr::formalism::DerivedTag>>, runir::kr::atoms::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::atoms::outputs::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>>;
+template struct fmt::formatter<runir::kr::atoms::AtomView<runir::kr::atoms::AtomicStateTag<tyr::formalism::StaticTag>>>;
+template struct fmt::formatter<runir::kr::atoms::AtomView<runir::kr::atoms::AtomicStateTag<tyr::formalism::FluentTag>>>;
+template struct fmt::formatter<runir::kr::atoms::AtomView<runir::kr::atoms::AtomicStateTag<tyr::formalism::DerivedTag>>>;
+template struct fmt::formatter<runir::kr::atoms::AtomView<runir::kr::atoms::AtomicGoalTag<tyr::formalism::StaticTag>>>;
+template struct fmt::formatter<runir::kr::atoms::AtomView<runir::kr::atoms::AtomicGoalTag<tyr::formalism::FluentTag>>>;
+template struct fmt::formatter<runir::kr::atoms::AtomView<runir::kr::atoms::AtomicGoalTag<tyr::formalism::DerivedTag>>>;
+template struct fmt::formatter<runir::kr::atoms::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>;

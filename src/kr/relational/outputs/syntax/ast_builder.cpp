@@ -174,13 +174,14 @@ Columns build_columns(const urd::Store<urd::sequence<runir::kr::features::ast::I
     return result;
 }
 
-FeatureView intern_feature(expression::QueryView<> query, std::string_view symbol, runir::kr::features::Repository& repository, runir::kr::features::Builder& builder)
+FeatureView intern_feature(expression::QueryView<> query, std::string_view symbol, runir::kr::features::Repository& repository, runir::kr::features::LanguageBuilders& builders)
 {
-    auto data = runir::kr::features::checkout<ConcreteFeature<runir::kr::features::RelationTag>>(builder);
+    auto data = runir::kr::features::checkout<ConcreteFeature<runir::kr::features::RelationTag>>(builders.relational);
     urd::assign(data->query, query);
-    return runir::kr::features::intern_concrete_feature<runir::kr::features::RelationTag>(repository.insert(*data, builder).first, symbol, repository, builder);
+    const auto concrete = repository.get<expression::Repository>().insert(*data, builders.relational).first;
+    return runir::kr::features::intern_concrete_feature<runir::kr::features::RelationTag>(concrete, symbol, repository, builders.features);
 }
 
-FeatureView build_feature(const expression::ast::Query& node, const AstContext& context) { return intern_feature(build(node, context), "", context.repository, context.builders.features); }
+FeatureView build_feature(const expression::ast::Query& node, const AstContext& context) { return intern_feature(build(node, context), "", context.repository, context.builders); }
 
 }  // namespace runir::kr::relational::outputs

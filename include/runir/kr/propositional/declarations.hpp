@@ -176,22 +176,26 @@ using ExpressionTypes = boost::mp11::mp_list<Constant, inputs::Input, Not, Binar
 using Expression = urd::index_variant<ExpressionTypes>;
 
 /// The kinds of its repository.
-using RepositoryTypes = ExpressionTypes;
+using SyntaxTypes = ExpressionTypes;
 
-/// The repository of RepositoryTypes (propositional/syntax/repository.hpp), a class of its own.
+/// The repository of RepositoryTypes (its syntax, concrete features and output records:
+/// propositional/outputs/declarations.hpp) (propositional/syntax/repository.hpp), a class of its own.
 class Repository;
 
 using RepositoryPtr = std::shared_ptr<Repository>;
 
-}  // namespace runir::kr::propositional
+using ConstantView = urd::index_view<Constant, Repository>;
 
-/// The repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in
-/// src/kr/propositional/syntax/repository.cpp: a source writing or comparing a record calls them instead of compiling them
-/// for every record below it (urd/elements/out_of_line.hpp).
-template<>
-struct urd::out_of_line<runir::kr::propositional::Repository>
+using NotView = urd::index_view<Not, Repository>;
+
+template<OperatorKind O>
+using BinaryOperatorView = urd::index_view<BinaryOperator<O>, Repository>;
+
+namespace inputs
 {
-    using kinds = runir::kr::propositional::RepositoryTypes;
-};
+using InputView = urd::index_view<Input, Repository>;
+}
+
+}  // namespace runir::kr::propositional
 
 #endif

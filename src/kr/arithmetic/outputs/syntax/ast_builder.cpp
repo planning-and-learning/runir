@@ -65,10 +65,10 @@ Term build(const ast::Term& node, const AstContext& context)
 template<typename Category, typename Expression>
 runir::kr::features::FeatureView<Category> intern_feature(const Expression& expression, const AstContext& context)
 {
-    auto& builder = context.builders.features;
-    auto data = runir::kr::features::checkout<ConcreteFeature<Category>>(builder);
+    auto data = runir::kr::features::checkout<ConcreteFeature<Category>>(context.builders.arithmetic);
     urd::assign(data->expression, expression);
-    return runir::kr::features::intern_concrete_feature<Category>(context.repository.insert(*data, builder).first, "", context.repository, builder);
+    const auto concrete = context.repository.get<Repository>().insert(*data, context.builders.arithmetic).first;
+    return runir::kr::features::intern_concrete_feature<Category>(concrete, "", context.repository, context.builders.features);
 }
 
 }  // namespace

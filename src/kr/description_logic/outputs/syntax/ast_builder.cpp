@@ -263,7 +263,7 @@ ConstructorView<Category> build_expression(const runir::kr::features::ast::Relat
 
 template<ConceptOrRoleTag Category>
 runir::kr::features::FeatureView<runir::kr::features::RelationTag>
-intern_feature(ConstructorView<Category> constructor, std::string_view symbol, runir::kr::features::Repository& repository, runir::kr::features::Builder& builder)
+intern_feature(ConstructorView<Category> constructor, std::string_view symbol, runir::kr::features::Repository& repository, runir::kr::features::LanguageBuilders& builders)
 {
     using Feature = runir::kr::features::Feature<runir::kr::features::RelationTag>;
     auto bound = std::optional<urd::index<Feature>> {};
@@ -275,15 +275,16 @@ intern_feature(ConstructorView<Category> constructor, std::string_view symbol, r
         },
         constructor.variant());
     if (bound)
-        return runir::kr::features::named_feature(repository.view(*bound), symbol, repository, builder);
-    auto data = runir::kr::features::checkout<ConcreteFeature<runir::kr::features::RelationTag>>(builder);
+        return runir::kr::features::named_feature(repository.view(*bound), symbol, repository, builders.features);
+    auto data = checkout<ConcreteFeature<runir::kr::features::RelationTag>>(builders.description_logic);
     urd::assign(data->expression, constructor);
-    return runir::kr::features::intern_concrete_feature<runir::kr::features::RelationTag>(repository.insert(*data, builder).first, symbol, repository, builder);
+    const auto concrete = repository.get<Repository>().insert(*data, builders.description_logic).first;
+    return runir::kr::features::intern_concrete_feature<runir::kr::features::RelationTag>(concrete, symbol, repository, builders.features);
 }
 
 template ConstructorView<ConceptTag> build_expression(const runir::kr::features::ast::RelationExpression&, const AstContext&);
 template ConstructorView<RoleTag> build_expression(const runir::kr::features::ast::RelationExpression&, const AstContext&);
-template runir::kr::features::FeatureView<runir::kr::features::RelationTag> intern_feature(ConstructorView<ConceptTag>, std::string_view, runir::kr::features::Repository&, runir::kr::features::Builder&);
-template runir::kr::features::FeatureView<runir::kr::features::RelationTag> intern_feature(ConstructorView<RoleTag>, std::string_view, runir::kr::features::Repository&, runir::kr::features::Builder&);
+template runir::kr::features::FeatureView<runir::kr::features::RelationTag> intern_feature(ConstructorView<ConceptTag>, std::string_view, runir::kr::features::Repository&, runir::kr::features::LanguageBuilders&);
+template runir::kr::features::FeatureView<runir::kr::features::RelationTag> intern_feature(ConstructorView<RoleTag>, std::string_view, runir::kr::features::Repository&, runir::kr::features::LanguageBuilders&);
 
 }  // namespace runir::kr::description_logic::outputs

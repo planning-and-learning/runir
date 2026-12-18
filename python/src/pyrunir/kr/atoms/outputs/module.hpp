@@ -8,17 +8,10 @@
 
 #include <nanobind/nanobind.h>
 
-namespace runir::kr::atoms
-{
-
-void bind_module_definitions(nb::module_& m);
-
-}  // namespace runir::kr::atoms
-
 namespace runir::kr::atoms::outputs
 {
 
-void bind_module_definitions(nb::module_& m, runir::kr::features::RepositoryBinding& repository);
+void bind_module_definitions(nb::module_& m);
 
 }  // namespace runir::kr::atoms::outputs
 

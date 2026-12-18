@@ -413,10 +413,11 @@ using ConstructorTypes = boost::mp11::mp_transform<Constructor, CategoryTags>;
 
 using InputTypes = boost::mp11::mp_transform<inputs::Input, CategoryTags>;
 
-using RepositoryTypes =
+using SyntaxTypes =
 boost::mp11::mp_append<ConceptTypes, RoleTypes, ConstructorTypes, InputTypes>;
 
-/// The constructor repository of RepositoryTypes (description_logic/syntax/repository.hpp), a class of its own.
+/// The constructor repository of RepositoryTypes (its syntax, concrete features and output records:
+/// description_logic/outputs/declarations.hpp) (description_logic/syntax/repository.hpp), a class of its own.
 class Repository;
 
 using RepositoryPtr = std::shared_ptr<Repository>;
@@ -436,14 +437,5 @@ template<CategoryTag Category>
 using InputView = urd::index_view<Input<Category>, Repository>;
 }
 }
-
-/// The constructor repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in
-/// src/kr/description_logic/syntax/formatter.cpp: a source writing or comparing a record calls them instead of compiling them for every record
-/// below it (urd/elements/out_of_line.hpp).
-template<>
-struct urd::out_of_line<runir::kr::description_logic::Repository>
-{
-    using kinds = runir::kr::description_logic::RepositoryTypes;
-};
 
 #endif

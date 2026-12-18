@@ -174,9 +174,10 @@ using QueryTypes = boost::mp11::mp_transform<Query, QueryConstructorTags>;
 
 using InputTypes = boost::mp11::mp_transform<runir::kr::relational::inputs::Input, InputCategories>;
 
-using RepositoryTypes = boost::mp11::mp_append<QueryTypes, boost::mp11::mp_list<Query<>, QueryColumn>, InputTypes>;
+using SyntaxTypes = boost::mp11::mp_append<QueryTypes, boost::mp11::mp_list<Query<>, QueryColumn>, InputTypes>;
 
-/// The repository of RepositoryTypes (relational/expression/syntax/repository.hpp), a class of its own.
+/// The repository of RepositoryTypes (its syntax, concrete features and output records:
+/// relational/outputs/declarations.hpp) (relational/expression/syntax/repository.hpp), a class of its own.
 class Repository;
 
 using RepositoryPtr = std::shared_ptr<Repository>;
@@ -184,14 +185,14 @@ using RepositoryPtr = std::shared_ptr<Repository>;
 template<typename Tag = void>
 using QueryView = urd::index_view<Query<Tag>, Repository>;
 
+using QueryColumnView = urd::index_view<QueryColumn, Repository>;
+
 }  // namespace runir::kr::relational::expression
 
-/// The expression repository's builders, of its kinds, are written (as are their views), compared and hashed out of
-/// line, in src/kr/relational/expression/syntax/formatter.cpp (urd/elements/out_of_line.hpp).
-template<>
-struct urd::out_of_line<runir::kr::relational::expression::Repository>
+namespace runir::kr::relational::inputs
 {
-    using kinds = runir::kr::relational::expression::RepositoryTypes;
-};
+template<runir::kr::features::FeatureTag Category>
+using InputView = urd::index_view<Input<Category>, runir::kr::relational::expression::Repository>;
+}  // namespace runir::kr::relational::inputs
 
 #endif

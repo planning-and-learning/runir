@@ -88,7 +88,7 @@ runir::kr::features::FeatureReference build_feature(const runir::kr::policy::ast
                                                     const runir::kr::features::ast::Identifier& symbol,
                                                     const DatalogSection& section,
                                                     runir::kr::features::Repository& repository,
-                                                    runir::kr::features::Builder& builder,
+                                                    runir::kr::features::LanguageBuilders& builders,
                                                     const ygg::diagnostics::DiagnosticContext& diagnostics);
 
 }  // namespace runir::kr::datalog::outputs

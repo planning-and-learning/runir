@@ -4,6 +4,8 @@
 #include "module.hpp"
 
 #include "bindings.hpp"
+#include "expression/module.hpp"
+#include "outputs/module.hpp"
 #include "pyrunir/module.hpp"
 #include "runir/kr/relational/semantics/operations.hpp"
 #include "runir/kr/relational/semantics/plan_construction.hpp"
@@ -206,6 +208,12 @@ void bind_module_definitions(nb::module_& m)
     bind_optimization(m);
     bind_evaluation(m);
     bind_distance(m);
+
+    auto expression_module = m.def_submodule("expression", "Relational expressions: queries over features, held by a policy repository.");
+    expression::bind_module_definitions(expression_module);
+
+    auto outputs_module = m.def_submodule("outputs");
+    outputs::bind_module_definitions(outputs_module);
 }
 
 }  // namespace runir::kr::relational

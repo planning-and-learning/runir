@@ -23,7 +23,7 @@ namespace runir::kr::relational::expression
 void bind_module_definitions(nb::module_& m)
 {
     auto repository = nb::class_<Repository>(m, "Repository").def("layer", &Repository::layer);
-    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, RepositoryTypes>>(
+    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, SyntaxTypes>>(
         [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/)
         {
             urd::python::bind_record<T, Repository>(m);

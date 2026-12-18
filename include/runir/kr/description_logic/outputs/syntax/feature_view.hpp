@@ -82,9 +82,9 @@ bool is_static(urd::index_view<ConcreteFeature<Category>, C> feature)
 
 /// A DL feature: its concept or role. Defined in src/kr/description_logic/syntax/formatter.cpp.
 template<runir::kr::description_logic::outputs::OutputCategory Category>
-struct fmt::formatter<urd::index_view<runir::kr::description_logic::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>> : ygg::without_format_spec
+struct fmt::formatter<runir::kr::description_logic::outputs::ConcreteFeatureView<Category>> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::description_logic::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>& value, fmt::format_context& context) const;
+    fmt::format_context::iterator format(const runir::kr::description_logic::outputs::ConcreteFeatureView<Category>& value, fmt::format_context& context) const;
 };
 
 #endif

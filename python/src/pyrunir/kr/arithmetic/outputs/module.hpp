@@ -8,19 +8,11 @@
 
 #include <nanobind/nanobind.h>
 
-namespace runir::kr::arithmetic
-{
-
-/// The terms and arithmetic atoms: records of the arithmetic repository.
-void bind_module_definitions(nb::module_& m);
-
-}  // namespace runir::kr::arithmetic
-
 namespace runir::kr::arithmetic::outputs
 {
 
-/// The arithmetic features: records of the policy repository, inserted through its binding.
-void bind_module_definitions(nb::module_& m, runir::kr::features::RepositoryBinding& repository);
+/// The arithmetic features: records of its language's repository, inserted through that repository's binding.
+void bind_module_definitions(nb::module_& m);
 
 }  // namespace runir::kr::arithmetic::outputs
 

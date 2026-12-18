@@ -13,6 +13,8 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <string>
+#include <string_view>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <variant>
@@ -20,8 +22,9 @@
 namespace runir::kr::relational::outputs
 {
 
-/// Leaf policy for runir::kr::policy::RecordOptimizer: optimizes a relational feature's query. One query optimizer
-/// serves the whole record, so features share rewritten subqueries.
+/// Leaf policy for runir::kr::policy::RecordOptimizer: optimizes the query of a relation feature that is relational (its
+/// concrete feature, of the expression repository, rewritten there). One query optimizer serves the whole record, so
+/// features share rewritten subqueries.
 class FeatureOptimizer
 {
 public:
@@ -30,32 +33,54 @@ public:
     {
     }
 
-    template<OutputCategory Category, runir::kr::policy::RecordRepository Repository>
-    runir::kr::policy::RecordView<Repository, ConcreteFeature<Category>> rewrite(runir::kr::policy::RecordView<Repository, ConcreteFeature<Category>> view,
-                                                                                 Repository& repository)
+    runir::kr::features::FeatureView<runir::kr::features::RelationTag> rewrite(runir::kr::features::FeatureView<runir::kr::features::RelationTag> feature,
+                                                                            runir::kr::features::Repository& repository)
     {
-        const auto query = view.query();
-        const auto optimized = m_optimizer.optimize(query);
-        // A query's tuples are read positionally: an optimized query replaces it only with the same columns in the same
-        // order.
-        if (optimized == query
-            || !std::ranges::equal(runir::kr::relational::expression::schema_of(optimized), runir::kr::relational::expression::schema_of(query)))
-            return view;
-        auto data = urd::data<ConcreteFeature<Category>>(optimized.index());
-        return repository.insert(data).first;
+        return std::visit(
+            [&]<typename Concrete>(Concrete concrete) -> runir::kr::features::FeatureView<runir::kr::features::RelationTag>
+            {
+                if constexpr (std::same_as<Concrete, ConcreteFeatureView<runir::kr::features::RelationTag>>)
+                {
+                    const auto query = concrete.query();
+                    const auto optimized = m_optimizer.optimize(query);
+                    // A query's tuples are read positionally: an optimized query replaces it only with the same columns
+                    // in the same order.
+                    if (optimized == query
+                        || !std::ranges::equal(runir::kr::relational::expression::schema_of(optimized),
+                                               runir::kr::relational::expression::schema_of(query)))
+                        return feature;
+                    auto concrete_data = urd::data<ConcreteFeature<runir::kr::features::RelationTag>>(optimized.index());
+                    const auto rewritten = repository.template get<runir::kr::relational::expression::Repository>().insert(concrete_data).first;
+                    auto data = urd::data<runir::kr::features::Feature<runir::kr::features::RelationTag>>(rewritten.index(),
+                                                                                                      std::string(std::string_view(feature.symbol())),
+                                                                                                      false);  // is_static derived on insert
+                    return repository.insert(data).first;
+                }
+                else
+                    return feature;
+            },
+            feature.variant());
     }
 
 private:
     runir::kr::relational::expression::QueryOptimizer m_optimizer;
 };
 
-/// Leaf policy for runir::kr::policy::RecordCollector: adds a relational feature's query to one statistics collector.
+/// Leaf policy for runir::kr::policy::RecordCollector: adds the query of a relation feature that is relational to one
+/// statistics collector.
 class FeatureStatisticsCollector
 {
 public:
-    template<OutputCategory Category, runir::kr::policy::RecordRepository Repository>
-    void add(runir::kr::policy::RecordView<Repository, ConcreteFeature<Category>> view)
-    { m_collector.add(view.query()); }
+    void add(runir::kr::features::FeatureView<runir::kr::features::RelationTag> feature)
+    {
+        std::visit(
+            [&]<typename Concrete>(Concrete concrete)
+            {
+                if constexpr (std::same_as<Concrete, ConcreteFeatureView<runir::kr::features::RelationTag>>)
+                    m_collector.add(concrete.query());
+            },
+            feature.variant());
+    }
 
     [[nodiscard]] const runir::kr::relational::expression::QueryStatisticsCollector& collector() const noexcept { return m_collector; }
 

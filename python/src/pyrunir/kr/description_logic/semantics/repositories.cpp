@@ -49,7 +49,7 @@ void bind_semantics_repositories(nb::module_& m)
     // Reached through a features repository (features.Repository.description_logic_repository), which builds it.
     auto repository = nb::class_<runir::kr::description_logic::Repository>(m, "Repository");
     repository.def("clear", &runir::kr::description_logic::Repository::clear).def("layer", &runir::kr::description_logic::Repository::layer);
-    bind_constructors(repository, RepositoryTypes {});
+    bind_constructors(repository, SyntaxTypes {});
 
 }
 

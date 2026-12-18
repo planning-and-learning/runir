@@ -46,9 +46,9 @@ public:
 
 /// A measure of its input: (b_nonempty R), (n_count R), (n_min x R). Defined in src/kr/measures/syntax/formatter.cpp.
 template<runir::kr::measures::MeasureTag Tag>
-struct fmt::formatter<urd::index_view<runir::kr::measures::Measure<Tag>, runir::kr::measures::Repository>> : ygg::without_format_spec
+struct fmt::formatter<runir::kr::measures::MeasureView<Tag>> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::measures::Measure<Tag>, runir::kr::measures::Repository>& value, fmt::format_context& context) const;
+    fmt::format_context::iterator format(const runir::kr::measures::MeasureView<Tag>& value, fmt::format_context& context) const;
 };
 
 #endif

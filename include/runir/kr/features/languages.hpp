@@ -23,8 +23,7 @@
 namespace runir::kr::features
 {
 
-/// The indexical feature language (indexicals/outputs/): registers and call arguments (ConcreteFeature<Category>),
-/// whose values the execution state supplies, of every feature category.
+/// The atoms feature language (atoms/outputs/): a predicate's atoms in the state or the goal, as a relation.
 struct AtomsTag
 {
     static constexpr auto name = "Atoms";
@@ -32,22 +31,18 @@ struct AtomsTag
 
     using Categories = runir::kr::atoms::outputs::Categories;
 
-    /// Its features refer to atoms, which the atoms repository holds.
-    using Records = runir::kr::atoms::outputs::RecordTypes;
-
     template<typename Category>
     using ConcreteFeature = runir::kr::atoms::outputs::ConcreteFeature<Category>;
 };
 
+/// The indexical feature language (indexicals/outputs/): registers and call arguments (ConcreteFeature<Category>),
+/// whose values the execution state supplies, of every feature category.
 struct IndexicalTag
 {
     static constexpr auto name = "Indexical";
     static constexpr auto section = "expression";  ///< Its features are written (:expression e).
 
     using Categories = FeatureCategories;
-
-    /// Its features refer to a module's registers and call arguments, which the indexicals repository holds.
-    using Records = boost::mp11::mp_list<>;
 
     template<typename Category>
     using ConcreteFeature = runir::kr::indexicals::outputs::ConcreteFeature<Category>;
@@ -62,9 +57,6 @@ struct DescriptionLogicTag
 
     using Categories = runir::kr::description_logic::outputs::Categories;
 
-    /// Its features refer to DL constructors, which the DL repository holds.
-    using Records = boost::mp11::mp_list<>;
-
     template<typename Category>
     using ConcreteFeature = runir::kr::description_logic::outputs::ConcreteFeature<Category>;
 };
@@ -76,7 +68,6 @@ struct RelationalTag
     static constexpr auto name = "Relational";
     static constexpr auto section = "expression";  ///< Its features are written (:expression e).
     using Categories = runir::kr::relational::outputs::Categories;
-    using Records = runir::kr::relational::outputs::RecordTypes;
     template<typename Category>
     using ConcreteFeature = runir::kr::relational::outputs::ConcreteFeature<Category>;
 };
@@ -89,9 +80,6 @@ struct DatalogTag
     static constexpr auto section = "head";  ///< Its features are written (:head h).
 
     using Categories = runir::kr::datalog::outputs::Categories;
-
-    /// The records its features refer to: their programs.
-    using Records = runir::kr::datalog::outputs::RecordTypes;
 
     template<typename Category>
     using ConcreteFeature = runir::kr::datalog::outputs::ConcreteFeature<Category>;
@@ -106,8 +94,6 @@ struct MeasureTag
 
     using Categories = runir::kr::measures::outputs::Categories;
 
-    using Records = runir::kr::measures::outputs::RecordTypes;
-
     template<typename Category>
     using ConcreteFeature = runir::kr::measures::outputs::ConcreteFeature<Category>;
 };
@@ -121,8 +107,6 @@ struct ArithmeticTag
 
     using Categories = runir::kr::arithmetic::outputs::Categories;
 
-    using Records = runir::kr::arithmetic::outputs::RecordTypes;
-
     template<typename Category>
     using ConcreteFeature = runir::kr::arithmetic::outputs::ConcreteFeature<Category>;
 };
@@ -135,8 +119,6 @@ struct PropositionalTag
     static constexpr auto section = "expression";  ///< Its features are written (:expression e).
 
     using Categories = runir::kr::propositional::outputs::Categories;
-
-    using Records = runir::kr::propositional::outputs::RecordTypes;
 
     template<typename Category>
     using ConcreteFeature = runir::kr::propositional::outputs::ConcreteFeature<Category>;
@@ -170,7 +152,6 @@ using ConcreteFeatureTypes = boost::mp11::mp_transform_q<ConcreteFeatureOf<Featu
 template<typename Language>
 using LanguageFeatureTypes = boost::mp11::mp_transform<Language::template ConcreteFeature, typename Language::Categories>;
 
-/// The features of every category, then the concrete features of every language.
 /// Whether Record is a concrete feature of Language.
 template<typename Language, typename Record>
 using IsConcreteFeatureOf = boost::mp11::mp_contains<LanguageFeatureTypes<Language>, Record>;
@@ -183,16 +164,9 @@ inline constexpr std::size_t language_position = boost::mp11::mp_find_if_q<Featu
 template<typename Record>
 using LanguageOf = boost::mp11::mp_at_c<FeatureLanguages, language_position<Record>>;
 
-/// The records a feature language owns besides its concrete features.
-template<typename Language>
-using LanguageRecordTypes = typename Language::Records;
-
-using FeatureTypes = boost::mp11::mp_append<boost::mp11::mp_transform<Feature, FeatureCategories>,
-                                            boost::mp11::mp_apply<boost::mp11::mp_append, boost::mp11::mp_transform<LanguageFeatureTypes, FeatureLanguages>>,
-                                            boost::mp11::mp_apply<boost::mp11::mp_append, boost::mp11::mp_transform<LanguageRecordTypes, FeatureLanguages>>>;
-
-/// The features repository's records.
-using RepositoryTypes = FeatureTypes;
+/// The features repository's records: the features of every category. Each language's concrete features are its own
+/// repository's.
+using RepositoryTypes = boost::mp11::mp_transform<Feature, FeatureCategories>;
 
 }  // namespace runir::kr::features
 

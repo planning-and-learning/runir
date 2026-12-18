@@ -77,9 +77,10 @@ using AtomTypes = boost::mp11::mp_list<Atom<AtomicStateTag<tyr::formalism::Stati
                                        Atom<AtomicGoalTag<tyr::formalism::DerivedTag>>>;
 
 /// The kinds of its repository.
-using RepositoryTypes = AtomTypes;
+using SyntaxTypes = AtomTypes;
 
-/// The repository of RepositoryTypes (atoms/syntax/repository.hpp), a class of its own.
+/// The repository of RepositoryTypes (its syntax, concrete features and output records:
+/// atoms/outputs/declarations.hpp) (atoms/syntax/repository.hpp), a class of its own.
 class Repository;
 using RepositoryPtr = std::shared_ptr<Repository>;
 
@@ -87,13 +88,5 @@ template<typename Tag>
 using AtomView = urd::index_view<Atom<Tag>, Repository>;
 
 }  // namespace runir::kr::atoms
-
-/// The repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in
-/// src/kr/atoms/syntax/repository.cpp (urd/elements/out_of_line.hpp).
-template<>
-struct urd::out_of_line<runir::kr::atoms::Repository>
-{
-    using kinds = runir::kr::atoms::RepositoryTypes;
-};
 
 #endif

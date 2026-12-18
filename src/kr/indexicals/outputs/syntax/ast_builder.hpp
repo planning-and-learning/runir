@@ -18,7 +18,7 @@ runir::kr::features::FeatureView<Category> build_feature(const ast::Argument<Cat
 
 /// The indexical feature of a declared register or argument, for its declaration (features::Declaration).
 template<runir::kr::features::FeatureTag FeatureTag, typename Reference>
-runir::kr::features::FeatureView<FeatureTag> intern_feature(urd::index<Reference> reference, runir::kr::features::Repository& repository, runir::kr::features::Builder& builder);
+runir::kr::features::FeatureView<FeatureTag> intern_feature(urd::index<Reference> reference, runir::kr::features::Repository& repository, runir::kr::features::LanguageBuilders& builders);
 
 }  // namespace runir::kr::indexicals::outputs
 

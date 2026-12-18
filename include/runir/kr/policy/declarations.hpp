@@ -350,10 +350,8 @@ using RepositoryTypes = boost::mp11::mp_append<CoreTypes, RuleTypes, ProgramType
 class Repository;
 using RepositoryPtr = std::shared_ptr<Repository>;
 
-template<typename FeatureTag>
-using FeatureView = urd::index_view<runir::kr::features::Feature<FeatureTag>, runir::kr::features::Repository>;
-
-using RegisterView = urd::index_view<runir::kr::indexicals::Register, runir::kr::indexicals::Repository>;
+using runir::kr::features::FeatureView;
+using runir::kr::indexicals::RegisterView;
 using OrderTermView = urd::index_view<OrderTerm, Repository>;
 using MemoryStateView = urd::index_view<MemoryState, Repository>;
 using ModuleSymbolView = urd::index_view<ModuleSymbol, Repository>;
@@ -400,9 +398,9 @@ template<RuleKind Kind, typename C>
 inline constexpr bool transition_rule<urd::index_view<Rule<Kind>, C>> = TransitionRuleKind<Kind>;
 
 
-using BooleanFeatureView = urd::index_view<runir::kr::features::Feature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>;
-using NumericalFeatureView = urd::index_view<runir::kr::features::Feature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>;
-using RelationFeatureView = urd::index_view<runir::kr::features::Feature<runir::kr::features::RelationTag>, runir::kr::features::Repository>;
+using BooleanFeatureView = runir::kr::features::FeatureView<runir::kr::features::BooleanTag>;
+using NumericalFeatureView = runir::kr::features::FeatureView<runir::kr::features::NumericalTag>;
+using RelationFeatureView = runir::kr::features::FeatureView<runir::kr::features::RelationTag>;
 
 }  // namespace runir::kr::policy
 

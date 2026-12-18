@@ -17,8 +17,8 @@
 
 // The number of types the entry points below cover, as the macro takes it.
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
-static_assert(boost::mp11::mp_size<runir::kr::arithmetic::Builder::Types>::value == 4,
+static_assert(boost::mp11::mp_size<runir::kr::arithmetic::Builder::Types>::value == 6,
               "runir/kr/arithmetic/syntax/repository_instantiations.hpp: the builder types changed: declare each one's entry point");
-YGG_FORMALISM_INTERNING_ENTRIES(runir::kr::arithmetic::Builder, 0, 4)
+YGG_FORMALISM_INTERNING_ENTRIES(runir::kr::arithmetic::Builder, 0, 6)
 
 #endif

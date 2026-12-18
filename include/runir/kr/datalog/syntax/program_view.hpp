@@ -25,9 +25,5 @@ public:
 
 }  // namespace urd
 
-namespace runir::kr::datalog
-{
-using ProgramView = urd::index_view<Program, Repository>;
-}  // namespace runir::kr::datalog
 
 #endif

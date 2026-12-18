@@ -72,9 +72,9 @@ std::size_t arity(const urd::index_view<ConcreteFeature<runir::kr::features::Rel
 
 /// An indexical feature: (:register r), (:argument x). Defined in src/kr/indexicals/syntax/formatter.cpp.
 template<runir::kr::indexicals::outputs::OutputCategory Category>
-struct fmt::formatter<urd::index_view<runir::kr::indexicals::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>> : ygg::without_format_spec
+struct fmt::formatter<runir::kr::indexicals::outputs::ConcreteFeatureView<Category>> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::indexicals::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>& value, fmt::format_context& context) const;
+    fmt::format_context::iterator format(const runir::kr::indexicals::outputs::ConcreteFeatureView<Category>& value, fmt::format_context& context) const;
 };
 
 #endif

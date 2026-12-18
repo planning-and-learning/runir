@@ -5,7 +5,6 @@
 #define RUNIR_KR_DESCRIPTION_LOGIC_INPUTS_SYNTAX_INPUTS_HPP_
 
 #include "runir/kr/description_logic/declarations.hpp"
-#include "runir/kr/description_logic/syntax/repository.hpp"
 
 #include <concepts>
 #include <ranges>

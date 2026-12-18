@@ -24,11 +24,11 @@ struct ExpressionFormatting
 
 /// A feature as an expression reads it: a named one by reference, (:relation X), an anonymous one as its concrete feature.
 template<runir::kr::features::FeatureTag Category>
-struct fmt::formatter<std::pair<urd::index_view<runir::kr::features::Feature<Category>, runir::kr::features::Repository>, runir::kr::features::ExpressionFormatting>> :
+struct fmt::formatter<std::pair<runir::kr::features::FeatureView<Category>, runir::kr::features::ExpressionFormatting>> :
     ygg::without_format_spec
 {
     fmt::format_context::iterator
-    format(const std::pair<urd::index_view<runir::kr::features::Feature<Category>, runir::kr::features::Repository>, runir::kr::features::ExpressionFormatting>& value,
+    format(const std::pair<runir::kr::features::FeatureView<Category>, runir::kr::features::ExpressionFormatting>& value,
            fmt::format_context& context) const;
 };
 

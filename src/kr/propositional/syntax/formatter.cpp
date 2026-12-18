@@ -16,34 +16,34 @@
 #include <utility>
 #include <variant>
 
-fmt::format_context::iterator fmt::formatter<urd::index_view<runir::kr::propositional::Constant, runir::kr::propositional::Repository>>::format(const urd::index_view<runir::kr::propositional::Constant, runir::kr::propositional::Repository>& value,
+fmt::format_context::iterator fmt::formatter<runir::kr::propositional::ConstantView>::format(const runir::kr::propositional::ConstantView& value,
                                                                                                  fmt::format_context& context) const
 { return fmt::format_to(context.out(), "({} {})", runir::kr::propositional::BooleanConstantTag::keyword, runir::kr::features::truth_value_keyword(value.value())); }
 
-fmt::format_context::iterator fmt::formatter<urd::index_view<runir::kr::propositional::Not, runir::kr::propositional::Repository>>::format(const urd::index_view<runir::kr::propositional::Not, runir::kr::propositional::Repository>& value,
+fmt::format_context::iterator fmt::formatter<runir::kr::propositional::NotView>::format(const runir::kr::propositional::NotView& value,
                                                                                                  fmt::format_context& context) const
 { return std::visit([&](auto operand) { return fmt::format_to(context.out(), "({} {})", runir::kr::propositional::NotTag::keyword, operand); }, value.operand()); }
 
 template<typename O>
-fmt::format_context::iterator fmt::formatter<urd::index_view<runir::kr::propositional::BinaryOperator<O>, runir::kr::propositional::Repository>>::format(const urd::index_view<runir::kr::propositional::BinaryOperator<O>, runir::kr::propositional::Repository>& value,
+fmt::format_context::iterator fmt::formatter<runir::kr::propositional::BinaryOperatorView<O>>::format(const runir::kr::propositional::BinaryOperatorView<O>& value,
                                                                                                  fmt::format_context& context) const
 { return std::visit([&](auto left, auto right) { return fmt::format_to(context.out(), "({} {} {})", runir::kr::propositional::keyword(value.operation()), left, right); },
                       value.left_operand(),
                       value.right_operand()); }
 
-fmt::format_context::iterator fmt::formatter<urd::index_view<runir::kr::propositional::inputs::Input, runir::kr::propositional::Repository>>::format(const urd::index_view<runir::kr::propositional::inputs::Input, runir::kr::propositional::Repository>& value,
+fmt::format_context::iterator fmt::formatter<runir::kr::propositional::inputs::InputView>::format(const runir::kr::propositional::inputs::InputView& value,
                                                                                                  fmt::format_context& context) const
 { return fmt::format_to(context.out(), "{}", std::pair { value.feature(), runir::kr::features::ExpressionFormatting {} }); }
 
 template<runir::kr::propositional::outputs::OutputCategory Category>
-fmt::format_context::iterator fmt::formatter<urd::index_view<runir::kr::propositional::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>>::format(const urd::index_view<runir::kr::propositional::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>& value,
+fmt::format_context::iterator fmt::formatter<runir::kr::propositional::outputs::ConcreteFeatureView<Category>>::format(const runir::kr::propositional::outputs::ConcreteFeatureView<Category>& value,
                                                                                                  fmt::format_context& context) const
 { return std::visit([&](auto expression) { return fmt::format_to(context.out(), "{}", expression); }, value.expression()); }
 
 // Each record of the propositional repository, and the propositional features.
-template struct fmt::formatter<urd::index_view<runir::kr::propositional::Constant, runir::kr::propositional::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::propositional::Not, runir::kr::propositional::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::propositional::BinaryOperator<runir::kr::propositional::LogicalOperatorKind>, runir::kr::propositional::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::propositional::BinaryOperator<runir::kr::propositional::ComparisonOperatorKind>, runir::kr::propositional::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::propositional::inputs::Input, runir::kr::propositional::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::propositional::outputs::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>>;
+template struct fmt::formatter<runir::kr::propositional::ConstantView>;
+template struct fmt::formatter<runir::kr::propositional::NotView>;
+template struct fmt::formatter<runir::kr::propositional::BinaryOperatorView<runir::kr::propositional::LogicalOperatorKind>>;
+template struct fmt::formatter<runir::kr::propositional::BinaryOperatorView<runir::kr::propositional::ComparisonOperatorKind>>;
+template struct fmt::formatter<runir::kr::propositional::inputs::InputView>;
+template struct fmt::formatter<runir::kr::propositional::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>;

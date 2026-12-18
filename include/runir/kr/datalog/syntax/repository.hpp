@@ -4,6 +4,10 @@
 #ifndef RUNIR_KR_DATALOG_SYNTAX_REPOSITORY_HPP_
 #define RUNIR_KR_DATALOG_SYNTAX_REPOSITORY_HPP_
 
+#include "runir/kr/datalog/outputs/declarations.hpp"
+#include "runir/kr/datalog/outputs/syntax/feature_builder.hpp"
+#include "runir/kr/datalog/outputs/syntax/feature_data.hpp"
+#include "runir/kr/datalog/outputs/syntax/feature_view.hpp"
 #include "runir/kr/datalog/inputs/syntax/input_builder.hpp"
 #include "runir/kr/datalog/inputs/syntax/input_view.hpp"
 #include "runir/kr/datalog/syntax/relation_symbol_view.hpp"
@@ -73,6 +77,6 @@ using ::ygg::formalism::checkout;
 
 // Its symbols' reads, finds and inserts instantiated once, where the library instantiates the repository (brokkr's
 // include rule I7): a file that reads records through it completes none of its stores.
-YGG_FORMALISM_SYMBOL_CONTEXT(extern, runir::kr::datalog::Repository, 6)
+YGG_FORMALISM_SYMBOL_CONTEXT(extern, runir::kr::datalog::Repository, 8)
 
 #endif

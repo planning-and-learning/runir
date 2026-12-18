@@ -34,7 +34,7 @@ public:
     /// The program's rules, in the repository's Repository.
     auto program() const noexcept
     {
-        return self().context().template get<runir::kr::datalog::Repository>().view(
+        return self().context().view(
             urd::index<runir::kr::datalog::Program>(self().template member<&urd::record_of<V>::program>()));
     }
 
@@ -42,7 +42,7 @@ public:
     auto inputs() const noexcept
     {
         return self().template member<&urd::record_of<V>::inputs>()
-               | std::views::transform([repository = &self().context().template get<runir::kr::datalog::Repository>()](ygg::uint_t input)
+               | std::views::transform([repository = &self().context()](ygg::uint_t input)
                                        { return repository->view(urd::index<runir::kr::datalog::inputs::Input>(input)); });
     }
 
@@ -50,7 +50,7 @@ public:
     auto outputs() const noexcept
     {
         return self().template member<&urd::record_of<V>::outputs>()
-               | std::views::transform([repository = &self().context().template get<runir::kr::datalog::Repository>()](ygg::uint_t relation)
+               | std::views::transform([repository = &self().context()](ygg::uint_t relation)
                                        { return repository->view(urd::index<runir::kr::datalog::RelationSymbol>(relation)); });
     }
 };
@@ -67,7 +67,7 @@ public:
     /// The head it reads, in the repository's Repository.
     auto relation() const noexcept
     {
-        return self().context().template get<runir::kr::datalog::Repository>().view(
+        return self().context().view(
             urd::index<runir::kr::datalog::RelationSymbol>(self().template member<&urd::record_of<V>::relation>()));
     }
 
@@ -119,9 +119,9 @@ std::size_t arity(const urd::index_view<ConcreteFeature<runir::kr::features::Rel
 
 /// A Datalog feature: the head it reads. Defined in src/kr/datalog/syntax/formatter.cpp.
 template<runir::kr::datalog::outputs::OutputCategory Category>
-struct fmt::formatter<urd::index_view<runir::kr::datalog::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>> : ygg::without_format_spec
+struct fmt::formatter<runir::kr::datalog::outputs::ConcreteFeatureView<Category>> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::datalog::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>& value, fmt::format_context& context) const;
+    fmt::format_context::iterator format(const runir::kr::datalog::outputs::ConcreteFeatureView<Category>& value, fmt::format_context& context) const;
 };
 
 #endif

@@ -32,9 +32,9 @@ public:
 
 /// An operation or comparison: (n_add A B), (n_lt A B).
 template<typename O>
-struct fmt::formatter<urd::index_view<runir::kr::arithmetic::BinaryOperator<O>, runir::kr::arithmetic::Repository>> : ygg::without_format_spec
+struct fmt::formatter<runir::kr::arithmetic::BinaryOperatorView<O>> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::arithmetic::BinaryOperator<O>, runir::kr::arithmetic::Repository>& value, fmt::format_context& context) const;
+    fmt::format_context::iterator format(const runir::kr::arithmetic::BinaryOperatorView<O>& value, fmt::format_context& context) const;
 };
 
 #endif

@@ -90,7 +90,7 @@ template<tyr::TaskKind Kind, FeatureTag Category>
 void bind_feature_evaluation(nb::module_& m)
 {
     using namespace nb::literals;
-    using FeatureView = urd::index_view<Feature<Category>, runir::kr::features::Repository>;
+    using FeatureView = runir::kr::features::FeatureView<Category>;
     using Context = runir::kr::features::Context<Kind>;
     const auto evaluate_feature = [](const FeatureView& feature, const Context& context) { return runir::kr::features::evaluate<Kind>(feature, context); };
     if constexpr (std::same_as<Category, RelationTag>)
@@ -194,7 +194,7 @@ void bind_module_definitions(nb::module_& m)
         });
     m.def(
         "arity",
-        [](const urd::index_view<Feature<RelationTag>, runir::kr::features::Repository>& feature) { return arity(feature); },
+        [](const FeatureView<RelationTag>& feature) { return arity(feature); },
         nb::arg("feature"),
         "The arity of a relation feature's tuples.");
 }

@@ -11,9 +11,9 @@
 namespace runir::kr::relational::outputs
 {
 
-/// The relational features (queries): records of the policy repository, inserted through its binding; their
+/// The relational features (queries): records of its language's repository, inserted through that repository's binding; their
 /// queries' statistics and optimization.
-void bind_module_definitions(nb::module_& m, runir::kr::features::RepositoryBinding& repository);
+void bind_module_definitions(nb::module_& m);
 
 }  // namespace runir::kr::relational::outputs
 

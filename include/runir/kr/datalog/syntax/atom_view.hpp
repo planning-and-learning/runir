@@ -28,9 +28,5 @@ public:
 
 }  // namespace urd
 
-namespace runir::kr::datalog
-{
-using AtomView = urd::index_view<Atom, Repository>;
-}  // namespace runir::kr::datalog
 
 #endif

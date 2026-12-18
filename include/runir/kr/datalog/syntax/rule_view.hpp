@@ -37,9 +37,5 @@ public:
 
 }  // namespace urd
 
-namespace runir::kr::datalog
-{
-using RuleView = urd::index_view<Rule, Repository>;
-}  // namespace runir::kr::datalog
 
 #endif

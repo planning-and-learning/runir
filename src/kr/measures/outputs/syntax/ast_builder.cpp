@@ -49,10 +49,10 @@ runir::kr::features::FeatureView<Category> build(const ast::Measure<Tag>& node, 
                                                                               if constexpr (std::same_as<Tag, MinTag>)
                                                                                   data.column = column(node, operand, context);
                                                                           });
-    auto& builder = context.builders.features;
-    auto data = runir::kr::features::checkout<ConcreteFeature<Category>>(builder);
+    auto data = runir::kr::features::checkout<ConcreteFeature<Category>>(context.builders.measures);
     urd::assign(data->expression, measure);
-    return runir::kr::features::intern_concrete_feature<Category>(repository.insert(*data, builder).first, "", repository, builder);
+    const auto concrete = repository.get<Repository>().insert(*data, context.builders.measures).first;
+    return runir::kr::features::intern_concrete_feature<Category>(concrete, "", repository, context.builders.features);
 }
 }  // namespace
 

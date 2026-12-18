@@ -84,9 +84,9 @@ std::size_t syntactic_complexity(const urd::index_view<ConcreteFeature<Category>
 
 /// An arithmetic feature: its expression. Defined in src/kr/arithmetic/syntax/formatter.cpp.
 template<runir::kr::arithmetic::outputs::OutputCategory Category>
-struct fmt::formatter<urd::index_view<runir::kr::arithmetic::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>> : ygg::without_format_spec
+struct fmt::formatter<runir::kr::arithmetic::outputs::ConcreteFeatureView<Category>> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::arithmetic::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>& value, fmt::format_context& context) const;
+    fmt::format_context::iterator format(const runir::kr::arithmetic::outputs::ConcreteFeatureView<Category>& value, fmt::format_context& context) const;
 };
 
 #endif

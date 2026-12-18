@@ -58,19 +58,20 @@ runir::kr::features::FeatureView<Category> build_feature(const ast::Argument<Cat
 }
 
 template<runir::kr::features::FeatureTag FeatureTag, typename Reference>
-runir::kr::features::FeatureView<FeatureTag> intern_feature(urd::index<Reference> reference, runir::kr::features::Repository& repository, runir::kr::features::Builder& builder)
+runir::kr::features::FeatureView<FeatureTag> intern_feature(urd::index<Reference> reference, runir::kr::features::Repository& repository, runir::kr::features::LanguageBuilders& builders)
 {
-    auto data = runir::kr::features::checkout<ConcreteFeature<FeatureTag>>(builder);
+    auto data = checkout<ConcreteFeature<FeatureTag>>(builders.indexicals);
     data->reference = reference;
-    return runir::kr::features::intern_concrete_feature<FeatureTag>(repository.insert(*data, builder).first, "", repository, builder);
+    const auto concrete = repository.get<Repository>().insert(*data, builders.indexicals).first;
+    return runir::kr::features::intern_concrete_feature<FeatureTag>(concrete, "", repository, builders.features);
 }
 
 template runir::kr::features::FeatureView<runir::kr::features::RelationTag> build_feature(const ast::Argument<runir::kr::features::RelationTag>&, const AstContext&);
 template runir::kr::features::FeatureView<runir::kr::features::BooleanTag> build_feature(const ast::Argument<runir::kr::features::BooleanTag>&, const AstContext&);
 template runir::kr::features::FeatureView<runir::kr::features::NumericalTag> build_feature(const ast::Argument<runir::kr::features::NumericalTag>&, const AstContext&);
 
-template runir::kr::features::FeatureView<runir::kr::features::RelationTag> intern_feature(urd::index<Register>, runir::kr::features::Repository&, runir::kr::features::Builder&);
-template runir::kr::features::FeatureView<runir::kr::features::RelationTag> intern_feature(urd::index<Argument<runir::kr::features::RelationTag>>, runir::kr::features::Repository&, runir::kr::features::Builder&);
-template runir::kr::features::FeatureView<runir::kr::features::BooleanTag> intern_feature(urd::index<Argument<runir::kr::features::BooleanTag>>, runir::kr::features::Repository&, runir::kr::features::Builder&);
-template runir::kr::features::FeatureView<runir::kr::features::NumericalTag> intern_feature(urd::index<Argument<runir::kr::features::NumericalTag>>, runir::kr::features::Repository&, runir::kr::features::Builder&);
+template runir::kr::features::FeatureView<runir::kr::features::RelationTag> intern_feature(urd::index<Register>, runir::kr::features::Repository&, runir::kr::features::LanguageBuilders&);
+template runir::kr::features::FeatureView<runir::kr::features::RelationTag> intern_feature(urd::index<Argument<runir::kr::features::RelationTag>>, runir::kr::features::Repository&, runir::kr::features::LanguageBuilders&);
+template runir::kr::features::FeatureView<runir::kr::features::BooleanTag> intern_feature(urd::index<Argument<runir::kr::features::BooleanTag>>, runir::kr::features::Repository&, runir::kr::features::LanguageBuilders&);
+template runir::kr::features::FeatureView<runir::kr::features::NumericalTag> intern_feature(urd::index<Argument<runir::kr::features::NumericalTag>>, runir::kr::features::Repository&, runir::kr::features::LanguageBuilders&);
 }  // namespace runir::kr::indexicals::outputs

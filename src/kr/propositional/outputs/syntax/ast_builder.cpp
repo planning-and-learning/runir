@@ -70,10 +70,10 @@ Expression build(const ast::Proposition& node, const AstContext& context)
 runir::kr::features::FeatureView<runir::kr::features::BooleanTag> build_feature(const ast::Proposition& node, const AstContext& context)
 {
     const auto expression = build(node, context);
-    auto& builder = context.builders.features;
-    auto data = runir::kr::features::checkout<ConcreteFeature<runir::kr::features::BooleanTag>>(builder);
+    auto data = runir::kr::features::checkout<ConcreteFeature<runir::kr::features::BooleanTag>>(context.builders.propositional);
     std::visit([&](auto view) { urd::assign(data->expression, view); }, expression);
-    return runir::kr::features::intern_concrete_feature<runir::kr::features::BooleanTag>(context.repository.insert(*data, builder).first, "", context.repository, builder);
+    const auto concrete = context.repository.get<Repository>().insert(*data, context.builders.propositional).first;
+    return runir::kr::features::intern_concrete_feature<runir::kr::features::BooleanTag>(concrete, "", context.repository, context.builders.features);
 }
 
 }  // namespace runir::kr::propositional::outputs

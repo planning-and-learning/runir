@@ -14,11 +14,11 @@
 #include <yggdrasil/formatting/formatter.hpp>  // the operator kinds, written by name (to_string)
 
 // The repository's symbols, which the library's other sources only declare (yggdrasil/formalism/symbol_context.hpp).
-YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::arithmetic::Repository, 4)
-YGG_FORMALISM_BUILDER(, runir::kr::arithmetic::Builder, 4)
-YGG_FORMALISM_INTERNING(, runir::kr::arithmetic::Builder, 0, 4)
-YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::arithmetic::Builder, 0, 4)
+YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::arithmetic::Repository, 6)
+YGG_FORMALISM_BUILDER(, runir::kr::arithmetic::Builder, 6)
+YGG_FORMALISM_INTERNING(, runir::kr::arithmetic::Builder, 0, 6)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::arithmetic::Builder, 0, 6)
 
 // The writers of runir::kr::arithmetic::Repository's builders and their views, and the comparisons and hashes of the
-// builders (urd::out_of_line: runir/kr/arithmetic/declarations.hpp).
-URD_OUT_OF_LINE(runir::kr::arithmetic::Repository, 4)
+// builders (urd::out_of_line: runir/kr/arithmetic/outputs/declarations.hpp).
+URD_OUT_OF_LINE(runir::kr::arithmetic::Repository, 6)

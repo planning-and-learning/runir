@@ -12,6 +12,7 @@
 #include <string_view>
 #include <type_traits>
 #include <urd/elements/concepts.hpp>
+#include <urd/elements/index.hpp>
 
 namespace runir::kr::measures::outputs
 {
@@ -39,6 +40,27 @@ using ExpressionTypes = std::conditional_t<std::same_as<Category, runir::kr::fea
 
 /// The records measure features refer to besides themselves, in the hub: none (their measures are the measures repository's).
 using RecordTypes = boost::mp11::mp_list<>;
+
+template<OutputCategory Category>
+using ConcreteFeatureView = urd::index_view<ConcreteFeature<Category>, runir::kr::measures::Repository>;
 }  // namespace runir::kr::measures::outputs
+
+namespace runir::kr::measures
+{
+/// The kinds of its repository: its syntax, then its concrete features (one per category it produces), then its other
+/// output records.
+using RepositoryTypes = boost::mp11::mp_append<SyntaxTypes,
+                                               boost::mp11::mp_transform<runir::kr::measures::outputs::ConcreteFeature, runir::kr::measures::outputs::Categories>,
+                                               runir::kr::measures::outputs::RecordTypes>;
+}  // namespace runir::kr::measures
+
+/// The repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in
+/// src/kr/measures/syntax/repository.cpp: a source writing or comparing a record calls them instead of compiling them for
+/// every record below it (urd/elements/out_of_line.hpp).
+template<>
+struct urd::out_of_line<runir::kr::measures::Repository>
+{
+    using kinds = runir::kr::measures::RepositoryTypes;
+};
 
 #endif

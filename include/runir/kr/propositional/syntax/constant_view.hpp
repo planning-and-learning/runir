@@ -30,9 +30,9 @@ public:
 
 /// (b_const true).
 template<>
-struct fmt::formatter<urd::index_view<runir::kr::propositional::Constant, runir::kr::propositional::Repository>> : ygg::without_format_spec
+struct fmt::formatter<runir::kr::propositional::ConstantView> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::propositional::Constant, runir::kr::propositional::Repository>& value, fmt::format_context& context) const;
+    fmt::format_context::iterator format(const runir::kr::propositional::ConstantView& value, fmt::format_context& context) const;
 };
 
 #endif

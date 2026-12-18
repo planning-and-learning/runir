@@ -4,6 +4,10 @@
 #ifndef RUNIR_KR_MEASURES_SYNTAX_REPOSITORY_HPP_
 #define RUNIR_KR_MEASURES_SYNTAX_REPOSITORY_HPP_
 
+#include "runir/kr/measures/outputs/declarations.hpp"
+#include "runir/kr/measures/outputs/syntax/feature_builder.hpp"
+#include "runir/kr/measures/outputs/syntax/feature_data.hpp"
+#include "runir/kr/measures/outputs/syntax/feature_view.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/measures/declarations.hpp"
 #include "runir/kr/measures/inputs/syntax/input_builder.hpp"
@@ -67,6 +71,6 @@ using ygg::formalism::checkout;
 
 // Its symbols' reads, finds and inserts instantiated once, where the library instantiates the repository (brokkr's
 // include rule I7): a file that reads records through it completes none of its stores.
-YGG_FORMALISM_SYMBOL_CONTEXT(extern, runir::kr::measures::Repository, 4)
+YGG_FORMALISM_SYMBOL_CONTEXT(extern, runir::kr::measures::Repository, 6)
 
 #endif

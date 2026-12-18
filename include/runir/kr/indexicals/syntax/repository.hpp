@@ -4,6 +4,10 @@
 #ifndef RUNIR_KR_INDEXICALS_SYNTAX_REPOSITORY_HPP_
 #define RUNIR_KR_INDEXICALS_SYNTAX_REPOSITORY_HPP_
 
+#include "runir/kr/indexicals/outputs/declarations.hpp"
+#include "runir/kr/indexicals/outputs/syntax/feature_builder.hpp"
+#include "runir/kr/indexicals/outputs/syntax/feature_data.hpp"
+#include "runir/kr/indexicals/outputs/syntax/feature_view.hpp"
 #include "runir/kr/indexicals/declarations.hpp"
 #include "runir/kr/indexicals/syntax/argument_builder.hpp"
 #include "runir/kr/indexicals/syntax/argument_data.hpp"
@@ -61,6 +65,6 @@ using ygg::formalism::checkout;
 
 // Its symbols' reads, finds and inserts instantiated once, where the library instantiates the repository (brokkr's
 // include rule I7): a file that reads records through it completes none of its stores.
-YGG_FORMALISM_SYMBOL_CONTEXT(extern, runir::kr::indexicals::Repository, 4)
+YGG_FORMALISM_SYMBOL_CONTEXT(extern, runir::kr::indexicals::Repository, 7)
 
 #endif

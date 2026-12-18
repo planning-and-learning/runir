@@ -72,11 +72,14 @@ using RegisterIdentifier = urd::index<RegisterSlot>;
 template<FeatureTag Category>
 using ArgumentIdentifier = urd::index<ArgumentSlot<Category>>;
 
-/// The features: Feature<C> and every language's concrete features, over the language repositories (nested), which keep
-/// a pointer back to it (syntax/repository.hpp). What policies and classifiers read.
+/// The features: Feature<C> of every category, over the language repositories (nested), each holding its language's
+/// concrete features and keeping a pointer back to it (syntax/repository.hpp). What policies and classifiers read.
 class Repository;
 
 using RepositoryPtr = std::shared_ptr<Repository>;
+
+template<FeatureTag Category>
+using FeatureView = urd::index_view<Feature<Category>, Repository>;
 
 }  // namespace runir::kr::features
 

@@ -13,30 +13,17 @@
 #include <urd/python/bindings.hpp>
 #include <yggdrasil/python/bindings.hpp>
 
-namespace runir::kr::arithmetic
-{
-
-/// The terms and arithmetic atoms: records of the arithmetic repository, read through it (nested in the policy repository).
-void bind_module_definitions(nb::module_& m)
-{
-    nb::enum_<ArithmeticOperatorKind>(m, "ArithmeticOperatorKind").value("Add", ArithmeticOperatorKind::Add).value("Sub", ArithmeticOperatorKind::Sub).value("Mul", ArithmeticOperatorKind::Mul).value("Div", ArithmeticOperatorKind::Div).value("Min", ArithmeticOperatorKind::Min).value("Max", ArithmeticOperatorKind::Max);
-    nb::enum_<ComparisonOperatorKind>(m, "ComparisonOperatorKind").value("Eq", ComparisonOperatorKind::Eq).value("Ne", ComparisonOperatorKind::Ne).value("Lt", ComparisonOperatorKind::Lt).value("Le", ComparisonOperatorKind::Le).value("Gt", ComparisonOperatorKind::Gt).value("Ge", ComparisonOperatorKind::Ge);
-    nb::class_<Repository>(m, "Repository", "The terms and arithmetic atoms: records of the arithmetic repository.").def("layer", &Repository::layer);
-    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, RepositoryTypes>>(
-        [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/) { urd::python::bind_record<T, Repository>(m); });
-}
-
-}  // namespace runir::kr::arithmetic
-
 namespace runir::kr::arithmetic::outputs
 {
 
-void bind_module_definitions(nb::module_& m, runir::kr::features::RepositoryBinding& repository)
+void bind_module_definitions(nb::module_& m)
 {
+    // Its concrete features (and output records), records of its own repository.
+    auto repository = nb::borrow<nb::class_<runir::kr::arithmetic::Repository>>(nb::type<runir::kr::arithmetic::Repository>());
     boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, boost::mp11::mp_transform<ConcreteFeature, Categories>>>(
         [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/)
         {
-            urd::python::bind_record<T, runir::kr::features::Repository>(m);
+            urd::python::bind_record<T, runir::kr::arithmetic::Repository>(m);
             ygg::bind_insert<T>(repository);
         });
 }

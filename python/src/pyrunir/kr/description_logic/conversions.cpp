@@ -5,4 +5,4 @@
 
 #include "pyrunir/kr/description_logic/conversions.hpp"
 
-URD_PYTHON_CONVERSIONS(, runir::kr::description_logic::Repository, ygg::formalism::symbol_types_t<runir::kr::description_logic::Repository>, 34)
+URD_PYTHON_CONVERSIONS(, runir::kr::description_logic::Repository, ygg::formalism::symbol_types_t<runir::kr::description_logic::Repository>, 35)

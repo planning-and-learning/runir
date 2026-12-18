@@ -30,9 +30,9 @@ public:
 
 /// (n_const 3).
 template<>
-struct fmt::formatter<urd::index_view<runir::kr::arithmetic::Constant, runir::kr::arithmetic::Repository>> : ygg::without_format_spec
+struct fmt::formatter<runir::kr::arithmetic::ConstantView> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::arithmetic::Constant, runir::kr::arithmetic::Repository>& value, fmt::format_context& context) const;
+    fmt::format_context::iterator format(const runir::kr::arithmetic::ConstantView& value, fmt::format_context& context) const;
 };
 
 #endif

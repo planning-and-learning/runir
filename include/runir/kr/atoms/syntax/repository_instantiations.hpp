@@ -15,9 +15,9 @@
 #include <boost/mp11.hpp>
 #include <yggdrasil/formalism/keyed_instantiations.hpp>
 
-static_assert(boost::mp11::mp_size<runir::kr::atoms::Builder::Types>::value == 6,
+static_assert(boost::mp11::mp_size<runir::kr::atoms::Builder::Types>::value == 7,
               "runir/kr/atoms/syntax/repository_instantiations.hpp: the builder types changed: declare each one's entry point");
 
-YGG_FORMALISM_INTERNING_ENTRIES(runir::kr::atoms::Builder, 0, 6)
+YGG_FORMALISM_INTERNING_ENTRIES(runir::kr::atoms::Builder, 0, 7)
 
 #endif

@@ -13,28 +13,17 @@
 #include <urd/python/bindings.hpp>
 #include <yggdrasil/python/bindings.hpp>
 
-namespace runir::kr::measures
-{
-
-/// The measures, read through the measures repository (nested in the policy repository).
-void bind_module_definitions(nb::module_& m)
-{
-    nb::class_<Repository>(m, "Repository", "The measures (b_nonempty, n_count) of relation features.").def("layer", &Repository::layer);
-    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, RepositoryTypes>>(
-        [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/) { urd::python::bind_record<T, Repository>(m); });
-}
-
-}  // namespace runir::kr::measures
-
 namespace runir::kr::measures::outputs
 {
 
-void bind_module_definitions(nb::module_& m, runir::kr::features::RepositoryBinding& repository)
+void bind_module_definitions(nb::module_& m)
 {
+    // Its concrete features (and output records), records of its own repository.
+    auto repository = nb::borrow<nb::class_<runir::kr::measures::Repository>>(nb::type<runir::kr::measures::Repository>());
     boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, boost::mp11::mp_transform<ConcreteFeature, Categories>>>(
         [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/)
         {
-            urd::python::bind_record<T, runir::kr::features::Repository>(m);
+            urd::python::bind_record<T, runir::kr::measures::Repository>(m);
             ygg::bind_insert<T>(repository);
         });
 }

@@ -264,22 +264,24 @@ using BooleanExpressionTypes = boost::mp11::mp_list<BinaryOperator<ComparisonOpe
 using Term = urd::index_variant<NumericalExpressionTypes>;
 
 /// The kinds of its repository.
-using RepositoryTypes = boost::mp11::mp_append<NumericalExpressionTypes, BooleanExpressionTypes>;
+using SyntaxTypes = boost::mp11::mp_append<NumericalExpressionTypes, BooleanExpressionTypes>;
 
-/// The repository of RepositoryTypes (arithmetic/syntax/repository.hpp), a class of its own.
+/// The repository of RepositoryTypes (its syntax, concrete features and output records:
+/// arithmetic/outputs/declarations.hpp) (arithmetic/syntax/repository.hpp), a class of its own.
 class Repository;
 
 using RepositoryPtr = std::shared_ptr<Repository>;
 
-}  // namespace runir::kr::arithmetic
+using ConstantView = urd::index_view<Constant, Repository>;
 
-/// The repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in
-/// src/kr/arithmetic/syntax/repository.cpp: a source writing or comparing a record calls them instead of compiling them
-/// for every record below it (urd/elements/out_of_line.hpp).
-template<>
-struct urd::out_of_line<runir::kr::arithmetic::Repository>
+template<OperatorKind O>
+using BinaryOperatorView = urd::index_view<BinaryOperator<O>, Repository>;
+
+namespace inputs
 {
-    using kinds = runir::kr::arithmetic::RepositoryTypes;
-};
+using InputView = urd::index_view<Input, Repository>;
+}
+
+}  // namespace runir::kr::arithmetic
 
 #endif

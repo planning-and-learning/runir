@@ -13,6 +13,6 @@
 #include <urd/python/conversion_instantiations.hpp>
 #include <yggdrasil/formalism/symbol_context_instantiations.hpp>
 
-URD_PYTHON_CONVERSIONS(extern, runir::kr::description_logic::Repository, ygg::formalism::symbol_types_t<runir::kr::description_logic::Repository>, 34)
+URD_PYTHON_CONVERSIONS(extern, runir::kr::description_logic::Repository, ygg::formalism::symbol_types_t<runir::kr::description_logic::Repository>, 35)
 
 #endif

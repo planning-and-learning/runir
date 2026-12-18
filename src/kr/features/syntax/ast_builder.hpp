@@ -21,9 +21,10 @@ FeatureView<runir::kr::features::NumericalTag> build_feature(const ast::Numerica
 template<FeatureTag Category>
 FeatureView<Category> resolve_feature(const ast::FeatureName& node, const AstContext& context);
 
-/// The feature of a concrete feature of Category, named `symbol` (empty: anonymous).
-template<FeatureTag Category, typename Concrete>
-FeatureView<Category> intern_concrete_feature(urd::index_view<Concrete, Repository> concrete, std::string_view symbol, Repository& repository, Builder& builder)
+/// The feature of a concrete feature of Category (a record of its language's repository), named `symbol` (empty:
+/// anonymous).
+template<FeatureTag Category, typename Concrete, typename C>
+FeatureView<Category> intern_concrete_feature(urd::index_view<Concrete, C> concrete, std::string_view symbol, Repository& repository, Builder& builder)
 {
     auto feature_data = checkout<Feature<Category>>(builder);
     feature_data->symbol = symbol;

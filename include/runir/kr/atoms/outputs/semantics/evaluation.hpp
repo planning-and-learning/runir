@@ -9,7 +9,7 @@
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/features/semantics/relations.hpp"
 #include "runir/kr/features/semantics/units.hpp"
-#include "runir/kr/features/syntax/repository.hpp"
+#include "runir/kr/atoms/syntax/repository.hpp"
 
 #include <concepts>
 #include <ranges>
@@ -22,7 +22,7 @@ namespace runir::kr::atoms::outputs
 {
 
 template<OutputCategory Category>
-using Key = urd::index_view<ConcreteFeature<Category>, runir::kr::features::Repository>;
+using Key = ConcreteFeatureView<Category>;
 
 template<OutputCategory Category>
 using Unit = runir::kr::features::Unit<Category, Key<Category>>;
@@ -123,7 +123,7 @@ bool update(Unit<runir::kr::features::RelationTag>& unit, Context<Kind>& languag
 
 /// Compiled once per task kind in src/kr/atoms/outputs/semantics/evaluation_instantiations.cpp (brokkr's template
 /// rules): the hub (features::read) reaches them through declarations only.
-extern template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::RelationTag, runir::kr::atoms::outputs::Units, urd::index_view<runir::kr::atoms::outputs::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>>(urd::index_view<runir::kr::atoms::outputs::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>, runir::kr::features::UnitContext<runir::kr::atoms::outputs::Units, tyr::GroundTag>&);
-extern template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::RelationTag, runir::kr::atoms::outputs::Units, urd::index_view<runir::kr::atoms::outputs::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>>(urd::index_view<runir::kr::atoms::outputs::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>, runir::kr::features::UnitContext<runir::kr::atoms::outputs::Units, tyr::LiftedTag>&);
+extern template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::RelationTag, runir::kr::atoms::outputs::Units, runir::kr::atoms::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(runir::kr::atoms::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>, runir::kr::features::UnitContext<runir::kr::atoms::outputs::Units, tyr::GroundTag>&);
+extern template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::RelationTag, runir::kr::atoms::outputs::Units, runir::kr::atoms::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(runir::kr::atoms::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>, runir::kr::features::UnitContext<runir::kr::atoms::outputs::Units, tyr::LiftedTag>&);
 
 #endif

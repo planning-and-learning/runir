@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 #include "module.hpp"
+#include "outputs/module.hpp"
 #include "pyrunir/kr/description_logic/conversions.hpp"
 #include "pyrunir/module.hpp"
 #include "runir/kr/datalog/syntax/construction.hpp"
@@ -87,7 +88,7 @@ void bind_module_definitions(nb::module_& m)
         nb::class_<datalog::Repository>(m, "Repository", "Interns validated Datalog relations, atoms, aggregates, rules and programs.");
     repository.def(nb::init<>());
     // Each Datalog record: bind_record, and Repository.insert of the record, prepared first (prepare_for_insert).
-    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, datalog::RepositoryTypes>>(
+    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, datalog::SyntaxTypes>>(
         [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/)
         {
             urd::python::bind_record<T, datalog::Repository>(m);
@@ -113,5 +114,8 @@ void bind_module_definitions(nb::module_& m)
         bind_inputs<ygg::FreeRelationBuilderView>(cls);
         bind_inputs<ygg::FreeRelationView>(cls);
     }
+
+    auto outputs_module = m.def_submodule("outputs");
+    outputs::bind_module_definitions(outputs_module);
 }
 }  // namespace runir::kr::datalog

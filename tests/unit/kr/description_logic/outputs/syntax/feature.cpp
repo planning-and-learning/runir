@@ -7,7 +7,7 @@
 #include <concepts>
 #include <runir/kr/description_logic/outputs/syntax/feature_data.hpp>
 #include <runir/kr/description_logic/outputs/syntax/feature_view.hpp>
-#include <runir/kr/policy/syntax/repository.hpp>
+#include <runir/kr/description_logic/syntax/repository.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <boost/mp11/list.hpp>
 #include <utility>
@@ -20,7 +20,7 @@ namespace
 {
 
 template<typename Entity>
-using View = urd::index_view<Entity, kr::policy::Repository>;
+using View = urd::index_view<Entity, kr::description_logic::Repository>;
 
 /// A concrete feature's expression: an index of one of its category's DL kinds.
 template<typename... Expressions>

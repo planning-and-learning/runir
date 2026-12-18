@@ -8,7 +8,9 @@ Features
 --------
 
 ``features::Feature<C>`` is a record of ``features::Repository``: a variant over the concrete features of every
-language whose ``Categories`` contain ``C``. ``features::evaluate(feature, context)`` and
+language whose ``Categories`` contain ``C``. A concrete feature is a record of its language's repository (nested in
+``features::Repository``), viewed as ``L::outputs::ConcreteFeatureView<C>``; every record of a language has such a
+``<Record>View`` alias over its language's repository. ``features::evaluate(feature, context)`` and
 ``features::change(feature, context)`` read its value and its change; they are the only entry points.
 
 The language API

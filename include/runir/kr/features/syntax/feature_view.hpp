@@ -49,9 +49,9 @@ public:
 
 /// A feature, one section per line: (:boolean (:symbol s) (:expression e)). Defined in src/kr/features/syntax/formatter.cpp.
 template<runir::kr::features::FeatureTag Category>
-struct fmt::formatter<urd::index_view<runir::kr::features::Feature<Category>, runir::kr::features::Repository>> : ygg::without_format_spec
+struct fmt::formatter<runir::kr::features::FeatureView<Category>> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::features::Feature<Category>, runir::kr::features::Repository>& value, fmt::format_context& context) const;
+    fmt::format_context::iterator format(const runir::kr::features::FeatureView<Category>& value, fmt::format_context& context) const;
 };
 
 #endif

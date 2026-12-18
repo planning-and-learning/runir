@@ -33,9 +33,9 @@ public:
 
 /// An input: the feature bound to it, as an expression reads it. Defined in src/kr/relational/expression/syntax/formatter.cpp.
 template<runir::kr::features::FeatureTag Category>
-struct fmt::formatter<urd::index_view<runir::kr::relational::inputs::Input<Category>, runir::kr::relational::expression::Repository>> : ygg::without_format_spec
+struct fmt::formatter<runir::kr::relational::inputs::InputView<Category>> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::relational::inputs::Input<Category>, runir::kr::relational::expression::Repository>& value, fmt::format_context& context) const;
+    fmt::format_context::iterator format(const runir::kr::relational::inputs::InputView<Category>& value, fmt::format_context& context) const;
 };
 
 #endif

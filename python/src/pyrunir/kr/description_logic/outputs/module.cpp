@@ -21,12 +21,17 @@
 namespace runir::kr::description_logic::outputs
 {
 
-void bind_module_definitions(nb::module_& m, runir::kr::features::RepositoryBinding& repository)
+void bind_module_definitions(nb::module_& m)
 {
-    using runir::kr::features::Repository;
     // A DL feature is a relation: a concept (arity 1) or a role (arity 2).
-    urd::python::bind_record<ConcreteFeature<runir::kr::features::RelationTag>, Repository>(m);
-    ygg::bind_insert<ConcreteFeature<runir::kr::features::RelationTag>>(repository);
+    // Its concrete features (and output records), records of its own repository.
+    auto repository = nb::borrow<nb::class_<runir::kr::description_logic::Repository>>(nb::type<runir::kr::description_logic::Repository>());
+    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, boost::mp11::mp_transform<ConcreteFeature, Categories>>>(
+        [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/)
+        {
+            urd::python::bind_record<T, runir::kr::description_logic::Repository>(m);
+            ygg::bind_insert<T>(repository);
+        });
     bind_parser(m);
 }
 

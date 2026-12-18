@@ -28,16 +28,16 @@ parse_role(const std::string& description, tyr::formalism::DomainView domain, ru
 /// Parse a standalone expression in the scope of a module: registers and arguments may be referenced by their declared names.
 /// The result is an anonymous feature (empty symbol) over the expression, so that it prints and evaluates with its inputs:
 /// a Boolean or numerical expression is one of the propositional, arithmetic or measure language.
-urd::index_view<runir::kr::features::Feature<runir::kr::features::RelationTag>, runir::kr::features::Repository>
+runir::kr::features::FeatureView<runir::kr::features::RelationTag>
 parse_concept(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository);
 
-urd::index_view<runir::kr::features::Feature<runir::kr::features::RelationTag>, runir::kr::features::Repository>
+runir::kr::features::FeatureView<runir::kr::features::RelationTag>
 parse_role(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository);
 
-urd::index_view<runir::kr::features::Feature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>
+runir::kr::features::FeatureView<runir::kr::features::BooleanTag>
 parse_boolean(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository);
 
-urd::index_view<runir::kr::features::Feature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>
+runir::kr::features::FeatureView<runir::kr::features::NumericalTag>
 parse_numerical(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository);
 
 }  // namespace runir::kr::description_logic::outputs

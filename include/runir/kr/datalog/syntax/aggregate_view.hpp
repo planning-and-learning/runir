@@ -39,9 +39,5 @@ public:
 
 }  // namespace urd
 
-namespace runir::kr::datalog
-{
-using AggregateView = urd::index_view<Aggregate, Repository>;
-}  // namespace runir::kr::datalog
 
 #endif

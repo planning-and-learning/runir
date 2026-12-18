@@ -252,8 +252,8 @@ def test_native_query_construction_derives_schema_and_evaluates(
     assert [column.name() for column in joined.columns()] == ["room", "ball"]
     rewritten = repository.insert(record(expression.QueryData, variant=joined.index()))[0]
 
-    # The rewritten query as a relation feature of the features repository.
-    relational = domain.policy_repository.features_repository().insert(record(outputs.RelationalFeatureRelationData, query=rewritten.index()))[0]
+    # The rewritten query as a relational feature (of the expression repository), and its feature (of the features repository).
+    relational = repository.insert(record(outputs.RelationalFeatureRelationData, query=rewritten.index()))[0]
     wrapped = domain.policy_repository.features_repository().insert(record(features.FeatureRelationData, variant=relational.index(), symbol=""))[0]
     context = _state_context(domain, ground_gripper_search_context)
     assert _num_rows(wrapped, context) == _num_rows(feature, context) == 2

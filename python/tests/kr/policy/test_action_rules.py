@@ -258,7 +258,7 @@ def test_action_and_feature_bindings_round_trip_and_serialize() -> None:
 
     concrete = outputs.RelationalFeatureRelationData()
     concrete.query = feature.variant().query().index()
-    assert repository.features_repository().insert(concrete)[0] == feature.variant()
+    assert repository.features_repository().expression_repository().insert(concrete)[0] == feature.variant()
     wrapped = features.FeatureRelationData()
     wrapped.variant = feature.variant().index()
     wrapped.symbol = feature.symbol()

@@ -31,9 +31,9 @@ public:
 /// The atoms of a predicate in the state or the goal: (q_atomic_state "p"), (q_atomic_goal "p" true). Defined in
 /// src/kr/atoms/syntax/formatter.cpp.
 template<typename Tag>
-struct fmt::formatter<urd::index_view<runir::kr::atoms::Atom<Tag>, runir::kr::atoms::Repository>> : ygg::without_format_spec
+struct fmt::formatter<runir::kr::atoms::AtomView<Tag>> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::atoms::Atom<Tag>, runir::kr::atoms::Repository>& value, fmt::format_context& context) const;
+    fmt::format_context::iterator format(const runir::kr::atoms::AtomView<Tag>& value, fmt::format_context& context) const;
 };
 
 #endif

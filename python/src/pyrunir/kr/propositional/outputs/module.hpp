@@ -8,19 +8,11 @@
 
 #include <nanobind/nanobind.h>
 
-namespace runir::kr::propositional
-{
-
-/// The propositions: records of the propositional repository.
-void bind_module_definitions(nb::module_& m);
-
-}  // namespace runir::kr::propositional
-
 namespace runir::kr::propositional::outputs
 {
 
-/// The propositional features: records of the policy repository, inserted through its binding.
-void bind_module_definitions(nb::module_& m, runir::kr::features::RepositoryBinding& repository);
+/// The propositional features: records of its language's repository, inserted through that repository's binding.
+void bind_module_definitions(nb::module_& m);
 
 }  // namespace runir::kr::propositional::outputs
 

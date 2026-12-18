@@ -11,7 +11,7 @@
 #include "runir/kr/description_logic/semantics/evaluation_detail.hpp"
 #include "runir/kr/description_logic/semantics/relations.hpp"
 #include "runir/kr/features/semantics/units.hpp"
-#include "runir/kr/features/syntax/repository.hpp"
+#include "runir/kr/description_logic/syntax/repository.hpp"
 
 #include <algorithm>
 #include <array>

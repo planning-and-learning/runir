@@ -18,7 +18,7 @@ using FeatureView = runir::kr::features::FeatureView<runir::kr::features::Relati
 FeatureView build_feature(const expression::ast::Query& node, const runir::kr::features::AstContext& context);
 
 /// The relational feature over a query, named `symbol` (empty: anonymous).
-FeatureView intern_feature(expression::QueryView<> query, std::string_view symbol, runir::kr::features::Repository& repository, runir::kr::features::Builder& builder);
+FeatureView intern_feature(expression::QueryView<> query, std::string_view symbol, runir::kr::features::Repository& repository, runir::kr::features::LanguageBuilders& builders);
 
 /// The columns of a query, by name.
 using Columns = urd::Store<urd::sequence<urd::child<expression::QueryColumn, expression::Repository>>>;

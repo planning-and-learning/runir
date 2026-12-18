@@ -19,7 +19,7 @@ namespace features = runir::kr::features;
 
 template<features::FeatureTag Category>
 fmt::format_context::iterator
-fmt::formatter<urd::index_view<features::Feature<Category>, features::Repository>>::format(const urd::index_view<features::Feature<Category>, features::Repository>& value,
+fmt::formatter<features::FeatureView<Category>>::format(const features::FeatureView<Category>& value,
                                                                                            fmt::format_context& context) const
 {
     auto out = fmt::format_to(context.out(), "(:{}", Category::keyword);
@@ -36,8 +36,8 @@ fmt::formatter<urd::index_view<features::Feature<Category>, features::Repository
 
 template<features::FeatureTag Category>
 fmt::format_context::iterator
-fmt::formatter<std::pair<urd::index_view<features::Feature<Category>, features::Repository>, features::ExpressionFormatting>>::format(
-    const std::pair<urd::index_view<features::Feature<Category>, features::Repository>, features::ExpressionFormatting>& value,
+fmt::formatter<std::pair<features::FeatureView<Category>, features::ExpressionFormatting>>::format(
+    const std::pair<features::FeatureView<Category>, features::ExpressionFormatting>& value,
     fmt::format_context& context) const
 {
     const auto& feature = value.first;
@@ -47,9 +47,9 @@ fmt::formatter<std::pair<urd::index_view<features::Feature<Category>, features::
 }
 
 // The features over the features repository.
-template struct fmt::formatter<urd::index_view<features::Feature<features::RelationTag>, features::Repository>>;
-template struct fmt::formatter<urd::index_view<features::Feature<features::BooleanTag>, features::Repository>>;
-template struct fmt::formatter<urd::index_view<features::Feature<features::NumericalTag>, features::Repository>>;
-template struct fmt::formatter<std::pair<urd::index_view<features::Feature<features::RelationTag>, features::Repository>, features::ExpressionFormatting>>;
-template struct fmt::formatter<std::pair<urd::index_view<features::Feature<features::BooleanTag>, features::Repository>, features::ExpressionFormatting>>;
-template struct fmt::formatter<std::pair<urd::index_view<features::Feature<features::NumericalTag>, features::Repository>, features::ExpressionFormatting>>;
+template struct fmt::formatter<features::FeatureView<features::RelationTag>>;
+template struct fmt::formatter<features::FeatureView<features::BooleanTag>>;
+template struct fmt::formatter<features::FeatureView<features::NumericalTag>>;
+template struct fmt::formatter<std::pair<features::FeatureView<features::RelationTag>, features::ExpressionFormatting>>;
+template struct fmt::formatter<std::pair<features::FeatureView<features::BooleanTag>, features::ExpressionFormatting>>;
+template struct fmt::formatter<std::pair<features::FeatureView<features::NumericalTag>, features::ExpressionFormatting>>;

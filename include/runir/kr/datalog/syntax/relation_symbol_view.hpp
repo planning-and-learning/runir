@@ -35,9 +35,5 @@ public:
 
 }  // namespace urd
 
-namespace runir::kr::datalog
-{
-using RelationSymbolView = urd::index_view<RelationSymbol, Repository>;
-}  // namespace runir::kr::datalog
 
 #endif

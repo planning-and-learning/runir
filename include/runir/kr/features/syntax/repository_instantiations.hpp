@@ -14,9 +14,9 @@
 #include <yggdrasil/formalism/keyed_instantiations.hpp>
 
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
-static_assert(boost::mp11::mp_size<runir::kr::features::Builder::Types>::value == 16,
+static_assert(boost::mp11::mp_size<runir::kr::features::Builder::Types>::value == 3,
               "runir/kr/features/syntax/repository_instantiations.hpp: the builder types changed: declare each one's entry point");
 
-YGG_FORMALISM_INTERNING_ENTRIES(runir::kr::features::Builder, 0, 16)
+YGG_FORMALISM_INTERNING_ENTRIES(runir::kr::features::Builder, 0, 3)
 
 #endif

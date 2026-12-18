@@ -9,8 +9,10 @@
 #include "runir/kr/features/syntax/ast/ast.hpp"
 #include "runir/kr/arithmetic/syntax/repository.hpp"
 #include "runir/kr/atoms/syntax/repository.hpp"
+#include "runir/kr/datalog/syntax/repository.hpp"
 #include "runir/kr/description_logic/syntax/repository.hpp"
 #include "runir/kr/features/syntax/repository.hpp"
+#include "runir/kr/indexicals/syntax/repository.hpp"
 #include "runir/kr/measures/syntax/repository.hpp"
 #include "runir/kr/propositional/syntax/repository.hpp"
 #include "runir/kr/relational/expression/syntax/repository.hpp"
@@ -28,9 +30,6 @@
 /// <language>/outputs/syntax/ast_builder.hpp).
 namespace runir::kr::features
 {
-
-template<FeatureTag Category>
-using FeatureView = urd::index_view<Feature<Category>, Repository>;
 
 using FeatureReference = std::variant<urd::index<Feature<RelationTag>>,
                                       urd::index<Feature<runir::kr::features::BooleanTag>>,
@@ -63,11 +62,13 @@ struct LanguageBuilders
 {
     Builder features;
     runir::kr::atoms::Builder atoms;
+    runir::kr::indexicals::Builder indexicals;
     runir::kr::description_logic::Builder description_logic;
     runir::kr::relational::expression::Builder relational;
     runir::kr::propositional::Builder propositional;
     runir::kr::arithmetic::Builder arithmetic;
     runir::kr::measures::Builder measures;
+    runir::kr::datalog::Builder datalog;
 };
 
 struct AstContext

@@ -160,19 +160,19 @@ std::span<const ygg::ColumnLayout> schema_of(QueryView<Tag> view)
 
 /// A query column: its name. Defined in src/kr/relational/expression/syntax/formatter.cpp.
 template<>
-struct fmt::formatter<urd::index_view<runir::kr::relational::expression::QueryColumn, runir::kr::relational::expression::Repository>> :
+struct fmt::formatter<runir::kr::relational::expression::QueryColumnView> :
     ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::relational::expression::QueryColumn, runir::kr::relational::expression::Repository>& value,
+    fmt::format_context::iterator format(const runir::kr::relational::expression::QueryColumnView& value,
                                          fmt::format_context& context) const;
 };
 
 /// A query: (keyword components...); a query of any kind (Query<>) as the query it holds.
 template<typename Tag>
-struct fmt::formatter<urd::index_view<runir::kr::relational::expression::Query<Tag>, runir::kr::relational::expression::Repository>> :
+struct fmt::formatter<runir::kr::relational::expression::QueryView<Tag>> :
     ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::relational::expression::Query<Tag>, runir::kr::relational::expression::Repository>& value,
+    fmt::format_context::iterator format(const runir::kr::relational::expression::QueryView<Tag>& value,
                                          fmt::format_context& context) const;
 };
 

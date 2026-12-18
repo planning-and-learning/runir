@@ -18,7 +18,7 @@
 #include <yggdrasil/formalism/symbol_context_instantiations.hpp>
 
 // The repository's symbols, which the library's other sources only declare (yggdrasil/formalism/symbol_context.hpp).
-YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::datalog::Repository, 6)
-YGG_FORMALISM_BUILDER(, runir::kr::datalog::Builder, 6)
-YGG_FORMALISM_INTERNING(, runir::kr::datalog::Builder, 0, 6)
-YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::datalog::Builder, 0, 6)
+YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::datalog::Repository, 8)
+YGG_FORMALISM_BUILDER(, runir::kr::datalog::Builder, 8)
+YGG_FORMALISM_INTERNING(, runir::kr::datalog::Builder, 0, 8)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::datalog::Builder, 0, 8)

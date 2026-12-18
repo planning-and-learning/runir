@@ -35,9 +35,9 @@ public:
 
 /// An input: the feature bound to it, as an expression reads it. Defined in src/kr/propositional/syntax/formatter.cpp.
 template<>
-struct fmt::formatter<urd::index_view<runir::kr::propositional::inputs::Input, runir::kr::propositional::Repository>> : ygg::without_format_spec
+struct fmt::formatter<runir::kr::propositional::inputs::InputView> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::propositional::inputs::Input, runir::kr::propositional::Repository>& value, fmt::format_context& context) const;
+    fmt::format_context::iterator format(const runir::kr::propositional::inputs::InputView& value, fmt::format_context& context) const;
 };
 
 #endif

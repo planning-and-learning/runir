@@ -22,13 +22,15 @@ namespace runir::kr::atoms::outputs
 
 using FeatureView = runir::kr::features::FeatureView<runir::kr::features::RelationTag>;
 
-/// The anonymous atoms feature of `atom`, a record of the atoms repository.
+/// The anonymous atoms feature of `atom`: its concrete feature in the atoms repository, its feature in the features
+/// repository.
 template<typename Tag>
-FeatureView intern_feature(AtomView<Tag> atom, runir::kr::features::Repository& repository, runir::kr::features::Builder& builder)
+FeatureView intern_feature(AtomView<Tag> atom, runir::kr::features::Repository& repository, runir::kr::features::LanguageBuilders& builders)
 {
-    auto data = runir::kr::features::checkout<ConcreteFeature<runir::kr::features::RelationTag>>(builder);
+    auto data = checkout<ConcreteFeature<runir::kr::features::RelationTag>>(builders.atoms);
     urd::assign(data->expression, atom);
-    return runir::kr::features::intern_concrete_feature<runir::kr::features::RelationTag>(repository.insert(*data, builder).first, "", repository, builder);
+    const auto concrete = repository.get<Repository>().insert(*data, builders.atoms).first;
+    return runir::kr::features::intern_concrete_feature<runir::kr::features::RelationTag>(concrete, "", repository, builders.features);
 }
 
 /// The anonymous atoms feature of a predicate's atoms in the state.
@@ -38,7 +40,7 @@ FeatureView intern_state_feature(tyr::formalism::PredicateView<T> predicate, run
     auto& atoms = repository.get<Repository>();
     auto data = checkout<Atom<AtomicStateTag<T>>>(builders.atoms);
     urd::assign(data->predicate, predicate);
-    return intern_feature(atoms.insert(*data, builders.atoms).first, repository, builders.features);
+    return intern_feature(atoms.insert(*data, builders.atoms).first, repository, builders);
 }
 
 /// The anonymous atoms feature of a predicate's atoms in the goal, of a polarity.
@@ -50,7 +52,7 @@ intern_goal_feature(tyr::formalism::PredicateView<T> predicate, bool polarity, r
     auto data = checkout<Atom<AtomicGoalTag<T>>>(builders.atoms);
     urd::assign(data->predicate, predicate);
     data->polarity = polarity;
-    return intern_feature(atoms.insert(*data, builders.atoms).first, repository, builders.features);
+    return intern_feature(atoms.insert(*data, builders.atoms).first, repository, builders);
 }
 
 /// The anonymous atoms feature of an atoms expression: (q_atomic_state "p"), (q_atomic_goal "p" true|false).

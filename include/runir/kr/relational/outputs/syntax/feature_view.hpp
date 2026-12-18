@@ -75,9 +75,9 @@ bool is_static(urd::index_view<ConcreteFeature<Category>, C> feature)
 
 /// A relational feature: its query. Defined in src/kr/relational/expression/syntax/formatter.cpp.
 template<runir::kr::relational::outputs::OutputCategory Category>
-struct fmt::formatter<urd::index_view<runir::kr::relational::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>> : ygg::without_format_spec
+struct fmt::formatter<runir::kr::relational::outputs::ConcreteFeatureView<Category>> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::relational::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>& value, fmt::format_context& context) const;
+    fmt::format_context::iterator format(const runir::kr::relational::outputs::ConcreteFeatureView<Category>& value, fmt::format_context& context) const;
 };
 
 #endif

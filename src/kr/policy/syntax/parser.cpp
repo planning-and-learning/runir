@@ -286,7 +286,7 @@ void append_argument(Repository& repository,
                      runir::kr::indexicals::Builder& builder,
                      urd::builder<Module, Repository>& data,
                      runir::kr::features::Names& names,
-                     runir::kr::features::Builder& features_builder,
+                     runir::kr::features::LanguageBuilders& language_builders,
                      const ast::ArgumentVariant& argument,
                      ygg::uint_t& relation_identifier,
                      ygg::uint_t& boolean_identifier,
@@ -302,21 +302,21 @@ void append_argument(Repository& repository,
                 const auto interned = intern_argument<Category>(repository, builder, concrete, relation_identifier++);
                 urd::append(data.relation_arguments, interned);
                 names.relation_arguments.push_back(
-                    { concrete.symbol.text, runir::kr::indexicals::outputs::intern_feature<Category>(interned.index(), features, features_builder).index() });
+                    { concrete.symbol.text, runir::kr::indexicals::outputs::intern_feature<Category>(interned.index(), features, language_builders).index() });
             }
             else if constexpr (std::same_as<Category, runir::kr::features::BooleanTag>)
             {
                 const auto interned = intern_argument<Category>(repository, builder, concrete, boolean_identifier++);
                 urd::append(data.boolean_arguments, interned);
                 names.boolean_arguments.push_back(
-                    { concrete.symbol.text, runir::kr::indexicals::outputs::intern_feature<Category>(interned.index(), features, features_builder).index() });
+                    { concrete.symbol.text, runir::kr::indexicals::outputs::intern_feature<Category>(interned.index(), features, language_builders).index() });
             }
             else
             {
                 const auto interned = intern_argument<Category>(repository, builder, concrete, numerical_identifier++);
                 urd::append(data.numerical_arguments, interned);
                 names.numerical_arguments.push_back(
-                    { concrete.symbol.text, runir::kr::indexicals::outputs::intern_feature<Category>(interned.index(), features, features_builder).index() });
+                    { concrete.symbol.text, runir::kr::indexicals::outputs::intern_feature<Category>(interned.index(), features, language_builders).index() });
             }
         },
         argument.get());
@@ -782,7 +782,7 @@ private:
                 if constexpr (requires { concrete.head; })
                 {
                     build_section(concrete.head);
-                    return runir::kr::datalog::outputs::build_feature(concrete, concrete.symbol, *m_section, m_context.repository, m_context.builders.features, m_context.diagnostics);
+                    return runir::kr::datalog::outputs::build_feature(concrete, concrete.symbol, *m_section, m_context.repository, m_context.builders, m_context.diagnostics);
                 }
                 else
                 {
@@ -870,7 +870,7 @@ ModuleView lower_module(const ast::Module& ast,
     auto boolean_argument = relation_count;
     auto numerical_argument = static_cast<ygg::uint_t>(relation_count + boolean_count);
     for (const auto& argument : ast.arguments)
-        append_argument(repository, *builders.indexicals, *data, names, language_builders.features, argument, relation_argument, boolean_argument, numerical_argument);
+        append_argument(repository, *builders.indexicals, *data, names, language_builders, argument, relation_argument, boolean_argument, numerical_argument);
 
     // A register's identifier is the column of its bound flag in the row of registers, its objects the columns after.
     auto next_register = static_cast<ygg::uint_t>(0);
@@ -886,7 +886,7 @@ ModuleView lower_module(const ast::Module& ast,
         registers.indices.emplace(reg.symbol.text, interned.index());
         registers.arities.emplace(reg.symbol.text, reg.arity);
         names.registers.push_back(
-            { reg.symbol.text, runir::kr::indexicals::outputs::intern_feature<runir::kr::features::RelationTag>(interned.index(), features_repository, language_builders.features).index() });
+            { reg.symbol.text, runir::kr::indexicals::outputs::intern_feature<runir::kr::features::RelationTag>(interned.index(), features_repository, language_builders).index() });
     }
 
     for (const auto& state : ast.memory_states)
