@@ -38,23 +38,6 @@
 namespace runir::kr::description_logic::semantics::detail
 {
 
-template<tyr::formalism::FactKind T>
-auto object_index(tyr::formalism::AtomView<::tyr::GroundTag, T> atom, size_t position) -> Object
-{ return atom.row().template get<Object>(position); }
-
-/// The members a state's (or the goal's) atoms of a predicate give a concept or role, added to `result`.
-template<ConceptOrRoleTag Category, typename Atoms>
-void insert_atoms(Atoms&& atoms, ygg::FreeScratchRelation& result)
-{
-    for (const auto atom : atoms)
-    {
-        if constexpr (std::same_as<Category, ConceptTag>)
-            insert(result, object_index(atom, 0));
-        else
-            insert(result, std::pair(object_index(atom, 0), object_index(atom, 1)));
-    }
-}
-
 /// Whether `count` satisfies a number restriction's threshold.
 template<typename Tag>
 bool satisfies(std::size_t count, ygg::uint_t threshold)
@@ -135,12 +118,6 @@ void denote(urd::index_view<Concept<SemanticFamily, Tag>, C> constructor,
     if constexpr (std::same_as<Tag, BotTag>) {}
     else if constexpr (std::same_as<Tag, TopTag>)
         each_object([&](Object object) { insert(out, object); });
-    else if constexpr (is_atomic_state_tag_v<Tag>)
-        detail::insert_atoms<ConceptTag>(state.atoms(constructor.predicate()), out);
-    else if constexpr (is_atomic_goal_tag_v<Tag>)
-        detail::insert_atoms<ConceptTag>(
-            state.context().task()->task().goal().template atoms<typename Tag::FactKind>(constructor.polarity(), constructor.predicate()),
-            out);
     else if constexpr (std::same_as<Tag, IntersectionTag>)
     {
         const auto lhs = operand(constructor.left_operand());
@@ -272,12 +249,6 @@ void denote(urd::index_view<Role<SemanticFamily, Tag>, C> constructor,
             for (ygg::uint_t target = 0; target < num_objects; ++target)
                 insert(out, std::pair(Object(source), Object(target)));
     }
-    else if constexpr (is_atomic_state_tag_v<Tag>)
-        detail::insert_atoms<RoleTag>(state.atoms(constructor.predicate()), out);
-    else if constexpr (is_atomic_goal_tag_v<Tag>)
-        detail::insert_atoms<RoleTag>(
-            state.context().task()->task().goal().template atoms<typename Tag::FactKind>(constructor.polarity(), constructor.predicate()),
-            out);
     else if constexpr (std::same_as<Tag, IntersectionTag>)
     {
         const auto lhs = operand(constructor.left_operand());

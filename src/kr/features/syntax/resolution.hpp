@@ -55,6 +55,23 @@ auto resolve_predicate(tyr::formalism::DomainView domain,
     diagnostics.throw_at(name, UndefinedSymbolError("predicate", name.text));
 }
 
+/// A predicate by name, of any arity (an atoms feature takes its predicate's arity): make(kind, predicate) for the
+/// first static, fluent or derived predicate of that name.
+template<typename Make>
+auto resolve_predicate(tyr::formalism::DomainView domain, const runir::kr::features::ast::Identifier& name, const ygg::diagnostics::DiagnosticContext& diagnostics, Make make)
+{
+    for (auto predicate : domain.template predicates<tyr::formalism::StaticTag>())
+        if (predicate.name() == name.text)
+            return make(tyr::formalism::StaticTag {}, predicate);
+    for (auto predicate : domain.template predicates<tyr::formalism::FluentTag>())
+        if (predicate.name() == name.text)
+            return make(tyr::formalism::FluentTag {}, predicate);
+    for (auto predicate : domain.template predicates<tyr::formalism::DerivedTag>())
+        if (predicate.name() == name.text)
+            return make(tyr::formalism::DerivedTag {}, predicate);
+    diagnostics.throw_at(name, UndefinedSymbolError("predicate", name.text));
+}
+
 inline tyr::formalism::ObjectView require_object(tyr::formalism::DomainView domain, const runir::kr::features::ast::Identifier& name, const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
     for (auto object : domain.constants())

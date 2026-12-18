@@ -9,7 +9,7 @@
             (:symbol v)
             (:expression
                 (b_nonempty
-                    (c_atomic_state
+                    (q_atomic_state
                         "at-robby"))
             )
         )
@@ -17,7 +17,7 @@
             (:symbol g)
             (:expression
                 (n_count
-                    (c_atomic_state
+                    (q_atomic_state
                         "ball"))
             )
         )

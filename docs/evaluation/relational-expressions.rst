@@ -6,7 +6,8 @@ Relational expressions evaluates its features as described in :doc:`full-and-del
 Unit
 ----
 
-Key: a query; the unit is its plan, whose leaves are its inputs and its atomic queries. Equal queries share a unit.
+Key: a query; the unit is its plan, whose leaves are its inputs (the state's atoms among them, as atoms
+features). Equal queries share a unit.
 
 Initialize
 ----------

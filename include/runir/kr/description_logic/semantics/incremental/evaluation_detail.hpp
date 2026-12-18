@@ -203,58 +203,6 @@ struct InputEvaluator
     }
 };
 
-template<CategoryTag Category, tyr::formalism::FactKind Fact>
-struct AtomicEvaluator
-{
-    tyr::formalism::PredicateView<Fact> predicate;
-    DenotationState<Category> value;
-
-    explicit AtomicEvaluator(tyr::formalism::PredicateView<Fact> predicate_) : predicate(predicate_) {}
-
-    template<typename Units, tyr::TaskKind Kind>
-    void initialize(runir::kr::features::UnitContext<Units, Kind>& context)
-    { semantics::detail::insert_atoms<Category>(context.second.state().atoms(predicate), value.initialize(context.first->scratch())); }
-
-    /// From the state's atom changes of its predicate.
-    template<typename Units, tyr::TaskKind Kind>
-    bool update(runir::kr::features::UnitContext<Units, Kind>& context)
-    {
-        const auto& changes = context.second.changes();
-        if constexpr (std::same_as<Fact, tyr::formalism::FluentTag>)
-            update_atoms(changes.added.fluent_atoms, changes.removed.fluent_atoms);
-        else
-            update_atoms(changes.added.derived_atoms, changes.removed.derived_atoms);
-        return true;
-    }
-
-private:
-    static Member<Category> atom_member(tyr::formalism::AtomView<tyr::GroundTag, Fact> atom)
-    {
-        if constexpr (std::same_as<Category, ConceptTag>)
-            return semantics::detail::object_index(atom, 0);
-        else
-            return std::pair(semantics::detail::object_index(atom, 0), semantics::detail::object_index(atom, 1));
-    }
-
-    void update_atoms(std::span<const tyr::formalism::AtomView<tyr::GroundTag, Fact>> added,
-                      std::span<const tyr::formalism::AtomView<tyr::GroundTag, Fact>> removed)
-    {
-        for (const auto atom : added)
-            if (atom.predicate() == predicate && value.contains(atom_member(atom)))
-                throw std::invalid_argument("Incremental DL: added atom is already present.");
-        for (const auto atom : removed)
-            if (atom.predicate() == predicate)
-            {
-                if (!value.contains(atom_member(atom)))
-                    throw std::invalid_argument("Incremental DL: removed atom is absent.");
-                value.set(atom_member(atom), false);
-            }
-        for (const auto atom : added)
-            if (atom.predicate() == predicate)
-                value.set(atom_member(atom), true);
-    }
-};
-
 }  // namespace runir::kr::description_logic::semantics::incremental::detail
 
 namespace runir::kr::description_logic::semantics::incremental::detail

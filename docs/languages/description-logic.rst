@@ -1,7 +1,9 @@
 Description logic
 =================
 
-Concepts and roles: textbook description logic constructors over the state and goal interpretation.
+Concepts and roles: textbook description logic constructors. Concept and role names are inputs: any relation
+feature of arity 1 or 2, such as the state's atoms of a predicate, ``(c_and (q_atomic_state "ball") (c_not
+(q_atomic_state "free")))`` (:doc:`atoms`).
 
 Syntax
 ------
@@ -9,7 +11,7 @@ Syntax
 - Records: One record per constructor, of category ``ConceptTag`` (arity 1) or ``RoleTag`` (arity 2).
 - Repository: ``runir::kr::description_logic::Repository``.
 
-Parsed by ``runir::kr::description_logic::parser``. ``C``, ``D`` are concepts, ``R``, ``S`` roles, ``Δ`` the objects, ``s`` the state, ``g`` the goal; ``R(a)`` is ``{b | (a, b) ∈ R}``.
+Parsed by ``runir::kr::description_logic::parser``. ``C``, ``D`` are concepts, ``R``, ``S`` roles, ``Δ`` the objects; ``R(a)`` is ``{b | (a, b) ∈ R}``.
 
 .. list-table::
    :header-rows: 1
@@ -21,10 +23,6 @@ Parsed by ``runir::kr::description_logic::parser``. ``C``, ``D`` are concepts, `
      - ∅
    * - ``(c_top)``
      - Δ
-   * - ``(c_atomic_state "p")``
-     - ``{a | p(a) ∈ s}``
-   * - ``(c_atomic_goal "p" true|false)``
-     - ``{a | p(a)}`` in ``g``, positive (true) or negative (false)
    * - ``(c_and C D)``
      - ``C ∩ D``
    * - ``(c_or C D)``
@@ -59,10 +57,6 @@ Parsed by ``runir::kr::description_logic::parser``. ``C``, ``D`` are concepts, `
      - ``{o}``
    * - ``(r_universal)``
      - ``Δ × Δ``
-   * - ``(r_atomic_state "p")``
-     - ``{(a, b) | p(a, b) ∈ s}``
-   * - ``(r_atomic_goal "p" true|false)``
-     - ``{(a, b) | p(a, b)}`` in ``g``, positive or negative
    * - ``(r_and R S)``
      - ``R ∩ S``
    * - ``(r_or R S)``

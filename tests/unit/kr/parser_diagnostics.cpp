@@ -111,20 +111,20 @@ void check_description_logic_expression_diagnostics()
     expect_diagnostic(parse, nested_close, "c_at_least", nested_close.size(), nested_close.find("(c_at_least"), "\")\"");
 
     for (const auto& [source, owner, expected, unexpected] : {
-             std::tuple { std::string("(c_atomic_state room)"), "c_atomic_state", "quoted predicate name", "room" },
+             std::tuple { std::string("(q_atomic_state room)"), "q_atomic_state", "quoted predicate name", "room" },
              std::tuple { std::string("(c_nominal rooma)"), "c_nominal", "quoted object name", "rooma" },
-             std::tuple { std::string("(c_atomic_state \"room)"), "quoted predicate name", "'\"'", ")" },
+             std::tuple { std::string("(q_atomic_state \"room)"), "quoted predicate name", "'\"'", ")" },
              std::tuple { std::string("(c_nominal \"rooma)"), "quoted object name", "'\"'", ")" },
-             std::tuple { std::string("(c_atomic_state \" room\")"), "quoted predicate name", "predicate name", " room" },
-             std::tuple { std::string("(c_atomic_state \"room \" )"), "quoted predicate name", "'\"'", " \"" },
+             std::tuple { std::string("(q_atomic_state \" room\")"), "quoted predicate name", "predicate name", " room" },
+             std::tuple { std::string("(q_atomic_state \"room \" )"), "quoted predicate name", "'\"'", " \"" },
              std::tuple { std::string("(c_nominal \" rooma\")"), "quoted object name", "object name", " rooma" },
              std::tuple { std::string("(c_nominal \"rooma \" )"), "quoted object name", "'\"'", " \"" },
-             std::tuple { std::string("(c_atomic_state \"; ignored\nroom\")"), "quoted predicate name", "predicate name", ";" },
-             std::tuple { std::string("(c_atomic_state \"room; ignored\n\")"), "quoted predicate name", "'\"'", ";" },
+             std::tuple { std::string("(q_atomic_state \"; ignored\nroom\")"), "quoted predicate name", "predicate name", ";" },
+             std::tuple { std::string("(q_atomic_state \"room; ignored\n\")"), "quoted predicate name", "'\"'", ";" },
              std::tuple { std::string("(c_nominal \"; ignored\nrooma\")"), "quoted object name", "object name", ";" },
              std::tuple { std::string("(c_nominal \"rooma; ignored\n\")"), "quoted object name", "'\"'", ";" },
-             std::tuple { std::string("(c_atomic_goal \"room\" maybe)"), "c_atomic_goal", "true or false", "maybe" },
-             std::tuple { std::string("(c_atomic_goal \"room\" true_extra)"), "c_atomic_goal", "true or false", "true_extra" },
+             std::tuple { std::string("(q_atomic_goal \"room\" maybe)"), "q_atomic_goal", "true or false", "maybe" },
+             std::tuple { std::string("(q_atomic_goal \"room\" true_extra)"), "q_atomic_goal", "true or false", "true_extra" },
              std::tuple { std::string("(c_at_least bad (r_universal))"), "c_at_least", "unsigned integer", "bad" },
              std::tuple { std::string("(c_at_least -1 (r_universal))"), "c_at_least", "unsigned integer", "-1" },
          })
@@ -133,12 +133,12 @@ void check_description_logic_expression_diagnostics()
         const auto start = std::string(owner).starts_with("quoted") ? source.find('"') : 0;
         expect_diagnostic(parse, source, owner, source.find(unexpected, start), start, expected);
     }
-    EXPECT_NO_THROW(parse("(c_atomic_state \"room\")"));
-    EXPECT_NO_THROW(parse("(c_atomic_goal \"room\" true)"));
+    EXPECT_NO_THROW(parse("(q_atomic_state \"room\")"));
+    EXPECT_NO_THROW(parse("(q_atomic_goal \"room\" true)"));
     EXPECT_NO_THROW(parse("(c_nominal \"rooma\")"));
-    EXPECT_NO_THROW(parse("(c_atomic_state ; outside quote\n \"room\")"));
+    EXPECT_NO_THROW(parse("(q_atomic_state ; outside quote\n \"room\")"));
 
-    EXPECT_NO_THROW((kr::features::parser::parse_ast<kr::features::RelationTag>("(r_transitive_closure (r_atomic_state \"at\"))")));
+    EXPECT_NO_THROW((kr::features::parser::parse_ast<kr::features::RelationTag>("(r_transitive_closure (q_atomic_state \"at\"))")));
 
 }
 
@@ -166,8 +166,7 @@ TEST(RunirTests, LookupErrorsPreserveIdentifierSpansAcrossLanguages)
     const auto context = kr::DomainContext::create(planning_domain);
     const auto prefix = std::string("; UTF-8 é\n");
     for (const auto& [expression, name, message] : {
-             std::tuple { "(c_atomic_state \"missing\")", "missing", "Undefined predicate: missing" },
-             std::tuple { "(c_atomic_state \"at\")", "at", "Arity mismatch for ConceptAtomicState: expected 1, got 2" },
+             std::tuple { "(q_atomic_state \"missing\")", "missing", "Undefined predicate: missing" },
              std::tuple { "(c_nominal \"missing\")", "missing", "Undefined constant: missing" },
          })
     {
@@ -182,7 +181,7 @@ TEST(RunirTests, LookupErrorsPreserveIdentifierSpansAcrossLanguages)
             }
             catch (const ygg::diagnostics::SemanticError& error)
             {
-                EXPECT_EQ(typeid(error), std::string(name) == "at" ? typeid(kr::ArityMismatchError) : typeid(kr::UndefinedSymbolError));
+                EXPECT_EQ(typeid(error), typeid(kr::UndefinedSymbolError));
                 const auto& diagnostic = error.diagnostic();
                 EXPECT_EQ(diagnostic.message, message);
                 ASSERT_TRUE(diagnostic.location.has_value());

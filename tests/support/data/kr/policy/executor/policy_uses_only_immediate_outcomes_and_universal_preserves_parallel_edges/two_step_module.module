@@ -7,15 +7,15 @@
         (:features
             (:boolean
                 (:symbol C)
-                (:expression (b_nonempty (c_some (r_atomic_state "carry") (c_top))))
+                (:expression (b_nonempty (c_some (q_atomic_state "carry") (c_top))))
             )
             (:boolean
                 (:symbol R)
                 (:expression
                     (b_nonempty
                         (c_some
-                            (r_atomic_goal "at" true)
-                            (c_atomic_state "at-robby")
+                            (q_atomic_goal "at" true)
+                            (q_atomic_state "at-robby")
                         )
                     )
                 )

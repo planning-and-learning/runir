@@ -106,9 +106,9 @@ def _terminating_context_and_program() -> tuple[GroundTaskContext, PlanningDomai
       (:module (:symbol main) (:arguments) (:registers)
         (:entry m0) (:memory m0 m1 m2)
         (:features
-          (:relation (:symbol here) (:expression (c_atomic_state "at")))
-          (:relation (:symbol good) (:expression (c_and (c_atomic_state "candidate") (c_not (c_atomic_state "bad")))))
-          (:relation (:symbol goal) (:expression (c_atomic_goal "at" true))))
+          (:relation (:symbol here) (:expression (q_atomic_state "at")))
+          (:relation (:symbol good) (:expression (c_and (q_atomic_state "candidate") (c_not (q_atomic_state "bad")))))
+          (:relation (:symbol goal) (:expression (q_atomic_goal "at" true))))
         (:rules
           (:rule (:symbol first) (:expression (:source-memory m0) (:target-memory m1)
             (:do (:conditions) (:action "move") (:arguments here good) (:effects))))
@@ -520,7 +520,7 @@ def test_lifted_executor_binding_reports_failure_status() -> None:
 _SUCCESSOR_CALLBACK_PROGRAM = """(:program (:entry main)
       (:module (:symbol main) (:arguments) (:registers)
         (:entry source) (:memory source target)
-        (:features (:numerical (:symbol Free) (:expression (n_count (c_atomic_state "free")))))
+        (:features (:numerical (:symbol Free) (:expression (n_count (q_atomic_state "free")))))
         (:rules (:rule (:symbol pick) (:expression (:source-memory source) (:target-memory target)
           (:policy (:conditions) (:effects (decreases Free))))))))"""
 

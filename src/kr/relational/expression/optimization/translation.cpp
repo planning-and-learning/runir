@@ -25,7 +25,7 @@ QueryTranslator::YggQuery QueryTranslator::project(YggQuery query, std::span<con
 template<typename Tag>
 QueryTranslator::YggQuery QueryTranslator::translate_concrete(QueryView<> query, QueryView<Tag> concrete)
 {
-    if constexpr (is_atomic_state_tag_v<Tag> || is_atomic_goal_tag_v<Tag> || QueryInputTag<Tag>)
+    if constexpr (QueryInputTag<Tag>)
     {
         auto out = runir::kr::relational::checkout<runir::kr::relational::Query<runir::kr::relational::QueryInputTag>>(m_builder);
         out->input_slot = m_leaves.size();

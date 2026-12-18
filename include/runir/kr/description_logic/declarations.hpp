@@ -39,24 +39,6 @@ struct TopTag
     static constexpr auto keyword = "c_top";
 };
 
-template<tyr::formalism::FactKind T>
-struct AtomicStateTag
-{
-    static constexpr std::string_view name = urd::joined_name<"AtomicState", T::name>;
-    using FactKind = T;
-};
-
-template<tyr::formalism::FactKind T>
-struct AtomicGoalTag
-{
-    static constexpr std::string_view name = urd::joined_name<"AtomicGoal", T::name>;
-    using FactKind = T;
-};
-
-/// Fact kind of an atomic state or goal tag.
-template<typename Tag>
-using TagFactKind = typename Tag::FactKind;
-
 struct IntersectionTag
 {
     static constexpr auto name = "Intersection";
@@ -201,26 +183,6 @@ struct IdentityTag
     static constexpr auto keyword = "r_identity";
 };
 
-struct ConceptAtomicStateSyntaxTag
-{
-    static constexpr auto keyword = "c_atomic_state";
-};
-
-struct ConceptAtomicGoalSyntaxTag
-{
-    static constexpr auto keyword = "c_atomic_goal";
-};
-
-struct RoleAtomicStateSyntaxTag
-{
-    static constexpr auto keyword = "r_atomic_state";
-};
-
-struct RoleAtomicGoalSyntaxTag
-{
-    static constexpr auto keyword = "r_atomic_goal";
-};
-
 struct ConceptIntersectionSyntaxTag
 {
     static constexpr auto keyword = "c_and";
@@ -240,32 +202,6 @@ struct RoleUnionSyntaxTag
 {
     static constexpr auto keyword = "r_or";
 };
-
-template<typename T>
-struct IsAtomicStateTag : std::false_type
-{
-};
-
-template<tyr::formalism::FactKind T>
-struct IsAtomicStateTag<AtomicStateTag<T>> : std::true_type
-{
-};
-
-template<typename T>
-inline constexpr bool is_atomic_state_tag_v = IsAtomicStateTag<T>::value;
-
-template<typename T>
-struct IsAtomicGoalTag : std::false_type
-{
-};
-
-template<tyr::formalism::FactKind T>
-struct IsAtomicGoalTag<AtomicGoalTag<T>> : std::true_type
-{
-};
-
-template<typename T>
-inline constexpr bool is_atomic_goal_tag_v = IsAtomicGoalTag<T>::value;
 
 /**
  * Inputs: names whose values the evaluation context supplies (a textbook concept or role name). The feature hub binds
@@ -291,12 +227,6 @@ struct Input
 
 using BaseConceptConstructorTags = boost::mp11::mp_list<BotTag,
                                                         TopTag,
-                                                        AtomicStateTag<tyr::formalism::StaticTag>,
-                                                        AtomicStateTag<tyr::formalism::FluentTag>,
-                                                        AtomicStateTag<tyr::formalism::DerivedTag>,
-                                                        AtomicGoalTag<tyr::formalism::StaticTag>,
-                                                        AtomicGoalTag<tyr::formalism::FluentTag>,
-                                                        AtomicGoalTag<tyr::formalism::DerivedTag>,
                                                         IntersectionTag,
                                                         UnionTag,
                                                         NegationTag,
@@ -316,12 +246,6 @@ using BaseConceptConstructorTags = boost::mp11::mp_list<BotTag,
 static_assert(boost::mp11::mp_is_set<BaseConceptConstructorTags>::value, "runir::kr::description_logic::BaseConceptConstructorTags: each tag once");
 
 using BaseRoleConstructorTags = boost::mp11::mp_list<UniversalTag,
-                                                     AtomicStateTag<tyr::formalism::StaticTag>,
-                                                     AtomicStateTag<tyr::formalism::FluentTag>,
-                                                     AtomicStateTag<tyr::formalism::DerivedTag>,
-                                                     AtomicGoalTag<tyr::formalism::StaticTag>,
-                                                     AtomicGoalTag<tyr::formalism::FluentTag>,
-                                                     AtomicGoalTag<tyr::formalism::DerivedTag>,
                                                      IntersectionTag,
                                                      UnionTag,
                                                      ComplementTag,
@@ -365,9 +289,6 @@ using BaseConstructorTags =
 
 template<typename T>
 concept NullaryConceptTag = std::same_as<T, BotTag> || std::same_as<T, TopTag>;
-
-template<typename T>
-concept AtomicTag = is_atomic_state_tag_v<T> || is_atomic_goal_tag_v<T>;
 
 /// Two concepts: left and right.
 template<typename T>

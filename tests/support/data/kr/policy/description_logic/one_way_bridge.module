@@ -9,7 +9,7 @@
             (:symbol fa)
             (:expression
                 (n_count
-                    (c_atomic_state "ball")
+                    (q_atomic_state "ball")
                 )
             )
         )
@@ -17,7 +17,7 @@
             (:symbol fb)
             (:expression
                 (n_count
-                    (c_atomic_state "room")
+                    (q_atomic_state "room")
                 )
             )
         )

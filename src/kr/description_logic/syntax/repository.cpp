@@ -12,7 +12,7 @@
 // (yggdrasil/formalism/symbol_context.hpp, builder.hpp): their construction here, a range of the symbols' keys and the
 // builder's types in each of repository_{0,1}.cpp, so that no one source holds them all (brokkr's template rule T5).
 // The count the sources' ranges cover: the repository's symbols and its builder's types alike.
-constexpr auto kind_count = std::size_t { 46 };
+constexpr auto kind_count = std::size_t { 34 };
 static_assert(boost::mp11::mp_size<ygg::formalism::detail::SymbolContextOf<runir::kr::description_logic::Repository>::SymbolTypes>::value == kind_count);
 static_assert(boost::mp11::mp_size<runir::kr::description_logic::Builder::Types>::value == kind_count);
 YGG_FORMALISM_SYMBOL_CONTEXT_MEMBERS(, runir::kr::description_logic::Repository)

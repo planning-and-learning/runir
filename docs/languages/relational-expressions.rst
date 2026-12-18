@@ -9,7 +9,9 @@ Syntax
 - Records: ``Query<Tag>``, one tag per operator; ``QueryColumn``.
 - Repository: ``runir::kr::relational::Repository``.
 
-Parsed by ``runir::kr::relational::parser``. ``Q`` are queries, ``(x …)`` column names, ``F`` a feature, ``s`` the state, ``g`` the goal.
+Parsed by ``runir::kr::relational::parser``. ``Q`` are queries, ``(x …)`` column names, ``F`` a feature. The state and
+the goal are read through atoms features (:doc:`atoms`), each occurrence naming its columns as a Datalog atom names its
+positions: ``(q_input (from to) (q_atomic_state "edge"))``.
 
 .. list-table::
    :header-rows: 1
@@ -17,10 +19,6 @@ Parsed by ``runir::kr::relational::parser``. ``Q`` are queries, ``(x …)`` colu
 
    * - Syntax
      - Semantics
-   * - ``(q_atomic_state "p" (x1 … xk))``
-     - the atoms of ``p`` in ``s``, columns ``x1 … xk``
-   * - ``(q_atomic_goal "p" true|false (x1 … xk))``
-     - the positive (true) or negative (false) goal atoms of ``p``
    * - ``(q_input (x1 … xk) F)``
      - the value of ``F``, columns ``x1 … xk``
    * - ``(q_join Q1 Q2)``

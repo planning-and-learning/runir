@@ -32,30 +32,20 @@ namespace description_logic = runir::kr::description_logic;
 namespace
 {
 
-/// The keyword of a constructor record: its tag's, unless its category spells it (atomic constructors, the role
-/// intersection and union). An input has none: it is written as its name.
+/// The keyword of a constructor record: its tag's, unless its category spells it (the role intersection and
+/// union). An input has none: it is written as its name.
 template<description_logic::CategoryTag Category, typename Tag>
 constexpr std::string_view record_keyword = Tag::keyword;
 template<description_logic::CategoryTag Category>
 constexpr std::string_view record_keyword<Category, description_logic::InputTag> = "";
-template<tyr::formalism::FactKind T>
-constexpr std::string_view record_keyword<description_logic::ConceptTag, description_logic::AtomicStateTag<T>> = description_logic::ConceptAtomicStateSyntaxTag::keyword;
-template<tyr::formalism::FactKind T>
-constexpr std::string_view record_keyword<description_logic::ConceptTag, description_logic::AtomicGoalTag<T>> = description_logic::ConceptAtomicGoalSyntaxTag::keyword;
-template<tyr::formalism::FactKind T>
-constexpr std::string_view record_keyword<description_logic::RoleTag, description_logic::AtomicStateTag<T>> = description_logic::RoleAtomicStateSyntaxTag::keyword;
-template<tyr::formalism::FactKind T>
-constexpr std::string_view record_keyword<description_logic::RoleTag, description_logic::AtomicGoalTag<T>> = description_logic::RoleAtomicGoalSyntaxTag::keyword;
 template<>
 constexpr std::string_view record_keyword<description_logic::RoleTag, description_logic::IntersectionTag> = description_logic::RoleIntersectionSyntaxTag::keyword;
 template<>
 constexpr std::string_view record_keyword<description_logic::RoleTag, description_logic::UnionTag> = description_logic::RoleUnionSyntaxTag::keyword;
 
-/// Whether X is a planning symbol (a predicate or an object view), which a record writes as its quoted name.
+/// Whether X is a planning symbol (an object view), which a record writes as its quoted name.
 template<typename X>
 constexpr bool is_planning_symbol = false;
-template<tyr::formalism::FactKind K, typename C>
-constexpr bool is_planning_symbol<urd::index_view<tyr::formalism::Predicate<K>, C>> = true;
 template<typename C>
 constexpr bool is_planning_symbol<urd::index_view<tyr::formalism::Object, C>> = true;
 
@@ -77,8 +67,6 @@ fmt::format_context::iterator fmt::formatter<std::pair<urd::index_view<descripti
     {
         if constexpr (is_planning_symbol<T>)
             out = fmt::format_to(out, " {:?}", component.name().view());
-        else if constexpr (std::same_as<T, bool>)
-            out = fmt::format_to(out, " {}", runir::kr::features::truth_value_keyword(component));
         else if constexpr (SymbolList<T>)
             for (auto symbol : component)
                 out = fmt::format_to(out, " {:?}", symbol.name().view());
@@ -113,8 +101,6 @@ fmt::format_context::iterator fmt::formatter<std::pair<urd::index_view<descripti
     {
         if constexpr (is_planning_symbol<T>)
             out = fmt::format_to(out, " {:?}", component.name().view());
-        else if constexpr (std::same_as<T, bool>)
-            out = fmt::format_to(out, " {}", runir::kr::features::truth_value_keyword(component));
         else if constexpr (SymbolList<T>)
             for (auto symbol : component)
                 out = fmt::format_to(out, " {:?}", symbol.name().view());
@@ -160,12 +146,6 @@ fmt::format_context::iterator fmt::formatter<urd::index_view<runir::kr::descript
 // description_logic::SemanticFamily through description_logic::Repository.
 template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::BotTag>, description_logic::Repository>>;
 template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::TopTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::AtomicStateTag<tyr::formalism::StaticTag>>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::AtomicStateTag<tyr::formalism::FluentTag>>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::AtomicStateTag<tyr::formalism::DerivedTag>>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::AtomicGoalTag<tyr::formalism::StaticTag>>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::AtomicGoalTag<tyr::formalism::FluentTag>>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::AtomicGoalTag<tyr::formalism::DerivedTag>>, description_logic::Repository>>;
 template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::IntersectionTag>, description_logic::Repository>>;
 template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::UnionTag>, description_logic::Repository>>;
 template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::NegationTag>, description_logic::Repository>>;
@@ -184,12 +164,6 @@ template struct fmt::formatter<urd::index_view<description_logic::Concept<descri
 template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::NominalTag>, description_logic::Repository>>;
 template struct fmt::formatter<urd::index_view<description_logic::Concept<description_logic::SemanticFamily, description_logic::InputTag>, description_logic::Repository>>;
 template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::UniversalTag>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::AtomicStateTag<tyr::formalism::StaticTag>>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::AtomicStateTag<tyr::formalism::FluentTag>>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::AtomicStateTag<tyr::formalism::DerivedTag>>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::AtomicGoalTag<tyr::formalism::StaticTag>>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::AtomicGoalTag<tyr::formalism::FluentTag>>, description_logic::Repository>>;
-template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::AtomicGoalTag<tyr::formalism::DerivedTag>>, description_logic::Repository>>;
 template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::IntersectionTag>, description_logic::Repository>>;
 template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::UnionTag>, description_logic::Repository>>;
 template struct fmt::formatter<urd::index_view<description_logic::Role<description_logic::SemanticFamily, description_logic::ComplementTag>, description_logic::Repository>>;

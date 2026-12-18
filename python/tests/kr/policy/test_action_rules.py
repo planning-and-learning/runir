@@ -47,7 +47,7 @@ Successor: TypeAlias = (
 )
 T = TypeVar("T")
 
-QUERY = '(q_join (q_atomic_state "at" (from)) (q_atomic_state "edge" (from to)))'
+QUERY = '(q_join (q_input (from) (q_atomic_state "at")) (q_input (from to) (q_atomic_state "edge")))'
 
 
 def _program(query: str = QUERY, effects: str = "(unchanged count)") -> str:
@@ -56,12 +56,12 @@ def _program(query: str = QUERY, effects: str = "(unchanged count)") -> str:
         (:entry m0) (:memory m0)
         (:features
           (:relation (:symbol selected) (:expression {query}))
-          (:relation (:symbol edges) (:expression (q_atomic_state "edge" (from to))))
+          (:relation (:symbol edges) (:expression (q_input (from to) (q_atomic_state "edge"))))
           (:relation (:symbol reversed) (:expression (q_project (to from) {QUERY})))
-          (:relation (:symbol truth) (:expression (q_project () (q_atomic_state "at" (from)))))
+          (:relation (:symbol truth) (:expression (q_project () (q_input (from) (q_atomic_state "at")))))
           (:relation (:symbol empty) (:expression
-            (q_project () (q_difference (q_atomic_state "at" (from)) (q_atomic_state "at" (from))))))
-          (:numerical (:symbol count) (:expression (n_count (c_atomic_state "at")))))
+            (q_project () (q_difference (q_input (from) (q_atomic_state "at")) (q_input (from) (q_atomic_state "at"))))))
+          (:numerical (:symbol count) (:expression (n_count (q_atomic_state "at")))))
         (:rules (:rule (:symbol move-selected) (:expression
           (:source-memory m0) (:target-memory m0)
           (:action (:conditions) (:action "move") (:relation selected) (:effects {effects})))))))"""
@@ -425,7 +425,7 @@ def test_action_effects_filter_transitions(kind: str) -> None:
     assert not _solve(task_context, program)
 
 
-@pytest.mark.parametrize("query", ['(q_atomic_state "at" (from))', '(q_project () (q_atomic_state "at" (from)))'])
+@pytest.mark.parametrize("query", ['(q_input (from) (q_atomic_state "at"))', '(q_project () (q_input (from) (q_atomic_state "at")))'])
 def test_action_parser_rejects_incomplete_binding_schema(query: str) -> None:
     task_context, domain = _context("lifted")
     with pytest.raises(ArityMismatchError):
@@ -464,7 +464,7 @@ def test_action_structural_counterexample_retains_query_rule(preprocessing: bool
 def test_action_rejects_visited_inapplicable_query_tuple(kind: str) -> None:
     _task_context, _program_value, expander, state, _environment = _runtime(
         kind,
-        _program(query='(q_atomic_state "edge" (from to))'),
+        _program(query='(q_input (from to) (q_atomic_state "edge"))'),
     )
     with pytest.raises(RuntimeError, match="offered action is not applicable"):
         collect_steps(expander, state)
@@ -472,7 +472,7 @@ def test_action_rejects_visited_inapplicable_query_tuple(kind: str) -> None:
 
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
 def test_static_query_role_closure_query_composition(kind: str) -> None:
-    closure = '(q_input (from to) (r_transitive_closure (q_project (from to) (q_atomic_state "edge" (from to)))))'
+    closure = '(q_input (from to) (r_transitive_closure (q_project (from to) (q_input (from to) (q_atomic_state "edge")))))'
     task_context, program, expander, state, environment = _runtime(kind, _program(query=closure))
     features = {feature.symbol(): feature for feature in program.entry_mod().relation_features()}
 
@@ -497,7 +497,7 @@ def test_relation_features_follow_module_arguments_and_registers_in_the_same_sta
     source = """(:program (:entry root)
       (:module (:symbol root) (:arguments) (:registers)
         (:entry m0) (:memory m0 m1)
-        (:features (:relation (:symbol candidates) (:expression (c_atomic_state "candidate"))))
+        (:features (:relation (:symbol candidates) (:expression (q_atomic_state "candidate"))))
         (:rules (:rule (:symbol enter) (:expression
           (:source-memory m0) (:target-memory m1)
           (:call (:conditions) (:callee child) (:arguments candidates) (:effects))))))
@@ -567,7 +567,7 @@ def test_action_query_preserves_correlated_parameter_tuples(kind: str, tmp_path:
         """(:program (:entry root)
       (:module (:symbol root) (:arguments) (:registers)
         (:entry m0) (:memory m0 m1)
-        (:features (:relation (:symbol pairs) (:expression (q_atomic_state "allowed" (source target)))))
+        (:features (:relation (:symbol pairs) (:expression (q_input (source target) (q_atomic_state "allowed")))))
         (:rules (:rule (:symbol connect-pair) (:expression
           (:source-memory m0) (:target-memory m1)
           (:action (:conditions) (:action "connect") (:relation pairs) (:effects)))))))""",
@@ -635,4 +635,4 @@ def test_relation_forms_are_read_alike(kind: str) -> None:
         task_context, _program_, expander, state, _environment = _runtime(kind, _load_program(expression))
         return sorted(_register_value(task_context, step.target) for step in collect_steps(expander, state))
 
-    assert loaded('(q_atomic_state "at" (x))') == loaded('(c_atomic_state "at")') != []
+    assert loaded('(q_input (x) (q_atomic_state "at"))') == loaded('(q_atomic_state "at")') != []

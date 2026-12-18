@@ -36,43 +36,6 @@ auto column(const expression::ast::Identifier& name, const AstContext& context)
 
 expression::QueryView<> build(const expression::ast::Query& node, const AstContext& context);
 
-expression::QueryView<> build_node(const expression::ast::QueryAtomicState& node, const AstContext& context)
-{
-    return runir::kr::features::resolve_predicate(context.domain,
-                                                node.predicate_name,
-                                                node.columns.size(),
-                                                "q_atomic_state",
-                                                context.diagnostics,
-                                                [&]<typename T>(T, auto predicate)
-                                                {
-                                                    return make<expression::AtomicStateTag<T>>(context,
-                                                                                               [&](auto& data)
-                                                                                               {
-                                                                                                   urd::assign(data.predicate, predicate);
-                                                                                                   data.columns = build_columns(node.columns, queries(context), context.builders.relational);
-                                                                                               });
-                                                });
-}
-
-expression::QueryView<> build_node(const expression::ast::QueryAtomicGoal& node, const AstContext& context)
-{
-    return runir::kr::features::resolve_predicate(context.domain,
-                                                node.predicate_name,
-                                                node.columns.size(),
-                                                "q_atomic_goal",
-                                                context.diagnostics,
-                                                [&]<typename T>(T, auto predicate)
-                                                {
-                                                    return make<expression::AtomicGoalTag<T>>(context,
-                                                                                              [&](auto& data)
-                                                                                              {
-                                                                                                  urd::assign(data.predicate, predicate);
-                                                                                                  data.polarity = node.polarity;
-                                                                                                  data.columns = build_columns(node.columns, queries(context), context.builders.relational);
-                                                                                              });
-                                                });
-}
-
 /// The input of a q_input bound to `feature`: a relation into as many columns as its arity, a Boolean into none, a
 /// number into one.
 template<runir::kr::features::FeatureTag Category>

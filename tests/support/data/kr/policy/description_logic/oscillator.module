@@ -9,7 +9,7 @@
             (:symbol b1)
             (:expression
                 (b_nonempty
-                    (c_atomic_state
+                    (q_atomic_state
                         "at-robby"))
             )
         )

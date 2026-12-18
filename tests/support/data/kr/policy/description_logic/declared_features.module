@@ -7,11 +7,11 @@
     (:features
         (:numerical
             (:symbol n_balls)
-            (:expression (n_count (c_atomic_state "ball")))
+            (:expression (n_count (q_atomic_state "ball")))
         )
         (:numerical
             (:symbol n_held)
-            (:expression (n_count (r_atomic_state "carry")))
+            (:expression (n_count (q_atomic_state "carry")))
         )
     )
     (:rules

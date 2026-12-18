@@ -31,14 +31,14 @@ PROGRAM = f"""(:program (:entry carry) (:module (:symbol carry) (:arguments) (:r
   (:entry choose) (:memory choose pick move drop done)
   (:features
     (:relation (:symbol any) (:expression (c_top)))
-    (:relation (:symbol located) (:expression (c_some (r_atomic_state "at") (c_top))))
+    (:relation (:symbol located) (:expression (c_some (q_atomic_state "at") (c_top))))
     (:relation (:symbol selected_ball) (:expression (:register selected)))
-    (:relation (:symbol free_gripper) (:expression (c_atomic_state "free")))
-    (:relation (:symbol here) (:expression (c_atomic_state "at-robby")))
-    (:relation (:symbol there) (:expression (c_and (c_atomic_state "room") (c_not (c_atomic_state "at-robby")))))
+    (:relation (:symbol free_gripper) (:expression (q_atomic_state "free")))
+    (:relation (:symbol here) (:expression (q_atomic_state "at-robby")))
+    (:relation (:symbol there) (:expression (c_and (q_atomic_state "room") (c_not (q_atomic_state "at-robby")))))
     (:boolean (:symbol selected_has_goal)
-      (:expression (b_nonempty (c_and (:register selected) (c_some (r_atomic_goal "at" true) (c_top))))))
-    (:numerical (:symbol num_located) (:expression (n_count (c_some (r_atomic_state "at") (c_top))))))
+      (:expression (b_nonempty (c_and (:register selected) (c_some (q_atomic_goal "at" true) (c_top))))))
+    (:numerical (:symbol num_located) (:expression (n_count (c_some (q_atomic_state "at") (c_top))))))
   (:rules
     (:rule (:symbol choose_ball) (:expression (:source-memory choose) (:target-memory pick)
       {CHOOSE_BALL}))
@@ -107,11 +107,11 @@ def test_contrast_ranks_the_feature_that_orders_success_above_failure(session: S
     assert best.consistent
     assert best.higher == 1
     expression = session.feature(
-        '(b_nonempty (c_and (:register selected) (c_some (r_atomic_goal "at" true) (c_top))))'
+        '(b_nonempty (c_and (:register selected) (c_some (q_atomic_goal "at" true) (c_top))))'
     )
     assert expression.category == "boolean"
     # A concept counts as membership of the binding at the Choose source.
-    goal_balls = session.feature('(c_some (r_atomic_goal "at" true) (c_top))')
+    goal_balls = session.feature('(c_some (q_atomic_goal "at" true) (c_top))')
     assert session.separation(goal_balls, contrast).consistent
 
 
@@ -301,7 +301,7 @@ def test_server_releases_the_session_on_memory_errors(session: Session, monkeypa
 
 
 def test_numerical_comparisons_are_boolean_features(session: Session) -> None:
-    assert session.feature('(b_gt (n_count (c_atomic_state "ball")) (n_const 2))').category == "boolean"
+    assert session.feature('(b_gt (n_count (q_atomic_state "ball")) (n_const 2))').category == "boolean"
 
 
 def test_open_takes_a_program_when_the_workspace_program_does_not_parse(

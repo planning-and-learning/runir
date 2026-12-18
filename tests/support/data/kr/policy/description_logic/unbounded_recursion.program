@@ -3,7 +3,7 @@
     (:module
         (:symbol root) (:arguments) (:registers)
         (:entry m0) (:memory m0 m1 m2)
-        (:features (:numerical (:symbol held) (:expression (n_count (r_atomic_state "carry")))))
+        (:features (:numerical (:symbol held) (:expression (n_count (q_atomic_state "carry")))))
         (:rules
             (:rule (:symbol move) (:expression
                 (:source-memory m0) (:target-memory m1)

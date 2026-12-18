@@ -54,8 +54,6 @@ struct Unit
 private:
     using ConceptEvaluator =
         std::variant<runir::kr::description_logic::semantics::incremental::detail::StaticEvaluator<Category>,
-                   runir::kr::description_logic::semantics::incremental::detail::AtomicEvaluator<Category, tyr::formalism::FluentTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::AtomicEvaluator<Category, tyr::formalism::DerivedTag>,
                    runir::kr::description_logic::semantics::incremental::detail::UnarySetEvaluator<Category, NegationTag, ConceptTag>,
                    runir::kr::description_logic::semantics::incremental::detail::BinarySetEvaluator<Category, IntersectionTag, ConceptTag, ConceptTag>,
                    runir::kr::description_logic::semantics::incremental::detail::BinarySetEvaluator<Category, UnionTag, ConceptTag, ConceptTag>,
@@ -73,8 +71,6 @@ private:
                    runir::kr::description_logic::semantics::incremental::detail::InputEvaluator<Category>>;
     using RoleEvaluator =
         std::variant<runir::kr::description_logic::semantics::incremental::detail::StaticEvaluator<Category>,
-                   runir::kr::description_logic::semantics::incremental::detail::AtomicEvaluator<Category, tyr::formalism::FluentTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::AtomicEvaluator<Category, tyr::formalism::DerivedTag>,
                    runir::kr::description_logic::semantics::incremental::detail::UnarySetEvaluator<Category, ComplementTag, RoleTag>,
                    runir::kr::description_logic::semantics::incremental::detail::UnarySetEvaluator<Category, InverseTag, RoleTag>,
                    runir::kr::description_logic::semantics::incremental::detail::UnarySetEvaluator<Category, IdentityTag, ConceptTag>,
@@ -126,10 +122,6 @@ private:
             return detail::InputEvaluator<Category>(expression.input().identifier());
         else if (key.is_static())
             return detail::StaticEvaluator<Category>(key);
-        else if constexpr (std::same_as<Tag, AtomicStateTag<tyr::formalism::FluentTag>>)
-            return detail::AtomicEvaluator<Category, tyr::formalism::FluentTag>(expression.predicate());
-        else if constexpr (std::same_as<Tag, AtomicStateTag<tyr::formalism::DerivedTag>>)
-            return detail::AtomicEvaluator<Category, tyr::formalism::DerivedTag>(expression.predicate());
         else if constexpr (std::same_as<Tag, QualifiedAtLeastNumberRestrictionTag> || std::same_as<Tag, QualifiedAtMostNumberRestrictionTag>
                            || std::same_as<Tag, QualifiedExactNumberRestrictionTag>)
             return detail::QualifiedNumberRestrictionEvaluator<Tag>(operand(expression.role()), operand(expression.qualifier()), expression.n());

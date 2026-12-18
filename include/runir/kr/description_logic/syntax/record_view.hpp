@@ -54,48 +54,6 @@ public:
     }
 };
 
-template<typename F, typename Tag, typename V>
-    requires runir::kr::description_logic::is_atomic_state_tag_v<Tag>
-struct view_mixin<runir::kr::description_logic::Concept<F, Tag>, V>
-{
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) predicate() const noexcept { return self().template member<&urd::record_of<V>::predicate>(); }
-
-    static constexpr auto functions() noexcept
-    {
-        if constexpr (runir::kr::description_logic::semantics::Measured<V>)
-            return urd::Functions<
-                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
-        else
-            return urd::Functions<> {};
-    }
-};
-
-template<typename F, typename Tag, typename V>
-    requires runir::kr::description_logic::is_atomic_goal_tag_v<Tag>
-struct view_mixin<runir::kr::description_logic::Concept<F, Tag>, V>
-{
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) predicate() const noexcept { return self().template member<&urd::record_of<V>::predicate>(); }
-
-    [[nodiscard]] decltype(auto) polarity() const noexcept { return self().template member<&urd::record_of<V>::polarity>(); }
-
-    static constexpr auto functions() noexcept
-    {
-        if constexpr (runir::kr::description_logic::semantics::Measured<V>)
-            return urd::Functions<
-                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
-        else
-            return urd::Functions<> {};
-    }
-};
-
 template<typename F, runir::kr::description_logic::ConceptBinaryTag Tag, typename V>
 struct view_mixin<runir::kr::description_logic::Concept<F, Tag>, V>
 {
@@ -307,48 +265,6 @@ private:
     [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
 
 public:
-    static constexpr auto functions() noexcept
-    {
-        if constexpr (runir::kr::description_logic::semantics::Measured<V>)
-            return urd::Functions<
-                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
-        else
-            return urd::Functions<> {};
-    }
-};
-
-template<typename F, typename Tag, typename V>
-    requires runir::kr::description_logic::is_atomic_state_tag_v<Tag>
-struct view_mixin<runir::kr::description_logic::Role<F, Tag>, V>
-{
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) predicate() const noexcept { return self().template member<&urd::record_of<V>::predicate>(); }
-
-    static constexpr auto functions() noexcept
-    {
-        if constexpr (runir::kr::description_logic::semantics::Measured<V>)
-            return urd::Functions<
-                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
-        else
-            return urd::Functions<> {};
-    }
-};
-
-template<typename F, typename Tag, typename V>
-    requires runir::kr::description_logic::is_atomic_goal_tag_v<Tag>
-struct view_mixin<runir::kr::description_logic::Role<F, Tag>, V>
-{
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) predicate() const noexcept { return self().template member<&urd::record_of<V>::predicate>(); }
-
-    [[nodiscard]] decltype(auto) polarity() const noexcept { return self().template member<&urd::record_of<V>::polarity>(); }
-
     static constexpr auto functions() noexcept
     {
         if constexpr (runir::kr::description_logic::semantics::Measured<V>)

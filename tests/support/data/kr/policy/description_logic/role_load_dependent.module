@@ -9,7 +9,7 @@
     (:features
         (:relation
             (:symbol At)
-            (:expression (r_atomic_state "at"))
+            (:expression (q_atomic_state "at"))
         )
         (:numerical
             (:symbol fn)

@@ -297,13 +297,13 @@ std::string choice_module(const std::string& name, const std::string& rules)
         (:arguments) (:registers (:relation r0 1) (:relation r1 1))
         (:entry m0) (:memory m0 m1 m2 m3 m4 m5 m6 m7)
         (:features
-            (:relation (:symbol Candidates) (:expression (c_atomic_state "candidate")))
+            (:relation (:symbol Candidates) (:expression (q_atomic_state "candidate")))
             (:relation (:symbol All) (:expression (c_top)))
             (:relation (:symbol Empty) (:expression (c_bot)))
-            (:relation (:symbol Here) (:expression (c_atomic_state "at")))
-            (:relation (:symbol Goal) (:expression (c_atomic_goal "at" true)))
+            (:relation (:symbol Here) (:expression (q_atomic_state "at")))
+            (:relation (:symbol Goal) (:expression (q_atomic_goal "at" true)))
             (:relation (:symbol R) (:expression (:register r0)))
-            (:boolean (:symbol Bad) (:expression (b_nonempty (c_and (:register r0) (c_atomic_state "bad")))))
+            (:boolean (:symbol Bad) (:expression (b_nonempty (c_and (:register r0) (q_atomic_state "bad")))))
             (:boolean (:symbol Same) (:expression (b_nonempty (c_and (:register r0) (:register r1))))))
         (:rules )"
            + rules + "))";
@@ -481,7 +481,7 @@ void check_ordinary_execution_keeps_complete_graph()
     auto& repository = *context->domain_context->policy_repository;
     const auto classifier = kr::classifier::parse_classifier(
         R"((:classifier (:symbol bad-location)
-            (:features (:boolean (:symbol bad) (:expression (b_nonempty (c_and (c_atomic_state "at") (c_atomic_state "bad"))))))
+            (:features (:boolean (:symbol bad) (:expression (b_nonempty (c_and (q_atomic_state "at") (q_atomic_state "bad"))))))
             (:expression (or (and bad)))))",
         task->domain().domain(),
         *context->domain_context->classifier_repository);

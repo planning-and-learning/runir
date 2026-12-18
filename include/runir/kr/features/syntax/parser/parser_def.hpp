@@ -5,6 +5,7 @@
 #define RUNIR_KR_FEATURES_SYNTAX_PARSER_PARSER_DEF_HPP_
 
 #include "runir/kr/arithmetic/syntax/parser/parser.hpp"
+#include "runir/kr/atoms/syntax/parser/parser.hpp"
 #include "runir/kr/description_logic/syntax/parser/parser.hpp"
 #include "runir/kr/features/syntax/parser/ast_adapted.hpp"
 #include "runir/kr/features/syntax/parser/parser.hpp"
@@ -41,7 +42,7 @@ constexpr auto relation_name_def = context("relation feature reference")[keyword
 constexpr auto boolean_name_def = context("boolean feature reference")[keyword("(:boolean") > identifier > lit(")")];
 constexpr auto numerical_name_def = context("numerical feature reference")[keyword("(:numerical") > identifier > lit(")")];
 
-constexpr auto relation_expression_def = relation_name | description_logic::parser::rules::concept_ | description_logic::parser::rules::role
+constexpr auto relation_expression_def = relation_name | runir::kr::atoms::parser::rules::atoms | description_logic::parser::rules::concept_ | description_logic::parser::rules::role
                                          | runir::kr::relational::expression::parser::rules::query
                                          | indexicals::register_ | indexicals::argument<runir::kr::features::RelationTag>;
 

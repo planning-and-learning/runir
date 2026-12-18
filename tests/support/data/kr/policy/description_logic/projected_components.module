@@ -7,15 +7,15 @@
     (:features
         (:boolean
             (:symbol b)
-            (:expression (b_nonempty (c_atomic_state "ball")))
+            (:expression (b_nonempty (q_atomic_state "ball")))
         )
         (:numerical
             (:symbol n0)
-            (:expression (n_count (c_atomic_state "ball")))
+            (:expression (n_count (q_atomic_state "ball")))
         )
         (:numerical
             (:symbol n1)
-            (:expression (n_count (c_atomic_state "room")))
+            (:expression (n_count (q_atomic_state "room")))
         )
     )
     (:rules

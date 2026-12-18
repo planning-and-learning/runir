@@ -7,7 +7,7 @@
         (:features
             (:numerical
                 (:symbol n)
-                (:expression (n_count (c_atomic_state "ball")))
+                (:expression (n_count (q_atomic_state "ball")))
             )
         )
         (:rules

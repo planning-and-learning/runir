@@ -5,6 +5,7 @@
 #define RUNIR_KR_FEATURES_SYNTAX_AST_AST_HPP_
 
 #include "runir/kr/arithmetic/syntax/ast/ast.hpp"
+#include "runir/kr/atoms/syntax/ast/ast.hpp"
 #include "runir/kr/description_logic/syntax/ast/ast.hpp"
 #include "runir/kr/features/syntax/ast/ast_fwd.hpp"
 #include "runir/kr/indexicals/syntax/ast/ast.hpp"
@@ -17,6 +18,7 @@
 namespace runir::kr::features::ast
 {
 using RelationExpressionBase = PositionedVariant<FeatureName,
+                                                 runir::kr::atoms::ast::Atoms,
                                                  runir::kr::description_logic::ast::ConceptConstructor,
                                                  runir::kr::description_logic::ast::RoleConstructor,
                                                  runir::kr::relational::expression::ast::Query,

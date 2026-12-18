@@ -7,19 +7,19 @@
     (:features
         (:boolean
             (:symbol c1)
-            (:expression (b_nonempty (c_atomic_state "at-robby")))
+            (:expression (b_nonempty (q_atomic_state "at-robby")))
         )
         (:boolean
             (:symbol c2)
-            (:expression (b_nonempty (c_atomic_state "free")))
+            (:expression (b_nonempty (q_atomic_state "free")))
         )
         (:numerical
             (:symbol g)
-            (:expression (n_count (c_atomic_state "ball")))
+            (:expression (n_count (q_atomic_state "ball")))
         )
         (:numerical
             (:symbol u)
-            (:expression (n_count (c_atomic_state "room")))
+            (:expression (n_count (q_atomic_state "room")))
         )
     )
     (:rules

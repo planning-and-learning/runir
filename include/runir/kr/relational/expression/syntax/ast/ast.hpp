@@ -22,19 +22,6 @@ using Columns = urd::Store<urd::sequence<Identifier>>;
 
 struct Query;
 
-struct QueryAtomicState : boost::spirit::x3::position_tagged
-{
-    Identifier predicate_name;
-    Columns columns;
-};
-
-struct QueryAtomicGoal : boost::spirit::x3::position_tagged
-{
-    Identifier predicate_name;
-    bool polarity = false;
-    Columns columns;
-};
-
 /// q_input: an expression of any category read into columns.
 struct InputOperand :
     PositionedVariant<runir::kr::features::ast::RelationOperand, runir::kr::features::ast::BooleanOperand, runir::kr::features::ast::NumericalOperand>
@@ -98,9 +85,7 @@ struct QueryEmpty : boost::spirit::x3::position_tagged
 };
 
 struct Query :
-    PositionedVariant<QueryAtomicState,
-                      QueryAtomicGoal,
-                      QueryInput,
+    PositionedVariant<QueryInput,
                       QueryJoin,
                       QueryProject,
                       QueryRename,
@@ -111,9 +96,7 @@ struct Query :
                       QueryGenericJoin,
                       QueryEmpty>
 {
-    using Base = PositionedVariant<QueryAtomicState,
-                                   QueryAtomicGoal,
-                                   QueryInput,
+    using Base = PositionedVariant<QueryInput,
                                    QueryJoin,
                                    QueryProject,
                                    QueryRename,

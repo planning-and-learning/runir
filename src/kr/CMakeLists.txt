@@ -79,6 +79,7 @@ add_library(kr SHARED
     indexicals/syntax/parser/parser.cpp
     indexicals/outputs/syntax/ast_builder.cpp
     measures/syntax/parser/parser.cpp
+    atoms/syntax/parser/parser.cpp
     measures/outputs/syntax/ast_builder.cpp
     propositional/syntax/parser/parser.cpp
     propositional/outputs/syntax/ast_builder.cpp

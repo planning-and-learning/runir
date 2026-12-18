@@ -28,29 +28,6 @@ struct builder<runir::kr::description_logic::Role<F, runir::kr::description_logi
 };
 
 /// The builder of Role: its record's members, each the counterpart of its record's.
-template<typename F, typename Tag, typename C>
-    requires runir::kr::description_logic::is_atomic_state_tag_v<Tag>
-struct builder<runir::kr::description_logic::Role<F, Tag>, C>
-{
-    urd::key<runir::kr::description_logic::Role<F, Tag>> index;
-    urd::child<tyr::formalism::Predicate<runir::kr::description_logic::TagFactKind<Tag>>, ::tyr::formalism::Repository> predicate;
-
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"predicate", &builder::predicate>> {}; }
-};
-
-/// The builder of Role: its record's members, each the counterpart of its record's.
-template<typename F, typename Tag, typename C>
-    requires runir::kr::description_logic::is_atomic_goal_tag_v<Tag>
-struct builder<runir::kr::description_logic::Role<F, Tag>, C>
-{
-    urd::key<runir::kr::description_logic::Role<F, Tag>> index;
-    urd::child<tyr::formalism::Predicate<runir::kr::description_logic::TagFactKind<Tag>>, ::tyr::formalism::Repository> predicate;
-    bool polarity;
-
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"predicate", &builder::predicate>, urd::field<"polarity", &builder::polarity>> {}; }
-};
-
-/// The builder of Role: its record's members, each the counterpart of its record's.
 template<typename F, runir::kr::description_logic::RoleBinaryTag Tag, typename C>
 struct builder<runir::kr::description_logic::Role<F, Tag>, C>
 {

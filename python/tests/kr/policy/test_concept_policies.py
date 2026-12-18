@@ -37,17 +37,17 @@ PROGRAM = """(:program (:entry main)
     (:entry start) (:memory start pick move drop done)
     (:features
       (:relation (:symbol candidates) (:expression
-        (c_some (r_atomic_goal "at" true) (c_top))))
+        (c_some (q_atomic_goal "at" true) (c_top))))
       (:relation (:symbol selected) (:expression (:register selected)))
       (:relation (:symbol carried) (:expression
-        (c_some (r_atomic_state "carry") (c_top))))
-      (:relation (:symbol robot) (:expression (c_atomic_state "at-robby")))
+        (c_some (q_atomic_state "carry") (c_top))))
+      (:relation (:symbol robot) (:expression (q_atomic_state "at-robby")))
       (:relation (:symbol delivered) (:expression
-        (c_some (r_and (r_atomic_state "at") (r_atomic_goal "at" true)) (c_top))))
+        (c_some (r_and (q_atomic_state "at") (q_atomic_goal "at" true)) (c_top))))
       (:numerical (:symbol selected_count) (:expression (n_count (:register selected))))
       (:numerical (:symbol carried_count) (:expression
-        (n_count (c_some (r_atomic_state "carry") (c_top)))))
-      (:relation (:symbol locations) (:expression (q_atomic_state "at" (ball room)))))
+        (n_count (c_some (q_atomic_state "carry") (c_top)))))
+      (:relation (:symbol locations) (:expression (q_input (ball room) (q_atomic_state "at")))))
     (:rules
       (:rule (:symbol load) (:expression (:source-memory start) (:target-memory pick)
         (:load (:conditions) (:relation candidates) (:register selected)
@@ -167,7 +167,7 @@ def check_feature_complexity(features: Sequence[Feature], symbol: str, complexit
 def test_feature_complexity_uses_the_shared_description_logic_language() -> None:
     source = PROGRAM.replace(
         "(:relation (:symbol locations)",
-        """(:relation (:symbol carrying) (:expression (r_atomic_state "carry")))
+        """(:relation (:symbol carrying) (:expression (q_atomic_state "carry")))
       (:boolean (:symbol populated) (:expression (b_nonempty (c_top))))
       (:relation (:symbol locations)""",
     )

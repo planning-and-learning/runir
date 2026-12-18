@@ -8,8 +8,6 @@
 
 #include <boost/fusion/include/adapt_struct.hpp>
 
-BOOST_FUSION_ADAPT_STRUCT(runir::kr::relational::expression::ast::QueryAtomicState, predicate_name, columns)
-BOOST_FUSION_ADAPT_STRUCT(runir::kr::relational::expression::ast::QueryAtomicGoal, predicate_name, polarity, columns)
 BOOST_FUSION_ADAPT_STRUCT(runir::kr::relational::expression::ast::QueryInput, columns, operand)
 BOOST_FUSION_ADAPT_STRUCT(runir::kr::relational::expression::ast::QueryJoin, left_operand, right_operand)
 BOOST_FUSION_ADAPT_STRUCT(runir::kr::relational::expression::ast::QueryUnion, left_operand, right_operand)

@@ -9,13 +9,13 @@
     (:features
         (:relation
             (:symbol B)
-            (:expression (c_atomic_state "ball"))
+            (:expression (q_atomic_state "ball"))
         )
         (:numerical
             (:symbol fn)
             (:expression
                 (n_count
-                    (c_atomic_state "ball")
+                    (q_atomic_state "ball")
                 )
             )
         )

@@ -129,7 +129,7 @@ def test_policy_module_relation_features_and_program_modules_construct_programma
     repository = DomainContext(gripper_planning_domain).policy_repository
     parsed_module = policy.parse_module(
         """(:module (:symbol main) (:arguments) (:registers) (:entry m0) (:memory m0)
-          (:features (:relation (:symbol carrying) (:expression (r_atomic_state "carry")))) (:rules))""",
+          (:features (:relation (:symbol carrying) (:expression (q_atomic_state "carry")))) (:rules))""",
         gripper_planning_domain,
         repository,
     )

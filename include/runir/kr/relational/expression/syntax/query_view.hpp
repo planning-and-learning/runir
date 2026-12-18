@@ -54,14 +54,6 @@ public:
         requires std::same_as<Tag, void>
     { return self().template member<&urd::record_of<V>::is_static>(); }
 
-    auto predicate() const noexcept
-        requires(runir::kr::relational::expression::is_atomic_state_tag_v<Tag> || runir::kr::relational::expression::is_atomic_goal_tag_v<Tag>)
-    { return self().template member<&urd::record_of<V>::predicate>(); }
-
-    auto polarity() const noexcept
-        requires runir::kr::relational::expression::is_atomic_goal_tag_v<Tag>
-    { return self().template member<&urd::record_of<V>::polarity>(); }
-
     auto operand() const noexcept
         requires(std::same_as<Tag, runir::kr::relational::expression::QueryProjectTag> || std::same_as<Tag, runir::kr::relational::expression::QueryRenameTag>
                  || std::same_as<Tag, runir::kr::relational::expression::QuerySelectEqualTag> || std::same_as<Tag, runir::kr::relational::expression::QuerySelectValueTag>)

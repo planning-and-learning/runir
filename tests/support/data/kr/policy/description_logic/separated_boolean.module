@@ -7,7 +7,7 @@
     (:features
         (:boolean
             (:symbol b)
-            (:expression (b_nonempty (c_atomic_state "ball")))
+            (:expression (b_nonempty (q_atomic_state "ball")))
         )
     )
     (:rules

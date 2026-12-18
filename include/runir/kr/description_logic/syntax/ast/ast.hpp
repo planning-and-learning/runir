@@ -30,8 +30,6 @@ struct Constructor;
 
 using ConceptConstructorTags = boost::mp11::mp_list<BotTag,
                                                     TopTag,
-                                                    ConceptAtomicStateSyntaxTag,
-                                                    ConceptAtomicGoalSyntaxTag,
                                                     ConceptIntersectionSyntaxTag,
                                                     ConceptUnionSyntaxTag,
                                                     NegationTag,
@@ -50,8 +48,6 @@ using ConceptConstructorTags = boost::mp11::mp_list<BotTag,
                                                     NominalTag>;
 
 using RoleConstructorTags = boost::mp11::mp_list<UniversalTag,
-                                                 RoleAtomicStateSyntaxTag,
-                                                 RoleAtomicGoalSyntaxTag,
                                                  RoleIntersectionSyntaxTag,
                                                  RoleUnionSyntaxTag,
                                                  ComplementTag,
@@ -93,19 +89,6 @@ struct Constructor<ConceptTag, BotTag> : boost::spirit::x3::position_tagged
 template<>
 struct Constructor<ConceptTag, TopTag> : boost::spirit::x3::position_tagged
 {
-};
-
-template<>
-struct Constructor<ConceptTag, ConceptAtomicStateSyntaxTag> : boost::spirit::x3::position_tagged
-{
-    Identifier predicate_name;
-};
-
-template<>
-struct Constructor<ConceptTag, ConceptAtomicGoalSyntaxTag> : boost::spirit::x3::position_tagged
-{
-    Identifier predicate_name;
-    bool polarity = false;
 };
 
 template<>
@@ -222,8 +205,6 @@ struct Constructor<ConceptTag, NominalTag> : boost::spirit::x3::position_tagged
 
 using ConceptBot = Constructor<ConceptTag, BotTag>;
 using ConceptTop = Constructor<ConceptTag, TopTag>;
-using ConceptAtomicState = Constructor<ConceptTag, ConceptAtomicStateSyntaxTag>;
-using ConceptAtomicGoal = Constructor<ConceptTag, ConceptAtomicGoalSyntaxTag>;
 using ConceptIntersection = Constructor<ConceptTag, ConceptIntersectionSyntaxTag>;
 using ConceptUnion = Constructor<ConceptTag, ConceptUnionSyntaxTag>;
 using ConceptNegation = Constructor<ConceptTag, NegationTag>;
@@ -244,19 +225,6 @@ using ConceptNominal = Constructor<ConceptTag, NominalTag>;
 template<>
 struct Constructor<RoleTag, UniversalTag> : boost::spirit::x3::position_tagged
 {
-};
-
-template<>
-struct Constructor<RoleTag, RoleAtomicStateSyntaxTag> : boost::spirit::x3::position_tagged
-{
-    Identifier predicate_name;
-};
-
-template<>
-struct Constructor<RoleTag, RoleAtomicGoalSyntaxTag> : boost::spirit::x3::position_tagged
-{
-    Identifier predicate_name;
-    bool polarity = false;
 };
 
 template<>
@@ -318,8 +286,6 @@ struct Constructor<RoleTag, IdentityTag> : boost::spirit::x3::position_tagged
 };
 
 using RoleUniversal = Constructor<RoleTag, UniversalTag>;
-using RoleAtomicState = Constructor<RoleTag, RoleAtomicStateSyntaxTag>;
-using RoleAtomicGoal = Constructor<RoleTag, RoleAtomicGoalSyntaxTag>;
 using RoleIntersection = Constructor<RoleTag, RoleIntersectionSyntaxTag>;
 using RoleUnion = Constructor<RoleTag, RoleUnionSyntaxTag>;
 using RoleComplement = Constructor<RoleTag, ComplementTag>;

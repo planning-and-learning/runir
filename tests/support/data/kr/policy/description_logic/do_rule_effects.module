@@ -15,7 +15,7 @@
             (:symbol fn)
             (:expression
                 (n_count
-                    (c_atomic_state "ball")
+                    (q_atomic_state "ball")
                 )
             )
         )

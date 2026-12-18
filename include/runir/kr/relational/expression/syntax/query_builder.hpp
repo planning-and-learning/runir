@@ -45,42 +45,6 @@ struct builder<runir::kr::relational::expression::Query<void>, C>
     static constexpr auto identifying_members() noexcept { return urd::Members<&builder::variant> {}; }
 };
 
-/// The builder of Query: its record's members, each the counterpart of its record's.
-template<typename T, typename C>
-struct builder<runir::kr::relational::expression::Query<runir::kr::relational::expression::AtomicStateTag<T>>, C>
-{
-    urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::AtomicStateTag<T>>> index;
-    urd::child<tyr::formalism::Predicate<T>, ::tyr::formalism::Repository> predicate;
-    urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> columns;
-    urd::Store<urd::sequence<ygg::ColumnLayout>> schema;
-
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"predicate", &builder::predicate>, urd::field<"columns", &builder::columns>, urd::field<"schema", &builder::schema>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::predicate, &builder::columns> {}; }
-};
-
-/// The builder of Query: its record's members, each the counterpart of its record's.
-template<typename T, typename C>
-struct builder<runir::kr::relational::expression::Query<runir::kr::relational::expression::AtomicGoalTag<T>>, C>
-{
-    urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::AtomicGoalTag<T>>> index;
-    urd::child<tyr::formalism::Predicate<T>, ::tyr::formalism::Repository> predicate;
-    bool polarity {};
-    urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> columns;
-    urd::Store<urd::sequence<ygg::ColumnLayout>> schema;
-
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"predicate", &builder::predicate>,
-                           urd::field<"polarity", &builder::polarity>,
-                           urd::field<"columns", &builder::columns>,
-                           urd::field<"schema", &builder::schema>> {};
-    }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::predicate, &builder::polarity, &builder::columns> {}; }
-};
-
 /// The builder of an input: its record's members, each the counterpart of its record's.
 template<runir::kr::relational::expression::QueryInputTag Tag, typename C>
 struct builder<runir::kr::relational::expression::Query<Tag>, C>

@@ -4,6 +4,7 @@
 #include "kr/features/syntax/ast_builder.hpp"
 
 #include "kr/arithmetic/outputs/syntax/ast_builder.hpp"
+#include "kr/atoms/outputs/syntax/ast_builder.hpp"
 #include "kr/description_logic/outputs/syntax/ast_builder.hpp"
 #include "kr/indexicals/outputs/syntax/ast_builder.hpp"
 #include "kr/measures/outputs/syntax/ast_builder.hpp"
@@ -40,6 +41,8 @@ FeatureView<RelationTag> build_feature(const ast::RelationExpression& node, cons
         {
             if constexpr (std::same_as<Node, ast::FeatureName>)
                 return resolve_feature<RelationTag>(alternative, context);
+            else if constexpr (std::same_as<Node, runir::kr::atoms::ast::Atoms>)
+                return runir::kr::atoms::outputs::build_feature(alternative, context);
             else if constexpr (std::same_as<Node, dl::ast::ConceptConstructor> || std::same_as<Node, dl::ast::RoleConstructor>)
                 return dl::outputs::intern_feature(dl::outputs::build_constructor(alternative, context), "", context.repository, context.builders.features);
             else if constexpr (requires { runir::kr::relational::outputs::build_feature(alternative, context); })

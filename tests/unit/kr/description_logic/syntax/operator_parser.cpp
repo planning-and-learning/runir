@@ -41,7 +41,7 @@ TEST(RunirTests, DescriptionLogicParserAcceptsComparisonsAndConstants)
 
 TEST(RunirTests, RelationalSyntaxParses)
 {
-    const auto expression = R"((n_count (q_select_value X "constant" (q_project (X) (q_atomic_goal "triple" true (X Y Z))))))";
+    const auto expression = R"((n_count (q_select_value X "constant" (q_project (X) (q_input (X Y Z) (q_atomic_goal "triple" true))))))";
     EXPECT_NO_THROW(kr::features::parser::parse_ast<kr::features::NumericalTag>(expression));
     EXPECT_ANY_THROW(kr::features::parser::parse_ast<kr::features::NumericalTag>("(n_count q_0)"));
     EXPECT_ANY_THROW(kr::features::parser::parse_ast<kr::features::NumericalTag>("(n_count (q_join (q_input (X) (c_top))))"));

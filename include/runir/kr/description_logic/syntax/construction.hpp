@@ -21,14 +21,6 @@ template<typename F, NullaryConceptTag Tag, typename C>
 bool infer_is_static(urd::index_view<Concept<F, Tag>, C>)
 { return true; }
 
-template<typename F, typename K, typename C>
-bool infer_is_static(urd::index_view<Concept<F, AtomicStateTag<K>>, C>)
-{ return std::same_as<K, tyr::formalism::StaticTag>; }
-
-template<typename F, typename K, typename C>
-bool infer_is_static(urd::index_view<Concept<F, AtomicGoalTag<K>>, C>)
-{ return true; }
-
 template<typename F, ConceptBinaryTag Tag, typename C>
 bool infer_is_static(urd::index_view<Concept<F, Tag>, C> constructor)
 { return constructor.left_operand().is_static() && constructor.right_operand().is_static(); }
@@ -71,14 +63,6 @@ bool infer_is_static(urd::index_view<Concept<F, InputTag>, C> constructor)
 
 template<typename F, typename C>
 bool infer_is_static(urd::index_view<Role<F, UniversalTag>, C>)
-{ return true; }
-
-template<typename F, typename K, typename C>
-bool infer_is_static(urd::index_view<Role<F, AtomicStateTag<K>>, C>)
-{ return std::same_as<K, tyr::formalism::StaticTag>; }
-
-template<typename F, typename K, typename C>
-bool infer_is_static(urd::index_view<Role<F, AtomicGoalTag<K>>, C>)
 { return true; }
 
 template<typename F, RoleBinaryTag Tag, typename C>

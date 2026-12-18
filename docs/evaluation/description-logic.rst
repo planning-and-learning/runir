@@ -12,9 +12,9 @@ Key: a constructor; equal subexpressions share a unit. Its operands are other ke
 Initialize
 ----------
 
-Computes the denotation from the state and from its operands' denotations.
+Computes the denotation from its operands' denotations (and the objects, for ⊤, ¬ and the like).
 
 Update
 ------
 
-Applies its operands' changes and the state's atom changes (``context.changes()``) by the constructor's update rule.
+Applies its operands' changes (an input's: its bound feature's) by the constructor's update rule.

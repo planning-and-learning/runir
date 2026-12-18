@@ -7,7 +7,6 @@
 #include "kr/features/syntax/ast_builder.hpp"
 #include "kr/indexicals/outputs/syntax/ast_builder.hpp"
 #include "runir/kr/description_logic/outputs/syntax/feature_view.hpp"
-#include "runir/kr/description_logic/inputs/syntax/inputs.hpp"
 #include "runir/kr/description_logic/syntax/repository.hpp"
 #include "runir/kr/errors.hpp"
 #include "runir/kr/features/syntax/arity.hpp"
@@ -88,20 +87,7 @@ ConstructorView<Category> parse_constructor(const std::string& description, tyr:
                                                    domain,
                                                    repository,
                                                    Names {},
-                                                   [](const auto& node, const AstContext& context)
-                                                   {
-                                                       const auto result = build_expression<Category>(node, context);
-                                                       // Standalone, an expression is description logic only: an operand of another language is an input.
-                                                       runir::kr::description_logic::inputs::for_each_input(
-                                                           result,
-                                                           [&](const auto&)
-                                                           {
-                                                               context.diagnostics.throw_at(node,
-                                                                                            runir::kr::InvalidExpressionError(
-                                                                                                "A standalone DL expression reads only concepts and roles, not features of other languages."));
-                                                           });
-                                                       return result;
-                                                   });
+                                                   [](const auto& node, const AstContext& context) { return build_expression<Category>(node, context); });
 }
 
 }  // namespace

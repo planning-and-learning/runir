@@ -26,8 +26,8 @@ namespace expression = runir::kr::relational::expression;
 // The writers of the repository's builders and their views, and the comparisons and hashes of the builders
 // (urd::out_of_line: runir/kr/relational/expression/declarations.hpp).
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
-static_assert(boost::mp11::mp_size<urd::out_of_line<expression::Repository>::kinds>::value == 23);
-URD_OUT_OF_LINE_KINDS(expression::Repository, 0, 23)
+static_assert(boost::mp11::mp_size<urd::out_of_line<expression::Repository>::kinds>::value == 17);
+URD_OUT_OF_LINE_KINDS(expression::Repository, 0, 17)
 
 fmt::format_context::iterator fmt::formatter<urd::index_view<expression::QueryColumn, expression::Repository>>::format(
     const urd::index_view<expression::QueryColumn, expression::Repository>& value,
@@ -54,14 +54,7 @@ fmt::format_context::iterator fmt::formatter<urd::index_view<expression::Query<T
         };
         const auto columns = [](auto range) { return fmt::format("({})", fmt::join(range, " ")); };
 
-        if constexpr (expression::is_atomic_state_tag_v<Tag>)
-            return write(Tag::keyword, fmt::format("{:?}", value.predicate().name().view()), columns(value.columns()));
-        else if constexpr (expression::is_atomic_goal_tag_v<Tag>)
-            return write(Tag::keyword,
-                         fmt::format("{:?}", value.predicate().name().view()),
-                         runir::kr::features::truth_value_keyword(value.polarity()),
-                         columns(value.columns()));
-        else if constexpr (expression::QueryInputTag<Tag>)
+        if constexpr (expression::QueryInputTag<Tag>)
         {
             return write(Tag::keyword, columns(value.columns()), value.input());
         }
@@ -85,12 +78,6 @@ fmt::format_context::iterator fmt::formatter<urd::index_view<expression::Query<T
 
 // Query<> and each query constructor tag (expression::QueryConstructorTags).
 template struct fmt::formatter<urd::index_view<expression::Query<>, expression::Repository>>;
-template struct fmt::formatter<urd::index_view<expression::Query<expression::AtomicStateTag<tyr::formalism::StaticTag>>, expression::Repository>>;
-template struct fmt::formatter<urd::index_view<expression::Query<expression::AtomicStateTag<tyr::formalism::FluentTag>>, expression::Repository>>;
-template struct fmt::formatter<urd::index_view<expression::Query<expression::AtomicStateTag<tyr::formalism::DerivedTag>>, expression::Repository>>;
-template struct fmt::formatter<urd::index_view<expression::Query<expression::AtomicGoalTag<tyr::formalism::StaticTag>>, expression::Repository>>;
-template struct fmt::formatter<urd::index_view<expression::Query<expression::AtomicGoalTag<tyr::formalism::FluentTag>>, expression::Repository>>;
-template struct fmt::formatter<urd::index_view<expression::Query<expression::AtomicGoalTag<tyr::formalism::DerivedTag>>, expression::Repository>>;
 template struct fmt::formatter<urd::index_view<expression::Query<expression::InputTag<runir::kr::features::RelationTag>>, expression::Repository>>;
 template struct fmt::formatter<urd::index_view<expression::Query<expression::InputTag<runir::kr::features::BooleanTag>>, expression::Repository>>;
 template struct fmt::formatter<urd::index_view<expression::Query<expression::InputTag<runir::kr::features::NumericalTag>>, expression::Repository>>;

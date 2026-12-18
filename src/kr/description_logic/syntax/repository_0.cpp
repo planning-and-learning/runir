@@ -10,7 +10,7 @@
 #include <yggdrasil/formalism/symbol_context_instantiations.hpp>
 
 // The repository's symbol keys 0..37 and its builder's types 0..37 (dl/syntax/repository.cpp).
-YGG_FORMALISM_PART_KEYS(, runir::kr::description_logic::Repository, 0, 0, 23)
-YGG_FORMALISM_BUILDER_TYPES(, runir::kr::description_logic::Builder, 0, 23)
-YGG_FORMALISM_INTERNING(, runir::kr::description_logic::Builder, 0, 23)
-YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::description_logic::Builder, 0, 23)
+YGG_FORMALISM_PART_KEYS(, runir::kr::description_logic::Repository, 0, 0, 17)
+YGG_FORMALISM_BUILDER_TYPES(, runir::kr::description_logic::Builder, 0, 17)
+YGG_FORMALISM_INTERNING(, runir::kr::description_logic::Builder, 0, 17)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::description_logic::Builder, 0, 17)

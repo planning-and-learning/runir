@@ -66,14 +66,6 @@ const urd::Store<urd::sequence<urd::index<QueryColumn>>, urd::flat>& get_query_c
 // and object universe; an operand's staticness is stored on it (interned before its parent), an input is static as its
 // bound feature.
 
-template<tyr::formalism::FactKind K, typename C>
-bool infer_is_static(urd::index_view<Query<AtomicStateTag<K>>, C>)
-{ return std::same_as<K, tyr::formalism::StaticTag>; }
-
-template<tyr::formalism::FactKind K, typename C>
-bool infer_is_static(urd::index_view<Query<AtomicGoalTag<K>>, C>)
-{ return true; }
-
 template<QueryInputTag Tag, typename C>
 bool infer_is_static(urd::index_view<Query<Tag>, C> query)
 { return query.input().feature().is_static(); }
@@ -185,9 +177,7 @@ void prepare_for_insert(const Repository& repository, urd::data<Query<Tag>>& dat
     {
         data.schema = query_columns(data.columns);
         const auto arity = data.schema.size();
-        if constexpr (is_atomic_state_tag_v<Tag> || is_atomic_goal_tag_v<Tag>)
-            require_query_arity(arity, urd::resolve(data.predicate, repository.template get<tyr::formalism::Repository>()).arity());
-        else if constexpr (std::same_as<Tag, InputTag<runir::kr::features::BooleanTag>>)
+        if constexpr (std::same_as<Tag, InputTag<runir::kr::features::BooleanTag>>)
             require_query_arity(arity, 0);
         else if constexpr (std::same_as<Tag, InputTag<runir::kr::features::NumericalTag>>)
             require_query_arity(arity, 1);

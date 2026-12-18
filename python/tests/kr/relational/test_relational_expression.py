@@ -18,9 +18,9 @@ from pyrunir.kr.policy import Module, parse_module, parse_program
 from pyrunir.kr.relational import outputs, expression
 
 _MODULE_HEAD = "(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) "
-_AT = '(q_atomic_state "at" (ball room))'
-_AT_ROBBY = '(q_input (room) (c_atomic_state "at-robby"))'
-_BALL = '(q_input (ball) (c_atomic_state "ball"))'
+_AT = '(q_input (ball room) (q_atomic_state "at"))'
+_AT_ROBBY = '(q_input (room) (q_atomic_state "at-robby"))'
+_BALL = '(q_input (ball) (q_atomic_state "ball"))'
 
 
 def _module(expression_: str, category: str, domain: PlanningDomain, context: DomainContext) -> Module:
@@ -128,7 +128,7 @@ def test_nested_query_owner_round_trip_bindings_complexity_and_serialization(
     assert isinstance(project, expression.QueryProject)
     assert [column.name() for column in project.columns()] == ["ball"]
     atom = project.operand().variant()
-    assert isinstance(atom, expression.QueryAtomicStateFluent)
+    assert isinstance(atom, expression.QueryInputRelation)
     data = expression.QueryData()
     data.variant = atom.index()
     assert data.variant == atom.index()
@@ -142,12 +142,12 @@ def test_nested_query_owner_round_trip_bindings_complexity_and_serialization(
     dictionaries.register_table(expression.QueryProject, "projects", "p", fields=("operand", "columns"))
     dictionaries.register_table(expression.QueryColumn, "columns", "c")
     dictionaries.register_table(
-        expression.QueryAtomicStateFluent, "atoms", "a", project=lambda value: {"predicate": value.predicate().name()}
+        expression.QueryInputRelation, "inputs", "i", project=lambda value: {"columns": [column.name() for column in value.columns()]}
     )
     assert dictionaries.serialize(query) == "q0"
     assert dictionaries.table(expression.QueryProject) == [{"columns": ["c0"], "operand": "q1"}]
     assert dictionaries.table(expression.QueryColumn) == [{"name": "ball"}]
-    assert dictionaries.table(expression.QueryAtomicStateFluent) == [{"predicate": "at"}]
+    assert dictionaries.table(expression.QueryInputRelation) == [{"columns": ["ball", "room"]}]
 
 
 _NAMED_QUERY_PROGRAM = """(:program (:entry root)
@@ -155,9 +155,9 @@ _NAMED_QUERY_PROGRAM = """(:program (:entry root)
     (:entry m0) (:memory m0 m1)
     (:features
       (:relation (:symbol candidates)
-        (:expression (q_project (ball) (q_atomic_state "at" (ball room)))))
+        (:expression (q_project (ball) (q_input (ball room) (q_atomic_state "at")))))
       (:relation (:symbol locations)
-        (:expression (q_project (room ball) (q_atomic_state "at" (ball room))))))
+        (:expression (q_project (room ball) (q_input (ball room) (q_atomic_state "at"))))))
     (:rules
       (:rule (:symbol call) (:expression
         (:source-memory m0) (:target-memory m1)

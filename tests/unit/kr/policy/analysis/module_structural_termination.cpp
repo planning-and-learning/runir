@@ -115,7 +115,7 @@ TEST(RunirTests, PolicyStructuralTerminationControlKeepsFeaturesAndPolicyWithout
         SCOPED_TRACE(control);
         const auto source = fmt::format(R"(
 (:module (:symbol worker) (:arguments) (:registers) (:entry m0) (:memory m0 m1)
-  (:features (:numerical (:symbol n) (:expression (n_count (c_atomic_state "ball")))))
+  (:features (:numerical (:symbol n) (:expression (n_count (q_atomic_state "ball")))))
   (:rules
     (:rule (:symbol decrease)
       (:expression (:source-memory m0) (:target-memory m1) (:policy (:conditions (greater_zero n)) (:effects (decreases n)))))
@@ -143,7 +143,7 @@ TEST(RunirTests, PolicyStructuralTerminationThrowsForIndexicalRules)
     {
         return fmt::format(R"(
 (:module (:symbol worker) (:arguments) (:registers) (:entry m0) (:memory m0)
-  (:features (:relation (:symbol rooms) (:expression (c_atomic_state "at-robby"))))
+  (:features (:relation (:symbol rooms) (:expression (q_atomic_state "at-robby"))))
   (:rules (:rule (:symbol step) (:expression (:source-memory m0) (:target-memory m0) {})))
   {}
 ))",
@@ -224,7 +224,7 @@ TEST(RunirTests, PolicyStructuralTerminationActionRulesUseEffectOverapproximatio
   (:features
     (:relation (:symbol All) (:expression (c_top)))
     (:relation (:symbol Moves) (:expression (q_input (from to) (:register selected))))
-    (:numerical (:symbol n) (:expression (n_count (c_atomic_state "ball"))))
+    (:numerical (:symbol n) (:expression (n_count (q_atomic_state "ball"))))
   )
   (:rules
     (:rule (:symbol outward)
@@ -819,7 +819,7 @@ TEST(RunirTests, PolicyStructuralTerminationOneMemorySurvivingRulesIncludeDisjoi
 {
     const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
     auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
-    const auto module_ = kr::policy::parse_module(R"((:module (:symbol worker) (:arguments) (:registers) (:entry m0) (:memory m0) (:features (:boolean (:symbol b) (:expression (b_nonempty (c_atomic_state "at-robby"))))) (:rules (:rule (:symbol shared) (:expression (:source-memory m0) (:target-memory m0) (:policy (:conditions) (:effects (unchanged b))))) (:rule (:symbol false_loop) (:expression (:source-memory m0) (:target-memory m0) (:policy (:conditions (negative b)) (:effects (unchanged b))))) (:rule (:symbol true_loop) (:expression (:source-memory m0) (:target-memory m0) (:policy (:conditions (positive b)) (:effects (unchanged b))))) )))",
+    const auto module_ = kr::policy::parse_module(R"((:module (:symbol worker) (:arguments) (:registers) (:entry m0) (:memory m0) (:features (:boolean (:symbol b) (:expression (b_nonempty (q_atomic_state "at-robby"))))) (:rules (:rule (:symbol shared) (:expression (:source-memory m0) (:target-memory m0) (:policy (:conditions) (:effects (unchanged b))))) (:rule (:symbol false_loop) (:expression (:source-memory m0) (:target-memory m0) (:policy (:conditions (negative b)) (:effects (unchanged b))))) (:rule (:symbol true_loop) (:expression (:source-memory m0) (:target-memory m0) (:policy (:conditions (positive b)) (:effects (unchanged b))))) )))",
                                                        planning_domain.domain(),
                                                        *repository);
 

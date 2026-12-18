@@ -10,4 +10,4 @@
 
 #include <urd/out_of_line_instantiations.hpp>
 
-URD_OUT_OF_LINE_EXTERN(runir::kr::description_logic::Repository, 46)
+URD_OUT_OF_LINE_EXTERN(runir::kr::description_logic::Repository, 34)

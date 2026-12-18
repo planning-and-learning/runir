@@ -103,7 +103,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
             (:relation
                 (:symbol O)
                 (:expression
-                    (r_atomic_goal "on" true)
+                    (q_atomic_goal "on" true)
                 )
             )
         )
@@ -140,17 +140,17 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                     (c_and
                         (c_all
                             (r_transitive_closure
-                                (r_atomic_state "on")
+                                (q_atomic_state "on")
                             )
                             (c_same_as
                                 (:argument O)
-                                (r_atomic_state "on")
+                                (q_atomic_state "on")
                             )
                         )
                         (c_not
                             (c_same_as
                                 (:argument O)
-                                (r_atomic_state "on")
+                                (q_atomic_state "on")
                             )
                         )
                     )
@@ -163,17 +163,17 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                         (c_and
                             (c_all
                                 (r_transitive_closure
-                                    (r_atomic_state "on")
+                                    (q_atomic_state "on")
                                 )
                                 (c_same_as
                                     (:argument O)
-                                    (r_atomic_state "on")
+                                    (q_atomic_state "on")
                                 )
                             )
                             (c_not
                                 (c_same_as
                                     (:argument O)
-                                    (r_atomic_state "on")
+                                    (q_atomic_state "on")
                                 )
                             )
                         )
@@ -399,7 +399,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                 (:symbol H)
                 (:expression
                     (b_nonempty
-                        (c_atomic_state "holding")
+                        (q_atomic_state "holding")
                     )
                 )
             )
@@ -409,7 +409,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                     (b_nonempty
                         (c_and
                             (:argument X)
-                            (c_atomic_state "on-table")
+                            (q_atomic_state "on-table")
                         )
                     )
                 )
@@ -494,7 +494,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                                 (:argument Y)
                             )
                             (c_not
-                                (c_atomic_state "clear")
+                                (q_atomic_state "clear")
                             )
                         )
                     )
@@ -506,7 +506,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                     (n_count
                         (c_some
                             (r_inverse
-                                (r_atomic_state "on")
+                                (q_atomic_state "on")
                             )
                             (:register r0)
                         )
@@ -519,7 +519,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                     (n_count
                         (c_some
                             (r_inverse
-                                (r_atomic_state "on")
+                                (q_atomic_state "on")
                             )
                             (:register r1)
                         )
@@ -535,7 +535,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                             (:argument Y)
                         )
                         (c_not
-                            (c_atomic_state "clear")
+                            (q_atomic_state "clear")
                         )
                     )
                 )
@@ -545,7 +545,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                 (:expression
                     (c_some
                         (r_inverse
-                            (r_atomic_state "on")
+                            (q_atomic_state "on")
                         )
                         (:register r0)
                     )
@@ -556,7 +556,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                 (:expression
                     (c_some
                         (r_inverse
-                            (r_atomic_state "on")
+                            (q_atomic_state "on")
                         )
                         (:register r1)
                     )
@@ -620,7 +620,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                 (:symbol H)
                 (:expression
                     (b_nonempty
-                        (c_atomic_state "holding")
+                        (q_atomic_state "holding")
                     )
                 )
             )
@@ -630,7 +630,7 @@ std::string ModuleFactory::create_bonet_et_al_icaps2024_program_description()
                     (b_nonempty
                         (c_and
                             (:argument X)
-                            (c_atomic_state "on-table")
+                            (q_atomic_state "on-table")
                         )
                     )
                 )
@@ -868,7 +868,7 @@ std::string ModuleFactory::create_on_bonet_et_al_icaps2024_description()
                             (:argument Y)
                         )
                         (c_not
-                            (c_atomic_state "clear")
+                            (q_atomic_state "clear")
                         )
                     )
                 )
@@ -880,7 +880,7 @@ std::string ModuleFactory::create_on_bonet_et_al_icaps2024_description()
                 (n_count
                     (c_some
                         (r_inverse
-                            (r_atomic_state "on")
+                            (q_atomic_state "on")
                         )
                         (:register r0)
                     )
@@ -893,7 +893,7 @@ std::string ModuleFactory::create_on_bonet_et_al_icaps2024_description()
                 (n_count
                     (c_some
                         (r_inverse
-                            (r_atomic_state "on")
+                            (q_atomic_state "on")
                         )
                         (:register r1)
                     )
@@ -909,7 +909,7 @@ std::string ModuleFactory::create_on_bonet_et_al_icaps2024_description()
                         (:argument Y)
                     )
                     (c_not
-                        (c_atomic_state "clear")
+                        (q_atomic_state "clear")
                     )
                 )
             )
@@ -919,7 +919,7 @@ std::string ModuleFactory::create_on_bonet_et_al_icaps2024_description()
             (:expression
                 (c_some
                     (r_inverse
-                        (r_atomic_state "on")
+                        (q_atomic_state "on")
                     )
                     (:register r0)
                 )
@@ -930,7 +930,7 @@ std::string ModuleFactory::create_on_bonet_et_al_icaps2024_description()
             (:expression
                 (c_some
                     (r_inverse
-                        (r_atomic_state "on")
+                        (q_atomic_state "on")
                     )
                     (:register r1)
                 )
@@ -994,7 +994,7 @@ std::string ModuleFactory::create_on_bonet_et_al_icaps2024_description()
             (:symbol H)
             (:expression
                 (b_nonempty
-                    (c_atomic_state "holding")
+                    (q_atomic_state "holding")
                 )
             )
         )
@@ -1004,7 +1004,7 @@ std::string ModuleFactory::create_on_bonet_et_al_icaps2024_description()
                 (b_nonempty
                     (c_and
                         (:argument X)
-                        (c_atomic_state "on-table")
+                        (q_atomic_state "on-table")
                     )
                 )
             )
@@ -1234,7 +1234,7 @@ std::string ModuleFactory::create_on_table_bonet_et_al_icaps2024_description()
             (:symbol H)
             (:expression
                 (b_nonempty
-                    (c_atomic_state "holding")
+                    (q_atomic_state "holding")
                 )
             )
         )
@@ -1244,7 +1244,7 @@ std::string ModuleFactory::create_on_table_bonet_et_al_icaps2024_description()
                 (b_nonempty
                     (c_and
                         (:argument X)
-                        (c_atomic_state "on-table")
+                        (q_atomic_state "on-table")
                     )
                 )
             )
@@ -1476,17 +1476,17 @@ std::string ModuleFactory::create_blocks_bonet_et_al_icaps2024_description()
                 (c_and
                     (c_all
                         (r_transitive_closure
-                            (r_atomic_state "on")
+                            (q_atomic_state "on")
                         )
                         (c_same_as
                             (:argument O)
-                            (r_atomic_state "on")
+                            (q_atomic_state "on")
                         )
                     )
                     (c_not
                         (c_same_as
                             (:argument O)
-                            (r_atomic_state "on")
+                            (q_atomic_state "on")
                         )
                     )
                 )
@@ -1499,17 +1499,17 @@ std::string ModuleFactory::create_blocks_bonet_et_al_icaps2024_description()
                     (c_and
                         (c_all
                             (r_transitive_closure
-                                (r_atomic_state "on")
+                                (q_atomic_state "on")
                             )
                             (c_same_as
                                 (:argument O)
-                                (r_atomic_state "on")
+                                (q_atomic_state "on")
                             )
                         )
                         (c_not
                             (c_same_as
                                 (:argument O)
-                                (r_atomic_state "on")
+                                (q_atomic_state "on")
                             )
                         )
                     )
@@ -1578,8 +1578,8 @@ std::string ModuleFactory::create_gripper_france_et_al_aaai2021_description()
             (:expression
                 (b_nonempty
                     (c_some
-                        (r_atomic_goal "at" true)
-                        (c_atomic_state "at-robby")
+                        (q_atomic_goal "at" true)
+                        (q_atomic_state "at-robby")
                     )
                 )
             )
@@ -1589,7 +1589,7 @@ std::string ModuleFactory::create_gripper_france_et_al_aaai2021_description()
             (:expression
                 (n_count
                     (c_some
-                        (r_atomic_state "carry")
+                        (q_atomic_state "carry")
                         (c_top)
                     )
                 )
@@ -1601,8 +1601,8 @@ std::string ModuleFactory::create_gripper_france_et_al_aaai2021_description()
                 (n_count
                     (c_not
                         (c_same_as
-                            (r_atomic_goal "at" true)
-                            (r_atomic_state "at")
+                            (q_atomic_goal "at" true)
+                            (q_atomic_state "at")
                         )
                     )
                 )
@@ -1706,7 +1706,7 @@ std::string ModuleFactory::create_blocks3ops_france_et_al_aaai2021_description()
             (:symbol c)
             (:expression
                 (n_count
-                    (c_atomic_state "clear")
+                    (q_atomic_state "clear")
                 )
             )
         )
@@ -1716,8 +1716,8 @@ std::string ModuleFactory::create_blocks3ops_france_et_al_aaai2021_description()
                 (n_count
                     (c_not
                         (c_same_as
-                            (r_atomic_state "on")
-                            (r_atomic_goal "on" true)
+                            (q_atomic_state "on")
+                            (q_atomic_goal "on" true)
                         )
                     )
                 )
@@ -1729,11 +1729,11 @@ std::string ModuleFactory::create_blocks3ops_france_et_al_aaai2021_description()
                 (n_count
                     (c_all
                         (r_transitive_closure
-                            (r_atomic_state "on")
+                            (q_atomic_state "on")
                         )
                         (c_same_as
-                            (r_atomic_state "on")
-                            (r_atomic_goal "on" true)
+                            (q_atomic_state "on")
+                            (q_atomic_goal "on" true)
                         )
                     )
                 )
@@ -1833,12 +1833,12 @@ std::string ModuleFactory::create_spanner_france_et_al_aaai2021_description()
             (:expression
                 (b_nonempty
                     (c_some
-                        (r_atomic_state "at")
+                        (q_atomic_state "at")
                         (c_all
                             (r_inverse
-                                (r_atomic_state "at")
+                                (q_atomic_state "at")
                             )
-                            (c_atomic_state "man")
+                            (q_atomic_state "man")
                         )
                     )
                 )
@@ -1850,9 +1850,9 @@ std::string ModuleFactory::create_spanner_france_et_al_aaai2021_description()
                 (n_count
                     (c_and
                         (c_not
-                            (c_atomic_state "tightened")
+                            (q_atomic_state "tightened")
                         )
-                        (c_atomic_goal "tightened" true)
+                        (q_atomic_goal "tightened" true)
                     )
                 )
             )
@@ -1862,7 +1862,7 @@ std::string ModuleFactory::create_spanner_france_et_al_aaai2021_description()
             (:expression
                 (n_count
                     (c_some
-                        (r_atomic_state "at")
+                        (q_atomic_state "at")
                         (c_top)
                     )
                 )
@@ -1951,7 +1951,7 @@ std::string ModuleFactory::create_delivery_france_et_al_aaai2021_description()
             (:symbol not_H)
             (:expression
                 (b_nonempty
-                    (c_atomic_state "empty")
+                    (q_atomic_state "empty")
                 )
             )
         )
@@ -1961,8 +1961,8 @@ std::string ModuleFactory::create_delivery_france_et_al_aaai2021_description()
                 (n_count
                     (c_not
                         (c_same_as
-                            (r_atomic_goal "at" true)
-                            (r_atomic_state "at")
+                            (q_atomic_goal "at" true)
+                            (q_atomic_state "at")
                         )
                     )
                 )

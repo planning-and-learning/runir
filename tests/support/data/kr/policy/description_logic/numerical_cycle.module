@@ -9,7 +9,7 @@
             (:symbol n1)
             (:expression
                 (n_count
-                    (c_atomic_state
+                    (q_atomic_state
                         "ball"))
             )
         )

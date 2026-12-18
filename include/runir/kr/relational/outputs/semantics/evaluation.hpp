@@ -92,40 +92,24 @@ template<OutputCategory Category>
 Key<Category> key(urd::index_view<ConcreteFeature<Category>, runir::kr::features::Repository> feature)
 { return feature.query(); }
 
-/// Whether a query is a leaf of the plans: an atomic query or an input.
+/// Whether a query is a leaf of the plans: an input.
 inline bool is_leaf(runir::kr::relational::expression::QueryView<> query)
 {
-    return std::visit(
-        []<typename Tag>(runir::kr::relational::expression::QueryView<Tag>)
-        {
-            return runir::kr::relational::expression::is_atomic_state_tag_v<Tag> || runir::kr::relational::expression::is_atomic_goal_tag_v<Tag>
-                   || runir::kr::relational::expression::QueryInputTag<Tag>;
-        },
-        query.variant());
+    return std::visit([]<typename Tag>(runir::kr::relational::expression::QueryView<Tag>) { return runir::kr::relational::expression::QueryInputTag<Tag>; },
+                      query.variant());
 }
 
-/// A static query reads only what is the same in every state of a task: a static predicate's atoms, a goal's, a static
-/// feature's value (an input as its bound feature). Its change stays empty: initialize clears every node's.
+/// A static query reads only what is the same in every state of a task: static features' values (an input is static as
+/// its bound feature). Its change stays empty: initialize clears every node's.
 inline bool is_static(const Unit<runir::kr::features::RelationTag>& unit)
 { return unit.key.is_static(); }
 
-/// Inserts a leaf's rows in the context: an atomic query's atoms (the state's, or a goal's of a polarity), an input's
-/// bound value (a relation's tuples, a Boolean's empty row where it holds, a numerical's value).
+/// Inserts a leaf's rows in the context: its input's bound value (a relation's tuples, a Boolean's empty row where it
+/// holds, a numerical's value).
 template<tyr::TaskKind Kind, typename Tag>
 void fill(runir::kr::relational::expression::QueryView<Tag> query, const runir::kr::features::Context<Kind>& context, ygg::FreeScratchRelation& rows)
 {
-    const auto insert = [&](auto atom) { rows.insert(atom.row().values() | std::views::transform([](auto object) { return ygg::encode_value(object); })); };
-    if constexpr (runir::kr::relational::expression::is_atomic_state_tag_v<Tag>)
-    {
-        for (const auto atom : context.state().atoms(query.predicate()))
-            insert(atom);
-    }
-    else if constexpr (runir::kr::relational::expression::is_atomic_goal_tag_v<Tag>)
-    {
-        for (const auto atom : context.state().context().task()->task().goal().template atoms<typename Tag::FactKind>(query.polarity(), query.predicate()))
-            insert(atom);
-    }
-    else if constexpr (runir::kr::relational::expression::QueryInputTag<Tag>)
+    if constexpr (runir::kr::relational::expression::QueryInputTag<Tag>)
     {
         using Category = runir::kr::relational::expression::InputCategory<Tag>;
         const auto& value = context.inputs().value(query.input().identifier());
@@ -148,7 +132,7 @@ void fill(runir::kr::relational::expression::QueryView<Tag> query, const runir::
                                                 });
     }
     else
-        throw std::logic_error("Relational evaluation: a query leaf is an atomic query or an input.");
+        throw std::logic_error("Relational evaluation: a query leaf is an input.");
 }
 
 /// A query's unit from the context: a leaf's rows, a plan from its leaves' rows (made on first use).
@@ -179,8 +163,7 @@ void initialize(Unit<runir::kr::features::RelationTag>& unit, Context<Kind>& lan
     unit.plan->initialize(unit.results);
 }
 
-/// A query's unit from the changes since its last context: a fluent or derived leaf from the state's atom changes of
-/// its predicate, an input from its bound feature's change, a plan from its leaves' changes. False where a change is
+/// A query's unit from the changes since its last context: an input from its bound feature's change, a plan from its leaves' changes. False where a change is
 /// unknown.
 template<tyr::TaskKind Kind>
 bool update(Unit<runir::kr::features::RelationTag>& unit, Context<Kind>& language_context)
@@ -225,30 +208,8 @@ bool update(Unit<runir::kr::features::RelationTag>& unit, Context<Kind>& languag
                 }
                 return true;
             }
-            else if constexpr (std::same_as<Tag, runir::kr::relational::expression::AtomicStateTag<tyr::formalism::FluentTag>>
-                               || std::same_as<Tag, runir::kr::relational::expression::AtomicStateTag<tyr::formalism::DerivedTag>>)
-            {
-                const auto& changes = context.changes();
-                const auto apply = [&](const auto& atoms, bool added)
-                {
-                    for (const auto atom : atoms)
-                        if (atom.predicate() == query.predicate())
-                            rows.set(atom.row().values() | std::views::transform([](auto object) { return ygg::encode_value(object); }), added);
-                };
-                if constexpr (std::same_as<typename Tag::FactKind, tyr::formalism::FluentTag>)
-                {
-                    apply(changes.removed.fluent_atoms, false);
-                    apply(changes.added.fluent_atoms, true);
-                }
-                else
-                {
-                    apply(changes.removed.derived_atoms, false);
-                    apply(changes.added.derived_atoms, true);
-                }
-                return true;
-            }
             else
-                throw std::logic_error("Relational evaluation: a static leaf is not updated.");
+                throw std::logic_error("Relational evaluation: a query leaf is an input.");
         },
         unit.key.variant());
 }

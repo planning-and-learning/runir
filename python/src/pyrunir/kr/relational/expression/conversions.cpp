@@ -5,4 +5,4 @@
 
 #include "pyrunir/kr/relational/expression/conversions.hpp"
 
-URD_PYTHON_CONVERSIONS(, runir::kr::relational::expression::Repository, ygg::formalism::symbol_types_t<runir::kr::relational::expression::Repository>, 23)
+URD_PYTHON_CONVERSIONS(, runir::kr::relational::expression::Repository, ygg::formalism::symbol_types_t<runir::kr::relational::expression::Repository>, 17)

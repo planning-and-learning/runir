@@ -12,4 +12,4 @@
 
 #include <urd/out_of_line_instantiations.hpp>
 
-URD_OUT_OF_LINE_EXTERN(runir::kr::relational::expression::Repository, 23)
+URD_OUT_OF_LINE_EXTERN(runir::kr::relational::expression::Repository, 17)

@@ -49,12 +49,12 @@ PROGRAM = """(:program
     (:symbol root) (:arguments) (:registers)
     (:entry m0) (:memory m0 m1)
     (:features
-      (:relation (:symbol balls) (:expression (c_atomic_state "ball")))
-      (:relation (:symbol locations) (:expression (r_atomic_state "at")))
+      (:relation (:symbol balls) (:expression (q_atomic_state "ball")))
+      (:relation (:symbol locations) (:expression (q_atomic_state "at")))
       (:boolean (:symbol present)
-        (:expression (b_nonempty (c_atomic_state "ball"))))
+        (:expression (b_nonempty (q_atomic_state "ball"))))
       (:numerical (:symbol count)
-        (:expression (n_count (c_atomic_state "ball")))))
+        (:expression (n_count (q_atomic_state "ball")))))
     (:rules
       (:rule (:symbol call) (:expression
         (:source-memory m0) (:target-memory m1)
@@ -76,7 +76,7 @@ PROGRAM = """(:program
         (:expression (b_nonempty (r_and (:argument A) (:register location)))))
       (:boolean (:symbol selected_goal_ball)
         (:expression (b_nonempty (c_and (:register selected)
-          (c_some (r_atomic_goal "at" true) (c_top))))))
+          (c_some (q_atomic_goal "at" true) (c_top))))))
       (:numerical (:symbol argument_count) (:expression (:argument count)))
       (:numerical (:symbol argument_size) (:expression (n_count (:argument B))))
       (:numerical (:symbol concept_register_size)
@@ -85,7 +85,7 @@ PROGRAM = """(:program
         (:expression (n_count (:register location))))
       (:numerical (:symbol nearby_balls)
         (:expression (n_count (c_and (:argument B)
-          (c_some (r_atomic_state "at") (c_atomic_state "at-robby")))))))
+          (c_some (q_atomic_state "at") (q_atomic_state "at-robby")))))))
     (:rules
       (:rule (:symbol load_ball) (:expression
         (:source-memory m0) (:target-memory m1)
@@ -180,7 +180,7 @@ def test_call_rule_arguments_preserve_feature_views_and_order() -> None:
 
 CALL_EFFECTS_PROGRAM = """(:program (:entry root)
   (:module (:symbol root) (:arguments) (:registers) (:entry m0) (:memory m0 m1)
-    (:features (:numerical (:symbol balls) (:expression (n_count (c_atomic_state "ball")))))
+    (:features (:numerical (:symbol balls) (:expression (n_count (q_atomic_state "ball")))))
     (:rules (:rule (:symbol to_leaf) (:expression (:source-memory m0) (:target-memory m1)
       (:call (:conditions) (:callee leaf) (:arguments) (:effects {effects}))))))
   (:module (:symbol leaf) (:arguments) (:registers) (:entry m0) (:memory m0) (:features) (:rules)))"""
@@ -470,9 +470,9 @@ def test_state_memorization_preserves_axiom_closure(
       (:module (:symbol main) (:arguments) (:registers (:relation selected 1))
         (:entry m0) (:memory m0 m1 m2 m3)
         (:features
-          (:relation (:symbol candidates) (:expression (c_atomic_state "candidate")))
-          (:relation (:symbol here) (:expression (c_atomic_state "reached")))
-          (:relation (:symbol goal) (:expression (c_atomic_goal "reached" true)))
+          (:relation (:symbol candidates) (:expression (q_atomic_state "candidate")))
+          (:relation (:symbol here) (:expression (q_atomic_state "reached")))
+          (:relation (:symbol goal) (:expression (q_atomic_goal "reached" true)))
           (:relation (:symbol target) (:expression (:register selected))))
         (:rules
           (:rule (:symbol select) (:expression (:source-memory m0) (:target-memory m1)
@@ -490,7 +490,7 @@ def test_state_memorization_preserves_axiom_closure(
     options.classifier = parse_classifier(
         """(:classifier (:symbol bad-location)
       (:features (:boolean (:symbol bad) (:expression
-        (b_nonempty (c_and (c_atomic_state "reached") (c_atomic_state "bad"))))))
+        (b_nonempty (c_and (q_atomic_state "reached") (q_atomic_state "bad"))))))
       (:expression (or (and bad))))""",
         parser.domain(),
         domain.classifier_repository,
@@ -648,9 +648,9 @@ def test_choose_search_statistics_count_choice_depth_and_width(
           (:module (:symbol search) (:arguments) (:registers (:relation selected 1))
             (:entry m0) (:memory m0 m1 m2 m3)
             (:features
-              (:relation (:symbol candidates) (:expression (c_atomic_state "candidate")))
-              (:relation (:symbol here) (:expression (c_atomic_state "at")))
-              (:relation (:symbol goal) (:expression (c_atomic_goal "at" true)))
+              (:relation (:symbol candidates) (:expression (q_atomic_state "candidate")))
+              (:relation (:symbol here) (:expression (q_atomic_state "at")))
+              (:relation (:symbol goal) (:expression (q_atomic_goal "at" true)))
               (:relation (:symbol target) (:expression (:register selected))))
             (:rules
               (:rule (:symbol select) (:expression (:source-memory m0) (:target-memory m1)
@@ -706,26 +706,26 @@ def test_choose_order_scores_bound_candidates(
     else:
         context = LiftedTaskContext(domain, LiftedTaskSearchContext(task, execution))
     options = _options(kind)
-    candidates = '(c_atomic_state "candidate")'
+    candidates = '(q_atomic_state "candidate")'
     target = "(:register selected)"
     if category == "role":
         candidates = f"(r_identity {candidates})"
         target = "(c_some (:register selected) (c_top))"
-    bad_count = f'(n_count (c_and {target} (c_atomic_state "bad")))'
+    bad_count = f'(n_count (c_and {target} (q_atomic_state "bad")))'
     program = parse_program(
         f"""(:program (:entry search)
           (:module (:symbol search) (:arguments) (:registers (:relation selected {1 if category == "concept" else 2}))
             (:entry m0) (:memory m0 m1 m2 m3)
             (:features
               (:relation (:symbol candidates) (:expression {candidates}))
-              (:relation (:symbol here) (:expression (c_atomic_state "at")))
-              (:relation (:symbol goal) (:expression (c_atomic_goal "at" true)))
+              (:relation (:symbol here) (:expression (q_atomic_state "at")))
+              (:relation (:symbol goal) (:expression (q_atomic_goal "at" true)))
               (:relation (:symbol target) (:expression {target}))
               (:numerical (:symbol zero) (:expression (n_const 0)))
-              (:boolean (:symbol bad_flag) (:expression (b_nonempty (c_and {target} (c_atomic_state "bad")))))
+              (:boolean (:symbol bad_flag) (:expression (b_nonempty (c_and {target} (q_atomic_state "bad")))))
               (:numerical (:symbol infinite_score) (:expression (n_div (n_const 1) (n_sub (n_const 1) {bad_count}))))
               (:numerical (:symbol score)
-                (:expression (n_add (n_count (c_and {target} (c_atomic_state "bad"))) (n_const 0)))))
+                (:expression (n_add (n_count (c_and {target} (q_atomic_state "bad"))) (n_const 0)))))
             (:rules
               (:rule (:symbol select) (:expression (:source-memory m0) (:target-memory m1)
                 (:choose (:conditions) (:relation candidates) (:register selected) {case.order})))

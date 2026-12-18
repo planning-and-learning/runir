@@ -35,60 +35,6 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
     [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept { return urd::key<runir::kr::description_logic::Concept<F, Tag>>(index); }
 };
 
-template<typename F, typename Tag>
-    requires runir::kr::description_logic::is_atomic_state_tag_v<Tag>
-struct data<runir::kr::description_logic::Concept<F, Tag>>
-{
-    urd::key<runir::kr::description_logic::Concept<F, Tag>> index;
-    urd::index<tyr::formalism::Predicate<runir::kr::description_logic::TagFactKind<Tag>>> predicate;
-
-    data() = default;
-
-    explicit data(urd::index<tyr::formalism::Predicate<runir::kr::description_logic::TagFactKind<Tag>>> predicate_) : index(), predicate(std::move(predicate_)) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"predicate", &data::predicate>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
-
-    [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept { return urd::key<runir::kr::description_logic::Concept<F, Tag>>(index); }
-};
-
-template<typename F, typename Tag>
-    requires runir::kr::description_logic::is_atomic_goal_tag_v<Tag>
-struct data<runir::kr::description_logic::Concept<F, Tag>>
-{
-    urd::key<runir::kr::description_logic::Concept<F, Tag>> index;
-    urd::index<tyr::formalism::Predicate<runir::kr::description_logic::TagFactKind<Tag>>> predicate;
-    bool polarity = false;
-
-    data() = default;
-
-    data(urd::index<tyr::formalism::Predicate<runir::kr::description_logic::TagFactKind<Tag>>> predicate_, bool polarity_) :
-        index(),
-        predicate(std::move(predicate_)),
-        polarity(polarity_)
-    {
-    }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"predicate", &data::predicate>, urd::field<"polarity", &data::polarity>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
-
-    [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept { return urd::key<runir::kr::description_logic::Concept<F, Tag>>(index); }
-};
-
 template<typename F, runir::kr::description_logic::ConceptBinaryTag Tag>
 struct data<runir::kr::description_logic::Concept<F, Tag>>
 {

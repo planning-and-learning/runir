@@ -105,7 +105,7 @@ void expect_unknown_action_rejected_during_preparation()
     const auto parsed = kr::policy::parse_module(R"(
 (:module (:symbol actions) (:arguments) (:registers)
   (:entry source) (:memory source unreachable)
-  (:features (:relation (:symbol Moves) (:expression (q_atomic_state "edge" (from to)))))
+  (:features (:relation (:symbol Moves) (:expression (q_input (from to) (q_atomic_state "edge")))))
   (:rules))
 )",
                                                       task_context->search_context->task->domain().domain(),

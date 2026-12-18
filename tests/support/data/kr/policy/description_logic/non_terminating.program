@@ -8,7 +8,7 @@
         (:memory m0 m1)
         (:features
             (:boolean (:symbol unused) (:expression (b_nonempty (c_top))))
-            (:numerical (:symbol fn) (:expression (n_count (c_atomic_state "ball"))))
+            (:numerical (:symbol fn) (:expression (n_count (q_atomic_state "ball"))))
         )
         (:rules
             (:rule

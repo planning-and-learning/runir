@@ -21,9 +21,7 @@ constexpr auto input_operand = boost::spirit::x3::rule<class InputOperandClass, 
     relation_expression | boolean_expression | numerical_expression;
 
 constexpr auto query_def =
-    rule<ast::QueryAtomicState>("q_atomic_state", constructor("q_atomic_state", predicate_name_string > columns))
-    | rule<ast::QueryAtomicGoal>("q_atomic_goal", constructor("q_atomic_goal", predicate_name_string > truth_value > columns))
-    | rule<ast::QueryInput>("q_input", constructor("q_input", columns > input_operand))
+    rule<ast::QueryInput>("q_input", constructor("q_input", columns > input_operand))
     | rule<ast::QueryJoin>(QueryJoinTag::keyword, constructor(QueryJoinTag::keyword, query > query))
     | rule<ast::QueryProject>(QueryProjectTag::keyword, constructor(QueryProjectTag::keyword, columns > query))
     | rule<ast::QueryRename>(QueryRenameTag::keyword, constructor(QueryRenameTag::keyword, columns > query))

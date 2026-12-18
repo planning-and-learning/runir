@@ -25,8 +25,6 @@ constexpr auto operand = relation_expression;
 constexpr auto concept__def =
     rule<ConceptTag, BotTag>(constructor(BotTag::keyword, boost::spirit::x3::attr(ast::ConceptBot {})))
     | rule<ConceptTag, TopTag>(constructor(TopTag::keyword, boost::spirit::x3::attr(ast::ConceptTop {})))
-    | rule<ConceptTag, ConceptAtomicStateSyntaxTag>(constructor(ConceptAtomicStateSyntaxTag::keyword, predicate_name_string))
-    | rule<ConceptTag, ConceptAtomicGoalSyntaxTag>(constructor(ConceptAtomicGoalSyntaxTag::keyword, predicate_name_string > truth_value))
     | rule<ConceptTag, ConceptIntersectionSyntaxTag>(constructor(ConceptIntersectionSyntaxTag::keyword, operand > operand))
     | rule<ConceptTag, ConceptUnionSyntaxTag>(constructor(ConceptUnionSyntaxTag::keyword, operand > operand))
     | rule<ConceptTag, NegationTag>(constructor(NegationTag::keyword, operand))
@@ -48,8 +46,6 @@ constexpr auto concept__def =
     | rule<ConceptTag, NominalTag>(constructor(NominalTag::keyword, object_name_string));
 
 constexpr auto role_def = rule<RoleTag, UniversalTag>(constructor(UniversalTag::keyword, boost::spirit::x3::attr(ast::RoleUniversal {})))
-                          | rule<RoleTag, RoleAtomicStateSyntaxTag>(constructor(RoleAtomicStateSyntaxTag::keyword, predicate_name_string))
-                          | rule<RoleTag, RoleAtomicGoalSyntaxTag>(constructor(RoleAtomicGoalSyntaxTag::keyword, predicate_name_string > truth_value))
                           | rule<RoleTag, RoleIntersectionSyntaxTag>(constructor(RoleIntersectionSyntaxTag::keyword, operand > operand))
                           | rule<RoleTag, RoleUnionSyntaxTag>(constructor(RoleUnionSyntaxTag::keyword, operand > operand))
                           | rule<RoleTag, ComplementTag>(constructor(ComplementTag::keyword, operand))

@@ -90,40 +90,6 @@ ConstructorView<ConceptTag> build_node(const ast::ConceptBot&, const AstContext&
 ConstructorView<ConceptTag> build_node(const ast::ConceptTop&, const AstContext& context)
 { return make<ConceptTag, TopTag>(context, [](auto&) {}); }
 
-/// c_atomic_state, c_atomic_goal, r_atomic_state, r_atomic_goal: an atom over a predicate of the arity of Category.
-template<ConceptOrRoleTag Category, bool Goal, typename Node>
-ConstructorView<Category> build_atom(const Node& node, const char* name, const AstContext& context)
-{
-    return runir::kr::features::resolve_predicate(context.domain,
-                                                node.predicate_name,
-                                                arity_of<Category>,
-                                                name,
-                                                context.diagnostics,
-                                                [&]<typename T>(T, auto predicate)
-                                                {
-                                                    using AtomicTag = std::conditional_t<Goal, AtomicGoalTag<T>, AtomicStateTag<T>>;
-                                                    return make<Category, AtomicTag>(context,
-                                                                                     [&](auto& data)
-                                                                                     {
-                                                                                         urd::assign(data.predicate, predicate);
-                                                                                         if constexpr (Goal)
-                                                                                             data.polarity = node.polarity;
-                                                                                     });
-                                                });
-}
-
-ConstructorView<ConceptTag> build_node(const ast::ConceptAtomicState& node, const AstContext& context)
-{ return build_atom<ConceptTag, false>(node, "ConceptAtomicState", context); }
-
-ConstructorView<ConceptTag> build_node(const ast::ConceptAtomicGoal& node, const AstContext& context)
-{ return build_atom<ConceptTag, true>(node, "ConceptAtomicGoal", context); }
-
-ConstructorView<RoleTag> build_node(const ast::RoleAtomicState& node, const AstContext& context)
-{ return build_atom<RoleTag, false>(node, "RoleAtomicState", context); }
-
-ConstructorView<RoleTag> build_node(const ast::RoleAtomicGoal& node, const AstContext& context)
-{ return build_atom<RoleTag, true>(node, "RoleAtomicGoal", context); }
-
 /// A record of Category with two operands of the categories Left and Right.
 template<ConceptOrRoleTag Category, typename Tag, ConceptOrRoleTag Left, ConceptOrRoleTag Right, typename Node>
 ConstructorView<Category> build_binary(const Node& node, const AstContext& context)

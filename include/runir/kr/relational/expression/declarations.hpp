@@ -49,50 +49,6 @@ struct Query<void>
     using storage = urd::interned;
 };
 
-/// The atoms of a predicate in the state.
-template<tyr::formalism::FactKind T>
-struct AtomicStateTag
-{
-    static constexpr std::string_view name = urd::joined_name<"AtomicState", T::name>;
-    static constexpr auto keyword = "q_atomic_state";
-    using FactKind = T;
-};
-
-/// The atoms of a predicate in the goal, of a polarity.
-template<tyr::formalism::FactKind T>
-struct AtomicGoalTag
-{
-    static constexpr std::string_view name = urd::joined_name<"AtomicGoal", T::name>;
-    static constexpr auto keyword = "q_atomic_goal";
-    using FactKind = T;
-};
-
-template<typename T>
-struct IsAtomicStateTag : std::false_type
-{
-};
-
-template<tyr::formalism::FactKind T>
-struct IsAtomicStateTag<AtomicStateTag<T>> : std::true_type
-{
-};
-
-template<typename T>
-inline constexpr bool is_atomic_state_tag_v = IsAtomicStateTag<T>::value;
-
-template<typename T>
-struct IsAtomicGoalTag : std::false_type
-{
-};
-
-template<tyr::formalism::FactKind T>
-struct IsAtomicGoalTag<AtomicGoalTag<T>> : std::true_type
-{
-};
-
-template<typename T>
-inline constexpr bool is_atomic_goal_tag_v = IsAtomicGoalTag<T>::value;
-
 /**
  * Inputs: the leaves that read another feature's value: each names the feature by its index (InputIdentifier; feature()
  * views it over the features repository); it prints as that feature where the hub formats.
@@ -196,13 +152,7 @@ struct QueryEmptyTag
     static constexpr auto keyword = "q_empty";
 };
 
-using QueryConstructorTags = boost::mp11::mp_list<AtomicStateTag<tyr::formalism::StaticTag>,
-                                                  AtomicStateTag<tyr::formalism::FluentTag>,
-                                                  AtomicStateTag<tyr::formalism::DerivedTag>,
-                                                  AtomicGoalTag<tyr::formalism::StaticTag>,
-                                                  AtomicGoalTag<tyr::formalism::FluentTag>,
-                                                  AtomicGoalTag<tyr::formalism::DerivedTag>,
-                                                  InputTag<runir::kr::features::RelationTag>,
+using QueryConstructorTags = boost::mp11::mp_list<InputTag<runir::kr::features::RelationTag>,
                                                   InputTag<runir::kr::features::BooleanTag>,
                                                   InputTag<runir::kr::features::NumericalTag>,
                                                   QueryJoinTag,

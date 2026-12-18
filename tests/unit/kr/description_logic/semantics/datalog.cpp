@@ -54,7 +54,7 @@ TEST(RunirTests, DatalogHeadFeaturesPrintAsTheyAreWritten)
     (:rule (any-next) (next ?x))
     (:rule (next-count ?n) (count ?n ((next ?x)))))
   (:features
-    (:relation (:symbol start) (:expression (c_atomic_state "marker")))
+    (:relation (:symbol start) (:expression (q_atomic_state "marker")))
     (:relation (:symbol reachable) (:head next))
     (:relation (:symbol paired) (:head pair))
     (:relation (:symbol any_next) (:head any-next))

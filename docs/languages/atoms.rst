@@ -1,8 +1,8 @@
 Atoms
 =====
 
-The atoms of a predicate in the state or in the goal, as a relation. Every other language reads the state through
-them, as inputs, so no language reads the state itself.
+The atoms of a predicate in the state or in the goal, as a relation. Datalog, relational expressions and description
+logic read the state only through them, as inputs.
 
 Syntax
 ------
@@ -10,7 +10,8 @@ Syntax
 - Records: ``Atom<AtomicStateTag<K>>`` and ``Atom<AtomicGoalTag<K>>`` for ``K`` in static, fluent and derived.
 - Repository: ``runir::kr::atoms::Repository``.
 
-A language builds an atoms feature where its own syntax names a predicate (Datalog: a predicate in a rule body). Its
+An atoms expression is written wherever a relation operand is (a relational ``q_input``, a concept or role operand);
+Datalog builds one where a rule body names a predicate. Its
 columns are named by position ``x1 … xk``, as at every feature boundary (``features::relation_columns``).
 
 .. list-table::

@@ -17,15 +17,15 @@
         )
         (:relation
             (:symbol Ball)
-            (:expression (c_atomic_state "ball"))
+            (:expression (q_atomic_state "ball"))
         )
         (:relation
             (:symbol Room)
-            (:expression (c_atomic_state "room"))
+            (:expression (q_atomic_state "room"))
         )
         (:relation
             (:symbol Gripper)
-            (:expression (c_atomic_state "gripper"))
+            (:expression (q_atomic_state "gripper"))
         )
     )
     (:rules

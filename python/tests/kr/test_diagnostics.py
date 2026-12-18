@@ -84,15 +84,15 @@ def test_constructor_error_belongs_to_deepest_recognized_parent(
 @pytest.mark.parametrize(
     ("expression", "owner", "expected", "unexpected"),
     [
-        ("(c_atomic_state room)", "c_atomic_state", "quoted predicate name", "room"),
+        ("(q_atomic_state room)", "q_atomic_state", "quoted predicate name", "room"),
         ("(c_nominal rooma)", "c_nominal", "quoted object name", "rooma"),
-        ('(c_atomic_state "room)', "quoted predicate name", "'\"'", ")"),
+        ('(q_atomic_state "room)', "quoted predicate name", "'\"'", ")"),
         ('(c_nominal "rooma)', "quoted object name", "'\"'", ")"),
-        ('(c_atomic_state " room")', "quoted predicate name", "predicate name", " room"),
-        ('(c_atomic_state "room ")', "quoted predicate name", "'\"'", ' "'),
+        ('(q_atomic_state " room")', "quoted predicate name", "predicate name", " room"),
+        ('(q_atomic_state "room ")', "quoted predicate name", "'\"'", ' "'),
         ('(c_nominal "; comment\nrooma")', "quoted object name", "object name", ";"),
         ('(c_nominal "rooma; comment\n")', "quoted object name", "'\"'", ";"),
-        ('(c_atomic_goal "room" maybe)', "c_atomic_goal", "true or false", "maybe"),
+        ('(q_atomic_goal "room" maybe)', "q_atomic_goal", "true or false", "maybe"),
         ("(c_at_least invalid (r_universal))", "c_at_least", "unsigned integer", "invalid"),
     ],
 )
