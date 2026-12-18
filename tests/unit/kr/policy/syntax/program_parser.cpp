@@ -63,9 +63,9 @@ TEST(RunirTests, PolicySyntacticComplexityAggregatesDeclaredFeatures)
 
     const auto expect_feature_complexity = [](auto feature, std::size_t expected)
     {
-        // A declared feature is a DL feature (the variant's last alternative).
+        // A declared feature is a DL feature.
         const auto concrete = std::visit([](auto expression) { return kr::description_logic::semantics::syntactic_complexity(expression); },
-                                         std::get<1>(feature.variant()).expression());
+                                         std::get<2>(feature.variant()).expression());
         EXPECT_EQ(kr::features::syntactic_complexity(feature), concrete);
         EXPECT_EQ(concrete, expected);
     };

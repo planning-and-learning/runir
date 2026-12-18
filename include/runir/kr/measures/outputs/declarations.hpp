@@ -4,7 +4,6 @@
 #ifndef RUNIR_KR_MEASURES_OUTPUTS_DECLARATIONS_HPP_
 #define RUNIR_KR_MEASURES_OUTPUTS_DECLARATIONS_HPP_
 
-#include "runir/kr/description_logic/declarations.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/measures/declarations.hpp"
 

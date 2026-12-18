@@ -30,9 +30,9 @@
 #include <yggdrasil/formalism/symbol_context_impl.hpp>
 #include <yggdrasil/formalism/symbol_context_instantiations.hpp>
 
-YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::features::Repository, 15)
-YGG_FORMALISM_BUILDER(, runir::kr::features::Builder, 15)
-YGG_FORMALISM_INTERNING(, runir::kr::features::Builder, 0, 15)
-YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::features::Builder, 0, 15)
+YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::features::Repository, 16)
+YGG_FORMALISM_BUILDER(, runir::kr::features::Builder, 16)
+YGG_FORMALISM_INTERNING(, runir::kr::features::Builder, 0, 16)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::features::Builder, 0, 16)
 
-URD_OUT_OF_LINE(runir::kr::features::Repository, 15)
+URD_OUT_OF_LINE(runir::kr::features::Repository, 16)

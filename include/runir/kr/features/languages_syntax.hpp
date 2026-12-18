@@ -8,6 +8,7 @@
 /// A new language adds its header here and its tag to languages.hpp.
 
 #include "runir/kr/arithmetic/outputs/syntax/feature_view.hpp"
+#include "runir/kr/atoms/outputs/syntax/feature_view.hpp"
 #include "runir/kr/datalog/outputs/syntax/feature_view.hpp"
 #include "runir/kr/description_logic/outputs/syntax/feature_view.hpp"
 #include "runir/kr/features/languages.hpp"

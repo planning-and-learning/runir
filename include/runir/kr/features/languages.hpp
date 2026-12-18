@@ -5,6 +5,7 @@
 #define RUNIR_KR_FEATURES_LANGUAGES_HPP_
 
 #include "runir/kr/arithmetic/outputs/declarations.hpp"
+#include "runir/kr/atoms/outputs/declarations.hpp"
 #include "runir/kr/datalog/outputs/declarations.hpp"
 #include "runir/kr/description_logic/outputs/declarations.hpp"
 #include "runir/kr/features/declarations.hpp"
@@ -24,6 +25,20 @@ namespace runir::kr::features
 
 /// The indexical feature language (indexicals/outputs/): registers and call arguments (ConcreteFeature<Category>),
 /// whose values the execution state supplies, of every feature category.
+struct AtomsTag
+{
+    static constexpr auto name = "Atoms";
+    static constexpr auto section = "expression";  ///< Its features are written (:expression e).
+
+    using Categories = runir::kr::atoms::outputs::Categories;
+
+    /// Its features refer to atoms, which the atoms repository holds.
+    using Records = runir::kr::atoms::outputs::RecordTypes;
+
+    template<typename Category>
+    using ConcreteFeature = runir::kr::atoms::outputs::ConcreteFeature<Category>;
+};
+
 struct IndexicalTag
 {
     static constexpr auto name = "Indexical";
@@ -129,7 +144,7 @@ struct PropositionalTag
 
 /// The feature languages. A feature's inputs are bound to features of any language, read before it (features::read).
 using FeatureLanguages =
-    boost::mp11::mp_list<IndexicalTag, DescriptionLogicTag, RelationalTag, DatalogTag, MeasureTag, ArithmeticTag, PropositionalTag>;
+    boost::mp11::mp_list<AtomsTag, IndexicalTag, DescriptionLogicTag, RelationalTag, DatalogTag, MeasureTag, ArithmeticTag, PropositionalTag>;
 
 /// The concrete feature of Category in each feature language.
 template<typename Category>

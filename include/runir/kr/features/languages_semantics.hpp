@@ -8,6 +8,7 @@
 /// A new language adds its headers here and its tag to languages.hpp.
 
 #include "runir/kr/arithmetic/outputs/semantics/evaluation.hpp"
+#include "runir/kr/atoms/outputs/semantics/evaluation.hpp"
 #include "runir/kr/datalog/outputs/semantics/evaluation.hpp"
 #include "runir/kr/description_logic/outputs/semantics/evaluation.hpp"
 #include "runir/kr/features/languages_syntax.hpp"
@@ -22,7 +23,8 @@ namespace runir::kr::features
 {
 
 /// The units of each language of FeatureLanguages, in its order.
-using LanguageUnits = boost::mp11::mp_list<runir::kr::indexicals::outputs::Units,
+using LanguageUnits = boost::mp11::mp_list<runir::kr::atoms::outputs::Units,
+                                           runir::kr::indexicals::outputs::Units,
                                            runir::kr::description_logic::outputs::Units,
                                            runir::kr::relational::outputs::Units,
                                            runir::kr::datalog::outputs::Units,

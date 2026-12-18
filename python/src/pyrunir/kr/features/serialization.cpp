@@ -17,6 +17,7 @@ namespace runir::kr::features
 void bind_serialization()
 {
     ygg::python::bind_serialization(boost::mp11::mp_append<ygg::python::index_views<Repository, RepositoryTypes>,
+                                                           ygg::python::index_views<runir::kr::atoms::Repository, runir::kr::atoms::RepositoryTypes>,
                                                            ygg::python::index_views<runir::kr::indexicals::Repository, runir::kr::indexicals::RepositoryTypes>,
                                                            ygg::python::index_views<runir::kr::measures::Repository, runir::kr::measures::RepositoryTypes>,
                                                            ygg::python::index_views<runir::kr::arithmetic::Repository, runir::kr::arithmetic::RepositoryTypes>,

@@ -4,7 +4,6 @@
 #ifndef RUNIR_KR_FEATURES_DECLARATIONS_HPP_
 #define RUNIR_KR_FEATURES_DECLARATIONS_HPP_
 
-#include "runir/kr/description_logic/declarations.hpp"
 #include "runir/kr/features/categories.hpp"
 
 #include <boost/mp11.hpp>
@@ -18,14 +17,6 @@
 
 namespace runir::kr::features
 {
-
-/// The feature category of a DL category (a concept or a role is a set of object tuples, of arity 1 or 2), or of a
-/// feature category (itself).
-template<typename Category>
-    requires(runir::kr::description_logic::ConceptOrRoleTag<Category> || FeatureTag<Category>)
-using feature_category_t = std::conditional_t<std::same_as<Category, runir::kr::description_logic::ConceptTag> || std::same_as<Category, runir::kr::description_logic::RoleTag>,
-                                              RelationTag,
-                                              Category>;
 
 /// How features are evaluated over states: each state from scratch (Full), or from the values of the previous one
 /// (Delta).

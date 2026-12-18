@@ -105,6 +105,8 @@ brokkr_install_python_files(
         pyrunir/kr/__init__.py
         pyrunir/kr/arithmetic/__init__.py
         pyrunir/kr/arithmetic/outputs/__init__.py
+        pyrunir/kr/atoms/__init__.py
+        pyrunir/kr/atoms/outputs/__init__.py
         pyrunir/kr/datalog/__init__.py
         pyrunir/kr/datalog/outputs/__init__.py
         pyrunir/kr/description_logic/__init__.py

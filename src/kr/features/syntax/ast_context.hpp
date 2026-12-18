@@ -8,6 +8,7 @@
 #include "runir/kr/errors.hpp"
 #include "runir/kr/features/syntax/ast/ast.hpp"
 #include "runir/kr/arithmetic/syntax/repository.hpp"
+#include "runir/kr/atoms/syntax/repository.hpp"
 #include "runir/kr/description_logic/syntax/repository.hpp"
 #include "runir/kr/features/syntax/repository.hpp"
 #include "runir/kr/measures/syntax/repository.hpp"
@@ -61,6 +62,7 @@ struct Names
 struct LanguageBuilders
 {
     Builder features;
+    runir::kr::atoms::Builder atoms;
     runir::kr::description_logic::Builder description_logic;
     runir::kr::relational::expression::Builder relational;
     runir::kr::propositional::Builder propositional;

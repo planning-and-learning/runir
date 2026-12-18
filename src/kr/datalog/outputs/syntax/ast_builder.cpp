@@ -3,13 +3,12 @@
 
 #include "kr/datalog/outputs/syntax/ast_builder.hpp"
 
-#include "kr/relational/outputs/syntax/ast_builder.hpp"
+#include "kr/atoms/outputs/syntax/ast_builder.hpp"
 #include "runir/kr/features/syntax/arity.hpp"
 #include "kr/features/syntax/ast_builder.hpp"
 #include "kr/features/syntax/resolution.hpp"
 #include "runir/kr/errors.hpp"
 #include "runir/kr/policy/syntax/repository.hpp"
-#include "runir/kr/relational/outputs/syntax/feature_view.hpp"
 
 #include <algorithm>
 #include <boost/variant/apply_visitor.hpp>
@@ -28,15 +27,12 @@
 namespace runir::kr::datalog::outputs
 {
 
-namespace description_logic = runir::kr::description_logic;
-namespace expression = runir::kr::relational::expression;
 namespace ydl = runir::kr::datalog;
 
 namespace
 {
 
 namespace xast = runir::kr::policy::ast;
-namespace relational = runir::kr::relational::outputs;
 
 class ProgramTranslator
 {
@@ -94,8 +90,7 @@ public:
     }
 
     /// Per head that a feature reads, a program with that head as its one output, so that reading a head evaluates only
-    /// what it depends on; each input slot reads a relational feature over its query, an empty query where the program
-    /// does not read it.
+    /// what it depends on; input slot s reads the relation feature m_inputs[s].
     urd::Store<urd::map<std::string, urd::index<runir::kr::datalog::outputs::Program>>, urd::sorted> finish(const runir::kr::features::ast::Identifier& reference,
                                                                                           const urd::Store<urd::set<std::string>, urd::sorted>& read_heads)
     {
@@ -103,11 +98,10 @@ public:
         for (const auto rule : m_rules)
             program->rules.push_back(rule);
         const auto view = datalog().insert(*program).first;
-        // The evaluators below only plan the program; they read no relations.
-        auto scratch = ygg::FreeScratchRelations();
         try
         {
-            // Validates the stratification.
+            // Validates the stratification: the evaluator only plans the program; it reads no relations.
+            auto scratch = ygg::FreeScratchRelations();
             auto heads = urd::Store<urd::sequence<ydl::RelationSymbolView>>();
             for (const auto& [name, relation] : m_derived)
                 heads.push_back(datalog().view(relation));
@@ -124,22 +118,12 @@ public:
         {
             if (!read_heads.contains(name))
                 continue;
-            const auto output = datalog().view(relation);
-            const auto evaluator = ydl::incremental::Evaluator(scratch, view, std::span(&output, 1));
             auto data = runir::kr::policy::checkout<runir::kr::datalog::outputs::Program>(builder);
             data->program = view.index().value;
-            for (size_t slot = 0; slot < m_inputs.size(); ++slot)
+            for (const auto input : m_inputs)
             {
-                auto input = m_inputs[slot];
-                if (!evaluator.reads(slot))
-                {
-                    auto empty = ygg::formalism::checkout<expression::Query<expression::QueryEmptyTag>>(m_builders->relational);
-                    empty->columns = columns(expression::schema_of(expressions().view(input)).size());
-                    input = query(*empty);
-                }
                 auto bound = std::make_unique<urd::data<runir::kr::datalog::inputs::Input>>();
-                bound->feature = runir::kr::features::InputIdentifier<runir::kr::features::RelationTag>(
-                    relational::intern_feature(expressions().view(input), "", repository, builder).index().value);
+                bound->feature = runir::kr::features::InputIdentifier<runir::kr::features::RelationTag>(input.value);
                 data->inputs.push_back(datalog().insert(*bound).first.index().value);
             }
             data->outputs.push_back(relation.value);
@@ -157,14 +141,12 @@ private:
     runir::kr::features::LanguageBuilders* m_builders;
     const ygg::diagnostics::DiagnosticContext* m_diagnostics;
     urd::Store<urd::map<std::string, urd::index<ydl::RelationSymbol>>, urd::sorted> m_derived;
-    urd::Store<urd::sequence<urd::index<expression::Query<>>>> m_inputs;
-    urd::Store<urd::map<ygg::uint_t, urd::index<ydl::RelationSymbol>>, urd::sorted> m_input_relations;  ///< By input query index.
+    urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>>> m_inputs;  ///< By input slot.
+    urd::Store<urd::map<ygg::uint_t, urd::index<ydl::RelationSymbol>>, urd::sorted> m_input_relations;  ///< By feature index.
     urd::Store<urd::map<std::string, ygg::uint_t>, urd::sorted> m_variables;
     urd::Store<urd::sequence<urd::index<ydl::Rule>>> m_rules;
 
     ydl::Repository& datalog() { return m_repository->get<runir::kr::datalog::Repository>(); }
-
-    expression::Repository& expressions() const { return m_repository->get<expression::Repository>(); }
 
 
     /// A variable, a number (digits), or an object constant.
@@ -208,56 +190,34 @@ private:
         return it->second;
     }
 
-    /// The columns _0, ..., _{arity - 1} of an input query, read positionally.
-    [[nodiscard]] urd::Store<urd::sequence<urd::child<expression::QueryColumn, expression::Repository>>> columns(size_t arity) const
+    /// The input relation of a relation feature, a new input slot for a new feature.
+    urd::index<ydl::RelationSymbol> input(urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> feature, const std::string& name)
     {
-        auto names = urd::Store<urd::sequence<runir::kr::features::ast::Identifier>>(arity);
-        for (size_t i = 0; i < arity; ++i)
-            names[i].text = "_" + std::to_string(i);
-        return relational::build_columns(names, expressions(), m_builders->relational);
-    }
-
-    template<typename Tag>
-    [[nodiscard]] urd::index<expression::Query<>> query(urd::builder<expression::Query<Tag>, expression::Repository>& data) const
-    { return relational::intern_query(data, expressions(), m_builders->relational).index(); }
-
-    /// The input relation of an input query, a new input slot for a new query.
-    urd::index<ydl::RelationSymbol> input(urd::index<expression::Query<>> query, const std::string& name)
-    {
-        if (const auto it = m_input_relations.find(query.value); it != m_input_relations.end())
+        if (const auto it = m_input_relations.find(feature.value); it != m_input_relations.end())
             return it->second;
         auto data = std::make_unique<urd::data<ydl::RelationSymbol>>();
         data->id = m_inputs.size();
-        data->arity = expression::schema_of(expressions().view(query)).size();
+        data->arity = runir::kr::features::arity(m_repository->view(feature));
         data->input = true;
         data->input_slot = m_inputs.size();
         data->name = name;
         const auto relation = datalog().insert(*data).first.index();
-        m_inputs.push_back(query);
-        m_input_relations.emplace(query.value, relation);
+        m_inputs.push_back(feature);
+        m_input_relations.emplace(feature.value, relation);
         return relation;
     }
 
-    /// A predicate's atoms in the state, or in the goal's positive or negative literals.
+    /// A predicate's atoms in the state, or in the goal's positive or negative literals: an atoms feature.
     urd::index<ydl::RelationSymbol> predicate(const runir::kr::features::ast::Identifier& name, size_t arity, bool goal, bool polarity = true)
     {
-        const auto make = [&]<typename T>(T, auto predicate) -> urd::index<expression::Query<>>
+        const auto make = [&]<typename T>(T, tyr::formalism::PredicateView<T> predicate)
         {
             if (goal)
-            {
-                auto data = ygg::formalism::checkout<expression::Query<expression::AtomicGoalTag<T>>>(m_builders->relational);
-                urd::assign(data->predicate, predicate);
-                data->polarity = polarity;
-                data->columns = columns(arity);
-                return query(*data);
-            }
-            auto data = ygg::formalism::checkout<expression::Query<expression::AtomicStateTag<T>>>(m_builders->relational);
-            urd::assign(data->predicate, predicate);
-            data->columns = columns(arity);
-            return query(*data);
+                return runir::kr::atoms::outputs::intern_goal_feature<T>(predicate, polarity, *m_repository, *m_builders);
+            return runir::kr::atoms::outputs::intern_state_feature<T>(predicate, *m_repository, *m_builders);
         };
-        const auto index = runir::kr::features::resolve_predicate(m_domain, name, arity, goal ? "goal atom" : "atom", (*m_diagnostics), make);
-        return input(index, (goal ? (polarity ? "goal " : "goal not ") : "") + name.text);
+        const auto feature = runir::kr::features::resolve_predicate(m_domain, name, arity, goal ? "goal atom" : "atom", (*m_diagnostics), make);
+        return input(feature.index(), (goal ? (polarity ? "goal " : "goal not ") : "") + name.text);
     }
 
     /// A named feature, register or argument, as its feature.
@@ -294,26 +254,19 @@ private:
                                   { return std::same_as<typename Concrete::value_type, runir::kr::datalog::outputs::ConcreteFeature<runir::kr::features::RelationTag>>; },
                                   repository.view(feature).variant());
             };
-            // An input bound to the feature: a relation in as many columns as its arity, a Boolean in none, a number
-            // in one.
+            // An input bound to the feature: a relation feature (Datalog reads relations only).
             const auto index = std::visit(
-                [&]<runir::kr::features::FeatureTag Category>(urd::index<runir::kr::features::Feature<Category>> resolved) -> urd::index<expression::Query<>>
+                [&]<runir::kr::features::FeatureTag Category>(urd::index<runir::kr::features::Feature<Category>> resolved)
+                    -> urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>
                 {
                     if (reads_heads(resolved))
                         (*m_diagnostics).throw_at(
                             name,
                             InvalidExpressionError("A Datalog rule reads " + name.text + ", a feature that reads the program's heads; define it as a rule."));
-                    std::size_t arity = 0;
                     if constexpr (std::same_as<Category, runir::kr::features::RelationTag>)
-                        arity = runir::kr::features::arity(repository.view(resolved));
-                    else if constexpr (std::same_as<Category, runir::kr::features::NumericalTag>)
-                        arity = 1;
-                    auto input = ygg::formalism::checkout<runir::kr::relational::inputs::Input<Category>>(m_builders->relational);
-                    input->feature = runir::kr::features::InputIdentifier<Category>(resolved.value);
-                    auto data = ygg::formalism::checkout<expression::Query<expression::InputTag<Category>>>(m_builders->relational);
-                    data->input = expressions().insert(*input, m_builders->relational).first.index();
-                    data->columns = columns(arity);
-                    return query(*data);
+                        return resolved;
+                    else
+                        (*m_diagnostics).throw_at(name, InvalidExpressionError("A Datalog rule reads relations; " + name.text + " is a " + Category::keyword + " feature."));
                 },
                 *feature);
             return input(index, name.text);

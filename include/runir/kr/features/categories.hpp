@@ -4,8 +4,6 @@
 #ifndef RUNIR_KR_FEATURES_CATEGORIES_HPP_
 #define RUNIR_KR_FEATURES_CATEGORIES_HPP_
 
-#include "runir/kr/description_logic/categories.hpp"
-
 #include <boost/mp11.hpp>
 #include <concepts>
 

@@ -12,6 +12,7 @@
 #include "pyrunir/kr/description_logic/module.hpp"
 #include "pyrunir/kr/features/module.hpp"
 #include "pyrunir/kr/indexicals/outputs/module.hpp"
+#include "pyrunir/kr/atoms/outputs/module.hpp"
 #include "pyrunir/kr/measures/outputs/module.hpp"
 #include "pyrunir/kr/arithmetic/outputs/module.hpp"
 #include "pyrunir/kr/propositional/outputs/module.hpp"
@@ -82,6 +83,12 @@ void bind_module_definitions(nb::module_& m)
     // The Datalog features and their programs: records of the policy repository.
     auto datalog_outputs = datalog.def_submodule("outputs");
     runir::kr::datalog::outputs::bind_module_definitions(datalog_outputs, repository);
+
+    // The atoms (the atoms repository's records), and the atoms features (the features repository's).
+    auto atoms = m.def_submodule("atoms");
+    runir::kr::atoms::bind_module_definitions(atoms);
+    auto atoms_outputs = atoms.def_submodule("outputs");
+    runir::kr::atoms::outputs::bind_module_definitions(atoms_outputs, repository);
 
     // The measures (the measures repository's records), and the measure features (the policy repository's).
     auto measures = m.def_submodule("measures");

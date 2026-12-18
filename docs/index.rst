@@ -26,6 +26,7 @@ The rules the planning-and-learning libraries share are documented in
    :maxdepth: 2
    :caption: Languages
 
+   languages/atoms
    languages/indexicals
    languages/description-logic
    languages/relational-expressions
@@ -40,6 +41,7 @@ The rules the planning-and-learning libraries share are documented in
 
    evaluation/full-and-delta
    evaluation/joint-evaluation
+   evaluation/atoms
    evaluation/indexicals
    evaluation/description-logic
    evaluation/relational-expressions

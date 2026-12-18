@@ -49,6 +49,9 @@ template<typename FeatureTag>
 using ConcreteFeature = kr::description_logic::outputs::ConcreteFeature<FeatureTag>;
 
 template<typename FeatureTag>
+using AtomsFeature = kr::atoms::outputs::ConcreteFeature<FeatureTag>;
+
+template<typename FeatureTag>
 using IndexicalFeature = kr::indexicals::outputs::ConcreteFeature<FeatureTag>;
 
 template<typename FeatureTag>
@@ -67,10 +70,11 @@ template<typename FeatureTag>
 using PropositionalFeature = kr::propositional::outputs::ConcreteFeature<FeatureTag>;
 
 // A feature of each category is a concrete feature of each language producing it, in FeatureLanguages order: a relation
-// one an indexical, a DL, a relational or a Datalog feature; a Boolean one an indexical, a measure (b_nonempty), an
+// one an atoms, an indexical, a DL, a relational or a Datalog feature; a Boolean one an indexical, a measure (b_nonempty), an
 // arithmetic (a comparison) or a propositional feature; a numerical one an indexical, a measure (n_count, n_min) or an
 // arithmetic feature.
 static_assert(FeatureContract<RelationFeature,
+                              AtomsFeature<kr::features::RelationTag>,
                               IndexicalFeature<kr::features::RelationTag>,
                               ConcreteFeature<kr::features::RelationTag>,
                               RelationalFeature<kr::features::RelationTag>,

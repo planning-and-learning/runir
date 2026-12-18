@@ -144,6 +144,8 @@ void bind_module_definitions(nb::module_& m)
         .def(nb::new_([](const tyr::planning::Task<tyr::LiftedTag>& task) { return std::make_shared<FeaturesRepository>(task.repository()); }), "lifted_task"_a)
         .def("layer", &FeaturesRepository::layer)
         .def(
+            "atoms_repository", [](FeaturesRepository& self) -> auto& { return self.get<runir::kr::atoms::Repository>(); }, nb::rv_policy::reference_internal)
+        .def(
             "description_logic_repository",
             [](FeaturesRepository& self) -> auto& { return self.get<runir::kr::description_logic::Repository>(); },
             nb::rv_policy::reference_internal)

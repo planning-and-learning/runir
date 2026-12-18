@@ -4,8 +4,6 @@
 #ifndef RUNIR_KR_PROPOSITIONAL_DECLARATIONS_HPP_
 #define RUNIR_KR_PROPOSITIONAL_DECLARATIONS_HPP_
 
-#include "runir/kr/description_logic/categories.hpp"
-#include "runir/kr/description_logic/declarations.hpp"
 
 #include <boost/mp11.hpp>
 #include <concepts>
@@ -13,6 +11,7 @@
 #include <stdexcept>
 #include <memory>
 #include <string_view>
+#include <tyr/formalism/declarations.hpp>
 #include <urd/elements/flat_containers_decl.hpp>
 #include <urd/elements/index.hpp>
 
@@ -124,7 +123,7 @@ constexpr std::string_view to_string(ComparisonOperatorKind operation)
 }
 
 /**
- * Surface syntax: the keywords the expression parser reads (description_logic/syntax/parser), each naming the
+ * Surface syntax: the keywords its parser reads (propositional/syntax/parser), each naming the
  * operation it parses to.
  */
 

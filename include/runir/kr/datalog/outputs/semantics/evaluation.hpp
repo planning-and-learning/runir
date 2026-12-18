@@ -8,7 +8,6 @@
 #include "runir/kr/datalog/outputs/syntax/feature_view.hpp"
 #include "runir/kr/datalog/semantics/incremental/evaluator.hpp"
 #include "runir/kr/features/semantics/value_repository.hpp"
-#include "runir/kr/description_logic/semantics/evaluation_detail.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/features/languages.hpp"
 #include "runir/kr/datalog/inputs/semantics/bind.hpp"

@@ -1,5 +1,6 @@
 add_library(kr SHARED
     arithmetic/outputs/semantics/evaluation_instantiations.cpp
+    atoms/outputs/semantics/evaluation_instantiations.cpp
     propositional/outputs/semantics/evaluation_instantiations.cpp
     datalog/outputs/semantics/evaluation_instantiations.cpp
     description_logic/outputs/semantics/evaluation_instantiations.cpp
@@ -26,11 +27,13 @@ add_library(kr SHARED
     datalog/syntax/repository.cpp
     indexicals/syntax/repository.cpp
     measures/syntax/repository.cpp
+    atoms/syntax/repository.cpp
     arithmetic/syntax/repository.cpp
     propositional/syntax/repository.cpp
     propositional/syntax/formatter.cpp
     arithmetic/syntax/formatter.cpp
     measures/syntax/formatter.cpp
+    atoms/syntax/formatter.cpp
     indexicals/syntax/formatter.cpp
     datalog/semantics/strata.cpp
     datalog/semantics/stratification.cpp

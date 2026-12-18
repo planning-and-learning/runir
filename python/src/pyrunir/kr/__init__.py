@@ -19,6 +19,7 @@ from pyrunir._pyrunir.kr import (
 )
 from pyrunir.kr import (
     arithmetic as arithmetic,
+    atoms as atoms,
     datalog as datalog,
     description_logic as description_logic,
     features as features,

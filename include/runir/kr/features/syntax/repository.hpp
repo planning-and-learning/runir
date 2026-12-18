@@ -12,6 +12,10 @@
 #include "runir/kr/datalog/outputs/syntax/feature_data.hpp"
 #include "runir/kr/datalog/outputs/syntax/feature_view.hpp"
 #include "runir/kr/datalog/syntax/repository.hpp"
+#include "runir/kr/atoms/outputs/syntax/feature_builder.hpp"
+#include "runir/kr/atoms/outputs/syntax/feature_data.hpp"
+#include "runir/kr/atoms/outputs/syntax/feature_view.hpp"
+#include "runir/kr/atoms/syntax/repository.hpp"
 #include "runir/kr/description_logic/outputs/syntax/feature_builder.hpp"
 #include "runir/kr/description_logic/outputs/syntax/feature_data.hpp"
 #include "runir/kr/description_logic/outputs/syntax/feature_view.hpp"
@@ -52,7 +56,8 @@ namespace runir::kr::features
 
 /// The language repositories nested in the features repository: those holding the expressions its concrete features
 /// are (interned into). Those with inputs keep a pointer back to it (features()): an input names a Feature<C> by index.
-using NestedLanguageRepositories = ygg::formalism::Nested<runir::kr::description_logic::Repository,
+using NestedLanguageRepositories = ygg::formalism::Nested<runir::kr::atoms::Repository,
+                                                          runir::kr::description_logic::Repository,
                                                           runir::kr::relational::expression::Repository,
                                                           runir::kr::datalog::Repository,
                                                           runir::kr::indexicals::Repository,
@@ -79,7 +84,8 @@ public:
     /// Over the planning repository the languages' records refer to; each language repository its own, built over it.
     explicit Repository(std::shared_ptr<const tyr::formalism::Repository> planning_repository) :
         Base(),
-        NestsBase(std::make_shared<runir::kr::description_logic::Repository>(planning_repository, *this),
+        NestsBase(std::make_shared<runir::kr::atoms::Repository>(planning_repository),
+                  std::make_shared<runir::kr::description_logic::Repository>(planning_repository, *this),
                   std::make_shared<runir::kr::relational::expression::Repository>(planning_repository, *this),
                   std::make_shared<runir::kr::datalog::Repository>(*this),
                   std::make_shared<runir::kr::indexicals::Repository>(),
@@ -120,6 +126,6 @@ using ygg::formalism::checkout;
 
 // Its symbols' reads, finds and inserts instantiated once, where the library instantiates the repository (brokkr's
 // include rule I7): a file that reads records through it completes none of its stores.
-YGG_FORMALISM_SYMBOL_CONTEXT(extern, runir::kr::features::Repository, 15)
+YGG_FORMALISM_SYMBOL_CONTEXT(extern, runir::kr::features::Repository, 16)
 
 #endif

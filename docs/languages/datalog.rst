@@ -9,7 +9,8 @@ Syntax
 - Records: ``Program``; relation symbols, rules, literals and terms.
 - Repository: ``runir::kr::datalog::Repository``.
 
-Parsed by ``runir::kr::datalog::parser``. ``t`` are terms (``?variables``, constants, numbers); a program's relations are read from the state, from its inputs, or derived.
+Parsed by ``runir::kr::datalog::parser``. ``t`` are terms (``?variables``, constants, numbers); a program's relations are its inputs or derived. A
+predicate in a rule body is an input bound to an atoms feature (:doc:`atoms`), a named feature an input bound to it.
 Comparisons and arithmetic act on terms inside a rule, not on features, so they keep Datalog's own operators (``<``,
 ``+``, …) rather than the ``b_``/``n_`` constructors. A head's columns are named positionally by
 ``features::relation_columns(arity)``, so a measure names them, as in ``(n_min x1 (:relation h))``.

@@ -4,7 +4,6 @@
 #ifndef RUNIR_KR_ARITHMETIC_DECLARATIONS_HPP_
 #define RUNIR_KR_ARITHMETIC_DECLARATIONS_HPP_
 
-#include "runir/kr/description_logic/categories.hpp"
 
 #include <boost/mp11.hpp>
 #include <concepts>
@@ -131,7 +130,7 @@ constexpr std::string_view keyword(ComparisonOperatorKind operation)
 }
 
 /**
- * Surface syntax: the keywords the expression parser reads (description_logic/syntax/parser), each naming the
+ * Surface syntax: the keywords its parser reads (arithmetic/syntax/parser), each naming the
  * operation it parses to.
  */
 

@@ -276,7 +276,7 @@ TEST(RunirTests, PolicyQueryFeatureActionRuleRoundTrip)
     const auto module_ = kr::policy::parse_module(description, domain, *repository);
     ASSERT_EQ(module_.relation_features().size(), 3);
     // A relation feature's query: its relational concrete feature's (the variant's third alternative).
-    const auto query_of = [](auto feature) { return std::get<2>(feature.variant()).query(); };
+    const auto query_of = [](auto feature) { return std::get<3>(feature.variant()).query(); };
     const auto by_symbol = [&](std::string_view symbol)
     { return *std::ranges::find_if(module_.relation_features(), [&](auto feature) { return feature.symbol() == symbol; }); };
     const auto query_feature = by_symbol("moves");
