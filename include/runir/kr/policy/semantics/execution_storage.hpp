@@ -4,7 +4,6 @@
 #ifndef RUNIR_KR_POLICY_SEMANTICS_EXECUTION_STORAGE_HPP_
 #define RUNIR_KR_POLICY_SEMANTICS_EXECUTION_STORAGE_HPP_
 
-#include "runir/kr/description_logic/semantics/evaluation.hpp"
 #include "runir/kr/features/semantics/evaluation.hpp"
 #include "runir/kr/policy/semantics/execution_repository.hpp"
 #include "runir/kr/policy/semantics/execution_storage_detail.hpp"
@@ -35,14 +34,8 @@
 namespace runir::kr::policy
 {
 
-template<typename Storage>
-using StorageStoredState = typename Storage::StoredState;
-
-template<typename Storage>
-using StorageStateView = typename Storage::StateView;
-
-/// A program state's planning state as its storage holds it, read: an interned program state's (registered, packed)
-/// unpacked; a transient one's (always built: TransientExecutionStorage::store) its builder's view.
+/// A program state's planning state, read: an interned program state's (registered, packed) unpacked; a stored one's
+/// (always built: ExecutionStorage::store) its builder's view.
 template<tyr::TaskKind Kind>
 tyr::planning::SharedStateBuilderView<Kind> planning_state(ProgramStateView<Kind> state)
 { return state.state().unpack(); }
@@ -63,174 +56,12 @@ std::optional<CallStackView> call_stack(const ProgramStateBuilderView<Kind>& sta
     return frame.has_value() ? std::optional(urd::interned_view(*frame)) : std::nullopt;
 }
 
-/// Shared execution operations; each storage chooses its own owned handles and borrowed views, and the planning states
-/// its successors are generated from (PlanningState).
-template<typename Storage, typename Kind>
-concept ExecutionStorageConcept = requires(Storage& storage,
-                                           const Storage& const_storage,
-                                           tyr::planning::SharedStateBuilderView<Kind> initial,
-                                           const StorageStoredState<Storage>& stored,
-                                           StorageStateView<Storage> state,
-                                           ModuleView module_,
-                                           MemoryStateView memory,
-                                           RuleView<CallTag> call_rule,
-                                           ModuleStateView module_state,
-                                           runir::kr::features::ValueRowBuilder& registers,
-                                           runir::kr::features::ValueRowView saved_registers,
-                                           runir::kr::features::ValueRowView arguments,
-                                           HistoriesView histories,
-                                           std::optional<CallStackView> caller,
-                                           const typename Storage::PlanningState& planning_state,
-                                           const tyr::planning::ApplicableActions<Kind>& planning_actions,
-                                           tyr::formalism::ActionRowView binding,
-                                           tyr::planning::ActionBindingView<Kind> borrowed_binding) {
-    requires tyr::TaskKind<Kind>;
-    requires std::copyable<StorageStoredState<Storage>>;
-    requires urd::ViewOf<StorageStateView<Storage>, ProgramState<Kind>>;
-    { storage.initial_state(initial) } -> std::same_as<StorageStoredState<Storage>>;
-    { storage.start_state(std::declval<ProgramStateView<Kind>>()) } -> std::same_as<StorageStoredState<Storage>>;
-    { const_storage.view(stored) } -> std::same_as<StorageStateView<Storage>>;
-    { storage.retain(state) } -> std::same_as<StorageStoredState<Storage>>;
-    { storage.registers(registers) } -> urd::ReadsAs<runir::kr::features::ValueRow>;
-    { storage.store(planning_state, module_, memory, storage.registers(registers), arguments, histories, caller) } -> std::same_as<StorageStoredState<Storage>>;
-    { storage.store(initial, module_, memory, saved_registers, arguments, histories, caller) } -> std::same_as<StorageStoredState<Storage>>;
-    { storage.store(initial, module_state, caller) } -> std::same_as<StorageStoredState<Storage>>;
-    { storage.save_caller(state, memory, call_rule, arguments) } -> std::same_as<CallStackView>;
-    { storage.materialize(state) } -> std::same_as<ProgramStateView<Kind>>;
-    { storage.successor(planning_actions, binding) } -> std::same_as<typename Storage::PlanningNode>;
-    { storage.successor(planning_actions, borrowed_binding) } -> std::same_as<typename Storage::PlanningNode>;
-};
-
-/// Emission consumes this storage's source view; matching may inspect other program-state views.
-template<typename State, typename Storage>
-concept ExecutionStateViewConcept = std::same_as<State, StorageStateView<Storage>>;
-
-/// Repository-backed construction used when the full explored graph is retained.
+/// How the expander and the search hold program states, whatever the memorization mode: each a builder of its own,
+/// drawn from pools. What must persist (a mode's retained states, a step's target read from Python) is interned by
+/// urd's insert of the builder (its built children with it). Call frames and their saved activations are
+/// interned when a call occurs. Returned states and handles must be released before this storage is destroyed.
 template<tyr::TaskKind Kind>
-class InternedExecutionStorage
-{
-    runir::kr::TaskContextPtr<Kind> m_context;
-    ProgramView m_program;
-
-public:
-    using StoredState = ProgramStateView<Kind>;
-    using StateView = ProgramStateView<Kind>;
-    using PlanningState = tyr::planning::SharedStateBuilderView<Kind>;
-    /// Its successors' nodes: registered, owned.
-    using PlanningNode = tyr::planning::OwnedNodeBuilderView<Kind>;
-
-    InternedExecutionStorage(runir::kr::TaskContextPtr<Kind> context, ProgramView program) : m_context(std::move(context)), m_program(program) {}
-
-    /// Registers as written, interned.
-    runir::kr::features::ValueRowView registers(runir::kr::features::ValueRowBuilder& row) { return detail::intern_row(*m_context, row); }
-
-    [[nodiscard]] StateView view(StoredState state) const noexcept { return state; }
-
-    [[nodiscard]] StoredState retain(StateView state) const noexcept { return state; }
-
-    /// A program state in this activation: its planning state (registered) and call stack, the activation shared.
-    StoredState store(const tyr::planning::StateBuilderView<Kind>& planning_state, ModuleStateView module_state, std::optional<CallStackView> caller)
-    {
-        auto& builder = m_context->execution_builder;
-        auto program_state = builder.template checkout<ProgramState<Kind>>();
-        program_state->state = planning_state.pack().index();
-        program_state->module_state = module_state;
-        if (caller.has_value())
-            program_state->call_stack.emplace() = caller->index();
-        return m_context->execution_repository->insert(*program_state, builder).first;
-    }
-
-    /// A program state in a new activation of these parts (each interned).
-    StoredState store(const tyr::planning::StateBuilderView<Kind>& planning_state,
-                      ModuleView module_,
-                      MemoryStateView memory_state,
-                      runir::kr::features::ValueRowView registers,
-                      runir::kr::features::ValueRowView arguments,
-                      HistoriesView histories,
-                      std::optional<CallStackView> caller)
-    { return store(planning_state, activation(module_, memory_state, registers, arguments, histories), caller); }
-
-    StoredState initial_state(const tyr::planning::StateBuilderView<Kind>& state)
-    {
-        const auto entry = m_program.entry_mod();
-        auto empty = detail::empty_registers(*m_context, entry);
-        auto arguments = detail::no_arguments(*m_context);
-        return store(state,
-                     entry,
-                     entry.entry_memory_state(),
-                     registers(*empty),
-                     detail::intern_row(*m_context, *arguments),
-                     detail::fresh_histories(*m_context, entry),
-                     std::optional<CallStackView>());
-    }
-
-    /// Continue from an interned program state of this task and program.
-    [[nodiscard]] StoredState start_state(ProgramStateView<Kind> state) const noexcept { return state; }
-
-    ProgramStateView<Kind> materialize(ProgramStateView<Kind> state) { return state; }
-
-    /// The caller's frame: its activation, returning to `return_state`, the call rule and its effect features' values
-    /// at the call, and its own caller.
-    CallStackView save_caller(ProgramStateView<Kind> state, MemoryStateView return_state, RuleView<CallTag> rule, runir::kr::features::ValueRowView values)
-    {
-        const auto current = state.module_state();
-        auto& builder = m_context->control_builder;
-        auto frame = builder.template checkout<CallStack>();
-        frame->module_state = activation(current.mod(), return_state, current.registers(), current.arguments(), current.histories());
-        frame->rule = rule;
-        frame->values = values;
-        if (const auto caller = state.call_stack(); caller.has_value())
-            frame->caller.emplace() = caller->index();
-        return m_context->control_repository->insert(*frame, builder).first;
-    }
-
-    /// The successor by `binding` of the node of `actions` (its applicable actions), closed under the axioms unless a
-    /// state of its identity is registered already, registered.
-    template<ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
-    PlanningNode successor(const tyr::planning::ApplicableActions<Kind>& actions, Binding binding)
-    {
-        auto& search = *m_context->search_context;
-        auto& repository = *search.state_repository;
-        auto generated = tyr::planning::SuccessorBuilder<tyr::DeterministicTag, Kind> {};
-        auto reached = repository.state_builder();
-        reached->parent = actions.node().state().unpack();
-        urd::builder_of(generated.node, repository.builders()).state = std::move(reached);
-        if (!search.successor_generator->generate_successor(actions, binding, repository, generated))
-            throw std::invalid_argument("successor: the binding's transition cannot happen in the node's state.");
-        repository.find(generated);
-        search.axiom_evaluator->extend(generated, repository);
-        // Its state registered (as its changes to its parent), its label not: a node keeps no label.
-        if (auto& registered = tyr::planning::state_of(generated); registered.index.is_none())
-            repository.insert(registered);
-        return PlanningNode(std::exchange(urd::built(generated.node), {}), &repository);
-    }
-
-private:
-    /// The activation of these parts, interned.
-    ModuleStateView activation(ModuleView module_,
-                               MemoryStateView memory_state,
-                               runir::kr::features::ValueRowView registers,
-                               runir::kr::features::ValueRowView arguments,
-                               HistoriesView histories)
-    {
-        auto& builder = m_context->control_builder;
-        auto activation = builder.template checkout<ModuleState>();
-        activation->mod = module_;
-        activation->memory_state = memory_state;
-        activation->registers = registers;
-        activation->arguments = arguments;
-        activation->histories = histories;
-        return m_context->control_repository->insert(*activation, builder).first;
-    }
-};
-
-/// Pooled per-state construction used by NONE and CHOICE. Selected output paths and
-/// CHOICE sources with Choose obligations are materialized in the task repositories.
-/// Call arguments are always interned in the task's value repository.
-/// Caller frames and their saved registers are interned only when a call occurs.
-/// Returned transient states and handles must be released before this storage is destroyed.
-template<tyr::TaskKind Kind>
-class TransientExecutionStorage
+class ExecutionStorage
 {
     /// The last successor (successor()): its state, closed under the axioms and registered nowhere, is lent until the next,
     /// which is written into the same builder.
@@ -248,19 +79,19 @@ class TransientExecutionStorage
     ProgramView m_program;
 
 public:
-    using StoredState = std::shared_ptr<urd::builder<ProgramState<Kind>, policy::ExecutionRepository<Kind>>>;
+    using StoredState = StoredProgramState<Kind>;
     using StateView = ProgramStateBuilderView<Kind>;
     using PlanningState = tyr::planning::StateBuilderView<Kind>;
     /// Its successors' nodes: borrowed from its scratch node until the next successor() call.
     using PlanningNode = tyr::planning::NodeBuilderView<Kind>;
 
-    TransientExecutionStorage(runir::kr::TaskContextPtr<Kind> context, ProgramView program) : m_context(std::move(context)), m_program(program) {}
+    ExecutionStorage(runir::kr::TaskContextPtr<Kind> context, ProgramView program) : m_context(std::move(context)), m_program(program) {}
 
     [[nodiscard]] StateView view(const StoredState& state) const noexcept { return urd::resolve(*state, *m_context->execution_repository); }
 
     StoredState retain(StateView state) { return store(planning_state(state), state.module_state(), call_stack(state)); }
 
-    /// Registers as written, read through the value repository (not interned).
+    /// A row as written (registers, call arguments), read through the value repository (not interned).
     auto registers(const runir::kr::features::ValueRowBuilder& row) { return urd::resolve(row, *m_context->value_repository); }
 
     /// A program state in this activation (as read: an interned one shared, a built one copied into a builder of its
@@ -286,8 +117,8 @@ public:
         return result;
     }
 
-    /// A program state in a new activation of these parts, each as read (its registers copied into a builder of their
-    /// own, its other parts interned).
+    /// A program state in a new activation of these parts, each as read (its registers and arguments copied into builders
+    /// of their own, its other parts interned).
     template<tyr::planning::StateBuilderViewConcept<Kind> S,
              urd::ReadsAs<Module> M,
              urd::ReadsAs<policy::MemoryState> Memory,
@@ -315,18 +146,13 @@ public:
                      entry,
                      entry.entry_memory_state(),
                      registers(*empty),
-                     detail::intern_row(*m_context, *arguments),
+                     registers(*arguments),
                      detail::fresh_histories(*m_context, entry),
                      std::optional<CallStackView>());
     }
 
     /// Continue from an interned program state of this task and program.
     StoredState start_state(ProgramStateView<Kind> state) { return store(planning_state(state), state.module_state(), call_stack(state)); }
-
-    /// The program state interned: its builder's children through the repositories that hold them (its planning
-    /// state registered in the state repository, its registers in the value repository), then itself.
-    ProgramStateView<Kind> materialize(ProgramStateBuilderView<Kind> state)
-    { return m_context->execution_repository->insert(state, m_context->execution_builder).first; }
 
     /// The caller's frame, interned: its activation, returning to `return_state`, the call rule and its effect features'
     /// values at the call, and its own caller.
@@ -388,8 +214,8 @@ private:
         return result;
     }
 
-    /// An activation of these parts, each as read, into `target`: a builder of its own, its registers copied into
-    /// theirs, its other parts interned (urd::copy_child).
+    /// An activation of these parts, each as read, into `target`: a builder of its own, its registers and arguments copied
+    /// into theirs, its other parts interned (urd::copy_child).
     template<urd::ReadsAs<Module> M,
              urd::ReadsAs<policy::MemoryState> Memory,
              urd::ReadsAs<runir::kr::features::ValueRow> R,
@@ -405,17 +231,15 @@ private:
         urd::copy_child(activation.mod, module_);
         urd::copy_child(activation.memory_state, memory_state);
         runir::kr::features::assign_row(urd::builder_of(activation.registers, m_registers), registers);
-        urd::copy_child(activation.arguments, arguments);
+        runir::kr::features::assign_row(urd::builder_of(activation.arguments, m_registers), arguments);
         urd::copy_child(activation.histories, histories);
     }
 };
 
 #ifndef RUNIR_HEADER_INSTANTIATION
 
-extern template class InternedExecutionStorage<tyr::GroundTag>;
-extern template class InternedExecutionStorage<tyr::LiftedTag>;
-extern template class TransientExecutionStorage<tyr::GroundTag>;
-extern template class TransientExecutionStorage<tyr::LiftedTag>;
+extern template class ExecutionStorage<tyr::GroundTag>;
+extern template class ExecutionStorage<tyr::LiftedTag>;
 
 #endif
 

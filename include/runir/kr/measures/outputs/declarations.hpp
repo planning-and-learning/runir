@@ -17,7 +17,7 @@
 namespace runir::kr::measures::outputs
 {
 
-/// The categories a measure produces: a Boolean (b_nonempty) and a numerical (n_count).
+/// The categories a measure produces: a Boolean (b_nonempty) and a numerical (n_count, n_min).
 using Categories = boost::mp11::mp_list<runir::kr::features::BooleanTag, runir::kr::features::NumericalTag>;
 
 template<typename Category>
@@ -32,17 +32,14 @@ struct ConcreteFeature
     using storage = urd::interned;
 };
 
-/// The measure a feature of Category is: NonemptyTag or CountTag (its keyword).
+/// The measures a feature of Category may be: b_nonempty a Boolean, n_count and n_min a numerical.
 template<OutputCategory Category>
-using MeasureTagOf = std::conditional_t<std::same_as<Category, runir::kr::features::BooleanTag>, NonemptyTag, CountTag>;
+using ExpressionTypes = std::conditional_t<std::same_as<Category, runir::kr::features::BooleanTag>,
+                                           boost::mp11::mp_list<Measure<NonemptyTag>>,
+                                           boost::mp11::mp_list<Measure<CountTag>, Measure<MinTag>>>;
 
 /// The records measure features refer to besides themselves, in the hub: none (their measures are the measures repository's).
 using RecordTypes = boost::mp11::mp_list<>;
-
-/// The evaluation of measure features over states (features::ModuleEvaluation's for measures).
-template<typename Kind, typename Mode>
-class Evaluation;
-
 }  // namespace runir::kr::measures::outputs
 
 #endif

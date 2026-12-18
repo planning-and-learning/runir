@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <urd/elements/view.hpp>
 #include <fmt/base.h>
+#include <variant>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::measures::outputs
@@ -59,7 +60,7 @@ namespace runir::kr::measures::outputs
 /// The relation feature a measure feature measures: its measure's operand.
 template<OutputCategory Category, typename C>
 urd::index_view<runir::kr::features::Feature<runir::kr::features::RelationTag>, runir::kr::features::Repository> operand(const urd::index_view<ConcreteFeature<Category>, C>& feature)
-{ return feature.expression().operand().feature(); }
+{ return std::visit([](auto measure) { return measure.operand().feature(); }, feature.expression()); }
 
 /// The syntactic complexity of a measure feature: 1 plus its operand's (features::syntactic_complexity, found when
 /// instantiated).
@@ -70,11 +71,16 @@ std::size_t syntactic_complexity(const urd::index_view<ConcreteFeature<Category>
 /// Calls visit(input) with the input its measure reads.
 template<OutputCategory Category, typename C, typename Visit>
 void for_each_input(urd::index_view<ConcreteFeature<Category>, C> feature, Visit&& visit)
-{ visit(feature.expression().operand()); }
+{ std::visit([&](auto measure) { visit(measure.operand()); }, feature.expression()); }
+
+/// Whether a measure feature is static: its measure's (stored on it).
+template<OutputCategory Category, typename C>
+bool is_static(urd::index_view<ConcreteFeature<Category>, C> feature)
+{ return std::visit([](auto measure) { return measure.is_static(); }, feature.expression()); }
 
 }  // namespace runir::kr::measures::outputs
 
-/// A measure feature: (b_nonempty R), (n_count R). Defined in src/kr/measures/syntax/formatter.cpp.
+/// A measure feature: (b_nonempty R), (n_count R), (n_min x R). Defined in src/kr/measures/syntax/formatter.cpp.
 template<runir::kr::measures::outputs::OutputCategory Category>
 struct fmt::formatter<urd::index_view<runir::kr::measures::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>> : ygg::without_format_spec
 {

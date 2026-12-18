@@ -262,8 +262,8 @@ TEST(RunirTests, PolicyQueryFeatureActionRuleRoundTrip)
       (:features
         (:relation (:symbol moves) (:expression
           (q_project (to from) (q_join
-            (q_input (from) (argument rooms))
-            (q_input (to) (register saved))))))
+            (q_input (from) (:argument rooms))
+            (q_input (to) (:register saved))))))
         (:relation (:symbol paths) (:expression
           (q_input (from to) (r_transitive_closure
             (q_project (A B) (q_atomic_state "at" (A B)))))))
@@ -392,12 +392,12 @@ std::string indexical_module()
   (:memory start done)
   (:features
     (:relation (:symbol all) (:expression (c_top)))
-    (:relation (:symbol selected) (:expression (register saved)))
+    (:relation (:symbol selected) (:expression (:register saved)))
     (:relation (:symbol empty) (:expression (c_bot)))
-    (:relation (:symbol edge) (:expression (register pair)))
+    (:relation (:symbol edge) (:expression (:register pair)))
     (:boolean (:symbol ready) (:expression (b_nonempty (q_input (X) (c_top)))))
     (:numerical (:symbol size) (:expression (n_count (c_top))))
-    (:relation (:symbol choices) (:expression (q_input (X) (register saved)))))
+    (:relation (:symbol choices) (:expression (q_input (X) (:register saved)))))
   (:rules
     (:rule (:symbol select) (:expression (:source-memory start) (:target-memory start)
       (:load (:conditions) (:relation all) (:register saved) (:effects (positive ready)))

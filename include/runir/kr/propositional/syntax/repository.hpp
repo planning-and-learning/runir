@@ -6,9 +6,18 @@
 
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/propositional/declarations.hpp"
-#include "runir/kr/propositional/syntax/builder.hpp"
-#include "runir/kr/propositional/syntax/data.hpp"
-#include "runir/kr/propositional/syntax/view.hpp"
+#include "runir/kr/propositional/syntax/atom_builder.hpp"
+#include "runir/kr/propositional/syntax/constant_builder.hpp"
+#include "runir/kr/propositional/syntax/not_builder.hpp"
+#include "runir/kr/propositional/syntax/binary_operator_builder.hpp"
+#include "runir/kr/propositional/syntax/atom_data.hpp"
+#include "runir/kr/propositional/syntax/constant_data.hpp"
+#include "runir/kr/propositional/syntax/not_data.hpp"
+#include "runir/kr/propositional/syntax/binary_operator_data.hpp"
+#include "runir/kr/propositional/syntax/atom_view.hpp"
+#include "runir/kr/propositional/syntax/constant_view.hpp"
+#include "runir/kr/propositional/syntax/not_view.hpp"
+#include "runir/kr/propositional/syntax/binary_operator_view.hpp"
 
 #include <boost/mp11.hpp>
 #include <cstddef>

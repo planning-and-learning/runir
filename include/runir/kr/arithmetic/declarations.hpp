@@ -115,17 +115,17 @@ constexpr std::string_view keyword(ComparisonOperatorKind operation)
     switch (operation)
     {
         case ComparisonOperatorKind::Eq:
-            return "n_eq";
+            return "b_eq";
         case ComparisonOperatorKind::Ne:
-            return "n_neq";
+            return "b_neq";
         case ComparisonOperatorKind::Lt:
-            return "n_lt";
+            return "b_lt";
         case ComparisonOperatorKind::Le:
-            return "n_le";
+            return "b_le";
         case ComparisonOperatorKind::Gt:
-            return "n_gt";
+            return "b_gt";
         case ComparisonOperatorKind::Ge:
-            return "n_ge";
+            return "b_ge";
     }
     throw std::logic_error("arithmetic::keyword: an unknown comparison.");
 }
@@ -138,42 +138,42 @@ constexpr std::string_view keyword(ComparisonOperatorKind operation)
 struct NumericalEqTag
 {
     static constexpr auto name = "NumericalEq";
-    static constexpr auto keyword = "n_eq";
+    static constexpr auto keyword = "b_eq";
     static constexpr auto operation = ComparisonOperatorKind::Eq;
 };
 
 struct NumericalNeTag
 {
     static constexpr auto name = "NumericalNe";
-    static constexpr auto keyword = "n_neq";
+    static constexpr auto keyword = "b_neq";
     static constexpr auto operation = ComparisonOperatorKind::Ne;
 };
 
 struct NumericalLtTag
 {
     static constexpr auto name = "NumericalLt";
-    static constexpr auto keyword = "n_lt";
+    static constexpr auto keyword = "b_lt";
     static constexpr auto operation = ComparisonOperatorKind::Lt;
 };
 
 struct NumericalLeTag
 {
     static constexpr auto name = "NumericalLe";
-    static constexpr auto keyword = "n_le";
+    static constexpr auto keyword = "b_le";
     static constexpr auto operation = ComparisonOperatorKind::Le;
 };
 
 struct NumericalGtTag
 {
     static constexpr auto name = "NumericalGt";
-    static constexpr auto keyword = "n_gt";
+    static constexpr auto keyword = "b_gt";
     static constexpr auto operation = ComparisonOperatorKind::Gt;
 };
 
 struct NumericalGeTag
 {
     static constexpr auto name = "NumericalGe";
-    static constexpr auto keyword = "n_ge";
+    static constexpr auto keyword = "b_ge";
     static constexpr auto operation = ComparisonOperatorKind::Ge;
 };
 

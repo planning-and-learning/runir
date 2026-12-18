@@ -21,13 +21,30 @@ private:
     [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
 
 public:
+    /// Whether it is constant for a fixed task (stored: prepare_for_insert).
+    [[nodiscard]] bool is_static() const noexcept { return self().template member<&urd::record_of<V>::is_static>(); }
     /// The input it measures.
     auto operand() const { return self().template member<&urd::record_of<V>::operand>(); }
 };
 
+template<typename V>
+struct view_mixin<runir::kr::measures::Measure<runir::kr::measures::MinTag>, V>
+{
+private:
+    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+
+public:
+    /// Whether it is constant for a fixed task (stored: prepare_for_insert).
+    [[nodiscard]] bool is_static() const noexcept { return self().template member<&urd::record_of<V>::is_static>(); }
+    /// The input it measures.
+    auto operand() const { return self().template member<&urd::record_of<V>::operand>(); }
+    /// The column it reads (position).
+    auto column() const { return self().template member<&urd::record_of<V>::column>(); }
+};
+
 }  // namespace urd
 
-/// A measure of its input: (b_nonempty R), (n_count R). Defined in src/kr/measures/syntax/formatter.cpp.
+/// A measure of its input: (b_nonempty R), (n_count R), (n_min x R). Defined in src/kr/measures/syntax/formatter.cpp.
 template<runir::kr::measures::MeasureTag Tag>
 struct fmt::formatter<urd::index_view<runir::kr::measures::Measure<Tag>, runir::kr::measures::Repository>> : ygg::without_format_spec
 {

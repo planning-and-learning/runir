@@ -75,7 +75,7 @@ void bind_module_definitions(nb::module_& m)
     auto indexicals_outputs = indexicals.def_submodule("outputs");
     runir::kr::indexicals::outputs::bind_module_definitions(indexicals_outputs, repository);
 
-    // The relational features (queries, n_value) and their optimization: records of the policy repository.
+    // The relational features (queries) and their optimization: records of the policy repository.
     auto relational_outputs = relational.def_submodule("outputs");
     runir::kr::relational::outputs::bind_module_definitions(relational_outputs, repository);
 

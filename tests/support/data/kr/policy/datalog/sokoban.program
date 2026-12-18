@@ -39,9 +39,12 @@
             (:relation (:symbol objects) (:head obj))
             (:relation (:symbol unfinished_boxes) (:head unfinished))
             (:relation (:symbol selected_box) (:head selected))
-            (:numerical (:symbol remaining) (:head remaining-count))
-            (:numerical (:symbol delivery_distance) (:head delivered))
-            (:numerical (:symbol goal_blocking_deliveries) (:head blocked-count)))
+            (:relation (:symbol remaining_rows) (:head remaining-count))
+            (:numerical (:symbol remaining) (:expression (n_min x1 (:relation remaining_rows))))
+            (:relation (:symbol delivery_distance_rows) (:head delivered))
+            (:numerical (:symbol delivery_distance) (:expression (n_min x1 (:relation delivery_distance_rows))))
+            (:relation (:symbol goal_blocking_deliveries_rows) (:head blocked-count))
+            (:numerical (:symbol goal_blocking_deliveries) (:expression (n_min x1 (:relation goal_blocking_deliveries_rows)))))
         (:rules
             (:rule
                 (:symbol select_delivery)

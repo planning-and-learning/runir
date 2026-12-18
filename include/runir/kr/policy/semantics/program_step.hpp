@@ -7,6 +7,7 @@
 #include "runir/datasets/state_graph.hpp"
 #include "runir/kr/declarations.hpp"
 #include "runir/kr/policy/declarations.hpp"
+#include "runir/kr/policy/semantics/execution_declarations.hpp"
 #include "runir/kr/policy/semantics/labeled_node.hpp"
 
 #include <cstdint>
@@ -50,28 +51,21 @@ constexpr std::string_view to_string(ProgramOutcome outcome)
 
 /// One rule application or caller return, including local failures whose target remains the source state.
 /// Search completion and resource limits are reported separately from these steps.
-/// `Target` is how the expander stores program states: interned views by default.
-/// A planning successor with a packed form in a state repository, which a step keeps (ProgramStep::planning_successor):
-/// one whose state lies in the repository, which stores its node. A successor that a storage only borrows
-/// (urd::borrowed_view) has none.
-template<typename Successor, typename Repository>
-concept PackableSuccessor = requires(const Successor& successor, Repository& repository) { successor.pack(repository); };
-static_assert(PackableSuccessor<LabeledNode<tyr::GroundTag>, tyr::planning::StateRepository<tyr::GroundTag>>
-              && PackableSuccessor<LabeledNode<tyr::LiftedTag>, tyr::planning::StateRepository<tyr::LiftedTag>>);
-
-template<tyr::TaskKind Kind, typename Target = ProgramStateView<Kind>>
+/// Its target is the program state as the execution storage holds it (urd's insert interns it), its planning successor
+/// the action and the node reached, its state built.
+template<tyr::TaskKind Kind>
 struct ProgramStep
 {
     /// Keeps the task's repositories alive while the step refers to them.
     runir::kr::TaskContextPtr<Kind> task_context;
     ProgramOutcome status;
-    Target target;
+    StoredProgramState<Kind> target;
     std::optional<urd::data<datasets::StateGraphEdgeLabel>> state_transition = std::nullopt;
     std::optional<RuleVariantView> rule = std::nullopt;
-    /// The planning successor, packed; none where the storage only borrows its successors (PackableSuccessor).
+    /// The planning successor (LabeledNode::pack).
     std::optional<tyr::planning::OwnedSuccessorBuilderView<tyr::DeterministicTag, Kind>> planning_successor = std::nullopt;
 
-    ProgramStep(ProgramOutcome status_, Target target_, runir::kr::TaskContextPtr<Kind> task_context_) :
+    ProgramStep(ProgramOutcome status_, StoredProgramState<Kind> target_, runir::kr::TaskContextPtr<Kind> task_context_) :
         task_context(std::move(task_context_)),
         status(status_),
         target(std::move(target_))

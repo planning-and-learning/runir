@@ -34,13 +34,13 @@ public:
     LabeledNode(Binding label, Node node) : m_label(std::move(label)), m_node(std::move(node)) {}
 
     /// tyr's deterministic successor `successor` (any reading of one: its label interned or built, its node's state
-    /// registered), as pack() makes one: its transition's binding interned (through `builder` where it is built), its
-    /// node by its state's key.
+    /// registered or built), as pack() makes one: its transition's binding interned (through `builder` where it is
+    /// built), its node's state copied into a builder (tyr::planning::node).
     template<typename Successor>
         requires std::same_as<Node, tyr::planning::OwnedNodeBuilderView<Kind>> && std::same_as<Binding, tyr::formalism::ActionRowView>
     LabeledNode(const Successor& successor, tyr::formalism::Builder& builder) :
         m_label(tyr::planning::binding_of(successor.label(), builder)),
-        m_node(tyr::planning::keyed_node<Kind>(urd::built_view(successor.node())), &successor.context())
+        m_node(tyr::planning::node<Kind>(successor.node().state().unpack(), successor.node().metric(), successor.node().accumulators()), &successor.context())
     {
     }
 
@@ -48,16 +48,14 @@ public:
 
     [[nodiscard]] const Node& node() const noexcept { return m_node; }
 
-    /// tyr's deterministic successor it is, read through `repository`, its node's: its label the transition of its
-    /// binding, its node by its state's key.
+    /// tyr's deterministic successor it is, kept beyond its node (registered or borrowed), read through `repository`:
+    /// its label the transition of its binding, its node's state copied into a builder (tyr::planning::node).
     [[nodiscard]] tyr::planning::OwnedSuccessorBuilderView<tyr::DeterministicTag, Kind> pack(tyr::planning::StateRepository<Kind>& repository) const
-        requires std::same_as<Node, tyr::planning::OwnedNodeBuilderView<Kind>> && std::same_as<Binding, tyr::formalism::ActionRowView>
     {
-        if (&m_node.context() != &repository)
-            throw std::invalid_argument("LabeledNode::pack: its node is read through the repository of its state.");
         auto successor = tyr::planning::SuccessorBuilder<tyr::DeterministicTag, Kind> {};
         tyr::planning::build_action_transition(urd::builder_of(successor.label, repository.builders()), repository.builders(), m_label);
-        urd::builder_of(successor.node, repository.builders()) = tyr::planning::keyed_node<Kind>(m_node);
+        urd::builder_of(successor.node, repository.builders()) =
+            tyr::planning::node<Kind>(m_node.state().unpack(), m_node.metric(), m_node.accumulators());
         return tyr::planning::OwnedSuccessorBuilderView<tyr::DeterministicTag, Kind>(std::move(successor), &repository);
     }
 

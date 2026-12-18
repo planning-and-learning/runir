@@ -122,9 +122,7 @@ struct Feature : boost::spirit::x3::position_tagged
     runir::kr::features::ast::Expression<Category> expression;
 };
 
-/// A feature read from a head of the module's Datalog program: a relation one is the head's rows (of the head's arity), a
-/// Boolean one is true iff the nullary head has its row, a numerical one is the least value of the unary head (infinity
-/// without a row).
+/// A feature read from a head of the module's Datalog program: the head's rows (of the head's arity).
 template<runir::kr::features::FeatureTag Category>
 struct HeadFeature : boost::spirit::x3::position_tagged
 {
@@ -135,9 +133,7 @@ struct HeadFeature : boost::spirit::x3::position_tagged
 /// The features of a module: an expression of their category, or a head of the module's Datalog program.
 using FeatureVariant = PositionedVariant<HeadFeature<runir::kr::features::RelationTag>,
                                          Feature<runir::kr::features::RelationTag>,
-                                         HeadFeature<runir::kr::features::BooleanTag>,
                                          Feature<runir::kr::features::BooleanTag>,
-                                         HeadFeature<runir::kr::features::NumericalTag>,
                                          Feature<runir::kr::features::NumericalTag>>;
 
 struct NamedValue : boost::spirit::x3::position_tagged

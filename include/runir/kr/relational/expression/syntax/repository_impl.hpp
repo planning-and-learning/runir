@@ -21,7 +21,7 @@ void prepare_for_insert(const Repository& repository, urd::data<T>& data)
 {
     using urd::canonicalize;  // the default, for a kind without a canonical form of its own
     canonicalize(data);
-    detail::prepare(data, repository);
+    detail::prepare_for_insert(repository, data);
 }
 }  // namespace runir::kr::relational::expression
 

@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Dominik Drexler
 # SPDX-License-Identifier: AGPL-3.0-only
 
-"""Measures of sets of object tuples: b_nonempty and n_count."""
+"""Measures of sets of object tuples: b_nonempty, n_count and n_min."""
 
 from pyrunir._pyrunir.kr.measures import (
     Count as Count,
@@ -9,6 +9,11 @@ from pyrunir._pyrunir.kr.measures import (
     CountBuilderView as CountBuilderView,
     CountData as CountData,
     CountIndex as CountIndex,
+    Min as Min,
+    MinBuilder as MinBuilder,
+    MinBuilderView as MinBuilderView,
+    MinData as MinData,
+    MinIndex as MinIndex,
     Nonempty as Nonempty,
     NonemptyBuilder as NonemptyBuilder,
     NonemptyBuilderView as NonemptyBuilderView,

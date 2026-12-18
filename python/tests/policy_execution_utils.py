@@ -10,7 +10,6 @@ from pytyr.planning import ground, lifted
 
 from pyrunir.datasets import GroundTaskSearchContext
 from pyrunir.kr import GroundTaskContext, LiftedTaskContext
-from pyrunir.kr.description_logic import semantics
 from pyrunir.kr import features, policy
 
 TaskContext: TypeAlias = GroundTaskContext | LiftedTaskContext
@@ -20,9 +19,7 @@ EvaluationEnvironment: TypeAlias = policy.GroundEvaluationEnvironment | policy.L
 ExecutionStep: TypeAlias = policy.GroundProgramExecutionStep | policy.LiftedProgramExecutionStep
 Outcome: TypeAlias = ExecutionStep | policy.Choice
 PlanningState: TypeAlias = ground.StateBuilderView | lifted.StateBuilderView
-StateContext: TypeAlias = features.GroundStateContext | features.LiftedStateContext
-ModuleStateContext: TypeAlias = policy.GroundModuleStateContext | policy.LiftedModuleStateContext
-DescriptionLogicStateContext: TypeAlias = semantics.GroundStateEvaluationContext | semantics.LiftedStateEvaluationContext
+Context: TypeAlias = features.GroundContext | features.LiftedContext
 
 
 def initial_node(task_context: TaskContext) -> ground.OwnedNodeBuilderView | lifted.OwnedNodeBuilderView:
@@ -56,7 +53,7 @@ def initial_program_state(expander: Expander, state: PlanningState) -> ProgramSt
     return expander.initial_state(state)
 
 
-def make_state_context(task_context: TaskContext, environment: EvaluationEnvironment, state: ProgramState) -> ModuleStateContext:
+def make_state_context(task_context: TaskContext, environment: EvaluationEnvironment, state: ProgramState) -> Context:
     """Return the evaluation context of `state` of `task_context` in `environment`."""
     if isinstance(environment, policy.GroundEvaluationEnvironment):
         assert isinstance(task_context, GroundTaskContext)

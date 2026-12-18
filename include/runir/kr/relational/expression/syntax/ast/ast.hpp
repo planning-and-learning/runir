@@ -35,8 +35,7 @@ struct QueryAtomicGoal : boost::spirit::x3::position_tagged
     Columns columns;
 };
 
-/// q_input: an expression of any category read into columns; a feature name parses as a relation expression and
-/// resolves to its feature, whatever its category.
+/// q_input: an expression of any category read into columns.
 struct InputOperand :
     PositionedVariant<runir::kr::features::ast::RelationOperand, runir::kr::features::ast::BooleanOperand, runir::kr::features::ast::NumericalOperand>
 {

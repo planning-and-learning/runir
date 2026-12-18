@@ -21,12 +21,4 @@
 #include <vector>
 #include <yggdrasil/formalism/free_relations.hpp>
 
-namespace runir::kr::description_logic::semantics
-{
-
-class DenotationCaches;
-class EvaluationStorage;
-
-}
-
 #endif

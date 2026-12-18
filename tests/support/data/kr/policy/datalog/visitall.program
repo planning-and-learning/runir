@@ -15,8 +15,10 @@
       (:rule (nearest (min ?w)) (dist ?x ?w) (unvisited ?x)))
     (:features
       (:relation (:symbol places) (:head cell))
-      (:numerical (:symbol remaining) (:head remaining-count))
-      (:numerical (:symbol distance) (:head nearest)))
+      (:relation (:symbol remaining_rows) (:head remaining-count))
+      (:numerical (:symbol remaining) (:expression (n_min x1 (:relation remaining_rows))))
+      (:relation (:symbol distance_rows) (:head nearest))
+      (:numerical (:symbol distance) (:expression (n_min x1 (:relation distance_rows)))))
     (:rules
       (:rule
         (:symbol visit)

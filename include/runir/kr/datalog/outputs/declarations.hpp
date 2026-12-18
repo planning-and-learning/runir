@@ -21,10 +21,8 @@ struct Program
     using storage = urd::interned;
 };
 
-/// A Datalog feature of Category: a head of a program. A set of object tuples is the head's rows (of any arity), a
-/// Boolean whether its nullary head has its row, a numerical the least value of its unary head (infinity if none).
-/// The categories its features produce: a head of any arity, a nullary head's truth, a unary head's least value.
-using Categories = runir::kr::features::FeatureCategories;
+/// A Datalog feature: a head of a program, its rows (of any arity).
+using Categories = boost::mp11::mp_list<runir::kr::features::RelationTag>;
 
 /// Whether Category is one its features produce.
 template<typename Category>
@@ -39,11 +37,6 @@ struct ConcreteFeature
 
 /// The records Datalog features refer to: their programs.
 using RecordTypes = boost::mp11::mp_list<Program>;
-
-/// The evaluation of Datalog features over states (features::ModuleEvaluation's for Datalog).
-template<typename Kind, typename Mode>
-class Evaluation;
-
 }  // namespace runir::kr::datalog::outputs
 
 #endif

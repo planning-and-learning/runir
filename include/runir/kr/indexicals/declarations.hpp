@@ -33,17 +33,17 @@ struct Register
 };
 
 /**
- * The surface syntax of registers and call arguments: (register r) and (argument x), x of any category.
+ * The surface syntax of registers and call arguments: (:register r) and (:argument x), x of any category.
  */
 
 struct RegisterSyntaxTag
 {
-    static constexpr auto keyword = "register";
+    static constexpr auto keyword = ":register";
 };
 
 struct ArgumentSyntaxTag
 {
-    static constexpr auto keyword = "argument";
+    static constexpr auto keyword = ":argument";
 };
 
 /// The registers and call arguments of every category: the kinds of its repository.

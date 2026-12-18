@@ -5,6 +5,7 @@
 
 #include "runir/kr/arithmetic/outputs/syntax/feature_view.hpp"
 #include "runir/kr/features/syntax/formatter.hpp"
+#include "runir/kr/features/syntax/repository_impl.hpp"
 #include "runir/kr/features/syntax/repository_instantiations.hpp"
 #include "runir/kr/propositional/outputs/syntax/feature_view.hpp"
 #include "runir/kr/description_logic/declarations_instantiations.hpp"
@@ -29,9 +30,9 @@
 #include <yggdrasil/formalism/symbol_context_impl.hpp>
 #include <yggdrasil/formalism/symbol_context_instantiations.hpp>
 
-YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::features::Repository, 18)
-YGG_FORMALISM_BUILDER(, runir::kr::features::Builder, 18)
-YGG_FORMALISM_INTERNING(, runir::kr::features::Builder, 0, 18)
-YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::features::Builder, 0, 18)
+YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::features::Repository, 15)
+YGG_FORMALISM_BUILDER(, runir::kr::features::Builder, 15)
+YGG_FORMALISM_INTERNING(, runir::kr::features::Builder, 0, 15)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::features::Builder, 0, 15)
 
-URD_OUT_OF_LINE(runir::kr::features::Repository, 18)
+URD_OUT_OF_LINE(runir::kr::features::Repository, 15)

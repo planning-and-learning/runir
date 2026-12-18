@@ -33,6 +33,7 @@ from relation_utils import intern, rename, values
 
 from pyrunir.datasets import GroundTaskSearchContext, LiftedTaskSearchContext
 from pyrunir.kr import ArityMismatchError, DomainContext, GroundTaskContext, LiftedTaskContext, UndefinedSymbolError
+from pyrunir.kr.features import evaluate
 from pyrunir.kr import features
 from pyrunir.kr import policy
 from pyrunir.kr.relational import outputs
@@ -297,13 +298,13 @@ def test_query_relation_preserves_rows_column_order_nullary_truth_and_lifetimes(
     features = {feature.symbol(): feature for feature in program.entry_mod().relation_features()}
 
     state_context = make_state_context(task_context, environment, state)
-    relation = policy.evaluate(features["selected"], state_context)
+    relation = evaluate(features["selected"], state_context)
     assert isinstance(relation, formalism.RelationSchemaBuilderView)
     assert len(relation.rows()) == 2
     assert relation.arity() == 2
     assert len(relation.columns()) == 2
-    assert relation == policy.evaluate(features["selected"], state_context)
-    assert len({relation, policy.evaluate(features["selected"], state_context)}) == 1
+    assert relation == evaluate(features["selected"], state_context)
+    assert len({relation, evaluate(features["selected"], state_context)}) == 1
     assert all(isinstance(row, formalism.RowSchemaBuilderView) and len(row.values()) == 2 for row in relation.rows())
     rows = {_ints(values(row)) for row in relation.rows()}
     assert all(isinstance(task_context.object(value), Object) for row in rows for value in row)
@@ -316,15 +317,15 @@ def test_query_relation_preserves_rows_column_order_nullary_truth_and_lifetimes(
         relation.row(len(relation.rows()))
     with pytest.raises(IndexError):
         relation.row(0).get(relation.arity())
-    assert {values(row) for row in policy.evaluate(features["reversed"], state_context).rows()} == {
+    assert {values(row) for row in evaluate(features["reversed"], state_context).rows()} == {
         (target, source) for source, target in rows
     }
-    truth = policy.evaluate(features["truth"], state_context)
-    empty = policy.evaluate(features["empty"], state_context)
+    truth = evaluate(features["truth"], state_context)
+    empty = evaluate(features["empty"], state_context)
     assert truth.arity() == empty.arity() == 0
     assert [values(row) for row in truth.rows()] == [()]
     assert not empty.rows()
-    assert {values(row) for row in policy.evaluate(features["selected"], state_context).rows()} == rows
+    assert {values(row) for row in evaluate(features["selected"], state_context).rows()} == rows
     assert {values(row) for row in relation.rows()} == rows
 
     steps = collect_steps(expander, state)
@@ -342,9 +343,8 @@ def test_query_relation_preserves_rows_column_order_nullary_truth_and_lifetimes(
     good_step = next(step for step in steps if _action(step).resolve_objects()[1].name() == "good")
     del relation, truth, empty
     state = good_step.target
-    environment.reset_source()
     state_context = make_state_context(task_context, environment, state)
-    relation = policy.evaluate(features["selected"], state_context)
+    relation = evaluate(features["selected"], state_context)
     assert len(relation.rows()) == 1
     new_rows = {values(row) for row in relation.rows()}
     row = relation.row(0)
@@ -375,7 +375,7 @@ def _retained(
     task_context, program, _expander, state, environment = _runtime(kind)
     repository = task_context.value_repository
     feature = program.entry_mod().relation_features()[0]
-    relation = intern(repository, policy.evaluate(feature, make_state_context(task_context, environment, state)))[0]
+    relation = intern(repository, evaluate(feature, make_state_context(task_context, environment, state)))[0]
     expected = values(relation.row(0))
     return project(relation, repository), expected
 
@@ -477,8 +477,8 @@ def test_static_query_role_closure_query_composition(kind: str) -> None:
     features = {feature.symbol(): feature for feature in program.entry_mod().relation_features()}
 
     state_context = make_state_context(task_context, environment, state)
-    edges = {values(row) for row in policy.evaluate(features["edges"], state_context).rows()}
-    rows = {values(row) for row in policy.evaluate(features["selected"], state_context).rows()}
+    edges = {values(row) for row in evaluate(features["edges"], state_context).rows()}
+    rows = {values(row) for row in evaluate(features["selected"], state_context).rows()}
     assert len(edges) == 3
     assert len(rows) == 4
     assert rows == edges | {(source, target) for source, middle in edges for other, target in edges if middle == other}
@@ -488,9 +488,8 @@ def test_static_query_role_closure_query_composition(kind: str) -> None:
     step = _apply(expander, state, rule, successor)
     assert step is not None
     state = step.target
-    environment.reset_source()
     state_context = make_state_context(task_context, environment, state)
-    assert {values(row) for row in policy.evaluate(features["selected"], state_context).rows()} == rows
+    assert {values(row) for row in evaluate(features["selected"], state_context).rows()} == rows
 
 
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
@@ -505,11 +504,11 @@ def test_relation_features_follow_module_arguments_and_registers_in_the_same_sta
       (:module (:symbol child) (:arguments (:relation X 1)) (:registers (:relation selected 1))
         (:entry m0) (:memory m0 m1)
         (:features
-          (:relation (:symbol candidates) (:expression (argument X)))
-          (:relation (:symbol argument) (:expression (q_input (choice) (argument X))))
-          (:relation (:symbol register) (:expression (q_input (choice) (register selected))))
+          (:relation (:symbol candidates) (:expression (:argument X)))
+          (:relation (:symbol argument) (:expression (q_input (choice) (:argument X))))
+          (:relation (:symbol register) (:expression (q_input (choice) (:register selected))))
           (:relation (:symbol intersection) (:expression
-            (q_join (q_input (choice) (argument X)) (q_input (choice) (register selected))))))
+            (q_join (q_input (choice) (:argument X)) (q_input (choice) (:register selected))))))
         (:rules (:rule (:symbol bind) (:expression
           (:source-memory m0) (:target-memory m1)
           (:load (:conditions) (:relation candidates) (:register selected)))))))"""
@@ -527,12 +526,11 @@ def test_relation_features_follow_module_arguments_and_registers_in_the_same_sta
     snapshots: list[tuple[tuple[int, ...], ...]] = []
     for position in (0, 1, 0):
         state = choices[position]
-        environment.reset_source()
         state_context = make_state_context(task_context, environment, state)
-        assert {values(row) for row in policy.evaluate(features["argument"], state_context).rows()} == all_candidates
-        selected = policy.evaluate(features["register"], state_context)
+        assert {values(row) for row in evaluate(features["argument"], state_context).rows()} == all_candidates
+        selected = evaluate(features["register"], state_context)
         assert tuple(values(row) for row in selected.rows()) == expected[position]
-        intersection = policy.evaluate(features["intersection"], state_context)
+        intersection = evaluate(features["intersection"], state_context)
         assert tuple(values(row) for row in intersection.rows()) == expected[position]
         snapshots.append(tuple(_ints(values(row)) for row in selected.rows()))
         del selected, intersection

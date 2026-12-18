@@ -6,9 +6,7 @@
 
 #include "runir/kr/description_logic/syntax/datas.hpp"
 #include "runir/kr/description_logic/declarations.hpp"
-#include "runir/kr/description_logic/semantics/evaluation.hpp"
-#include "runir/kr/features/semantics/state_evaluation_context.hpp"
-#include "runir/kr/description_logic/semantics/state_evaluation_context.hpp"
+#include "runir/kr/features/semantics/context.hpp"
 #include "runir/kr/policy/syntax/condition_view.hpp"
 #include "runir/kr/policy/declarations.hpp"
 #include "runir/kr/features/semantics/evaluation.hpp"
@@ -28,8 +26,8 @@
 namespace runir::kr::policy
 {
 
-template<tyr::TaskKind Kind, runir::kr::features::FeatureTag FeatureTag, runir::kr::policy::ConditionObservationTag<FeatureTag> ObservationTag, typename C, runir::kr::features::StateEvaluationContextConcept<Kind> Context>
-bool is_compatible_with(urd::index_view<runir::kr::policy::ConcreteCondition<FeatureTag, ObservationTag>, C> condition, Context& context)
+template<tyr::TaskKind Kind, runir::kr::features::FeatureTag FeatureTag, runir::kr::policy::ConditionObservationTag<FeatureTag> ObservationTag, typename C>
+bool is_compatible_with(urd::index_view<runir::kr::policy::ConcreteCondition<FeatureTag, ObservationTag>, C> condition, const runir::kr::features::Context<Kind>& context)
 {
     const auto value = runir::kr::features::evaluate<Kind>(condition.feature(), context);
     if constexpr (std::same_as<FeatureTag, runir::kr::features::BooleanTag> && std::same_as<ObservationTag, runir::kr::policy::Positive>)
@@ -69,8 +67,8 @@ bool is_compatible_with(urd::index_view<runir::kr::policy::ConcreteEffect<Featur
 
 /// Whether a call rule's effects hold from the call to the return: `values` is the row of its effect features' values at
 /// the call (a column per effect, in effect order), `context` the caller's at the return.
-template<tyr::TaskKind Kind, typename C, typename Values, runir::kr::features::StateEvaluationContextConcept<Kind> Context>
-bool call_effects_hold(urd::index_view<runir::kr::policy::Rule<runir::kr::policy::CallTag>, C> rule, const Values& values, Context& context)
+template<tyr::TaskKind Kind, typename C, typename Values>
+bool call_effects_hold(urd::index_view<runir::kr::policy::Rule<runir::kr::policy::CallTag>, C> rule, const Values& values, const runir::kr::features::Context<Kind>& context)
 {
     auto column = std::size_t { 0 };
     for (const auto effect : rule.effects())
@@ -92,8 +90,8 @@ bool call_effects_hold(urd::index_view<runir::kr::policy::Rule<runir::kr::policy
 }
 
 /// Whether all conditions hold in a state: a condition reads the source state only.
-template<tyr::TaskKind Kind, std::ranges::input_range Range, runir::kr::features::StateEvaluationContextConcept<Kind> Context>
-bool all_conditions_hold(const Range& conditions, Context& context)
+template<tyr::TaskKind Kind, std::ranges::input_range Range>
+bool all_conditions_hold(const Range& conditions, const runir::kr::features::Context<Kind>& context)
 {
     for (const auto condition : conditions)
         if (!std::visit([&](auto concrete) { return runir::kr::policy::is_compatible_with<Kind>(concrete, context); }, condition))
@@ -118,8 +116,8 @@ namespace runir::kr::policy
 
 using runir::kr::policy::is_compatible_with;
 
-template<tyr::TaskKind Kind, RuleKind Tag, typename C, runir::kr::features::StateEvaluationContextConcept<Kind> Context>
-bool conditions_are_compatible(urd::index_view<Rule<Tag>, C> rule, Context& context)
+template<tyr::TaskKind Kind, RuleKind Tag, typename C>
+bool conditions_are_compatible(urd::index_view<Rule<Tag>, C> rule, const runir::kr::features::Context<Kind>& context)
 { return all_conditions_hold<Kind>(rule.conditions(), context); }
 
 template<tyr::TaskKind Kind, RuleKind RuleKindT, typename C, urd::ViewOf<ProgramState<Kind>> S>
@@ -138,7 +136,6 @@ template<tyr::TaskKind Kind,
 bool rule_is_applicable(urd::index_view<Rule<RuleKindT>, C> rule,
                         S state,
                         const PS& planning_state,
-                        runir::kr::TaskContext<Kind>& task_context,
                         EvaluationEnvironment<Kind, Mode>& environment)
 {
     if (!has_current_source<Kind>(rule, state))
@@ -147,7 +144,7 @@ bool rule_is_applicable(urd::index_view<Rule<RuleKindT>, C> rule,
     return urd::visit_view(state.module_state(),
                            [&](const auto& module_)
                            {
-                               auto state_context = environment.make_state_context(task_context, planning_state, module_.arguments(), module_.registers());
+                               auto state_context = environment.make_state_context(planning_state, module_.arguments(), module_.registers());
                                return conditions_are_compatible<Kind>(rule, state_context);
                            });
 }

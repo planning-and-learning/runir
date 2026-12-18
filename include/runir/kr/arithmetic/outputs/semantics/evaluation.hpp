@@ -11,9 +11,9 @@
 #include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/arithmetic/inputs/semantics/bind.hpp"
-#include "runir/kr/features/semantics/evaluation_state.hpp"
 #include "runir/kr/features/semantics/changes.hpp"
-#include "runir/kr/features/semantics/scalars.hpp"
+#include "runir/kr/features/semantics/units.hpp"
+#include "runir/kr/features/semantics/units.hpp"
 #include "runir/kr/features/semantics/values.hpp"
 #include "runir/kr/task_context.hpp"
 
@@ -27,11 +27,16 @@
 namespace runir::kr::arithmetic::outputs
 {
 
-/// The state of a kind of context of arithmetic features: their values, by concrete feature.
-using State = runir::kr::features::ScalarState<ConcreteFeature, runir::kr::features::BooleanTag, runir::kr::features::NumericalTag>;
+template<OutputCategory Category>
+using Key = urd::index_view<ConcreteFeature<Category>, runir::kr::features::Repository>;
 
-/// What arithmetic features read in a state.
-using Context = runir::kr::features::ScalarContext<State>;
+template<OutputCategory Category>
+using Unit = runir::kr::features::Unit<Category, Key<Category>>;
+
+using Units = runir::kr::features::Units<Categories, Key, Unit>;
+
+template<tyr::TaskKind Kind>
+using Context = runir::kr::features::UnitContext<Units, Kind>;
 
 /// The number an operand (a term of any record) denotes (defined below).
 template<typename Operand>
@@ -67,51 +72,32 @@ auto value_of(Expression expression, const runir::kr::features::InputValues& val
         return term_value(expression, values);
 }
 
-/// An arithmetic feature evaluated into the state, once: its expression over its inputs' values.
-template<tyr::TaskKind Kind, OutputCategory Category, typename C>
-const runir::kr::features::ScalarSlot<Category>& enter(urd::index_view<ConcreteFeature<Category>, C> feature, const Context& context)
+/// An arithmetic feature's unit is its own.
+template<OutputCategory Category>
+Key<Category> key(Key<Category> feature)
+{ return feature; }
+
+/// Static as its feature (is_static of its concrete feature).
+template<OutputCategory Category>
+bool is_static(const Unit<Category>& unit)
+{ return is_static(unit.key); }
+
+/// An arithmetic feature's value: its expression over its inputs' values.
+template<tyr::TaskKind Kind, OutputCategory Category>
+void initialize(Unit<Category>& unit, Context<Kind>& language_context)
 {
+    const auto& context = language_context.second;
     using Result = std::conditional_t<std::same_as<Category, runir::kr::features::BooleanTag>, bool, ygg::uint_t>;
-    return context.state().template enter<Category>(
-        feature.index(),
-        [&] { return std::visit([&](auto expression) { return static_cast<Result>(value_of(expression, context.inputs())); }, feature.expression()); });
+    unit.value = std::visit([&](auto expression) { return static_cast<Result>(value_of(expression, context.inputs())); }, unit.key.expression());
 }
 
-/// An arithmetic feature's value: interned.
-template<tyr::TaskKind Kind, OutputCategory Category, typename C>
-runir::kr::features::Value<Category> evaluate(urd::index_view<ConcreteFeature<Category>, C> feature, const Context& context)
-{ return enter<Kind>(feature, context).value; }
-
-/// Whether an arithmetic feature's value changed from the previous state, where that is known.
-template<tyr::TaskKind Kind, OutputCategory Category, typename C>
-std::optional<runir::kr::features::Change<Category>> change(urd::index_view<ConcreteFeature<Category>, C> feature, const Context& context)
-{ return runir::kr::features::change(enter<Kind>(feature, context)); }
-
-/// The evaluation of arithmetic features over states: per kind of context, each feature's value, evaluated when it is
-/// first read in a state.
-template<typename Kind, typename Mode>
-class Evaluation : public runir::kr::features::ScalarEvaluation<Kind, Mode, Context>
-{
-public:
-    using runir::kr::features::ScalarEvaluation<Kind, Mode, Context>::ScalarEvaluation;
-};
-
-
-/// Compiled once per task kind in src/kr/arithmetic/outputs/semantics/evaluation_instantiations.cpp (brokkr's template rules): the driver (features::evaluate)
-/// reaches them through declarations only.
-extern template runir::kr::features::Value<runir::kr::features::BooleanTag> evaluate<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context&);
-extern template std::optional<runir::kr::features::Change<runir::kr::features::BooleanTag>> change<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context&);
-extern template runir::kr::features::Value<runir::kr::features::NumericalTag> evaluate<tyr::GroundTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context&);
-extern template std::optional<runir::kr::features::Change<runir::kr::features::NumericalTag>> change<tyr::GroundTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context&);
-extern template class Evaluation<tyr::GroundTag, runir::kr::features::FullEvaluationTag>;
-extern template class Evaluation<tyr::GroundTag, runir::kr::features::DeltaEvaluationTag>;
-extern template runir::kr::features::Value<runir::kr::features::BooleanTag> evaluate<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context&);
-extern template std::optional<runir::kr::features::Change<runir::kr::features::BooleanTag>> change<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context&);
-extern template runir::kr::features::Value<runir::kr::features::NumericalTag> evaluate<tyr::LiftedTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context&);
-extern template std::optional<runir::kr::features::Change<runir::kr::features::NumericalTag>> change<tyr::LiftedTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context&);
-extern template class Evaluation<tyr::LiftedTag, runir::kr::features::FullEvaluationTag>;
-extern template class Evaluation<tyr::LiftedTag, runir::kr::features::DeltaEvaluationTag>;
-
 }  // namespace runir::kr::arithmetic::outputs
+
+/// Compiled once per task kind and category in src/kr/arithmetic/outputs/semantics/evaluation_instantiations.cpp (brokkr's
+/// template rules): the hub (features::read) reaches them through declarations only.
+extern template runir::kr::features::Read<runir::kr::features::BooleanTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::arithmetic::outputs::Units, urd::index_view<runir::kr::arithmetic::outputs::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>>(urd::index_view<runir::kr::arithmetic::outputs::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, runir::kr::features::UnitContext<runir::kr::arithmetic::outputs::Units, tyr::GroundTag>&);
+extern template runir::kr::features::Read<runir::kr::features::NumericalTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::NumericalTag, runir::kr::arithmetic::outputs::Units, urd::index_view<runir::kr::arithmetic::outputs::ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>>(urd::index_view<runir::kr::arithmetic::outputs::ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, runir::kr::features::UnitContext<runir::kr::arithmetic::outputs::Units, tyr::GroundTag>&);
+extern template runir::kr::features::Read<runir::kr::features::BooleanTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::arithmetic::outputs::Units, urd::index_view<runir::kr::arithmetic::outputs::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>>(urd::index_view<runir::kr::arithmetic::outputs::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, runir::kr::features::UnitContext<runir::kr::arithmetic::outputs::Units, tyr::LiftedTag>&);
+extern template runir::kr::features::Read<runir::kr::features::NumericalTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::NumericalTag, runir::kr::arithmetic::outputs::Units, urd::index_view<runir::kr::arithmetic::outputs::ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>>(urd::index_view<runir::kr::arithmetic::outputs::ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, runir::kr::features::UnitContext<runir::kr::arithmetic::outputs::Units, tyr::LiftedTag>&);
 
 #endif

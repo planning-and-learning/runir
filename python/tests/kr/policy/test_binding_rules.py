@@ -68,7 +68,7 @@ def test_binding_rules_parse_construct_and_serialize(
       (:registers (:relation selected {arity})) (:entry m0) (:memory m0 m1)
       (:features
         (:relation (:symbol candidates) (:expression ({expression})))
-        (:numerical (:symbol n) (:expression (n_count (register selected)))))
+        (:numerical (:symbol n) (:expression (n_count (:register selected)))))
       (:rules (:rule (:symbol bind) (:expression (:source-memory m0) (:target-memory m1)
         (:{kind} (:conditions) (:relation candidates)
           (:register selected) {effects})))))"""

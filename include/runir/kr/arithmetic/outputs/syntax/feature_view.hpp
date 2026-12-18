@@ -6,7 +6,8 @@
 
 #include "runir/kr/arithmetic/inputs/syntax/inputs.hpp"
 #include "runir/kr/arithmetic/outputs/syntax/feature_data.hpp"
-#include "runir/kr/arithmetic/syntax/view.hpp"
+#include "runir/kr/arithmetic/syntax/constant_view.hpp"
+#include "runir/kr/arithmetic/syntax/binary_operator_view.hpp"
 
 #include <concepts>
 #include <cstddef>
@@ -68,6 +69,11 @@ std::size_t expression_complexity(Expression expression)
     else
         return 1 + operand_complexity(expression.left_operand()) + operand_complexity(expression.right_operand());
 }
+
+/// Whether an arithmetic feature is static: its expression's (stored on it).
+template<OutputCategory Category, typename C>
+bool is_static(urd::index_view<ConcreteFeature<Category>, C> feature)
+{ return std::visit([](auto expression) { return expression.is_static(); }, feature.expression()); }
 
 /// The syntactic complexity of an arithmetic feature: its expression's.
 template<OutputCategory Category, typename C>

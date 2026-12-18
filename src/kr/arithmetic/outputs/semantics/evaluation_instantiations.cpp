@@ -1,25 +1,12 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-// The evaluation of the arithmetic features, instantiated once per task kind and mode (the extern lists in
+// The evaluation of the arithmetic features, instantiated once per task kind and category (the extern lists in
 // runir/kr/arithmetic/outputs/semantics/evaluation.hpp).
 
 #include "runir/kr/arithmetic/outputs/semantics/evaluation.hpp"
 
-namespace runir::kr::arithmetic::outputs
-{
-
-template runir::kr::features::Value<runir::kr::features::BooleanTag> evaluate<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context&);
-template std::optional<runir::kr::features::Change<runir::kr::features::BooleanTag>> change<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context&);
-template runir::kr::features::Value<runir::kr::features::NumericalTag> evaluate<tyr::GroundTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context&);
-template std::optional<runir::kr::features::Change<runir::kr::features::NumericalTag>> change<tyr::GroundTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context&);
-template class Evaluation<tyr::GroundTag, runir::kr::features::FullEvaluationTag>;
-template class Evaluation<tyr::GroundTag, runir::kr::features::DeltaEvaluationTag>;
-template runir::kr::features::Value<runir::kr::features::BooleanTag> evaluate<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context&);
-template std::optional<runir::kr::features::Change<runir::kr::features::BooleanTag>> change<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context&);
-template runir::kr::features::Value<runir::kr::features::NumericalTag> evaluate<tyr::LiftedTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context&);
-template std::optional<runir::kr::features::Change<runir::kr::features::NumericalTag>> change<tyr::LiftedTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context&);
-template class Evaluation<tyr::LiftedTag, runir::kr::features::FullEvaluationTag>;
-template class Evaluation<tyr::LiftedTag, runir::kr::features::DeltaEvaluationTag>;
-
-}  // namespace runir::kr::arithmetic::outputs
+template runir::kr::features::Read<runir::kr::features::BooleanTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::arithmetic::outputs::Units, urd::index_view<runir::kr::arithmetic::outputs::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>>(urd::index_view<runir::kr::arithmetic::outputs::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, runir::kr::features::UnitContext<runir::kr::arithmetic::outputs::Units, tyr::GroundTag>&);
+template runir::kr::features::Read<runir::kr::features::NumericalTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::NumericalTag, runir::kr::arithmetic::outputs::Units, urd::index_view<runir::kr::arithmetic::outputs::ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>>(urd::index_view<runir::kr::arithmetic::outputs::ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, runir::kr::features::UnitContext<runir::kr::arithmetic::outputs::Units, tyr::GroundTag>&);
+template runir::kr::features::Read<runir::kr::features::BooleanTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::arithmetic::outputs::Units, urd::index_view<runir::kr::arithmetic::outputs::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>>(urd::index_view<runir::kr::arithmetic::outputs::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, runir::kr::features::UnitContext<runir::kr::arithmetic::outputs::Units, tyr::LiftedTag>&);
+template runir::kr::features::Read<runir::kr::features::NumericalTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::NumericalTag, runir::kr::arithmetic::outputs::Units, urd::index_view<runir::kr::arithmetic::outputs::ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>>(urd::index_view<runir::kr::arithmetic::outputs::ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, runir::kr::features::UnitContext<runir::kr::arithmetic::outputs::Units, tyr::LiftedTag>&);

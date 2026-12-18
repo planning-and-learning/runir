@@ -33,10 +33,19 @@ struct data<runir::kr::features::Feature<FeatureTag>>
     runir::kr::features::FeatureVariant<FeatureTag> variant;
     /// The name a policy refers to it by; empty for an anonymous feature (one an expression binds to an input).
     urd::flat_string symbol;
+    /// Whether its value is the same in every state of a task: its language's expression is, its inputs as their bound
+    /// features (docs/evaluation/full-and-delta.rst).
+    bool is_static = false;
 
     data() = default;
 
-    data(runir::kr::features::FeatureVariant<FeatureTag> variant_, urd::flat_string symbol_) : index(), variant(std::move(variant_)), symbol(std::move(symbol_)) {}
+    data(runir::kr::features::FeatureVariant<FeatureTag> variant_, urd::flat_string symbol_, bool is_static_) :
+        index(),
+        variant(std::move(variant_)),
+        symbol(std::move(symbol_)),
+        is_static(is_static_)
+    {
+    }
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -44,7 +53,11 @@ struct data<runir::kr::features::Feature<FeatureTag>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"variant", &data::variant>, urd::field<"symbol", &data::symbol>> {}; }
+    static constexpr auto fields() noexcept
+    { return urd::Fields<urd::field<"variant", &data::variant>, urd::field<"symbol", &data::symbol>, urd::field<"is_static", &data::is_static>> {}; }
+
+    // is_static is derived from the variant before the record is interned (prepare_for_insert): stored, not identifying.
+    static constexpr auto identifying_members() noexcept { return urd::Members<&data::variant, &data::symbol> {}; }
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 

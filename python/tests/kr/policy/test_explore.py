@@ -32,12 +32,12 @@ PROGRAM = f"""(:program (:entry carry) (:module (:symbol carry) (:arguments) (:r
   (:features
     (:relation (:symbol any) (:expression (c_top)))
     (:relation (:symbol located) (:expression (c_some (r_atomic_state "at") (c_top))))
-    (:relation (:symbol selected_ball) (:expression (register selected)))
+    (:relation (:symbol selected_ball) (:expression (:register selected)))
     (:relation (:symbol free_gripper) (:expression (c_atomic_state "free")))
     (:relation (:symbol here) (:expression (c_atomic_state "at-robby")))
     (:relation (:symbol there) (:expression (c_and (c_atomic_state "room") (c_not (c_atomic_state "at-robby")))))
     (:boolean (:symbol selected_has_goal)
-      (:expression (b_nonempty (c_and (register selected) (c_some (r_atomic_goal "at" true) (c_top))))))
+      (:expression (b_nonempty (c_and (:register selected) (c_some (r_atomic_goal "at" true) (c_top))))))
     (:numerical (:symbol num_located) (:expression (n_count (c_some (r_atomic_state "at") (c_top))))))
   (:rules
     (:rule (:symbol choose_ball) (:expression (:source-memory choose) (:target-memory pick)
@@ -107,7 +107,7 @@ def test_contrast_ranks_the_feature_that_orders_success_above_failure(session: S
     assert best.consistent
     assert best.higher == 1
     expression = session.feature(
-        '(b_nonempty (c_and (register selected) (c_some (r_atomic_goal "at" true) (c_top))))'
+        '(b_nonempty (c_and (:register selected) (c_some (r_atomic_goal "at" true) (c_top))))'
     )
     assert expression.category == "boolean"
     # A concept counts as membership of the binding at the Choose source.
@@ -159,10 +159,10 @@ def test_search_from_a_start_state_continues_from_a_proof_graph_vertex(
 def test_standalone_expressions_reference_registers_by_name(gripper_parser: Parser) -> None:
     domain, program = _carry_program(gripper_parser)
     module = program.entry_mod()
-    concept = description_logic.outputs.parse_concept("(register selected)", gripper_parser.domain(), module, domain.policy_repository)
+    concept = description_logic.outputs.parse_concept("(:register selected)", gripper_parser.domain(), module, domain.policy_repository)
     assert "selected" in str(concept)
     with pytest.raises(UndefinedSymbolError, match="missing"):
-        description_logic.outputs.parse_concept("(register missing)", gripper_parser.domain(), module, domain.policy_repository)
+        description_logic.outputs.parse_concept("(:register missing)", gripper_parser.domain(), module, domain.policy_repository)
 
 
 def test_validate_executes_and_proves_every_task(session: Session) -> None:
@@ -301,7 +301,7 @@ def test_server_releases_the_session_on_memory_errors(session: Session, monkeypa
 
 
 def test_numerical_comparisons_are_boolean_features(session: Session) -> None:
-    assert session.feature('(n_gt (n_count (c_atomic_state "ball")) (n_const 2))').category == "boolean"
+    assert session.feature('(b_gt (n_count (c_atomic_state "ball")) (n_const 2))').category == "boolean"
 
 
 def test_open_takes_a_program_when_the_workspace_program_does_not_parse(

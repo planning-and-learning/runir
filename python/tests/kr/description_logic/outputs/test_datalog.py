@@ -14,10 +14,10 @@ MODULE = """
     (:rule (placed ?b) (goal at ?b ?r) (at ?b ?r)))
   (:features
     (:relation (:symbol held-set) (:head held))
-    (:numerical (:symbol holding) (:expression (n_count held-set)))
-    (:numerical (:symbol todo) (:expression (n_sub (n_count (q_atomic_goal "at" true (b r))) done)))
+    (:numerical (:symbol holding) (:expression (n_count (:relation held-set))))
+    (:numerical (:symbol todo) (:expression (n_sub (n_count (q_atomic_goal "at" true (b r))) (:numerical done))))
     (:relation (:symbol placed-set) (:head placed))
-    (:numerical (:symbol done) (:expression (n_count placed-set))))
+    (:numerical (:symbol done) (:expression (n_count (:relation placed-set)))))
   (:rules))
 """
 
@@ -33,8 +33,8 @@ def test_heads_are_read_by_features(gripper_planning_domain: PlanningDomain) -> 
     assert any("(:head held)" in head for head in heads)
     assert any("(:head placed)" in head for head in heads)
     expressions = [str(feature) for feature in module.numerical_features()]
-    assert any("(n_count held-set)" in expression for expression in expressions)
-    assert any("(n_count placed-set)" in expression for expression in expressions)
+    assert any("(n_count (:relation held-set))" in expression for expression in expressions)
+    assert any("(n_count (:relation placed-set))" in expression for expression in expressions)
 
 
 def test_unknown_relation_is_rejected(gripper_planning_domain: PlanningDomain) -> None:

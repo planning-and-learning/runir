@@ -137,8 +137,6 @@ public:
                     empty->columns = columns(expression::schema_of(expressions().view(input)).size());
                     input = query(*empty);
                 }
-                if (expressions().view(input).is_static())
-                    data->static_slots.push_back(slot);
                 auto bound = std::make_unique<urd::data<runir::kr::datalog::inputs::Input>>();
                 bound->feature = runir::kr::features::InputIdentifier<runir::kr::features::RelationTag>(
                     relational::intern_feature(expressions().view(input), "", repository, builder).index().value);
@@ -293,7 +291,7 @@ private:
             const auto reads_heads = [&]<typename FeatureTag>(urd::index<runir::kr::features::Feature<FeatureTag>> feature)
             {
                 return std::visit([]<typename Concrete>(Concrete)
-                                  { return std::same_as<typename Concrete::value_type, runir::kr::datalog::outputs::ConcreteFeature<FeatureTag>>; },
+                                  { return std::same_as<typename Concrete::value_type, runir::kr::datalog::outputs::ConcreteFeature<runir::kr::features::RelationTag>>; },
                                   repository.view(feature).variant());
             };
             // An input bound to the feature: a relation in as many columns as its arity, a Boolean in none, a number
@@ -511,8 +509,7 @@ std::optional<HeadReference> DatalogSection::head(const runir::kr::features::ast
     return HeadReference { program->second, m_heads.at(name.text) };
 }
 
-/// A feature that reads a head of the section, named `symbol`: a set of object tuples of the head's
-/// arity, a Boolean over a nullary head, or a numerical over a unary one (its least value).
+/// A feature that reads a head of the section, named `symbol`: its rows, of the head's arity.
 template<runir::kr::features::FeatureTag Category>
 runir::kr::features::FeatureReference build_feature(const runir::kr::policy::ast::HeadFeature<Category>& feature,
                                                     const runir::kr::features::ast::Identifier& symbol,
@@ -524,15 +521,6 @@ runir::kr::features::FeatureReference build_feature(const runir::kr::policy::ast
     const auto head = section.head(feature.head);
     if (!head)
         diagnostics.throw_at(feature.head, runir::kr::UndefinedSymbolError("Datalog head", feature.head.text));
-    const auto arity = repository.view(head->relation).arity();
-    if constexpr (!std::same_as<Category, runir::kr::features::RelationTag>)
-    {
-        const auto expected = std::same_as<Category, runir::kr::features::BooleanTag> ? std::size_t { 0 } : std::size_t { 1 };
-        if (arity != expected)
-            diagnostics.throw_at(feature.head,
-                                 runir::kr::InvalidExpressionError("Datalog head " + feature.head.text + ": a " + Category::keyword + " feature reads a head of arity "
-                                                                   + std::to_string(expected) + ", not " + std::to_string(arity) + "."));
-    }
     auto concrete = runir::kr::features::checkout<runir::kr::datalog::outputs::ConcreteFeature<Category>>(builder);
     urd::assign(concrete->program, repository.view(head->program));
     concrete->relation = head->relation.value;
@@ -540,18 +528,6 @@ runir::kr::features::FeatureReference build_feature(const runir::kr::policy::ast
 }
 
 template runir::kr::features::FeatureReference build_feature(const runir::kr::policy::ast::HeadFeature<runir::kr::features::RelationTag>&,
-                                                             const runir::kr::features::ast::Identifier&,
-                                                             const DatalogSection&,
-                                                             runir::kr::features::Repository&,
-                                                             runir::kr::features::Builder&,
-                                                             const ygg::diagnostics::DiagnosticContext&);
-template runir::kr::features::FeatureReference build_feature(const runir::kr::policy::ast::HeadFeature<runir::kr::features::BooleanTag>&,
-                                                             const runir::kr::features::ast::Identifier&,
-                                                             const DatalogSection&,
-                                                             runir::kr::features::Repository&,
-                                                             runir::kr::features::Builder&,
-                                                             const ygg::diagnostics::DiagnosticContext&);
-template runir::kr::features::FeatureReference build_feature(const runir::kr::policy::ast::HeadFeature<runir::kr::features::NumericalTag>&,
                                                              const runir::kr::features::ast::Identifier&,
                                                              const DatalogSection&,
                                                              runir::kr::features::Repository&,

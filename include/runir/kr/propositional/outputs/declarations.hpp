@@ -31,11 +31,6 @@ struct ConcreteFeature
 /// The records propositional features refer to besides themselves, in the hub: none (their expressions are the
 /// propositional repository's).
 using RecordTypes = boost::mp11::mp_list<>;
-
-/// The evaluation of propositional features over states (features::ModuleEvaluation's for propositional logic).
-template<typename Kind, typename Mode>
-class Evaluation;
-
 }  // namespace runir::kr::propositional::outputs
 
 #endif

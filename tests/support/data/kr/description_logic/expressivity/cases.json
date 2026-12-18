@@ -213,13 +213,13 @@
     {
       "name": "b_atomic_state",
       "category": "boolean",
-      "dl": "(b_atomic_state \"flag\" true)",
+      "dl": "(b_atomic_state \"flag\")",
       "datalog": "(:rule (r) (flag))"
     },
     {
       "name": "b_atomic_state negative",
       "category": "boolean",
-      "dl": "(b_atomic_state \"flag\" false)",
+      "dl": "(b_not (b_atomic_state \"flag\"))",
       "datalog": "(:rule (r) (not (flag)))"
     },
     {
@@ -307,39 +307,39 @@
       "datalog": "(:rule (ba) (p ?x)) (:rule (bb) (q ?x)) (:rule (r) (ba)) (:rule (r) (not (bb)))"
     },
     {
-      "name": "n_eq",
+      "name": "b_eq",
       "category": "boolean",
-      "dl": "(n_eq (n_count (c_atomic_state \"p\")) (n_count (c_atomic_state \"q\")))",
+      "dl": "(b_eq (n_count (c_atomic_state \"p\")) (n_count (c_atomic_state \"q\")))",
       "datalog": "(:rule (na ?n) (count ?n ((p ?x)))) (:rule (nb ?n) (count ?n ((q ?x)))) (:rule (r) (na ?x) (nb ?y) (= ?x ?y))"
     },
     {
-      "name": "n_neq",
+      "name": "b_neq",
       "category": "boolean",
-      "dl": "(n_neq (n_count (c_atomic_state \"p\")) (n_count (c_atomic_state \"q\")))",
+      "dl": "(b_neq (n_count (c_atomic_state \"p\")) (n_count (c_atomic_state \"q\")))",
       "datalog": "(:rule (na ?n) (count ?n ((p ?x)))) (:rule (nb ?n) (count ?n ((q ?x)))) (:rule (r) (na ?x) (nb ?y) (!= ?x ?y))"
     },
     {
-      "name": "n_lt",
+      "name": "b_lt",
       "category": "boolean",
-      "dl": "(n_lt (n_count (c_atomic_state \"p\")) (n_count (c_atomic_state \"q\")))",
+      "dl": "(b_lt (n_count (c_atomic_state \"p\")) (n_count (c_atomic_state \"q\")))",
       "datalog": "(:rule (na ?n) (count ?n ((p ?x)))) (:rule (nb ?n) (count ?n ((q ?x)))) (:rule (r) (na ?x) (nb ?y) (< ?x ?y))"
     },
     {
-      "name": "n_le",
+      "name": "b_le",
       "category": "boolean",
-      "dl": "(n_le (n_count (c_atomic_state \"p\")) (n_count (c_atomic_state \"q\")))",
+      "dl": "(b_le (n_count (c_atomic_state \"p\")) (n_count (c_atomic_state \"q\")))",
       "datalog": "(:rule (na ?n) (count ?n ((p ?x)))) (:rule (nb ?n) (count ?n ((q ?x)))) (:rule (r) (na ?x) (nb ?y) (<= ?x ?y))"
     },
     {
-      "name": "n_gt",
+      "name": "b_gt",
       "category": "boolean",
-      "dl": "(n_gt (n_count (c_atomic_state \"p\")) (n_count (c_atomic_state \"q\")))",
+      "dl": "(b_gt (n_count (c_atomic_state \"p\")) (n_count (c_atomic_state \"q\")))",
       "datalog": "(:rule (na ?n) (count ?n ((p ?x)))) (:rule (nb ?n) (count ?n ((q ?x)))) (:rule (r) (na ?x) (nb ?y) (> ?x ?y))"
     },
     {
-      "name": "n_ge",
+      "name": "b_ge",
       "category": "boolean",
-      "dl": "(n_ge (n_count (c_atomic_state \"p\")) (n_count (c_atomic_state \"q\")))",
+      "dl": "(b_ge (n_count (c_atomic_state \"p\")) (n_count (c_atomic_state \"q\")))",
       "datalog": "(:rule (na ?n) (count ?n ((p ?x)))) (:rule (nb ?n) (count ?n ((q ?x)))) (:rule (r) (na ?x) (nb ?y) (>= ?x ?y))"
     },
     {

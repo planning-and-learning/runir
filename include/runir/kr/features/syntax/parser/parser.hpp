@@ -48,6 +48,7 @@ struct QuotedObjectNameClass
 {
 };
 
+template<FeatureTag Category>
 struct FeatureNameClass : boost::spirit::x3::annotate_on_success
 {
 };
@@ -72,7 +73,9 @@ using object_name_type = boost::spirit::x3::rule<ObjectNameClass, ast::Identifie
 /// A predicate or object name in double quotes.
 using quoted_predicate_name_type = boost::spirit::x3::rule<QuotedPredicateNameClass, ast::Identifier>;
 using quoted_object_name_type = boost::spirit::x3::rule<QuotedObjectNameClass, ast::Identifier>;
-using feature_name_type = boost::spirit::x3::rule<FeatureNameClass, ast::FeatureName>;
+/// A reference to a named feature of Category: (:relation X), (:boolean X), (:numerical X).
+template<FeatureTag Category>
+using feature_name_type = boost::spirit::x3::rule<FeatureNameClass<Category>, ast::FeatureName>;
 using numeric_reference_type = boost::spirit::x3::rule<NumericReferenceClass, ast::NumericReference>;
 
 template<FeatureTag Category>
@@ -91,7 +94,9 @@ BOOST_SPIRIT_DECLARE(predicate_name_type)
 BOOST_SPIRIT_DECLARE(object_name_type)
 BOOST_SPIRIT_DECLARE(quoted_predicate_name_type)
 BOOST_SPIRIT_DECLARE(quoted_object_name_type)
-BOOST_SPIRIT_DECLARE(feature_name_type)
+BOOST_SPIRIT_DECLARE(feature_name_type<RelationTag>)
+BOOST_SPIRIT_DECLARE(feature_name_type<runir::kr::features::BooleanTag>)
+BOOST_SPIRIT_DECLARE(feature_name_type<runir::kr::features::NumericalTag>)
 BOOST_SPIRIT_DECLARE(numeric_reference_type)
 BOOST_SPIRIT_DECLARE(relation_expression_type)
 BOOST_SPIRIT_DECLARE(boolean_expression_type)
@@ -107,7 +112,8 @@ inline constexpr predicate_name_type predicate_name = "predicate name";
 inline constexpr object_name_type object_name = "object name";
 inline constexpr quoted_predicate_name_type predicate_name_string = "quoted predicate name";
 inline constexpr quoted_object_name_type object_name_string = "quoted object name";
-inline constexpr feature_name_type feature_name = "feature name";
+template<FeatureTag Category>
+inline constexpr feature_name_type<Category> feature_name = "feature name";
 inline constexpr numeric_reference_type numeric_reference = "numeric_reference";
 inline constexpr relation_expression_type relation_expression = "relation expression";
 inline constexpr boolean_expression_type boolean_expression = "boolean expression";

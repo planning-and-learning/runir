@@ -5,7 +5,7 @@
 #define RUNIR_KR_RELATIONAL_OUTPUTS_OPTIMIZATION_OPTIMIZATION_HPP_
 
 #include "runir/kr/features/semantics/evaluation.hpp"
-#include "runir/kr/features/semantics/state_evaluation_context.hpp"
+#include "runir/kr/features/semantics/context.hpp"
 #include "runir/kr/policy/optimization/optimization.hpp"
 #include "runir/kr/relational/outputs/semantics/evaluation.hpp"
 #include "runir/kr/relational/outputs/syntax/feature_view.hpp"
@@ -64,7 +64,7 @@ private:
 };
 
 /// Measures the leaves of a policy record's queries one sample state at a time: a leaf is evaluated in a state's feature
-/// context (features::StateContext), an atomic leaf from its state, an input from the feature bound to it.
+/// context (features::Context), an atomic leaf from its state, an input from the feature bound to it.
 class QueryStatisticsSampler
 {
 public:
@@ -74,12 +74,15 @@ public:
     {
     }
 
-    /// Evaluates every leaf in the state of `context` and adds the sample.
-    template<tyr::TaskKind Kind, runir::kr::features::StateEvaluationContextConcept<Kind> Context>
-    void add(Context& context)
+    /// Evaluates every leaf in the state of `context` (in its evaluator's relational units) and adds the sample.
+    template<tyr::TaskKind Kind>
+    void add(const runir::kr::features::Context<Kind>& context)
     {
-        auto& language_context = context.template language_context<runir::kr::features::language_position<ConcreteFeature<runir::kr::features::RelationTag>>>();
-        m_sampler.add(language_context.objects(),
+        constexpr auto position = runir::kr::features::language_position<ConcreteFeature<runir::kr::features::RelationTag>>;
+        context.enter();
+        auto language_context = std::visit([&](auto* evaluator) { return runir::kr::features::UnitContext<Units, Kind> { evaluator->template units<position>(), context }; },
+                                           context.evaluator());
+        m_sampler.add(static_cast<std::size_t>(context.state().context().task()->task().num_objects()),
                       [&](runir::kr::relational::expression::QueryView<> leaf, const auto& add)
                       {
                           std::visit(
@@ -88,15 +91,15 @@ public:
                                   if constexpr (runir::kr::relational::expression::QueryInputTag<Tag>)
                                   {
                                       const auto input = query.input();
-                                      if (!bound(input, language_context))
+                                      if (!bound(input, context))
                                       {
-                                          const auto feature = input.feature();
-                                          bind_input(input, runir::kr::features::evaluate<Kind>(feature, context), runir::kr::features::change<Kind>(feature, context), language_context);
+                                          auto bound_read = runir::kr::features::read<Kind>(input.feature(), context);
+                                          bind_input(input, std::move(bound_read.value), std::move(bound_read.change), context);
                                       }
                                   }
                               },
                               leaf.variant());
-                          add(language_context.leaf(leaf));
+                          add(runir::kr::features::read<runir::kr::features::RelationTag>(language_context, leaf).unit.result());
                       });
     }
 
@@ -133,9 +136,9 @@ QueryStatisticsSampler query_statistics_sampler(runir::kr::policy::RecordView<ru
 
 /// Leaf statistics of every query in a record of the features repository; contexts holds one state's feature context per sample state.
 /// Leaves empty in every sample are reported in warnings.
-template<tyr::TaskKind Kind, typename T, runir::kr::features::StateEvaluationContextConcept<Kind> Context>
+template<tyr::TaskKind Kind, typename T>
 runir::kr::relational::expression::QueryStatistics collect_query_statistics(runir::kr::policy::RecordView<runir::kr::features::Repository, T> object,
-                                                                            const urd::Store<urd::sequence<Context*>>& contexts,
+                                                                            const urd::Store<urd::sequence<const runir::kr::features::Context<Kind>*>>& contexts,
                                                                             ygg::diagnostics::Warnings& warnings)
 {
     auto sampler = query_statistics_sampler(object);

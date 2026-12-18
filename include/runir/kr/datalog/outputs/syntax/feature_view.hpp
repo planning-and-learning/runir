@@ -7,8 +7,13 @@
 #include "runir/kr/datalog/outputs/syntax/feature_data.hpp"
 #include "runir/kr/datalog/declarations.hpp"
 #include "runir/kr/datalog/inputs/syntax/input_view.hpp"
-#include "runir/kr/datalog/syntax/view.hpp"
+#include "runir/kr/datalog/syntax/relation_symbol_view.hpp"
+#include "runir/kr/datalog/syntax/atom_view.hpp"
+#include "runir/kr/datalog/syntax/aggregate_view.hpp"
+#include "runir/kr/datalog/syntax/rule_view.hpp"
+#include "runir/kr/datalog/syntax/program_view.hpp"
 
+#include <algorithm>
 #include <cstddef>
 #include <ranges>
 #include <stdexcept>
@@ -40,9 +45,6 @@ public:
                | std::views::transform([repository = &self().context().template get<runir::kr::datalog::Repository>()](ygg::uint_t input)
                                        { return repository->view(urd::index<runir::kr::datalog::inputs::Input>(input)); });
     }
-
-    /// The input slots whose rows are the same in every state.
-    auto static_slots() const noexcept { return self().template member<&urd::record_of<V>::static_slots>(); }
 
     /// The heads that features read, in the repository's Repository.
     auto outputs() const noexcept
@@ -102,6 +104,11 @@ void for_each_input(urd::index_view<ConcreteFeature<Category>, C> feature, Visit
     for (const auto input : feature.program().inputs())
         visit(input);
 }
+
+/// Whether a Datalog feature is static: its program's, static where every input is.
+template<runir::kr::features::FeatureTag Category, typename C>
+bool is_static(urd::index_view<ConcreteFeature<Category>, C> feature)
+{ return std::ranges::all_of(feature.program().inputs(), [](auto input) { return input.is_static(); }); }
 
 /// The arity of a Datalog relation feature: its head's.
 template<typename C>

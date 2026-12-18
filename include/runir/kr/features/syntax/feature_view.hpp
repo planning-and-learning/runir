@@ -34,6 +34,8 @@ public:
 
     const auto& symbol() const noexcept { return self().template member<&urd::record_of<V>::symbol>(); }
 
+    [[nodiscard]] bool is_static() const noexcept { return self().template member<&urd::record_of<V>::is_static>(); }
+
     static constexpr auto functions() noexcept
     {
         // syntactic_complexity() where it is defined: a stored view's (index_view).

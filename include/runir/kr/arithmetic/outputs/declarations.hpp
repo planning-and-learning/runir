@@ -39,11 +39,6 @@ using ExpressionTypes = std::conditional_t<std::same_as<Category, runir::kr::fea
 /// The records arithmetic features refer to besides themselves, in the hub: none (their expressions are the arithmetic
 /// repository's).
 using RecordTypes = boost::mp11::mp_list<>;
-
-/// The evaluation of arithmetic features over states (features::ModuleEvaluation's for arithmetic).
-template<typename Kind, typename Mode>
-class Evaluation;
-
 }  // namespace runir::kr::arithmetic::outputs
 
 #endif

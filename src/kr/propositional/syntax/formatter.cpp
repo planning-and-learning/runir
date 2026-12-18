@@ -1,7 +1,10 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "runir/kr/propositional/syntax/view.hpp"
+#include "runir/kr/propositional/syntax/atom_view.hpp"
+#include "runir/kr/propositional/syntax/constant_view.hpp"
+#include "runir/kr/propositional/syntax/not_view.hpp"
+#include "runir/kr/propositional/syntax/binary_operator_view.hpp"
 
 #include "runir/kr/features/categories.hpp"
 #include "runir/kr/features/syntax/formatter.hpp"
@@ -17,12 +20,16 @@
 template<typename Tag>
 fmt::format_context::iterator fmt::formatter<urd::index_view<runir::kr::propositional::Atom<Tag>, runir::kr::propositional::Repository>>::format(const urd::index_view<runir::kr::propositional::Atom<Tag>, runir::kr::propositional::Repository>& value,
                                                                                                  fmt::format_context& context) const
-{ return fmt::format_to(context.out(),
-                          "({} \"{}\" {})",
-                          runir::kr::propositional::is_atomic_state_tag_v<Tag> ? runir::kr::propositional::AtomicStateSyntaxTag::keyword
-                                                                              : runir::kr::propositional::AtomicGoalSyntaxTag::keyword,
-                          std::string_view(value.predicate().name()),
-                          runir::kr::features::truth_value_keyword(value.polarity())); }
+{
+    if constexpr (runir::kr::propositional::is_atomic_state_tag_v<Tag>)
+        return fmt::format_to(context.out(), "({} \"{}\")", runir::kr::propositional::AtomicStateSyntaxTag::keyword, std::string_view(value.predicate().name()));
+    else
+        return fmt::format_to(context.out(),
+                              "({} \"{}\" {})",
+                              runir::kr::propositional::AtomicGoalSyntaxTag::keyword,
+                              std::string_view(value.predicate().name()),
+                              runir::kr::features::truth_value_keyword(value.polarity()));
+}
 
 fmt::format_context::iterator fmt::formatter<urd::index_view<runir::kr::propositional::Constant, runir::kr::propositional::Repository>>::format(const urd::index_view<runir::kr::propositional::Constant, runir::kr::propositional::Repository>& value,
                                                                                                  fmt::format_context& context) const

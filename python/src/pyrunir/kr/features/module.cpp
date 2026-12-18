@@ -1,18 +1,21 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "pyrunir/kr/features/state_context.hpp"
+#include <runir/kr/features/semantics/evaluation.hpp>
 #include "module.hpp"
 
 #include "pyrunir/module.hpp"
 
 #include <boost/mp11/algorithm.hpp>
 #include <memory>
+#include <nanobind/stl/optional.h>
+#include <optional>
+#include <runir/kr/features/semantics/evaluator.hpp>
+#include <runir/kr/task_context.hpp>
 #include <nanobind/stl/shared_ptr.h>
 #include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/features/semantics/value_repository.hpp>
-#include <runir/kr/description_logic/semantics/state_evaluation_context.hpp>
 #include <runir/kr/features/declarations.hpp>
 #include <runir/kr/features/languages.hpp>
 #include <runir/kr/features/syntax/repository.hpp>
@@ -23,7 +26,8 @@
 #include <runir/kr/measures/outputs/semantics/evaluation.hpp>
 #include <runir/kr/relational/outputs/semantics/evaluation.hpp>
 #include <runir/kr/indexicals/outputs/semantics/evaluation.hpp>
-#include <runir/kr/features/semantics/state_evaluation_context.hpp>
+#include <runir/kr/arithmetic/outputs/semantics/evaluation.hpp>
+#include <runir/kr/propositional/outputs/semantics/evaluation.hpp>
 #include <runir/kr/features/syntax/arity.hpp>
 #include <runir/kr/features/syntax/formatter.hpp>
 #include <runir/kr/features/syntax/syntactic_complexity.hpp>
@@ -38,66 +42,84 @@ namespace runir::kr::features
 namespace
 {
 
-/// A state's context in every feature language, from its DL context: outside a module (no registers or arguments
-/// bound), or in a module's state with its arguments and registers. Datalog features are read only in a module's run
-/// (its programs' inputs are bound there): read here, they throw.
+/// A context: a planning state and a scope, made by an evaluator (make_context); it keeps its evaluator alive.
 template<tyr::TaskKind Kind>
-void bind_state_context(nb::module_& m, const char* name)
+void bind_context(nb::module_& m, const char* name)
+{
+    using Context = runir::kr::features::Context<Kind>;
+    nb::class_<Context>(m, name, "A planning state and a scope (arguments and registers), made by an evaluator.").def("identifier", &Context::identifier);
+}
+
+/// An evaluator of a task: it holds every language's units; make_context(state[, arguments, registers]).
+template<tyr::TaskKind Kind, EvaluationModeTag Mode>
+void bind_evaluator(nb::module_& m, const char* name)
 {
     using namespace nb::literals;
-    using DescriptionLogicContext = runir::kr::description_logic::semantics::StateEvaluationContext<Kind>;
-    using Context = runir::kr::python::StateContext<Kind>;
-    using RelationalContext = runir::kr::relational::outputs::Context<Kind>;
-    constexpr auto description_logic_position = boost::mp11::mp_find<FeatureLanguages, DescriptionLogicTag>::value;
-    nb::class_<Context>(m, name)
-        .def(nb::new_(
-                 [](DescriptionLogicContext description_logic_context)
-                 {
-                     auto relational_context = RelationalContext(description_logic_context.state());
-                     auto measure_context = runir::kr::measures::outputs::Context();
-                     auto arithmetic_context = runir::kr::arithmetic::outputs::Context();
-                     auto propositional_context = runir::kr::propositional::outputs::Context<Kind>(description_logic_context.state());
-                     return Context(runir::kr::indexicals::outputs::Context {},
-                                    std::move(description_logic_context),
-                                    std::move(relational_context),
-                                    runir::kr::datalog::outputs::Context {},
-                                    std::move(measure_context),
-                                    std::move(arithmetic_context),
-                                    std::move(propositional_context));
-                 }),
-             "description_logic_context"_a,
-             nb::keep_alive<0, 2>())
-        .def(nb::new_(
-                 [](DescriptionLogicContext description_logic_context,
-                    runir::kr::TaskContext<Kind>& task_context,
-                    runir::kr::features::ValueRowView arguments,
-                    runir::kr::features::ValueRowView registers)
-                 {
-                     auto indexical_context = runir::kr::indexicals::outputs::Context(task_context, description_logic_context.state(), arguments, registers, nullptr);
-                     auto measure_context = runir::kr::measures::outputs::Context();
-                     auto relational_context = RelationalContext(description_logic_context.state());
-                     auto arithmetic_context = runir::kr::arithmetic::outputs::Context();
-                     auto propositional_context = runir::kr::propositional::outputs::Context<Kind>(description_logic_context.state());
-                     return Context(std::move(indexical_context),
-                                    std::move(description_logic_context),
-                                    std::move(relational_context),
-                                    runir::kr::datalog::outputs::Context {},
-                                    std::move(measure_context),
-                                    std::move(arithmetic_context),
-                                    std::move(propositional_context));
-                 }),
-             "description_logic_context"_a,
-             "task_context"_a,
-             "arguments"_a,
-             "registers"_a,
-             nb::keep_alive<0, 2>(),
-             nb::keep_alive<0, 3>(),
-             nb::keep_alive<0, 4>(),
-             nb::keep_alive<0, 5>())
+    using Evaluator = runir::kr::features::Evaluator<Kind, Mode>;
+    using State = tyr::planning::StateBuilderView<Kind>;
+    nb::class_<Evaluator>(m, name, "Evaluates features of every language together, over the contexts it makes.")
+        .def(nb::init<runir::kr::TaskContext<Kind>&>(), "task_context"_a, nb::keep_alive<1, 2>())
         .def(
-            "description_logic_context",
-            [](Context& self) -> DescriptionLogicContext& { return self.template language_context<description_logic_position>(); },
-            nb::rv_policy::reference_internal);
+            "make_context",
+            [](Evaluator& self, const State& state) { return self.make_context(state); },
+            "state"_a,
+            nb::keep_alive<0, 1>(),
+            nb::keep_alive<0, 2>())
+        .def(
+            "make_context",
+            [](Evaluator& self, const State& state, runir::kr::features::ValueRowView arguments, runir::kr::features::ValueRowView registers)
+            { return self.make_context(state, arguments, registers); },
+            "state"_a,
+            "arguments"_a,
+            "registers"_a,
+            nb::keep_alive<0, 1>(),
+            nb::keep_alive<0, 2>(),
+            nb::keep_alive<0, 3>(),
+            nb::keep_alive<0, 4>());
+}
+
+/// evaluate(feature, context) and change(feature, context) of a feature of a category: a relation is a view into the
+/// evaluator's storage (valid until its unit is read in another context), a bool or a number a value; a change is a
+/// relation's delta, or whether a bool or a number changed, None where it is not known.
+template<tyr::TaskKind Kind, FeatureTag Category>
+void bind_feature_evaluation(nb::module_& m)
+{
+    using namespace nb::literals;
+    using FeatureView = urd::index_view<Feature<Category>, runir::kr::features::Repository>;
+    using Context = runir::kr::features::Context<Kind>;
+    const auto evaluate_feature = [](const FeatureView& feature, const Context& context) { return runir::kr::features::evaluate<Kind>(feature, context); };
+    if constexpr (std::same_as<Category, RelationTag>)
+    {
+        m.def("evaluate", evaluate_feature, "feature"_a, "context"_a, nb::keep_alive<0, 2>());
+        m.def(
+            "change",
+            [](const FeatureView& feature, const Context& context) -> const incremental::Delta<RelationTag>*
+            {
+                const auto change = runir::kr::features::change<Kind>(feature, context);
+                if (!change)
+                    return nullptr;
+                return *change;
+            },
+            "feature"_a,
+            "context"_a,
+            nb::rv_policy::reference,
+            nb::keep_alive<0, 2>());
+    }
+    else
+    {
+        m.def("evaluate", evaluate_feature, "feature"_a, "context"_a);
+        m.def(
+            "change",
+            [](const FeatureView& feature, const Context& context) -> std::optional<bool>
+            {
+                const auto change = runir::kr::features::change<Kind>(feature, context);
+                if (!change)
+                    return std::nullopt;
+                return change->changed;
+            },
+            "feature"_a,
+            "context"_a);
+    }
 }
 
 }  // namespace
@@ -147,8 +169,12 @@ void bind_module_definitions(nb::module_& m)
             "propositional_repository",
             [](FeaturesRepository& self) -> auto& { return self.get<runir::kr::propositional::Repository>(); },
             nb::rv_policy::reference_internal);
-    bind_state_context<tyr::GroundTag>(m, "GroundStateContext");
-    bind_state_context<tyr::LiftedTag>(m, "LiftedStateContext");
+    bind_context<tyr::GroundTag>(m, "GroundContext");
+    bind_context<tyr::LiftedTag>(m, "LiftedContext");
+    bind_evaluator<tyr::GroundTag, FullEvaluationTag>(m, "GroundEvaluator");
+    bind_evaluator<tyr::LiftedTag, FullEvaluationTag>(m, "LiftedEvaluator");
+    bind_evaluator<tyr::GroundTag, DeltaEvaluationTag>(m, "GroundDeltaEvaluator");
+    bind_evaluator<tyr::LiftedTag, DeltaEvaluationTag>(m, "LiftedDeltaEvaluator");
 
     auto repository = nb::borrow<RepositoryBinding>(nb::type<runir::kr::features::Repository>());
     boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, FeatureCategories>>(
@@ -156,6 +182,8 @@ void bind_module_definitions(nb::module_& m)
         {
             urd::python::bind_record<Feature<Category>, runir::kr::features::Repository>(m);
             ygg::bind_insert<Feature<Category>>(repository);
+            bind_feature_evaluation<tyr::GroundTag, Category>(m);
+            bind_feature_evaluation<tyr::LiftedTag, Category>(m);
         });
     m.def(
         "arity",

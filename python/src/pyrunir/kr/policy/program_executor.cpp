@@ -1,15 +1,13 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "pyrunir/kr/features/state_context.hpp"
+#include <runir/kr/features/semantics/evaluation.hpp>
 #include "pyrunir/kr/description_logic/conversions.hpp"
 #include "pyrunir/kr/policy/bindings.hpp"
 #include "pyrunir/kr/policy/conversions.hpp"
 #include "pyrunir/module.hpp"
 #include "runir/kr/description_logic/syntax/datas.hpp"
 #include "runir/kr/description_logic/declarations.hpp"
-#include "runir/kr/description_logic/semantics/evaluation.hpp"
-#include "runir/kr/description_logic/semantics/state_evaluation_context.hpp"
 
 #include <concepts>
 #include <functional>
@@ -32,7 +30,6 @@
 #include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/features/semantics/value_repository.hpp>
-#include <runir/kr/description_logic/semantics/incremental/evaluation_decl.hpp>
 #include <runir/kr/features/declarations.hpp>
 #include <runir/kr/features/languages.hpp>
 #include <runir/kr/features/semantics/evaluation.hpp>
@@ -59,22 +56,6 @@ namespace runir::kr::policy
 
 namespace
 {
-
-/// `evaluate(feature, context)` over a context of type Context: a standalone StateContext, or a module's (an
-/// EvaluationEnvironment's).
-template<tyr::TaskKind Kind, runir::kr::features::FeatureTag FeatureTag, typename Context>
-void bind_feature_evaluation(nb::module_& m)
-{
-    using namespace nb::literals;
-    using FeatureView = urd::index_view<runir::kr::features::Feature<FeatureTag>, runir::kr::features::Repository>;
-
-    const auto evaluate = [](const FeatureView& feature, Context& context) { return runir::kr::features::evaluate<Kind>(feature, context); };
-    // A relation is a view into the context's storage, which it keeps alive; a bool or a number is a value.
-    if constexpr (std::same_as<FeatureTag, runir::kr::features::RelationTag>)
-        m.def("evaluate", evaluate, "feature"_a, "context"_a, nb::keep_alive<0, 2>());
-    else
-        m.def("evaluate", evaluate, "feature"_a, "context"_a);
-}
 
 void bind_choice(nb::module_& m)
 {
@@ -125,7 +106,7 @@ void bind_execution_types(nb::module_& m, const char* prefix)
     using Options = ProgramSearchOptions<Kind>;
     using Step = policy::ProgramStep<Kind>;
     using Expander = SuccessorExpander<Kind>;
-    // Standalone Python evaluation returns the registered contexts with interned results.
+    // Python reads features in Full mode.
     using Environment = EvaluationEnvironment<Kind, runir::kr::features::FullEvaluationTag>;
 
     // Registered without methods so Python can hold and pass these handles.
@@ -140,30 +121,7 @@ void bind_execution_types(nb::module_& m, const char* prefix)
              "program_state"_a,
              nb::keep_alive<0, 1>(),
              nb::keep_alive<0, 2>(),
-             nb::keep_alive<0, 3>())
-        .def("reset_source", &Environment::reset_source)
-        .def("reset_target", &Environment::reset_target)
-        .def(
-            "description_logic_caches",
-            [](Environment& self) -> auto& { return self.evaluation().template language<runir::kr::features::DescriptionLogicTag>().caches(); },
-            nb::rv_policy::reference_internal)
-        .def(
-            "description_logic_target_caches",
-            [](Environment& self) -> auto& { return self.evaluation().template language<runir::kr::features::DescriptionLogicTag>().target_caches(); },
-            nb::rv_policy::reference_internal);
-
-    // A module's state context, as the environment makes it: its DL context evaluates the module's features in the
-    // environment's graph (valid until the environment enters another state).
-    using ModuleStateContext = std::remove_cvref_t<decltype(std::declval<Environment&>().make_state_context(std::declval<runir::kr::TaskContext<Kind>&>(), std::declval<StateView>()))>;
-    nb::class_<ModuleStateContext>(m, (std::string(prefix) + "ModuleStateContext").c_str());
-
-    using StateContext = runir::kr::python::StateContext<Kind>;
-    bind_feature_evaluation<Kind, runir::kr::features::RelationTag, StateContext>(m);
-    bind_feature_evaluation<Kind, runir::kr::features::BooleanTag, StateContext>(m);
-    bind_feature_evaluation<Kind, runir::kr::features::NumericalTag, StateContext>(m);
-    bind_feature_evaluation<Kind, runir::kr::features::RelationTag, ModuleStateContext>(m);
-    bind_feature_evaluation<Kind, runir::kr::features::BooleanTag, ModuleStateContext>(m);
-    bind_feature_evaluation<Kind, runir::kr::features::NumericalTag, ModuleStateContext>(m);
+             nb::keep_alive<0, 3>());
 
     // The control records (no task kind) are bound once, before the kinds (bind_program_executor). The planning state
     // of a program state: the registered state, not the index its record holds.
@@ -200,14 +158,29 @@ void bind_execution_types(nb::module_& m, const char* prefix)
 
     nb::class_<Step>(m, (std::string(prefix) + "ProgramExecutionStep").c_str())
         .def_prop_ro("status", &Step::status_name)
-        .def_ro("target", &Step::target)
+        // Python reads interned program states: the target interned by urd's insert (its built children with it).
+        .def_prop_ro(
+            "target",
+            [](const Step& step)
+            {
+                auto& context = *step.task_context;
+                return context.execution_repository->insert(urd::resolve(*step.target, *context.execution_repository), context.execution_builder).first;
+            })
         .def_ro("state_transition", &Step::state_transition)
         .def_ro("rule", &Step::rule)
         .def_ro("planning_successor", &Step::planning_successor, nb::rv_policy::reference_internal);
 
     nb::class_<Expander>(m, (std::string(prefix) + "SuccessorExpander").c_str())
         .def(nb::init<runir::kr::TaskContextPtr<Kind>, ProgramView>(), "task_context"_a, "program"_a)
-        .def("initial_state", &Expander::initial_state, "state"_a)
+        // Python holds interned program states: each source is expanded through the expander's stored copy (start_state).
+        .def(
+            "initial_state",
+            [](Expander& self, const tyr::planning::StateBuilderView<Kind>& state)
+            {
+                auto& context = *self.task_context();
+                return context.execution_repository->insert(self.view(self.initial_state(state)), context.execution_builder).first;
+            },
+            "state"_a)
         .def(
             "for_each_successor",
             [](Expander& self,
@@ -219,21 +192,26 @@ void bind_execution_types(nb::module_& m, const char* prefix)
                 const auto owner = nb::cast(&self, nb::rv_policy::reference);
                 // Steps borrow the expander's own repositories and pools: each keeps the expander alive.
                 const auto keep_expander = nb::cpp_function([](nb::object value, nb::handle) { return value; }, nb::keep_alive<0, 2>());
+                const auto source = self.start_state(state);
                 return self.for_each_successor(
-                    state,
+                    self.view(source),
                     statistics,
-                    [&]<typename Expansion>(Expansion expansion)
-                    {
-                        // Steps also borrow: their planning successors are states of the expander's repository.
-                        return nb::cast<bool>(emit(keep_expander(nb::cast(std::move(expansion)), owner)));
-                    },
+                    [&]<typename Expansion>(Expansion expansion) { return nb::cast<bool>(emit(keep_expander(nb::cast(std::move(expansion)), owner))); },
                     stop);
             },
             "state"_a,
             "statistics"_a,
             "emit"_a,
             "stop"_a)
-        .def("apply_choice", &Expander::template apply_choice<StateView>, "state"_a, "choice"_a, "statistics"_a)
+        .def(
+            "apply_choice",
+            [](Expander& self, StateView state, const detail::Choice& choice, ProgramSearchStatistics& statistics)
+            { return self.apply_choice(self.view(self.start_state(state)), choice, statistics); },
+            "state"_a,
+            "choice"_a,
+            "statistics"_a,
+            nb::keep_alive<0, 1>())
+        // Steps hold states of the expander's pools: each keeps the expander alive.
         // A planning successor comes from Python as tyr holds one: a successor's labeled node (its label interned, its state
         // registered), or a step's packed one.
         .def(
@@ -250,23 +228,26 @@ void bind_execution_types(nb::module_& m, const char* prefix)
             "successor"_a)
         .def(
             "apply",
-            [](Expander& self, StateView state, RuleVariantView rule) { return self.apply(state, rule); },
+            [](Expander& self, StateView state, RuleVariantView rule) { return self.apply(self.view(self.start_state(state)), rule); },
             "state"_a,
-            "rule"_a)
+            "rule"_a,
+            nb::keep_alive<0, 1>())
         .def(
             "apply",
             [](Expander& self, StateView state, RuleVariantView rule, const tyr::planning::SuccessorBuilderView<tyr::DeterministicTag, Kind>& successor)
-            { return self.apply(state, rule, policy::LabeledNode<Kind>(successor, self.task_context()->search_context->builder)); },
+            { return self.apply(self.view(self.start_state(state)), rule, policy::LabeledNode<Kind>(successor, self.task_context()->search_context->builder)); },
             "state"_a,
             "rule"_a,
-            "successor"_a)
+            "successor"_a,
+            nb::keep_alive<0, 1>())
         .def(
             "apply",
             [](Expander& self, StateView state, RuleVariantView rule, const tyr::planning::OwnedSuccessorBuilderView<tyr::DeterministicTag, Kind>& successor)
-            { return self.apply(state, rule, policy::LabeledNode<Kind>(successor, self.task_context()->search_context->builder)); },
+            { return self.apply(self.view(self.start_state(state)), rule, policy::LabeledNode<Kind>(successor, self.task_context()->search_context->builder)); },
             "state"_a,
             "rule"_a,
-            "successor"_a);
+            "successor"_a,
+            nb::keep_alive<0, 1>());
 }
 
 }  // namespace

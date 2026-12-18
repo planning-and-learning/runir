@@ -33,8 +33,8 @@ void bind_module_definitions(nb::module_& m, runir::kr::features::RepositoryBind
         .def("num_leaves", [](const Statistics& statistics) { return statistics.leaves.size(); });
     // add(context) measures one sample state; its context may be dropped right after, bounding memory.
     nb::class_<QueryStatisticsSampler>(m, "QueryStatisticsSampler")
-        .def("add", &QueryStatisticsSampler::template add<tyr::GroundTag, runir::kr::python::StateContext<tyr::GroundTag>>, nb::arg("context"))
-        .def("add", &QueryStatisticsSampler::template add<tyr::LiftedTag, runir::kr::python::StateContext<tyr::LiftedTag>>, nb::arg("context"))
+        .def("add", &QueryStatisticsSampler::template add<tyr::GroundTag>, nb::arg("context"))
+        .def("add", &QueryStatisticsSampler::template add<tyr::LiftedTag>, nb::arg("context"))
         .def("finish",
              [](const QueryStatisticsSampler& sampler)
              {

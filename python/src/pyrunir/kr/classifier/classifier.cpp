@@ -3,7 +3,7 @@
 
 #include "bindings.hpp"
 #include "pyrunir/kr/description_logic/conversions.hpp"
-#include "pyrunir/kr/features/state_context.hpp"
+#include <runir/kr/features/semantics/evaluation.hpp>
 #include "pyrunir/kr/classifier/conversions.hpp"
 #include "pyrunir/module.hpp"
 #include "runir/kr/classifier/declarations.hpp"
@@ -15,7 +15,6 @@
 #include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/features/semantics/value_repository.hpp>
-#include <runir/kr/description_logic/semantics/state_evaluation_context.hpp>
 #include <runir/kr/classifier/syntax/classifier_view.hpp>
 #include <runir/kr/classifier/semantics/classify.hpp>
 #include <runir/kr/classifier/syntax/classifier_view.hpp>
@@ -35,13 +34,13 @@ void bind_classifier(nb::module_& m)
     urd::python::bind_record<runir::kr::classifier::Classifier, runir::kr::classifier::Repository>(m);
     m.def(
         "classify",
-        [](const ClassifierView& classifier, runir::kr::python::StateContext<tyr::GroundTag>& context)
+        [](const ClassifierView& classifier, const runir::kr::features::Context<tyr::GroundTag>& context)
         { return runir::kr::classifier::classify<tyr::GroundTag>(classifier, context); },
         "classifier"_a,
         "context"_a);
     m.def(
         "classify",
-        [](const ClassifierView& classifier, runir::kr::python::StateContext<tyr::LiftedTag>& context)
+        [](const ClassifierView& classifier, const runir::kr::features::Context<tyr::LiftedTag>& context)
         { return runir::kr::classifier::classify<tyr::LiftedTag>(classifier, context); },
         "classifier"_a,
         "context"_a);

@@ -10,9 +10,9 @@ from pyyggdrasil.serialization import Dictionaries
 
 from pyrunir.datasets import GroundTaskSearchContext
 from pyrunir.kr import DomainContext, GroundTaskContext, UndefinedSymbolError
+from pyrunir.kr.features import evaluate
 from pyrunir.kr import features, policy
 from pyrunir.kr.classifier import parse_classifier
-from pyrunir.kr.description_logic import semantics
 from pyrunir.kr.measures.outputs import MeasureFeatureBoolean, MeasureFeatureNumerical
 from pyrunir.kr.policy import Module, parse_module, parse_program
 from pyrunir.kr.relational import outputs, expression
@@ -35,11 +35,10 @@ def _relation_feature(expression_: str, domain: PlanningDomain, context: DomainC
     return _module(expression_, "relation", domain, context).relation_features()[0]
 
 
-def _state_context(domain: DomainContext, search: GroundTaskSearchContext) -> features.GroundStateContext:
+def _state_context(domain: DomainContext, search: GroundTaskSearchContext) -> features.GroundContext:
     task = GroundTaskContext(domain, search)
     state = search.state_repository.initial_state(search.axiom_evaluator)
-    storage = semantics.EvaluationStorage()
-    return features.GroundStateContext(semantics.GroundStateEvaluationContext(state, storage))
+    return features.GroundEvaluator(task).make_context(state)
 
 
 def _printed(feature: features.FeatureRelation) -> str:
@@ -47,8 +46,8 @@ def _printed(feature: features.FeatureRelation) -> str:
     return str(feature.variant())
 
 
-def _num_rows(feature: features.FeatureRelation, context: features.GroundStateContext) -> int:
-    return len(policy.evaluate(feature, context).rows())
+def _num_rows(feature: features.FeatureRelation, context: features.GroundContext) -> int:
+    return len(evaluate(feature, context).rows())
 
 
 def _measured(feature: features.FeatureBoolean | features.FeatureNumerical) -> expression.Query:
@@ -80,6 +79,15 @@ def test_query_count_evaluation(
     feature = _relation_feature(query, gripper_planning_domain, domain)
     assert _num_rows(feature, _state_context(domain, ground_gripper_search_context)) == expected
     assert _printed(feature) == query
+
+
+def test_staticness_follows_inputs_to_their_bound_features(gripper_planning_domain: PlanningDomain) -> None:
+    """A feature is static exactly when its expression is, an input as the feature bound to it (here a DL feature)."""
+    domain = DomainContext(gripper_planning_domain)
+    assert _relation_feature(_BALL, gripper_planning_domain, domain).is_static()
+    assert not _relation_feature(_AT_ROBBY, gripper_planning_domain, domain).is_static()
+    count = _module(f"(n_count {_BALL})", "numerical", gripper_planning_domain, domain).numerical_features()[0]
+    assert count.is_static()
 
 
 @pytest.mark.parametrize("family", ["policy", "classifier"])
@@ -159,10 +167,10 @@ _NAMED_QUERY_PROGRAM = """(:program (:entry root)
     (:features
       (:relation (:symbol matching)
         (:expression (q_project (ball) (q_join
-          (q_input (ball) (argument X))
-          (q_input (ball room) (register R))))))
+          (q_input (ball) (:argument X))
+          (q_input (ball room) (:register R))))))
       (:numerical (:symbol count)
-        (:expression (n_count (q_input (ball room) (register R))))))
+        (:expression (n_count (q_input (ball room) (:register R))))))
     (:rules)))"""
 
 
@@ -183,9 +191,9 @@ def test_query_program_round_trip_preserves_named_references(gripper_planning_do
     assert [(argument.name(), argument.arity()) for argument in worker.relation_arguments()] == [("X", 1)]
     assert [(register.name(), register.arity()) for register in worker.registers()] == [("R", 2)]
     assert str(worker.relation_features()[0].variant()) == (
-        "(q_project (ball) (q_join (q_input (ball) (argument X)) (q_input (ball room) (register R))))"
+        "(q_project (ball) (q_join (q_input (ball) (:argument X)) (q_input (ball room) (:register R))))"
     )
-    assert str(worker.numerical_features()[0].variant()) == "(n_count (q_input (ball room) (register R)))"
+    assert str(worker.numerical_features()[0].variant()) == "(n_count (q_input (ball room) (:register R)))"
     join = worker.relation_features()[0].variant().query().variant().operand().variant()
     assert isinstance(join, expression.QueryJoin)
     assert [column.name() for column in join.columns()] == ["ball", "room"]

@@ -7,7 +7,7 @@
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/description_logic/syntax/canonicalization.hpp"
 #include "runir/kr/description_logic/syntax/concept_builder.hpp"
-#include "runir/kr/description_logic/syntax/construction_metadata.hpp"
+#include "runir/kr/description_logic/syntax/construction.hpp"
 #include "runir/kr/description_logic/syntax/constructor_builder.hpp"
 #include "runir/kr/description_logic/syntax/datas.hpp"
 #include "runir/kr/description_logic/declarations.hpp"

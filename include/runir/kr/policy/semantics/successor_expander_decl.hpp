@@ -5,7 +5,6 @@
 #define RUNIR_KR_POLICY_SEMANTICS_SUCCESSOR_EXPANDER_DECL_HPP_
 
 #include "runir/kr/declarations.hpp"
-#include "runir/kr/description_logic/semantics/incremental/evaluation_decl.hpp"
 #include "runir/kr/policy/semantics/successor_expander_detail.hpp"
 #include "runir/kr/policy/semantics/evaluation_environment.hpp"
 #include "runir/kr/policy/semantics/execution_storage.hpp"
@@ -22,16 +21,14 @@
 namespace runir::kr::policy
 {
 
-/// Returned choices must not outlive this expander.
-/// With TransientExecutionStorage, returned states and steps must not outlive it either.
+/// Returned choices, states and steps must not outlive this expander (its execution storage holds them).
 template<tyr::TaskKind Kind,
-         ExecutionStorageConcept<Kind> ExecutionStorage = InternedExecutionStorage<Kind>,
          runir::kr::features::EvaluationModeTag Mode = runir::kr::features::DeltaEvaluationTag>
 class SuccessorExpander
 {
 public:
-    using StoredState = StorageStoredState<ExecutionStorage>;
-    using Step = policy::ProgramStep<Kind, StorageStoredState<ExecutionStorage>>;
+    using StoredState = StoredProgramState<Kind>;
+    using Step = policy::ProgramStep<Kind>;
 
     SuccessorExpander(runir::kr::TaskContextPtr<Kind> task_context, ProgramView program);
 
@@ -39,7 +36,7 @@ public:
 
     EvaluationEnvironment<Kind, Mode>& environment() noexcept { return m_rule_evaluators.environment(); }
 
-    [[nodiscard]] StorageStateView<ExecutionStorage> view(const StoredState& state) const { return m_rule_evaluators.storage().view(state); }
+    [[nodiscard]] ProgramStateBuilderView<Kind> view(const StoredState& state) const { return m_rule_evaluators.storage().view(state); }
 
     /// Create the entry module with empty registers and arguments, and no caller.
     StoredState initial_state(const tyr::planning::StateBuilderView<Kind>& state);
@@ -47,17 +44,13 @@ public:
     /// Continue from an interned program state reached under this task and program, e.g. a proof graph vertex.
     StoredState start_state(ProgramStateView<Kind> state);
 
-    /// Intern selected output states and, in CHOICE mode, sources with Choose obligations.
-    template<urd::ViewOf<ProgramState<Kind>> S>
-    ProgramStateView<Kind> materialize(const S& state);
-
     /// Emit a program step or a compact Choose obligation in natural rule and binding order.
     /// A matching Backtrack emits only failure; Policy rules are batched after other ordinary rules.
     /// Return true on exhaustion; emit returning false or stop returning true ends enumeration.
     /// Count applied successors and caller returns, not Choice descriptors or failure markers.
-    /// Callbacks may materialize the source, but must not generate successors or apply choices. Apply choices after enumeration.
+    /// Callbacks may intern the source (urd insert), but must not generate successors or apply choices. Apply choices after enumeration.
     template<urd::ViewOf<ProgramState<Kind>> S, typename Emit, policy::StopConcept Stop>
-        requires policy::EmitConcept<Emit, policy::ProgramStep<Kind, StorageStoredState<ExecutionStorage>>>
+        requires policy::EmitConcept<Emit, policy::ProgramStep<Kind>>
                  && policy::EmitConcept<Emit, detail::Choice>
     bool for_each_successor(S state, ProgramSearchStatistics& statistics, const Emit& emit, const Stop& stop);
 
@@ -71,7 +64,7 @@ public:
     /// Apply one rule, using a supplied planning successor for Do, Action, or Policy.
     /// Load, Choose, Call, and Control rules derive their own control transition.
     /// Backtrack emits failure without requiring a planning successor.
-    std::optional<Step> apply(StorageStateView<ExecutionStorage> state, RuleVariantView rule, std::optional<policy::LabeledNode<Kind>> candidate = std::nullopt);
+    std::optional<Step> apply(ProgramStateBuilderView<Kind> state, RuleVariantView rule, std::optional<policy::LabeledNode<Kind>> candidate = std::nullopt);
 
 private:
     // Validate borrowed views before evaluating features or modifying the execution repository.
@@ -89,9 +82,9 @@ private:
     runir::kr::TaskContextPtr<Kind> m_task_context;
     ProgramView m_program;
     /// The prepared rules, and the execution storage and evaluation environment they use.
-    detail::RuleEvaluators<Kind, ExecutionStorage, Mode> m_rule_evaluators;
+    detail::RuleEvaluators<Kind, Mode> m_rule_evaluators;
 
-    ExecutionStorage& storage() noexcept { return m_rule_evaluators.storage(); }
+    ExecutionStorage<Kind>& storage() noexcept { return m_rule_evaluators.storage(); }
 };
 
 #ifndef RUNIR_HEADER_INSTANTIATION
@@ -99,44 +92,11 @@ private:
 extern template class SuccessorExpander<tyr::GroundTag>;
 extern template class SuccessorExpander<tyr::LiftedTag>;
 
-extern template ProgramStateView<tyr::GroundTag>
-SuccessorExpander<tyr::GroundTag>::materialize<ProgramStateView<tyr::GroundTag>>(const ProgramStateView<tyr::GroundTag>&);
+extern template policy::ProgramStep<tyr::GroundTag>
+SuccessorExpander<tyr::GroundTag>::apply_choice<ProgramStateBuilderView<tyr::GroundTag>>(ProgramStateBuilderView<tyr::GroundTag>, const detail::Choice&, ProgramSearchStatistics&);
 
-extern template policy::ProgramStep<tyr::GroundTag, StorageStoredState<InternedExecutionStorage<tyr::GroundTag>>>
-SuccessorExpander<tyr::GroundTag>::apply_choice<ProgramStateView<tyr::GroundTag>>(ProgramStateView<tyr::GroundTag>,
-                                                                                                             const detail::Choice&,
-                                                                                                             ProgramSearchStatistics&);
-
-
-extern template ProgramStateView<tyr::GroundTag>
-SuccessorExpander<tyr::GroundTag, TransientExecutionStorage<tyr::GroundTag>>::materialize<ProgramStateBuilderView<tyr::GroundTag>>(
-    const ProgramStateBuilderView<tyr::GroundTag>&);
-
-extern template policy::ProgramStep<tyr::GroundTag, StorageStoredState<TransientExecutionStorage<tyr::GroundTag>>>
-SuccessorExpander<tyr::GroundTag, TransientExecutionStorage<tyr::GroundTag>>::apply_choice<ProgramStateBuilderView<tyr::GroundTag>>(
-    ProgramStateBuilderView<tyr::GroundTag>,
-    const detail::Choice&,
-    ProgramSearchStatistics&);
-
-
-extern template ProgramStateView<tyr::LiftedTag>
-SuccessorExpander<tyr::LiftedTag>::materialize<ProgramStateView<tyr::LiftedTag>>(const ProgramStateView<tyr::LiftedTag>&);
-
-extern template policy::ProgramStep<tyr::LiftedTag, StorageStoredState<InternedExecutionStorage<tyr::LiftedTag>>>
-SuccessorExpander<tyr::LiftedTag>::apply_choice<ProgramStateView<tyr::LiftedTag>>(ProgramStateView<tyr::LiftedTag>,
-                                                                                                             const detail::Choice&,
-                                                                                                             ProgramSearchStatistics&);
-
-
-extern template ProgramStateView<tyr::LiftedTag>
-SuccessorExpander<tyr::LiftedTag, TransientExecutionStorage<tyr::LiftedTag>>::materialize<ProgramStateBuilderView<tyr::LiftedTag>>(
-    const ProgramStateBuilderView<tyr::LiftedTag>&);
-
-extern template policy::ProgramStep<tyr::LiftedTag, StorageStoredState<TransientExecutionStorage<tyr::LiftedTag>>>
-SuccessorExpander<tyr::LiftedTag, TransientExecutionStorage<tyr::LiftedTag>>::apply_choice<ProgramStateBuilderView<tyr::LiftedTag>>(
-    ProgramStateBuilderView<tyr::LiftedTag>,
-    const detail::Choice&,
-    ProgramSearchStatistics&);
+extern template policy::ProgramStep<tyr::LiftedTag>
+SuccessorExpander<tyr::LiftedTag>::apply_choice<ProgramStateBuilderView<tyr::LiftedTag>>(ProgramStateBuilderView<tyr::LiftedTag>, const detail::Choice&, ProgramSearchStatistics&);
 
 
 #endif

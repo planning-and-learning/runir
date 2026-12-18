@@ -5,7 +5,7 @@
 #include "kr/policy/module_fixtures.hpp"
 #include "planning_fixtures.hpp"
 #include "record_copy.hpp"
-#include "successor_fixtures.hpp"
+#include "runir/kr/policy/semantics/successor_expander_impl.hpp"
 
 #include <algorithm>
 #include <array>
@@ -17,7 +17,6 @@
 #include <ranges>
 #include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/features/semantics/value_repository.hpp>
-#include <runir/kr/description_logic/semantics/evaluation.hpp>
 #include <runir/kr/features/semantics/relations.hpp>
 #include "runir/kr/policy/semantics/program_executor_detail.hpp"
 #include "runir/kr/policy/semantics/successor_expander_impl.hpp"
@@ -303,9 +302,9 @@ std::string choice_module(const std::string& name, const std::string& rules)
             (:relation (:symbol Empty) (:expression (c_bot)))
             (:relation (:symbol Here) (:expression (c_atomic_state "at")))
             (:relation (:symbol Goal) (:expression (c_atomic_goal "at" true)))
-            (:relation (:symbol R) (:expression (register r0)))
-            (:boolean (:symbol Bad) (:expression (b_nonempty (c_and (register r0) (c_atomic_state "bad")))))
-            (:boolean (:symbol Same) (:expression (b_nonempty (c_and (register r0) (register r1))))))
+            (:relation (:symbol R) (:expression (:register r0)))
+            (:boolean (:symbol Bad) (:expression (b_nonempty (c_and (:register r0) (c_atomic_state "bad")))))
+            (:boolean (:symbol Same) (:expression (b_nonempty (c_and (:register r0) (:register r1))))))
         (:rules )"
            + rules + "))";
 }
@@ -426,22 +425,23 @@ void check_backtrack_evaluation_policy(const kr::TaskContextPtr<tyr::GroundTag>&
     using Kind = tyr::GroundTag;
     using Step = kr::policy::ProgramStep<Kind>;
     using Outcome = kr::policy::ProgramOutcome;
-    auto expander = kr::policy::SuccessorExpander<Kind, kr::policy::InternedExecutionStorage<Kind>, Policy>(context, program);
+    auto expander = kr::policy::SuccessorExpander<Kind, Policy>(context, program);
     // Revisit an earlier binding after a different register value, as DFS backtracking does.
     for (const auto source : { bad, good, bad })
     {
         const bool reject = source == bad;
         auto statistics = kr::policy::ProgramSearchStatistics {};
         auto steps = urd::Store<urd::sequence<Step>> {};
+        const auto stored = expander.start_state(source);
         EXPECT_TRUE(expander.for_each_successor(
-            source,
+            expander.view(stored),
             statistics,
             [&](auto outcome)
             {
-                if constexpr (std::same_as<decltype(outcome), Step>)
-                    steps.push_back(std::move(outcome));
-                else
+                if constexpr (std::same_as<decltype(outcome), kr::policy::detail::Choice>)
                     ADD_FAILURE() << "No Choose rule is applicable at these states.";
+                else
+                    steps.push_back(std::move(outcome));
                 return true;
             },
             [] { return false; }));
@@ -450,7 +450,7 @@ void check_backtrack_evaluation_policy(const kr::TaskContextPtr<tyr::GroundTag>&
         EXPECT_EQ(statistics.num_generated, reject ? 0 : 1);
         if (reject)
         {
-            EXPECT_EQ(steps.front().target, source);
+            EXPECT_EQ(context->execution_repository->insert(expander.view(steps.front().target), context->execution_builder).first, source);
             EXPECT_FALSE(steps.front().state_transition);
         }
     }

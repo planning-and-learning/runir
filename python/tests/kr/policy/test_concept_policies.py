@@ -27,9 +27,9 @@ from policy_execution_utils import (
 )
 from pyrunir.datasets import GroundTaskSearchContext, LiftedTaskSearchContext
 from pyrunir.kr import DomainContext, GroundTaskContext, LiftedTaskContext
+from pyrunir.kr.features import evaluate
 from pyrunir.kr import features
 from pyrunir.kr import policy
-from pyrunir.kr.description_logic.semantics import GroundStateEvaluationContext, LiftedStateEvaluationContext
 from pyrunir.kr.policy import ProofStatus
 
 PROGRAM = """(:program (:entry main)
@@ -38,13 +38,13 @@ PROGRAM = """(:program (:entry main)
     (:features
       (:relation (:symbol candidates) (:expression
         (c_some (r_atomic_goal "at" true) (c_top))))
-      (:relation (:symbol selected) (:expression (register selected)))
+      (:relation (:symbol selected) (:expression (:register selected)))
       (:relation (:symbol carried) (:expression
         (c_some (r_atomic_state "carry") (c_top))))
       (:relation (:symbol robot) (:expression (c_atomic_state "at-robby")))
       (:relation (:symbol delivered) (:expression
         (c_some (r_and (r_atomic_state "at") (r_atomic_goal "at" true)) (c_top))))
-      (:numerical (:symbol selected_count) (:expression (n_count (register selected))))
+      (:numerical (:symbol selected_count) (:expression (n_count (:register selected))))
       (:numerical (:symbol carried_count) (:expression
         (n_count (c_some (r_atomic_state "carry") (c_top)))))
       (:relation (:symbol locations) (:expression (q_atomic_state "at" (ball room)))))
@@ -194,20 +194,20 @@ def test_feature_complexity_uses_the_shared_description_logic_language() -> None
 
 
 def check_loaded_features(
-    module: policy.Module, state_context: GroundStateEvaluationContext | LiftedStateEvaluationContext
+    module: policy.Module, state_context: features.GroundContext | features.LiftedContext
 ) -> None:
     """Check the features of the gripper program after loading the selected balls."""
     numericals = {feature.symbol(): feature for feature in module.numerical_features()}
-    assert policy.evaluate(numericals["selected_count"], state_context) == 1
-    assert policy.evaluate(numericals["carried_count"], state_context) == 0
+    assert evaluate(numericals["selected_count"], state_context) == 1
+    assert evaluate(numericals["carried_count"], state_context) == 0
     query = next(feature for feature in module.relation_features() if feature.symbol() == "locations")
-    relation = policy.evaluate(query, state_context)
+    relation = evaluate(query, state_context)
     assert relation.arity() == 2
     rows = {values(row) for row in relation.rows()}
     assert len(rows) == 2
     assert len({ball for ball, _ in rows}) == 2
     robot = next(feature for feature in module.relation_features() if feature.symbol() == "robot")
-    assert {room for _, room in rows} == {values(row)[0] for row in policy.evaluate(robot, state_context).rows()}
+    assert {room for _, room in rows} == {values(row)[0] for row in evaluate(robot, state_context).rows()}
 
 
 def check_history_tables(initial: ProgramState, loaded: ProgramState) -> None:

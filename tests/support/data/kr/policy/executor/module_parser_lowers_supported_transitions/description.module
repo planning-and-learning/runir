@@ -18,7 +18,7 @@
         (:relation
             (:symbol C0)
             (:expression
-                (register r0)
+                (:register r0)
             )
         )
         (:boolean

@@ -19,11 +19,17 @@ constexpr auto rule(const Parser& operands)
 
 constexpr auto operand = boolean_expression;
 
-constexpr auto proposition_def = rule<ast::AtomicState, AtomicStateSyntaxTag>(predicate_name_string > truth_value)
+/// b_eq and b_neq share their keywords with arithmetic's comparisons: they commit only once their first operand, a
+/// Boolean, has parsed, so that numerical operands parse as arithmetic's.
+template<typename Attribute, typename Tag>
+constexpr auto comparison()
+{ return boost::spirit::x3::rule<PropositionClass, Attribute> { Tag::keyword } = context(Tag::keyword)[lit("(") >> ygg::diagnostics::keyword(Tag::keyword) >> operand > operand > lit(")")]; }
+
+constexpr auto proposition_def = rule<ast::AtomicState, AtomicStateSyntaxTag>(predicate_name_string)
                                  | rule<ast::AtomicGoal, AtomicGoalSyntaxTag>(predicate_name_string > truth_value)
                                  | rule<ast::Constant, BooleanConstantTag>(truth_value)
                                  | rule<ast::And, AndTag>(operand > operand) | rule<ast::Or, OrTag>(operand > operand)
-                                 | rule<ast::Eq, BooleanEqTag>(operand > operand) | rule<ast::Ne, BooleanNeTag>(operand > operand)
+                                 | comparison<ast::Eq, BooleanEqTag>() | comparison<ast::Ne, BooleanNeTag>()
                                  | rule<ast::Not, NotTag>(operand);
 
 BOOST_SPIRIT_DEFINE(proposition)

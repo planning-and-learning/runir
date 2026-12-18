@@ -8,12 +8,9 @@
 #include "runir/kr/description_logic/declarations.hpp"
 #include "runir/kr/features/semantics/value_builder.hpp"
 #include "runir/kr/features/semantics/value_repository.hpp"
-#include "runir/kr/description_logic/semantics/evaluation.hpp"
 #include "runir/kr/description_logic/semantics/evaluation_detail.hpp"
 #include "runir/kr/description_logic/semantics/relations.hpp"
-#include "runir/kr/description_logic/semantics/incremental/declarations.hpp"
-#include "runir/kr/description_logic/semantics/incremental/state_delta.hpp"
-#include "runir/kr/description_logic/semantics/state_evaluation_context.hpp"
+#include "runir/kr/features/semantics/units.hpp"
 
 #include <algorithm>
 #include <array>
@@ -172,8 +169,8 @@ inline void insert_row(ygg::FreeScratchRelation& result, Object source, const Ro
 namespace runir::kr::description_logic::semantics::incremental::detail
 {
 
-/// An input: the value of the feature bound to it, brought up to date from that feature's change (the delta's inputs).
-template<tyr::TaskKind Kind, CategoryTag Category>
+/// An input: the value of the feature bound to it, brought up to date from that feature's change.
+template<CategoryTag Category>
 struct InputEvaluator
 {
     runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> identifier;
@@ -181,16 +178,17 @@ struct InputEvaluator
 
     explicit InputEvaluator(runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> identifier_) : identifier(identifier_) {}
 
-    template<StateEvaluationContextConcept<Kind> Context>
-    void initialize(EvaluationGraph<Kind>& graph, Context& context)
+    template<typename Units, tyr::TaskKind Kind>
+    void initialize(runir::kr::features::UnitContext<Units, Kind>& context)
     {
-        std::visit([&](const auto& form) { value.assign(form, graph.scratch()); }, context.inputs().value(identifier));
+        std::visit([&](const auto& form) { value.assign(form, context.first->scratch()); }, context.second.inputs().value(identifier));
     }
 
-    /// From its feature's change; false where that is not known (the node is then evaluated afresh).
-    bool update(EvaluationGraph<Kind>&, const StateDelta& delta)
+    /// From its feature's change; false where that is not known (the unit is then initialized).
+    template<typename Units, tyr::TaskKind Kind>
+    bool update(runir::kr::features::UnitContext<Units, Kind>& context)
     {
-        const auto& change = delta.inputs->change(identifier);
+        const auto& change = context.second.inputs().change(identifier);
         if (!change)
             return false;
         runir::kr::features::for_each_tuple_change(*change,
@@ -205,7 +203,7 @@ struct InputEvaluator
     }
 };
 
-template<tyr::TaskKind Kind, CategoryTag Category, tyr::formalism::FactKind Fact>
+template<CategoryTag Category, tyr::formalism::FactKind Fact>
 struct AtomicEvaluator
 {
     tyr::formalism::PredicateView<Fact> predicate;
@@ -213,20 +211,19 @@ struct AtomicEvaluator
 
     explicit AtomicEvaluator(tyr::formalism::PredicateView<Fact> predicate_) : predicate(predicate_) {}
 
-    template<StateEvaluationContextConcept<Kind> Context>
-    void initialize(EvaluationGraph<Kind>& graph, Context& context)
-    {
-        if (!graph.repository().contains(predicate))
-            throw std::invalid_argument("Incremental DL: predicate does not belong to the task repository.");
-        semantics::detail::insert_atoms<Category>(context.state().atoms(predicate), value.initialize(graph.scratch()));
-    }
+    template<typename Units, tyr::TaskKind Kind>
+    void initialize(runir::kr::features::UnitContext<Units, Kind>& context)
+    { semantics::detail::insert_atoms<Category>(context.second.state().atoms(predicate), value.initialize(context.first->scratch())); }
 
-    bool update(EvaluationGraph<Kind>&, const StateDelta& delta)
+    /// From the state's atom changes of its predicate.
+    template<typename Units, tyr::TaskKind Kind>
+    bool update(runir::kr::features::UnitContext<Units, Kind>& context)
     {
+        const auto& changes = context.second.changes();
         if constexpr (std::same_as<Fact, tyr::formalism::FluentTag>)
-            update_atoms(delta.added.fluent_atoms, delta.removed.fluent_atoms);
+            update_atoms(changes.added.fluent_atoms, changes.removed.fluent_atoms);
         else
-            update_atoms(delta.added.derived_atoms, delta.removed.derived_atoms);
+            update_atoms(changes.added.derived_atoms, changes.removed.derived_atoms);
         return true;
     }
 
@@ -934,22 +931,42 @@ void update_set(Tag, DenotationState<RoleTag>& output, ygg::FreeRelationBuilderV
 namespace runir::kr::description_logic::semantics::incremental::detail
 {
 
-template<tyr::TaskKind Kind>
+/// An operand's unit, evaluated in the context first (docs: context.read(key)).
+template<CategoryTag Category, typename Units, tyr::TaskKind Kind>
+const auto& operand(runir::kr::features::UnitContext<Units, Kind>& context, ConstructorView<Category> key)
+{ return runir::kr::features::read<Category>(context, key).unit; }
+
+/// An evaluator's set operation workspace, initialized over the state's objects on first use (its results drawn from
+/// the units' scratch).
+template<typename Units, tyr::TaskKind Kind>
+SetOperationWorkspace& prepared(SetOperationWorkspace& workspace, runir::kr::features::UnitContext<Units, Kind>& context)
+{
+    if (workspace.scratch == nullptr)
+        workspace.initialize(static_cast<ygg::uint_t>(context.second.state().context().task()->task().num_objects()), context.first->scratch());
+    return workspace;
+}
+
 struct FillersEvaluator
 {
-    EvaluationIndex<RoleTag> role;
+    ConstructorView<RoleTag> role;
     ConceptView<RoleFillersTag> expression;
     DenotationState<ConceptTag> value;
+    SetOperationWorkspace workspace;
 
-    FillersEvaluator(EvaluationIndex<RoleTag> role_, ConceptView<RoleFillersTag> expression_) : role(role_), expression(expression_) {}
+    FillersEvaluator(ConstructorView<RoleTag> role_, ConceptView<RoleFillersTag> expression_) : role(role_), expression(expression_) {}
 
-    template<StateEvaluationContextConcept<Kind> Context>
-    void initialize(EvaluationGraph<Kind>& graph, Context&)
-    { initialize_set(RoleFillersTag {}, value, graph.result(role), graph.change(role), expression.objects(), graph.set_workspace()); }
-
-    bool update(EvaluationGraph<Kind>& graph, const StateDelta&)
+    template<typename Units, tyr::TaskKind Kind>
+    void initialize(runir::kr::features::UnitContext<Units, Kind>& context)
     {
-        update_set(RoleFillersTag {}, value, graph.result(role), graph.change(role), expression.objects(), graph.set_workspace());
+        const auto& input = operand(context, role);
+        initialize_set(RoleFillersTag {}, value, input.result(), input.delta(), expression.objects(), prepared(workspace, context));
+    }
+
+    template<typename Units, tyr::TaskKind Kind>
+    bool update(runir::kr::features::UnitContext<Units, Kind>& context)
+    {
+        const auto& input = operand(context, role);
+        update_set(RoleFillersTag {}, value, input.result(), input.delta(), expression.objects(), prepared(workspace, context));
         return true;
     }
 };
@@ -959,276 +976,142 @@ struct FillersEvaluator
 namespace runir::kr::description_logic::semantics::incremental::detail
 {
 
-template<tyr::TaskKind Kind, typename Tag>
+template<typename Tag>
 struct NumberRestrictionEvaluator
 {
-    EvaluationIndex<RoleTag> role;
+    ConstructorView<RoleTag> role;
     ygg::uint_t threshold;
     DenotationState<ConceptTag> value;
+    SetOperationWorkspace workspace;
 
-    NumberRestrictionEvaluator(EvaluationIndex<RoleTag> role_, ygg::uint_t threshold_) : role(role_), threshold(threshold_) {}
+    NumberRestrictionEvaluator(ConstructorView<RoleTag> role_, ygg::uint_t threshold_) : role(role_), threshold(threshold_) {}
 
-    template<StateEvaluationContextConcept<Kind> Context>
-    void initialize(EvaluationGraph<Kind>& graph, Context&)
-    { initialize_set(Tag {}, value, graph.result(role), graph.change(role), threshold, graph.set_workspace()); }
-
-    bool update(EvaluationGraph<Kind>& graph, const StateDelta&)
+    template<typename Units, tyr::TaskKind Kind>
+    void initialize(runir::kr::features::UnitContext<Units, Kind>& context)
     {
-        update_set(Tag {}, value, graph.result(role), graph.change(role), threshold, graph.set_workspace());
+        const auto& input = operand(context, role);
+        initialize_set(Tag {}, value, input.result(), input.delta(), threshold, prepared(workspace, context));
+    }
+
+    template<typename Units, tyr::TaskKind Kind>
+    bool update(runir::kr::features::UnitContext<Units, Kind>& context)
+    {
+        const auto& input = operand(context, role);
+        update_set(Tag {}, value, input.result(), input.delta(), threshold, prepared(workspace, context));
         return true;
     }
 };
 
-template<tyr::TaskKind Kind, typename Tag>
+template<typename Tag>
 struct QualifiedNumberRestrictionEvaluator
 {
-    EvaluationIndex<RoleTag> role;
-    EvaluationIndex<ConceptTag> qualifier;
+    ConstructorView<RoleTag> role;
+    ConstructorView<ConceptTag> qualifier;
     ygg::uint_t threshold;
     DenotationState<ConceptTag> value;
+    SetOperationWorkspace workspace;
 
-    QualifiedNumberRestrictionEvaluator(EvaluationIndex<RoleTag> role_, EvaluationIndex<ConceptTag> qualifier_, ygg::uint_t threshold_) :
+    QualifiedNumberRestrictionEvaluator(ConstructorView<RoleTag> role_, ConstructorView<ConceptTag> qualifier_, ygg::uint_t threshold_) :
         role(role_),
         qualifier(qualifier_),
         threshold(threshold_)
     {
     }
 
-    template<StateEvaluationContextConcept<Kind> Context>
-    void initialize(EvaluationGraph<Kind>& graph, Context&)
+    template<typename Units, tyr::TaskKind Kind>
+    void initialize(runir::kr::features::UnitContext<Units, Kind>& context)
     {
-        initialize_set(Tag {},
-                       value,
-                       graph.result(role),
-                       graph.change(role),
-                       graph.result(qualifier),
-                       graph.change(qualifier),
-                       threshold,
-                       graph.set_workspace());
+        const auto& lhs = operand(context, role);
+        const auto& rhs = operand(context, qualifier);
+        initialize_set(Tag {}, value, lhs.result(), lhs.delta(), rhs.result(), rhs.delta(), threshold, prepared(workspace, context));
     }
 
-    bool update(EvaluationGraph<Kind>& graph, const StateDelta&)
+    template<typename Units, tyr::TaskKind Kind>
+    bool update(runir::kr::features::UnitContext<Units, Kind>& context)
     {
-        update_set(Tag {}, value, graph.result(role), graph.change(role), graph.result(qualifier), graph.change(qualifier), threshold, graph.set_workspace());
+        const auto& lhs = operand(context, role);
+        const auto& rhs = operand(context, qualifier);
+        update_set(Tag {}, value, lhs.result(), lhs.delta(), rhs.result(), rhs.delta(), threshold, prepared(workspace, context));
         return true;
     }
 };
 
-}  // namespace runir::kr::description_logic::semantics::incremental::detail
-
-namespace runir::kr::description_logic::semantics::incremental::detail
-{
-
-}  // namespace runir::kr::description_logic::semantics::incremental::detail
-
-namespace runir::kr::description_logic::semantics::incremental::detail
-{
-
-template<tyr::TaskKind Kind, CategoryTag Category, typename Tag, ConceptOrRoleTag Input>
+template<CategoryTag Category, typename Tag, ConceptOrRoleTag Input>
 struct UnarySetEvaluator
 {
-    EvaluationIndex<Input> child;
+    ConstructorView<Input> child;
     DenotationState<Category> value;
+    SetOperationWorkspace workspace;
 
-    explicit UnarySetEvaluator(EvaluationIndex<Input> child_) : child(child_) {}
+    explicit UnarySetEvaluator(ConstructorView<Input> child_) : child(child_) {}
 
-    template<StateEvaluationContextConcept<Kind> Context>
-    void initialize(EvaluationGraph<Kind>& graph, Context&)
-    { initialize_set(Tag {}, value, graph.result(child), graph.change(child), graph.set_workspace()); }
-
-    bool update(EvaluationGraph<Kind>& graph, const StateDelta&)
+    template<typename Units, tyr::TaskKind Kind>
+    void initialize(runir::kr::features::UnitContext<Units, Kind>& context)
     {
-        update_set(Tag {}, value, graph.result(child), graph.change(child), graph.set_workspace());
+        const auto& input = operand(context, child);
+        initialize_set(Tag {}, value, input.result(), input.delta(), prepared(workspace, context));
+    }
+
+    template<typename Units, tyr::TaskKind Kind>
+    bool update(runir::kr::features::UnitContext<Units, Kind>& context)
+    {
+        const auto& input = operand(context, child);
+        update_set(Tag {}, value, input.result(), input.delta(), prepared(workspace, context));
         return true;
     }
 };
 
-template<tyr::TaskKind Kind, CategoryTag Category, typename Tag, ConceptOrRoleTag Left, ConceptOrRoleTag Right>
+template<CategoryTag Category, typename Tag, ConceptOrRoleTag Left, ConceptOrRoleTag Right>
 struct BinarySetEvaluator
 {
-    EvaluationIndex<Left> lhs;
-    EvaluationIndex<Right> rhs;
+    ConstructorView<Left> lhs;
+    ConstructorView<Right> rhs;
     DenotationState<Category> value;
+    SetOperationWorkspace workspace;
 
-    BinarySetEvaluator(EvaluationIndex<Left> lhs_, EvaluationIndex<Right> rhs_) : lhs(lhs_), rhs(rhs_) {}
+    BinarySetEvaluator(ConstructorView<Left> lhs_, ConstructorView<Right> rhs_) : lhs(lhs_), rhs(rhs_) {}
 
-    template<StateEvaluationContextConcept<Kind> Context>
-    void initialize(EvaluationGraph<Kind>& graph, Context&)
-    { initialize_set(Tag {}, value, graph.result(lhs), graph.change(lhs), graph.result(rhs), graph.change(rhs), graph.set_workspace()); }
-
-    bool update(EvaluationGraph<Kind>& graph, const StateDelta&)
+    template<typename Units, tyr::TaskKind Kind>
+    void initialize(runir::kr::features::UnitContext<Units, Kind>& context)
     {
-        update_set(Tag {}, value, graph.result(lhs), graph.change(lhs), graph.result(rhs), graph.change(rhs), graph.set_workspace());
+        const auto& left = operand(context, lhs);
+        const auto& right = operand(context, rhs);
+        initialize_set(Tag {}, value, left.result(), left.delta(), right.result(), right.delta(), prepared(workspace, context));
+    }
+
+    template<typename Units, tyr::TaskKind Kind>
+    bool update(runir::kr::features::UnitContext<Units, Kind>& context)
+    {
+        const auto& left = operand(context, lhs);
+        const auto& right = operand(context, rhs);
+        update_set(Tag {}, value, left.result(), left.delta(), right.result(), right.delta(), prepared(workspace, context));
         return true;
     }
 };
 
-}  // namespace runir::kr::description_logic::semantics::incremental::detail
-
-namespace runir::kr::description_logic::semantics::incremental::detail
-{
-
-template<tyr::TaskKind Kind, CategoryTag Category>
+/// A static constructor: denoted once, from the state and its operands' units (static too).
+template<CategoryTag Category>
 struct StaticEvaluator
 {
     ConstructorView<Category> expression;
     DenotationState<Category> value;
-    bool initialized = false;
 
     explicit StaticEvaluator(ConstructorView<Category> expression_) : expression(expression_) {}
 
-    template<StateEvaluationContextConcept<Kind> Context>
-    void initialize(EvaluationGraph<Kind>& graph, Context& context)
+    template<typename Units, tyr::TaskKind Kind>
+    void initialize(runir::kr::features::UnitContext<Units, Kind>& context)
     {
-        if (!initialized)
-        {
-            value.assign(semantics::evaluate<Kind>(expression, context), graph.scratch());
-            initialized = true;
-        }
+        semantics::denote<Kind>(expression,
+                                context.second.state(),
+                                value.initialize(context.first->scratch()),
+                                [&](auto key) { return operand(context, key).result(); });
     }
 
-    bool update(EvaluationGraph<Kind>&, const StateDelta&) { return true; }
+    /// Never asked: a static unit is not updated.
+    template<typename Units, tyr::TaskKind Kind>
+    bool update(runir::kr::features::UnitContext<Units, Kind>& /*context*/)
+    { throw std::logic_error("Incremental DL: a static constructor is not updated."); }
 };
-
-}  // namespace runir::kr::description_logic::semantics::incremental::detail
-
-namespace runir::kr::description_logic::semantics::incremental::detail
-{
-
-/// A prepared constructor owns its output and its typed dependencies. The graph
-/// visits this evaluator directly; expression dispatch happens only at preparation.
-template<tyr::TaskKind Kind, CategoryTag Category>
-class FeatureNode
-{
-public:
-    FeatureNode(ConstructorView<Category> expression, GraphBuilder<Kind>& graph);
-
-    [[nodiscard]] ConstructorView<Category> get_expression() const noexcept { return m_expression; }
-
-    template<StateEvaluationContextConcept<Kind> Context>
-    void initialize(EvaluationGraph<Kind>& graph, Context& context);
-    /// Whether it could be brought up to date from the delta (else it is initialized).
-    bool update(EvaluationGraph<Kind>& graph, const StateDelta& delta);
-
-    [[nodiscard]] std::span<const ygg::uint_t> get_dependencies() const noexcept { return m_dependencies; }
-
-    [[nodiscard]] ygg::FreeRelationBuilderView result() const { return state().result(); }
-
-    [[nodiscard]] const auto& delta() const { return state().delta(); }
-
-    [[nodiscard]] size_t size() const { return state().size(); }
-
-private:
-    using ConceptOperations = boost::mp11::mp_list<AtomicEvaluator<Kind, Category, tyr::formalism::FluentTag>,
-                                                   AtomicEvaluator<Kind, Category, tyr::formalism::DerivedTag>,
-                                                   UnarySetEvaluator<Kind, Category, NegationTag, ConceptTag>,
-                                                   BinarySetEvaluator<Kind, Category, IntersectionTag, ConceptTag, ConceptTag>,
-                                                   BinarySetEvaluator<Kind, Category, UnionTag, ConceptTag, ConceptTag>,
-                                                   BinarySetEvaluator<Kind, Category, ValueRestrictionTag, RoleTag, ConceptTag>,
-                                                   BinarySetEvaluator<Kind, Category, ExistentialQuantificationTag, RoleTag, ConceptTag>,
-                                                   BinarySetEvaluator<Kind, Category, RoleValueMapTag, RoleTag, RoleTag>,
-                                                   BinarySetEvaluator<Kind, Category, AgreementTag, RoleTag, RoleTag>,
-                                                   NumberRestrictionEvaluator<Kind, AtLeastNumberRestrictionTag>,
-                                                   NumberRestrictionEvaluator<Kind, AtMostNumberRestrictionTag>,
-                                                   NumberRestrictionEvaluator<Kind, ExactNumberRestrictionTag>,
-                                                   QualifiedNumberRestrictionEvaluator<Kind, QualifiedAtLeastNumberRestrictionTag>,
-                                                   QualifiedNumberRestrictionEvaluator<Kind, QualifiedAtMostNumberRestrictionTag>,
-                                                   QualifiedNumberRestrictionEvaluator<Kind, QualifiedExactNumberRestrictionTag>,
-                                                   FillersEvaluator<Kind>>;
-    using RoleOperations = boost::mp11::mp_list<AtomicEvaluator<Kind, Category, tyr::formalism::FluentTag>,
-                                                AtomicEvaluator<Kind, Category, tyr::formalism::DerivedTag>,
-                                                UnarySetEvaluator<Kind, Category, ComplementTag, RoleTag>,
-                                                UnarySetEvaluator<Kind, Category, InverseTag, RoleTag>,
-                                                UnarySetEvaluator<Kind, Category, IdentityTag, ConceptTag>,
-                                                UnarySetEvaluator<Kind, Category, TransitiveClosureTag, RoleTag>,
-                                                UnarySetEvaluator<Kind, Category, ReflexiveTransitiveClosureTag, RoleTag>,
-                                                BinarySetEvaluator<Kind, Category, IntersectionTag, RoleTag, RoleTag>,
-                                                BinarySetEvaluator<Kind, Category, UnionTag, RoleTag, RoleTag>,
-                                                BinarySetEvaluator<Kind, Category, RestrictionTag, RoleTag, ConceptTag>,
-                                                BinarySetEvaluator<Kind, Category, CompositionTag, RoleTag, RoleTag>>;
-    using Operations = std::conditional_t<std::same_as<Category, ConceptTag>, ConceptOperations, RoleOperations>;
-    using Evaluators = boost::mp11::
-        mp_apply<std::variant, boost::mp11::mp_append<boost::mp11::mp_list<StaticEvaluator<Kind, Category>>, Operations, boost::mp11::mp_list<InputEvaluator<Kind, Category>>>>;
-
-    ConstructorView<Category> m_expression;
-    urd::Store<urd::sequence<ygg::uint_t>> m_dependencies;
-    Evaluators m_evaluator;
-
-    template<template<typename, typename> typename Expression, typename Tag, typename C>
-    Evaluators prepare(urd::index_view<Expression<SemanticFamily, Tag>, C> expression, GraphBuilder<Kind>& graph)
-    {
-        if constexpr (std::same_as<Tag, AtomicStateTag<tyr::formalism::FluentTag>>)
-            return AtomicEvaluator<Kind, Category, tyr::formalism::FluentTag>(expression.predicate());
-        else if constexpr (std::same_as<Tag, AtomicStateTag<tyr::formalism::DerivedTag>>)
-            return AtomicEvaluator<Kind, Category, tyr::formalism::DerivedTag>(expression.predicate());
-        else if constexpr (std::same_as<Tag, InputTag>)
-            return InputEvaluator<Kind, Category>(expression.input().identifier());
-        else if constexpr (std::same_as<Tag, QualifiedAtLeastNumberRestrictionTag> || std::same_as<Tag, QualifiedAtMostNumberRestrictionTag>
-                           || std::same_as<Tag, QualifiedExactNumberRestrictionTag>)
-            return QualifiedNumberRestrictionEvaluator<Kind, Tag>(graph.prepare(expression.role(), m_dependencies),
-                                                                  graph.prepare(expression.qualifier(), m_dependencies),
-                                                                  expression.n());
-        else if constexpr (std::same_as<Tag, AtLeastNumberRestrictionTag> || std::same_as<Tag, AtMostNumberRestrictionTag>
-                           || std::same_as<Tag, ExactNumberRestrictionTag>)
-            return NumberRestrictionEvaluator<Kind, Tag>(graph.prepare(expression.role(), m_dependencies), expression.n());
-        else if constexpr (std::same_as<Tag, RoleFillersTag>)
-            return FillersEvaluator<Kind>(graph.prepare(expression.role(), m_dependencies), expression);
-        else if constexpr (std::same_as<Tag, IntersectionTag> || std::same_as<Tag, UnionTag>)
-            return BinarySetEvaluator<Kind, Category, Tag, Category, Category>(graph.prepare(expression.left_operand(), m_dependencies),
-                                                                               graph.prepare(expression.right_operand(), m_dependencies));
-        else if constexpr (std::same_as<Tag, NegationTag> || std::same_as<Tag, ComplementTag> || std::same_as<Tag, InverseTag>
-                           || std::same_as<Tag, TransitiveClosureTag> || std::same_as<Tag, ReflexiveTransitiveClosureTag>)
-            return UnarySetEvaluator<Kind, Category, Tag, Category>(graph.prepare(expression.operand(), m_dependencies));
-        else if constexpr (std::same_as<Tag, IdentityTag>)
-            return UnarySetEvaluator<Kind, Category, Tag, ConceptTag>(graph.prepare(expression.operand(), m_dependencies));
-        else if constexpr (std::same_as<Tag, RestrictionTag> || std::same_as<Tag, ValueRestrictionTag> || std::same_as<Tag, ExistentialQuantificationTag>)
-            return BinarySetEvaluator<Kind, Category, Tag, RoleTag, ConceptTag>(graph.prepare(expression.role(), m_dependencies),
-                                                                                graph.prepare(expression.qualifier(), m_dependencies));
-        else if constexpr (std::same_as<Tag, CompositionTag> || std::same_as<Tag, RoleValueMapTag> || std::same_as<Tag, AgreementTag>)
-            return BinarySetEvaluator<Kind, Category, Tag, RoleTag, RoleTag>(graph.prepare(expression.left_operand(), m_dependencies),
-                                                                             graph.prepare(expression.right_operand(), m_dependencies));
-        else
-            throw std::logic_error("Incremental evaluation: static constructor reached dynamic preparation.");
-    }
-
-    [[nodiscard]] const DenotationState<Category>& state() const
-    {
-        return std::visit([](const auto& evaluator) -> const DenotationState<Category>& { return evaluator.value; }, m_evaluator);
-    }
-};
-
-template<tyr::TaskKind Kind, CategoryTag Category>
-FeatureNode<Kind, Category>::FeatureNode(ConstructorView<Category> expression, GraphBuilder<Kind>& graph) :
-    m_expression(expression),
-    m_evaluator(expression.is_static() ? Evaluators(StaticEvaluator<Kind, Category>(expression)) :
-                                         std::visit([&](auto concrete) { return prepare(concrete, graph); }, expression.variant()))
-{
-}
-
-template<tyr::TaskKind Kind, CategoryTag Category>
-template<StateEvaluationContextConcept<Kind> Context>
-void FeatureNode<Kind, Category>::initialize(EvaluationGraph<Kind>& graph, Context& context)
-{
-    std::visit(
-        [&](auto& evaluator)
-        {
-            evaluator.initialize(graph, context);
-            evaluator.value.clear_delta();
-        },
-        m_evaluator);
-}
-
-template<tyr::TaskKind Kind, CategoryTag Category>
-bool FeatureNode<Kind, Category>::update(EvaluationGraph<Kind>& graph, const StateDelta& delta)
-{
-    return std::visit(
-        [&](auto& evaluator)
-        {
-            evaluator.value.clear_delta();
-            return evaluator.update(graph, delta);
-        },
-        m_evaluator);
-}
 
 }  // namespace runir::kr::description_logic::semantics::incremental::detail
 

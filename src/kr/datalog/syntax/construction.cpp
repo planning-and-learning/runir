@@ -3,6 +3,9 @@
 
 #include "runir/kr/datalog/syntax/construction.hpp"
 
+#include "runir/kr/features/syntax/feature_view.hpp"
+#include "runir/kr/features/syntax/repository.hpp"
+
 #include <algorithm>
 #include <array>
 #include <stdexcept>
@@ -110,3 +113,14 @@ void prepare_for_insert(const Repository& repository, urd::data<Rule>& data)
     require_bound(urd::resolve(data.negated, repository), { data.comparisons.data(), data.comparisons.size() }, bound, "a rule");
 }
 }  // namespace runir::kr::datalog
+
+namespace runir::kr::datalog::inputs
+{
+
+void prepare_for_insert(const Repository& repository, urd::data<Input>& data)
+{
+    data.is_static =
+        repository.features().view(urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>(data.feature.value)).is_static();
+}
+
+}  // namespace runir::kr::datalog::inputs

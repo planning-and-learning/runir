@@ -9,7 +9,7 @@
 
 #include <boost/spirit/home/x3/support/ast/position_tagged.hpp>
 
-/// The abstract syntax of indexicals: a module's registers ((register r)) and call arguments ((argument x)), each named by its position or its name.
+/// The abstract syntax of indexicals: a module's registers ((:register r)) and call arguments ((:argument x)), each named by its position or its name.
 namespace runir::kr::indexicals::ast
 {
 struct Reference : runir::kr::features::ast::PositionedVariant<runir::kr::features::ast::NumericReference, runir::kr::features::ast::Identifier>

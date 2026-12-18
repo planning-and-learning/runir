@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Dominik Drexler
 # SPDX-License-Identifier: AGPL-3.0-only
 
-"""Description logic constructors with their evaluation semantics."""
+"""Description logic constructors (evaluated as features: pyrunir.kr.features.evaluate)."""
 
 from pyrunir._pyrunir.kr.description_logic.semantics import (
     ConceptSemanticAgreement as ConceptSemanticAgreement,
@@ -140,10 +140,6 @@ from pyrunir._pyrunir.kr.description_logic.semantics import (
     ConstructorRoleBuilderView as ConstructorRoleBuilderView,
     ConstructorRoleData as ConstructorRoleData,
     ConstructorRoleIndex as ConstructorRoleIndex,
-    DenotationCaches as DenotationCaches,
-    EvaluationStorage as EvaluationStorage,
-    GroundStateEvaluationContext as GroundStateEvaluationContext,
-    LiftedStateEvaluationContext as LiftedStateEvaluationContext,
     RoleSemanticAtomicGoalDerived as RoleSemanticAtomicGoalDerived,
     RoleSemanticAtomicGoalDerivedBuilder as RoleSemanticAtomicGoalDerivedBuilder,
     RoleSemanticAtomicGoalDerivedBuilderView as RoleSemanticAtomicGoalDerivedBuilderView,
@@ -229,5 +225,4 @@ from pyrunir._pyrunir.kr.description_logic.semantics import (
     RoleSemanticUniversalBuilderView as RoleSemanticUniversalBuilderView,
     RoleSemanticUniversalData as RoleSemanticUniversalData,
     RoleSemanticUniversalIndex as RoleSemanticUniversalIndex,
-    evaluate as evaluate,
 )

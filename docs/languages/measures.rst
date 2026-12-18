@@ -10,7 +10,9 @@ Syntax
 - Records: ``Measure<Tag>`` for ``NonemptyTag``, ``CountTag`` and ``MinTag``.
 - Repository: ``runir::kr::measures::Repository``.
 
-Parsed by ``runir::kr::measures::parser``. ``R`` is a relation feature or expression, ``x`` one of its columns.
+Parsed by ``runir::kr::measures::parser``. ``R`` is a relation feature or expression, ``x`` one of its columns, named by
+position ``x1 … xk`` as at every feature boundary (``features::relation_columns``). ``n_min`` shares its keyword with
+arithmetic's ``(n_min a b)``: a name in its first operand makes it a measure.
 
 .. list-table::
    :header-rows: 1

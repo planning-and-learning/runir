@@ -9,6 +9,7 @@
 #include "runir/kr/policy/declarations.hpp"
 
 #include <boost/mp11.hpp>
+#include <memory>
 #include <tyr/planning/declarations.hpp>
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/flat_containers_decl.hpp>
@@ -70,6 +71,10 @@ template<tyr::TaskKind Kind>
 using ProgramStateBuilderView = urd::borrowed_view<ProgramState<Kind>,
                                                    policy::ExecutionRepository<Kind>,
                                                    urd::builder<ProgramState<Kind>, policy::ExecutionRepository<Kind>>>;
+
+/// A program state as the execution storage holds it: a builder of its own, shared. urd's insert interns it.
+template<tyr::TaskKind Kind>
+using StoredProgramState = std::shared_ptr<urd::builder<ProgramState<Kind>, policy::ExecutionRepository<Kind>>>;
 
 }  // namespace runir::kr::policy
 

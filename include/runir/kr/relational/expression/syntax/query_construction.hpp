@@ -62,36 +62,66 @@ void require_generic_join_order(std::string_view name,
 
 const urd::Store<urd::sequence<urd::index<QueryColumn>>, urd::flat>& get_query_columns(urd::index<Query<>> index, const Repository& repository);
 
-// Static means constant for a fixed task, including its goal and object universe. An input reads another feature's
-// value, which the expression cannot know constant.
-template<typename Tag, typename C>
+// infer_is_static: one overload per query shape (as data<>). Static means constant for a fixed task, including its goal
+// and object universe; an operand's staticness is stored on it (interned before its parent), an input is static as its
+// bound feature.
+
+template<tyr::formalism::FactKind K, typename C>
+bool infer_is_static(urd::index_view<Query<AtomicStateTag<K>>, C>)
+{ return std::same_as<K, tyr::formalism::StaticTag>; }
+
+template<tyr::formalism::FactKind K, typename C>
+bool infer_is_static(urd::index_view<Query<AtomicGoalTag<K>>, C>)
+{ return true; }
+
+template<QueryInputTag Tag, typename C>
 bool infer_is_static(urd::index_view<Query<Tag>, C> query)
-{
-    if constexpr (is_atomic_state_tag_v<Tag>)
-        return std::same_as<typename Tag::FactKind, tyr::formalism::StaticTag>;
-    else if constexpr (is_atomic_goal_tag_v<Tag> || std::same_as<Tag, QueryEmptyTag>)
-        return true;
-    else if constexpr (QueryInputTag<Tag>)
-        return false;
-    else if constexpr (requires { query.left_operand(); })
-        return query.left_operand().is_static() && query.right_operand().is_static();
-    else if constexpr (requires { query.args(); })
-        return std::ranges::all_of(query.args(), [](auto child) { return child.is_static(); });
-    else
-        return query.operand().is_static();
-}
+{ return query.input().feature().is_static(); }
+
+template<typename C>
+bool infer_is_static(urd::index_view<Query<QueryJoinTag>, C> query)
+{ return query.left_operand().is_static() && query.right_operand().is_static(); }
+
+template<typename Tag, typename C>
+    requires boost::mp11::mp_set_contains<QuerySetTags, Tag>::value
+bool infer_is_static(urd::index_view<Query<Tag>, C> query)
+{ return query.left_operand().is_static() && query.right_operand().is_static(); }
+
+template<typename C>
+bool infer_is_static(urd::index_view<Query<QueryProjectTag>, C> query)
+{ return query.operand().is_static(); }
+
+template<typename C>
+bool infer_is_static(urd::index_view<Query<QueryRenameTag>, C> query)
+{ return query.operand().is_static(); }
+
+template<typename C>
+bool infer_is_static(urd::index_view<Query<QuerySelectEqualTag>, C> query)
+{ return query.operand().is_static(); }
+
+template<typename C>
+bool infer_is_static(urd::index_view<Query<QuerySelectValueTag>, C> query)
+{ return query.operand().is_static(); }
+
+template<typename C>
+bool infer_is_static(urd::index_view<Query<QueryGenericJoinTag>, C> query)
+{ return std::ranges::all_of(query.args(), [](auto child) { return child.is_static(); }); }
+
+template<typename C>
+bool infer_is_static(urd::index_view<Query<QueryEmptyTag>, C>)
+{ return true; }
 
 template<typename T, typename Repository>
-void prepare(urd::data<T>&, const Repository&)
+void prepare_for_insert(const Repository&, urd::data<T>&)
 {
 }
 
-void prepare(urd::data<Query<>>& data, const Repository& repository);
+void prepare_for_insert(const Repository& repository, urd::data<Query<>>& data);
 
 /// The repository is a template parameter so that the body is checked once the repository is complete.
 template<typename Tag, typename Repository>
     requires(!std::same_as<Tag, void>)
-void prepare(urd::data<Query<Tag>>& data, const Repository& repository)
+void prepare_for_insert(const Repository& repository, urd::data<Query<Tag>>& data)
 {
     if constexpr (std::same_as<Tag, QueryJoinTag>)
     {

@@ -32,6 +32,7 @@ using BooleanExpressionBase = PositionedVariant<FeatureName,
 using NumericalExpressionBase = PositionedVariant<FeatureName,
                                                   runir::kr::arithmetic::ast::Term,
                                                   runir::kr::measures::ast::Count,
+                                                  runir::kr::measures::ast::Min,
                                                   runir::kr::indexicals::ast::Argument<runir::kr::features::NumericalTag>>;
 
 template<>

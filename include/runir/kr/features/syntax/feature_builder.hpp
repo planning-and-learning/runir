@@ -27,8 +27,12 @@ struct builder<runir::kr::features::Feature<FeatureTag>, C>
                           boost::mp11::mp_transform_q<boost::mp11::mp_bind_back<urd::child, C>, runir::kr::features::ConcreteFeatureTypes<FeatureTag>>>
         variant;
     urd::flat_string symbol;
+    bool is_static {};
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"variant", &builder::variant>, urd::field<"symbol", &builder::symbol>> {}; }
+    static constexpr auto fields() noexcept
+    { return urd::Fields<urd::field<"variant", &builder::variant>, urd::field<"symbol", &builder::symbol>, urd::field<"is_static", &builder::is_static>> {}; }
+
+    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::variant, &builder::symbol> {}; }
 };
 
 }  // namespace urd

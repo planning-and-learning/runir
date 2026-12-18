@@ -42,7 +42,7 @@ fmt::formatter<std::pair<urd::index_view<features::Feature<Category>, features::
 {
     const auto& feature = value.first;
     if (!std::string_view(feature.symbol()).empty())
-        return fmt::format_to(context.out(), "{}", std::string_view(feature.symbol()));
+        return fmt::format_to(context.out(), "(:{} {})", Category::keyword, std::string_view(feature.symbol()));
     return std::visit([&](auto concrete) { return fmt::format_to(context.out(), "{}", concrete); }, feature.variant());
 }
 

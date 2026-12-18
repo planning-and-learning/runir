@@ -29,14 +29,16 @@ concept FeatureContract =
            data.index;
            data.variant;
            data.symbol;
+           data.is_static;
            {
                ::cista::to_tuple(std::as_const(data))
-           } -> std::same_as<std::tuple<const urd::index<Entity>&, const decltype(urd::data<Entity>::variant)&, const urd::flat_string&>>;
+           } -> std::same_as<std::tuple<const urd::index<Entity>&, const decltype(urd::data<Entity>::variant)&, const urd::flat_string&, const bool&>>;
            requires std::same_as<std::remove_cvref_t<std::tuple_element_t<0, urd::identity_t<urd::data<Entity>>>>, decltype(urd::data<Entity>::variant)>;
            requires std::same_as<std::remove_cvref_t<std::tuple_element_t<1, urd::identity_t<urd::data<Entity>>>>, urd::flat_string>;
            view.index();
            view.variant();
            view.symbol();
+           { view.is_static() } -> std::same_as<bool>;
        };
 
 using RelationFeature = kr::features::Feature<kr::features::RelationTag>;
@@ -65,9 +67,9 @@ template<typename FeatureTag>
 using PropositionalFeature = kr::propositional::outputs::ConcreteFeature<FeatureTag>;
 
 // A feature of each category is a concrete feature of each language producing it, in FeatureLanguages order: a relation
-// one an indexical, a DL, a relational or a Datalog feature; a Boolean one an indexical, a Datalog, a measure
-// (b_nonempty), an arithmetic (a comparison) or a propositional feature; a numerical one an indexical, a relational
-// (n_value), a Datalog, a measure (n_count) or an arithmetic feature.
+// one an indexical, a DL, a relational or a Datalog feature; a Boolean one an indexical, a measure (b_nonempty), an
+// arithmetic (a comparison) or a propositional feature; a numerical one an indexical, a measure (n_count, n_min) or an
+// arithmetic feature.
 static_assert(FeatureContract<RelationFeature,
                               IndexicalFeature<kr::features::RelationTag>,
                               ConcreteFeature<kr::features::RelationTag>,
@@ -75,14 +77,11 @@ static_assert(FeatureContract<RelationFeature,
                               DatalogFeature<kr::features::RelationTag>>);
 static_assert(FeatureContract<BooleanFeature,
                               IndexicalFeature<runir::kr::features::BooleanTag>,
-                              DatalogFeature<runir::kr::features::BooleanTag>,
                               MeasureFeature<runir::kr::features::BooleanTag>,
                               ArithmeticFeature<runir::kr::features::BooleanTag>,
                               PropositionalFeature<runir::kr::features::BooleanTag>>);
 static_assert(FeatureContract<NumericalFeature,
                               IndexicalFeature<runir::kr::features::NumericalTag>,
-                              RelationalFeature<runir::kr::features::NumericalTag>,
-                              DatalogFeature<runir::kr::features::NumericalTag>,
                               MeasureFeature<runir::kr::features::NumericalTag>,
                               ArithmeticFeature<runir::kr::features::NumericalTag>>);
 static_assert(std::same_as<View<RelationFeature>, kr::policy::RelationFeatureView>);

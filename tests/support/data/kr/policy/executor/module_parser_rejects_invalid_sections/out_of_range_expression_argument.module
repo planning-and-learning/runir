@@ -8,7 +8,7 @@
         (:relation
             (:symbol X)
             (:expression
-                (argument missing)
+                (:argument missing)
             )
         )
     )

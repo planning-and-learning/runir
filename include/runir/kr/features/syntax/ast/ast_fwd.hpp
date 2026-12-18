@@ -50,7 +50,7 @@ struct PositionedVariant : boost::spirit::x3::position_tagged, boost::spirit::x3
     using Base::operator=;
 };
 
-/// A bare name in an expression: another feature of the module, of any category.
+/// A reference to another feature of the module by name: (:relation X), (:boolean X), (:numerical X).
 struct FeatureName : boost::spirit::x3::position_tagged
 {
     Identifier name;

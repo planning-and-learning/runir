@@ -15,7 +15,7 @@
             (:symbol fn)
             (:expression
                 (n_count
-                    (register r0)
+                    (:register r0)
                 )
             )
         )

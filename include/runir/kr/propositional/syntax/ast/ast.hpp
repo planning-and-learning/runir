@@ -19,12 +19,19 @@ using runir::kr::features::ast::Identifier;
 using runir::kr::features::ast::PositionedVariant;
 using Operand = runir::kr::features::ast::BooleanOperand;
 
-/// b_atomic_state and b_atomic_goal.
+/// b_atomic_goal: the goal has positive and negative atoms.
 template<typename SyntaxTag>
 struct Atom : boost::spirit::x3::position_tagged
 {
     Identifier predicate_name;
     bool polarity = false;
+};
+
+/// b_atomic_state: no polarity (b_not negates).
+template<>
+struct Atom<AtomicStateSyntaxTag> : boost::spirit::x3::position_tagged
+{
+    Identifier predicate_name;
 };
 
 using AtomicState = Atom<AtomicStateSyntaxTag>;

@@ -4,8 +4,6 @@
 #include "planning_fixtures.hpp"
 #include "runir/kr/description_logic/syntax/datas.hpp"
 #include "runir/kr/description_logic/declarations.hpp"
-#include "runir/kr/description_logic/semantics/evaluation.hpp"
-#include "runir/kr/description_logic/semantics/state_evaluation_context.hpp"
 
 #include <array>
 #include <cstddef>
@@ -20,7 +18,6 @@
 #include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/features/semantics/value_repository.hpp>
 #include "runir/kr/description_logic/semantics/incremental/evaluation_detail.hpp"
-#include <runir/kr/description_logic/semantics/incremental/evaluation.hpp>
 #include "runir/kr/policy/semantics/program_executor_detail.hpp"
 #include <runir/kr/description_logic/outputs/syntax/parser.hpp>
 #include <runir/kr/policy/semantics/program_executor.hpp>

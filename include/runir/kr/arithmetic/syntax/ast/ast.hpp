@@ -24,7 +24,7 @@ struct Constant : boost::spirit::x3::position_tagged
     ygg::uint_t value = 0;
 };
 
-/// n_add .. n_max (a term) and n_eq .. n_ge (an atom).
+/// n_add .. n_max (a term) and b_eq .. b_ge (an atom).
 template<typename Tag>
 struct Binary : boost::spirit::x3::position_tagged
 {

@@ -42,8 +42,6 @@ struct RelationFeatureClass;
 struct BooleanFeatureClass;
 struct NumericalFeatureClass;
 struct RelationHeadFeatureClass;
-struct BooleanHeadFeatureClass;
-struct NumericalHeadFeatureClass;
 struct FeatureClass;
 struct SymbolExpressionClass;
 struct NamedValueClass;
@@ -118,8 +116,6 @@ using relation_feature_type = boost::spirit::x3::rule<RelationFeatureClass, ast:
 using boolean_feature_type = boost::spirit::x3::rule<BooleanFeatureClass, ast::Feature<runir::kr::features::BooleanTag>>;
 using numerical_feature_type = boost::spirit::x3::rule<NumericalFeatureClass, ast::Feature<runir::kr::features::NumericalTag>>;
 using relation_head_feature_type = boost::spirit::x3::rule<RelationHeadFeatureClass, ast::HeadFeature<runir::kr::features::RelationTag>>;
-using boolean_head_feature_type = boost::spirit::x3::rule<BooleanHeadFeatureClass, ast::HeadFeature<runir::kr::features::BooleanTag>>;
-using numerical_head_feature_type = boost::spirit::x3::rule<NumericalHeadFeatureClass, ast::HeadFeature<runir::kr::features::NumericalTag>>;
 using feature_type = boost::spirit::x3::rule<FeatureClass, ast::FeatureVariant>;
 using features_section_type = boost::spirit::x3::rule<FeaturesSectionClass, urd::Store<urd::sequence<ast::FeatureVariant>>>;
 using symbol_expression_type = boost::spirit::x3::rule<SymbolExpressionClass, ast::SymbolExpression>;

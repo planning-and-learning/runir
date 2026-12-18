@@ -8,6 +8,8 @@
 
 #include <urd/elements/flat_containers.hpp>
 
+#include <utility>
+
 namespace urd
 {
 
@@ -15,15 +17,11 @@ template<runir::kr::measures::outputs::OutputCategory Category>
 struct data<runir::kr::measures::outputs::ConcreteFeature<Category>>
 {
     urd::key<runir::kr::measures::outputs::ConcreteFeature<Category>> index;
-    urd::index<runir::kr::measures::Measure<runir::kr::measures::outputs::MeasureTagOf<Category>>> expression {};
+    urd::index_variant<runir::kr::measures::outputs::ExpressionTypes<Category>> expression;
 
     data() = default;
 
-    explicit data(urd::index<runir::kr::measures::Measure<runir::kr::measures::outputs::MeasureTagOf<Category>>> expression_) :
-        index(),
-        expression(expression_)
-    {
-    }
+    explicit data(urd::index_variant<runir::kr::measures::outputs::ExpressionTypes<Category>> expression_) : index(), expression(std::move(expression_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

@@ -22,14 +22,12 @@ struct builder<runir::kr::datalog::outputs::Program, C>
     ygg::uint_t program {};
     urd::Store<urd::sequence<ygg::uint_t>> inputs;
     urd::Store<urd::sequence<ygg::uint_t>> outputs;
-    urd::Store<urd::sequence<ygg::uint_t>> static_slots;
 
     static constexpr auto fields() noexcept
     {
         return urd::Fields<urd::field<"program", &builder::program>,
                            urd::field<"inputs", &builder::inputs>,
-                           urd::field<"outputs", &builder::outputs>,
-                           urd::field<"static_slots", &builder::static_slots>> {};
+                           urd::field<"outputs", &builder::outputs>> {};
     }
 };
 

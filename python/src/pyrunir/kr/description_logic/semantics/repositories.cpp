@@ -12,7 +12,6 @@
 #include <nanobind/stl/shared_ptr.h>
 #include <nanobind/stl/vector.h>
 #include <optional>
-#include <pyrunir/kr/description_logic/evaluation_bindings.hpp>
 #include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/features/semantics/value_builder.hpp>
@@ -47,10 +46,6 @@ void bind_constructors(nb::class_<Repository>& repository, boost::mp11::mp_list<
 
 void bind_semantics_repositories(nb::module_& m)
 {
-    runir::kr::python::bind_evaluation_storage(m);
-    runir::kr::python::bind_state_evaluation_context<tyr::GroundTag>(m, "GroundStateEvaluationContext");
-    runir::kr::python::bind_state_evaluation_context<tyr::LiftedTag>(m, "LiftedStateEvaluationContext");
-
     // Reached through a features repository (features.Repository.description_logic_repository), which builds it.
     auto repository = nb::class_<runir::kr::description_logic::Repository>(m, "Repository");
     repository.def("clear", &runir::kr::description_logic::Repository::clear).def("layer", &runir::kr::description_logic::Repository::layer);

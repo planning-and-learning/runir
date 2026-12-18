@@ -35,8 +35,10 @@
       (:relation (:symbol selected_parcel) (:head sel-parcel))
       (:relation (:symbol parcel_location) (:head parcel-location))
       (:relation (:symbol parcel_destination) (:head parcel-destination))
-      (:numerical (:symbol remaining) (:head remaining-count))
-      (:numerical (:symbol distance) (:head to-target)))
+      (:relation (:symbol remaining_rows) (:head remaining-count))
+      (:numerical (:symbol remaining) (:expression (n_min x1 (:relation remaining_rows))))
+      (:relation (:symbol distance_rows) (:head to-target))
+      (:numerical (:symbol distance) (:expression (n_min x1 (:relation distance_rows)))))
     (:rules
       (:rule
         (:symbol bind_truck)

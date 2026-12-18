@@ -6,7 +6,12 @@
 
 #include "runir/kr/features/declarations.hpp"
 
+#include <algorithm>
 #include <concepts>
+#include <cstddef>
+#include <iterator>
+#include <limits>
+#include <ranges>
 #include <variant>
 #include <yggdrasil/core/config.hpp>
 #include <yggdrasil/formalism/canonicalization.hpp>
@@ -63,6 +68,19 @@ bool for_each_tuple(const Value<RelationTag>& value, F&& f)
 /// Whether a set of object tuples has no tuple.
 inline bool empty(const Value<RelationTag>& value)
 { return for_each_tuple(value, [](const auto&) { return false; }); }
+
+/// The least value in column `column` of a set of tuples, the largest uint_t (infinity) if it has no tuple.
+inline ygg::uint_t least_value(const Value<RelationTag>& value, std::size_t column)
+{
+    auto result = std::numeric_limits<ygg::uint_t>::max();
+    for_each_tuple(value,
+                   [&](const auto& values)
+                   {
+                       result = std::min(result, ygg::decode_value<ygg::uint_t>(*std::ranges::next(std::ranges::begin(values), column)));
+                       return true;
+                   });
+    return result;
+}
 
 /// Whether a set of object tuples contains the tuple of `values` (a range of ygg::Value; a tuple of another arity is in
 /// none).

@@ -34,12 +34,8 @@ struct ConcreteFeature
 template<runir::kr::features::FeatureTag Category>
 using FeatureReferenceTypes = ReferenceTypes<Category>;
 
-/// The evaluation of indexical features over states (features::ModuleEvaluation's for indexicals).
 /// The records its features refer to besides the indexicals repository's (none).
 using RecordTypes = boost::mp11::mp_list<>;
-
-template<typename Kind, typename Mode>
-class Evaluation;
 
 }  // namespace runir::kr::indexicals::outputs
 

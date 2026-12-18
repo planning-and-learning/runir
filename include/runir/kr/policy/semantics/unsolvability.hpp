@@ -4,7 +4,7 @@
 #ifndef RUNIR_KR_POLICY_SEMANTICS_UNSOLVABILITY_HPP_
 #define RUNIR_KR_POLICY_SEMANTICS_UNSOLVABILITY_HPP_
 
-#include "runir/kr/features/semantics/module_evaluation.hpp"
+#include "runir/kr/features/semantics/evaluator.hpp"
 #include "runir/kr/task_context.hpp"
 #include "runir/kr/classifier/semantics/classify.hpp"
 #include "runir/kr/policy/syntax/repository.hpp"
@@ -39,22 +39,19 @@ class ClassifierUnsolvability
 {
 private:
     runir::kr::classifier::ClassifierView m_classifier;
-    runir::kr::features::ModuleEvaluation<Kind, Mode> m_evaluation;
+    runir::kr::features::Evaluator<Kind, Mode> m_evaluator;
 
 public:
     ClassifierUnsolvability(runir::kr::TaskContext<Kind>& task_context, runir::kr::classifier::ClassifierView classifier) :
         m_classifier(classifier),
-        m_evaluation(task_context, classifier.features())
+        m_evaluator(task_context)
     {
     }
 
+    /// The classifier's verdict in a context over the state and an empty scope (one evaluator).
     template<tyr::planning::StateBuilderViewConcept<Kind> State>
-    bool is_unsolvable(runir::kr::TaskContext<Kind>& task_context, const State& state)
-    {
-        m_evaluation.reset_source();
-        auto context = m_evaluation.make_source_context(task_context, state);
-        return runir::kr::classifier::classify<Kind>(m_classifier, context);
-    }
+    bool is_unsolvable(runir::kr::TaskContext<Kind>& /*task_context*/, const State& state)
+    { return runir::kr::classifier::classify<Kind>(m_classifier, m_evaluator.make_context(state)); }
 };
 
 }  // namespace runir::kr::policy

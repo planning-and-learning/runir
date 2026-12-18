@@ -1,0 +1,36 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
+#ifndef RUNIR_KR_DATALOG_SYNTAX_ATOM_VIEW_HPP_
+#define RUNIR_KR_DATALOG_SYNTAX_ATOM_VIEW_HPP_
+
+#include "runir/kr/datalog/syntax/atom_data.hpp"
+
+#include <span>
+#include <string_view>
+#include <urd/elements/view.hpp>
+
+namespace urd
+{
+
+template<typename V>
+struct view_mixin<runir::kr::datalog::Atom, V>
+{
+private:
+    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+
+public:
+    [[nodiscard]] auto relation() const { return self().template member<&urd::record_of<V>::relation>(); }
+
+    [[nodiscard]] std::span<const runir::kr::datalog::Term> terms() const
+    { return { self().template member<&urd::record_of<V>::terms>().data(), self().template member<&urd::record_of<V>::terms>().size() }; }
+};
+
+}  // namespace urd
+
+namespace runir::kr::datalog
+{
+using AtomView = urd::index_view<Atom, Repository>;
+}  // namespace runir::kr::datalog
+
+#endif

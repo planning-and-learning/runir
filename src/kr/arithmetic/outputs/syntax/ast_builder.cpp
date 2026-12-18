@@ -36,7 +36,7 @@ Term build_operand(const ast::Operand& operand, const AstContext& context)
     return intern<inputs::Input>(context, [&](auto& data) { data.feature = runir::kr::features::InputIdentifier<runir::kr::features::NumericalTag>(feature.index().value); });
 }
 
-/// n_add .. n_max (Kind: ArithmeticOperatorKind) and n_eq .. n_ge (ComparisonOperatorKind).
+/// n_add .. n_max (Kind: ArithmeticOperatorKind) and b_eq .. b_ge (ComparisonOperatorKind).
 template<typename Kind, typename Tag>
 urd::index_view<BinaryOperator<Kind>, Repository> build_binary(const ast::Binary<Tag>& node, const AstContext& context)
 {

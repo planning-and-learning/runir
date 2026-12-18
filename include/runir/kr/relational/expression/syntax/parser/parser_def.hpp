@@ -16,7 +16,7 @@ template<typename Attribute, typename Parser>
 constexpr auto rule(const char* name, const Parser& parser)
 { return boost::spirit::x3::rule<QueryClass, Attribute> { name } = parser; }
 
-/// q_input's operand: an expression of any category (a feature name parses as a relation expression).
+/// q_input's operand: an expression of any category.
 constexpr auto input_operand = boost::spirit::x3::rule<class InputOperandClass, ast::InputOperand> { "relation, boolean or numerical expression" } =
     relation_expression | boolean_expression | numerical_expression;
 

@@ -58,6 +58,11 @@ void for_each_input(urd::index_view<ConcreteFeature<Category>, C> /*feature*/, V
 {
 }
 
+/// An indexical feature reads the scope, which changes with every call: never static.
+template<runir::kr::features::FeatureTag Category, typename C>
+bool is_static(urd::index_view<ConcreteFeature<Category>, C> /*feature*/) noexcept
+{ return false; }
+
 /// The arity of an indexical relation feature: its register's or argument's, as declared.
 template<typename C>
 std::size_t arity(const urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, C>& view)
@@ -65,7 +70,7 @@ std::size_t arity(const urd::index_view<ConcreteFeature<runir::kr::features::Rel
 
 }  // namespace runir::kr::indexicals::outputs
 
-/// An indexical feature: (register r), (argument x). Defined in src/kr/indexicals/syntax/formatter.cpp.
+/// An indexical feature: (:register r), (:argument x). Defined in src/kr/indexicals/syntax/formatter.cpp.
 template<runir::kr::indexicals::outputs::OutputCategory Category>
 struct fmt::formatter<urd::index_view<runir::kr::indexicals::outputs::ConcreteFeature<Category>, runir::kr::features::Repository>> : ygg::without_format_spec
 {

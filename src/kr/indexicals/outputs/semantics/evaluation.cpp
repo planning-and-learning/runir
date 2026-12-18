@@ -21,7 +21,4 @@ void throw_unbound_argument(std::size_t index, std::size_t count)
                                 + " arguments of its category (only policy programs bind arguments).");
 }
 
-void throw_unbound_indexicals()
-{ throw std::invalid_argument("Indexical evaluation: the context binds no registers or call arguments (only policy programs bind them)."); }
-
 }  // namespace runir::kr::indexicals::outputs::detail

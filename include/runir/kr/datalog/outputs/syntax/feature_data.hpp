@@ -24,19 +24,16 @@ struct data<runir::kr::datalog::outputs::Program>
     ygg::uint_t program {};
     urd::Store<urd::sequence<ygg::uint_t>, urd::flat> inputs {};
     urd::Store<urd::sequence<ygg::uint_t>, urd::flat> outputs {};
-    urd::Store<urd::sequence<ygg::uint_t>, urd::flat> static_slots {};
 
     data() = default;
 
     data(ygg::uint_t program_,
          urd::Store<urd::sequence<ygg::uint_t>, urd::flat> inputs_,
-         urd::Store<urd::sequence<ygg::uint_t>, urd::flat> outputs_,
-         urd::Store<urd::sequence<ygg::uint_t>, urd::flat> static_slots_) :
+         urd::Store<urd::sequence<ygg::uint_t>, urd::flat> outputs_) :
         index(),
         program(program_),
         inputs(std::move(inputs_)),
-        outputs(std::move(outputs_)),
-        static_slots(std::move(static_slots_))
+        outputs(std::move(outputs_))
     {
     }
 
@@ -50,8 +47,7 @@ struct data<runir::kr::datalog::outputs::Program>
     {
         return urd::Fields<urd::field<"program", &data::program>,
                            urd::field<"inputs", &data::inputs>,
-                           urd::field<"outputs", &data::outputs>,
-                           urd::field<"static_slots", &data::static_slots>> {};
+                           urd::field<"outputs", &data::outputs>> {};
     }
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }

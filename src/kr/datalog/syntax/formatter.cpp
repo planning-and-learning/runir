@@ -3,7 +3,11 @@
 
 #include "runir/kr/datalog/declarations.hpp"
 
-#include "runir/kr/datalog/syntax/builder.hpp"
+#include "runir/kr/datalog/syntax/relation_symbol_builder.hpp"
+#include "runir/kr/datalog/syntax/atom_builder.hpp"
+#include "runir/kr/datalog/syntax/aggregate_builder.hpp"
+#include "runir/kr/datalog/syntax/rule_builder.hpp"
+#include "runir/kr/datalog/syntax/program_builder.hpp"
 #include "runir/kr/datalog/syntax/construction.hpp"
 #include "runir/kr/datalog/declarations_instantiations.hpp"
 #include "runir/kr/datalog/syntax/repository.hpp"
@@ -58,5 +62,3 @@ fmt::format_context::iterator fmt::formatter<urd::index_view<runir::kr::datalog:
 // The inputs, and the Datalog features.
 template struct fmt::formatter<urd::index_view<runir::kr::datalog::inputs::Input, runir::kr::datalog::Repository>>;
 template struct fmt::formatter<urd::index_view<runir::kr::datalog::outputs::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::datalog::outputs::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::datalog::outputs::ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>>;

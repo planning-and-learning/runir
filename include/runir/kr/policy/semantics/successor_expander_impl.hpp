@@ -32,8 +32,8 @@
 namespace runir::kr::policy
 {
 
-template<tyr::TaskKind Kind, ExecutionStorageConcept<Kind> ExecutionStorage, runir::kr::features::EvaluationModeTag Mode>
-SuccessorExpander<Kind, ExecutionStorage, Mode>::SuccessorExpander(runir::kr::TaskContextPtr<Kind> task_context, ProgramView program) :
+template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
+SuccessorExpander<Kind, Mode>::SuccessorExpander(runir::kr::TaskContextPtr<Kind> task_context, ProgramView program) :
     m_task_context(task_context ? std::move(task_context) : throw std::invalid_argument("SuccessorExpander requires a task context.")),
     m_program(program),
     m_rule_evaluators(m_task_context, m_program)
@@ -42,33 +42,25 @@ SuccessorExpander<Kind, ExecutionStorage, Mode>::SuccessorExpander(runir::kr::Ta
         throw std::invalid_argument("SuccessorExpander requires a program from the domain context repository.");
 }
 
-template<tyr::TaskKind Kind, ExecutionStorageConcept<Kind> ExecutionStorage, runir::kr::features::EvaluationModeTag Mode>
-auto SuccessorExpander<Kind, ExecutionStorage, Mode>::initial_state(const tyr::planning::StateBuilderView<Kind>& state) -> StoredState
+template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
+auto SuccessorExpander<Kind, Mode>::initial_state(const tyr::planning::StateBuilderView<Kind>& state) -> StoredState
 {
     validate_planning_state(state);
     return storage().initial_state(state);
 }
 
-template<tyr::TaskKind Kind, ExecutionStorageConcept<Kind> ExecutionStorage, runir::kr::features::EvaluationModeTag Mode>
-auto SuccessorExpander<Kind, ExecutionStorage, Mode>::start_state(ProgramStateView<Kind> state) -> StoredState
+template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
+auto SuccessorExpander<Kind, Mode>::start_state(ProgramStateView<Kind> state) -> StoredState
 {
     validate_source(state);
     return storage().start_state(state);
 }
 
-template<tyr::TaskKind Kind, ExecutionStorageConcept<Kind> ExecutionStorage, runir::kr::features::EvaluationModeTag Mode>
-template<urd::ViewOf<ProgramState<Kind>> S>
-ProgramStateView<Kind> SuccessorExpander<Kind, ExecutionStorage, Mode>::materialize(const S& state)
-{
-    validate_source(state);
-    return storage().materialize(state);
-}
-
-template<tyr::TaskKind Kind, ExecutionStorageConcept<Kind> ExecutionStorage, runir::kr::features::EvaluationModeTag Mode>
+template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
 template<urd::ViewOf<ProgramState<Kind>> S, typename Emit, policy::StopConcept Stop>
-    requires policy::EmitConcept<Emit, policy::ProgramStep<Kind, StorageStoredState<ExecutionStorage>>>
+    requires policy::EmitConcept<Emit, policy::ProgramStep<Kind>>
              && policy::EmitConcept<Emit, detail::Choice>
-bool SuccessorExpander<Kind, ExecutionStorage, Mode>::for_each_successor(S state,
+bool SuccessorExpander<Kind, Mode>::for_each_successor(S state,
                                                                                      ProgramSearchStatistics& statistics,
                                                                                      const Emit& emit,
                                                                                      const Stop& stop)
@@ -76,7 +68,6 @@ bool SuccessorExpander<Kind, ExecutionStorage, Mode>::for_each_successor(S state
     if (stop())
         return false;
     validate_source(state);
-    environment().reset_source();
     environment().select_source(state);
     bool emitted = false;
     // Expansions pass through to emit: choices own their bindings and only move.
@@ -95,9 +86,9 @@ bool SuccessorExpander<Kind, ExecutionStorage, Mode>::for_each_successor(S state
     return emitted || emit_expansion(fallback(state, planning));
 }
 
-template<tyr::TaskKind Kind, ExecutionStorageConcept<Kind> ExecutionStorage, runir::kr::features::EvaluationModeTag Mode>
+template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
 template<urd::ViewOf<ProgramState<Kind>> S>
-auto SuccessorExpander<Kind, ExecutionStorage, Mode>::apply_choice(S state,
+auto SuccessorExpander<Kind, Mode>::apply_choice(S state,
                                                                                const detail::Choice& choice,
                                                                                ProgramSearchStatistics& statistics) -> Step
 {
@@ -107,52 +98,48 @@ auto SuccessorExpander<Kind, ExecutionStorage, Mode>::apply_choice(S state,
     return step;
 }
 
-template<tyr::TaskKind Kind, ExecutionStorageConcept<Kind> ExecutionStorage, runir::kr::features::EvaluationModeTag Mode>
-std::optional<RuleVariantView> SuccessorExpander<Kind, ExecutionStorage, Mode>::matching_rule(ProgramStateView<Kind> state,
+template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
+std::optional<RuleVariantView> SuccessorExpander<Kind, Mode>::matching_rule(ProgramStateView<Kind> state,
                                                                                                           const policy::LabeledNode<Kind>& candidate)
 {
     validate_source(state);
     validate_planning_state(candidate.node().state().unpack());
-    environment().reset_source();
     environment().select_source(state);
-    environment().reset_target();
     return m_rule_evaluators.matching_rule(state, planning_state(state), candidate);
 }
 
-template<tyr::TaskKind Kind, ExecutionStorageConcept<Kind> ExecutionStorage, runir::kr::features::EvaluationModeTag Mode>
-auto SuccessorExpander<Kind, ExecutionStorage, Mode>::apply(StorageStateView<ExecutionStorage> state,
+template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
+auto SuccessorExpander<Kind, Mode>::apply(ProgramStateBuilderView<Kind> state,
                                                                         RuleVariantView rule,
                                                                         std::optional<policy::LabeledNode<Kind>> candidate) -> std::optional<Step>
 {
     validate_source(state);
     if (candidate)
         validate_planning_state(candidate->node().state().unpack());
-    environment().reset_source();
     environment().select_source(state);
-    environment().reset_target();
     return m_rule_evaluators.apply(state, planning_state(state), rule, candidate);
 }
 
-template<tyr::TaskKind Kind, ExecutionStorageConcept<Kind> ExecutionStorage, runir::kr::features::EvaluationModeTag Mode>
+template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
 template<tyr::planning::StateBuilderViewConcept<Kind> S>
-void SuccessorExpander<Kind, ExecutionStorage, Mode>::validate_planning_state(const S& state) const
+void SuccessorExpander<Kind, Mode>::validate_planning_state(const S& state) const
 {
     if (&state.context() != m_task_context->search_context->state_repository.get())
         throw std::invalid_argument("SuccessorExpander requires a planning state from the selected task's state repository.");
 }
 
-template<tyr::TaskKind Kind, ExecutionStorageConcept<Kind> ExecutionStorage, runir::kr::features::EvaluationModeTag Mode>
+template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
 template<urd::ViewOf<ProgramState<Kind>> S>
-void SuccessorExpander<Kind, ExecutionStorage, Mode>::validate_source(S state) const
+void SuccessorExpander<Kind, Mode>::validate_source(S state) const
 {
     // A state of another program is rejected where its module is selected (EvaluationEnvironment::select_source).
     if (&state.context() != m_task_context->execution_repository.get())
         throw std::invalid_argument("SuccessorExpander requires an execution state from the selected task.");
 }
 
-template<tyr::TaskKind Kind, ExecutionStorageConcept<Kind> ExecutionStorage, runir::kr::features::EvaluationModeTag Mode>
+template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
 template<urd::ViewOf<ProgramState<Kind>> S, tyr::planning::StateBuilderViewConcept<Kind> PS>
-auto SuccessorExpander<Kind, ExecutionStorage, Mode>::fallback(S state, const PS& planning_state) -> Step
+auto SuccessorExpander<Kind, Mode>::fallback(S state, const PS& planning_state) -> Step
 {
     if (const auto caller = call_stack(state))
     {
@@ -160,19 +147,18 @@ auto SuccessorExpander<Kind, ExecutionStorage, Mode>::fallback(S state, const PS
         // if the call rule's effects hold from the call to here in the caller's context.
         auto target = storage().store(planning_state, caller->module_state(), caller->caller());
         const auto returned = storage().view(target);
-        environment().reset_source();
         environment().select_source(returned);
         const auto effects_hold = urd::visit_view(returned.module_state(),
                                                   [&](const auto& activation)
                                                   {
-                                                      auto context = environment().make_state_context(*m_task_context, planning_state, activation.arguments(), activation.registers());
+                                                      auto context = environment().make_state_context(planning_state, activation.arguments(), activation.registers());
                                                       return call_effects_hold<Kind>(caller->rule(), caller->values(), context);
                                                   });
         if (!effects_hold)
-            return detail::make_step<Kind, ExecutionStorage>(policy::ProgramOutcome::FAILURE, storage().retain(state), m_task_context);
-        return detail::make_step<Kind, ExecutionStorage>(policy::ProgramOutcome::RESTORED_CALLER, std::move(target), m_task_context);
+            return detail::make_step<Kind>(policy::ProgramOutcome::FAILURE, storage().retain(state), m_task_context);
+        return detail::make_step<Kind>(policy::ProgramOutcome::RESTORED_CALLER, std::move(target), m_task_context);
     }
-    return detail::make_step<Kind, ExecutionStorage>(policy::ProgramOutcome::NO_APPLICABLE_ACTION, storage().retain(state), m_task_context);
+    return detail::make_step<Kind>(policy::ProgramOutcome::NO_APPLICABLE_ACTION, storage().retain(state), m_task_context);
 }
 
 }  // namespace runir::kr::policy

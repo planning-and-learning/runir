@@ -99,28 +99,11 @@ expression::QueryView<> bind_input(const expression::ast::QueryInput& node, runi
                                                 });
 }
 
-/// q_input: an input of the query bound to the feature of its operand; a feature name of any category.
+/// q_input: an input of the query bound to the feature of its operand, of any category.
 expression::QueryView<> build_node(const expression::ast::QueryInput& node, const AstContext& context)
 {
-    return boost::apply_visitor(
-        [&]<typename Operand>(const Operand& operand) -> expression::QueryView<>
-        {
-            const auto& expression = operand.get();
-            if constexpr (std::same_as<Operand, runir::kr::features::ast::RelationOperand>)
-            {
-                if (const auto* name = boost::get<runir::kr::features::ast::FeatureName>(&expression.get()))
-                {
-                    const auto it = context.names.features.find(name->name.text);
-                    if (it == context.names.features.end())
-                        context.diagnostics.throw_at(name->name, runir::kr::UndefinedSymbolError("feature", name->name.text));
-                    return std::visit([&]<runir::kr::features::FeatureTag Category>(urd::index<runir::kr::features::Feature<Category>> index)
-                                      { return bind_input<Category>(node, context.repository.view(index), context); },
-                                      it->second);
-                }
-            }
-            return bind_input(node, runir::kr::features::build_feature(expression, context), context);
-        },
-        node.operand.get());
+    return boost::apply_visitor([&](const auto& operand) -> expression::QueryView<> { return bind_input(node, runir::kr::features::build_feature(operand.get(), context), context); },
+                                node.operand.get());
 }
 
 template<typename Tag>

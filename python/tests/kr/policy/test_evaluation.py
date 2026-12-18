@@ -35,7 +35,7 @@ from pyyggdrasil.execution import ExecutionContext
 from pyrunir.datasets import GroundTaskSearchContext, LiftedTaskSearchContext
 from pyrunir.kr import DomainContext, GroundTaskContext, LiftedTaskContext
 from pyrunir.kr import policy
-from pyrunir.kr.features import arity
+from pyrunir.kr.features import arity, evaluate
 from pyrunir.kr.policy import ProofStatus
 from pyrunir.kr.policy import parse_program
 from pyrunir.kr.classifier import parse_classifier
@@ -67,24 +67,24 @@ PROGRAM = """(:program
     (:registers (:relation selected 1) (:relation location 2))
     (:entry m0) (:memory m0 m1 m2)
     (:features
-      (:relation (:symbol balls) (:expression (argument B)))
-      (:relation (:symbol locations) (:expression (argument A)))
-      (:boolean (:symbol argument_flag) (:expression (argument flag)))
+      (:relation (:symbol balls) (:expression (:argument B)))
+      (:relation (:symbol locations) (:expression (:argument A)))
+      (:boolean (:symbol argument_flag) (:expression (:argument flag)))
       (:boolean (:symbol concept_match)
-        (:expression (b_nonempty (c_and (argument B) (register selected)))))
+        (:expression (b_nonempty (c_and (:argument B) (:register selected)))))
       (:boolean (:symbol role_match)
-        (:expression (b_nonempty (r_and (argument A) (register location)))))
+        (:expression (b_nonempty (r_and (:argument A) (:register location)))))
       (:boolean (:symbol selected_goal_ball)
-        (:expression (b_nonempty (c_and (register selected)
+        (:expression (b_nonempty (c_and (:register selected)
           (c_some (r_atomic_goal "at" true) (c_top))))))
-      (:numerical (:symbol argument_count) (:expression (argument count)))
-      (:numerical (:symbol argument_size) (:expression (n_count (argument B))))
+      (:numerical (:symbol argument_count) (:expression (:argument count)))
+      (:numerical (:symbol argument_size) (:expression (n_count (:argument B))))
       (:numerical (:symbol concept_register_size)
-        (:expression (n_count (register selected))))
+        (:expression (n_count (:register selected))))
       (:numerical (:symbol role_register_size)
-        (:expression (n_count (register location))))
+        (:expression (n_count (:register location))))
       (:numerical (:symbol nearby_balls)
-        (:expression (n_count (c_and (argument B)
+        (:expression (n_count (c_and (:argument B)
           (c_some (r_atomic_state "at") (c_atomic_state "at-robby")))))))
     (:rules
       (:rule (:symbol load_ball) (:expression
@@ -234,12 +234,6 @@ def test_evaluation_restores_arguments_registers_and_owns_dependencies(
     assert [frame.registers().get(register.identifier().value) for register in frame.mod().registers()] == [True, True]
 
     environment = make_environment(task_context, program)
-    references = sys.getrefcount(environment)
-    storage = environment.description_logic_caches()
-    target_storage = environment.description_logic_target_caches()
-    assert storage is not target_storage
-    assert sys.getrefcount(environment) > references
-    del storage, target_storage
     state_context = make_state_context(task_context, environment, loaded)
     booleans = {feature.symbol(): feature for feature in frame.mod().boolean_features()}
     numericals = {feature.symbol(): feature for feature in frame.mod().numerical_features()}
@@ -256,10 +250,10 @@ def test_evaluation_restores_arguments_registers_and_owns_dependencies(
         "role_match": True,
         "selected_goal_ball": False,
     }
-    assert {name: policy.evaluate(feature, state_context) for name, feature in booleans.items()} == expected_booleans
-    assert {name: policy.evaluate(feature, state_context) for name, feature in numericals.items()} == expected
-    boolean = policy.evaluate(booleans["argument_flag"], state_context)
-    numerical = policy.evaluate(numericals["argument_count"], state_context)
+    assert {name: evaluate(feature, state_context) for name, feature in booleans.items()} == expected_booleans
+    assert {name: evaluate(feature, state_context) for name, feature in numericals.items()} == expected
+    boolean = evaluate(booleans["argument_flag"], state_context)
+    numerical = evaluate(numericals["argument_count"], state_context)
     assert boolean == frame.arguments().get(2)
     assert numerical == frame.arguments().get(3)
     child = collect_steps(expander, initial_program_state(expander, initial_node(task_context).state().unpack()))[
@@ -268,13 +262,11 @@ def test_evaluation_restores_arguments_registers_and_owns_dependencies(
     other_concept = collect_steps(expander, child)[1].target
     other_frame = collect_steps(expander, other_concept)[0].target
     assert _same_state(other_frame.state().unpack(), loaded.state().unpack())
-    environment.reset_source()
     other_state_context = make_state_context(task_context, environment, other_frame)
-    assert policy.evaluate(booleans["selected_goal_ball"], other_state_context) is True
+    assert evaluate(booleans["selected_goal_ball"], other_state_context) is True
     # A module's context is valid in its state: after another state, the context is made again.
-    environment.reset_source()
     state_context = make_state_context(task_context, environment, loaded)
-    assert policy.evaluate(booleans["selected_goal_ball"], state_context) is False
+    assert evaluate(booleans["selected_goal_ball"], state_context) is False
     del child, other_concept, other_frame, other_state_context
 
     def moves_to_roomb(step: ExecutionStep) -> bool:
@@ -284,20 +276,18 @@ def test_evaluation_restores_arguments_registers_and_owns_dependencies(
         return action.relation().name() == "move" and action.resolve_objects()[-1].name() == "roomb"
 
     moved = next(step.target for step in collect_steps(expander, loaded) if moves_to_roomb(step))
-    environment.reset_source()
     state_context = make_state_context(task_context, environment, moved)
-    assert policy.evaluate(numericals["nearby_balls"], state_context) == 0
-    assert policy.evaluate(numericals["argument_count"], state_context) == 2
-    assert {name: policy.evaluate(feature, state_context) for name, feature in booleans.items()} == expected_booleans
-    environment.reset_source()
+    assert evaluate(numericals["nearby_balls"], state_context) == 0
+    assert evaluate(numericals["argument_count"], state_context) == 2
+    assert {name: evaluate(feature, state_context) for name, feature in booleans.items()} == expected_booleans
     state_context = make_state_context(task_context, environment, loaded)
-    assert policy.evaluate(numericals["nearby_balls"], state_context) == 2
+    assert evaluate(numericals["nearby_balls"], state_context) == 2
 
     del task_context, program, expander, loaded, frame
     del moved
     gc.collect()
-    assert {name: policy.evaluate(feature, state_context) for name, feature in numericals.items()} == expected
-    assert {name: policy.evaluate(feature, state_context) for name, feature in booleans.items()} == expected_booleans
+    assert {name: evaluate(feature, state_context) for name, feature in numericals.items()} == expected
+    assert {name: evaluate(feature, state_context) for name, feature in booleans.items()} == expected_booleans
     del state_context, environment, booleans, numericals
     gc.collect()
     assert boolean is True
@@ -320,8 +310,8 @@ def test_state_evaluation_context_retains_program_state_and_environment(
     numerical = loaded.module_state().mod().numerical_features()[0]
     del task_context, program, expander, loaded, environment
     gc.collect()
-    assert policy.evaluate(boolean, context) is True
-    assert policy.evaluate(numerical, context) == 2
+    assert evaluate(boolean, context) is True
+    assert evaluate(numerical, context) == 2
 
 
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
@@ -338,9 +328,8 @@ def test_state_evaluation_contexts_borrow_distinct_call_arguments(
     ]
     # A module's context is valid in its state: each state's context is made after entering it.
     for position in (0, 1, 0):
-        environment.reset_source()
         context = make_state_context(task_context, environment, states[position])
-        assert policy.evaluate(features[position], context) == 2
+        assert evaluate(features[position], context) == 2
 
 
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
@@ -357,8 +346,8 @@ def test_more_than_four_registers_and_interned_binding_views(kind: Literal["grou
     features = {feature.symbol(): feature for feature in loaded.module_state().mod().numerical_features()}
     environment = make_environment(task_context, program)
     context = make_state_context(task_context, environment, loaded)
-    assert policy.evaluate(features["concept_register_size"], context) == 1
-    assert policy.evaluate(features["role_register_size"], context) == 1
+    assert evaluate(features["concept_register_size"], context) == 1
+    assert evaluate(features["role_register_size"], context) == 1
 
 
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
@@ -367,12 +356,12 @@ def test_choice_callbacks_filter_effects_and_keep_independent_cursors(kind: Lite
     source = (
         PROGRAM.replace("(:load", "(:choose")
         .replace(
-            "(:register selected)",
-            "(:register selected) (:effects (increases concept_register_size))",
+            "(:relation balls) (:register selected)",
+            "(:relation balls) (:register selected) (:effects (increases concept_register_size))",
         )
         .replace(
-            "(:register location)",
-            "(:register location) (:effects (increases role_register_size))",
+            "(:relation locations) (:register location)",
+            "(:relation locations) (:register location) (:effects (increases role_register_size))",
         )
     )
     program = parse_program(source, domain, task_context.domain_context.policy_repository)
@@ -484,7 +473,7 @@ def test_state_memorization_preserves_axiom_closure(
           (:relation (:symbol candidates) (:expression (c_atomic_state "candidate")))
           (:relation (:symbol here) (:expression (c_atomic_state "reached")))
           (:relation (:symbol goal) (:expression (c_atomic_goal "reached" true)))
-          (:relation (:symbol target) (:expression (register selected))))
+          (:relation (:symbol target) (:expression (:register selected))))
         (:rules
           (:rule (:symbol select) (:expression (:source-memory m0) (:target-memory m1)
             (:choose (:conditions) (:relation candidates) (:register selected))))
@@ -662,7 +651,7 @@ def test_choose_search_statistics_count_choice_depth_and_width(
               (:relation (:symbol candidates) (:expression (c_atomic_state "candidate")))
               (:relation (:symbol here) (:expression (c_atomic_state "at")))
               (:relation (:symbol goal) (:expression (c_atomic_goal "at" true)))
-              (:relation (:symbol target) (:expression (register selected))))
+              (:relation (:symbol target) (:expression (:register selected))))
             (:rules
               (:rule (:symbol select) (:expression (:source-memory m0) (:target-memory m1)
                 (:choose (:conditions) (:relation candidates) (:register selected))))
@@ -718,10 +707,10 @@ def test_choose_order_scores_bound_candidates(
         context = LiftedTaskContext(domain, LiftedTaskSearchContext(task, execution))
     options = _options(kind)
     candidates = '(c_atomic_state "candidate")'
-    target = "(register selected)"
+    target = "(:register selected)"
     if category == "role":
         candidates = f"(r_identity {candidates})"
-        target = "(c_some (register selected) (c_top))"
+        target = "(c_some (:register selected) (c_top))"
     bad_count = f'(n_count (c_and {target} (c_atomic_state "bad")))'
     program = parse_program(
         f"""(:program (:entry search)
@@ -784,5 +773,5 @@ def test_policy_arithmetic_values_and_round_trip(kind: Literal["ground", "lifted
     expander = make_expander(task_context, program)
     state = initial_program_state(expander, initial_node(task_context).state().unpack())
     context = make_state_context(task_context, make_environment(task_context, program), state)
-    values = {f.symbol(): policy.evaluate(f, context) for f in program.entry_mod().numerical_features()}
+    values = {f.symbol(): evaluate(f, context) for f in program.entry_mod().numerical_features()}
     assert values == {f"f{i}": expected for i, (_, expected) in enumerate(cases)}

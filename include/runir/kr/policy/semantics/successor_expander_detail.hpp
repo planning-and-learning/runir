@@ -60,16 +60,16 @@
 namespace runir::kr::policy::detail
 {
 
-template<tyr::TaskKind Kind, ExecutionStorageConcept<Kind> Storage>
-policy::ProgramStep<Kind, StorageStoredState<Storage>>
-make_step(policy::ProgramOutcome status, StorageStoredState<Storage> state, const runir::kr::TaskContextPtr<Kind>& task_context)
-{ return policy::ProgramStep<Kind, StorageStoredState<Storage>>(status, std::move(state), task_context); }
+template<tyr::TaskKind Kind>
+policy::ProgramStep<Kind>
+make_step(policy::ProgramOutcome status, StoredProgramState<Kind> state, const runir::kr::TaskContextPtr<Kind>& task_context)
+{ return policy::ProgramStep<Kind>(status, std::move(state), task_context); }
 
-template<tyr::TaskKind Kind, ExecutionStorageConcept<Kind> Storage>
-policy::ProgramStep<Kind, StorageStoredState<Storage>>
-applied(StorageStoredState<Storage> state, RuleVariantView rule, const runir::kr::TaskContextPtr<Kind>& task_context)
+template<tyr::TaskKind Kind>
+policy::ProgramStep<Kind>
+applied(StoredProgramState<Kind> state, RuleVariantView rule, const runir::kr::TaskContextPtr<Kind>& task_context)
 {
-    auto step = make_step<Kind, Storage>(policy::ProgramOutcome::APPLIED, std::move(state), task_context);
+    auto step = make_step<Kind>(policy::ProgramOutcome::APPLIED, std::move(state), task_context);
     step.rule = rule;
     return step;
 }
@@ -212,8 +212,8 @@ struct DoRuleWorkspace
 
 /// Load and Choose bind one register to a tuple: `source`'s registers written into caller-owned scratch, the register's
 /// flag set and its objects the tuple's.
-template<tyr::TaskKind Kind, BindingRuleKind Tag, urd::ReadsAs<runir::kr::features::ValueRow> R, ExecutionStorageConcept<Kind> Storage>
-auto bound_registers(RuleView<Tag> rule, const R& source, std::span<const ygg::Value> tuple, runir::kr::features::ValueRowBuilder& registers, Storage& storage)
+template<tyr::TaskKind Kind, BindingRuleKind Tag, urd::ReadsAs<runir::kr::features::ValueRow> R>
+auto bound_registers(RuleView<Tag> rule, const R& source, std::span<const ygg::Value> tuple, runir::kr::features::ValueRowBuilder& registers, ExecutionStorage<Kind>& storage)
 {
     runir::kr::features::assign_row(registers, source);
     const auto column = static_cast<std::size_t>(ygg::uint_t(rule.slot().identifier().value));
@@ -299,7 +299,6 @@ bool action_matches_do_arguments(RuleView<DoTag> rule, Binding action, const Con
 /// it reaches all of these directly. Records stay in place after construction; pending Choices borrow this owner's
 /// pools.
 template<tyr::TaskKind Kind,
-         ExecutionStorageConcept<Kind> Storage,
          runir::kr::features::EvaluationModeTag Mode = runir::kr::features::DeltaEvaluationTag>
 class RuleEvaluators
 {
@@ -313,11 +312,11 @@ class RuleEvaluators
                                                PreparedRule<BacktrackTag>,
                                                PreparedRule<CruleTag>>;
     using Prepared = boost::mp11::mp_apply<std::variant, PreparedRules>;
-    using Step = policy::ProgramStep<Kind, StorageStoredState<Storage>>;
+    using Step = policy::ProgramStep<Kind>;
 
     runir::kr::TaskContextPtr<Kind> m_task_context;
     ProgramView m_program;
-    Storage m_storage;
+    ExecutionStorage<Kind> m_storage;
     EvaluationEnvironment<Kind, Mode> m_environment;
     urd::Store<urd::sequence<Prepared>> m_rules;
     /// Where in m_rules the prepared rule of a rule of the program is.
@@ -403,7 +402,7 @@ class RuleEvaluators
         m_environment.select_source(state);
         return urd::visit_view(state.module_state(),
                                [&](const auto& module_)
-                               { return m_environment.make_state_context(*m_task_context, planning_state, module_.arguments(), module_.registers()); });
+                               { return m_environment.make_state_context(planning_state, module_.arguments(), module_.registers()); });
     }
 
     /// From the planning state to a candidate's (its storage's successor: of another state type, where this one is
@@ -418,8 +417,7 @@ class RuleEvaluators
         return urd::visit_view(state.module_state(),
                                [&](const auto& module_)
                                {
-                                   return m_environment.make_transition_context(*m_task_context,
-                                                                                planning_state,
+                                   return m_environment.make_transition_context(planning_state,
                                                                                 candidate.node().state().unpack(),
                                                                                 module_.arguments(),
                                                                                 module_.registers(),
@@ -444,9 +442,7 @@ class RuleEvaluators
                                    if (!mod.indexical())
                                        return previous;
                                    m_environment.select_source(state);
-                                   m_environment.reset_target();
-                                   auto transition = m_environment.make_transition_context(*m_task_context,
-                                                                                           planning_state,
+                                   auto transition = m_environment.make_transition_context(planning_state,
                                                                                            candidate.node().state().unpack(),
                                                                                            module_.arguments(),
                                                                                            module_.registers(),
@@ -474,9 +470,7 @@ class RuleEvaluators
                                    if (!mod.indexical())
                                        return previous;
                                    m_environment.select_source(state);
-                                   m_environment.reset_target();
-                                   auto transition = m_environment.make_transition_context(*m_task_context,
-                                                                                           planning_state,
+                                   auto transition = m_environment.make_transition_context(planning_state,
                                                                                            planning_state,
                                                                                            module_.arguments(),
                                                                                            module_.registers(),
@@ -498,12 +492,10 @@ class RuleEvaluators
     {
         if (rule.effects().empty())
             return true;
-        m_environment.reset_target();
         return urd::visit_view(state.module_state(),
                                [&](const auto& module_)
                                {
-                                   auto transition = m_environment.make_transition_context(*m_task_context,
-                                                                                           planning_state,
+                                   auto transition = m_environment.make_transition_context(planning_state,
                                                                                            planning_state,
                                                                                            module_.arguments(),
                                                                                            module_.registers(),
@@ -535,9 +527,8 @@ class RuleEvaluators
                                                                  *histories,
                                                                  call_stack(state));
                                       });
-        auto step = applied<Kind, Storage>(std::move(target), rule, m_task_context);
-        if constexpr (policy::PackableSuccessor<policy::LabeledNode<Kind, PlanningNode>, tyr::planning::StateRepository<Kind>>)
-            step.planning_successor = successor.pack(*m_task_context->search_context->state_repository);
+        auto step = applied<Kind>(std::move(target), rule, m_task_context);
+        step.planning_successor = successor.pack(*m_task_context->search_context->state_repository);
         step.state_transition = urd::data<datasets::StateGraphEdgeLabel> { successor.label(), static_cast<ygg::float_t>(1) };
         return std::optional<Step>(std::move(step));
     }
@@ -547,12 +538,10 @@ class RuleEvaluators
     template<urd::ViewOf<ProgramState<Kind>> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState, typename Candidate>
     bool effects_hold(const PreparedRule<ActionTag>& prepared, State state, const PlanningState& planning_state, const Candidate& candidate)
     {
-        m_environment.reset_target();
         auto transition = urd::visit_view(state.module_state(),
                                           [&](const auto& activation)
                                           {
-                                              return m_environment.make_transition_context(*m_task_context,
-                                                                                           planning_state,
+                                              return m_environment.make_transition_context(planning_state,
                                                                                            candidate.state().unpack(),
                                                                                            activation.arguments(),
                                                                                            activation.registers(),
@@ -563,12 +552,12 @@ class RuleEvaluators
 
     template<policy::EmitConcept<Step> Emit,
              policy::StopConcept Stop,
-             ExecutionStateViewConcept<Storage> State,
+             std::same_as<ProgramStateBuilderView<Kind>> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
     bool expand(const PreparedRule<ActionTag>& prepared, State state, const PlanningState& planning_state, const Emit& emit, const Stop& stop)
     {
         const auto rule = prepared.rule;
-        if (!policy::rule_is_applicable(rule, state, planning_state, *m_task_context, m_environment))
+        if (!policy::rule_is_applicable(rule, state, planning_state, m_environment))
             return true;
         auto state_context = make_state_context(state, planning_state);
         // Tyr reads a source from a node: one for every offer of this state. Policy applicability has no carried path metric.
@@ -601,7 +590,7 @@ class RuleEvaluators
                 // Effects filter the offered transitions, as for Do rules.
                 if (!effects_hold(prepared, state, planning_state, candidate))
                     return true;
-                const auto labeled = policy::LabeledNode<Kind, typename Storage::PlanningNode> { *binding, candidate };
+                const auto labeled = policy::LabeledNode<Kind, tyr::planning::NodeBuilderView<Kind>> { *binding, candidate };
                 auto step = planning_step(state, planning_state, labeled, prepared.variant, rule.target());
                 return !step || emit(std::move(*step));
             });
@@ -619,7 +608,7 @@ class RuleEvaluators
     {
         const auto rule = prepared.rule;
         const auto action = candidate.label().relation();
-        if (!policy::rule_is_applicable(rule, state, planning_state, *m_task_context, m_environment) || !urd::is_interned_as(action, prepared.action))
+        if (!policy::rule_is_applicable(rule, state, planning_state, m_environment) || !urd::is_interned_as(action, prepared.action))
             return false;
         auto state_context = make_state_context(state, planning_state);
         const auto& label = candidate.label();
@@ -636,30 +625,31 @@ class RuleEvaluators
 
     template<policy::EmitConcept<Step> Emit,
              policy::StopConcept Stop,
-             ExecutionStateViewConcept<Storage> State,
+             std::same_as<ProgramStateBuilderView<Kind>> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
     bool expand(const PreparedRule<BacktrackTag>& prepared, State state, const PlanningState& planning_state, const Emit& emit, const Stop& stop)
     {
-        if (!policy::rule_is_applicable(prepared.rule, state, planning_state, *m_task_context, m_environment))
+        if (!policy::rule_is_applicable(prepared.rule, state, planning_state, m_environment))
             return true;
         if (stop())
             return false;
-        auto failure = make_step<Kind, Storage>(policy::ProgramOutcome::FAILURE, m_storage.retain(state), m_task_context);
+        auto failure = make_step<Kind>(policy::ProgramOutcome::FAILURE, m_storage.retain(state), m_task_context);
         failure.rule = prepared.variant;
         return emit(std::move(failure));
     }
 
     // Call rules: the callee's activation over the planning state, the caller saved.
 
-    /// The row of a call's arguments in the caller's context: its relation arguments (each interned as a relation of the
-    /// feature's arity, whatever its form, its identifier the column), then its Boolean, then its numerical ones, each
-    /// in call order (the callee's ArgumentIdentifier<C> their columns).
+    /// The row of a call's arguments in the caller's context, built (the callee's activation holds it as the registers;
+    /// urd's insert interns it with the state): its relation arguments (each interned as a relation of the feature's
+    /// arity, whatever its form, its identifier the column), then its Boolean, then its numerical ones, each in call
+    /// order (the callee's ArgumentIdentifier<C> their columns).
     template<urd::ViewOf<ProgramState<Kind>> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
-    runir::kr::features::ValueRowView evaluate_call_arguments(RuleView<CallTag> rule, State state, const PlanningState& planning_state)
+    auto evaluate_call_arguments(RuleView<CallTag> rule, State state, const PlanningState& planning_state)
     {
         auto state_context = urd::visit_view(state.module_state(),
                                              [&](const auto& module_)
-                                             { return m_environment.make_call_context(*m_task_context, planning_state, module_.arguments(), module_.registers()); });
+                                             { return m_environment.make_call_context(planning_state, module_.arguments(), module_.registers()); });
         auto relations = urd::Store<urd::sequence<ygg::Value>>();
         auto booleans = urd::Store<urd::sequence<ygg::Value>>();
         auto numericals = urd::Store<urd::sequence<ygg::Value>>();
@@ -669,10 +659,10 @@ class RuleEvaluators
                 {
                     const auto value = runir::kr::features::evaluate<Kind>(feature, state_context);
                     if constexpr (std::same_as<FeatureTag, runir::kr::features::RelationTag>)
-                        relations.push_back(ygg::encode_value(runir::kr::features::intern_relation_value(*m_task_context->value_repository,
-                                                                                                         m_task_context->value_builder,
-                                                                                                         value,
-                                                                                                         runir::kr::features::arity(feature))
+                        relations.push_back(ygg::encode_value(runir::kr::features::intern_relation(*m_task_context->value_repository,
+                                                                                                    m_task_context->value_builder,
+                                                                                                    value,
+                                                                                                    runir::kr::features::arity(feature))
                                                                   .value));
                     else if constexpr (std::same_as<FeatureTag, runir::kr::features::BooleanTag>)
                         booleans.push_back(ygg::encode_value(value));
@@ -692,7 +682,7 @@ class RuleEvaluators
         for (const auto& part : { std::cref(relations), std::cref(booleans), std::cref(numericals) })
             for (const auto value : part.get())
                 row->values[column++] = value;
-        return intern_row(*m_task_context, *row);
+        return row;
     }
 
     /// The row of the values of the rule's effect features at the call (a column per effect, in effect order), in the
@@ -702,7 +692,7 @@ class RuleEvaluators
     {
         auto state_context = urd::visit_view(state.module_state(),
                                              [&](const auto& module_)
-                                             { return m_environment.make_call_context(*m_task_context, planning_state, module_.arguments(), module_.registers()); });
+                                             { return m_environment.make_call_context(planning_state, module_.arguments(), module_.registers()); });
         auto types = urd::Store<urd::sequence<ygg::TypeId>>();
         auto values = urd::Store<urd::sequence<ygg::Value>>();
         for (const auto effect : rule.effects())
@@ -723,19 +713,19 @@ class RuleEvaluators
 
     template<policy::EmitConcept<Step> Emit,
              policy::StopConcept Stop,
-             ExecutionStateViewConcept<Storage> State,
+             std::same_as<ProgramStateBuilderView<Kind>> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
     bool expand(const PreparedRule<CallTag>& prepared, State state, const PlanningState& planning_state, const Emit& emit, const Stop& stop)
     {
         const auto rule = prepared.rule;
-        if (!policy::rule_is_applicable(rule, state, planning_state, *m_task_context, m_environment))
+        if (!policy::rule_is_applicable(rule, state, planning_state, m_environment))
             return true;
-        auto arguments = evaluate_call_arguments(rule, state, planning_state);
+        const auto arguments = evaluate_call_arguments(rule, state, planning_state);
         const auto callee = prepared.callee;
         if (stop())
             return false;
         if (!callee || !arguments_match(*callee, rule))
-            return emit(make_step<Kind, Storage>(policy::ProgramOutcome::MALFORMED_CALL, m_storage.retain(state), m_task_context));
+            return emit(make_step<Kind>(policy::ProgramOutcome::MALFORMED_CALL, m_storage.retain(state), m_task_context));
 
         const auto values = evaluate_call_values(rule, state, planning_state);
         auto caller = m_storage.save_caller(state, rule.target(), rule, values);
@@ -744,22 +734,22 @@ class RuleEvaluators
                                       *callee,
                                       callee->entry_memory_state(),
                                       m_storage.registers(*registers),
-                                      arguments,
+                                      m_storage.registers(*arguments),
                                       fresh_histories(*m_task_context, *callee),
                                       std::optional(caller));
-        return emit(applied<Kind, Storage>(std::move(target), prepared.variant, m_task_context));
+        return emit(applied<Kind>(std::move(target), prepared.variant, m_task_context));
     }
 
     // Choose rules: a choice among a feature's values, each binding a register.
 
     /// Resume a retained choice after child search; expand() only enumerates and prepares its alternatives.
     /// Bind a register and move memory while preserving the planning state and caller stack.
-    template<ExecutionStateViewConcept<Storage> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
+    template<std::same_as<ProgramStateBuilderView<Kind>> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
     Step choice_step(const PreparedRule<ChooseTag>& prepared, State state, const PlanningState& planning_state, const Choice& choice)
     {
         if (choice.exhausted())
         {
-            auto failure = make_step<Kind, Storage>(policy::ProgramOutcome::FAILURE, m_storage.retain(state), m_task_context);
+            auto failure = make_step<Kind>(policy::ProgramOutcome::FAILURE, m_storage.retain(state), m_task_context);
             failure.rule = choice.rule();
             return failure;
         }
@@ -783,7 +773,7 @@ class RuleEvaluators
                                                                  *histories,
                                                                  call_stack(state));
                                       });
-        return applied<Kind, Storage>(std::move(target), choice.rule(), m_task_context);
+        return applied<Kind>(std::move(target), choice.rule(), m_task_context);
     }
 
     /// Ordering is evaluated after binding, and only rearranges the admitted values.
@@ -841,12 +831,10 @@ class RuleEvaluators
                 urd::visit_view(state.module_state(),
                                 [&](const auto& activation)
                                 { return bound_registers<Kind>(rule, activation.registers(), choice.bindings().at(position), *registers, m_storage); });
-            m_environment.reset_target();
             auto transition = urd::visit_view(state.module_state(),
                                               [&](const auto& activation)
                                               {
-                                                  return m_environment.make_transition_context(*m_task_context,
-                                                                                               planning_state,
+                                                  return m_environment.make_transition_context(planning_state,
                                                                                                planning_state,
                                                                                                activation.arguments(),
                                                                                                activation.registers(),
@@ -898,11 +886,11 @@ class RuleEvaluators
 
     template<policy::EmitConcept<Choice> Emit,
              policy::StopConcept Stop,
-             ExecutionStateViewConcept<Storage> State,
+             std::same_as<ProgramStateBuilderView<Kind>> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
     bool expand(const PreparedRule<ChooseTag>& prepared, State state, const PlanningState& planning_state, const Emit& emit, const Stop& stop)
     {
-        if (!policy::rule_is_applicable(prepared.rule, state, planning_state, *m_task_context, m_environment))
+        if (!policy::rule_is_applicable(prepared.rule, state, planning_state, m_environment))
             return true;
         auto state_context = make_state_context(state, planning_state);
         return emit_choice(prepared, state, planning_state, evaluate<Kind>(prepared.rule.feature(), state_context), emit, stop);
@@ -913,11 +901,11 @@ class RuleEvaluators
     /// Emit its memory move where its conditions hold: the same planning state, registers and arguments.
     template<policy::EmitConcept<Step> Emit,
              policy::StopConcept Stop,
-             ExecutionStateViewConcept<Storage> State,
+             std::same_as<ProgramStateBuilderView<Kind>> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
     bool expand(const PreparedRule<ControlTag>& prepared, State state, const PlanningState& planning_state, const Emit& emit, const Stop& stop)
     {
-        if (!policy::rule_is_applicable(prepared.rule, state, planning_state, *m_task_context, m_environment))
+        if (!policy::rule_is_applicable(prepared.rule, state, planning_state, m_environment))
             return true;
         if (stop())
             return false;
@@ -932,7 +920,7 @@ class RuleEvaluators
                                                                  urd::interned_view(activation.histories()),
                                                                  call_stack(state));
                                       });
-        return emit(applied<Kind, Storage>(std::move(target), prepared.variant, m_task_context));
+        return emit(applied<Kind>(std::move(target), prepared.variant, m_task_context));
     }
 
     // Concept rules (docs/concept-policies.rst): one planning transition by its action, its x-conditions holding of the
@@ -994,11 +982,11 @@ class RuleEvaluators
 
     template<policy::EmitConcept<Step> Emit,
              policy::StopConcept Stop,
-             ExecutionStateViewConcept<Storage> State,
+             std::same_as<ProgramStateBuilderView<Kind>> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
     bool expand(const PreparedRule<CruleTag>& prepared, State state, const PlanningState& planning_state, const Emit& emit, const Stop& stop)
     {
-        if (!policy::rule_is_applicable(prepared.rule, state, planning_state, *m_task_context, m_environment))
+        if (!policy::rule_is_applicable(prepared.rule, state, planning_state, m_environment))
             return true;
         auto& search = *m_task_context->search_context;
         // Tyr reads a source from a node: one for every binding of this state.
@@ -1016,14 +1004,13 @@ class RuleEvaluators
             if (stop())
                 return false;
             const auto candidate = m_storage.successor(actions, binding);
-            m_environment.reset_target();
-            const auto borrowed = policy::LabeledNode<Kind, typename Storage::PlanningNode, tyr::planning::ActionBindingView<Kind>> { binding, candidate };
+            const auto borrowed = policy::LabeledNode<Kind, tyr::planning::NodeBuilderView<Kind>, tyr::planning::ActionBindingView<Kind>> { binding, candidate };
             if (!effects_hold(prepared, state, planning_state, borrowed))
                 return true;
             if (stop())
                 return false;
             const auto labeled =
-                policy::LabeledNode<Kind, typename Storage::PlanningNode> { tyr::planning::intern(*search.task->repository(), binding, search.builder), candidate };
+                policy::LabeledNode<Kind, tyr::planning::NodeBuilderView<Kind>> { tyr::planning::intern(*search.task->repository(), binding, search.builder), candidate };
             auto step = planning_step(state, planning_state, labeled, prepared.variant, prepared.rule.target());
             return !step || emit(std::move(*step));
         };
@@ -1040,7 +1027,7 @@ class RuleEvaluators
                  const tyr::planning::ApplicableActions<Kind>& /*actions*/,
                  const policy::LabeledNode<Kind, Candidate, Binding>& candidate)
     {
-        if (!policy::rule_is_applicable(prepared.rule, state, planning_state, *m_task_context, m_environment))
+        if (!policy::rule_is_applicable(prepared.rule, state, planning_state, m_environment))
             return false;
         if (!urd::is_interned_as(candidate.label().relation(), prepared.action))
             return false;
@@ -1066,8 +1053,7 @@ class RuleEvaluators
         auto transition = urd::visit_view(state.module_state(),
                                           [&](const auto& activation)
                                           {
-                                              return m_environment.make_transition_context(*m_task_context,
-                                                                                           planning_state,
+                                              return m_environment.make_transition_context(planning_state,
                                                                                            target_state,
                                                                                            activation.arguments(),
                                                                                            activation.registers(),
@@ -1078,12 +1064,12 @@ class RuleEvaluators
 
     template<policy::EmitConcept<Step> Emit,
              policy::StopConcept Stop,
-             ExecutionStateViewConcept<Storage> State,
+             std::same_as<ProgramStateBuilderView<Kind>> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
     bool expand(const PreparedRule<DoTag>& prepared, State state, const PlanningState& planning_state, const Emit& emit, const Stop& stop)
     {
         const auto rule = prepared.rule;
-        if (!policy::rule_is_applicable(rule, state, planning_state, *m_task_context, m_environment))
+        if (!policy::rule_is_applicable(rule, state, planning_state, m_environment))
             return true;
         const auto& denotations = evaluate_do_arguments(rule, state, planning_state);
         if (std::ranges::any_of(denotations, [](const auto& denotation) { return runir::kr::features::empty(denotation); }))
@@ -1104,13 +1090,12 @@ class RuleEvaluators
             if (stop())
                 return false;
             const auto candidate = m_storage.successor(actions, binding);
-            m_environment.reset_target();
             if (!do_effects_match(rule, state, planning_state, candidate.state().unpack()))
                 return true;
             if (stop())
                 return false;
             const auto labeled =
-                policy::LabeledNode<Kind, typename Storage::PlanningNode> { tyr::planning::intern(*search.task->repository(), binding, search.builder), candidate };
+                policy::LabeledNode<Kind, tyr::planning::NodeBuilderView<Kind>> { tyr::planning::intern(*search.task->repository(), binding, search.builder), candidate };
             auto step = planning_step(state, planning_state, labeled, prepared.variant, rule.target());
             return !step || emit(std::move(*step));
         };
@@ -1128,7 +1113,7 @@ class RuleEvaluators
                  const policy::LabeledNode<Kind, Candidate, Binding>& candidate)
     {
         const auto rule = prepared.rule;
-        if (!policy::rule_is_applicable(rule, state, planning_state, *m_task_context, m_environment))
+        if (!policy::rule_is_applicable(rule, state, planning_state, m_environment))
             return false;
         const auto& denotations = evaluate_do_arguments(rule, state, planning_state);
         return action_matches_do_arguments(rule, candidate.label(), denotations)
@@ -1139,12 +1124,12 @@ class RuleEvaluators
 
     template<policy::EmitConcept<Step> Emit,
              policy::StopConcept Stop,
-             ExecutionStateViewConcept<Storage> State,
+             std::same_as<ProgramStateBuilderView<Kind>> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
     bool expand(const PreparedRule<LoadTag>& prepared, State state, const PlanningState& planning_state, const Emit& emit, const Stop& stop)
     {
         const auto rule = prepared.rule;
-        if (!policy::rule_is_applicable(rule, state, planning_state, *m_task_context, m_environment))
+        if (!policy::rule_is_applicable(rule, state, planning_state, m_environment))
             return true;
         auto state_context = make_state_context(state, planning_state);
         auto values = m_choose.bindings.make_unique();
@@ -1174,7 +1159,7 @@ class RuleEvaluators
                                                                      *histories,
                                                                      call_stack(state));
                                           });
-            if (!emit(applied<Kind, Storage>(std::move(target), prepared.variant, m_task_context)))
+            if (!emit(applied<Kind>(std::move(target), prepared.variant, m_task_context)))
                 return false;
         }
         return true;
@@ -1246,7 +1231,7 @@ public:
 
     auto& environment() noexcept { return m_environment; }
 
-    template<ExecutionStateViewConcept<Storage> State, typename Emit, policy::StopConcept Stop, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
+    template<std::same_as<ProgramStateBuilderView<Kind>> State, typename Emit, policy::StopConcept Stop, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
     bool for_each_successor(State state, const PlanningState& planning_state, const Emit& emit, const Stop& stop)
     {
         m_policy_rules.clear();
@@ -1285,7 +1270,7 @@ public:
                                    return true;
                                else if constexpr (std::same_as<Concrete, PreparedRule<PolicyTag>>)
                                {
-                                   if (policy::rule_is_applicable(prepared.rule, state, planning_state, *m_task_context, m_environment))
+                                   if (policy::rule_is_applicable(prepared.rule, state, planning_state, m_environment))
                                        m_policy_rules.push_back(prepared);
                                    return true;
                                }
@@ -1307,8 +1292,7 @@ public:
             if (stop())
                 return false;
             const auto candidate = m_storage.successor(actions, binding);
-            const auto borrowed_candidate = policy::LabeledNode<Kind, typename Storage::PlanningNode, tyr::planning::ActionBindingView<Kind>> { binding, candidate };
-            m_environment.reset_target();
+            const auto borrowed_candidate = policy::LabeledNode<Kind, tyr::planning::NodeBuilderView<Kind>, tyr::planning::ActionBindingView<Kind>> { binding, candidate };
             auto label = std::optional<tyr::formalism::ActionRowView> {};
             for (const auto& prepared : m_policy_rules)
             {
@@ -1320,7 +1304,7 @@ public:
                     return false;
                 if (!label)
                     label = tyr::planning::intern(*m_task_context->search_context->task->repository(), binding, m_task_context->search_context->builder);
-                const auto labeled = policy::LabeledNode<Kind, typename Storage::PlanningNode> { *label, candidate };
+                const auto labeled = policy::LabeledNode<Kind, tyr::planning::NodeBuilderView<Kind>> { *label, candidate };
                 auto step = planning_step(state, planning_state, labeled, prepared.variant, prepared.rule.target());
                 if (step && !emit(std::move(*step)))
                     return false;
@@ -1337,7 +1321,7 @@ public:
         {
             const auto variant = rule.variant();
             if (std::holds_alternative<policy::RuleView<BacktrackTag>>(variant)
-                && policy::rule_is_applicable(std::get<policy::RuleView<BacktrackTag>>(variant), state, planning_state, *m_task_context, m_environment))
+                && policy::rule_is_applicable(std::get<policy::RuleView<BacktrackTag>>(variant), state, planning_state, m_environment))
                 return std::nullopt;
         }
         // A candidate given from outside an enumeration: its binding is checked with an evaluation of its own.
@@ -1361,7 +1345,7 @@ public:
         return std::nullopt;
     }
 
-    template<ExecutionStateViewConcept<Storage> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState, typename Candidate>
+    template<std::same_as<ProgramStateBuilderView<Kind>> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState, typename Candidate>
     std::optional<Step>
     apply(State state, const PlanningState& planning_state, RuleVariantView rule, const std::optional<policy::LabeledNode<Kind, Candidate>>& candidate)
     {
@@ -1403,7 +1387,7 @@ public:
                          });
     }
 
-    template<ExecutionStateViewConcept<Storage> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
+    template<std::same_as<ProgramStateBuilderView<Kind>> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
     Step apply_choice(State state, const PlanningState& planning_state, const Choice& choice)
     {
         return with_rule(choice.rule(),

@@ -10,7 +10,7 @@
         (:relation
             (:symbol X)
             (:expression
-                (register missing)
+                (:register missing)
             )
         )
     )

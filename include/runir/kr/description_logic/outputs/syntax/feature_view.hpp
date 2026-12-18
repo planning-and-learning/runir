@@ -73,6 +73,11 @@ std::size_t arity(const urd::index_view<ConcreteFeature<runir::kr::features::Rel
 template<OutputCategory Category, typename C, typename Visit>
 void for_each_input(urd::index_view<ConcreteFeature<Category>, C> feature, Visit&& visit)
 { runir::kr::description_logic::inputs::for_each_input(feature.expression(), visit); }
+
+/// Whether a DL feature is static: its concept's or role's (stored on the constructor, its inputs as their bound features).
+template<OutputCategory Category, typename C>
+bool is_static(urd::index_view<ConcreteFeature<Category>, C> feature)
+{ return std::visit([](auto expression) { return expression.is_static(); }, feature.expression()); }
 }  // namespace runir::kr::description_logic::outputs
 
 /// A DL feature: its concept or role. Defined in src/kr/description_logic/syntax/formatter.cpp.

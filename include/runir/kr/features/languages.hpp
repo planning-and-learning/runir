@@ -36,9 +36,6 @@ struct IndexicalTag
 
     template<typename Category>
     using ConcreteFeature = runir::kr::indexicals::outputs::ConcreteFeature<Category>;
-
-    template<typename Kind, typename Mode>
-    using Evaluation = runir::kr::indexicals::outputs::Evaluation<Kind, Mode>;
 };
 
 /// The description-logic feature language (description_logic/outputs/): its concrete features (ConcreteFeature<Category>), of every
@@ -55,9 +52,6 @@ struct DescriptionLogicTag
 
     template<typename Category>
     using ConcreteFeature = runir::kr::description_logic::outputs::ConcreteFeature<Category>;
-
-    template<typename Kind, typename Mode>
-    using Evaluation = runir::kr::description_logic::outputs::Evaluation<Kind, Mode>;
 };
 
 /// The relational feature language (relational/outputs/): queries over the state's atoms and other features
@@ -70,8 +64,6 @@ struct RelationalTag
     using Records = runir::kr::relational::outputs::RecordTypes;
     template<typename Category>
     using ConcreteFeature = runir::kr::relational::outputs::ConcreteFeature<Category>;
-    template<typename Kind, typename Mode>
-    using Evaluation = runir::kr::relational::outputs::Evaluation<Kind, Mode>;
 };
 
 /// The Datalog feature language (datalog/outputs/): heads of a module's program (ConcreteFeature<Category>), whose
@@ -81,16 +73,13 @@ struct DatalogTag
     static constexpr auto name = "Datalog";
     static constexpr auto section = "head";  ///< Its features are written (:head h).
 
-    using Categories = FeatureCategories;
+    using Categories = runir::kr::datalog::outputs::Categories;
 
     /// The records its features refer to: their programs.
     using Records = runir::kr::datalog::outputs::RecordTypes;
 
     template<typename Category>
     using ConcreteFeature = runir::kr::datalog::outputs::ConcreteFeature<Category>;
-
-    template<typename Kind, typename Mode>
-    using Evaluation = runir::kr::datalog::outputs::Evaluation<Kind, Mode>;
 };
 
 /// The measure feature language (measures/outputs/): b_nonempty and n_count of a relation feature of any language
@@ -106,9 +95,6 @@ struct MeasureTag
 
     template<typename Category>
     using ConcreteFeature = runir::kr::measures::outputs::ConcreteFeature<Category>;
-
-    template<typename Kind, typename Mode>
-    using Evaluation = runir::kr::measures::outputs::Evaluation<Kind, Mode>;
 };
 
 /// The arithmetic feature language (arithmetic/outputs/): constants, operations and comparisons of numerical features
@@ -124,9 +110,6 @@ struct ArithmeticTag
 
     template<typename Category>
     using ConcreteFeature = runir::kr::arithmetic::outputs::ConcreteFeature<Category>;
-
-    template<typename Kind, typename Mode>
-    using Evaluation = runir::kr::arithmetic::outputs::Evaluation<Kind, Mode>;
 };
 
 /// The propositional feature language (propositional/outputs/): nullary atoms of the state and the goal, constants,
@@ -142,13 +125,9 @@ struct PropositionalTag
 
     template<typename Category>
     using ConcreteFeature = runir::kr::propositional::outputs::ConcreteFeature<Category>;
-
-    template<typename Kind, typename Mode>
-    using Evaluation = runir::kr::propositional::outputs::Evaluation<Kind, Mode>;
 };
 
-/// The feature languages, in the order a state's features are evaluated: a language's features may read (through
-/// inputs) features of the languages before it in the same stratum, and of any language in the strata below.
+/// The feature languages. A feature's inputs are bound to features of any language, read before it (features::read).
 using FeatureLanguages =
     boost::mp11::mp_list<IndexicalTag, DescriptionLogicTag, RelationalTag, DatalogTag, MeasureTag, ArithmeticTag, PropositionalTag>;
 

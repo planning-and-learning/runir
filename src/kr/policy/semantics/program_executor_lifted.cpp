@@ -12,28 +12,10 @@ namespace runir::kr::policy
 
 template class SuccessorExpander<tyr::LiftedTag>;
 
-template class InternedExecutionStorage<tyr::LiftedTag>;
-template class TransientExecutionStorage<tyr::LiftedTag>;
+template class ExecutionStorage<tyr::LiftedTag>;
 
-template ProgramStateView<tyr::LiftedTag>
-SuccessorExpander<tyr::LiftedTag>::materialize<ProgramStateView<tyr::LiftedTag>>(const ProgramStateView<tyr::LiftedTag>&);
-
-template policy::ProgramStep<tyr::LiftedTag, StorageStoredState<InternedExecutionStorage<tyr::LiftedTag>>>
-SuccessorExpander<tyr::LiftedTag>::apply_choice<ProgramStateView<tyr::LiftedTag>>(ProgramStateView<tyr::LiftedTag>,
-                                                                                                             const detail::Choice&,
-                                                                                                             ProgramSearchStatistics&);
-
-
-template ProgramStateView<tyr::LiftedTag>
-SuccessorExpander<tyr::LiftedTag, TransientExecutionStorage<tyr::LiftedTag>>::materialize<ProgramStateBuilderView<tyr::LiftedTag>>(
-    const ProgramStateBuilderView<tyr::LiftedTag>&);
-
-template policy::ProgramStep<tyr::LiftedTag, StorageStoredState<TransientExecutionStorage<tyr::LiftedTag>>>
-SuccessorExpander<tyr::LiftedTag, TransientExecutionStorage<tyr::LiftedTag>>::apply_choice<ProgramStateBuilderView<tyr::LiftedTag>>(
-    ProgramStateBuilderView<tyr::LiftedTag>,
-    const detail::Choice&,
-    ProgramSearchStatistics&);
-
+template policy::ProgramStep<tyr::LiftedTag>
+SuccessorExpander<tyr::LiftedTag>::apply_choice<ProgramStateBuilderView<tyr::LiftedTag>>(ProgramStateBuilderView<tyr::LiftedTag>, const detail::Choice&, ProgramSearchStatistics&);
 
 template auto find_solution<tyr::LiftedTag>(runir::kr::TaskContextPtr<tyr::LiftedTag> task_context,
                                             ProgramView program,

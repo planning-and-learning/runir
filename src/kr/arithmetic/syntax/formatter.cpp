@@ -1,7 +1,8 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "runir/kr/arithmetic/syntax/view.hpp"
+#include "runir/kr/arithmetic/syntax/constant_view.hpp"
+#include "runir/kr/arithmetic/syntax/binary_operator_view.hpp"
 
 #include "runir/kr/arithmetic/outputs/syntax/feature_view.hpp"
 #include "runir/kr/arithmetic/syntax/repository.hpp"

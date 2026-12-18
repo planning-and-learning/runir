@@ -12,28 +12,10 @@ namespace runir::kr::policy
 
 template class SuccessorExpander<tyr::GroundTag>;
 
-template class InternedExecutionStorage<tyr::GroundTag>;
-template class TransientExecutionStorage<tyr::GroundTag>;
+template class ExecutionStorage<tyr::GroundTag>;
 
-template ProgramStateView<tyr::GroundTag>
-SuccessorExpander<tyr::GroundTag>::materialize<ProgramStateView<tyr::GroundTag>>(const ProgramStateView<tyr::GroundTag>&);
-
-template policy::ProgramStep<tyr::GroundTag, StorageStoredState<InternedExecutionStorage<tyr::GroundTag>>>
-SuccessorExpander<tyr::GroundTag>::apply_choice<ProgramStateView<tyr::GroundTag>>(ProgramStateView<tyr::GroundTag>,
-                                                                                                             const detail::Choice&,
-                                                                                                             ProgramSearchStatistics&);
-
-
-template ProgramStateView<tyr::GroundTag>
-SuccessorExpander<tyr::GroundTag, TransientExecutionStorage<tyr::GroundTag>>::materialize<ProgramStateBuilderView<tyr::GroundTag>>(
-    const ProgramStateBuilderView<tyr::GroundTag>&);
-
-template policy::ProgramStep<tyr::GroundTag, StorageStoredState<TransientExecutionStorage<tyr::GroundTag>>>
-SuccessorExpander<tyr::GroundTag, TransientExecutionStorage<tyr::GroundTag>>::apply_choice<ProgramStateBuilderView<tyr::GroundTag>>(
-    ProgramStateBuilderView<tyr::GroundTag>,
-    const detail::Choice&,
-    ProgramSearchStatistics&);
-
+template policy::ProgramStep<tyr::GroundTag>
+SuccessorExpander<tyr::GroundTag>::apply_choice<ProgramStateBuilderView<tyr::GroundTag>>(ProgramStateBuilderView<tyr::GroundTag>, const detail::Choice&, ProgramSearchStatistics&);
 
 template auto find_solution<tyr::GroundTag>(runir::kr::TaskContextPtr<tyr::GroundTag> task_context,
                                             ProgramView program,

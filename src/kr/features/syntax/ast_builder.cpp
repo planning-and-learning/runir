@@ -78,7 +78,7 @@ FeatureView<runir::kr::features::NumericalTag> build_feature(const ast::Numerica
                 return resolve_feature<runir::kr::features::NumericalTag>(alternative, context);
             else if constexpr (std::same_as<Node, runir::kr::arithmetic::ast::Term>)
                 return runir::kr::arithmetic::outputs::build_feature(alternative, context);
-            else if constexpr (std::same_as<Node, runir::kr::measures::ast::Count>)
+            else if constexpr (std::same_as<Node, runir::kr::measures::ast::Count> || std::same_as<Node, runir::kr::measures::ast::Min>)
                 return runir::kr::measures::outputs::build_feature(alternative, context);
             else
                 return runir::kr::indexicals::outputs::build_feature(alternative, context);

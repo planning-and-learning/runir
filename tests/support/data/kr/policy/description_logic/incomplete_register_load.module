@@ -11,7 +11,7 @@
             )
             (:numerical
                 (:symbol n)
-                (:expression (n_count (register r0)))
+                (:expression (n_count (:register r0)))
             )
         )
         (:rules

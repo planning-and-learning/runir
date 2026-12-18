@@ -16,7 +16,7 @@
             (:expression
                 (n_count
                     (c_some
-                        (register r0)
+                        (:register r0)
                         (c_top)
                     )
                 )

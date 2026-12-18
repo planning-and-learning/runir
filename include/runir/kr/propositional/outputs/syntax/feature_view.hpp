@@ -6,7 +6,10 @@
 
 #include "runir/kr/propositional/inputs/syntax/inputs.hpp"
 #include "runir/kr/propositional/outputs/syntax/feature_data.hpp"
-#include "runir/kr/propositional/syntax/view.hpp"
+#include "runir/kr/propositional/syntax/atom_view.hpp"
+#include "runir/kr/propositional/syntax/constant_view.hpp"
+#include "runir/kr/propositional/syntax/not_view.hpp"
+#include "runir/kr/propositional/syntax/binary_operator_view.hpp"
 
 #include <concepts>
 #include <cstddef>
@@ -71,6 +74,11 @@ std::size_t expression_complexity(Expression expression)
     else
         return 1;  // a constant, an atom, an input
 }
+
+/// Whether a propositional feature is static: its expression's (stored on it).
+template<OutputCategory Category, typename C>
+bool is_static(urd::index_view<ConcreteFeature<Category>, C> feature)
+{ return std::visit([](auto expression) { return expression.is_static(); }, feature.expression()); }
 
 /// The syntactic complexity of a propositional feature: its expression's.
 template<OutputCategory Category, typename C>

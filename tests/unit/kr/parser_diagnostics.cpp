@@ -69,7 +69,7 @@ void check_description_logic_expression_diagnostics()
     EXPECT_THROW(parse("c_top"), ygg::diagnostics::ParseError);
     EXPECT_NO_THROW(parse("(c_top)"));
     EXPECT_NO_THROW(parse("(c_and (c_top) (c_bot))"));
-    EXPECT_NO_THROW(parse("(c_and x y)"));
+    EXPECT_NO_THROW(parse("(c_and (:relation x) (:relation y))"));
     const auto one_of = parse("(c_one_of \"a\" \"b\")");
     using OneOf = boost::spirit::x3::forward_ast<kr::description_logic::ast::ConceptOneOf>;
     const auto& constructor = boost::get<kr::description_logic::ast::ConceptConstructor>(one_of.get());
@@ -92,7 +92,7 @@ void check_description_logic_expression_diagnostics()
             EXPECT_NO_THROW(parse("(c_and " + incomplete + ") (c_top))"));
             expect_diagnostic(parse, incomplete, keyword, incomplete.size(), 0, "\")\"");
         }
-        EXPECT_NO_THROW(parse(head + " x)"));
+        EXPECT_NO_THROW(parse(head + " (:relation x))"));
     }
     EXPECT_NO_THROW(parse("; a comment with ) and (\n(c_top) ; )"));
     expect_diagnostic(parse, "(c_top", "c_top", 6, 0, "\")\"");

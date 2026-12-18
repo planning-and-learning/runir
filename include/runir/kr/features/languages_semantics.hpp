@@ -16,4 +16,22 @@
 #include "runir/kr/propositional/outputs/semantics/evaluation.hpp"
 #include "runir/kr/relational/outputs/semantics/evaluation.hpp"
 
+#include <boost/mp11.hpp>
+
+namespace runir::kr::features
+{
+
+/// The units of each language of FeatureLanguages, in its order.
+using LanguageUnits = boost::mp11::mp_list<runir::kr::indexicals::outputs::Units,
+                                           runir::kr::description_logic::outputs::Units,
+                                           runir::kr::relational::outputs::Units,
+                                           runir::kr::datalog::outputs::Units,
+                                           runir::kr::measures::outputs::Units,
+                                           runir::kr::arithmetic::outputs::Units,
+                                           runir::kr::propositional::outputs::Units>;
+
+static_assert(boost::mp11::mp_size<LanguageUnits>::value == boost::mp11::mp_size<FeatureLanguages>::value);
+
+}  // namespace runir::kr::features
+
 #endif

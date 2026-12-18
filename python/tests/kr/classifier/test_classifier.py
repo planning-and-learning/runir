@@ -10,9 +10,8 @@ from pytyr.formalism import PlanningDomain
 
 from pyrunir.datasets import GroundTaskSearchContext
 from pyrunir.kr import DomainContext, GroundTaskContext, SemanticError, policy
-from pyrunir.kr.description_logic import semantics
 from pyrunir.kr.classifier import classify
-from pyrunir.kr.features import FeatureBoolean, GroundStateContext
+from pyrunir.kr.features import FeatureBoolean, GroundEvaluator, evaluate
 from pyrunir.kr.arithmetic.outputs import ArithmeticFeatureBoolean
 from pyrunir.kr.measures.outputs import MeasureFeatureBoolean
 from pyrunir.kr.propositional.outputs import PropositionalFeatureBoolean
@@ -62,23 +61,22 @@ def test_classifier_fixture(
             parse_classifier(description, gripper_planning_domain, domain_context.classifier_repository)
 
 
-def test_classifier_and_features_use_the_context_cache(
+def test_classifier_and_features_read_in_an_evaluator_context(
     gripper_planning_domain: PlanningDomain,
     ground_gripper_search_context: GroundTaskSearchContext,
 ) -> None:
     domain = DomainContext(gripper_planning_domain)
     task = GroundTaskContext(domain, ground_gripper_search_context)
     state = ground_gripper_search_context.state_repository.initial_state(ground_gripper_search_context.axiom_evaluator)
-    storage = semantics.EvaluationStorage()
-    context = GroundStateContext(semantics.GroundStateEvaluationContext(state, storage))
+    evaluator = GroundEvaluator(task)
+    context = evaluator.make_context(state)
     classifier = parse_classifier(
         read_fixture("kr/classifier/always.classifier"), gripper_planning_domain, domain.classifier_repository
     )
     feature = classifier.features()[0]
 
     assert classify(classifier, context) is True
-    assert policy.evaluate(feature, context) is True
-    # Resetting the storage drops the values a context's states refer to: evaluate in a new context.
-    storage.reset_all()
-    context = GroundStateContext(semantics.GroundStateEvaluationContext(state, storage))
+    assert evaluate(feature, context) is True
+    # Another context of the same state and scope reads the same.
+    context = evaluator.make_context(state)
     assert classify(classifier, context) is True

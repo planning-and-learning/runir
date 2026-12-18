@@ -121,4 +121,3 @@ template struct fmt::formatter<urd::index_view<runir::kr::relational::inputs::In
 template struct fmt::formatter<urd::index_view<runir::kr::relational::inputs::Input<runir::kr::features::BooleanTag>, expression::Repository>>;
 template struct fmt::formatter<urd::index_view<runir::kr::relational::inputs::Input<runir::kr::features::NumericalTag>, expression::Repository>>;
 template struct fmt::formatter<urd::index_view<runir::kr::relational::outputs::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>>;
-template struct fmt::formatter<urd::index_view<runir::kr::relational::outputs::ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>>;

@@ -65,8 +65,6 @@ add_library(kr SHARED
     description_logic/syntax/repository.cpp
     description_logic/syntax/repository_0.cpp
     description_logic/syntax/repository_1.cpp
-    description_logic/semantics/denotation_caches.cpp
-    description_logic/semantics/evaluation.cpp
     datalog/outputs/syntax/ast_builder.cpp
     description_logic/semantics/syntactic_complexity.cpp
     description_logic/syntax/parser/parser.cpp

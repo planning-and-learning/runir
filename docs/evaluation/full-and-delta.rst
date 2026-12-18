@@ -7,9 +7,10 @@ how to initialize and update one.
 Contexts
 --------
 
-A context is a planning state and a scope: the arguments and registers of the module being run. Two contexts are
-equal when their state indices are equal and their argument and register rows hold the same values; the rows may
-be scratch, nothing needs to be interned. Rules read their
+A context is a planning state and a scope: the arguments and registers of the module being run. The state is a view
+of either form, registered in the task's state repository or still being built (a successor candidate); neither needs
+an index. Two contexts are equal when their states have the same content (``urd::equal_content``) and their argument
+and register rows hold the same values; the rows may be scratch, nothing needs to be interned. Rules read their
 source and target states, and calls their arguments, through contexts like any other; there are no kinds of context.
 
 Units
@@ -23,7 +24,13 @@ change says which context it starts from.
 
 A **static** unit reads nothing that changes within a task (a relational leaf over a static predicate, a Datalog
 program slot over static atoms, a DL constructor over static predicates). Each language decides when it makes the
-unit, from the task's static predicates. Once evaluated, it is current in every context.
+unit, from the task's static predicates and its inputs. Once evaluated, it is current in every context, and its change
+is empty, which is exact: a unit reading it may still be updated.
+
+An input is static exactly when the feature bound to it is. Whether a feature is static is decided once, when
+``features`` interns it, and kept on the feature: its language's expression is static given its inputs (static
+atoms, the goal, constants; an input as its bound feature). Indexicals are never static: the scope changes. A language
+reads an input's staticness from the feature bound to it, so it never calls back into another language.
 
 The language API
 ----------------
@@ -36,10 +43,10 @@ Every language provides the same API; ``features`` owns the units and runs the l
    Key key(ConcreteFeatureView<C> feature);                    // query, a Datalog program, or the feature itself
    class Unit;
    Unit(Key key);
-   bool is_static(Key key);                                    // from the task's static predicates
+   bool is_static(const Unit& unit);                           // from the task's static predicates and its inputs
 
    void initialize(Unit& unit, features::Context& context);    // from the context
-   bool update(Unit& unit, features::Context& context);        // optional; from the changes since the unit's last context
+   bool update(Unit& unit, features::Context& context);        // optional; from the changes since the previous context
    Value<C> value(const Unit& unit, ConcreteFeatureView<C> feature);
    const incremental::Delta<C>& delta(const Unit& unit, ConcreteFeatureView<C> feature);
 
@@ -56,8 +63,8 @@ One ``features::Context`` serves every language; a language keeps its scratch in
    PlanningState context.state();
    Scope context.scope();                                      // the arguments and registers
    Read<C> context.read(Key key);                              // another unit of the language
-   Read<C> context.read(InputView<C> input);                   // the feature bound to an input
-   const StateChanges& context.changes();                      // the atoms added and removed since the unit's last context
+   Read<C> context.read(InputView<C> input);                   // the feature bound to an input, bound by the hub
+   const tyr::planning::AtomDelta& context.changes();          // the atoms added and removed since the previous context
    bool context.delta();                                       // Delta mode
 
    struct Read<C> { Value<C> value; const incremental::Delta<C>* change; };
@@ -65,8 +72,12 @@ One ``features::Context`` serves every language; a language keeps its scratch in
 A read is the loop below, one level down. Its ``change`` is null unless it starts at the reader's last context: the hub
 compares contexts, a unit never does. Changes are not composed: where an input's change starts elsewhere (another
 reader read it in between), ``change`` is null. ``update`` returns false where a change it needs is null; the unit is
-then initialized. A unit reads only what it uses, so an input it does not use (a Datalog slot no rule reads) is never
-evaluated.
+then initialized.
+
+Before reading a feature's unit, the hub binds the inputs of its concrete feature (``for_each_input``): it reads each
+bound feature and keeps its value and change for the context, where ``context.read(input)`` finds them. A language
+thus never calls back into the hub or another language, and is compiled on its own; an input a unit does not use is
+still evaluated.
 
 ``initialize`` keeps what a later ``update`` needs (indexes, previous rows) only where ``context.delta()``.
 
@@ -83,7 +94,9 @@ The loop
 
    read(unit, c):
        if last(unit) == c:                          return
-       if delta mode and update(unit, c):           change from last(unit)
+       if static(unit) and last(unit) is set:       return; its change is empty
+       if delta mode and last(unit) == previous
+          and update(unit, c):                      change from previous
        else:                                        initialize(unit, c); no change
        last(unit) = c
 
@@ -92,9 +105,11 @@ The feature's value and change are then read from its unit (``value``, ``delta``
 State changes
 -------------
 
-The atoms added and removed between two planning states are computed by ``features`` when a unit first asks for them,
-per predicate, and kept for the last pair asked: an evaluator's units mostly share one previous context. No language
-diffs states itself.
+An evaluator keeps the states of two contexts only: the context it reads in now and the one it read in before
+(``previous``). It cannot keep every context a unit was last evaluated in: that is unbounded, and a state being built
+is overwritten by the next candidate, so the evaluator copies each of the two. The atoms added and removed between
+them are computed by tyr (``tyr::planning::compute_atom_delta``) when a unit first asks for them and kept until the
+evaluator moves to another context. No language diffs states itself.
 
 Arguments and registers are indexical features: when the scope changes, their units change like any other, and the
 units reading them update from those changes. Nothing is invalidated.
@@ -103,8 +118,9 @@ Modes
 -----
 
 Full and Delta run the same loop. In Full mode (``FullEvaluationTag``) no unit is updated: every unit is initialized
-once per context, without keeping what an update needs. In Delta mode (``DeltaEvaluationTag``) a unit is updated from
-whatever context it was last evaluated in, a backward move in search included.
+once per context, without keeping what an update needs. In Delta mode (``DeltaEvaluationTag``) a unit is updated where
+it was last evaluated in the evaluator's previous context, a backward move in search included; a unit last evaluated
+further back is initialized, since its context's state is no longer kept.
 
 Evaluation is lazy in both modes: a unit is evaluated only when read. Delta mode counts the initializations caused by an
 input's change starting elsewhere than the reader's last context; a high count is the signal to refresh a module's

@@ -12,7 +12,7 @@
             (
                 ; The DL parser shares the outer source and skipper.
                 :expression
-                (argument missing)
+                (:argument missing)
             )
         )
     )

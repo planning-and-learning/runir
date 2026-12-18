@@ -14,9 +14,8 @@
 namespace runir::kr::relational::outputs
 {
 
-/// The categories a query produces: a relation (its rows, of its columns' arity), and a numerical (n_value: the least
-/// value in its one column, infinity if it has no row).
-using Categories = boost::mp11::mp_list<runir::kr::features::RelationTag, runir::kr::features::NumericalTag>;
+/// The category a query produces: a relation (its rows, of its columns' arity).
+using Categories = boost::mp11::mp_list<runir::kr::features::RelationTag>;
 
 template<typename Category>
 concept OutputCategory = boost::mp11::mp_contains<Categories, Category>::value;
@@ -32,11 +31,6 @@ struct ConcreteFeature
 
 /// The records relational features refer to besides themselves: none (their queries are the expression repository's).
 using RecordTypes = boost::mp11::mp_list<>;
-
-/// The evaluation of relational features over states (features::ModuleEvaluation's for queries).
-template<typename Kind, typename Mode>
-class Evaluation;
-
 }  // namespace runir::kr::relational::outputs
 
 #endif

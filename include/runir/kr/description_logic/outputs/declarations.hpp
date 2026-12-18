@@ -28,12 +28,8 @@ struct ConcreteFeature
     using storage = urd::interned;
 };
 
-/// The evaluation of a module's DL features over states (features::ModuleEvaluation's for DL).
 /// The records its features refer to besides its constructors (none).
 using RecordTypes = boost::mp11::mp_list<>;
-
-template<typename Kind, typename Mode>
-class Evaluation;
 
 }  // namespace runir::kr::description_logic::outputs
 

@@ -20,7 +20,6 @@
 #include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/features/semantics/value_repository.hpp>
-#include <runir/kr/description_logic/semantics/incremental/evaluation_decl.hpp>
 #include <runir/kr/features/declarations.hpp>
 #include <runir/kr/features/semantics/evaluation.hpp>
 #include "runir/kr/policy/semantics/successor_expander_impl.hpp"

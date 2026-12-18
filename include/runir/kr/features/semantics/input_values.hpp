@@ -19,10 +19,10 @@
 namespace runir::kr::features
 {
 
-/// The value of an input in a state: its bound feature's value, and its change into the state (none where its
-/// language knows no exact change).
+/// A feature read in a context: its value, and its change from the context its unit was evaluated in before (none
+/// where that change is not exact). The value of an input is its bound feature's read.
 template<FeatureTag Category>
-struct InputValue
+struct Read
 {
     Value<Category> value;
     std::optional<Change<Category>> change;
@@ -37,12 +37,12 @@ template<typename... Categories>
 class InputValuesOf<boost::mp11::mp_list<Categories...>>
 {
     template<FeatureTag Category>
-    using Values = urd::Store<urd::map<InputIdentifier<Category>, InputValue<Category>>, urd::dense>;
+    using Values = urd::Store<urd::map<InputIdentifier<Category>, Read<Category>>, urd::dense>;
 
     std::tuple<Values<Categories>...> m_values;
 
     template<FeatureTag Category>
-    [[nodiscard]] const InputValue<Category>& at(InputIdentifier<Category> identifier) const
+    [[nodiscard]] const Read<Category>& at(InputIdentifier<Category> identifier) const
     {
         const auto& values = std::get<Values<Category>>(m_values);
         if (!values.contains(identifier))
@@ -57,7 +57,7 @@ public:
 
     template<FeatureTag Category>
     void assign(InputIdentifier<Category> identifier, Value<Category> value, std::optional<Change<Category>> change)
-    { std::get<Values<Category>>(m_values).insert_or_assign(identifier, InputValue<Category> { std::move(value), std::move(change) }); }
+    { std::get<Values<Category>>(m_values).insert_or_assign(identifier, Read<Category> { std::move(value), std::move(change) }); }
 
     template<FeatureTag Category>
     [[nodiscard]] const Value<Category>& value(InputIdentifier<Category> identifier) const

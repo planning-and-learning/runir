@@ -7,72 +7,59 @@
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/features/languages.hpp"
 #include "runir/kr/features/languages_semantics.hpp"
-#include "runir/kr/features/semantics/input_values.hpp"
 #include "runir/kr/features/semantics/changes.hpp"
-#include "runir/kr/features/semantics/state_evaluation_context.hpp"
+#include "runir/kr/features/semantics/context.hpp"
+#include "runir/kr/features/semantics/evaluator.hpp"
+#include "runir/kr/features/semantics/input_values.hpp"
+#include "runir/kr/features/semantics/units.hpp"
 #include "runir/kr/features/semantics/values.hpp"
 #include "runir/kr/features/syntax/feature_view.hpp"
 
-#include <urd/elements/flat_containers.hpp>
+#include <boost/mp11.hpp>
 #include <optional>
+#include <utility>
 #include <variant>
 
 namespace runir::kr::features
 {
 
-template<tyr::TaskKind Kind, runir::kr::features::FeatureTag FeatureTag, typename C, runir::kr::features::StateEvaluationContextConcept<Kind> Context>
-Value<FeatureTag> evaluate(urd::index_view<Feature<FeatureTag>, C> feature, Context& context);
-
-template<tyr::TaskKind Kind, runir::kr::features::FeatureTag FeatureTag, typename C, runir::kr::features::StateEvaluationContextConcept<Kind> Context>
-std::optional<Change<FeatureTag>> change(urd::index_view<Feature<FeatureTag>, C> feature, Context& context);
-
-/// Binds the inputs a feature's concrete feature reads (its language's for_each_input) in its language's context, each
-/// once per state: the feature bound to it is evaluated first (its value and change, in the contexts of `context`) and
-/// handed to the input's language (bind_input), which reads nothing else of the other languages.
-template<tyr::TaskKind Kind, typename Concrete, typename LanguageContext, runir::kr::features::StateEvaluationContextConcept<Kind> Context>
-void bind_inputs(Concrete concrete, LanguageContext& language_context, Context& context)
+/// A feature read in a context (docs/evaluation/joint-evaluation.rst): the inputs of its concrete feature are bound
+/// first, each to its bound feature's read in the same context (once per context), then its unit is read in its
+/// language's units.
+template<tyr::TaskKind Kind, FeatureTag Category, typename R>
+Read<Category> read(urd::index_view<Feature<Category>, R> feature, const Context<Kind>& context)
 {
-    for_each_input(concrete,
-                   [&](auto input)
-                   {
-                       if (bound(input, language_context))
-                           return;
-                       const auto feature = input.feature();
-                       bind_input(input, runir::kr::features::evaluate<Kind>(feature, context), runir::kr::features::change<Kind>(feature, context), language_context);
-                   });
-}
-
-/// A feature's value in a state: its concrete feature's, evaluated in its language's context once its inputs are bound
-/// (bind_inputs), in the form that language returns it (Value: read with urd::visit_view).
-template<tyr::TaskKind Kind, runir::kr::features::FeatureTag FeatureTag, typename C, runir::kr::features::StateEvaluationContextConcept<Kind> Context>
-Value<FeatureTag> evaluate(urd::index_view<Feature<FeatureTag>, C> feature, Context& context)
-{
+    context.enter();
     return std::visit(
-        [&](auto concrete) -> Value<FeatureTag>
+        [&](auto concrete) -> Read<Category>
         {
             constexpr auto position = language_position<typename decltype(concrete)::value_type>;
-            auto& language_context = context.template language_context<position>(context.stratum(feature));
-            bind_inputs<Kind>(concrete, language_context, context);
-            return evaluate<Kind>(concrete, language_context);
+            for_each_input(concrete,
+                           [&](auto input)
+                           {
+                               if (bound(input, context))
+                                   return;
+                               auto bound_read = read<Kind>(input.feature(), context);
+                               bind_input(input, std::move(bound_read.value), std::move(bound_read.change), context);
+                           });
+            auto language_context = std::visit(
+                [&](auto* evaluator)
+                { return UnitContext<boost::mp11::mp_at_c<LanguageUnits, position>, Kind> { evaluator->template units<position>(), context }; },
+                context.evaluator());
+            return read_feature<Kind, Category>(concrete, language_context);
         },
         feature.variant());
 }
 
-/// A feature's change into the context's state, as its language reports it (Change); none where its language knows no
-/// exact change (a full context, the first state of an invocation, a node initialized again).
-template<tyr::TaskKind Kind, runir::kr::features::FeatureTag FeatureTag, typename C, runir::kr::features::StateEvaluationContextConcept<Kind> Context>
-std::optional<Change<FeatureTag>> change(urd::index_view<Feature<FeatureTag>, C> feature, Context& context)
-{
-    return std::visit(
-        [&](auto concrete) -> std::optional<Change<FeatureTag>>
-        {
-            constexpr auto position = language_position<typename decltype(concrete)::value_type>;
-            auto& language_context = context.template language_context<position>(context.stratum(feature));
-            bind_inputs<Kind>(concrete, language_context, context);
-            return change<Kind>(concrete, language_context);
-        },
-        feature.variant());
-}
+/// A feature's value in a context.
+template<tyr::TaskKind Kind, FeatureTag Category, typename R>
+Value<Category> evaluate(urd::index_view<Feature<Category>, R> feature, const Context<Kind>& context)
+{ return read<Kind>(feature, context).value; }
+
+/// A feature's change from the evaluator's previous context into this one, where it is known.
+template<tyr::TaskKind Kind, FeatureTag Category, typename R>
+std::optional<Change<Category>> change(urd::index_view<Feature<Category>, R> feature, const Context<Kind>& context)
+{ return read<Kind>(feature, context).change; }
 
 }  // namespace runir::kr::features
 

@@ -12,7 +12,8 @@
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/features/languages.hpp"
 #include "runir/kr/datalog/inputs/semantics/bind.hpp"
-#include "runir/kr/features/semantics/evaluation_state.hpp"
+#include "runir/kr/features/semantics/units.hpp"
+#include "runir/kr/features/semantics/units.hpp"
 #include "runir/kr/features/semantics/changes.hpp"
 #include "runir/kr/features/semantics/values.hpp"
 #include "runir/kr/task_context.hpp"
@@ -26,6 +27,7 @@
 #include <ranges>
 #include <span>
 #include <stdexcept>
+#include <type_traits>
 #include <tyr/planning/states/state_view_concepts.hpp>
 #include <urd/elements/view.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -43,254 +45,119 @@ namespace runir::kr::datalog::outputs
 
 using ProgramView = urd::index_view<Program, runir::kr::features::Repository>;
 
-/// A program's evaluator in one kind of context (a source's, a target's, a call's).
-struct ProgramState
-{
-    runir::kr::datalog::incremental::Evaluator evaluator;
-    runir::kr::features::Stamp stamp;  ///< Its outputs' deltas are exact where the stamp's is.
-};
+/// A Datalog feature's key: its program (its heads share a unit).
+template<OutputCategory Category>
+using Key = ProgramView;
 
-/// The programs of one kind of context, and the Boolean and numerical heads read there. A program is evaluated into a
-/// state when a feature first reads one of its heads there; a context made again for the same state resumes it.
-class ContextState : public runir::kr::features::ScalarState<ConcreteFeature, runir::kr::features::BooleanTag, runir::kr::features::NumericalTag>
+template<OutputCategory Category>
+struct Unit;
+
+/// A program's unit (docs/evaluation/datalog.rst): its evaluator, made on first use, which keeps its heads' rows and
+/// changes.
+template<>
+struct Unit<runir::kr::features::RelationTag>
 {
-    urd::Store<urd::map<urd::index<Program>, ProgramState>, urd::dense, urd::stable_refs> m_programs;
-    urd::Store<urd::sequence<ygg::uint_t>> m_row;  ///< The input row being read.
+    ProgramView key;
+    std::optional<runir::kr::datalog::incremental::Evaluator> evaluator;
+    urd::Store<urd::sequence<ygg::uint_t>> row;  ///< The input row being read.
+
+    explicit Unit(ProgramView key_) : key(key_) {}
 
     template<typename Values>
-    std::span<const ygg::uint_t> row(const Values& values)
+    std::span<const ygg::uint_t> read_row(const Values& values)
     {
-        m_row.clear();
+        row.clear();
         for (const auto value : values)
-            m_row.push_back(ygg::decode_value<ygg::uint_t>(value));
-        return std::span<const ygg::uint_t>(m_row);
+            row.push_back(ygg::decode_value<ygg::uint_t>(value));
+        return std::span<const ygg::uint_t>(row);
     }
+};
 
-public:
-    void add(ygg::FreeScratchRelations& scratch, ProgramView program)
+using Units = runir::kr::features::Units<Categories, Key, Unit>;
+
+template<tyr::TaskKind Kind>
+using Context = runir::kr::features::UnitContext<Units, Kind>;
+
+/// A Datalog feature's unit is its program's.
+template<OutputCategory Category>
+Key<Category> key(urd::index_view<ConcreteFeature<Category>, runir::kr::features::Repository> feature)
+{ return feature.program(); }
+
+/// A program is static where every input is.
+template<OutputCategory Category>
+bool is_static(const Unit<Category>& unit)
+{ return std::ranges::all_of(unit.key.inputs(), [](auto input) { return input.is_static(); }); }
+
+/// A program's unit from its inputs' rows (keeping what an update needs in Delta mode).
+template<tyr::TaskKind Kind>
+void initialize(Unit<runir::kr::features::RelationTag>& unit, Context<Kind>& language_context)
+{
+    const auto& context = language_context.second;
+    const auto program = unit.key;
+    if (!unit.evaluator)
     {
-        if (m_programs.contains(program.index()))
-            return;
         auto outputs = urd::Store<urd::sequence<runir::kr::datalog::RelationSymbolView>> {};
         for (const auto output : program.outputs())
             outputs.push_back(output);
         auto static_slots = urd::Store<urd::sequence<std::size_t>> {};
-        for (const auto slot : program.static_slots())
-            static_slots.push_back(slot);
-        m_programs.try_emplace(program.index(), ProgramState { runir::kr::datalog::incremental::Evaluator(scratch, program.program(), outputs, static_slots), {} });
+        const auto inputs = program.inputs();
+        for (std::size_t slot = 0; slot < inputs.size(); ++slot)
+            if (inputs[slot].is_static())
+                static_slots.push_back(slot);
+        unit.evaluator.emplace(language_context.first->scratch(), program.program(), outputs, static_slots);
     }
-
-    /// A program evaluated into the current state, once, from the values bound to its input slots' inputs. In Delta
-    /// mode it is updated from the inputs' changes where it read the previous state and every input it reads knows its
-    /// change, and initialized again otherwise (comparing the rows with those read before: its deltas are exact too).
-    /// A program of no root throws.
-    const ProgramState& enter(ProgramView program)
-    {
-        if (!m_programs.contains(program.index()))
-            throw std::logic_error("Datalog evaluation: the program is not one of the evaluation's.");
-        auto& state = m_programs.at(program.index());
-        if (current(state.stamp))
-            return state;
-        const auto& values = inputs();
-        auto& evaluator = state.evaluator;
-        const auto slots = program.inputs();
-        const auto exact = consecutive(state.stamp);
-        auto updating = exact;
-        for (std::size_t slot = 0; slot < slots.size() && updating; ++slot)
-            updating = !evaluator.reads(slot) || values.change(slots[slot].identifier()).has_value();
-        evaluator.begin(updating);
-        for (std::size_t slot = 0; slot < slots.size(); ++slot)
-        {
-            if (!evaluator.reads(slot))
-                continue;
-            if (updating)
-                runir::kr::features::for_each_tuple_change(*values.change(slots[slot].identifier()),
-                                                           [&](const auto& tuple, bool added) { evaluator.change_row(slot, added, row(tuple)); });
-            else
-                runir::kr::features::for_each_tuple(values.value(slots[slot].identifier()),
-                                                    [&](const auto& tuple)
-                                                    {
-                                                        evaluator.input_row(slot, row(tuple));
-                                                        return true;
-                                                    });
-        }
-        if (updating)
-            evaluator.finish_update();
-        else if (delta)
-            evaluator.finish_initialize();
-        else
-            evaluator.finish_evaluate();
-        EvaluationState::enter(state.stamp, exact);
-        return state;
-    }
-
-    using ScalarState::enter;
-};
-
-/// What Datalog features read in a state: their programs, evaluated into it on demand.
-class Context
-{
-    ContextState* m_state = nullptr;
-
-public:
-    /// Over no module: reading a Datalog feature throws (its inputs are unbound).
-    Context() = default;
-
-    explicit Context(ContextState& state) : m_state(&state) {}
-
-    [[nodiscard]] ContextState& state() const
-    {
-        if (!m_state)
-            throw std::logic_error("Datalog evaluation: a Datalog feature is read outside a module's state.");
-        return *m_state;
-    }
-
-    /// The inputs bound in this state.
-    [[nodiscard]] runir::kr::features::InputValues& inputs() const { return state().inputs(); }
-};
-
-/// A Boolean or numerical Datalog feature evaluated into the state, once: whether its nullary head has its row, or the
-/// least value of its unary head (infinity, the largest value, if it has none).
-template<tyr::TaskKind Kind, runir::kr::features::FeatureTag Category, typename C>
-const runir::kr::features::ScalarSlot<Category>& enter(urd::index_view<ConcreteFeature<Category>, C> feature, const Context& context)
-{
-    return context.state().template enter<Category>(feature.index(),
-                                                    [&]
-                                                    {
-                                                        const auto rows = context.state().enter(feature.program()).evaluator.result(feature.output());
-                                                        if constexpr (std::same_as<Category, runir::kr::features::BooleanTag>)
-                                                            return !std::ranges::empty(rows.rows());
-                                                        else
-                                                            return runir::kr::relational::least_value(rows);
-                                                    });
-}
-
-/// A Datalog feature's value: its head's rows, or its Boolean or numerical value (interned).
-template<tyr::TaskKind Kind, runir::kr::features::FeatureTag Category, typename C>
-runir::kr::features::Value<Category> evaluate(urd::index_view<ConcreteFeature<Category>, C> feature, const Context& context)
-{
-    if constexpr (std::same_as<Category, runir::kr::features::RelationTag>)
-        return context.state().enter(feature.program()).evaluator.result(feature.output());
+    auto& evaluator = *unit.evaluator;
+    const auto slots = program.inputs();
+    evaluator.begin(false);
+    for (std::size_t slot = 0; slot < slots.size(); ++slot)
+        if (evaluator.reads(slot))
+            runir::kr::features::for_each_tuple(context.inputs().value(slots[slot].identifier()),
+                                                [&](const auto& tuple)
+                                                {
+                                                    evaluator.input_row(slot, unit.read_row(tuple));
+                                                    return true;
+                                                });
+    if (context.delta())
+        evaluator.finish_initialize();
     else
-        return enter<Kind>(feature, context).value;
+        evaluator.finish_evaluate();
 }
 
-/// A Datalog feature's change into the state: its head's delta where its program was updated from the previous state, or
-/// whether its Boolean or numerical value changed.
-template<tyr::TaskKind Kind, runir::kr::features::FeatureTag Category, typename C>
-std::optional<runir::kr::features::Change<Category>> change(urd::index_view<ConcreteFeature<Category>, C> feature, const Context& context)
+/// A program's unit from its inputs' changes; false where an input it reads does not know its change.
+template<tyr::TaskKind Kind>
+bool update(Unit<runir::kr::features::RelationTag>& unit, Context<Kind>& language_context)
 {
-    if constexpr (std::same_as<Category, runir::kr::features::RelationTag>)
-    {
-        const auto& state = context.state().enter(feature.program());
-        if (!state.stamp.exact)
-            return std::nullopt;
-        return runir::kr::features::Change<Category>(&state.evaluator.delta(feature.output()));
-    }
-    else
-        return runir::kr::features::change(enter<Kind>(feature, context));
+    const auto& values = language_context.second.inputs();
+    auto& evaluator = *unit.evaluator;
+    const auto slots = unit.key.inputs();
+    for (std::size_t slot = 0; slot < slots.size(); ++slot)
+        if (evaluator.reads(slot) && !values.change(slots[slot].identifier()))
+            return false;
+    evaluator.begin(true);
+    for (std::size_t slot = 0; slot < slots.size(); ++slot)
+        if (evaluator.reads(slot))
+            runir::kr::features::for_each_tuple_change(*values.change(slots[slot].identifier()),
+                                                       [&](const auto& tuple, bool added) { evaluator.change_row(slot, added, unit.read_row(tuple)); });
+    evaluator.finish_update();
+    return true;
 }
 
-/// The evaluation of Datalog features over states: per kind of context, one evaluator per program of the roots, which
-/// evaluates its program into a state when a feature first reads one of its heads there. In Delta mode an evaluator is
-/// updated from the changes its inputs' languages report.
-template<typename Kind, typename Mode>
-class Evaluation
-{
-    static_assert(tyr::TaskKind<Kind> && runir::kr::features::EvaluationModeTag<Mode>);
+/// A relation feature's value and change: its head's rows and their change.
+template<typename C>
+runir::kr::features::Value<runir::kr::features::RelationTag> value(const Unit<runir::kr::features::RelationTag>& unit,
+                                                                   urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, C> feature)
+{ return unit.evaluator->result(feature.output()); }
 
-public:
-    using TaskKind = Kind;
-
-    /// A Datalog feature as a root: its program.
-    struct Root
-    {
-        ProgramView program;
-    };
-
-    template<runir::kr::features::FeatureTag Category, typename C>
-    static Root root(urd::index_view<ConcreteFeature<Category>, C> feature)
-    { return Root { feature.program() }; }
-
-private:
-    runir::kr::TaskContext<Kind>* m_task;
-    ygg::FreeScratchRelations m_scratch;  ///< The evaluators' results; outlives them (declared first).
-    runir::kr::features::KindStates<ContextState> m_states;
-
-    Context make_context(const std::shared_ptr<ContextState>& kind)
-    { return Context(*kind); }
-
-public:
-    Evaluation(runir::kr::TaskContext<Kind>& task_context, std::span<const Root> roots) :
-        m_task(&task_context),
-        m_states(std::same_as<Mode, runir::kr::features::DeltaEvaluationTag>)
-    {
-        for (const auto& root : roots)
-            for (const auto* kind : { &m_states.source(), &m_states.target(), &m_states.call() })
-                (*kind)->add(m_scratch, root.program);
-    }
-
-    Evaluation(const Evaluation&) = delete;
-    Evaluation& operator=(const Evaluation&) = delete;
-    Evaluation(Evaluation&&) = delete;
-    Evaluation& operator=(Evaluation&&) = delete;
-    ~Evaluation() = default;
-
-    /// Its contexts read no inputs when made: each binds an input as a feature reads it.
-    template<typename Visit>
-    void for_each_context_input(Visit&& /*visit*/) const noexcept
-    {
-    }
-
-    void reset_source() noexcept { m_states.reset_source(); }
-    void reset_target() noexcept { m_states.reset_target(); }
-    void reset_call() noexcept { m_states.reset_call(); }
-
-    /// Another invocation (module, arguments, caller): the evaluators read their inputs afresh.
-    void invalidate() noexcept { m_states.invalidate(); }
-
-    void select(std::span<const Root>) noexcept {}
-
-    /// Over a planning state alone (no module's arguments or registers): Datalog features read no state.
-    template<tyr::planning::StateBuilderViewConcept<Kind> S>
-    Context make_source_context(runir::kr::TaskContext<Kind>&, const S&)
-    { return Context {}; }
-
-    template<tyr::planning::StateBuilderViewConcept<Kind> S, typename A, typename R>
-    Context make_source_context(runir::kr::TaskContext<Kind>&, const S&, const A&, const R&)
-    { return make_context(m_states.source()); }
-
-    template<tyr::planning::StateBuilderViewConcept<Kind> S, typename A, typename R>
-    Context make_target_context(runir::kr::TaskContext<Kind>&, const S&, const A&, const R&)
-    { return make_context(m_states.target()); }
-
-    template<tyr::planning::StateBuilderViewConcept<Kind> S, typename A, typename R>
-    Context make_call_context(runir::kr::TaskContext<Kind>&, const S&, const A&, const R&)
-    {
-        return make_context(m_states.call());
-    }
-};
-
-
-/// Compiled once per task kind in src/kr/datalog/outputs/semantics/evaluation_instantiations.cpp (brokkr's template rules): the driver (features::evaluate)
-/// reaches them through declarations only.
-extern template runir::kr::features::Value<runir::kr::features::RelationTag> evaluate<tyr::GroundTag, runir::kr::features::RelationTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>, const Context&);
-extern template std::optional<runir::kr::features::Change<runir::kr::features::RelationTag>> change<tyr::GroundTag, runir::kr::features::RelationTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>, const Context&);
-extern template runir::kr::features::Value<runir::kr::features::BooleanTag> evaluate<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context&);
-extern template std::optional<runir::kr::features::Change<runir::kr::features::BooleanTag>> change<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context&);
-extern template runir::kr::features::Value<runir::kr::features::NumericalTag> evaluate<tyr::GroundTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context&);
-extern template std::optional<runir::kr::features::Change<runir::kr::features::NumericalTag>> change<tyr::GroundTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context&);
-extern template class Evaluation<tyr::GroundTag, runir::kr::features::FullEvaluationTag>;
-extern template class Evaluation<tyr::GroundTag, runir::kr::features::DeltaEvaluationTag>;
-extern template runir::kr::features::Value<runir::kr::features::RelationTag> evaluate<tyr::LiftedTag, runir::kr::features::RelationTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>, const Context&);
-extern template std::optional<runir::kr::features::Change<runir::kr::features::RelationTag>> change<tyr::LiftedTag, runir::kr::features::RelationTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>, const Context&);
-extern template runir::kr::features::Value<runir::kr::features::BooleanTag> evaluate<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context&);
-extern template std::optional<runir::kr::features::Change<runir::kr::features::BooleanTag>> change<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context&);
-extern template runir::kr::features::Value<runir::kr::features::NumericalTag> evaluate<tyr::LiftedTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context&);
-extern template std::optional<runir::kr::features::Change<runir::kr::features::NumericalTag>> change<tyr::LiftedTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context&);
-extern template class Evaluation<tyr::LiftedTag, runir::kr::features::FullEvaluationTag>;
-extern template class Evaluation<tyr::LiftedTag, runir::kr::features::DeltaEvaluationTag>;
+template<typename C>
+runir::kr::features::Change<runir::kr::features::RelationTag> delta(const Unit<runir::kr::features::RelationTag>& unit,
+                                                                    urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, C> feature)
+{ return &unit.evaluator->delta(feature.output()); }
 
 }  // namespace runir::kr::datalog::outputs
+
+/// Compiled once per task kind and category in src/kr/datalog/outputs/semantics/evaluation_instantiations.cpp (brokkr's
+/// template rules): the hub (features::read) reaches them through declarations only.
+extern template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::RelationTag, runir::kr::datalog::outputs::Units, urd::index_view<runir::kr::datalog::outputs::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>>(urd::index_view<runir::kr::datalog::outputs::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>, runir::kr::features::UnitContext<runir::kr::datalog::outputs::Units, tyr::GroundTag>&);
+extern template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::RelationTag, runir::kr::datalog::outputs::Units, urd::index_view<runir::kr::datalog::outputs::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>>(urd::index_view<runir::kr::datalog::outputs::ConcreteFeature<runir::kr::features::RelationTag>, runir::kr::features::Repository>, runir::kr::features::UnitContext<runir::kr::datalog::outputs::Units, tyr::LiftedTag>&);
 
 #endif

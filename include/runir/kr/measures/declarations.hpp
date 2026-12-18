@@ -12,7 +12,8 @@
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/index.hpp>
 
-/// Measures of sets of object tuples: whether one is nonempty (b_nonempty), and its number of tuples (n_count). Their
+/// Measures of sets of object tuples: whether one is nonempty (b_nonempty), its number of tuples (n_count), and the
+/// least value in one of its columns (n_min). Their
 /// features (outputs/) read a relation feature of any language.
 namespace runir::kr::measures
 {
@@ -29,12 +30,18 @@ struct CountTag
     static constexpr auto keyword = "n_count";
 };
 
-/// A measure tag: NonemptyTag or CountTag.
+struct MinTag
+{
+    static constexpr auto name = "Min";
+    static constexpr auto keyword = "n_min";
+};
+
+/// A measure tag: NonemptyTag, CountTag or MinTag.
 template<typename Tag>
-concept MeasureTag = std::same_as<Tag, NonemptyTag> || std::same_as<Tag, CountTag>;
+concept MeasureTag = std::same_as<Tag, NonemptyTag> || std::same_as<Tag, CountTag> || std::same_as<Tag, MinTag>;
 
 /// A measure of the relation feature it reads (its operand, an input): whether it is nonempty (NonemptyTag), or its
-/// number of tuples (CountTag).
+/// number of tuples (CountTag), or the least value in one of its columns (MinTag).
 template<MeasureTag Tag>
 struct Measure
 {
@@ -54,7 +61,7 @@ struct Input
 }
 
 /// The kinds of its repository.
-using RepositoryTypes = boost::mp11::mp_list<inputs::Input, Measure<NonemptyTag>, Measure<CountTag>>;
+using RepositoryTypes = boost::mp11::mp_list<inputs::Input, Measure<NonemptyTag>, Measure<CountTag>, Measure<MinTag>>;
 
 /// The repository of RepositoryTypes (measures/syntax/repository.hpp), a class of its own.
 class Repository;

@@ -223,7 +223,7 @@ TEST(RunirTests, PolicyStructuralTerminationActionRulesUseEffectOverapproximatio
   (:entry m0) (:memory m0 m1)
   (:features
     (:relation (:symbol All) (:expression (c_top)))
-    (:relation (:symbol Moves) (:expression (q_input (from to) (register selected))))
+    (:relation (:symbol Moves) (:expression (q_input (from to) (:register selected))))
     (:numerical (:symbol n) (:expression (n_count (c_atomic_state "ball"))))
   )
   (:rules
@@ -316,13 +316,13 @@ TEST(RunirTests, PolicyStructuralTerminationFindsRegistersInsideQueries)
 {
     const auto domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
     auto repository = std::make_shared<kr::policy::Repository>(domain.repository());
-    for (const auto* expression : { "c_top", "register r0" })
+    for (const auto* expression : { "c_top", ":register r0" })
     {
         auto source = read_fixture("kr/policy/description_logic/load_dependent.module");
-        const auto position = source.find("(register r0)");
+        const auto position = source.find("(:register r0)");
         ASSERT_NE(position, std::string::npos);
         source.replace(position,
-                       std::string("(register r0)").size(),
+                       std::string("(:register r0)").size(),
                        std::string("(q_project (x) (q_project (x) (q_join (q_input (x) (c_top)) (q_input (x) (") + expression + ")))))");
         const auto module_ = kr::policy::parse_module(source, domain.domain(), *repository);
         for (const auto preprocessing : { false, true })
@@ -369,7 +369,7 @@ TEST(RunirTests, PolicyStructuralTerminationBindingEffectsOverrideImplicitPreser
     const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
     auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
     for (const auto* kind : { "load", "choose" })
-        for (const auto* expression : { "c_top", "register selected" })
+        for (const auto* expression : { "c_top", ":register selected" })
             for (const auto* effect : { "increases", "decreases", "unchanged" })
             {
                 SCOPED_TRACE(::testing::Message() << kind << ": " << expression << ", " << effect);

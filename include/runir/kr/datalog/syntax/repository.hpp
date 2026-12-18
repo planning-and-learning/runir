@@ -6,7 +6,11 @@
 
 #include "runir/kr/datalog/inputs/syntax/input_builder.hpp"
 #include "runir/kr/datalog/inputs/syntax/input_view.hpp"
-#include "runir/kr/datalog/syntax/view.hpp"
+#include "runir/kr/datalog/syntax/relation_symbol_view.hpp"
+#include "runir/kr/datalog/syntax/atom_view.hpp"
+#include "runir/kr/datalog/syntax/aggregate_view.hpp"
+#include "runir/kr/datalog/syntax/rule_view.hpp"
+#include "runir/kr/datalog/syntax/program_view.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "yggdrasil/formalism/declarations.hpp"
 #include "yggdrasil/formalism/symbol_context.hpp"

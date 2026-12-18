@@ -12,7 +12,6 @@
 #include "runir/kr/description_logic/semantics/constructor_view.hpp"
 #include "runir/kr/description_logic/semantics/declarations.hpp"
 #include "runir/kr/features/semantics/value_repository.hpp"
-#include "runir/kr/description_logic/semantics/evaluation.hpp"
 #include "runir/kr/description_logic/inputs/syntax/input_view.hpp"
 #include "runir/kr/description_logic/semantics/constructor_view.hpp"
 #include "runir/kr/description_logic/syntax/formatter.hpp"

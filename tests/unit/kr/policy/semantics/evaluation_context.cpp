@@ -2,19 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 #include <concepts>
-#include <runir/kr/relational/syntax/repository.hpp>
-#include <runir/kr/features/semantics/value_repository.hpp>
-#include <runir/kr/description_logic/semantics/incremental/evaluation_decl.hpp>
-#include <runir/kr/description_logic/semantics/evaluation_storage.hpp>
-#include <runir/kr/datalog/outputs/semantics/evaluation.hpp>
-#include <runir/kr/measures/outputs/semantics/evaluation.hpp>
-#include <runir/kr/relational/outputs/semantics/evaluation.hpp>
-#include <runir/kr/indexicals/outputs/semantics/evaluation.hpp>
-#include <runir/kr/features/semantics/state_evaluation_context.hpp>
+#include <runir/kr/features/semantics/context.hpp>
+#include <runir/kr/policy/declarations.hpp>
 #include <runir/kr/policy/semantics/compatibility.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
-#include <runir/kr/policy/declarations.hpp>
-#include <tyr/planning/states/state_repository.hpp>
 #include <utility>
 
 namespace runir::tests::policy_evaluation_context
@@ -23,56 +14,16 @@ namespace
 {
 
 template<tyr::TaskKind Kind>
-constexpr bool mapped_context()
+constexpr bool transition_context()
 {
-    using DescriptionLogicContext = kr::description_logic::semantics::StateEvaluationContext<Kind>;
-    using RelationalContext = kr::relational::outputs::Context<Kind>;
-    using StateContext = kr::features::StateContext<Kind,
-                                                    kr::indexicals::outputs::Context,
-                                                    DescriptionLogicContext,
-                                                    RelationalContext,
-                                                    kr::datalog::outputs::Context,
-                                                    kr::measures::outputs::Context,
-                                                    kr::arithmetic::outputs::Context,
-                                                    kr::propositional::outputs::Context<Kind>>;
-    using Context = kr::policy::TransitionEvaluationContext<Kind, StateContext, StateContext>;
-    using ChildContext = decltype(std::declval<const DescriptionLogicContext&>().child_context());
-    return kr::policy::TransitionEvaluationContextConcept<Context, Kind> && kr::features::StateEvaluationContextConcept<StateContext, Kind>
-           && std::same_as<decltype(std::declval<Context&>().source_context()), StateContext&>
-           && std::same_as<decltype(std::declval<Context&>().target_context()), StateContext&>
-           && kr::description_logic::semantics::StateEvaluationContextConcept<DescriptionLogicContext&, Kind>
-           && kr::description_logic::semantics::StateEvaluationContextConcept<ChildContext, Kind> && std::same_as<ChildContext, DescriptionLogicContext>;
+    using Context = kr::policy::TransitionEvaluationContext<Kind>;
+    return kr::policy::TransitionEvaluationContextConcept<Context, Kind>
+           && std::same_as<decltype(std::declval<Context&>().source_context()), kr::features::Context<Kind>&>
+           && std::same_as<decltype(std::declval<Context&>().target_context()), kr::features::Context<Kind>&>;
 }
 
-static_assert(mapped_context<tyr::GroundTag>());
-static_assert(mapped_context<tyr::LiftedTag>());
-
-template<typename ConceptResult, typename RoleResult>
-struct ResultContext
-{
-};
-
-template<tyr::TaskKind Kind, typename ConceptResult, typename RoleResult>
-ConceptResult evaluate(kr::description_logic::ConstructorView<kr::description_logic::ConceptTag>, ResultContext<ConceptResult, RoleResult>&);
-template<tyr::TaskKind Kind, typename ConceptResult, typename RoleResult>
-RoleResult evaluate(kr::description_logic::ConstructorView<kr::description_logic::RoleTag>, ResultContext<ConceptResult, RoleResult>&);
-
-using ConceptResult = ygg::FreeRelationView;
-using RoleResult = ygg::FreeRelationView;
-static_assert(kr::description_logic::semantics::EvaluationContextConcept<ResultContext<ConceptResult, RoleResult>, tyr::GroundTag>);
-static_assert(!kr::description_logic::semantics::EvaluationContextConcept<ResultContext<int, RoleResult>, tyr::GroundTag>);
-static_assert(!kr::description_logic::semantics::EvaluationContextConcept<ResultContext<ConceptResult, int>, tyr::GroundTag>);
-
-template<tyr::TaskKind Kind>
-constexpr bool evaluation_contexts_accept_borrowed_states()
-{
-    using Inputs = kr::description_logic::semantics::StateEvaluationContext<Kind>;
-    return kr::description_logic::semantics::EvaluationContextConcept<Inputs, Kind>
-           && kr::description_logic::semantics::EvaluationContextConcept<kr::description_logic::semantics::incremental::StateEvaluation<Kind, Inputs>, Kind>;
-}
-
-static_assert(evaluation_contexts_accept_borrowed_states<tyr::GroundTag>());
-static_assert(evaluation_contexts_accept_borrowed_states<tyr::LiftedTag>());
+static_assert(transition_context<tyr::GroundTag>());
+static_assert(transition_context<tyr::LiftedTag>());
 
 struct NameOnlyContext
 {
@@ -80,44 +31,25 @@ struct NameOnlyContext
     void target_state() const;
 };
 
-using ExtStateContext =
-    kr::features::StateContext<tyr::GroundTag,
-                               kr::indexicals::outputs::Context,
-                               kr::description_logic::semantics::StateEvaluationContext<tyr::GroundTag>,
-                               kr::relational::outputs::Context<tyr::GroundTag>,
-                               kr::datalog::outputs::Context,
-                               kr::measures::outputs::Context,
-                               kr::arithmetic::outputs::Context,
-                               kr::propositional::outputs::Context<tyr::GroundTag>>;
-using ExtContext = kr::policy::TransitionEvaluationContext<tyr::GroundTag, ExtStateContext, ExtStateContext>;
+using GroundContext = kr::features::Context<tyr::GroundTag>;
+using GroundTransition = kr::policy::TransitionEvaluationContext<tyr::GroundTag>;
 
-// The returned resources identify the task kind.
+// The returned contexts identify the task kind.
 struct ResourceContext
 {
-
-    ExtContext* transition;
+    GroundTransition* transition;
 
     auto& source_context() { return transition->source_context(); }
 
     auto& target_context() { return transition->target_context(); }
 };
 
-using PolicyResourceContext = ResourceContext;
+static_assert(kr::policy::TransitionEvaluationContextConcept<ResourceContext, tyr::GroundTag>);
+static_assert(!kr::policy::TransitionEvaluationContextConcept<ResourceContext, tyr::LiftedTag>);
+static_assert(!kr::policy::TransitionEvaluationContextConcept<NameOnlyContext, tyr::GroundTag>);
+static_assert(!kr::policy::TransitionEvaluationContextConcept<GroundTransition, tyr::LiftedTag>);
 
-static_assert(kr::policy::TransitionEvaluationContextConcept<PolicyResourceContext, tyr::GroundTag>);
-static_assert(!kr::policy::TransitionEvaluationContextConcept<PolicyResourceContext, tyr::LiftedTag>);
-
-static_assert(kr::features::StateEvaluationContextConcept<ExtStateContext, tyr::GroundTag>);
-static_assert(!kr::features::StateEvaluationContextConcept<ExtStateContext, tyr::LiftedTag>);
-static_assert(!kr::features::StateEvaluationContextConcept<const ExtStateContext&, tyr::GroundTag>);
-static_assert(!kr::features::StateEvaluationContextConcept<ExtStateContext, int>);
-static_assert(!kr::features::StateEvaluationContextConcept<NameOnlyContext, tyr::GroundTag>);
-
-static_assert(kr::policy::TransitionEvaluationContextConcept<ExtContext, tyr::GroundTag>);
-static_assert(!kr::policy::TransitionEvaluationContextConcept<ExtContext, tyr::LiftedTag>);
-
-using Condition = urd::index<kr::policy::ConcreteCondition<runir::kr::features::BooleanTag, kr::policy::Positive>>;
-using ExtCondition = urd::index_view<typename Condition::element_type, kr::policy::Repository>;
+using ExtCondition = urd::index_view<kr::policy::ConcreteCondition<runir::kr::features::BooleanTag, kr::policy::Positive>, kr::policy::Repository>;
 using ExtEffect = urd::index_view<kr::policy::ConcreteEffect<runir::kr::features::BooleanTag, kr::policy::Positive>, kr::policy::Repository>;
 
 using kr::policy::is_compatible_with;
@@ -128,23 +60,12 @@ concept CanCheckCompatibility = requires(Value value, Context& context) {
 };
 
 // A condition reads a state; on a transition it is checked against the transition's source context.
-static_assert(CanCheckCompatibility<tyr::GroundTag, ExtCondition, ExtStateContext> && !CanCheckCompatibility<tyr::GroundTag, ExtCondition, ExtContext>);
+static_assert(CanCheckCompatibility<tyr::GroundTag, ExtCondition, GroundContext> && !CanCheckCompatibility<tyr::GroundTag, ExtCondition, GroundTransition>);
 static_assert(!CanCheckCompatibility<tyr::GroundTag, ExtCondition, NameOnlyContext>);
-static_assert(!CanCheckCompatibility<tyr::LiftedTag, ExtCondition, ExtStateContext>);
-static_assert(!CanCheckCompatibility<tyr::LiftedTag, ExtCondition, ExtContext>);
-
-static_assert(!CanCheckCompatibility<tyr::GroundTag, ExtCondition, PolicyResourceContext>);
-static_assert(CanCheckCompatibility<tyr::GroundTag, ExtEffect, PolicyResourceContext>);
-static_assert(!CanCheckCompatibility<tyr::LiftedTag, ExtEffect, PolicyResourceContext>);
-static_assert(!CanCheckCompatibility<tyr::GroundTag, ExtEffect, ExtStateContext>);
-
-
-// Instantiate the compatibility bodies through a structural transition context.
-[[maybe_unused]] bool check_structural_compatibility(ExtCondition condition, ExtEffect effect, PolicyResourceContext& context)
-{
-    return kr::policy::is_compatible_with<tyr::GroundTag>(condition, context.source_context())
-           && kr::policy::is_compatible_with<tyr::GroundTag>(effect, context);
-}
+static_assert(!CanCheckCompatibility<tyr::LiftedTag, ExtCondition, GroundContext>);
+static_assert(CanCheckCompatibility<tyr::GroundTag, ExtEffect, ResourceContext>);
+static_assert(!CanCheckCompatibility<tyr::LiftedTag, ExtEffect, ResourceContext>);
+static_assert(!CanCheckCompatibility<tyr::GroundTag, ExtEffect, GroundContext>);
 
 }  // namespace
 }  // namespace runir::tests::policy_evaluation_context

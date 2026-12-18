@@ -6,9 +6,9 @@
 
 #include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/features/declarations.hpp"
-#include "runir/kr/features/semantics/evaluation_state.hpp"
 #include "runir/kr/measures/inputs/semantics/bind.hpp"
-#include "runir/kr/features/semantics/scalars.hpp"
+#include "runir/kr/features/semantics/units.hpp"
+#include "runir/kr/features/semantics/units.hpp"
 #include "runir/kr/features/semantics/changes.hpp"
 #include "runir/kr/features/semantics/values.hpp"
 #include "runir/kr/measures/outputs/declarations.hpp"
@@ -31,65 +31,57 @@
 namespace runir::kr::measures::outputs
 {
 
-/// Whether a set of object tuples is nonempty (b_nonempty), or its number of tuples (n_count).
-template<OutputCategory Category>
-auto measure(const runir::kr::features::Value<runir::kr::features::RelationTag>& value)
+/// Whether a set of object tuples is nonempty (b_nonempty), its number of tuples (n_count), or the least value in a
+/// column (n_min).
+template<typename V>
+auto measure(V measure, const runir::kr::features::Value<runir::kr::features::RelationTag>& value)
 {
-    if constexpr (std::same_as<Category, runir::kr::features::BooleanTag>)
+    if constexpr (std::same_as<typename V::value_type, Measure<NonemptyTag>>)
         return !runir::kr::features::empty(value);
-    else
+    else if constexpr (std::same_as<typename V::value_type, Measure<CountTag>>)
         return std::visit([](const auto& form) { return ygg::to_uint_t(std::ranges::size(form.rows())); }, value);
+    else
+        return runir::kr::features::least_value(value, measure.column());
 }
 
-/// The state of a kind of context of measure features: their values, by concrete feature.
-using State = runir::kr::features::ScalarState<ConcreteFeature, runir::kr::features::BooleanTag, runir::kr::features::NumericalTag>;
+template<OutputCategory Category>
+using Key = urd::index_view<ConcreteFeature<Category>, runir::kr::features::Repository>;
 
-/// What measure features read in a state.
-using Context = runir::kr::features::ScalarContext<State>;
+template<OutputCategory Category>
+using Unit = runir::kr::features::Unit<Category, Key<Category>>;
 
-/// A measure feature evaluated into the state, once: its input's value measured.
-template<tyr::TaskKind Kind, OutputCategory Category, typename C>
-const runir::kr::features::ScalarSlot<Category>& enter(urd::index_view<ConcreteFeature<Category>, C> feature, const Context& context)
+using Units = runir::kr::features::Units<Categories, Key, Unit>;
+
+template<tyr::TaskKind Kind>
+using Context = runir::kr::features::UnitContext<Units, Kind>;
+
+/// A measure feature's unit is its own.
+template<OutputCategory Category>
+Key<Category> key(Key<Category> feature)
+{ return feature; }
+
+/// Static as its feature (is_static of its concrete feature).
+template<OutputCategory Category>
+bool is_static(const Unit<Category>& unit)
+{ return is_static(unit.key); }
+
+/// A measure feature's value: its input's value measured.
+template<tyr::TaskKind Kind, OutputCategory Category>
+void initialize(Unit<Category>& unit, Context<Kind>& language_context)
 {
-    return context.state().template enter<Category>(feature.index(),
-                                                    [&] { return measure<Category>(context.inputs().value(feature.expression().operand().identifier())); });
+    const auto& context = language_context.second;
+    unit.value = std::visit(
+        [&](auto expression) { return static_cast<runir::kr::features::Value<Category>>(measure(expression, context.inputs().value(expression.operand().identifier()))); },
+        unit.key.expression());
 }
-
-/// A measure feature's value: interned.
-template<tyr::TaskKind Kind, OutputCategory Category, typename C>
-runir::kr::features::Value<Category> evaluate(urd::index_view<ConcreteFeature<Category>, C> feature, const Context& context)
-{ return enter<Kind>(feature, context).value; }
-
-/// Whether a measure feature's value changed from the previous state, where that is known.
-template<tyr::TaskKind Kind, OutputCategory Category, typename C>
-std::optional<runir::kr::features::Change<Category>> change(urd::index_view<ConcreteFeature<Category>, C> feature, const Context& context)
-{ return runir::kr::features::change(enter<Kind>(feature, context)); }
-
-/// The evaluation of measure features over states: per kind of context, each feature's value, evaluated when it is first
-/// read in a state.
-template<typename Kind, typename Mode>
-class Evaluation : public runir::kr::features::ScalarEvaluation<Kind, Mode, Context>
-{
-public:
-    using runir::kr::features::ScalarEvaluation<Kind, Mode, Context>::ScalarEvaluation;
-};
-
-
-/// Compiled once per task kind in src/kr/measures/outputs/semantics/evaluation_instantiations.cpp (brokkr's template rules): the driver (features::evaluate)
-/// reaches them through declarations only.
-extern template runir::kr::features::Value<runir::kr::features::BooleanTag> evaluate<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context&);
-extern template std::optional<runir::kr::features::Change<runir::kr::features::BooleanTag>> change<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context&);
-extern template runir::kr::features::Value<runir::kr::features::NumericalTag> evaluate<tyr::GroundTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context&);
-extern template std::optional<runir::kr::features::Change<runir::kr::features::NumericalTag>> change<tyr::GroundTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context&);
-extern template class Evaluation<tyr::GroundTag, runir::kr::features::FullEvaluationTag>;
-extern template class Evaluation<tyr::GroundTag, runir::kr::features::DeltaEvaluationTag>;
-extern template runir::kr::features::Value<runir::kr::features::BooleanTag> evaluate<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context&);
-extern template std::optional<runir::kr::features::Change<runir::kr::features::BooleanTag>> change<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context&);
-extern template runir::kr::features::Value<runir::kr::features::NumericalTag> evaluate<tyr::LiftedTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context&);
-extern template std::optional<runir::kr::features::Change<runir::kr::features::NumericalTag>> change<tyr::LiftedTag, runir::kr::features::NumericalTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, const Context&);
-extern template class Evaluation<tyr::LiftedTag, runir::kr::features::FullEvaluationTag>;
-extern template class Evaluation<tyr::LiftedTag, runir::kr::features::DeltaEvaluationTag>;
 
 }  // namespace runir::kr::measures::outputs
+
+/// Compiled once per task kind and category in src/kr/measures/outputs/semantics/evaluation_instantiations.cpp (brokkr's
+/// template rules): the hub (features::read) reaches them through declarations only.
+extern template runir::kr::features::Read<runir::kr::features::BooleanTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::measures::outputs::Units, urd::index_view<runir::kr::measures::outputs::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>>(urd::index_view<runir::kr::measures::outputs::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, runir::kr::features::UnitContext<runir::kr::measures::outputs::Units, tyr::GroundTag>&);
+extern template runir::kr::features::Read<runir::kr::features::NumericalTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::NumericalTag, runir::kr::measures::outputs::Units, urd::index_view<runir::kr::measures::outputs::ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>>(urd::index_view<runir::kr::measures::outputs::ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, runir::kr::features::UnitContext<runir::kr::measures::outputs::Units, tyr::GroundTag>&);
+extern template runir::kr::features::Read<runir::kr::features::BooleanTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::measures::outputs::Units, urd::index_view<runir::kr::measures::outputs::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>>(urd::index_view<runir::kr::measures::outputs::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, runir::kr::features::UnitContext<runir::kr::measures::outputs::Units, tyr::LiftedTag>&);
+extern template runir::kr::features::Read<runir::kr::features::NumericalTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::NumericalTag, runir::kr::measures::outputs::Units, urd::index_view<runir::kr::measures::outputs::ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>>(urd::index_view<runir::kr::measures::outputs::ConcreteFeature<runir::kr::features::NumericalTag>, runir::kr::features::Repository>, runir::kr::features::UnitContext<runir::kr::measures::outputs::Units, tyr::LiftedTag>&);
 
 #endif

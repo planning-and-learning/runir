@@ -9,7 +9,7 @@
 #include "planning_fixtures.hpp"
 #include "record_copy.hpp"
 #include "state_builders.hpp"
-#include "successor_fixtures.hpp"
+#include "runir/kr/policy/semantics/successor_expander_impl.hpp"
 #include "tyr/formalism/planning/environment_actions.hpp"
 
 #include <algorithm>
@@ -78,7 +78,7 @@ auto create_feature(kr::policy::Repository& repository, urd::index<kr::descripti
     auto concrete_data = urd::data<kr::description_logic::outputs::ConcreteFeature<FeatureTag>>();
     concrete_data.expression = expression;
     const auto concrete = repository.insert(concrete_data).first;
-    auto feature_data = urd::data<kr::features::Feature<FeatureTag>>(concrete.index(), name);
+    auto feature_data = urd::data<kr::features::Feature<FeatureTag>>(concrete.index(), name, false);  // is_static derived on insert
     return repository.insert(feature_data).first;
 }
 

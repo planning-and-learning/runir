@@ -18,7 +18,7 @@ namespace runir::kr::datalog::outputs
 
 void bind_module_definitions(nb::module_& m, runir::kr::features::RepositoryBinding& repository)
 {
-    using Types = boost::mp11::mp_append<RecordTypes, boost::mp11::mp_transform<ConcreteFeature, runir::kr::features::FeatureCategories>>;
+    using Types = boost::mp11::mp_append<RecordTypes, boost::mp11::mp_transform<ConcreteFeature, Categories>>;
     boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, Types>>(
         [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/)
         {

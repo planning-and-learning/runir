@@ -7,10 +7,10 @@
 #include "runir/kr/features/semantics/value_builder.hpp"
 #include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/features/declarations.hpp"
-#include "runir/kr/features/semantics/evaluation_state.hpp"
 #include "runir/kr/propositional/inputs/semantics/bind.hpp"
 #include "runir/kr/features/semantics/changes.hpp"
-#include "runir/kr/features/semantics/scalars.hpp"
+#include "runir/kr/features/semantics/units.hpp"
+#include "runir/kr/features/semantics/units.hpp"
 #include "runir/kr/features/semantics/values.hpp"
 #include "runir/kr/propositional/outputs/declarations.hpp"
 #include "runir/kr/propositional/outputs/syntax/feature_view.hpp"
@@ -28,43 +28,20 @@
 namespace runir::kr::propositional::outputs
 {
 
-/// What propositional features read in a state: the state (its atoms, the goal's), their values, evaluated into it on
-/// demand, and where a value is interned.
+template<OutputCategory Category>
+using Key = urd::index_view<ConcreteFeature<Category>, runir::kr::features::Repository>;
+
+template<OutputCategory Category>
+using Unit = runir::kr::features::Unit<Category, Key<Category>>;
+
+using Units = runir::kr::features::Units<Categories, Key, Unit>;
+
 template<tyr::TaskKind Kind>
-class Context
-{
-public:
-    using State = runir::kr::features::ScalarState<ConcreteFeature, runir::kr::features::BooleanTag>;
-    /// The planning state, shared (one type per task kind).
-    using PlanningState = tyr::planning::SharedStateBuilderView<Kind>;
-
-private:
-    std::shared_ptr<State> m_state;
-    PlanningState m_planning_state;
-
-public:
-    Context(std::shared_ptr<State> state, PlanningState planning_state) : m_state(std::move(state)), m_planning_state(std::move(planning_state)) {}
-
-    /// Over a state alone: its propositional features are evaluated there only.
-    explicit Context(PlanningState planning_state) : Context(std::make_shared<State>(), std::move(planning_state)) {}
-
-    /// One kind of context of an evaluation (ScalarEvaluation).
-    template<tyr::planning::StateBuilderViewConcept<Kind> S>
-    Context(std::shared_ptr<State> state, runir::kr::TaskContext<Kind>& /*task_context*/, const S& planning_state) :
-        Context(std::move(state), urd::unpacked(planning_state))
-    {
-    }
-
-    [[nodiscard]] State& state() const noexcept { return *m_state; }
-    [[nodiscard]] const PlanningState& planning_state() const noexcept { return m_planning_state; }
-
-    /// The inputs bound in this state.
-    [[nodiscard]] runir::kr::features::InputValues& inputs() const noexcept { return m_state->inputs(); }
-};
+using Context = runir::kr::features::UnitContext<Units, Kind>;
 
 /// The truth value of a proposition in the state of `context`, its inputs' values read from those bound there.
 template<tyr::TaskKind Kind, typename Expression>
-bool truth(Expression expression, const Context<Kind>& context)
+bool truth(Expression expression, const runir::kr::features::Context<Kind>& context)
 {
     using Record = urd::view_kind_t<Expression>;
     const auto operand = [&](auto variant) { return std::visit([&](auto view) { return truth<Kind>(view, context); }, variant); };
@@ -84,59 +61,40 @@ bool truth(Expression expression, const Context<Kind>& context)
         using T = runir::kr::propositional::TagFactKind<Tag>;
         if constexpr (runir::kr::propositional::is_atomic_state_tag_v<Tag>)
         {
-            auto atoms = context.planning_state().atoms(expression.predicate());
-            const auto holds = atoms.begin() != atoms.end();
-            return expression.polarity() ? holds : !holds;
+            auto atoms = context.state().atoms(expression.predicate());
+            return atoms.begin() != atoms.end();
         }
         else
         {
-            auto atoms = context.planning_state().context().task()->task().goal().template atoms<T>(expression.polarity(), expression.predicate());
+            auto atoms = context.state().context().task()->task().goal().template atoms<T>(expression.polarity(), expression.predicate());
             return atoms.begin() != atoms.end();
         }
     }
 }
 
-/// A propositional feature evaluated into the state, once: its expression's truth value.
-template<tyr::TaskKind Kind, OutputCategory Category, typename C>
-const runir::kr::features::ScalarSlot<Category>& enter(urd::index_view<ConcreteFeature<Category>, C> feature, const Context<Kind>& context)
+/// A propositional feature's unit is its own.
+template<OutputCategory Category>
+Key<Category> key(Key<Category> feature)
+{ return feature; }
+
+/// Static as its feature (is_static of its concrete feature).
+template<OutputCategory Category>
+bool is_static(const Unit<Category>& unit)
+{ return is_static(unit.key); }
+
+/// A propositional feature's value: its expression's truth value.
+template<tyr::TaskKind Kind, OutputCategory Category>
+void initialize(Unit<Category>& unit, Context<Kind>& language_context)
 {
-    return context.state().template enter<Category>(feature.index(),
-                                                    [&] { return std::visit([&](auto expression) { return truth<Kind>(expression, context); }, feature.expression()); });
+    const auto& context = language_context.second;
+    unit.value = std::visit([&](auto expression) { return truth<Kind>(expression, context); }, unit.key.expression());
 }
 
-/// A propositional feature's value: interned.
-template<tyr::TaskKind Kind, OutputCategory Category, typename C>
-runir::kr::features::Value<Category> evaluate(urd::index_view<ConcreteFeature<Category>, C> feature, const Context<Kind>& context)
-{ return enter<Kind>(feature, context).value; }
-
-/// Whether a propositional feature's value changed from the previous state, where that is known.
-template<tyr::TaskKind Kind, OutputCategory Category, typename C>
-std::optional<runir::kr::features::Change<Category>> change(urd::index_view<ConcreteFeature<Category>, C> feature, const Context<Kind>& context)
-{ return runir::kr::features::change(enter<Kind>(feature, context)); }
-
-/// The evaluation of propositional features over states: per kind of context, each feature's value, evaluated when it
-/// is first read in a state.
-template<typename Kind, typename Mode>
-class Evaluation : public runir::kr::features::ScalarEvaluation<Kind, Mode, Context<Kind>>
-{
-public:
-    using runir::kr::features::ScalarEvaluation<Kind, Mode, Context<Kind>>::ScalarEvaluation;
-};
-
-
-/// Compiled once per task kind in src/kr/propositional/outputs/semantics/evaluation_instantiations.cpp (brokkr's template rules): the driver (features::evaluate)
-/// reaches them through declarations only.
-extern template runir::kr::features::Value<runir::kr::features::BooleanTag> evaluate<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context<tyr::GroundTag>&);
-extern template std::optional<runir::kr::features::Change<runir::kr::features::BooleanTag>> change<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context<tyr::GroundTag>&);
-extern template class Context<tyr::GroundTag>;
-extern template class Evaluation<tyr::GroundTag, runir::kr::features::FullEvaluationTag>;
-extern template class Evaluation<tyr::GroundTag, runir::kr::features::DeltaEvaluationTag>;
-extern template runir::kr::features::Value<runir::kr::features::BooleanTag> evaluate<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context<tyr::LiftedTag>&);
-extern template std::optional<runir::kr::features::Change<runir::kr::features::BooleanTag>> change<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::features::Repository>(urd::index_view<ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, const Context<tyr::LiftedTag>&);
-extern template class Context<tyr::LiftedTag>;
-extern template class Evaluation<tyr::LiftedTag, runir::kr::features::FullEvaluationTag>;
-extern template class Evaluation<tyr::LiftedTag, runir::kr::features::DeltaEvaluationTag>;
-
 }  // namespace runir::kr::propositional::outputs
+
+/// Compiled once per task kind and category in src/kr/propositional/outputs/semantics/evaluation_instantiations.cpp (brokkr's
+/// template rules): the hub (features::read) reaches them through declarations only.
+extern template runir::kr::features::Read<runir::kr::features::BooleanTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::propositional::outputs::Units, urd::index_view<runir::kr::propositional::outputs::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>>(urd::index_view<runir::kr::propositional::outputs::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, runir::kr::features::UnitContext<runir::kr::propositional::outputs::Units, tyr::GroundTag>&);
+extern template runir::kr::features::Read<runir::kr::features::BooleanTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::propositional::outputs::Units, urd::index_view<runir::kr::propositional::outputs::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>>(urd::index_view<runir::kr::propositional::outputs::ConcreteFeature<runir::kr::features::BooleanTag>, runir::kr::features::Repository>, runir::kr::features::UnitContext<runir::kr::propositional::outputs::Units, tyr::LiftedTag>&);
 
 #endif

@@ -5,7 +5,8 @@
 #define RUNIR_KR_ARITHMETIC_OUTPUTS_SYNTAX_FEATURE_DATA_HPP_
 
 #include "runir/kr/arithmetic/outputs/declarations.hpp"
-#include "runir/kr/arithmetic/syntax/data.hpp"
+#include "runir/kr/arithmetic/syntax/constant_data.hpp"
+#include "runir/kr/arithmetic/syntax/binary_operator_data.hpp"
 
 #include <urd/elements/flat_containers.hpp>
 

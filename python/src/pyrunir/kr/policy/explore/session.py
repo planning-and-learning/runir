@@ -38,11 +38,7 @@ from pyyggdrasil.execution import ExecutionContext
 
 from pyrunir.datasets import LiftedTaskSearchContext
 from pyrunir.kr import DomainContext, LiftedTaskContext
-from pyrunir.kr.features import LiftedStateContext
-from pyrunir.kr.description_logic.semantics import (
-    EvaluationStorage,
-    LiftedStateEvaluationContext,
-)
+from pyrunir.kr.features import LiftedContext, LiftedEvaluator, evaluate
 from pyrunir.kr.policy import ProofStatus
 from pyrunir.kr.policy import (
     Choice,
@@ -59,7 +55,6 @@ from pyrunir.kr.policy import (
     RuleChoose,
     RuleVariant,
     StateMemorization,
-    evaluate,
     find_lifted_solution,
     parse_program,
     structural_termination,
@@ -160,10 +155,6 @@ class _Search:
 
 
 _DEFAULT_OPTIONS = SessionOptions()
-
-_NUMERICAL_COMPARISONS = frozenset({"n_eq", "n_neq", "n_lt", "n_le", "n_gt", "n_ge"})
-"""Boolean constructors over numericals, despite their `n_` prefix."""
-
 
 def _abstract_cycle(module: Module, graph: ModulePolicyGraph) -> list[str]:
     """One cycle of `graph` as alternating states and rules.
@@ -814,13 +805,7 @@ class Session:
     def _state_values(
         self, task_context: LiftedTaskContext, state: lifted.StateBuilderView, module_state: ModuleState
     ) -> dict[str, Value]:
-        storage = EvaluationStorage()
-        context = LiftedStateContext(
-            LiftedStateEvaluationContext(state, storage),
-            task_context,
-            module_state.arguments(),
-            module_state.registers(),
-        )
+        context = LiftedEvaluator(task_context).make_context(state, module_state.arguments(), module_state.registers())
         values: dict[str, Value] = {}
         for feature in self._module.boolean_features():
             values[feature.symbol()] = evaluate(feature, context)
@@ -1012,8 +997,6 @@ class Session:
     def _expression_category(self, expression: str) -> Category:
         head = expression.strip().lstrip("(").split(None, 1)[0]
         prefix = head.split("_", 1)[0]
-        if head in _NUMERICAL_COMPARISONS:
-            return "boolean"
         if prefix == "c":
             return "concept"
         if prefix == "b":
@@ -1049,14 +1032,10 @@ class Session:
             self._parse_cache[key] = parsed
         return self._parse_cache[key]
 
-    def _context(self, task_context: LiftedTaskContext, program_state: ProgramStateLifted) -> LiftedStateContext:
-        storage = EvaluationStorage()
+    def _context(self, task_context: LiftedTaskContext, program_state: ProgramStateLifted) -> LiftedContext:
         module_state = program_state.module_state()
-        return LiftedStateContext(
-            LiftedStateEvaluationContext(program_state.state().unpack(), storage),
-            task_context,
-            module_state.arguments(),
-            module_state.registers(),
+        return LiftedEvaluator(task_context).make_context(
+            program_state.state().unpack(), module_state.arguments(), module_state.registers()
         )
 
     def _evaluate(

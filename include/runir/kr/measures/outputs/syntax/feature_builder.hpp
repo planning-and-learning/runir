@@ -18,7 +18,7 @@ template<runir::kr::measures::outputs::OutputCategory Category, typename C>
 struct builder<runir::kr::measures::outputs::ConcreteFeature<Category>, C>
 {
     urd::key<runir::kr::measures::outputs::ConcreteFeature<Category>> index;
-    urd::child<runir::kr::measures::Measure<runir::kr::measures::outputs::MeasureTagOf<Category>>, C> expression;
+    urd::child_variant<runir::kr::measures::outputs::ExpressionTypes<Category>, C> expression;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"expression", &builder::expression>> {}; }
 };

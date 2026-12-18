@@ -158,7 +158,7 @@ TEST(RunirTests, UnsClassifierRejectsRegistersAndArguments)
     Fixture fixture;
 
     // A classifier declares no registers or arguments: naming one is naming an undefined one.
-    for (const auto* expression : { "(b_nonempty (register 0))", "(argument 0)" })
+    for (const auto* expression : { "(b_nonempty (:register 0))", "(:argument 0)" })
     {
         const auto description =
             std::string("(:classifier (:symbol c0) (:features (:boolean (:symbol a) (:expression ") + expression + "))) (:expression (or (and a))))";

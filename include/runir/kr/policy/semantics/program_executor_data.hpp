@@ -26,7 +26,7 @@
 namespace runir::kr::policy
 {
 
-/// Search-state memorization, independent of materializing the returned witness path.
+/// Search-state memorization, independent of interning the returned witness path.
 enum class StateMemorization : std::uint8_t
 {
     NONE,    ///< Do not memoize completed program states.
@@ -89,7 +89,7 @@ struct ProgramProofResults
 {
     policy::ProofStatus status = policy::ProofStatus::SUCCESS;
     runir::kr::TaskContextPtr<Kind> task_context_owner;
-    /// ALL retains every explored transition. NONE and CHOICE materialize only the selected
+    /// ALL retains every explored transition. NONE and CHOICE intern only the selected
     /// solution or diagnostic path after search, with owned states independent of search memorization.
     /// CHOICE may also retain interned choice sources in the task repository outside this graph.
     std::shared_ptr<policy::ProgramProofGraph<Kind>> graph;

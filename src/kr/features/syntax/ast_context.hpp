@@ -47,7 +47,7 @@ template<FeatureTag Category>
 using Declarations = urd::Store<urd::sequence<Declaration<Category>>>;
 
 /// What the names in an expression refer to, built before the expression by whoever declares them: named features,
-/// and registers and arguments in declaration order ((register 0) by position, (register r) by name).
+/// and registers and arguments in declaration order ((:register 0) by position, (:register r) by name).
 struct Names
 {
     urd::Store<urd::map<std::string, FeatureReference>> features;

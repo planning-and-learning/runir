@@ -66,8 +66,6 @@ constexpr relation_feature_type relation_feature = "relation_feature";
 constexpr boolean_feature_type boolean_feature = "boolean_feature";
 constexpr numerical_feature_type numerical_feature = "numerical_feature";
 constexpr relation_head_feature_type relation_head_feature = "relation_head_feature";
-constexpr boolean_head_feature_type boolean_head_feature = "boolean_head_feature";
-constexpr numerical_head_feature_type numerical_head_feature = "numerical_head_feature";
 constexpr feature_type feature = "feature";
 constexpr features_section_type features_section = ":features";
 constexpr symbol_expression_type symbol_expression = "symbol_expression";
@@ -161,12 +159,7 @@ constexpr auto numerical_feature_def = context(
                          > context(":expression")[(lit("(") >> keyword(":expression")) > runir::kr::features::parser::rules::numerical_expression > lit(")")] > lit(")")];
 constexpr auto relation_head_feature_def =
     context("relation feature")[(keyword("(:relation") >> symbol_section >> lit("(") >> keyword(":head")) > identifier > lit(")") > lit(")")];
-constexpr auto boolean_head_feature_def =
-    context("boolean feature")[(keyword("(:boolean") >> symbol_section >> lit("(") >> keyword(":head")) > identifier > lit(")") > lit(")")];
-constexpr auto numerical_head_feature_def =
-    context("numerical feature")[(keyword("(:numerical") >> symbol_section >> lit("(") >> keyword(":head")) > identifier > lit(")") > lit(")")];
-constexpr auto feature_def = relation_head_feature | relation_feature | boolean_head_feature | boolean_feature
-                             | numerical_head_feature | numerical_feature;
+constexpr auto feature_def = relation_head_feature | relation_feature | boolean_feature | numerical_feature;
 constexpr auto features_section_def = context(":features")[(lit("(") >> keyword(":features")) > *feature > lit(")")];
 
 constexpr auto symbol_expression_def = identifier;
@@ -293,7 +286,7 @@ BOOST_SPIRIT_DEFINE(datalog_variable,
                     datalog_head,
                     datalog_section)
 BOOST_SPIRIT_DEFINE(argument_object, register_object, object, xcondition, xeffect, crule, reset_pair)
-BOOST_SPIRIT_DEFINE(relation_head_feature, boolean_head_feature, numerical_head_feature)
+BOOST_SPIRIT_DEFINE(relation_head_feature)
 
 BOOST_SPIRIT_DEFINE(identifier,
                     quoted_string,
@@ -455,14 +448,6 @@ struct NumericalFeatureClass : boost::spirit::x3::annotate_on_success
 };
 
 struct RelationHeadFeatureClass : boost::spirit::x3::annotate_on_success
-{
-};
-
-struct BooleanHeadFeatureClass : boost::spirit::x3::annotate_on_success
-{
-};
-
-struct NumericalHeadFeatureClass : boost::spirit::x3::annotate_on_success
 {
 };
 

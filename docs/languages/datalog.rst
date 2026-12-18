@@ -12,7 +12,7 @@ Syntax
 Parsed by ``runir::kr::datalog::parser``. ``t`` are terms (``?variables``, constants, numbers); a program's relations are read from the state, from its inputs, or derived.
 Comparisons and arithmetic act on terms inside a rule, not on features, so they keep Datalog's own operators (``<``,
 ``+``, …) rather than the ``b_``/``n_`` constructors. A head's columns are named positionally by
-``features::relation_columns(arity)``, so a measure names them, as in ``(n_min x1 h)``.
+``features::relation_columns(arity)``, so a measure names them, as in ``(n_min x1 (:relation h))``.
 
 .. list-table::
    :header-rows: 1

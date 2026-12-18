@@ -6,9 +6,12 @@
 
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/arithmetic/declarations.hpp"
-#include "runir/kr/arithmetic/syntax/builder.hpp"
-#include "runir/kr/arithmetic/syntax/data.hpp"
-#include "runir/kr/arithmetic/syntax/view.hpp"
+#include "runir/kr/arithmetic/syntax/constant_builder.hpp"
+#include "runir/kr/arithmetic/syntax/binary_operator_builder.hpp"
+#include "runir/kr/arithmetic/syntax/constant_data.hpp"
+#include "runir/kr/arithmetic/syntax/binary_operator_data.hpp"
+#include "runir/kr/arithmetic/syntax/constant_view.hpp"
+#include "runir/kr/arithmetic/syntax/binary_operator_view.hpp"
 
 #include <boost/mp11.hpp>
 #include <cstddef>

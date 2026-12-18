@@ -27,6 +27,7 @@ Functions
 .. code-block:: cpp
 
    template<typename Kind, typename Mode> class Evaluator;     // owns features::Units<L> per language
+   features::Context Evaluator::make_context(State state);     // an empty scope (a classifier's)
    features::Context Evaluator::make_context(State state, ValueRowView arguments, ValueRowView registers);
    Value<C> features::evaluate(Feature<C> feature, features::Context& context);
    const incremental::Delta<C>* features::change(Feature<C> feature, features::Context& context);
@@ -34,10 +35,12 @@ Functions
 ``evaluate`` reads the feature's unit in the context and returns its value. ``change`` reads it and returns its change,
 from the context the unit was last evaluated in, or null where the unit was initialized.
 
-Python binds the same surface: ``Evaluator``, ``make_context``, ``evaluate`` and ``change`` (a delta or ``None``).
+Python binds the same surface in ``pyrunir.kr.features``: ``GroundEvaluator`` and ``LiftedEvaluator`` (Full mode),
+``GroundDeltaEvaluator`` and ``LiftedDeltaEvaluator``, their ``make_context``, ``evaluate`` and ``change`` (a
+relation's delta, whether a Boolean or a number changed, or ``None``).
 
 Order across languages
 ----------------------
 
-A feature reads the features bound to its inputs as it is evaluated (``context.read``), so features are evaluated in
-the order they depend on each other, across languages. A cycle across languages is rejected when parsing.
+The hub binds a feature's inputs before reading its unit, reading the features bound to them first, so features are
+evaluated in the order they depend on each other, across languages. A cycle across languages is rejected when parsing.

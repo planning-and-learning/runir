@@ -90,7 +90,7 @@ HistoriesView fresh_histories(runir::kr::TaskContext<Kind>& task, ModuleView mod
     auto histories = task.control_builder.template checkout<Histories>();
     if (module_.indexical())
     {
-        const auto empty = runir::kr::features::empty_relation_value(*task.value_repository, task.value_builder, 1);
+        const auto empty = runir::kr::features::intern_relation(*task.value_repository, task.value_builder, 1, [](ygg::FreeScratchRelation&) {});
         // ponytail: features of another arity keep an unread empty history, so that a history's position is its feature's.
         for (std::size_t i = 0; i < module_.relation_features().size(); ++i)
             histories->concepts.push_back(empty);
@@ -150,16 +150,16 @@ next_histories(runir::kr::TaskContext<Kind>& task, ModuleView module_, Histories
         if (!progress)
             for (std::size_t j = 0; j < original_arity(binding->relation()) && !progress; ++j)
                 progress = std::ranges::find(entered, static_cast<ygg::Value>(binding->value(j))) != entered.end();  // object columns: the objects' indices
-        histories->concepts[i] = runir::kr::features::intern_relation_value(repository,
-                                                                            task.value_builder,
-                                                                            1,
-                                                                            [&](ygg::FreeScratchRelation& rows)
-                                                                            {
-                                                                                for (const auto row : history.rows())
-                                                                                    ygg::with_values(row, [&](const auto& values) { rows.insert(values); });
-                                                                                for (const auto object : entered)
-                                                                                    rows.insert(std::array { object });
-                                                                            });
+        histories->concepts[i] = runir::kr::features::intern_relation(repository,
+                                                                      task.value_builder,
+                                                                      1,
+                                                                      [&](ygg::FreeScratchRelation& rows)
+                                                                      {
+                                                                          for (const auto row : history.rows())
+                                                                              ygg::with_values(row, [&](const auto& values) { rows.insert(values); });
+                                                                          for (const auto object : entered)
+                                                                              rows.insert(std::array { object });
+                                                                      });
     }
     if (!progress)
         return std::nullopt;
@@ -170,7 +170,7 @@ next_histories(runir::kr::TaskContext<Kind>& task, ModuleView module_, Histories
             if (changed.contains(after) && pair.after().index() == features[static_cast<std::ptrdiff_t>(after)].index())
                 for (std::size_t before = 0; before < features.size(); ++before)
                     if (pair.before().index() == features[static_cast<std::ptrdiff_t>(before)].index())
-                        histories->concepts[before] = runir::kr::features::empty_relation_value(repository, task.value_builder, 1);
+                        histories->concepts[before] = runir::kr::features::intern_relation(repository, task.value_builder, 1, [](ygg::FreeScratchRelation&) {});
     return task.control_repository->insert(*histories, task.control_builder).first;
 }
 

@@ -10,7 +10,7 @@
         (:relation
             (:symbol Bad)
             (:expression
-                (argument missing)
+                (:argument missing)
             )
         )
     )

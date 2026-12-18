@@ -6,11 +6,12 @@
 
 #include "kr/features/syntax/ast_context.hpp"
 
-/// Builds b_nonempty and n_count into measure features over the feature of their relation expression.
+/// Builds b_nonempty, n_count and n_min into measure features over the feature of their relation expression.
 namespace runir::kr::measures::outputs
 {
 runir::kr::features::FeatureView<runir::kr::features::BooleanTag> build_feature(const ast::Nonempty& node, const runir::kr::features::AstContext& context);
 runir::kr::features::FeatureView<runir::kr::features::NumericalTag> build_feature(const ast::Count& node, const runir::kr::features::AstContext& context);
+runir::kr::features::FeatureView<runir::kr::features::NumericalTag> build_feature(const ast::Min& node, const runir::kr::features::AstContext& context);
 }
 
 #endif

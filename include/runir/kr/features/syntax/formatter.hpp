@@ -22,7 +22,7 @@ struct ExpressionFormatting
 };
 }  // namespace runir::kr::features
 
-/// A feature as an expression reads it: a named one by its symbol, an anonymous one as its concrete feature.
+/// A feature as an expression reads it: a named one by reference, (:relation X), an anonymous one as its concrete feature.
 template<runir::kr::features::FeatureTag Category>
 struct fmt::formatter<std::pair<urd::index_view<runir::kr::features::Feature<Category>, runir::kr::features::Repository>, runir::kr::features::ExpressionFormatting>> :
     ygg::without_format_spec

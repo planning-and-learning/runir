@@ -8,5 +8,6 @@ namespace runir::kr::measures::parser::rules
 
 BOOST_SPIRIT_INSTANTIATE(measure_type<NonemptyTag>, iterator_type, context_type)
 BOOST_SPIRIT_INSTANTIATE(measure_type<CountTag>, iterator_type, context_type)
+BOOST_SPIRIT_INSTANTIATE(measure_type<MinTag>, iterator_type, context_type)
 
 }  // namespace runir::kr::measures::parser::rules

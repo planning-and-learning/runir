@@ -6,11 +6,13 @@
 
 // How the repository prepares a record for inserting it (prepare_for_insert): seen only by the sources that instantiate
 // the repository's inserts and finds (src/kr/description_logic/repository*.cpp), which its header declares (repository.hpp), so that
-// the derived metadata (construction_metadata.hpp) stays out of the files that only read and insert through it.
+// the derived metadata (construction.hpp) stays out of the files that only read and insert through it.
 
 #include "runir/kr/description_logic/syntax/canonicalization.hpp"
-#include "runir/kr/description_logic/syntax/construction_metadata.hpp"
+#include "runir/kr/description_logic/syntax/construction.hpp"
 #include "runir/kr/description_logic/syntax/repository.hpp"
+#include "runir/kr/features/syntax/feature_view.hpp"
+#include "runir/kr/features/syntax/repository.hpp"
 
 namespace runir::kr::description_logic
 {
@@ -21,7 +23,7 @@ void prepare_for_insert(const Repository& repository, urd::data<T>& data)
 {
     using urd::canonicalize;  // the default, for a kind without a canonical form of its own
     canonicalize(data);
-    detail::prepare(data, repository);
+    detail::prepare_for_insert(repository, data);
 }
 
 }

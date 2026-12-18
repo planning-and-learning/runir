@@ -53,7 +53,8 @@ Expression build_node(const ast::Atom<SyntaxTag>& node, const AstContext& contex
                                                                                    [&](auto& data)
                                                                                    {
                                                                                        urd::assign(data.predicate, predicate);
-                                                                                       data.polarity = node.polarity;
+                                                                                       if constexpr (!is_state)
+                                                                                           data.polarity = node.polarity;
                                                                                    });
                                                 });
 }

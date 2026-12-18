@@ -83,8 +83,7 @@ private:
     urd::Store<urd::map<std::string, urd::index<runir::kr::datalog::RelationSymbol>>> m_heads;
 };
 
-/// A feature that reads a head of the section, named `symbol`: a set of object tuples of the head's arity, a Boolean
-/// over a nullary head, or a numerical over a unary one (its least value).
+/// A feature that reads a head of the section, named `symbol`: its rows, of the head's arity.
 template<runir::kr::features::FeatureTag Category>
 runir::kr::features::FeatureReference build_feature(const runir::kr::policy::ast::HeadFeature<Category>& feature,
                                                     const runir::kr::features::ast::Identifier& symbol,

@@ -3,6 +3,8 @@
 
 #include "runir/kr/relational/expression/syntax/query_construction.hpp"
 
+#include "runir/kr/features/syntax/feature_view.hpp"
+#include "runir/kr/features/syntax/repository.hpp"
 #include "runir/kr/relational/expression/syntax/repository.hpp"
 
 #include <cstddef>
@@ -41,7 +43,7 @@ const urd::Store<urd::sequence<urd::index<QueryColumn>>, urd::flat>& get_query_c
                       repository[index]->variant);
 }
 
-void prepare(urd::data<Query<>>& data, const Repository& repository)
+void prepare_for_insert(const Repository& repository, urd::data<Query<>>& data)
 {
     data.is_static = std::visit([&](auto index) { return infer_is_static(repository.view(index)); }, data.variant);
 }

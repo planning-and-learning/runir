@@ -66,6 +66,11 @@ template<OutputCategory Category, typename C, typename Visit>
 void for_each_input(urd::index_view<ConcreteFeature<Category>, C> feature, Visit&& visit)
 { runir::kr::relational::inputs::for_each_input(feature.query(), visit); }
 
+/// Whether a relational feature is static: its query's (stored on the query, its inputs as their bound features).
+template<OutputCategory Category, typename C>
+bool is_static(urd::index_view<ConcreteFeature<Category>, C> feature)
+{ return feature.query().is_static(); }
+
 }  // namespace runir::kr::relational::outputs
 
 /// A relational feature: its query. Defined in src/kr/relational/expression/syntax/formatter.cpp.

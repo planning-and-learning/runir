@@ -21,6 +21,8 @@ private:
     [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
 
 public:
+    /// Whether it is constant for a fixed task (stored: prepare_for_insert).
+    [[nodiscard]] bool is_static() const noexcept { return self().template member<&urd::record_of<V>::is_static>(); }
     /// The Boolean feature bound to it, viewed over the features repository (its repository's features()).
     auto feature() const { return self().context().features().view(urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>(self().template member<&urd::record_of<V>::feature>().value)); }
 

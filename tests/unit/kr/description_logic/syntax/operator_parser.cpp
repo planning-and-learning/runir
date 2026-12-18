@@ -13,9 +13,9 @@ TEST(RunirTests, DescriptionLogicParserAcceptsComparisonsAndConstants)
     EXPECT_NO_THROW(kr::features::parser::parse_ast<kr::features::NumericalTag>("(n_const 3)"));
     EXPECT_NO_THROW(kr::features::parser::parse_ast<kr::features::BooleanTag>("(b_const true)"));
     EXPECT_NO_THROW(kr::features::parser::parse_ast<kr::features::BooleanTag>("(b_const false)"));
-    EXPECT_NO_THROW(kr::features::parser::parse_ast<kr::features::BooleanTag>("(n_lt (n_count (c_top)) (n_const 3))"));
-    EXPECT_NO_THROW(kr::features::parser::parse_ast<kr::features::BooleanTag>("(n_eq (n_count (c_top)) (n_const 0))"));
-    EXPECT_NO_THROW(kr::features::parser::parse_ast<kr::features::BooleanTag>("(n_ge (n_const 5) (n_const 2))"));
+    EXPECT_NO_THROW(kr::features::parser::parse_ast<kr::features::BooleanTag>("(b_lt (n_count (c_top)) (n_const 3))"));
+    EXPECT_NO_THROW(kr::features::parser::parse_ast<kr::features::BooleanTag>("(b_eq (n_count (c_top)) (n_const 0))"));
+    EXPECT_NO_THROW(kr::features::parser::parse_ast<kr::features::BooleanTag>("(b_ge (n_const 5) (n_const 2))"));
     EXPECT_NO_THROW(kr::features::parser::parse_ast<kr::features::BooleanTag>("(b_eq (b_const true) (b_const false))"));
     EXPECT_NO_THROW(kr::features::parser::parse_ast<kr::features::BooleanTag>("(b_neq (b_nonempty (c_top)) (b_const true))"));
 
@@ -25,7 +25,7 @@ TEST(RunirTests, DescriptionLogicParserAcceptsComparisonsAndConstants)
 
     // Malformed expressions are rejected.
     EXPECT_ANY_THROW(kr::features::parser::parse_ast<kr::features::NumericalTag>("(n_const)"));
-    EXPECT_ANY_THROW(kr::features::parser::parse_ast<kr::features::BooleanTag>("(n_lt (n_const 1))"));
+    EXPECT_ANY_THROW(kr::features::parser::parse_ast<kr::features::BooleanTag>("(b_lt (n_const 1))"));
     EXPECT_ANY_THROW(kr::features::parser::parse_ast<kr::features::BooleanTag>("(b_bogus true)"));
 
     // New arithmetic / logical / min-max operators parse.
