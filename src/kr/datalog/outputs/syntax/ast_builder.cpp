@@ -208,7 +208,7 @@ private:
     }
 
     /// A predicate's atoms in the state, or in the goal's positive or negative literals: an atoms feature.
-    urd::index<ydl::RelationSymbol> predicate(const runir::kr::features::ast::Identifier& name, size_t arity, bool goal, bool polarity = true)
+    urd::index<ydl::RelationSymbol> predicate(const runir::kr::features::ast::Identifier& name, bool goal, bool polarity = true)
     {
         const auto make = [&]<typename T>(T, tyr::formalism::PredicateView<T> predicate)
         {
@@ -216,7 +216,7 @@ private:
                 return runir::kr::atoms::outputs::intern_goal_feature<T>(predicate, polarity, *m_repository, *m_builders);
             return runir::kr::atoms::outputs::intern_state_feature<T>(predicate, *m_repository, *m_builders);
         };
-        const auto feature = runir::kr::features::resolve_predicate(m_domain, name, arity, goal ? "goal atom" : "atom", (*m_diagnostics), make);
+        const auto feature = runir::kr::features::resolve_predicate(m_domain, name, (*m_diagnostics), make);
         return input(feature.index(), (goal ? (polarity ? "goal " : "goal not ") : "") + name.text);
     }
 
@@ -240,7 +240,7 @@ private:
     }
 
     /// The relation of a body atom: a head, a feature, a register or argument of the module, or a domain predicate.
-    urd::index<ydl::RelationSymbol> body_relation(const runir::kr::features::ast::Identifier& name, size_t arity)
+    urd::index<ydl::RelationSymbol> body_relation(const runir::kr::features::ast::Identifier& name)
     {
         if (const auto it = m_derived.find(name.text); it != m_derived.end())
             return it->second;
@@ -271,7 +271,7 @@ private:
                 *feature);
             return input(index, name.text);
         }
-        return predicate(name, arity, false);
+        return predicate(name, false);
     }
 
     /// Adds a literal other than an aggregate: an atom, a goal atom, a negated atom or goal atom, a comparison or arithmetic.
@@ -285,12 +285,12 @@ private:
             [&]<typename T>(const T& node)
             {
                 if constexpr (std::same_as<T, xast::DatalogNegation>)
-                    negated.push_back(atom(node.atom.relation, node.atom.terms, body_relation(node.atom.relation, node.atom.terms.size())).index());
+                    negated.push_back(atom(node.atom.relation, node.atom.terms, body_relation(node.atom.relation)).index());
                 else if constexpr (std::same_as<T, xast::DatalogNegatedGoal>)
                     negated.push_back(
-                        atom(node.atom.predicate, node.atom.terms, predicate(node.atom.predicate, node.atom.terms.size(), true, !node.atom.negative)).index());
+                        atom(node.atom.predicate, node.atom.terms, predicate(node.atom.predicate, true, !node.atom.negative)).index());
                 else if constexpr (std::same_as<T, xast::DatalogGoalAtom>)
-                    atoms.push_back(atom(node.predicate, node.terms, predicate(node.predicate, node.terms.size(), true, !node.negative)).index());
+                    atoms.push_back(atom(node.predicate, node.terms, predicate(node.predicate, true, !node.negative)).index());
                 else if constexpr (std::same_as<T, xast::DatalogComparison>)
                 {
                     using Operator = xast::DatalogComparisonOperator;
@@ -332,7 +332,7 @@ private:
                     arithmetic.push_back(ydl::Arithmetic { operation, lhs, rhs, term(node.result).value });
                 }
                 else
-                    atoms.push_back(atom(node.relation, node.terms, body_relation(node.relation, node.terms.size())).index());
+                    atoms.push_back(atom(node.relation, node.terms, body_relation(node.relation)).index());
             },
             syntax);
     }

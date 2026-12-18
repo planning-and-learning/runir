@@ -8,8 +8,6 @@
 #include "runir/kr/features/syntax/ast/ast_fwd.hpp"
 #include <yggdrasil/diagnostics/x3.hpp>
 
-#include <cstddef>
-#include <optional>
 #include <tyr/formalism/planning/declarations.hpp>
 #include <tyr/formalism/repository.hpp>
 #include <urd/elements/flat_containers.hpp>
@@ -19,44 +17,7 @@
 namespace runir::kr::features
 {
 
-template<tyr::formalism::FactKind T>
-auto require_predicate(tyr::formalism::DomainView domain,
-                       const runir::kr::features::ast::Identifier& name,
-                       size_t arity,
-                       const char* constructor_name,
-                       const ygg::diagnostics::DiagnosticContext& diagnostics)
-{
-    for (auto predicate : domain.template predicates<T>())
-    {
-        if (predicate.name() != name.text)
-            continue;
-        if (predicate.arity() != arity)
-            diagnostics.throw_at(name, ArityMismatchError(constructor_name, arity, predicate.arity()));
-        return std::optional(predicate);
-    }
-    return std::optional<tyr::formalism::PredicateView<T>> {};
-}
-
-template<typename Make>
-auto resolve_predicate(tyr::formalism::DomainView domain,
-                       const runir::kr::features::ast::Identifier& name,
-                       size_t arity,
-                       const char* constructor_name,
-                       const ygg::diagnostics::DiagnosticContext& diagnostics,
-                       Make make)
-{
-    if (auto predicate = require_predicate<tyr::formalism::StaticTag>(domain, name, arity, constructor_name, diagnostics))
-        return make(tyr::formalism::StaticTag {}, *predicate);
-    if (auto predicate = require_predicate<tyr::formalism::FluentTag>(domain, name, arity, constructor_name, diagnostics))
-        return make(tyr::formalism::FluentTag {}, *predicate);
-    if (auto predicate = require_predicate<tyr::formalism::DerivedTag>(domain, name, arity, constructor_name, diagnostics))
-        return make(tyr::formalism::DerivedTag {}, *predicate);
-
-    diagnostics.throw_at(name, UndefinedSymbolError("predicate", name.text));
-}
-
-/// A predicate by name, of any arity (an atoms feature takes its predicate's arity): make(kind, predicate) for the
-/// first static, fluent or derived predicate of that name.
+/// A predicate by name: make(kind, predicate) for the first static, fluent or derived predicate of that name.
 template<typename Make>
 auto resolve_predicate(tyr::formalism::DomainView domain, const runir::kr::features::ast::Identifier& name, const ygg::diagnostics::DiagnosticContext& diagnostics, Make make)
 {
