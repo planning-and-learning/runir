@@ -7,6 +7,7 @@
 #include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/features/semantics/units.hpp"
+#include "runir/kr/features/syntax/repository.hpp"
 #include "runir/kr/features/semantics/units.hpp"
 #include "runir/kr/relational/inputs/semantics/bind.hpp"
 #include "runir/kr/features/semantics/changes.hpp"
@@ -14,7 +15,6 @@
 #include "runir/kr/relational/outputs/declarations.hpp"
 #include "runir/kr/relational/outputs/syntax/feature_view.hpp"
 #include "runir/kr/relational/expression/optimization/translation.hpp"
-#include "runir/kr/task_context.hpp"
 
 #include <algorithm>
 #include <array>

@@ -9,7 +9,7 @@
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/features/semantics/relations.hpp"
 #include "runir/kr/features/semantics/units.hpp"
-#include "runir/kr/task_context.hpp"
+#include "runir/kr/features/syntax/repository.hpp"
 
 #include <concepts>
 #include <ranges>

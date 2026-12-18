@@ -12,10 +12,10 @@
 #include "runir/kr/features/languages.hpp"
 #include "runir/kr/datalog/inputs/semantics/bind.hpp"
 #include "runir/kr/features/semantics/units.hpp"
+#include "runir/kr/features/syntax/repository.hpp"
 #include "runir/kr/features/semantics/units.hpp"
 #include "runir/kr/features/semantics/changes.hpp"
 #include "runir/kr/features/semantics/values.hpp"
-#include "runir/kr/task_context.hpp"
 
 #include <algorithm>
 #include <concepts>

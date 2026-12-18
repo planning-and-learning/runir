@@ -9,7 +9,6 @@
 #include "runir/kr/features/semantics/kept_contexts.hpp"
 #include "runir/kr/features/semantics/value_builder.hpp"
 #include "runir/kr/features/semantics/value_repository.hpp"
-#include "runir/kr/task_context.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -37,7 +36,7 @@ public:
 private:
     std::uint64_t m_identifier;
     bool m_delta;
-    runir::kr::TaskContext<Kind>* m_task;
+    const ValueRepository* m_values;
     PlanningState m_state;
     std::optional<ValueRowRead> m_arguments;
     std::optional<ValueRowRead> m_registers;
@@ -48,7 +47,7 @@ private:
 public:
     Context(std::uint64_t identifier,
             bool delta,
-            runir::kr::TaskContext<Kind>* task,
+            const ValueRepository* values,
             PlanningState state,
             std::optional<ValueRowRead> arguments,
             std::optional<ValueRowRead> registers,
@@ -57,7 +56,7 @@ public:
             EvaluatorPointer evaluator) :
         m_identifier(identifier),
         m_delta(delta),
-        m_task(task),
+        m_values(values),
         m_state(std::move(state)),
         m_arguments(std::move(arguments)),
         m_registers(std::move(registers)),
@@ -78,7 +77,8 @@ public:
     /// The inputs the hub bound in this context.
     [[nodiscard]] InputValues& inputs() const noexcept { return *m_inputs; }
 
-    [[nodiscard]] runir::kr::TaskContext<Kind>& task() const noexcept { return *m_task; }
+    /// The task's values: the relations a scope row names (call arguments).
+    [[nodiscard]] const ValueRepository& values() const noexcept { return *m_values; }
 
     [[nodiscard]] const PlanningState& state() const noexcept { return m_state; }
 

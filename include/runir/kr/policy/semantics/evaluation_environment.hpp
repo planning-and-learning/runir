@@ -32,7 +32,11 @@ private:
     runir::kr::features::Evaluator<Kind, Mode> m_target;
 
 public:
-    EvaluationEnvironment(runir::kr::TaskContext<Kind>& task_context, ProgramView program) : m_program(program), m_source(task_context), m_target(task_context) {}
+    EvaluationEnvironment(runir::kr::TaskContext<Kind>& task_context, ProgramView program) : m_program(program), 
+        m_source(*task_context.search_context->state_repository, *task_context.value_repository),
+        m_target(*task_context.search_context->state_repository, *task_context.value_repository)
+    {
+    }
 
     EvaluationEnvironment(const EvaluationEnvironment&) = delete;
     EvaluationEnvironment& operator=(const EvaluationEnvironment&) = delete;

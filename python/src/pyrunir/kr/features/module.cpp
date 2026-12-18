@@ -58,7 +58,12 @@ void bind_evaluator(nb::module_& m, const char* name)
     using Evaluator = runir::kr::features::Evaluator<Kind, Mode>;
     using State = tyr::planning::StateBuilderView<Kind>;
     nb::class_<Evaluator>(m, name, "Evaluates features of every language together, over the contexts it makes.")
-        .def(nb::init<runir::kr::TaskContext<Kind>&>(), "task_context"_a, nb::keep_alive<1, 2>())
+        .def(
+            "__init__",
+            [](Evaluator* self, runir::kr::TaskContext<Kind>& task_context)
+            { new (self) Evaluator(*task_context.search_context->state_repository, *task_context.value_repository); },
+            "task_context"_a,
+            nb::keep_alive<1, 2>())
         .def(
             "make_context",
             [](Evaluator& self, const State& state) { return self.make_context(state); },

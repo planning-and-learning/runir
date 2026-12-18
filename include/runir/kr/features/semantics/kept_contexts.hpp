@@ -67,10 +67,9 @@ private:
 public:
     /// Keeps its two states in builders of the task's state repository; reads kept scope rows through its value
     /// repository.
-    template<typename Task>
-    explicit KeptContexts(Task& task) :
-        m_states { task.search_context->state_repository->state_builder(), task.search_context->state_repository->state_builder() },
-        m_values(&*task.value_repository)
+    KeptContexts(tyr::planning::StateRepository<Kind>& states, const ValueRepository& values) :
+        m_states { states.state_builder(), states.state_builder() },
+        m_values(&values)
     {
     }
 

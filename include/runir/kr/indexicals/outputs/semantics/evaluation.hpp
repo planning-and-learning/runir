@@ -8,6 +8,7 @@
 #include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/features/semantics/relations.hpp"
 #include "runir/kr/features/semantics/units.hpp"
+#include "runir/kr/features/syntax/repository.hpp"
 #include "runir/kr/features/semantics/units.hpp"
 #include "runir/kr/relational/semantics/incremental/delta.hpp"
 #include "runir/kr/relational/semantics/operations.hpp"
@@ -15,7 +16,6 @@
 #include "runir/kr/features/semantics/changes.hpp"
 #include "runir/kr/features/semantics/values.hpp"
 #include "runir/kr/indexicals/outputs/syntax/feature_view.hpp"
-#include "runir/kr/task_context.hpp"
 
 #include <concepts>
 #include <cstddef>
@@ -106,7 +106,7 @@ void initialize(Unit<Category>& unit, Context<Kind>& language_context)
                                     if constexpr (std::same_as<Category, runir::kr::features::RelationTag>)
                                     {
                                         const auto argument = runir::kr::features::relation_value(
-                                            *context.task().value_repository,
+                                            context.values(),
                                             runir::kr::features::RelationIdentifier(ygg::decode_value<ygg::uint_t>(row.value(column))));
                                         runir::kr::relational::assign(unit.draw(language_context.first->scratch(), argument.columns()), argument);
                                     }

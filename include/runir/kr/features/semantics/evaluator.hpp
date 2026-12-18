@@ -11,7 +11,6 @@
 #include "runir/kr/features/semantics/kept_contexts.hpp"
 #include "runir/kr/features/semantics/value_builder.hpp"
 #include "runir/kr/features/semantics/value_repository.hpp"
-#include "runir/kr/task_context.hpp"
 
 #include <boost/mp11.hpp>
 #include <concepts>
@@ -33,7 +32,7 @@ class Evaluator
 {
     using UnitsTuple = boost::mp11::mp_apply<std::tuple, boost::mp11::mp_transform<std::shared_ptr, LanguageUnits>>;
 
-    runir::kr::TaskContext<Kind>* m_task;
+    const ValueRepository* m_values;
     UnitsTuple m_units;
     InputValues m_inputs;
     KeptContexts<Kind> m_kept;
@@ -46,11 +45,12 @@ class Evaluator
         auto identifier = m_kept.find(state, arguments, registers);
         if (identifier == 0)
             identifier = ++m_contexts;
-        return Context<Kind>(identifier, delta, m_task, std::move(state), std::move(arguments), std::move(registers), &m_inputs, &m_kept, this);
+        return Context<Kind>(identifier, delta, m_values, std::move(state), std::move(arguments), std::move(registers), &m_inputs, &m_kept, this);
     }
 
 public:
-    explicit Evaluator(runir::kr::TaskContext<Kind>& task) : m_task(&task), m_kept(task)
+    /// Over a task's states (its state repository) and values (its value repository).
+    Evaluator(tyr::planning::StateRepository<Kind>& states, const ValueRepository& values) : m_values(&values), m_kept(states, values)
     {
         boost::mp11::mp_for_each<boost::mp11::mp_iota<boost::mp11::mp_size<LanguageUnits>>>(
             [&](auto position) { std::get<position>(m_units) = std::make_shared<boost::mp11::mp_at_c<LanguageUnits, position>>(); });

@@ -44,7 +44,7 @@ private:
 public:
     ClassifierUnsolvability(runir::kr::TaskContext<Kind>& task_context, runir::kr::classifier::ClassifierView classifier) :
         m_classifier(classifier),
-        m_evaluator(task_context)
+        m_evaluator(*task_context.search_context->state_repository, *task_context.value_repository)
     {
     }
 

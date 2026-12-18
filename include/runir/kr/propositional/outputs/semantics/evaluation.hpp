@@ -10,12 +10,12 @@
 #include "runir/kr/propositional/inputs/semantics/bind.hpp"
 #include "runir/kr/features/semantics/changes.hpp"
 #include "runir/kr/features/semantics/units.hpp"
+#include "runir/kr/features/syntax/repository.hpp"
 #include "runir/kr/features/semantics/units.hpp"
 #include "runir/kr/features/semantics/values.hpp"
 #include "runir/kr/propositional/outputs/declarations.hpp"
 #include "runir/kr/propositional/outputs/syntax/feature_view.hpp"
 #include "runir/kr/propositional/semantics/operations.hpp"
-#include "runir/kr/task_context.hpp"
 
 #include <concepts>
 #include <memory>
