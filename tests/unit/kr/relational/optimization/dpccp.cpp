@@ -56,25 +56,25 @@ void check_graph(std::span<const Mask> graph)
     urd::Store<urd::set<Pair>, urd::sorted> seen;
     urd::Store<urd::sequence<Pair>> sequence;
     EXPECT_TRUE(kr::relational::detail::enumerate_connected_pairs(graph,
-                                                                [&](Mask left, Mask right)
-                                                                {
-                                                                    EXPECT_TRUE(expected.contains({ left, right }));
-                                                                    EXPECT_TRUE(seen.emplace(left, right).second);
-                                                                    // A child must have its optimal cost finalized, not merely have one plan.
-                                                                    EXPECT_EQ(seen_counts[left], totals[left]);
-                                                                    EXPECT_EQ(seen_counts[right], totals[right]);
-                                                                    ++seen_counts[left | right];
-                                                                    sequence.emplace_back(left, right);
-                                                                    return true;
-                                                                }));
+                                                                  [&](Mask left, Mask right)
+                                                                  {
+                                                                      EXPECT_TRUE(expected.contains({ left, right }));
+                                                                      EXPECT_TRUE(seen.emplace(left, right).second);
+                                                                      // A child must have its optimal cost finalized, not merely have one plan.
+                                                                      EXPECT_EQ(seen_counts[left], totals[left]);
+                                                                      EXPECT_EQ(seen_counts[right], totals[right]);
+                                                                      ++seen_counts[left | right];
+                                                                      sequence.emplace_back(left, right);
+                                                                      return true;
+                                                                  }));
     EXPECT_EQ(seen, expected);
     urd::Store<urd::sequence<Pair>> repeated;
     EXPECT_TRUE(kr::relational::detail::enumerate_connected_pairs(graph,
-                                                                [&](Mask left, Mask right)
-                                                                {
-                                                                    repeated.emplace_back(left, right);
-                                                                    return true;
-                                                                }));
+                                                                  [&](Mask left, Mask right)
+                                                                  {
+                                                                      repeated.emplace_back(left, right);
+                                                                      return true;
+                                                                  }));
     EXPECT_EQ(sequence, repeated);
 }
 }  // namespace
@@ -156,11 +156,11 @@ TEST(YggdrasilTests, RelationalDpccpStopsAtBudgetAndChecksMaskBounds)
     graph[62] = 1;
     urd::Store<urd::sequence<Pair>> pairs;
     EXPECT_TRUE(kr::relational::detail::enumerate_connected_pairs(graph,
-                                                                [&](Mask left, Mask right)
-                                                                {
-                                                                    pairs.emplace_back(left, right);
-                                                                    return true;
-                                                                }));
+                                                                  [&](Mask left, Mask right)
+                                                                  {
+                                                                      pairs.emplace_back(left, right);
+                                                                      return true;
+                                                                  }));
     ASSERT_EQ(pairs.size(), 1);
     EXPECT_EQ(pairs.front(), (Pair { 1, Mask { 1 } << 62 }));
     const std::array<Mask, 1> outside { 2 };

@@ -9,11 +9,14 @@ from fixture_utils import read_fixture, record
 from pytyr.formalism import PlanningDomain
 
 from pyrunir.datasets import GroundTaskClass
-from pyrunir.kr import DomainContext
-from pyrunir.kr import features
-from pyrunir.kr.measures.outputs import MeasureFeatureBooleanData, MeasureFeatureNumericalData
-from pyrunir.kr import policy
+from pyrunir.kr import DomainContext, features, policy
 from pyrunir.kr.classifier import parse_classifier
+from pyrunir.kr.measures.outputs import (
+    MeasureFeatureBoolean,
+    MeasureFeatureBooleanData,
+    MeasureFeatureNumerical,
+    MeasureFeatureNumericalData,
+)
 
 
 def test_policy_repository_constructs_programmatically(gripper_planning_domain: PlanningDomain) -> None:
@@ -31,10 +34,12 @@ def test_classifier_features_construct_programmatically(gripper_planning_domain:
         read_fixture("kr/classifier/positive.classifier"), gripper_planning_domain, repository
     )
     feature = classifier.features()[0]
+    measure = feature.variant()
+    assert isinstance(measure, MeasureFeatureBoolean)
     concrete_data = MeasureFeatureBooleanData()
-    concrete_data.expression = feature.variant().expression().index()
+    concrete_data.expression = measure.expression().index()
     concrete = repository.features_repository().measures_repository().insert(concrete_data)[0]
-    assert concrete == feature.variant()
+    assert concrete == measure
     data = features.FeatureBooleanData()
     data.variant = concrete.index()
     data.symbol = feature.symbol()
@@ -61,30 +66,59 @@ def _check_observation(insert: Callable[[], tuple[_Observation[FeatureT], bool]]
     assert insert()[0] == observation
 
 
+MeasureT = TypeVar("MeasureT", MeasureFeatureBoolean, MeasureFeatureNumerical)
+
+
+def _measure(feature: features.FeatureBoolean | features.FeatureNumerical, kind: type[MeasureT]) -> MeasureT:
+    """The measure feature that `feature` is."""
+    variant = feature.variant()
+    assert isinstance(variant, kind)
+    return variant
+
 
 def _check_policy(domain: PlanningDomain) -> None:
     repository = DomainContext(domain).policy_repository
     module = policy.parse_module(f"{_MODULE})", domain, repository)
     (boolean,) = module.boolean_features()
     (numerical,) = module.numerical_features()
-    assert boolean.variant().operand() == boolean.variant().operand()
-    concrete_boolean = repository.features_repository().measures_repository().insert(
-        record(
-            MeasureFeatureBooleanData,
-            expression=boolean.variant().expression().index(),
-        )
-    )[0]
-    assert concrete_boolean == boolean.variant()
-    assert repository.features_repository().insert(record(features.FeatureBooleanData, variant=concrete_boolean.index(), symbol=boolean.symbol()))[0] == boolean
-    assert numerical.variant().operand() == numerical.variant().operand()
-    concrete_numerical = repository.features_repository().measures_repository().insert(
-        record(
-            MeasureFeatureNumericalData,
-            expression=numerical.variant().expression().index(),
-        )
-    )[0]
-    assert concrete_numerical == numerical.variant()
-    assert repository.features_repository().insert(record(features.FeatureNumericalData, variant=concrete_numerical.index(), symbol=numerical.symbol()))[0] == numerical
+    boolean_measure = _measure(boolean, MeasureFeatureBoolean)
+    numerical_measure = _measure(numerical, MeasureFeatureNumerical)
+    assert boolean_measure.operand() == _measure(boolean, MeasureFeatureBoolean).operand()
+    concrete_boolean = (
+        repository.features_repository()
+        .measures_repository()
+        .insert(
+            record(
+                MeasureFeatureBooleanData,
+                expression=boolean_measure.expression().index(),
+            )
+        )[0]
+    )
+    assert concrete_boolean == boolean_measure
+    assert (
+        repository.features_repository().insert(
+            record(features.FeatureBooleanData, variant=concrete_boolean.index(), symbol=boolean.symbol())
+        )[0]
+        == boolean
+    )
+    assert numerical_measure.operand() == _measure(numerical, MeasureFeatureNumerical).operand()
+    concrete_numerical = (
+        repository.features_repository()
+        .measures_repository()
+        .insert(
+            record(
+                MeasureFeatureNumericalData,
+                expression=numerical_measure.expression().index(),
+            )
+        )[0]
+    )
+    assert concrete_numerical == numerical_measure
+    assert (
+        repository.features_repository().insert(
+            record(features.FeatureNumericalData, variant=concrete_numerical.index(), symbol=numerical.symbol())
+        )[0]
+        == numerical
+    )
 
     b, n = boolean.index(), numerical.index()
     _check_observation(
@@ -99,15 +133,9 @@ def _check_policy(domain: PlanningDomain) -> None:
     _check_observation(
         lambda: repository.insert(record(policy.ConcreteConditionNumericalGreaterZeroData, feature=n)), numerical
     )
-    _check_observation(
-        lambda: repository.insert(record(policy.ConcreteEffectBooleanPositiveData, feature=b)), boolean
-    )
-    _check_observation(
-        lambda: repository.insert(record(policy.ConcreteEffectBooleanNegativeData, feature=b)), boolean
-    )
-    _check_observation(
-        lambda: repository.insert(record(policy.ConcreteEffectBooleanUnchangedData, feature=b)), boolean
-    )
+    _check_observation(lambda: repository.insert(record(policy.ConcreteEffectBooleanPositiveData, feature=b)), boolean)
+    _check_observation(lambda: repository.insert(record(policy.ConcreteEffectBooleanNegativeData, feature=b)), boolean)
+    _check_observation(lambda: repository.insert(record(policy.ConcreteEffectBooleanUnchangedData, feature=b)), boolean)
     _check_observation(
         lambda: repository.insert(record(policy.ConcreteEffectNumericalIncreasesData, feature=n)), numerical
     )

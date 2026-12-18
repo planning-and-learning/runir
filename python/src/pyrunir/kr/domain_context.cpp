@@ -5,8 +5,8 @@
 #include "pyrunir/module.hpp"
 
 #include <nanobind/stl/shared_ptr.h>
-#include <runir/kr/domain_context.hpp>
 #include <runir/kr/classifier/syntax/repository.hpp>
+#include <runir/kr/domain_context.hpp>
 #include <runir/kr/features/syntax/repository.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
 #include <tyr/formalism/planning/planning_domain.hpp>

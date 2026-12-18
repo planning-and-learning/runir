@@ -54,8 +54,7 @@ struct data<runir::kr::policy::Module>
          urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>>, urd::flat> numerical_features_,
          urd::index<runir::kr::policy::MemoryState> entry_memory_state_,
          urd::Store<urd::sequence<urd::index<runir::kr::policy::MemoryState>>, urd::flat> memory_states_,
-         urd::Store<urd::sequence<urd::Store<urd::sequence<urd::index<runir::kr::policy::RuleVariant>>, urd::flat>>, urd::flat>
-             memory_transitions_,
+         urd::Store<urd::sequence<urd::Store<urd::sequence<urd::index<runir::kr::policy::RuleVariant>>, urd::flat>>, urd::flat> memory_transitions_,
          urd::flat_string datalog_,
          bool indexical_,
          urd::Store<urd::sequence<urd::data<runir::kr::policy::ResetPair>>, urd::flat> reset_pairs_) :

@@ -10,11 +10,11 @@
 #include "runir/kr/description_logic/outputs/syntax/feature_view.hpp"
 #include "runir/kr/description_logic/semantics/evaluation_detail.hpp"
 #include "runir/kr/description_logic/semantics/incremental/evaluation_detail.hpp"
+#include "runir/kr/description_logic/syntax/repository.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/features/languages.hpp"
 #include "runir/kr/features/semantics/changes.hpp"
 #include "runir/kr/features/semantics/units.hpp"
-#include "runir/kr/description_logic/syntax/repository.hpp"
 #include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/features/semantics/values.hpp"
 #include "runir/kr/features/syntax/feature_view.hpp"
@@ -34,11 +34,6 @@
 #include <utility>
 #include <variant>
 
-namespace runir::kr::policy
-{
-class Repository;
-}
-
 namespace runir::kr::description_logic::outputs
 {
 
@@ -52,35 +47,35 @@ template<runir::kr::description_logic::CategoryTag Category>
 struct Unit
 {
 private:
-    using ConceptEvaluator =
-        std::variant<runir::kr::description_logic::semantics::incremental::detail::StaticEvaluator<Category>,
-                   runir::kr::description_logic::semantics::incremental::detail::UnarySetEvaluator<Category, NegationTag, ConceptTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::BinarySetEvaluator<Category, IntersectionTag, ConceptTag, ConceptTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::BinarySetEvaluator<Category, UnionTag, ConceptTag, ConceptTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::BinarySetEvaluator<Category, ValueRestrictionTag, RoleTag, ConceptTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::BinarySetEvaluator<Category, ExistentialQuantificationTag, RoleTag, ConceptTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::BinarySetEvaluator<Category, RoleValueMapTag, RoleTag, RoleTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::BinarySetEvaluator<Category, AgreementTag, RoleTag, RoleTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::NumberRestrictionEvaluator<AtLeastNumberRestrictionTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::NumberRestrictionEvaluator<AtMostNumberRestrictionTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::NumberRestrictionEvaluator<ExactNumberRestrictionTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::QualifiedNumberRestrictionEvaluator<QualifiedAtLeastNumberRestrictionTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::QualifiedNumberRestrictionEvaluator<QualifiedAtMostNumberRestrictionTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::QualifiedNumberRestrictionEvaluator<QualifiedExactNumberRestrictionTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::FillersEvaluator,
-                   runir::kr::description_logic::semantics::incremental::detail::InputEvaluator<Category>>;
+    using ConceptEvaluator = std::variant<
+        runir::kr::description_logic::semantics::incremental::detail::StaticEvaluator<Category>,
+        runir::kr::description_logic::semantics::incremental::detail::UnarySetEvaluator<Category, NegationTag, ConceptTag>,
+        runir::kr::description_logic::semantics::incremental::detail::BinarySetEvaluator<Category, IntersectionTag, ConceptTag, ConceptTag>,
+        runir::kr::description_logic::semantics::incremental::detail::BinarySetEvaluator<Category, UnionTag, ConceptTag, ConceptTag>,
+        runir::kr::description_logic::semantics::incremental::detail::BinarySetEvaluator<Category, ValueRestrictionTag, RoleTag, ConceptTag>,
+        runir::kr::description_logic::semantics::incremental::detail::BinarySetEvaluator<Category, ExistentialQuantificationTag, RoleTag, ConceptTag>,
+        runir::kr::description_logic::semantics::incremental::detail::BinarySetEvaluator<Category, RoleValueMapTag, RoleTag, RoleTag>,
+        runir::kr::description_logic::semantics::incremental::detail::BinarySetEvaluator<Category, AgreementTag, RoleTag, RoleTag>,
+        runir::kr::description_logic::semantics::incremental::detail::NumberRestrictionEvaluator<AtLeastNumberRestrictionTag>,
+        runir::kr::description_logic::semantics::incremental::detail::NumberRestrictionEvaluator<AtMostNumberRestrictionTag>,
+        runir::kr::description_logic::semantics::incremental::detail::NumberRestrictionEvaluator<ExactNumberRestrictionTag>,
+        runir::kr::description_logic::semantics::incremental::detail::QualifiedNumberRestrictionEvaluator<QualifiedAtLeastNumberRestrictionTag>,
+        runir::kr::description_logic::semantics::incremental::detail::QualifiedNumberRestrictionEvaluator<QualifiedAtMostNumberRestrictionTag>,
+        runir::kr::description_logic::semantics::incremental::detail::QualifiedNumberRestrictionEvaluator<QualifiedExactNumberRestrictionTag>,
+        runir::kr::description_logic::semantics::incremental::detail::FillersEvaluator,
+        runir::kr::description_logic::semantics::incremental::detail::InputEvaluator<Category>>;
     using RoleEvaluator =
         std::variant<runir::kr::description_logic::semantics::incremental::detail::StaticEvaluator<Category>,
-                   runir::kr::description_logic::semantics::incremental::detail::UnarySetEvaluator<Category, ComplementTag, RoleTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::UnarySetEvaluator<Category, InverseTag, RoleTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::UnarySetEvaluator<Category, IdentityTag, ConceptTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::UnarySetEvaluator<Category, TransitiveClosureTag, RoleTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::UnarySetEvaluator<Category, ReflexiveTransitiveClosureTag, RoleTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::BinarySetEvaluator<Category, IntersectionTag, RoleTag, RoleTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::BinarySetEvaluator<Category, UnionTag, RoleTag, RoleTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::BinarySetEvaluator<Category, RestrictionTag, RoleTag, ConceptTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::BinarySetEvaluator<Category, CompositionTag, RoleTag, RoleTag>,
-                   runir::kr::description_logic::semantics::incremental::detail::InputEvaluator<Category>>;
+                     runir::kr::description_logic::semantics::incremental::detail::UnarySetEvaluator<Category, ComplementTag, RoleTag>,
+                     runir::kr::description_logic::semantics::incremental::detail::UnarySetEvaluator<Category, InverseTag, RoleTag>,
+                     runir::kr::description_logic::semantics::incremental::detail::UnarySetEvaluator<Category, IdentityTag, ConceptTag>,
+                     runir::kr::description_logic::semantics::incremental::detail::UnarySetEvaluator<Category, TransitiveClosureTag, RoleTag>,
+                     runir::kr::description_logic::semantics::incremental::detail::UnarySetEvaluator<Category, ReflexiveTransitiveClosureTag, RoleTag>,
+                     runir::kr::description_logic::semantics::incremental::detail::BinarySetEvaluator<Category, IntersectionTag, RoleTag, RoleTag>,
+                     runir::kr::description_logic::semantics::incremental::detail::BinarySetEvaluator<Category, UnionTag, RoleTag, RoleTag>,
+                     runir::kr::description_logic::semantics::incremental::detail::BinarySetEvaluator<Category, RestrictionTag, RoleTag, ConceptTag>,
+                     runir::kr::description_logic::semantics::incremental::detail::BinarySetEvaluator<Category, CompositionTag, RoleTag, RoleTag>,
+                     runir::kr::description_logic::semantics::incremental::detail::InputEvaluator<Category>>;
 
 public:
     using Evaluator = std::conditional_t<std::same_as<Category, ConceptTag>, ConceptEvaluator, RoleEvaluator>;
@@ -90,18 +85,17 @@ public:
     urd::Store<urd::sequence<std::variant<Key<ConceptTag>, Key<RoleTag>>>> operands;
     Evaluator evaluator;
 
-    explicit Unit(Key<Category> key_) :
-        key(key_),
-        evaluator(std::visit([&](auto concrete) { return prepare(concrete); }, key_.variant()))
-    {
-    }
+    explicit Unit(Key<Category> key_) : key(key_), evaluator(std::visit([&](auto concrete) { return prepare(concrete); }, key_.variant())) {}
 
     [[nodiscard]] ygg::FreeRelationBuilderView result() const
-    { return std::visit([](const auto& state) { return state.value.result(); }, evaluator); }
+    {
+        return std::visit([](const auto& state) { return state.value.result(); }, evaluator);
+    }
 
     [[nodiscard]] const runir::kr::features::incremental::Delta<runir::kr::features::RelationTag>& delta() const
     {
-        return std::visit([](const auto& state) -> const runir::kr::features::incremental::Delta<runir::kr::features::RelationTag>& { return state.value.delta(); },
+        return std::visit([](const auto& state) -> const runir::kr::features::incremental::Delta<runir::kr::features::RelationTag>&
+                          { return state.value.delta(); },
                           evaluator);
     }
 
@@ -154,7 +148,9 @@ using Context = runir::kr::features::UnitContext<Units, Kind>;
 /// A DL feature's unit is its constructor's, a concept's or a role's.
 template<typename C>
 std::variant<Key<ConceptTag>, Key<RoleTag>> key(urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, C> feature)
-{ return std::visit([](auto expression) -> std::variant<Key<ConceptTag>, Key<RoleTag>> { return expression; }, feature.expression()); }
+{
+    return std::visit([](auto expression) -> std::variant<Key<ConceptTag>, Key<RoleTag>> { return expression; }, feature.expression());
+}
 
 /// A constructor over static predicates, the goal or the objects only.
 template<runir::kr::description_logic::CategoryTag Category>
@@ -211,7 +207,19 @@ runir::kr::features::Change<runir::kr::features::RelationTag> delta(const Unit<C
 
 /// Compiled once per task kind and category in src/kr/description_logic/outputs/semantics/evaluation_instantiations.cpp (brokkr's
 /// template rules): the hub (features::read) reaches them through declarations only.
-extern template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::RelationTag, runir::kr::description_logic::outputs::Units, runir::kr::description_logic::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(runir::kr::description_logic::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>, runir::kr::features::UnitContext<runir::kr::description_logic::outputs::Units, tyr::GroundTag>&);
-extern template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::RelationTag, runir::kr::description_logic::outputs::Units, runir::kr::description_logic::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(runir::kr::description_logic::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>, runir::kr::features::UnitContext<runir::kr::description_logic::outputs::Units, tyr::LiftedTag>&);
+extern template runir::kr::features::Read<runir::kr::features::RelationTag>
+runir::kr::features::read_feature<tyr::GroundTag,
+                                  runir::kr::features::RelationTag,
+                                  runir::kr::description_logic::outputs::Units,
+                                  runir::kr::description_logic::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(
+    runir::kr::description_logic::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>,
+    runir::kr::features::UnitContext<runir::kr::description_logic::outputs::Units, tyr::GroundTag>&);
+extern template runir::kr::features::Read<runir::kr::features::RelationTag>
+runir::kr::features::read_feature<tyr::LiftedTag,
+                                  runir::kr::features::RelationTag,
+                                  runir::kr::description_logic::outputs::Units,
+                                  runir::kr::description_logic::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(
+    runir::kr::description_logic::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>,
+    runir::kr::features::UnitContext<runir::kr::description_logic::outputs::Units, tyr::LiftedTag>&);
 
 #endif

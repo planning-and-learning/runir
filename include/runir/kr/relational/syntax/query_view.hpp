@@ -110,8 +110,8 @@ public:
     static constexpr auto functions() noexcept
     {
         // A query that stores its columns reads them by its field's getter.
-        if constexpr (std::same_as<Tag, void> || std::same_as<Tag, runir::kr::relational::QueryInputTag> || std::same_as<Tag, runir::kr::relational::QueryEmptyTag>
-                      || std::same_as<Tag, runir::kr::relational::QueryRenameTag>)
+        if constexpr (std::same_as<Tag, void> || std::same_as<Tag, runir::kr::relational::QueryInputTag>
+                      || std::same_as<Tag, runir::kr::relational::QueryEmptyTag> || std::same_as<Tag, runir::kr::relational::QueryRenameTag>)
             return urd::Functions<> {};
         else
             return urd::Functions<urd::function<"columns", &view_mixin::columns>> {};

@@ -4,12 +4,11 @@
 #ifndef RUNIR_KR_PROPOSITIONAL_DECLARATIONS_HPP_
 #define RUNIR_KR_PROPOSITIONAL_DECLARATIONS_HPP_
 
-
 #include <boost/mp11.hpp>
 #include <concepts>
 #include <cstdint>
-#include <stdexcept>
 #include <memory>
+#include <stdexcept>
 #include <string_view>
 #include <urd/elements/flat_containers_decl.hpp>
 #include <urd/elements/index.hpp>

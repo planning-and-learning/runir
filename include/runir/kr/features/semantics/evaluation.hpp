@@ -42,10 +42,10 @@ Read<Category> read(urd::index_view<Feature<Category>, R> feature, const Context
                                auto bound_read = read<Kind>(input.feature(), context);
                                bind_input(input, std::move(bound_read.value), std::move(bound_read.change), context);
                            });
-            auto language_context = std::visit(
-                [&](auto* evaluator)
-                { return UnitContext<boost::mp11::mp_at_c<LanguageUnits, position>, Kind> { evaluator->template units<position>(), context }; },
-                context.evaluator());
+            auto language_context =
+                std::visit([&](auto* evaluator)
+                           { return UnitContext<boost::mp11::mp_at_c<LanguageUnits, position>, Kind> { evaluator->template units<position>(), context }; },
+                           context.evaluator());
             return read_feature<Kind, Category>(concrete, language_context);
         },
         feature.variant());

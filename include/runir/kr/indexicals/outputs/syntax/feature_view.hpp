@@ -4,14 +4,14 @@
 #ifndef RUNIR_KR_INDEXICALS_OUTPUTS_SYNTAX_FEATURE_VIEW_HPP_
 #define RUNIR_KR_INDEXICALS_OUTPUTS_SYNTAX_FEATURE_VIEW_HPP_
 
-#include "runir/kr/indexicals/syntax/argument_view.hpp"
 #include "runir/kr/indexicals/outputs/syntax/feature_data.hpp"
+#include "runir/kr/indexicals/syntax/argument_view.hpp"
 #include "runir/kr/indexicals/syntax/register_view.hpp"
 
 #include <cstddef>
-#include <variant>
-#include <urd/elements/view.hpp>
 #include <fmt/base.h>
+#include <urd/elements/view.hpp>
+#include <variant>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::indexicals::outputs
@@ -66,7 +66,9 @@ bool is_static(urd::index_view<ConcreteFeature<Category>, C> /*feature*/) noexce
 /// The arity of an indexical relation feature: its register's or argument's, as declared.
 template<typename C>
 std::size_t arity(const urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, C>& view)
-{ return std::visit([](auto reference) { return std::size_t(reference.arity()); }, view.reference()); }
+{
+    return std::visit([](auto reference) { return std::size_t(reference.arity()); }, view.reference());
+}
 
 }  // namespace runir::kr::indexicals::outputs
 

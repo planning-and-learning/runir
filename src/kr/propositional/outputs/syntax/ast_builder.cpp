@@ -15,7 +15,6 @@ namespace runir::kr::propositional::outputs
 {
 namespace
 {
-namespace dl = runir::kr::description_logic;
 using runir::kr::features::AstContext;
 
 /// A proposition's record, viewed in the propositional repository.
@@ -34,11 +33,15 @@ Expression build_operand(const ast::Operand& operand, const AstContext& context)
     if (const auto* proposition = boost::get<ast::Proposition>(&expression.get()))
         return build(*proposition, context);
     const auto feature = runir::kr::features::build_feature(expression, context);
-    return intern<inputs::Input>(context, [&](auto& data) { data.feature = runir::kr::features::InputIdentifier<runir::kr::features::BooleanTag>(feature.index().value); });
+    return intern<inputs::Input>(context,
+                                 [&](auto& data)
+                                 { data.feature = runir::kr::features::InputIdentifier<runir::kr::features::BooleanTag>(feature.index().value); });
 }
 
 Expression build_node(const ast::Constant& node, const AstContext& context)
-{ return intern<Constant>(context, [&](auto& data) { data.value = node.value; }); }
+{
+    return intern<Constant>(context, [&](auto& data) { data.value = node.value; });
+}
 
 Expression build_node(const ast::Not& node, const AstContext& context)
 {
@@ -63,7 +66,9 @@ Expression build_node(const ast::Binary<Tag>& node, const AstContext& context)
 }
 
 Expression build(const ast::Proposition& node, const AstContext& context)
-{ return boost::apply_visitor([&](const auto& alternative) { return build_node(alternative, context); }, node.get()); }
+{
+    return boost::apply_visitor([&](const auto& alternative) { return build_node(alternative, context); }, node.get());
+}
 
 }  // namespace
 

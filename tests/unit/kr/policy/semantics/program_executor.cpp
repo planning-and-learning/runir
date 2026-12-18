@@ -5,6 +5,7 @@
 #include "kr/policy/module_fixtures.hpp"
 #include "planning_fixtures.hpp"
 #include "record_copy.hpp"
+#include "runir/kr/policy/semantics/program_executor_detail.hpp"
 #include "runir/kr/policy/semantics/successor_expander_impl.hpp"
 
 #include <algorithm>
@@ -15,21 +16,18 @@
 #include <gtest/gtest.h>
 #include <limits>
 #include <ranges>
-#include <runir/kr/relational/syntax/repository.hpp>
-#include <runir/kr/features/semantics/value_repository.hpp>
+#include <runir/kr/classifier/syntax/parser.hpp>
 #include <runir/kr/features/semantics/relations.hpp>
-#include "runir/kr/policy/semantics/program_executor_detail.hpp"
-#include "runir/kr/policy/semantics/successor_expander_impl.hpp"
-#include <runir/kr/policy/syntax/module_factory.hpp>
-#include <runir/kr/policy/syntax/parser.hpp>
+#include <runir/kr/features/semantics/value_repository.hpp>
 #include <runir/kr/policy/analysis/structural_termination.hpp>
 #include <runir/kr/policy/semantics/execution_storage.hpp>
-#include <runir/kr/policy/syntax/formatter.hpp>
 #include <runir/kr/policy/semantics/program_executor.hpp>
+#include <runir/kr/policy/syntax/formatter.hpp>
+#include <runir/kr/policy/syntax/module_factory.hpp>
+#include <runir/kr/policy/syntax/parser.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
+#include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/task_context.hpp>
-#include <runir/kr/classifier/syntax/parser.hpp>
-
 #include <stdexcept>
 #include <string>
 #include <tyr/planning/successors/successor_generator.hpp>
@@ -62,12 +60,12 @@ TEST(RunirTests, PolicyFindSolutionTreatsClassifierMatchesAsTerminalFailures)
     auto task = search_context->task;
     auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
 
-    auto description_logic_repository = task_context->domain_context->policy_repository->get<runir::kr::features::Repository>().pointer<runir::kr::description_logic::Repository>();
+    auto description_logic_repository =
+        task_context->domain_context->policy_repository->get<runir::kr::features::Repository>().pointer<runir::kr::description_logic::Repository>();
     auto repository = task_context->domain_context->policy_repository;
-    const auto module_ =
-        kr::policy::parse_module(read_fixture("kr/policy/executor/find_solution_treats_classifier_matches_as_terminal_failures/module.module"),
-                                      task->domain().domain(),
-                                      *repository);
+    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/executor/find_solution_treats_classifier_matches_as_terminal_failures/module.module"),
+                                                  task->domain().domain(),
+                                                  *repository);
     const auto program = create_program(*repository, module_, { module_ });
 
     auto classifier_repository = task_context->domain_context->classifier_repository;
@@ -167,7 +165,8 @@ TEST(RunirTests, PolicyFindSolutionRejectsNonterminatingPaperModules)
     auto task = search_context->task;
     auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
 
-    auto description_logic_repository = task_context->domain_context->policy_repository->get<runir::kr::features::Repository>().pointer<runir::kr::description_logic::Repository>();
+    auto description_logic_repository =
+        task_context->domain_context->policy_repository->get<runir::kr::features::Repository>().pointer<runir::kr::description_logic::Repository>();
     auto repository = task_context->domain_context->policy_repository;
 
     const auto program = kr::policy::ModuleFactory::create_bonet_et_al_icaps2024_program(task->domain().domain(), *repository);
@@ -188,12 +187,12 @@ TEST(RunirTests, PolicyFindSolutionRejectsCyclesBeforeInterningStates)
     auto task = search_context->task;
     auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
 
-    auto description_logic_repository = task_context->domain_context->policy_repository->get<runir::kr::features::Repository>().pointer<runir::kr::description_logic::Repository>();
+    auto description_logic_repository =
+        task_context->domain_context->policy_repository->get<runir::kr::features::Repository>().pointer<runir::kr::description_logic::Repository>();
     auto repository = task_context->domain_context->policy_repository;
-    const auto module_ =
-        kr::policy::parse_module(read_fixture("kr/policy/executor/find_solution_reports_the_complete_three_state_cycle/module.module"),
-                                      task->domain().domain(),
-                                      *repository);
+    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/executor/find_solution_reports_the_complete_three_state_cycle/module.module"),
+                                                  task->domain().domain(),
+                                                  *repository);
     const auto program = create_program(*repository, module_, { module_ });
 
     ASSERT_FALSE(kr::policy::structural_termination(program).is_terminating());
@@ -220,11 +219,11 @@ TEST(RunirTests, PolicyFindSolutionThrowsOnCycleWhenAsked)
     auto task = search_context->task;
     auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
     auto& repository = *task_context->domain_context->policy_repository;
-    const auto module_ =
-        kr::policy::parse_module(read_fixture("kr/policy/executor/find_solution_reports_the_complete_three_state_cycle/module.module"),
-                                      task->domain().domain(),
-                                      repository);
+    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/executor/find_solution_reports_the_complete_three_state_cycle/module.module"),
+                                                  task->domain().domain(),
+                                                  repository);
     const auto cyclic = create_program(repository, module_, { module_ });
+    // NOLINTNEXTLINE(clang-analyzer-deadcode.DeadStores): read after the cyclic search in each pass of the loop below.
     const auto acyclic = one_rule_program(repository, task->domain().domain(), "(:control (:conditions))");
 
     for (const auto mode : { kr::policy::StateMemorization::ALL, kr::policy::StateMemorization::NONE, kr::policy::StateMemorization::CHOICE })
@@ -266,8 +265,8 @@ TEST(RunirTests, PolicyExecutorFixtureOutcomesMatch)
     {
         const auto& test_case = ygg::common::as_object(value, "case");
         const auto program = kr::policy::parse_program(read_fixture(ygg::common::as_string(test_case, "program_file", "case")),
-                                                            task->domain().domain(),
-                                                            *task_context->domain_context->policy_repository);
+                                                       task->domain().domain(),
+                                                       *task_context->domain_context->policy_repository);
         auto options = kr::policy::ProgramSearchOptions<tyr::GroundTag>();
         options.universal = ygg::common::as_bool(test_case, "universal", "case");
         if (ygg::common::as_string(test_case, "name", "case") == "load_deadend")
@@ -595,10 +594,9 @@ void check_transient_builder_values_and_reuse()
     }();
     auto context = kr::TaskContext<Kind>::create(kr::DomainContext::create(search->task->domain()), search);
     auto& repository = *context->domain_context->policy_repository;
-    const auto module_ =
-        kr::policy::parse_module(read_fixture("kr/policy/executor/find_solution_treats_classifier_matches_as_terminal_failures/module.module"),
-                                      search->task->domain().domain(),
-                                      repository);
+    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/executor/find_solution_treats_classifier_matches_as_terminal_failures/module.module"),
+                                                  search->task->domain().domain(),
+                                                  repository);
     using ProgramStateBuilder = urd::builder<kr::policy::ProgramState<Kind>, kr::policy::ExecutionRepository<Kind>>;
     using ModuleStateBuilder = urd::builder<kr::policy::ModuleState, kr::policy::ControlRepository>;
     using CallStackView = kr::policy::CallStackView;
@@ -634,7 +632,7 @@ void check_transient_builder_values_and_reuse()
     const auto types = std::array { ygg::type_id<bool>, ygg::type_id<ygg::uint_t>, ygg::type_id<bool>, ygg::type_id<ygg::uint_t> };
     urd::copy_child(first_registers.relation, runir::kr::features::value_schema(types, value_repository, context->value_builder));
     for (const auto value : { 1, 0, 1, 1 })
-        first_registers.values.push_back(ygg::Value(value));
+        first_registers.values.push_back(static_cast<ygg::Value>(value));
     ASSERT_EQ(std::ranges::size(registers_of(module_state).values()), 4U);
     auto registered_data = context->value_builder.relations().template checkout<runir::kr::features::ValueRow>();
     runir::kr::features::assign_row(*registered_data, registers_of(module_state));

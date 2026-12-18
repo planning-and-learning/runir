@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 #include "runir/kr/policy/analysis/structural_termination.hpp"
-
 #include "runir/kr/policy/syntax/module_view.hpp"
 #include "structural_termination/module_detail.hpp"
 

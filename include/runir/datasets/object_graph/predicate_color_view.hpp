@@ -6,9 +6,9 @@
 
 #include "runir/datasets/object_graph/predicate_color_data.hpp"
 
+#include <fmt/base.h>
 #include <tyr/formalism/predicate_view.hpp>
 #include <urd/elements/view.hpp>
-#include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace urd

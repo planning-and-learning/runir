@@ -444,10 +444,10 @@ void changing_join(benchmark::State& state)
     {
         update(position);
         kr::relational::join(borrow(trace.left.transitions[position].snapshot),
-                           borrow(trace.right.transitions[position].snapshot),
-                           plan,
-                           reference,
-                           reference_workspace);
+                             borrow(trace.right.transitions[position].snapshot),
+                             plan,
+                             reference,
+                             reference_workspace);
         if (!equal_rows(result(), reference))
         {
             state.SkipWithError("changing join trace disagrees with full recomputation");

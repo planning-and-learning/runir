@@ -5,7 +5,6 @@
 #define RUNIR_KR_RELATIONAL_EXPRESSION_OPTIMIZATION_OPTIMIZATION_HPP_
 
 #include "runir/kr/relational/expression/syntax/query_view.hpp"
-#include "runir/kr/relational/expression/syntax/query_view.hpp"
 #include "runir/kr/relational/expression/syntax/repository.hpp"
 
 #include <cstddef>
@@ -50,7 +49,8 @@ private:
     using Labels = urd::Store<urd::sequence<urd::index<ygg::Column>>>;
 
     /// Optimizes a query for its evaluation; with required labels, only those columns of its result are used.
-    QueryView<> optimize(QueryView<> query, const std::optional<Labels>& required, runir::kr::relational::Evaluation evaluation = runir::kr::relational::Evaluation::full);
+    QueryView<>
+    optimize(QueryView<> root, const std::optional<Labels>& required, runir::kr::relational::Evaluation evaluation = runir::kr::relational::Evaluation::full);
 
     Repository* m_repository;
     const QueryStatistics* m_statistics;
@@ -69,7 +69,7 @@ public:
     /// Adds one sample: the state's number of objects and `evaluate(leaf, add)` for every leaf, which calls `add(relation)`
     /// with the leaf's rows in the state.
     template<typename Evaluate>
-    void add(std::size_t objects, Evaluate&& evaluate)
+    void add(std::size_t objects, Evaluate evaluate)
     {
         m_objects = m_objects ? std::max(*m_objects, objects) : objects;  // none until the first sample
         for (const auto leaf : m_leaves)

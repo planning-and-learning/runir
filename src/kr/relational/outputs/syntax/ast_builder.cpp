@@ -23,16 +23,18 @@ expression::Repository& queries(const AstContext& context) { return context.repo
 template<typename Tag, typename Fill>
 expression::QueryView<> make(const AstContext& context, Fill&& fill)
 {
-    const auto record =
-        runir::kr::features::intern_record<expression::Query<Tag>>(queries(context), context.builders.relational, std::forward<Fill>(fill));
-    return runir::kr::features::intern_record<expression::Query<>>(
-        queries(context),
-        context.builders.relational,
-        [&](auto& data) { urd::assign(data.variant, record); });
+    const auto record = runir::kr::features::intern_record<expression::Query<Tag>>(queries(context), context.builders.relational, std::forward<Fill>(fill));
+    return runir::kr::features::intern_record<expression::Query<>>(queries(context),
+                                                                   context.builders.relational,
+                                                                   [&](auto& data) { urd::assign(data.variant, record); });
 }
 
 auto column(const expression::ast::Identifier& name, const AstContext& context)
-{ return runir::kr::features::intern_record<expression::QueryColumn>(queries(context), context.builders.relational, [&](auto& data) { data.name = name.text; }); }
+{
+    return runir::kr::features::intern_record<expression::QueryColumn>(queries(context),
+                                                                       context.builders.relational,
+                                                                       [&](auto& data) { data.name = name.text; });
+}
 
 expression::QueryView<> build(const expression::ast::Query& node, const AstContext& context);
 
@@ -65,7 +67,8 @@ expression::QueryView<> bind_input(const expression::ast::QueryInput& node, runi
 /// q_input: an input of the query bound to the feature of its operand, of any category.
 expression::QueryView<> build_node(const expression::ast::QueryInput& node, const AstContext& context)
 {
-    return boost::apply_visitor([&](const auto& operand) -> expression::QueryView<> { return bind_input(node, runir::kr::features::build_feature(operand.get(), context), context); },
+    return boost::apply_visitor([&](const auto& operand) -> expression::QueryView<>
+                                { return bind_input(node, runir::kr::features::build_feature(operand.get(), context), context); },
                                 node.operand.get());
 }
 
@@ -110,7 +113,10 @@ expression::QueryView<> build_node(const expression::ast::QueryGenericJoin& node
 }
 
 expression::QueryView<> build_node(const expression::ast::QueryEmpty& node, const AstContext& context)
-{ return make<expression::QueryEmptyTag>(context, [&](auto& data) { data.columns = build_columns(node.columns, queries(context), context.builders.relational); }); }
+{
+    return make<expression::QueryEmptyTag>(context,
+                                           [&](auto& data) { data.columns = build_columns(node.columns, queries(context), context.builders.relational); });
+}
 
 expression::QueryView<> build_node(const expression::ast::QuerySelectEqual& node, const AstContext& context)
 {
@@ -166,7 +172,8 @@ expression::QueryView<> build(const expression::ast::Query& node, const AstConte
 
 }  // namespace
 
-Columns build_columns(const urd::Store<urd::sequence<runir::kr::features::ast::Identifier>>& names, expression::Repository& repository, expression::Builder& builder)
+Columns
+build_columns(const urd::Store<urd::sequence<runir::kr::features::ast::Identifier>>& names, expression::Repository& repository, expression::Builder& builder)
 {
     auto result = Columns {};
     for (const auto& name : names)
@@ -174,7 +181,10 @@ Columns build_columns(const urd::Store<urd::sequence<runir::kr::features::ast::I
     return result;
 }
 
-FeatureView intern_feature(expression::QueryView<> query, std::string_view symbol, runir::kr::features::Repository& repository, runir::kr::features::LanguageBuilders& builders)
+FeatureView intern_feature(expression::QueryView<> query,
+                           std::string_view symbol,
+                           runir::kr::features::Repository& repository,
+                           runir::kr::features::LanguageBuilders& builders)
 {
     auto data = runir::kr::features::checkout<ConcreteFeature<runir::kr::features::RelationTag>>(builders.relational);
     urd::assign(data->query, query);
@@ -182,6 +192,7 @@ FeatureView intern_feature(expression::QueryView<> query, std::string_view symbo
     return runir::kr::features::intern_concrete_feature<runir::kr::features::RelationTag>(concrete, symbol, repository, builders.features);
 }
 
-FeatureView build_feature(const expression::ast::Query& node, const AstContext& context) { return intern_feature(build(node, context), "", context.repository, context.builders); }
+FeatureView build_feature(const expression::ast::Query& node, const AstContext& context)
+{ return intern_feature(build(node, context), "", context.repository, context.builders); }
 
 }  // namespace runir::kr::relational::outputs

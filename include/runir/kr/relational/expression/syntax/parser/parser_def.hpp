@@ -4,11 +4,13 @@
 #ifndef RUNIR_KR_RELATIONAL_EXPRESSION_SYNTAX_PARSER_PARSER_DEF_HPP_
 #define RUNIR_KR_RELATIONAL_EXPRESSION_SYNTAX_PARSER_PARSER_DEF_HPP_
 
-#include "runir/kr/relational/expression/syntax/parser/parser.hpp"
 #include "runir/kr/relational/expression/syntax/parser/ast_adapted.hpp"
+#include "runir/kr/relational/expression/syntax/parser/parser.hpp"
 
 namespace runir::kr::relational::expression::parser::rules
 {
+
+// NOLINTBEGIN(misc-redundant-expression): X3's `a > a` expects the parser a twice; it compares nothing.
 
 using namespace runir::kr::features::parser::rules;
 
@@ -34,6 +36,8 @@ constexpr auto query_def =
     | rule<ast::QueryEmpty>(QueryEmptyTag::keyword, constructor(QueryEmptyTag::keyword, columns));
 
 BOOST_SPIRIT_DEFINE(query)
+
+// NOLINTEND(misc-redundant-expression)
 
 }  // namespace runir::kr::relational::expression::parser::rules
 

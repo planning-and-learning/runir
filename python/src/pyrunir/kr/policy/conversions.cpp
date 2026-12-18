@@ -1,10 +1,12 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-// The conversions from Python of the builders of the policy language's programs and of its execution control's records (conversions.hpp), with what their builders
-// hold complete (the program executors' bindings bind them).
+// The conversions from Python of the builders of the policy language's programs and of its execution control's records (conversions.hpp), with what their
+// builders hold complete (the program executors' bindings bind them).
 
 #include "pyrunir/kr/policy/conversions.hpp"
+
+#include "runir/kr/policy/semantics/successor_expander_impl.hpp"
 
 #include <functional>
 #include <nanobind/stl/chrono.h>
@@ -17,16 +19,15 @@
 #include <nanobind/stl/variant.h>
 #include <nanobind/stl/vector.h>
 #include <optional>
-#include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
-#include <runir/kr/features/semantics/value_repository.hpp>
 #include <runir/kr/features/declarations.hpp>
 #include <runir/kr/features/semantics/evaluation.hpp>
-#include "runir/kr/policy/semantics/successor_expander_impl.hpp"
+#include <runir/kr/features/semantics/value_repository.hpp>
 #include <runir/kr/policy/semantics/evaluation_environment.hpp>
-#include <runir/kr/policy/syntax/formatter.hpp>
 #include <runir/kr/policy/semantics/program_executor.hpp>
+#include <runir/kr/policy/syntax/formatter.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
+#include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/task_context.hpp>
 #include <string>
 #include <tyr/planning/declarations.hpp>

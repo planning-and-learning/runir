@@ -36,7 +36,6 @@ using ExpressionTypes = AtomTypes;
 /// The records atoms features refer to besides themselves, in the hub: none (their atoms are the atoms repository's).
 using RecordTypes = boost::mp11::mp_list<>;
 
-
 template<OutputCategory Category>
 using ConcreteFeatureView = urd::index_view<ConcreteFeature<Category>, runir::kr::atoms::Repository>;
 }  // namespace runir::kr::atoms::outputs

@@ -25,10 +25,7 @@ namespace runir::kr::measures::inputs
 {
 
 inline void prepare_for_insert(const Repository& repository, urd::data<Input>& data)
-{
-    data.is_static =
-        repository.features().view(urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>(data.feature.value)).is_static();
-}
+{ data.is_static = repository.features().view(urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>(data.feature.value)).is_static(); }
 
 }  // namespace runir::kr::measures::inputs
 

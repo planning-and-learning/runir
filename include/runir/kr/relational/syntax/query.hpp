@@ -9,20 +9,20 @@
 #include <algorithm>
 #include <concepts>
 #include <cstddef>
+#include <fmt/base.h>
 #include <initializer_list>
 #include <memory>
 #include <optional>
 #include <ranges>
 #include <span>
+#include <string>
 #include <urd/config.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
 #include <variant>
 #include <vector>
-#include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
-#include <string>
 
 namespace runir::kr::relational
 {

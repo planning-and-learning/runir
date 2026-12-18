@@ -4,12 +4,11 @@
 // The formatters of every type the records' fields hold, as dl/syntax/formatter.cpp sees them: the writers below write each
 // field as the library's other sources would.
 #include "runir/kr/description_logic/declarations_instantiations.hpp"
-#include "runir/kr/description_logic/syntax/formatter.hpp"
-#include "runir/kr/description_logic/syntax/record_view.hpp"
-#include "runir/kr/description_logic/syntax/repository.hpp"
 #include "runir/kr/description_logic/inputs/syntax/input_view.hpp"
 #include "runir/kr/description_logic/semantics/constructor_view.hpp"
 #include "runir/kr/description_logic/syntax/formatter.hpp"
+#include "runir/kr/description_logic/syntax/record_view.hpp"
+#include "runir/kr/description_logic/syntax/repository.hpp"
 
 #include <boost/mp11.hpp>
 #include <concepts>

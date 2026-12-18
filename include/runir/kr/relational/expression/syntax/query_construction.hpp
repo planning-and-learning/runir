@@ -97,7 +97,9 @@ bool infer_is_static(urd::index_view<Query<QuerySelectValueTag>, C> query)
 
 template<typename C>
 bool infer_is_static(urd::index_view<Query<QueryGenericJoinTag>, C> query)
-{ return std::ranges::all_of(query.args(), [](auto child) { return child.is_static(); }); }
+{
+    return std::ranges::all_of(query.args(), [](auto child) { return child.is_static(); });
+}
 
 template<typename C>
 bool infer_is_static(urd::index_view<Query<QueryEmptyTag>, C>)
@@ -162,16 +164,16 @@ void prepare_for_insert(const Repository& repository, urd::data<Query<Tag>>& dat
     {
         data.columns = get_query_columns(data.operand, repository);
         data.plan = runir::kr::relational::make_select_equal_plan(schema_of(urd::resolve(data.operand, repository)),
-                                                                urd::index<ygg::Column>(data.left_column.value),
-                                                                urd::index<ygg::Column>(data.right_column.value));
+                                                                  urd::index<ygg::Column>(data.left_column.value),
+                                                                  urd::index<ygg::Column>(data.right_column.value));
     }
     else if constexpr (std::same_as<Tag, QuerySelectValueTag>)
     {
         data.columns = get_query_columns(data.operand, repository);
         data.plan = runir::kr::relational::make_select_value_plan(schema_of(urd::resolve(data.operand, repository)),
-                                                                urd::index<ygg::Column>(data.column.value),
-                                                                ygg::type_id<urd::index<tyr::formalism::Object>>,
-                                                                ygg::encode_value(data.object));
+                                                                  urd::index<ygg::Column>(data.column.value),
+                                                                  ygg::type_id<urd::index<tyr::formalism::Object>>,
+                                                                  ygg::encode_value(data.object));
     }
     else
     {

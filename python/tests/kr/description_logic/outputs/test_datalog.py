@@ -15,7 +15,8 @@ MODULE = """
   (:features
     (:relation (:symbol held-set) (:head held))
     (:numerical (:symbol holding) (:expression (n_count (:relation held-set))))
-    (:numerical (:symbol todo) (:expression (n_sub (n_count (q_input (b r) (q_atomic_goal "at" true))) (:numerical done))))
+    (:numerical (:symbol todo) (:expression
+      (n_sub (n_count (q_input (b r) (q_atomic_goal "at" true))) (:numerical done))))
     (:relation (:symbol placed-set) (:head placed))
     (:numerical (:symbol done) (:expression (n_count (:relation placed-set)))))
   (:rules))

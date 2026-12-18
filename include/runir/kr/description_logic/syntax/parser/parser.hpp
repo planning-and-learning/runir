@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_DESCRIPTION_LOGIC_SYNTAX_PARSER_PARSER_HPP_
 #define RUNIR_KR_DESCRIPTION_LOGIC_SYNTAX_PARSER_PARSER_HPP_
 
-#include "runir/kr/features/syntax/parser/parser.hpp"
 #include "runir/kr/description_logic/syntax/ast/ast.hpp"
+#include "runir/kr/features/syntax/parser/parser.hpp"
 
 /// The rules of description logics, defined and instantiated in parser_instantiations.cpp: concepts and roles, whose
 /// operands are relation expressions (src/kr/features/syntax/parser/parsers.hpp).

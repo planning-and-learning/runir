@@ -20,6 +20,7 @@ from pyrunir._pyrunir.kr import (
 from pyrunir.kr import (
     arithmetic as arithmetic,
     atoms as atoms,
+    classifier as classifier,
     datalog as datalog,
     description_logic as description_logic,
     features as features,
@@ -28,5 +29,4 @@ from pyrunir.kr import (
     policy as policy,
     propositional as propositional,
     relational as relational,
-    classifier as classifier,
 )

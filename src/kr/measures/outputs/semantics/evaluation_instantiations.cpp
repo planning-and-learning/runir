@@ -6,7 +6,31 @@
 
 #include "runir/kr/measures/outputs/semantics/evaluation.hpp"
 
-template runir::kr::features::Read<runir::kr::features::BooleanTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::measures::outputs::Units, runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>(runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>, runir::kr::features::UnitContext<runir::kr::measures::outputs::Units, tyr::GroundTag>&);
-template runir::kr::features::Read<runir::kr::features::NumericalTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::NumericalTag, runir::kr::measures::outputs::Units, runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>>(runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>, runir::kr::features::UnitContext<runir::kr::measures::outputs::Units, tyr::GroundTag>&);
-template runir::kr::features::Read<runir::kr::features::BooleanTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::measures::outputs::Units, runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>(runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>, runir::kr::features::UnitContext<runir::kr::measures::outputs::Units, tyr::LiftedTag>&);
-template runir::kr::features::Read<runir::kr::features::NumericalTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::NumericalTag, runir::kr::measures::outputs::Units, runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>>(runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>, runir::kr::features::UnitContext<runir::kr::measures::outputs::Units, tyr::LiftedTag>&);
+template runir::kr::features::Read<runir::kr::features::BooleanTag>
+runir::kr::features::read_feature<tyr::GroundTag,
+                                  runir::kr::features::BooleanTag,
+                                  runir::kr::measures::outputs::Units,
+                                  runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>(
+    runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>,
+    runir::kr::features::UnitContext<runir::kr::measures::outputs::Units, tyr::GroundTag>&);
+template runir::kr::features::Read<runir::kr::features::NumericalTag>
+runir::kr::features::read_feature<tyr::GroundTag,
+                                  runir::kr::features::NumericalTag,
+                                  runir::kr::measures::outputs::Units,
+                                  runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>>(
+    runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>,
+    runir::kr::features::UnitContext<runir::kr::measures::outputs::Units, tyr::GroundTag>&);
+template runir::kr::features::Read<runir::kr::features::BooleanTag>
+runir::kr::features::read_feature<tyr::LiftedTag,
+                                  runir::kr::features::BooleanTag,
+                                  runir::kr::measures::outputs::Units,
+                                  runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>(
+    runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>,
+    runir::kr::features::UnitContext<runir::kr::measures::outputs::Units, tyr::LiftedTag>&);
+template runir::kr::features::Read<runir::kr::features::NumericalTag>
+runir::kr::features::read_feature<tyr::LiftedTag,
+                                  runir::kr::features::NumericalTag,
+                                  runir::kr::measures::outputs::Units,
+                                  runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>>(
+    runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>,
+    runir::kr::features::UnitContext<runir::kr::measures::outputs::Units, tyr::LiftedTag>&);

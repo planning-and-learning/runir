@@ -4,23 +4,23 @@
 #ifndef RUNIR_KR_POLICY_SYNTAX_MODULE_VIEW_HPP_
 #define RUNIR_KR_POLICY_SYNTAX_MODULE_VIEW_HPP_
 
+#include "runir/kr/features/declarations.hpp"
 #include "runir/kr/indexicals/syntax/argument_view.hpp"
 #include "runir/kr/indexicals/syntax/register_view.hpp"
-#include "runir/kr/features/declarations.hpp"
 #include "runir/kr/policy/declarations.hpp"
-#include "runir/kr/policy/syntax/module_data.hpp"
-#include "runir/kr/policy/syntax/reset_pair_view.hpp"
 #include "runir/kr/policy/syntax/memory_state_view.hpp"
+#include "runir/kr/policy/syntax/module_data.hpp"
 #include "runir/kr/policy/syntax/module_symbol_view.hpp"
+#include "runir/kr/policy/syntax/reset_pair_view.hpp"
 #include "runir/kr/policy/syntax/rule_variant_view.hpp"
 
 #include <concepts>
 #include <cstddef>
+#include <fmt/base.h>
 #include <string_view>
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/formalism/declarations.hpp>
-#include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::policy

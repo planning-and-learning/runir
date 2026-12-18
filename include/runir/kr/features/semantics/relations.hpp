@@ -37,7 +37,7 @@ inline urd::Store<urd::sequence<ygg::ColumnLayout>> relation_columns(std::size_t
 
 /// The rows `fill` writes into a relation of `arity` columns, interned: a relation call argument's or a history's value.
 template<typename Fill>
-RelationIdentifier intern_relation(ValueRepository& repository, ValueBuilder& builder, std::size_t arity, Fill&& fill)
+RelationIdentifier intern_relation(ValueRepository& repository, ValueBuilder& builder, std::size_t arity, Fill fill)
 {
     auto rows = builder.scratch_relations().draw(relation_columns(arity));
     fill(*rows);

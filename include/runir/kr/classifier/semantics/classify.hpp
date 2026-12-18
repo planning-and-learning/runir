@@ -4,10 +4,10 @@
 #ifndef RUNIR_KR_CLASSIFIER_SEMANTICS_CLASSIFY_HPP_
 #define RUNIR_KR_CLASSIFIER_SEMANTICS_CLASSIFY_HPP_
 
-#include "runir/kr/features/semantics/context.hpp"
-#include "runir/kr/features/semantics/evaluation.hpp"
 #include "runir/kr/classifier/syntax/classifier_view.hpp"
 #include "runir/kr/classifier/syntax/repository.hpp"
+#include "runir/kr/features/semantics/context.hpp"
+#include "runir/kr/features/semantics/evaluation.hpp"
 
 #include <tyr/planning/declarations.hpp>
 #include <urd/elements/flat_containers.hpp>

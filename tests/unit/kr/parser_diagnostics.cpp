@@ -6,17 +6,16 @@
 #include <boost/variant/get.hpp>
 #include <gtest/gtest.h>
 #include <optional>
-#include <runir/kr/features/syntax/parser/parser.hpp>
+#include <runir/kr/classifier/syntax/ast/ast.hpp>
+#include <runir/kr/classifier/syntax/parser.hpp>
+#include <runir/kr/classifier/syntax/parser/parser.hpp>
 #include <runir/kr/domain_context.hpp>
 #include <runir/kr/errors.hpp>
+#include <runir/kr/features/syntax/parser/parser.hpp>
 #include <runir/kr/policy/syntax/ast/ast.hpp>
 #include <runir/kr/policy/syntax/parser.hpp>
 #include <runir/kr/policy/syntax/parser/parser.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
-#include <runir/kr/classifier/syntax/ast/ast.hpp>
-#include <runir/kr/classifier/syntax/parser.hpp>
-#include <runir/kr/classifier/syntax/parser/parser.hpp>
-
 #include <string>
 #include <tuple>
 #include <typeinfo>
@@ -139,7 +138,6 @@ void check_description_logic_expression_diagnostics()
     EXPECT_NO_THROW(parse("(q_atomic_state ; outside quote\n \"room\")"));
 
     EXPECT_NO_THROW((kr::features::parser::parse_ast<kr::features::RelationTag>("(r_transitive_closure (q_atomic_state \"at\"))")));
-
 }
 
 }  // namespace
@@ -221,33 +219,18 @@ TEST(RunirTests, ParserDiagnosticsKeepUnrecognizedSectionsAtTheirParent)
 {
     const auto parse_module = [](const std::string& source) { return kr::policy::parser::parse_module_ast(source); };
     const auto module_ = std::string("(:module (:unknown))");
-    expect_diagnostic(parse_module,
-                      module_,
-                      "module",
-                      module_.find("(:unknown"),
-                      0,
-                      ":symbol");
+    expect_diagnostic(parse_module, module_, "module", module_.find("(:unknown"), 0, ":symbol");
     const auto classifier = std::string("(:classifier (:unknown))");
     expect_diagnostic(kr::classifier::parser::parse_classifier_ast, classifier, "classifier", classifier.find("(:unknown"), 0, ":symbol");
 
     const auto features = std::string("(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) (:features ");
     const auto unopened = features + "(:boolean (:symbol b) (:unknown))))";
-    expect_diagnostic(parse_module,
-                      unopened,
-                      "boolean feature",
-                      unopened.find("(:unknown"),
-                      unopened.find("(:boolean"),
-                      ":expression");
+    expect_diagnostic(parse_module, unopened, "boolean feature", unopened.find("(:unknown"), unopened.find("(:boolean"), ":expression");
     const auto entered = features + "(:boolean (:symbol))))";
     const auto entered_symbol = entered.find("(:symbol", features.size());
     expect_diagnostic(parse_module, entered, ":symbol", entered.find(')', entered_symbol), entered_symbol, "identifier");
     const auto keyword_prefix = features + "(:boolean (:symbolic b))))";
-    expect_diagnostic(parse_module,
-                      keyword_prefix,
-                      "boolean feature",
-                      keyword_prefix.find("(:symbolic"),
-                      keyword_prefix.find("(:boolean"),
-                      ":symbol");
+    expect_diagnostic(parse_module, keyword_prefix, "boolean feature", keyword_prefix.find("(:symbolic"), keyword_prefix.find("(:boolean"), ":symbol");
 }
 
 TEST(RunirTests, ParserDiagnosticsNameRequiredModuleListsAndDelimiters)

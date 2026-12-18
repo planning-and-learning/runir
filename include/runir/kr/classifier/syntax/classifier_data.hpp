@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_CLASSIFIER_SYNTAX_CLASSIFIER_DATA_HPP_
 #define RUNIR_KR_CLASSIFIER_SYNTAX_CLASSIFIER_DATA_HPP_
 
-#include "runir/kr/features/declarations.hpp"
 #include "runir/kr/classifier/declarations.hpp"
+#include "runir/kr/features/declarations.hpp"
 
 #include <cista/containers/string.h>
 #include <cista/containers/variant.h>

@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_POLICY_SEMANTICS_CONTROL_REPOSITORY_HPP_
 #define RUNIR_KR_POLICY_SEMANTICS_CONTROL_REPOSITORY_HPP_
 
-#include "runir/kr/description_logic/syntax/repository.hpp"
 #include "runir/kr/description_logic/semantics/declarations.hpp"
+#include "runir/kr/description_logic/syntax/repository.hpp"
 #include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/policy/declarations.hpp"
 #include "runir/kr/policy/semantics/execution_declarations.hpp"

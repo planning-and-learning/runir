@@ -4,21 +4,21 @@
 #ifndef RUNIR_KR_DESCRIPTION_LOGIC_SYNTAX_REPOSITORY_HPP_
 #define RUNIR_KR_DESCRIPTION_LOGIC_SYNTAX_REPOSITORY_HPP_
 
+#include "runir/kr/description_logic/declarations.hpp"
+#include "runir/kr/description_logic/inputs/syntax/input_builder.hpp"
+#include "runir/kr/description_logic/inputs/syntax/input_view.hpp"
 #include "runir/kr/description_logic/outputs/declarations.hpp"
 #include "runir/kr/description_logic/outputs/syntax/feature_builder.hpp"
 #include "runir/kr/description_logic/outputs/syntax/feature_data.hpp"
 #include "runir/kr/description_logic/outputs/syntax/feature_view.hpp"
-#include "runir/kr/features/declarations.hpp"
+#include "runir/kr/description_logic/semantics/constructor_view.hpp"
 #include "runir/kr/description_logic/syntax/canonicalization.hpp"
 #include "runir/kr/description_logic/syntax/concept_builder.hpp"
 #include "runir/kr/description_logic/syntax/construction.hpp"
 #include "runir/kr/description_logic/syntax/constructor_builder.hpp"
 #include "runir/kr/description_logic/syntax/datas.hpp"
-#include "runir/kr/description_logic/declarations.hpp"
-#include "runir/kr/description_logic/inputs/syntax/input_builder.hpp"
-#include "runir/kr/description_logic/inputs/syntax/input_view.hpp"
 #include "runir/kr/description_logic/syntax/role_builder.hpp"
-#include "runir/kr/description_logic/semantics/constructor_view.hpp"
+#include "runir/kr/features/declarations.hpp"
 
 #include <boost/mp11.hpp>
 #include <memory>
@@ -52,10 +52,9 @@ public:
     Repository(std::shared_ptr<const tyr::formalism::Repository> planning_repository, runir::kr::features::Repository& features) :
         Base(),
         NestsBase(std::move(planning_repository)),
-        m_features(&features), m_index(ygg::next_layer())
-    {
-        this->clear();
-    }
+        m_features(&features),
+        m_index(ygg::next_layer())
+    { this->clear(); }
 
     Repository(const Repository&) = delete;
     Repository& operator=(const Repository&) = delete;

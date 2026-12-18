@@ -7,8 +7,8 @@
 #include "runir/kr/arithmetic/inputs/syntax/input_view.hpp"
 #include "runir/kr/arithmetic/syntax/binary_operator_data.hpp"
 
-#include <urd/elements/view.hpp>
 #include <fmt/base.h>
+#include <urd/elements/view.hpp>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace urd
@@ -21,11 +21,14 @@ private:
     [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
 
 public:
+    auto operation() const noexcept { return self().template member<&urd::record_of<V>::operation>(); }
+
+    auto left_operand() const noexcept { return self().template member<&urd::record_of<V>::left_operand>(); }
+
+    auto right_operand() const noexcept { return self().template member<&urd::record_of<V>::right_operand>(); }
+
     /// Whether it is constant for a fixed task (stored: prepare_for_insert).
     [[nodiscard]] bool is_static() const noexcept { return self().template member<&urd::record_of<V>::is_static>(); }
-    auto operation() const noexcept { return self().template member<&urd::record_of<V>::operation>(); }
-    auto left_operand() const noexcept { return self().template member<&urd::record_of<V>::left_operand>(); }
-    auto right_operand() const noexcept { return self().template member<&urd::record_of<V>::right_operand>(); }
 };
 
 }  // namespace urd

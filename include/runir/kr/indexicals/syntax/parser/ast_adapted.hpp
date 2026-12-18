@@ -9,6 +9,6 @@
 #include <boost/fusion/include/adapt_struct.hpp>
 
 BOOST_FUSION_ADAPT_STRUCT(runir::kr::indexicals::ast::Register, reference)
-BOOST_FUSION_ADAPT_TPL_STRUCT((Category), (runir::kr::indexicals::ast::Argument)(Category), reference)
+BOOST_FUSION_ADAPT_TPL_STRUCT((Category), (runir::kr::indexicals::ast::Argument) (Category), reference)
 
 #endif

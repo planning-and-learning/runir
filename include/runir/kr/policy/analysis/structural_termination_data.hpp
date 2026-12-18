@@ -5,12 +5,13 @@
 #define RUNIR_KR_POLICY_ANALYSIS_STRUCTURAL_TERMINATION_DATA_HPP_
 
 #include "runir/datasets/graph_types.hpp"
-#include "runir/kr/policy/analysis/structural_termination_analysis.hpp"
 #include "runir/kr/policy/analysis/incomplete_structural_termination_data.hpp"
-#include "runir/kr/policy/syntax/repository.hpp"
+#include "runir/kr/policy/analysis/structural_termination_analysis.hpp"
 #include "runir/kr/policy/syntax/memory_state_view.hpp"
+#include "runir/kr/policy/syntax/repository.hpp"
 
 #include <cstdint>
+#include <fmt/base.h>
 #include <memory>
 #include <optional>
 #include <urd/elements/flat_containers.hpp>
@@ -18,7 +19,6 @@
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <vector>
-#include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::policy
@@ -59,6 +59,7 @@ struct ModulePolicyGraphVertexLabel : urd::compared_by_identity<ModulePolicyGrap
 using ModulePolicyGraph = urd::Store<urd::graph<VertexIndex, RuleVariantView, ModulePolicyGraphVertexLabel>, urd::frozen>;
 // The concepts it is bound and searched by (urd/graphs.hpp): a renamed member is a compile error, not a lost feature.
 static_assert(urd::incidence_graph<ModulePolicyGraph> && urd::edge_list_graph<ModulePolicyGraph>);
+
 struct ModuleSieveStructuralTerminationResult
 {
     std::shared_ptr<ModulePolicyGraph> counterexample;  ///< nullptr iff terminating.
@@ -73,9 +74,8 @@ struct ModuleSieveStructuralTerminationResult
 struct ModuleStructuralTerminationResult
 {
     StructuralTerminationStatus status = StructuralTerminationStatus::TERMINATING;
-    std::optional<runir::kr::policy::IncompleteStructuralTerminationResult>
-        incomplete_result;                                               ///< Populated iff incomplete preprocessing was enabled.
-    std::optional<ModuleSieveStructuralTerminationResult> sieve_result;  ///< Populated iff complete SIEVE was run.
+    std::optional<runir::kr::policy::IncompleteStructuralTerminationResult> incomplete_result;  ///< Populated iff incomplete preprocessing was enabled.
+    std::optional<ModuleSieveStructuralTerminationResult> sieve_result;                         ///< Populated iff complete SIEVE was run.
 
     [[nodiscard]] bool is_terminating() const noexcept { return status == StructuralTerminationStatus::TERMINATING; }
 };

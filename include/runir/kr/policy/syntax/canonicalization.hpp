@@ -4,14 +4,14 @@
 #ifndef RUNIR_KR_POLICY_SYNTAX_CANONICALIZATION_HPP_
 #define RUNIR_KR_POLICY_SYNTAX_CANONICALIZATION_HPP_
 
+#include "runir/kr/features/syntax/feature_data.hpp"
 #include "runir/kr/policy/syntax/condition_data.hpp"
 #include "runir/kr/policy/syntax/effect_data.hpp"
+#include "runir/kr/policy/syntax/memory_state_data.hpp"
 #include "runir/kr/policy/syntax/module_data.hpp"
+#include "runir/kr/policy/syntax/module_symbol_data.hpp"
 #include "runir/kr/policy/syntax/program_data.hpp"
 #include "runir/kr/policy/syntax/rule_data.hpp"
-#include "runir/kr/features/syntax/feature_data.hpp"
-#include "runir/kr/policy/syntax/memory_state_data.hpp"
-#include "runir/kr/policy/syntax/module_symbol_data.hpp"
 #include "runir/kr/policy/syntax/rule_variant_data.hpp"
 
 #include <algorithm>
@@ -24,8 +24,7 @@ template<RuleKind Kind>
 bool is_canonical(const urd::data<Rule<Kind>>& data) noexcept
 {
     if constexpr (std::same_as<Kind, CruleTag>)
-        return urd::is_canonical(data.conditions) && urd::is_canonical(data.effects) && urd::is_canonical(data.xconditions)
-               && urd::is_canonical(data.xeffects);
+        return urd::is_canonical(data.conditions) && urd::is_canonical(data.effects) && urd::is_canonical(data.xconditions) && urd::is_canonical(data.xeffects);
     else if constexpr (EffectRuleKind<Kind>)
         return urd::is_canonical(data.conditions) && urd::is_canonical(data.effects);
     else
@@ -34,9 +33,8 @@ bool is_canonical(const urd::data<Rule<Kind>>& data) noexcept
 
 inline bool is_canonical(const urd::data<Module>& data) noexcept
 {
-    return urd::is_canonical(data.relation_features) && urd::is_canonical(data.boolean_features)
-           && urd::is_canonical(data.numerical_features) && urd::is_canonical(data.memory_states)
-           && urd::is_canonical(data.reset_pairs);
+    return urd::is_canonical(data.relation_features) && urd::is_canonical(data.boolean_features) && urd::is_canonical(data.numerical_features)
+           && urd::is_canonical(data.memory_states) && urd::is_canonical(data.reset_pairs);
 }
 
 template<RuleKind Kind>

@@ -5,7 +5,6 @@
 
 #include "kr/features/syntax/ast_builder.hpp"
 #include "runir/kr/classifier/syntax/parser/parser.hpp"
-#include <yggdrasil/diagnostics/x3.hpp>
 #include "runir/kr/classifier/syntax/repository.hpp"
 
 #include <boost/spirit/home/x3/support/ast/variant.hpp>
@@ -18,6 +17,7 @@
 #include <urd/repr/maps/std_map.hpp>
 #include <urd/store.hpp>
 #include <utility>
+#include <yggdrasil/diagnostics/x3.hpp>
 
 namespace runir::kr::classifier
 {
@@ -63,8 +63,7 @@ ClassifierView parse_classifier(const std::string& description, tyr::formalism::
     data->symbol = ast.symbol.text;
     data->features.reserve(ast.features.size());
     data->clauses.reserve(ast.expression.clauses.size());
-    auto symbol_to_feature =
-        urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>>, urd::stable_refs> {};
+    auto symbol_to_feature = urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>>, urd::stable_refs> {};
     symbol_to_feature.reserve(ast.features.size());
 
     for (const auto& feature : ast.features)

@@ -4,13 +4,13 @@
 #ifndef RUNIR_SRC_KR_FEATURES_SYNTAX_AST_CONTEXT_HPP_
 #define RUNIR_SRC_KR_FEATURES_SYNTAX_AST_CONTEXT_HPP_
 
-#include "runir/kr/description_logic/declarations.hpp"
-#include "runir/kr/errors.hpp"
-#include "runir/kr/features/syntax/ast/ast.hpp"
 #include "runir/kr/arithmetic/syntax/repository.hpp"
 #include "runir/kr/atoms/syntax/repository.hpp"
 #include "runir/kr/datalog/syntax/repository.hpp"
+#include "runir/kr/description_logic/declarations.hpp"
 #include "runir/kr/description_logic/syntax/repository.hpp"
+#include "runir/kr/errors.hpp"
+#include "runir/kr/features/syntax/ast/ast.hpp"
 #include "runir/kr/features/syntax/repository.hpp"
 #include "runir/kr/indexicals/syntax/repository.hpp"
 #include "runir/kr/measures/syntax/repository.hpp"
@@ -31,9 +31,8 @@
 namespace runir::kr::features
 {
 
-using FeatureReference = std::variant<urd::index<Feature<RelationTag>>,
-                                      urd::index<Feature<runir::kr::features::BooleanTag>>,
-                                      urd::index<Feature<runir::kr::features::NumericalTag>>>;
+using FeatureReference = std::
+    variant<urd::index<Feature<RelationTag>>, urd::index<Feature<runir::kr::features::BooleanTag>>, urd::index<Feature<runir::kr::features::NumericalTag>>>;
 
 /// A declared register or argument: its name and its indexical feature.
 template<FeatureTag Category>
@@ -74,15 +73,17 @@ struct LanguageBuilders
 struct AstContext
 {
     tyr::formalism::DomainView domain;
+    // NOLINTBEGIN(cppcoreguidelines-avoid-const-or-ref-data-members): a parse's collaborators, made for one call, never stored.
     const ygg::diagnostics::DiagnosticContext& diagnostics;
     Repository& repository;
     const Names& names;
     LanguageBuilders& builders;
+    // NOLINTEND(cppcoreguidelines-avoid-const-or-ref-data-members)
 };
 
 /// A record of a language repository, built by `fill` (its builder's members) in `builder`'s scratch.
 template<typename Record, typename LanguageRepository, typename LanguageBuilder, typename Fill>
-urd::index_view<Record, LanguageRepository> intern_record(LanguageRepository& repository, LanguageBuilder& builder, Fill&& fill)
+urd::index_view<Record, LanguageRepository> intern_record(LanguageRepository& repository, LanguageBuilder& builder, Fill fill)
 {
     auto data = ygg::formalism::checkout<Record>(builder);
     fill(*data);

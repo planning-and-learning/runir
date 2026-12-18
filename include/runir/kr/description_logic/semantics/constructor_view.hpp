@@ -8,10 +8,10 @@
 #include "runir/kr/description_logic/syntax/record_view.hpp"
 
 #include <cstddef>
+#include <fmt/base.h>
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/formalism/declarations.hpp>
-#include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::description_logic::semantics
@@ -40,8 +40,8 @@ public:
     {
         // syntactic_complexity() where it is defined: a stored view's (index_view).
         if constexpr (urd::Indexed<V>)
-            return urd::Functions<
-                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
+            return urd::Functions<urd::function<"syntactic_complexity",
+                                                static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
         else
             return urd::Functions<> {};
     }

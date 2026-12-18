@@ -4,26 +4,25 @@
 #ifndef RUNIR_KR_DATALOG_SYNTAX_REPOSITORY_HPP_
 #define RUNIR_KR_DATALOG_SYNTAX_REPOSITORY_HPP_
 
+#include "runir/kr/datalog/inputs/syntax/input_builder.hpp"
+#include "runir/kr/datalog/inputs/syntax/input_view.hpp"
 #include "runir/kr/datalog/outputs/declarations.hpp"
 #include "runir/kr/datalog/outputs/syntax/feature_builder.hpp"
 #include "runir/kr/datalog/outputs/syntax/feature_data.hpp"
 #include "runir/kr/datalog/outputs/syntax/feature_view.hpp"
-#include "runir/kr/datalog/inputs/syntax/input_builder.hpp"
-#include "runir/kr/datalog/inputs/syntax/input_view.hpp"
-#include "runir/kr/datalog/syntax/relation_symbol_view.hpp"
-#include "runir/kr/datalog/syntax/atom_view.hpp"
 #include "runir/kr/datalog/syntax/aggregate_view.hpp"
-#include "runir/kr/datalog/syntax/rule_view.hpp"
+#include "runir/kr/datalog/syntax/atom_view.hpp"
 #include "runir/kr/datalog/syntax/program_view.hpp"
+#include "runir/kr/datalog/syntax/relation_symbol_view.hpp"
+#include "runir/kr/datalog/syntax/rule_view.hpp"
 #include "runir/kr/features/declarations.hpp"
-#include "yggdrasil/formalism/declarations.hpp"
-#include "yggdrasil/formalism/symbol_context.hpp"
-#include "yggdrasil/formalism/layer.hpp"
 #include "yggdrasil/formalism/builder.hpp"
+#include "yggdrasil/formalism/declarations.hpp"
 #include "yggdrasil/formalism/interning.hpp"
+#include "yggdrasil/formalism/layer.hpp"
+#include "yggdrasil/formalism/symbol_context.hpp"
 
 #include <boost/mp11.hpp>
-
 #include <cstddef>
 #include <stdexcept>
 #include <urd/config.hpp>
@@ -46,6 +45,7 @@ public:
     Repository() : Base(), m_index(ygg::next_layer()) { this->clear(); }
 
     explicit Repository(runir::kr::features::Repository& features) : Base(), m_features(&features), m_index(ygg::next_layer()) { this->clear(); }
+
     ~Repository() = default;
     Repository(const Repository&) = delete;
     Repository& operator=(const Repository&) = delete;

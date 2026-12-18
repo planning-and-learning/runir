@@ -8,8 +8,7 @@ from pytyr.formalism import PlanningDomain
 from pyyggdrasil.diagnostics import Diagnostic, format_diagnostic
 
 from pyrunir.kr import DuplicateDefinitionError, ParseError, SemanticError
-from pyrunir.kr.policy import Repository
-from pyrunir.kr.policy import parse_module
+from pyrunir.kr.policy import Repository, parse_module
 
 _HEAD = "(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) "
 
@@ -144,11 +143,8 @@ def test_missing_sections_have_complete_readable_messages(
 
 
 def test_semantic_error_retains_exact_identifier_span(gripper_planning_domain: PlanningDomain) -> None:
-    source = (
-        _HEAD + "(:features) (:rules "
-        "(:rule (:symbol same) (:expression (:source-memory s) (:target-memory s) (:control (:conditions)))) "
-        "(:rule (:symbol same) (:expression (:source-memory s) (:target-memory s) (:control (:conditions))))))"
-    )
+    rule = "(:rule (:symbol same) (:expression (:source-memory s) (:target-memory s) (:control (:conditions))))"
+    source = f"{_HEAD}(:features) (:rules {rule} {rule}))"
     repository = Repository(gripper_planning_domain)
     with pytest.raises(DuplicateDefinitionError, match="Duplicate rule definition: same") as raised:
         parse_module(source, gripper_planning_domain, repository)

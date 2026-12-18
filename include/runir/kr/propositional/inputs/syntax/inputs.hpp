@@ -15,7 +15,7 @@ namespace runir::kr::propositional::inputs
 
 /// Calls visit(input) with each input of a proposition.
 template<typename Expression, typename Visit>
-void for_each_input(Expression expression, Visit&& visit)
+void for_each_input(Expression expression, Visit visit)
 {
     using Record = urd::view_kind_t<Expression>;
     if constexpr (std::same_as<Record, runir::kr::propositional::inputs::Input>)

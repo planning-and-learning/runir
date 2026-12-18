@@ -12,6 +12,8 @@ namespace runir::kr::relational::expression
 {
 
 std::size_t syntactic_complexity(const QueryView<>& view)
-{ return std::visit([](auto child) { return syntactic_complexity(child); }, view.variant()); }
+{
+    return std::visit([](auto child) { return syntactic_complexity(child); }, view.variant());
+}
 
 }  // namespace runir::kr::relational::expression

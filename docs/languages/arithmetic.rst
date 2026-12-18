@@ -9,7 +9,8 @@ Syntax
 - Records: ``Constant``, ``BinaryOperator<ArithmeticOperatorKind>``, ``BinaryOperator<ComparisonOperatorKind>``.
 - Repository: ``runir::kr::arithmetic::Repository``.
 
-Parsed by ``runir::kr::arithmetic::parser``. ``a``, ``b`` are numerical features or expressions; values are natural numbers with ∞.
+Parsed by ``runir::kr::arithmetic::parser``. ``a``, ``b`` are numerical features or expressions; values are natural
+numbers with ∞.
 A comparison yields a Boolean, so it takes the ``b_`` prefix; with numerical operands it is an arithmetic record, with
 Boolean operands a propositional one (the parser chooses by the operands' category).
 
@@ -54,4 +55,5 @@ Inputs
 Outputs
 -------
 
-``runir::kr::arithmetic::outputs::ConcreteFeature<C>`` for ``C`` in ``Categories``: ``NumericalTag``, ``BooleanTag`` (a comparison).
+``runir::kr::arithmetic::outputs::ConcreteFeature<C>`` for ``C`` in ``Categories``: ``NumericalTag``, ``BooleanTag`` (a
+comparison).

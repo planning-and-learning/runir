@@ -23,12 +23,13 @@ struct builder<runir::kr::atoms::Atom<Tag>, C>
     urd::child<tyr::formalism::Predicate<runir::kr::atoms::TagFactKind<Tag>>, ::tyr::formalism::Repository> predicate;
     bool is_static {};
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"predicate", &builder::predicate>, urd::field<"is_static", &builder::is_static>> {}; }
+    static constexpr auto fields() noexcept
+    { return urd::Fields<urd::field<"predicate", &builder::predicate>, urd::field<"is_static", &builder::is_static>> {}; }
 };
 
 /// The builder of a goal atom: its predicate and polarity.
 template<typename Tag, typename C>
-    requires(!runir::kr::atoms::is_atomic_state_tag_v<Tag>)
+    requires runir::kr::atoms::is_atomic_goal_tag_v<Tag>
 struct builder<runir::kr::atoms::Atom<Tag>, C>
 {
     urd::key<runir::kr::atoms::Atom<Tag>> index;
@@ -38,7 +39,8 @@ struct builder<runir::kr::atoms::Atom<Tag>, C>
 
     static constexpr auto fields() noexcept
     {
-        return urd::Fields<urd::field<"predicate", &builder::predicate>, urd::field<"polarity", &builder::polarity>, urd::field<"is_static", &builder::is_static>> {};
+        return urd::
+            Fields<urd::field<"predicate", &builder::predicate>, urd::field<"polarity", &builder::polarity>, urd::field<"is_static", &builder::is_static>> {};
     }
 };
 

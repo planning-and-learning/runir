@@ -11,7 +11,8 @@ Syntax
 - Records: One record per constructor, of category ``ConceptTag`` (arity 1) or ``RoleTag`` (arity 2).
 - Repository: ``runir::kr::description_logic::Repository``.
 
-Parsed by ``runir::kr::description_logic::parser``. ``C``, ``D`` are concepts, ``R``, ``S`` roles, ``Δ`` the objects; ``R(a)`` is ``{b | (a, b) ∈ R}``.
+Parsed by ``runir::kr::description_logic::parser``. ``C``, ``D`` are concepts, ``R``, ``S`` roles, ``Δ`` the objects;
+``R(a)`` is ``{b | (a, b) ∈ R}``.
 
 .. list-table::
    :header-rows: 1
@@ -84,4 +85,5 @@ Inputs
 Outputs
 -------
 
-``runir::kr::description_logic::outputs::ConcreteFeature<C>`` for ``C`` in ``Categories``: ``RelationTag``: a concept (arity 1) or a role (arity 2).
+``runir::kr::description_logic::outputs::ConcreteFeature<C>`` for ``C`` in ``Categories``: ``RelationTag``: a concept
+(arity 1) or a role (arity 2).

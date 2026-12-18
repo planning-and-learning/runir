@@ -26,7 +26,8 @@ void PlainStratum::derive(CompiledProgram& program, Executor& executor, bool cou
     {
         const auto& rule = program.rules[r];
         auto& head = *program.tables[rule.head];
-        executor.run(program, rule,
+        executor.run(program,
+                     rule,
                      rule.plain,
                      reads(rule, Version::CURRENT),
                      [&](std::span<const ygg::uint_t> row)

@@ -67,9 +67,11 @@ struct Unit<RelationTag, Key>
 
     void compare()
     {
-        delta->clear();
-        runir::kr::relational::difference((*value)->view(), (*previous)->view(), *delta->added);
-        runir::kr::relational::difference((*previous)->view(), (*value)->view(), *delta->removed);
+        // NOLINTBEGIN(bugprone-unchecked-optional-access): value() is the check: draw made the value and the delta, keep the previous.
+        delta.value().clear();
+        runir::kr::relational::difference(value.value()->view(), previous.value()->view(), *delta.value().added);
+        runir::kr::relational::difference(previous.value()->view(), value.value()->view(), *delta.value().removed);
+        // NOLINTEND(bugprone-unchecked-optional-access)
     }
 
     /// A relation for initialize to write the value into: the one kept before where there is one, cleared.
@@ -83,7 +85,8 @@ struct Unit<RelationTag, Key>
         return **value;
     }
 
-    [[nodiscard]] Value<RelationTag> read() const { return (*value)->view(); }
+    // NOLINTNEXTLINE(bugprone-unchecked-optional-access): value() is the check: a unit is read after draw made its value.
+    [[nodiscard]] Value<RelationTag> read() const { return value.value()->view(); }
 };
 
 /// The units of a language, by key: per category of keys `Categories` (its outputs', or the categories its units are
@@ -195,7 +198,8 @@ template<FeatureTag Category, typename Key, typename Concrete>
 Change<Category> delta(const Unit<Category, Key>& unit, Concrete /*feature*/)
 {
     if constexpr (std::same_as<Category, RelationTag>)
-        return &*unit.delta;
+        // NOLINTNEXTLINE(bugprone-unchecked-optional-access): value() is the check: a relation unit's delta is drawn with its value.
+        return &unit.delta.value();
     else
         return unit.delta;
 }
@@ -214,7 +218,9 @@ Read<Category> read_key(Concrete feature, K unit_key, UnitContext<Units, Kind>& 
 /// Where a feature's key is one of several (DL: a concept's or a role's), through the one it holds.
 template<tyr::TaskKind Kind, FeatureTag Category, typename Units, typename Concrete, typename... Ks>
 Read<Category> read_key(Concrete feature, std::variant<Ks...> unit_key, UnitContext<Units, Kind>& context)
-{ return std::visit([&](auto held) { return read_key<Kind, Category>(feature, held, context); }, unit_key); }
+{
+    return std::visit([&](auto held) { return read_key<Kind, Category>(feature, held, context); }, unit_key);
+}
 
 /// A feature's read in a context: through its unit, key(feature).
 template<tyr::TaskKind Kind, FeatureTag Category, typename Units, typename Concrete>

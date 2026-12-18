@@ -28,7 +28,7 @@ using runir::kr::features::Names;
 
 /// Parses `description` as an expression of Category and builds it with `build`, its names those of `names`.
 template<runir::kr::features::FeatureTag Category, typename Build>
-auto parse(const std::string& description, tyr::formalism::DomainView domain, runir::kr::features::Repository& repository, const Names& names, Build&& build)
+auto parse(const std::string& description, tyr::formalism::DomainView domain, runir::kr::features::Repository& repository, const Names& names, Build build)
 {
     auto diagnostics = ygg::diagnostics::DiagnosticContext {};
     auto diagnostic_output = std::ostringstream {};
@@ -48,7 +48,8 @@ Names module_names(runir::kr::policy::ModuleView module, runir::kr::features::Re
     const auto add = [&]<runir::kr::features::FeatureTag FeatureTag>(runir::kr::features::Declarations<FeatureTag>& declarations, auto views)
     {
         for (const auto view : views)
-            declarations.push_back({ std::string(view.name()), runir::kr::indexicals::outputs::intern_feature<FeatureTag>(view.index(), repository, builders).index() });
+            declarations.push_back(
+                { std::string(view.name()), runir::kr::indexicals::outputs::intern_feature<FeatureTag>(view.index(), repository, builders).index() });
     };
     add(names.relation_arguments, module.arguments<runir::kr::features::RelationTag>());
     add(names.boolean_arguments, module.arguments<runir::kr::features::BooleanTag>());
@@ -60,8 +61,11 @@ Names module_names(runir::kr::policy::ModuleView module, runir::kr::features::Re
 /// The anonymous feature of Category over an expression in the scope of a module; a concept or a role is a relation
 /// feature of arity 1 or 2.
 template<runir::kr::features::FeatureTag Category>
-runir::kr::features::FeatureView<Category>
-parse_feature(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository, std::size_t arity = 0)
+runir::kr::features::FeatureView<Category> parse_feature(const std::string& description,
+                                                         tyr::formalism::DomainView domain,
+                                                         runir::kr::policy::ModuleView module,
+                                                         runir::kr::policy::Repository& repository,
+                                                         std::size_t arity = 0)
 {
     auto& features = repository.get<runir::kr::features::Repository>();
     return parse<Category>(description,
@@ -74,8 +78,8 @@ parse_feature(const std::string& description, tyr::formalism::DomainView domain,
                                if constexpr (std::same_as<Category, runir::kr::features::RelationTag>)
                                    if (const auto actual = runir::kr::features::arity(result); actual != arity)
                                        context.diagnostics.throw_at(node,
-                                                                    runir::kr::InvalidExpressionError("Expected a relation of arity " + std::to_string(arity) + ", not "
-                                                                                                      + std::to_string(actual) + "."));
+                                                                    runir::kr::InvalidExpressionError("Expected a relation of arity " + std::to_string(arity)
+                                                                                                      + ", not " + std::to_string(actual) + "."));
                                return result;
                            });
 }
@@ -98,20 +102,26 @@ ConstructorView<ConceptTag> parse_concept(const std::string& description, tyr::f
 ConstructorView<RoleTag> parse_role(const std::string& description, tyr::formalism::DomainView domain, runir::kr::features::Repository& repository)
 { return parse_constructor<RoleTag>(description, domain, repository); }
 
-runir::kr::features::FeatureView<runir::kr::features::RelationTag>
-parse_concept(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository)
+runir::kr::features::FeatureView<runir::kr::features::RelationTag> parse_concept(const std::string& description,
+                                                                                 tyr::formalism::DomainView domain,
+                                                                                 runir::kr::policy::ModuleView module,
+                                                                                 runir::kr::policy::Repository& repository)
 { return parse_feature<runir::kr::features::RelationTag>(description, domain, module, repository, 1); }
 
 runir::kr::features::FeatureView<runir::kr::features::RelationTag>
 parse_role(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository)
 { return parse_feature<runir::kr::features::RelationTag>(description, domain, module, repository, 2); }
 
-runir::kr::features::FeatureView<runir::kr::features::BooleanTag>
-parse_boolean(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository)
+runir::kr::features::FeatureView<runir::kr::features::BooleanTag> parse_boolean(const std::string& description,
+                                                                                tyr::formalism::DomainView domain,
+                                                                                runir::kr::policy::ModuleView module,
+                                                                                runir::kr::policy::Repository& repository)
 { return parse_feature<runir::kr::features::BooleanTag>(description, domain, module, repository); }
 
-runir::kr::features::FeatureView<runir::kr::features::NumericalTag>
-parse_numerical(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository)
+runir::kr::features::FeatureView<runir::kr::features::NumericalTag> parse_numerical(const std::string& description,
+                                                                                    tyr::formalism::DomainView domain,
+                                                                                    runir::kr::policy::ModuleView module,
+                                                                                    runir::kr::policy::Repository& repository)
 { return parse_feature<runir::kr::features::NumericalTag>(description, domain, module, repository); }
 
 }  // namespace runir::kr::description_logic::outputs

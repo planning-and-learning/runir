@@ -35,7 +35,7 @@ using Change = typename ChangeOf<Category>::type;
 /// Calls `f(values, added)` with each tuple that a set of object tuples gained (`added`) or lost, its objects' values
 /// (a range of ygg::Value) in order: the removed tuples first.
 template<typename F>
-void for_each_tuple_change(const Change<RelationTag>& change, F&& f)
+void for_each_tuple_change(const Change<RelationTag>& change, F f)
 {
     const auto [added, removed] = change->change();
     for (const auto row : removed.rows())

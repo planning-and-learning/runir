@@ -20,7 +20,9 @@ namespace runir::kr::features
 /// interned before it).
 template<FeatureTag Category>
 void prepare_for_insert(const Repository& repository, urd::data<Feature<Category>>& data)
-{ data.is_static = std::visit([&](auto index) { return is_static(repository.view(index)); }, data.variant); }
+{
+    data.is_static = std::visit([&](auto index) { return is_static(repository.view(index)); }, data.variant);
+}
 
 }  // namespace runir::kr::features
 

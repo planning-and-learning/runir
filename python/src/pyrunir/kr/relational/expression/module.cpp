@@ -9,7 +9,6 @@
 #include <nanobind/stl/variant.h>
 #include <nanobind/stl/vector.h>
 #include <runir/kr/relational/expression/syntax/query_view.hpp>
-#include <runir/kr/relational/expression/syntax/query_view.hpp>
 #include <runir/kr/relational/expression/syntax/repository.hpp>
 #include <runir/kr/relational/expression/syntax/syntactic_complexity.hpp>
 #include <urd/python/bindings.hpp>

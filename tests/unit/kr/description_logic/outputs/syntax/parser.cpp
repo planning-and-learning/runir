@@ -9,19 +9,19 @@
 #include <functional>
 #include <gtest/gtest.h>
 #include <optional>
-#include <runir/kr/relational/syntax/repository.hpp>
-#include <runir/kr/features/syntax/parser/parser.hpp>
-#include <runir/kr/description_logic/syntax/repository.hpp>
-#include <runir/kr/features/semantics/value_repository.hpp>
 #include <runir/kr/description_logic/inputs/syntax/input_view.hpp>
+#include <runir/kr/description_logic/outputs/syntax/parser.hpp>
 #include <runir/kr/description_logic/semantics/constructor_view.hpp>
 #include <runir/kr/description_logic/syntax/formatter.hpp>
+#include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/errors.hpp>
-#include <runir/kr/description_logic/outputs/syntax/parser.hpp>
-#include <runir/kr/policy/syntax/parser.hpp>
+#include <runir/kr/features/semantics/value_repository.hpp>
+#include <runir/kr/features/syntax/parser/parser.hpp>
 #include <runir/kr/policy/syntax/formatter.hpp>
+#include <runir/kr/policy/syntax/parser.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
 #include <runir/kr/policy/syntax/syntactic_complexity.hpp>
+#include <runir/kr/relational/syntax/repository.hpp>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -160,10 +160,10 @@ TEST(RunirTests, PolicyBacktrackRulesRejectInvalidTargetsAndConditions)
     const auto parse = [&](const std::string& expression)
     {
         return kr::policy::parse_module("(:module (:symbol pruning) (:arguments) (:registers) (:entry start) (:memory start done) (:features) "
-                                             "(:rules (:rule (:symbol reject) (:expression (:source-memory start) "
-                                                 + expression + "))))",
-                                             domain,
-                                             *repository);
+                                        "(:rules (:rule (:symbol reject) (:expression (:source-memory start) "
+                                            + expression + "))))",
+                                        domain,
+                                        *repository);
     };
     expect_error_containing([&] { parse("(:target-memory done) (:backtrack (:conditions))"); }, "Backtrack rules must not declare a target");
     expect_error_containing([&] { parse("(:control (:conditions))"); }, "Transition rules require a target");
@@ -184,7 +184,8 @@ TEST(RunirTests, RelationalExpressionsRoundTripInModules)
                                                 *policy_repository);
     // A query is read in a module's (or a classifier's) features, as a relational feature: here as a DL operand, the
     // projection to X of its join with (q_input (X) (c_top)).
-    const auto in_module = [&](const std::string& expression) { return kr::description_logic::outputs::parse_concept(expression, domain, scope, *policy_repository); };
+    const auto in_module = [&](const std::string& expression)
+    { return kr::description_logic::outputs::parse_concept(expression, domain, scope, *policy_repository); };
     const auto projected = [](const std::string& query) { return "(q_project (X) (q_join " + query + " (q_input (X) (c_top))))"; };
     const urd::Store<urd::sequence<std::string>> queries { R"((q_project () (q_input (X Y) (q_atomic_state "at"))))",
                                                            R"((q_input (X Y) (q_atomic_goal "at" false)))",
@@ -204,12 +205,13 @@ TEST(RunirTests, RelationalExpressionsRoundTripInModules)
     const auto formatted = fmt::format("{}", kr::policy::parse_module(module_text, domain, *policy_repository));
     EXPECT_EQ(fmt::format("{}", kr::policy::parse_module(formatted, domain, *policy_repository)), formatted);
 
-
     EXPECT_THROW(in_module(projected("(q_input (X X) (q_atomic_state \"at\"))")), kr::InvalidExpressionError);
     EXPECT_THROW(in_module(projected("(q_project (missing) (q_input (X) (c_top)))")), kr::InvalidExpressionError);
-    for (const auto& parse : { std::function<void()>([&] { in_module("(q_project (missing) (q_input (X) (c_top)))"); }),
-                               std::function<void()>([&] { kr::description_logic::outputs::parse_role("(q_project (X missing) (q_input (X Y) (r_universal)))", domain, scope, *policy_repository); }),
-                               std::function<void()>([&] { in_module(projected("(q_select_equal X missing (q_input (X) (c_top)))")); }) })
+    for (const auto& parse :
+         { std::function<void()>([&] { in_module("(q_project (missing) (q_input (X) (c_top)))"); }),
+           std::function<void()>(
+               [&] { kr::description_logic::outputs::parse_role("(q_project (X missing) (q_input (X Y) (r_universal)))", domain, scope, *policy_repository); }),
+           std::function<void()>([&] { in_module(projected("(q_select_equal X missing (q_input (X) (c_top)))")); }) })
     {
         try
         {
@@ -226,7 +228,8 @@ TEST(RunirTests, RelationalExpressionsRoundTripInModules)
     for (const auto& [expression, message] : urd::Store<urd::sequence<std::pair<std::string, std::string>>> {
              { R"((q_generic_join (X) (X Y) (q_input (X Y) (q_atomic_state "at")) (q_input (X) (c_top))))", "variable order is missing column `Y`" },
              { R"((q_generic_join (X Y Y) (X Y) (q_input (X Y) (q_atomic_state "at")) (q_input (X) (c_top))))", "variable order lists column `Y` twice" },
-             { R"((q_generic_join (X Y) (X Z) (q_input (X Y) (q_atomic_state "at")) (q_input (X) (c_top))))", "output order lists column `Z`, which no input has" } })
+             { R"((q_generic_join (X Y) (X Z) (q_input (X Y) (q_atomic_state "at")) (q_input (X) (c_top))))",
+               "output order lists column `Z`, which no input has" } })
     {
         try
         {
@@ -238,10 +241,8 @@ TEST(RunirTests, RelationalExpressionsRoundTripInModules)
             EXPECT_NE(error.message().find(message), std::string::npos) << error.what();
         }
     }
-    EXPECT_THROW(in_module(projected(R"((q_generic_join (X Y) (X Y) (q_input (X Y) (q_atomic_state "at"))))")),
-                 ygg::diagnostics::ParseError);
-    EXPECT_THROW(in_module(projected("(q_select_value X \"missing\" (q_input (X) (c_top)))")),
-                 kr::UndefinedSymbolError);
+    EXPECT_THROW(in_module(projected(R"((q_generic_join (X Y) (X Y) (q_input (X Y) (q_atomic_state "at"))))")), ygg::diagnostics::ParseError);
+    EXPECT_THROW(in_module(projected("(q_select_value X \"missing\" (q_input (X) (c_top)))")), kr::UndefinedSymbolError);
 }
 
 TEST(RunirTests, PolicyQueryFeatureActionRuleRoundTrip)
@@ -317,11 +318,11 @@ TEST(RunirTests, PolicyQueryActionRuleRejectsInvalidReferencesAndArity)
     const auto parse = [&](const std::string& action, const std::string& query, const std::string& features)
     {
         return kr::policy::parse_module("(:module (:symbol test) (:arguments) (:registers) (:entry start) (:memory start done) (:features " + features
-                                                 + ") (:rules (:rule (:symbol step) (:expression (:source-memory start) (:target-memory done) "
-                                                   "(:action (:conditions) (:action \""
-                                                 + action + "\") (:relation " + query + ") (:effects))))))",
-                                             domain,
-                                             *repository);
+                                            + ") (:rules (:rule (:symbol step) (:expression (:source-memory start) (:target-memory done) "
+                                              "(:action (:conditions) (:action \""
+                                            + action + "\") (:relation " + query + ") (:effects))))))",
+                                        domain,
+                                        *repository);
     };
     const auto binary = std::string(R"((:relation (:symbol Q) (:expression (q_input (X Y) (r_universal)))))");
     try
@@ -362,13 +363,13 @@ TEST(RunirTests, PolicyQueryActionRuleUsesNormalizedActionArity)
     const auto parse = [&](const std::string& query)
     {
         return kr::policy::parse_module("(:module (:symbol witness) (:arguments) (:registers) (:entry start) (:memory start done) "
-                                             "(:features (:relation (:symbol Q) (:expression "
-                                                 + query
-                                                 + "))) "
-                                                   "(:rules (:rule (:symbol mark) (:expression (:source-memory start) (:target-memory done) "
-                                                   "(:action (:conditions) (:action \"mark\") (:relation Q) (:effects))))))",
-                                             domain,
-                                             *repository);
+                                        "(:features (:relation (:symbol Q) (:expression "
+                                            + query
+                                            + "))) "
+                                              "(:rules (:rule (:symbol mark) (:expression (:source-memory start) (:target-memory done) "
+                                              "(:action (:conditions) (:action \"mark\") (:relation Q) (:effects))))))",
+                                        domain,
+                                        *repository);
     };
     EXPECT_NO_THROW(parse("(q_input (X W) (q_atomic_state \"edge\"))"));
     EXPECT_THROW(parse("(q_input (X) (c_top))"), kr::ArityMismatchError);

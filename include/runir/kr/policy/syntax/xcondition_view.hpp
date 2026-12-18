@@ -6,6 +6,7 @@
 
 #include "runir/kr/features/syntax/feature_view.hpp"
 #include "runir/kr/policy/syntax/xcondition_data.hpp"
+
 #include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 

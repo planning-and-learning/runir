@@ -16,8 +16,10 @@
 #include <yggdrasil/core/config.hpp>
 #include <yggdrasil/formalism/canonicalization.hpp>
 #include <yggdrasil/formalism/free_relations.hpp>
+#include <yggdrasil/formalism/relation_builder.hpp>
 #include <yggdrasil/formalism/relation_view.hpp>
 #include <yggdrasil/formalism/relation_view_concepts.hpp>
+#include <yggdrasil/formalism/repository.hpp>
 
 namespace runir::kr::features
 {
@@ -52,7 +54,7 @@ using Value = typename ValueOf<Category>::type;
 /// Calls `f(values)` with each tuple of a set of object tuples (its objects' values, a range of ygg::Value, in order)
 /// until `f` returns false; whether every call returned true.
 template<typename F>
-bool for_each_tuple(const Value<RelationTag>& value, F&& f)
+bool for_each_tuple(const Value<RelationTag>& value, F f)
 {
     return std::visit(
         [&](const auto& form) -> bool
@@ -67,7 +69,9 @@ bool for_each_tuple(const Value<RelationTag>& value, F&& f)
 
 /// Whether a set of object tuples has no tuple.
 inline bool empty(const Value<RelationTag>& value)
-{ return for_each_tuple(value, [](const auto&) { return false; }); }
+{
+    return for_each_tuple(value, [](const auto&) { return false; });
+}
 
 /// The least value in column `column` of a set of tuples, the largest uint_t (infinity) if it has no tuple.
 inline ygg::uint_t least_value(const Value<RelationTag>& value, std::size_t column)
@@ -86,7 +90,9 @@ inline ygg::uint_t least_value(const Value<RelationTag>& value, std::size_t colu
 /// none).
 template<typename Values>
 bool contains_tuple(const Value<RelationTag>& value, const Values& values)
-{ return std::visit([&](const auto& form) { return form.contains(values); }, value); }
+{
+    return std::visit([&](const auto& form) { return form.contains(values); }, value);
+}
 
 }  // namespace runir::kr::features
 

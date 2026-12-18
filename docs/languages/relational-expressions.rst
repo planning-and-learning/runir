@@ -50,4 +50,5 @@ a number is a nullary or unary relation.
 Outputs
 -------
 
-``runir::kr::relational::outputs::ConcreteFeature<C>`` for ``C`` in ``Categories``: ``RelationTag`` (a query, of its arity).
+``runir::kr::relational::outputs::ConcreteFeature<C>`` for ``C`` in ``Categories``: ``RelationTag`` (a query, of its
+arity).

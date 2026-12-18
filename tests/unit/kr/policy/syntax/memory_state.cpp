@@ -4,9 +4,9 @@
 #include "runir/kr/policy/declarations.hpp"
 
 #include <concepts>
-#include <runir/kr/policy/syntax/repository.hpp>
 #include <runir/kr/policy/syntax/memory_state_data.hpp>
 #include <runir/kr/policy/syntax/memory_state_view.hpp>
+#include <runir/kr/policy/syntax/repository.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/core/config.hpp>
 

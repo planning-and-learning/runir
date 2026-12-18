@@ -4,7 +4,6 @@
 """The propositions: records of the propositional repository."""
 
 from pyrunir._pyrunir.kr.propositional import (
-    Repository as Repository,
     ComparisonOperatorKind as ComparisonOperatorKind,
     LogicalOperatorKind as LogicalOperatorKind,
     PropositionalComparison as PropositionalComparison,
@@ -32,4 +31,5 @@ from pyrunir._pyrunir.kr.propositional import (
     PropositionalNotBuilderView as PropositionalNotBuilderView,
     PropositionalNotData as PropositionalNotData,
     PropositionalNotIndex as PropositionalNotIndex,
+    Repository as Repository,
 )

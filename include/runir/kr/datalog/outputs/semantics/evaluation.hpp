@@ -4,16 +4,16 @@
 #ifndef RUNIR_KR_DATALOG_OUTPUTS_SEMANTICS_EVALUATION_HPP_
 #define RUNIR_KR_DATALOG_OUTPUTS_SEMANTICS_EVALUATION_HPP_
 
+#include "runir/kr/datalog/inputs/semantics/bind.hpp"
 #include "runir/kr/datalog/outputs/declarations.hpp"
 #include "runir/kr/datalog/outputs/syntax/feature_view.hpp"
 #include "runir/kr/datalog/semantics/incremental/evaluator.hpp"
-#include "runir/kr/features/semantics/value_repository.hpp"
+#include "runir/kr/datalog/syntax/repository.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/features/languages.hpp"
-#include "runir/kr/datalog/inputs/semantics/bind.hpp"
-#include "runir/kr/features/semantics/units.hpp"
-#include "runir/kr/datalog/syntax/repository.hpp"
 #include "runir/kr/features/semantics/changes.hpp"
+#include "runir/kr/features/semantics/units.hpp"
+#include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/features/semantics/values.hpp"
 
 #include <algorithm>
@@ -32,11 +32,6 @@
 #include <urd/store.hpp>
 #include <yggdrasil/formalism/free_relations.hpp>
 #include <yggdrasil/formalism/values.hpp>
-
-namespace runir::kr::policy
-{
-class Repository;
-}
 
 namespace runir::kr::datalog::outputs
 {
@@ -82,7 +77,9 @@ Key<Category> key(ConcreteFeatureView<Category> feature)
 /// A program is static where every input is.
 template<OutputCategory Category>
 bool is_static(const Unit<Category>& unit)
-{ return std::ranges::all_of(unit.key.inputs(), [](auto input) { return input.is_static(); }); }
+{
+    return std::ranges::all_of(unit.key.inputs(), [](auto input) { return input.is_static(); });
+}
 
 /// A program's unit from its inputs' rows (keeping what an update needs in Delta mode).
 template<tyr::TaskKind Kind>
@@ -97,22 +94,28 @@ void initialize(Unit<runir::kr::features::RelationTag>& unit, Context<Kind>& lan
             outputs.push_back(output);
         auto static_slots = urd::Store<urd::sequence<std::size_t>> {};
         const auto inputs = program.inputs();
-        for (std::size_t slot = 0; slot < inputs.size(); ++slot)
-            if (inputs[slot].is_static())
+        for (std::size_t slot = 0; const auto input : inputs)
+        {
+            if (input.is_static())
                 static_slots.push_back(slot);
+            ++slot;
+        }
         unit.evaluator.emplace(language_context.first->scratch(), program.program(), outputs, static_slots);
     }
-    auto& evaluator = *unit.evaluator;
+    auto& evaluator = unit.evaluator.value();
     const auto slots = program.inputs();
     evaluator.begin(false);
-    for (std::size_t slot = 0; slot < slots.size(); ++slot)
+    for (std::size_t slot = 0; const auto input : slots)
+    {
         if (evaluator.reads(slot))
-            runir::kr::features::for_each_tuple(context.inputs().value(slots[slot].identifier()),
+            runir::kr::features::for_each_tuple(context.inputs().value(input.identifier()),
                                                 [&](const auto& tuple)
                                                 {
                                                     evaluator.input_row(slot, unit.read_row(tuple));
                                                     return true;
                                                 });
+        ++slot;
+    }
     if (context.delta())
         evaluator.finish_initialize();
     else
@@ -124,16 +127,21 @@ template<tyr::TaskKind Kind>
 bool update(Unit<runir::kr::features::RelationTag>& unit, Context<Kind>& language_context)
 {
     const auto& values = language_context.second.inputs();
-    auto& evaluator = *unit.evaluator;
+    // NOLINTNEXTLINE(bugprone-unchecked-optional-access): value() is the check: initialize made the unit's evaluator.
+    auto& evaluator = unit.evaluator.value();
     const auto slots = unit.key.inputs();
-    for (std::size_t slot = 0; slot < slots.size(); ++slot)
-        if (evaluator.reads(slot) && !values.change(slots[slot].identifier()))
+    for (std::size_t slot = 0; const auto input : slots)
+        if (evaluator.reads(slot++) && !values.change(input.identifier()))
             return false;
     evaluator.begin(true);
-    for (std::size_t slot = 0; slot < slots.size(); ++slot)
+    for (std::size_t slot = 0; const auto input : slots)
+    {
         if (evaluator.reads(slot))
-            runir::kr::features::for_each_tuple_change(*values.change(slots[slot].identifier()),
+            // NOLINTNEXTLINE(bugprone-unchecked-optional-access): value() is the check: update returned above unless every input it reads knows its change.
+            runir::kr::features::for_each_tuple_change(values.change(input.identifier()).value(),
                                                        [&](const auto& tuple, bool added) { evaluator.change_row(slot, added, unit.read_row(tuple)); });
+        ++slot;
+    }
     evaluator.finish_update();
     return true;
 }
@@ -142,18 +150,32 @@ bool update(Unit<runir::kr::features::RelationTag>& unit, Context<Kind>& languag
 template<typename C>
 runir::kr::features::Value<runir::kr::features::RelationTag> value(const Unit<runir::kr::features::RelationTag>& unit,
                                                                    urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, C> feature)
-{ return unit.evaluator->result(feature.output()); }
+// NOLINTNEXTLINE(bugprone-unchecked-optional-access): value() is the check: initialize made the unit's evaluator.
+{ return unit.evaluator.value().result(feature.output()); }
 
 template<typename C>
 runir::kr::features::Change<runir::kr::features::RelationTag> delta(const Unit<runir::kr::features::RelationTag>& unit,
                                                                     urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, C> feature)
-{ return &unit.evaluator->delta(feature.output()); }
+// NOLINTNEXTLINE(bugprone-unchecked-optional-access): value() is the check: initialize made the unit's evaluator.
+{ return &unit.evaluator.value().delta(feature.output()); }
 
 }  // namespace runir::kr::datalog::outputs
 
 /// Compiled once per task kind and category in src/kr/datalog/outputs/semantics/evaluation_instantiations.cpp (brokkr's
 /// template rules): the hub (features::read) reaches them through declarations only.
-extern template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::RelationTag, runir::kr::datalog::outputs::Units, runir::kr::datalog::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(runir::kr::datalog::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>, runir::kr::features::UnitContext<runir::kr::datalog::outputs::Units, tyr::GroundTag>&);
-extern template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::RelationTag, runir::kr::datalog::outputs::Units, runir::kr::datalog::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(runir::kr::datalog::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>, runir::kr::features::UnitContext<runir::kr::datalog::outputs::Units, tyr::LiftedTag>&);
+extern template runir::kr::features::Read<runir::kr::features::RelationTag>
+runir::kr::features::read_feature<tyr::GroundTag,
+                                  runir::kr::features::RelationTag,
+                                  runir::kr::datalog::outputs::Units,
+                                  runir::kr::datalog::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(
+    runir::kr::datalog::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>,
+    runir::kr::features::UnitContext<runir::kr::datalog::outputs::Units, tyr::GroundTag>&);
+extern template runir::kr::features::Read<runir::kr::features::RelationTag>
+runir::kr::features::read_feature<tyr::LiftedTag,
+                                  runir::kr::features::RelationTag,
+                                  runir::kr::datalog::outputs::Units,
+                                  runir::kr::datalog::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(
+    runir::kr::datalog::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>,
+    runir::kr::features::UnitContext<runir::kr::datalog::outputs::Units, tyr::LiftedTag>&);
 
 #endif

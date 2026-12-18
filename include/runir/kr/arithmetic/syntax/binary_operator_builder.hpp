@@ -26,7 +26,8 @@ struct builder<runir::kr::arithmetic::BinaryOperator<O>, C>
     {
         return urd::Fields<urd::field<"operation", &builder::operation>,
                            urd::field<"left_operand", &builder::left_operand>,
-                           urd::field<"right_operand", &builder::right_operand>, urd::field<"is_static", &builder::is_static>> {};
+                           urd::field<"right_operand", &builder::right_operand>,
+                           urd::field<"is_static", &builder::is_static>> {};
     }
 };
 

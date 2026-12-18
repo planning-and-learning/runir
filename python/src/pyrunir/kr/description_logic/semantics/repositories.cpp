@@ -12,15 +12,15 @@
 #include <nanobind/stl/shared_ptr.h>
 #include <nanobind/stl/vector.h>
 #include <optional>
-#include <runir/kr/relational/syntax/repository.hpp>
-#include <runir/kr/description_logic/syntax/repository.hpp>
-#include <runir/kr/features/semantics/value_builder.hpp>
-#include <runir/kr/features/semantics/value_repository.hpp>
 #include <runir/kr/description_logic/inputs/syntax/input_view.hpp>
 #include <runir/kr/description_logic/semantics/constructor_view.hpp>
 #include <runir/kr/description_logic/syntax/formatter.hpp>
+#include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/features/semantics/relations.hpp>
+#include <runir/kr/features/semantics/value_builder.hpp>
+#include <runir/kr/features/semantics/value_repository.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
+#include <runir/kr/relational/syntax/repository.hpp>
 #include <tyr/formalism/planning/planning_domain.hpp>
 #include <tyr/planning/tasks/ground/task.hpp>
 #include <tyr/planning/tasks/lifted/task.hpp>
@@ -50,7 +50,6 @@ void bind_semantics_repositories(nb::module_& m)
     auto repository = nb::class_<runir::kr::description_logic::Repository>(m, "Repository");
     repository.def("clear", &runir::kr::description_logic::Repository::clear).def("layer", &runir::kr::description_logic::Repository::layer);
     bind_constructors(repository, SyntaxTypes {});
-
 }
 
 }  // namespace runir::kr::description_logic

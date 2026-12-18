@@ -20,8 +20,8 @@ namespace runir::kr::atoms
 void bind_module_definitions(nb::module_& m)
 {
     nb::class_<Repository>(m, "Repository", "The atoms of predicates in the state or the goal.").def("layer", &Repository::layer);
-    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, SyntaxTypes>>(
-        [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/) { urd::python::bind_record<T, Repository>(m); });
+    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, SyntaxTypes>>([&]<typename T>(boost::mp11::mp_identity<T> /*kind*/)
+                                                                                               { urd::python::bind_record<T, Repository>(m); });
 
     auto outputs_module = m.def_submodule("outputs");
     outputs::bind_module_definitions(outputs_module);

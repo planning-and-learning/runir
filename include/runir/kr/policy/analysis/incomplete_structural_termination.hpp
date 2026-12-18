@@ -4,9 +4,9 @@
 #ifndef RUNIR_KR_POLICY_ANALYSIS_INCOMPLETE_STRUCTURAL_TERMINATION_HPP_
 #define RUNIR_KR_POLICY_ANALYSIS_INCOMPLETE_STRUCTURAL_TERMINATION_HPP_
 
+#include "runir/kr/policy/analysis/incomplete_structural_termination_data.hpp"
 #include "runir/kr/policy/analysis/structural_termination_analysis.hpp"
 #include "runir/kr/policy/declarations.hpp"
-#include "runir/kr/policy/analysis/incomplete_structural_termination_data.hpp"
 
 namespace runir::kr::policy
 {

@@ -4,10 +4,10 @@
 #ifndef RUNIR_KR_POLICY_SEMANTICS_UNSOLVABILITY_HPP_
 #define RUNIR_KR_POLICY_SEMANTICS_UNSOLVABILITY_HPP_
 
-#include "runir/kr/features/semantics/evaluator.hpp"
-#include "runir/kr/task_context.hpp"
 #include "runir/kr/classifier/semantics/classify.hpp"
+#include "runir/kr/features/semantics/evaluator.hpp"
 #include "runir/kr/policy/syntax/repository.hpp"
+#include "runir/kr/task_context.hpp"
 
 #include <concepts>
 #include <tyr/planning/states/state_view_concepts.hpp>

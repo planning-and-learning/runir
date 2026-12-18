@@ -48,6 +48,10 @@ def test_repository_constructs_inputs(gripper_planning_domain: PlanningDomain, c
     repository = features_repository.description_logic_repository()
     assert description_logic.Repository is description_logic.semantics.Repository
     # An input names the relation feature bound to it by index.
-    data = record(getattr(description_logic, f"DescriptionLogicInput{category}Data"), feature=features.InputSlotRelationIndex(3))
+    data_types = {
+        "Concept": description_logic.DescriptionLogicInputConceptData,
+        "Role": description_logic.DescriptionLogicInputRoleData,
+    }
+    data = record(data_types[category], feature=features.InputSlotRelationIndex(3))
     reference = _created(lambda: repository.insert(data))
     assert reference.feature() == features.InputSlotRelationIndex(3)

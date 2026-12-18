@@ -4,12 +4,12 @@
 #ifndef RUNIR_KR_POLICY_OPTIMIZATION_OPTIMIZATION_HPP_
 #define RUNIR_KR_POLICY_OPTIMIZATION_OPTIMIZATION_HPP_
 
-#include <urd/elements/index.hpp>
 #include "runir/kr/policy/syntax/repository.hpp"
 
 #include <boost/mp11.hpp>
 #include <concepts>
 #include <urd/elements/children.hpp>
+#include <urd/elements/index.hpp>
 #include <urd/repr/maps/std_map.hpp>
 #include <urd/repr/maps/unordered_flat_map.hpp>
 #include <urd/repr/values/std_set.hpp>

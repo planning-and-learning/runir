@@ -38,8 +38,19 @@ from pyyggdrasil.execution import ExecutionContext
 
 from pyrunir.datasets import LiftedTaskSearchContext
 from pyrunir.kr import DomainContext, LiftedTaskContext
-from pyrunir.kr.features import LiftedContext, LiftedEvaluator, evaluate
-from pyrunir.kr.policy import ProofStatus
+from pyrunir.kr.description_logic.outputs import (
+    parse_boolean,
+    parse_concept,
+    parse_numerical,
+)
+from pyrunir.kr.features import (
+    FeatureBoolean,
+    FeatureNumerical,
+    FeatureRelation,
+    LiftedContext,
+    LiftedEvaluator,
+    evaluate,
+)
 from pyrunir.kr.policy import (
     Choice,
     LiftedProgramProofGraph,
@@ -52,23 +63,13 @@ from pyrunir.kr.policy import (
     Program,
     ProgramSearchStatistics,
     ProgramStateLifted,
+    ProofStatus,
     RuleChoose,
     RuleVariant,
     StateMemorization,
     find_lifted_solution,
     parse_program,
     structural_termination,
-)
-from pyrunir.kr.features import (
-    FeatureBoolean,
-    FeatureNumerical,
-    FeatureRelation,
-    arity,
-)
-from pyrunir.kr.description_logic.outputs import (
-    parse_boolean,
-    parse_concept,
-    parse_numerical,
 )
 from pyrunir.kr.policy.explore.graph import (
     atom_text,
@@ -77,9 +78,9 @@ from pyrunir.kr.policy.explore.graph import (
     failure_category,
     is_choose,
     object_atoms,
-    register_name,
     object_types,
     reachable_count,
+    register_name,
     register_value,
     rewrite_choose_as_load,
     shortest_path,
@@ -155,6 +156,7 @@ class _Search:
 
 
 _DEFAULT_OPTIONS = SessionOptions()
+
 
 def _abstract_cycle(module: Module, graph: ModulePolicyGraph) -> list[str]:
     """One cycle of `graph` as alternating states and rules.
@@ -506,7 +508,9 @@ class Session:
         rule, bindings = self._bindings(ref)
         task_context = self._task_context(ref.task)
         tried = {
-            register_value(task_context, graph.vertex_value(graph.target(edge)).program_state.module_state(), rule): edge
+            register_value(
+                task_context, graph.vertex_value(graph.target(edge)).program_state.module_state(), rule
+            ): edge
             for edge in graph.out_edges(ref.vertex)
             if is_choose(graph.edge_value(edge).rule)
         }
@@ -674,7 +678,9 @@ class Session:
         module_state = program_state.module_state()
         module = module_state.mod()
         task_context = self._task_context(ref.task)
-        registers: dict[str, str | None] = {str(r.name()): register_name(task_context, module_state, r) for r in module.registers()}
+        registers: dict[str, str | None] = {
+            str(r.name()): register_name(task_context, module_state, r) for r in module.registers()
+        }
         features = self._feature_values(task_context, program_state, program_state, None, None)
         return Vertex(
             ref=ref,
@@ -979,19 +985,13 @@ class Session:
     def _declared_features(self) -> dict[str, Feature]:
         features: dict[str, Feature] = {}
         for feature in self._module.relation_features():
-            if arity(feature) != 1:
+            if feature.arity() != 1:
                 continue
-            features[feature.symbol()] = Feature(
-                feature.symbol(), "concept", feature.symbol()
-            )
+            features[feature.symbol()] = Feature(feature.symbol(), "concept", feature.symbol())
         for feature in self._module.boolean_features():
-            features[feature.symbol()] = Feature(
-                feature.symbol(), "boolean", feature.symbol()
-            )
+            features[feature.symbol()] = Feature(feature.symbol(), "boolean", feature.symbol())
         for feature in self._module.numerical_features():
-            features[feature.symbol()] = Feature(
-                feature.symbol(), "numerical", feature.symbol()
-            )
+            features[feature.symbol()] = Feature(feature.symbol(), "numerical", feature.symbol())
         return features
 
     def _expression_category(self, expression: str) -> Category:

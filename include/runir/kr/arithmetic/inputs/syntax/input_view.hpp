@@ -7,8 +7,8 @@
 #include "runir/kr/arithmetic/inputs/syntax/input_data.hpp"
 #include "runir/kr/features/declarations.hpp"
 
-#include <urd/elements/view.hpp>
 #include <fmt/base.h>
+#include <urd/elements/view.hpp>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace urd
@@ -21,14 +21,21 @@ private:
     [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
 
 public:
+    /// The numerical feature bound to it, viewed over the features repository (its repository's features()).
+    auto feature() const
+    {
+        return self().context().features().view(
+            urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>(self().template member<&urd::record_of<V>::feature>().value));
+    }
+
     /// Whether it is constant for a fixed task (stored: prepare_for_insert).
     [[nodiscard]] bool is_static() const noexcept { return self().template member<&urd::record_of<V>::is_static>(); }
-    /// The numerical feature bound to it, viewed over the features repository (its repository's features()).
-    auto feature() const { return self().context().features().view(urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>(self().template member<&urd::record_of<V>::feature>().value)); }
 
     /// Its identifier: its feature's index (features::InputIdentifier).
     [[nodiscard]] runir::kr::features::InputIdentifier<runir::kr::features::NumericalTag> identifier() const
     { return self().template member<&urd::record_of<V>::feature>(); }
+
+    static constexpr auto functions() noexcept { return urd::Functions<urd::function<"identifier", &view_mixin::identifier>> {}; }
 };
 
 }  // namespace urd

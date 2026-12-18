@@ -21,7 +21,7 @@ struct data<runir::kr::indexicals::Register>
 {
     urd::key<runir::kr::indexicals::Register> index;
     urd::flat_string name;
-    ygg::uint_t arity;
+    ygg::uint_t arity {};
     runir::kr::features::RegisterIdentifier identifier;
 
     data() = default;
@@ -36,11 +36,12 @@ struct data<runir::kr::indexicals::Register>
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
+    data(data&& other) noexcept = default;
+    data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &data::name>, urd::field<"arity", &data::arity>, urd::field<"identifier", &data::identifier>> {}; }
+    static constexpr auto fields() noexcept
+    { return urd::Fields<urd::field<"name", &data::name>, urd::field<"arity", &data::arity>, urd::field<"identifier", &data::identifier>> {}; }
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 

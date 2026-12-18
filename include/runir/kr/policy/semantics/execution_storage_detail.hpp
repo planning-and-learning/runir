@@ -4,15 +4,15 @@
 #ifndef RUNIR_KR_POLICY_SEMANTICS_EXECUTION_STORAGE_DETAIL_HPP_
 #define RUNIR_KR_POLICY_SEMANTICS_EXECUTION_STORAGE_DETAIL_HPP_
 
-#include "runir/kr/policy/semantics/control_view.hpp"
-#include "runir/kr/policy/semantics/execution_builder.hpp"
-#include "runir/kr/policy/syntax/module_view.hpp"
-#include "runir/kr/policy/syntax/reset_pair_view.hpp"
 #include "runir/kr/features/semantics/evaluation.hpp"
 #include "runir/kr/features/semantics/relations.hpp"
 #include "runir/kr/features/semantics/values.hpp"
 #include "runir/kr/features/syntax/arity.hpp"
+#include "runir/kr/policy/semantics/control_view.hpp"
+#include "runir/kr/policy/semantics/execution_builder.hpp"
 #include "runir/kr/policy/semantics/transition_evaluation_context.hpp"
+#include "runir/kr/policy/syntax/module_view.hpp"
+#include "runir/kr/policy/syntax/reset_pair_view.hpp"
 #include "runir/kr/task_context.hpp"
 
 #include <algorithm>
@@ -143,7 +143,8 @@ next_histories(runir::kr::TaskContext<Kind>& task, ModuleView module_, Histories
                                             });
         if (!admitted)
             return std::nullopt;
-        if (!entered.empty() || !runir::kr::features::for_each_tuple(before, [&](const auto& values) { return runir::kr::features::contains_tuple(after, values); }))
+        if (!entered.empty()
+            || !runir::kr::features::for_each_tuple(before, [&](const auto& values) { return runir::kr::features::contains_tuple(after, values); }))
             changed.insert(i);
         if (entered.empty())
             continue;

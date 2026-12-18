@@ -5,8 +5,8 @@
 #define RUNIR_KR_DESCRIPTION_LOGIC_SEMANTICS_SYNTACTIC_COMPLEXITY_HPP_
 
 #include "runir/kr/description_logic/declarations.hpp"
-#include "runir/kr/description_logic/syntax/record_view.hpp"
 #include "runir/kr/description_logic/semantics/constructor_view.hpp"
+#include "runir/kr/description_logic/syntax/record_view.hpp"
 
 #include <concepts>
 #include <cstddef>

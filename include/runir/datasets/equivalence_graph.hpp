@@ -12,6 +12,7 @@
 #include "runir/datasets/state_graph.hpp"
 #include "runir/datasets/task_class.hpp"
 
+#include <fmt/base.h>
 #include <limits>
 #include <memory>
 #include <string_view>
@@ -24,7 +25,6 @@
 #include <utility>
 #include <vector>
 #include <yggdrasil/core/config.hpp>
-#include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace urd

@@ -7,6 +7,8 @@ from pathlib import Path
 from typing import TypeAlias, TypeVar
 
 import pytest
+from fixture_utils import FIXTURE_ROOT
+from planning_utils import planning_module
 from policy_execution_utils import (
     EvaluationEnvironment,
     ExecutionStep,
@@ -16,12 +18,11 @@ from policy_execution_utils import (
     collect_steps,
     initial_node,
     initial_program_state,
-    make_state_context,
     make_environment,
     make_expander,
+    make_state_context,
+    same_planning_state,
 )
-from fixture_utils import FIXTURE_ROOT
-from planning_utils import planning_module
 from pypddl.formalism import ParserOptions
 from pytyr.formalism import Object, Parser, PlanningDomain, RowActionVariantLifted, RowActionVariantLiftedBuilderView
 from pytyr.planning import ground, lifted
@@ -32,10 +33,16 @@ from pyyggdrasil.serialization import Dictionaries
 from relation_utils import intern, rename, values
 
 from pyrunir.datasets import GroundTaskSearchContext, LiftedTaskSearchContext
-from pyrunir.kr import ArityMismatchError, DomainContext, GroundTaskContext, LiftedTaskContext, UndefinedSymbolError
+from pyrunir.kr import (
+    ArityMismatchError,
+    DomainContext,
+    GroundTaskContext,
+    LiftedTaskContext,
+    UndefinedSymbolError,
+    features,
+    policy,
+)
 from pyrunir.kr.features import evaluate
-from pyrunir.kr import features
-from pyrunir.kr import policy
 from pyrunir.kr.relational import outputs
 
 # A planning successor: a successor's labeled node, or a step's packed one.
@@ -60,7 +67,8 @@ def _program(query: str = QUERY, effects: str = "(unchanged count)") -> str:
           (:relation (:symbol reversed) (:expression (q_project (to from) {QUERY})))
           (:relation (:symbol truth) (:expression (q_project () (q_input (from) (q_atomic_state "at")))))
           (:relation (:symbol empty) (:expression
-            (q_project () (q_difference (q_input (from) (q_atomic_state "at")) (q_input (from) (q_atomic_state "at"))))))
+            (q_project () (q_difference (q_input (from) (q_atomic_state "at"))
+              (q_input (from) (q_atomic_state "at"))))))
           (:numerical (:symbol count) (:expression (n_count (q_atomic_state "at")))))
         (:rules (:rule (:symbol move-selected) (:expression
           (:source-memory m0) (:target-memory m0)
@@ -98,7 +106,9 @@ def _matching_rule(expander: Expander, state: ProgramState, successor: Successor
     return expander.matching_rule(state, successor)
 
 
-def _apply(expander: Expander, state: ProgramState, rule: policy.RuleVariant, successor: Successor) -> ExecutionStep | None:
+def _apply(
+    expander: Expander, state: ProgramState, rule: policy.RuleVariant, successor: Successor
+) -> ExecutionStep | None:
     if isinstance(expander, policy.GroundSuccessorExpander):
         assert isinstance(state, policy.ProgramStateGround)
         assert isinstance(
@@ -147,14 +157,6 @@ def _same_state(left: ProgramState, right: ProgramState) -> bool:
     return left == right
 
 
-def _same_planning_state(left: ProgramState, right: ProgramState) -> bool:
-    if isinstance(left, policy.ProgramStateGround):
-        assert isinstance(right, policy.ProgramStateGround)
-        return left.state() == right.state()
-    assert isinstance(right, policy.ProgramStateLifted)
-    return left.state() == right.state()
-
-
 def _successor(step: ExecutionStep) -> Successor:
     successor = step.planning_successor
     assert successor is not None
@@ -181,7 +183,7 @@ def _ints(row: Iterable[object]) -> tuple[int, ...]:
     return tuple(values)
 
 
-def _register_value(task_context: TaskContext, state: ProgramState) -> int:
+def _register_value(state: ProgramState) -> int:
     """The object a register of arity 1 holds."""
     registers = state.module_state().registers()
     assert registers.get(0)
@@ -245,11 +247,12 @@ def test_action_and_feature_bindings_round_trip_and_serialize() -> None:
     variant = module.memory_transitions()[0][0]
     rule = variant.variant()
     assert isinstance(feature, features.FeatureRelation)
-    assert isinstance(feature.variant(), outputs.RelationalFeatureRelation)
+    relational = feature.variant()
+    assert isinstance(relational, outputs.RelationalFeatureRelation)
     assert isinstance(rule, policy.RuleAction)
     assert rule.feature() == feature
     assert rule.action_name() == "move"
-    assert [column.name() for column in feature.variant().query().variant().columns()] == [
+    assert [column.name() for column in relational.query().variant().columns()] == [
         "from",
         "to",
     ]
@@ -257,8 +260,8 @@ def test_action_and_feature_bindings_round_trip_and_serialize() -> None:
     assert str(policy.parse_program(str(program), domain, repository)) == str(program)
 
     concrete = outputs.RelationalFeatureRelationData()
-    concrete.query = feature.variant().query().index()
-    assert repository.features_repository().expression_repository().insert(concrete)[0] == feature.variant()
+    concrete.query = relational.query().index()
+    assert repository.features_repository().expression_repository().insert(concrete)[0] == relational
     wrapped = features.FeatureRelationData()
     wrapped.variant = feature.variant().index()
     wrapped.symbol = feature.symbol()
@@ -303,7 +306,9 @@ def test_query_relation_preserves_rows_column_order_nullary_truth_and_lifetimes(
     assert len(relation.rows()) == 2
     assert relation.arity() == 2
     assert len(relation.columns()) == 2
-    assert relation == evaluate(features["selected"], state_context)
+    again = evaluate(features["selected"], state_context)
+    assert isinstance(again, formalism.RelationSchemaBuilderView)
+    assert relation == again
     assert len({relation, evaluate(features["selected"], state_context)}) == 1
     assert all(isinstance(row, formalism.RowSchemaBuilderView) and len(row.values()) == 2 for row in relation.rows())
     rows = {_ints(values(row)) for row in relation.rows()}
@@ -312,7 +317,11 @@ def test_query_relation_preserves_rows_column_order_nullary_truth_and_lifetimes(
         ("start", "bad"),
         ("start", "good"),
     }
-    assert relation.rows()[-1] == relation.row(len(relation.rows()) - 1)
+    last = relation.rows()[-1]
+    by_index = relation.row(len(relation.rows()) - 1)
+    assert isinstance(last, formalism.RowSchemaBuilderView)
+    assert isinstance(by_index, formalism.RowSchemaBuilderView)
+    assert last == by_index
     with pytest.raises(IndexError):
         relation.row(len(relation.rows()))
     with pytest.raises(IndexError):
@@ -425,7 +434,9 @@ def test_action_effects_filter_transitions(kind: str) -> None:
     assert not _solve(task_context, program)
 
 
-@pytest.mark.parametrize("query", ['(q_input (from) (q_atomic_state "at"))', '(q_project () (q_input (from) (q_atomic_state "at")))'])
+@pytest.mark.parametrize(
+    "query", ['(q_input (from) (q_atomic_state "at"))', '(q_project () (q_input (from) (q_atomic_state "at")))']
+)
 def test_action_parser_rejects_incomplete_binding_schema(query: str) -> None:
     task_context, domain = _context("lifted")
     with pytest.raises(ArityMismatchError):
@@ -472,7 +483,9 @@ def test_action_rejects_visited_inapplicable_query_tuple(kind: str) -> None:
 
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
 def test_static_query_role_closure_query_composition(kind: str) -> None:
-    closure = '(q_input (from to) (r_transitive_closure (q_project (from to) (q_input (from to) (q_atomic_state "edge")))))'
+    closure = (
+        '(q_input (from to) (r_transitive_closure (q_project (from to) (q_input (from to) (q_atomic_state "edge")))))'
+    )
     task_context, program, expander, state, environment = _runtime(kind, _program(query=closure))
     features = {feature.symbol(): feature for feature in program.entry_mod().relation_features()}
 
@@ -516,10 +529,10 @@ def test_relation_features_follow_module_arguments_and_registers_in_the_same_sta
     child = collect_steps(expander, initial)[0].target
     choices = [step.target for step in collect_steps(expander, child)]
     assert len(choices) == 2
-    assert _same_planning_state(choices[0], choices[1])
-    assert _same_planning_state(choices[1], initial)
+    assert same_planning_state(choices[0], choices[1])
+    assert same_planning_state(choices[1], initial)
     features = {feature.symbol(): feature for feature in child.module_state().mod().relation_features()}
-    expected = [((_register_value(task_context, state),),) for state in choices]
+    expected = [((_register_value(state),),) for state in choices]
     all_candidates = {row for selected in expected for row in selected}
     assert expected[0] != expected[1]
 
@@ -626,13 +639,13 @@ def test_relation_forms_are_read_alike(kind: str) -> None:
     """A role offers an action rule the rows a query would; a query of arity 1 loads a register as a concept would."""
 
     def actions(selected: str) -> list[tuple[int, ...]]:
-        _task_context, _program_, expander, state, _environment = _runtime(kind, _program(query=selected))
+        _task_context, _, expander, state, _environment = _runtime(kind, _program(query=selected))
         return sorted(_ints(_action(step).values()) for step in collect_steps(expander, state))
 
     assert actions(f"(q_project (from to) {QUERY})") == actions(QUERY) != []
 
     def loaded(expression: str) -> list[int]:
-        task_context, _program_, expander, state, _environment = _runtime(kind, _load_program(expression))
-        return sorted(_register_value(task_context, step.target) for step in collect_steps(expander, state))
+        _task_context, _, expander, state, _environment = _runtime(kind, _load_program(expression))
+        return sorted(_register_value(step.target) for step in collect_steps(expander, state))
 
     assert loaded('(q_input (x) (q_atomic_state "at"))') == loaded('(q_atomic_state "at")') != []

@@ -4,7 +4,6 @@
 #ifndef RUNIR_KR_POLICY_SYNTAX_PARSER_PARSER_DEF_HPP_
 #define RUNIR_KR_POLICY_SYNTAX_PARSER_PARSER_DEF_HPP_
 
-#include <yggdrasil/diagnostics/x3.hpp>
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/policy/declarations.hpp"
 #include "runir/kr/policy/syntax/parser/ast_adapted.hpp"
@@ -14,6 +13,7 @@
 #include <string>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
+#include <yggdrasil/diagnostics/x3.hpp>
 
 namespace runir::kr::policy::parser::rules
 {
@@ -150,13 +150,15 @@ constexpr auto register__def = context("register")[keyword("(:relation") > ident
 constexpr auto registers_section_def = context(":registers")[(lit("(") >> keyword(":registers")) > *register_ > lit(")")];
 
 constexpr auto relation_feature_def = context("relation feature")[(keyword("(:relation") >> symbol_section >> lit("(") >> keyword(":expression"))
-                                                                   > runir::kr::features::parser::rules::relation_expression > lit(")") > lit(")")];
+                                                                  > runir::kr::features::parser::rules::relation_expression > lit(")") > lit(")")];
 constexpr auto boolean_feature_def = context(
     "boolean feature")[keyword("(:boolean") > symbol_section
-                       > context(":expression")[(lit("(") >> keyword(":expression")) > runir::kr::features::parser::rules::boolean_expression > lit(")")] > lit(")")];
+                       > context(":expression")[(lit("(") >> keyword(":expression")) > runir::kr::features::parser::rules::boolean_expression > lit(")")]
+                       > lit(")")];
 constexpr auto numerical_feature_def = context(
     "numerical feature")[keyword("(:numerical") > symbol_section
-                         > context(":expression")[(lit("(") >> keyword(":expression")) > runir::kr::features::parser::rules::numerical_expression > lit(")")] > lit(")")];
+                         > context(":expression")[(lit("(") >> keyword(":expression")) > runir::kr::features::parser::rules::numerical_expression > lit(")")]
+                         > lit(")")];
 constexpr auto relation_head_feature_def =
     context("relation feature")[(keyword("(:relation") >> symbol_section >> lit("(") >> keyword(":head")) > identifier > lit(")") > lit(")")];
 constexpr auto feature_def = relation_head_feature | relation_feature | boolean_feature | numerical_feature;
@@ -190,16 +192,18 @@ constexpr auto order_term_def =
 constexpr auto order_section_def = context(":order")[(lit("(") >> keyword(":order")) > *order_term > lit(")")];
 constexpr auto optional_order_section = order_section | attr(urd::Store<urd::sequence<ast::OrderTerm>> {});
 
-constexpr auto load_rule_def = context("load rule")[keyword("(:load") > conditions_section > relation_feature_section_def > register_reference > optional_effects_section > lit(")")];
+constexpr auto load_rule_def =
+    context("load rule")[keyword("(:load") > conditions_section > relation_feature_section_def > register_reference > optional_effects_section > lit(")")];
 constexpr auto choose_rule_def = context("choose rule")[keyword("(:choose") > conditions_section > relation_feature_section_def > register_reference
-                                                         > optional_effects_section > optional_order_section > lit(")")];
+                                                        > optional_effects_section > optional_order_section > lit(")")];
 constexpr auto policy_rule_def = context("policy rule")[keyword("(:policy") > conditions_section > effects_section > lit(")")];
 constexpr auto control_rule_def = context("control rule")[keyword("(:control") > conditions_section > lit(")")];
 constexpr auto do_rule_def =
     context("action rule")[keyword("(:do") > conditions_section > action_section > arguments_expression_section > effects_section > lit(")")];
 constexpr auto action_rule_def =
     context("query action rule")[keyword("(:action") > conditions_section > action_section > relation_feature_section_def > effects_section > lit(")")];
-constexpr auto call_rule_def = context("call rule")[keyword("(:call") > conditions_section > callee_section > arguments_expression_section > effects_section > lit(")")];
+constexpr auto call_rule_def =
+    context("call rule")[keyword("(:call") > conditions_section > callee_section > arguments_expression_section > effects_section > lit(")")];
 constexpr auto backtrack_rule_def = context("backtrack rule")[keyword("(:backtrack") > conditions_section > lit(")")];
 constexpr auto argument_object_def = context("action argument")[(lit("(") >> keyword(":argument")) > identifier > lit(")")];
 constexpr auto register_object_def = register_reference;
@@ -438,7 +442,6 @@ struct RelationFeatureClass : boost::spirit::x3::annotate_on_success
 {
 };
 
-
 struct BooleanFeatureClass : boost::spirit::x3::annotate_on_success
 {
 };
@@ -450,7 +453,6 @@ struct NumericalFeatureClass : boost::spirit::x3::annotate_on_success
 struct RelationHeadFeatureClass : boost::spirit::x3::annotate_on_success
 {
 };
-
 
 struct FeatureClass : boost::spirit::x3::annotate_on_success
 {

@@ -4,21 +4,21 @@
 #ifndef RUNIR_KR_DATALOG_OUTPUTS_SYNTAX_FEATURE_VIEW_HPP_
 #define RUNIR_KR_DATALOG_OUTPUTS_SYNTAX_FEATURE_VIEW_HPP_
 
-#include "runir/kr/datalog/outputs/syntax/feature_data.hpp"
 #include "runir/kr/datalog/declarations.hpp"
 #include "runir/kr/datalog/inputs/syntax/input_view.hpp"
-#include "runir/kr/datalog/syntax/relation_symbol_view.hpp"
-#include "runir/kr/datalog/syntax/atom_view.hpp"
+#include "runir/kr/datalog/outputs/syntax/feature_data.hpp"
 #include "runir/kr/datalog/syntax/aggregate_view.hpp"
-#include "runir/kr/datalog/syntax/rule_view.hpp"
+#include "runir/kr/datalog/syntax/atom_view.hpp"
 #include "runir/kr/datalog/syntax/program_view.hpp"
+#include "runir/kr/datalog/syntax/relation_symbol_view.hpp"
+#include "runir/kr/datalog/syntax/rule_view.hpp"
 
 #include <algorithm>
 #include <cstddef>
+#include <fmt/base.h>
 #include <ranges>
 #include <stdexcept>
 #include <urd/elements/view.hpp>
-#include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace urd
@@ -33,10 +33,7 @@ private:
 public:
     /// The program's rules, in the repository's Repository.
     auto program() const noexcept
-    {
-        return self().context().view(
-            urd::index<runir::kr::datalog::Program>(self().template member<&urd::record_of<V>::program>()));
-    }
+    { return self().context().view(urd::index<runir::kr::datalog::Program>(self().template member<&urd::record_of<V>::program>())); }
 
     /// The input of each input slot, in the repository's Repository.
     auto inputs() const noexcept
@@ -66,10 +63,7 @@ public:
 
     /// The head it reads, in the repository's Repository.
     auto relation() const noexcept
-    {
-        return self().context().view(
-            urd::index<runir::kr::datalog::RelationSymbol>(self().template member<&urd::record_of<V>::relation>()));
-    }
+    { return self().context().view(urd::index<runir::kr::datalog::RelationSymbol>(self().template member<&urd::record_of<V>::relation>())); }
 
     /// The position of its head among its program's outputs.
     [[nodiscard]] std::size_t output() const
@@ -84,6 +78,8 @@ public:
         }
         throw std::logic_error("Datalog feature: its head is not an output of its program.");
     }
+
+    static constexpr auto functions() noexcept { return urd::Functions<urd::function<"output", &view_mixin::output>> {}; }
 };
 
 }  // namespace urd
@@ -99,7 +95,7 @@ std::size_t syntactic_complexity(const urd::index_view<ConcreteFeature<Category>
 
 /// Calls visit(input) with the input of each input slot of its program.
 template<runir::kr::features::FeatureTag Category, typename C, typename Visit>
-void for_each_input(urd::index_view<ConcreteFeature<Category>, C> feature, Visit&& visit)
+void for_each_input(urd::index_view<ConcreteFeature<Category>, C> feature, Visit visit)
 {
     for (const auto input : feature.program().inputs())
         visit(input);
@@ -108,7 +104,9 @@ void for_each_input(urd::index_view<ConcreteFeature<Category>, C> feature, Visit
 /// Whether a Datalog feature is static: its program's, static where every input is.
 template<runir::kr::features::FeatureTag Category, typename C>
 bool is_static(urd::index_view<ConcreteFeature<Category>, C> feature)
-{ return std::ranges::all_of(feature.program().inputs(), [](auto input) { return input.is_static(); }); }
+{
+    return std::ranges::all_of(feature.program().inputs(), [](auto input) { return input.is_static(); });
+}
 
 /// The arity of a Datalog relation feature: its head's.
 template<typename C>

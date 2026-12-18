@@ -1,8 +1,9 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "runir/kr/features/semantics/value_builder.hpp"
 #include "runir/kr/features/semantics/value_repository.hpp"
+
+#include "runir/kr/features/semantics/value_builder.hpp"
 #include "runir/kr/features/semantics/value_repository_instantiations.hpp"
 
 #include <yggdrasil/formalism/builder_instantiations.hpp>

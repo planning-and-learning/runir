@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_POLICY_SYNTAX_SYNTACTIC_COMPLEXITY_HPP_
 #define RUNIR_KR_POLICY_SYNTAX_SYNTACTIC_COMPLEXITY_HPP_
 
-#include "runir/kr/policy/syntax/program_view.hpp"
 #include "runir/kr/features/syntax/syntactic_complexity.hpp"
+#include "runir/kr/policy/syntax/program_view.hpp"
 
 #include <cstddef>
 #include <urd/elements/flat_containers.hpp>

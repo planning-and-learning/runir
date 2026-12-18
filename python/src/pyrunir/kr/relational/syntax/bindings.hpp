@@ -7,7 +7,6 @@
 #include "../bindings.hpp"
 #include "pyrunir/module.hpp"
 #include "runir/kr/relational/syntax/query.hpp"
-#include "runir/kr/relational/syntax/query.hpp"
 #include "runir/kr/relational/syntax/query_construction.hpp"
 #include "yggdrasil/python/bindings.hpp"
 

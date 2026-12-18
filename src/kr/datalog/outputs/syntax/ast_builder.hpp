@@ -4,9 +4,8 @@
 #ifndef RUNIR_SRC_KR_DATALOG_OUTPUTS_SYNTAX_AST_BUILDER_HPP_
 #define RUNIR_SRC_KR_DATALOG_OUTPUTS_SYNTAX_AST_BUILDER_HPP_
 
-#include "runir/kr/datalog/outputs/declarations.hpp"
 #include "kr/features/syntax/ast_context.hpp"
-#include <yggdrasil/diagnostics/x3.hpp>
+#include "runir/kr/datalog/outputs/declarations.hpp"
 #include "runir/kr/policy/syntax/ast/ast.hpp"
 
 #include <functional>
@@ -21,6 +20,7 @@
 #include <urd/repr/values/flat_set.hpp>
 #include <urd/store.hpp>
 #include <variant>
+#include <yggdrasil/diagnostics/x3.hpp>
 
 /// The :datalog section of a module: its heads, read by features.
 namespace runir::kr::datalog::outputs

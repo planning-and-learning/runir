@@ -5,8 +5,7 @@ import pytest
 from pytyr.formalism import PlanningDomain
 from pyyggdrasil.serialization import Dictionaries
 
-from pyrunir.kr import DomainContext
-from pyrunir.kr import policy
+from pyrunir.kr import DomainContext, policy
 from pyrunir.kr.policy import parse_module
 
 

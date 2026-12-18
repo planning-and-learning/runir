@@ -6,10 +6,10 @@
 
 #include "runir/kr/indexicals/syntax/register_data.hpp"
 
+#include <fmt/base.h>
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/formalism/declarations.hpp>
-#include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace urd

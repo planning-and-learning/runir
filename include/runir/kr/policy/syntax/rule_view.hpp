@@ -4,26 +4,26 @@
 #ifndef RUNIR_KR_POLICY_SYNTAX_RULE_VIEW_HPP_
 #define RUNIR_KR_POLICY_SYNTAX_RULE_VIEW_HPP_
 
-#include "runir/kr/indexicals/syntax/register_view.hpp"
-#include "runir/kr/description_logic/outputs/syntax/feature_view.hpp"
 #include "runir/kr/datalog/outputs/syntax/feature_view.hpp"
-#include "runir/kr/measures/outputs/syntax/feature_view.hpp"
-#include "runir/kr/relational/outputs/syntax/feature_view.hpp"
+#include "runir/kr/description_logic/outputs/syntax/feature_view.hpp"
+#include "runir/kr/features/syntax/feature_view.hpp"
 #include "runir/kr/indexicals/outputs/syntax/feature_view.hpp"
+#include "runir/kr/indexicals/syntax/register_view.hpp"
+#include "runir/kr/measures/outputs/syntax/feature_view.hpp"
+#include "runir/kr/policy/syntax/memory_state_view.hpp"
+#include "runir/kr/policy/syntax/module_symbol_view.hpp"
 #include "runir/kr/policy/syntax/order_term_view.hpp"
 #include "runir/kr/policy/syntax/rule_data.hpp"
 #include "runir/kr/policy/syntax/xcondition_view.hpp"
 #include "runir/kr/policy/syntax/xeffect_view.hpp"
-#include "runir/kr/features/syntax/feature_view.hpp"
-#include "runir/kr/policy/syntax/memory_state_view.hpp"
-#include "runir/kr/policy/syntax/module_symbol_view.hpp"
+#include "runir/kr/relational/outputs/syntax/feature_view.hpp"
 
 #include <concepts>
+#include <fmt/base.h>
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
 #include <variant>
 #include <yggdrasil/formalism/declarations.hpp>
-#include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace urd

@@ -23,10 +23,11 @@ struct builder<runir::kr::indexicals::Register, C>
 {
     urd::key<runir::kr::indexicals::Register> index;
     urd::flat_string name;
-    ygg::uint_t arity;
+    ygg::uint_t arity {};
     ::runir::kr::features::RegisterIdentifier identifier;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>, urd::field<"arity", &builder::arity>, urd::field<"identifier", &builder::identifier>> {}; }
+    static constexpr auto fields() noexcept
+    { return urd::Fields<urd::field<"name", &builder::name>, urd::field<"arity", &builder::arity>, urd::field<"identifier", &builder::identifier>> {}; }
 };
 
 }  // namespace urd

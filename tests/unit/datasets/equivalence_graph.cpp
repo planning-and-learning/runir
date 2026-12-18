@@ -10,8 +10,8 @@
 #include <gtest/gtest.h>
 #include <iostream>
 #include <memory>
-#include <runir/datasets/equivalence_graph.hpp>
 #include <runir/datasets/datasets.hpp>
+#include <runir/datasets/equivalence_graph.hpp>
 #include <stdexcept>
 #include <string>
 #include <string_view>

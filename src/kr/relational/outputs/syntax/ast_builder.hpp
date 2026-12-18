@@ -18,16 +18,21 @@ using FeatureView = runir::kr::features::FeatureView<runir::kr::features::Relati
 FeatureView build_feature(const expression::ast::Query& node, const runir::kr::features::AstContext& context);
 
 /// The relational feature over a query, named `symbol` (empty: anonymous).
-FeatureView intern_feature(expression::QueryView<> query, std::string_view symbol, runir::kr::features::Repository& repository, runir::kr::features::LanguageBuilders& builders);
+FeatureView intern_feature(expression::QueryView<> query,
+                           std::string_view symbol,
+                           runir::kr::features::Repository& repository,
+                           runir::kr::features::LanguageBuilders& builders);
 
 /// The columns of a query, by name.
 using Columns = urd::Store<urd::sequence<urd::child<expression::QueryColumn, expression::Repository>>>;
 
-Columns build_columns(const urd::Store<urd::sequence<runir::kr::features::ast::Identifier>>& names, expression::Repository& repository, expression::Builder& builder);
+Columns
+build_columns(const urd::Store<urd::sequence<runir::kr::features::ast::Identifier>>& names, expression::Repository& repository, expression::Builder& builder);
 
 /// Interns a query record of Tag and the query wrapping it.
 template<typename Tag>
-expression::QueryView<> intern_query(urd::builder<expression::Query<Tag>, expression::Repository>& data, expression::Repository& repository, expression::Builder& builder)
+expression::QueryView<>
+intern_query(urd::builder<expression::Query<Tag>, expression::Repository>& data, expression::Repository& repository, expression::Builder& builder)
 {
     const auto record = repository.insert(data, builder).first;
     auto query = ygg::formalism::checkout<expression::Query<>>(builder);

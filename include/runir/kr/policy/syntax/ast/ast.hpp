@@ -250,15 +250,7 @@ struct ResetPair : boost::spirit::x3::position_tagged
     Identifier after;
 };
 
-using Rule = PositionedVariant<LoadRule,
-                               PolicyRule,
-                               ControlRule,
-                               DoRule,
-                               CallRule,
-                               ChooseRule,
-                               ActionRule,
-                               BacktrackRule,
-                               Crule>;
+using Rule = PositionedVariant<LoadRule, PolicyRule, ControlRule, DoRule, CallRule, ChooseRule, ActionRule, BacktrackRule, Crule>;
 
 struct RuleEntry : boost::spirit::x3::position_tagged
 {

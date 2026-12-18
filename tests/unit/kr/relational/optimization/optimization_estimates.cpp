@@ -1,11 +1,11 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
+#include "kr/relational/optimization/estimation.hpp"
 #include "kr/relational/query_helpers.hpp"
 
 #include <array>
 #include <gtest/gtest.h>
-#include "kr/relational/optimization/estimation.hpp"
 #include <runir/kr/relational/optimization/optimization.hpp>
 #include <urd/repr/maps/unordered_flat_map.hpp>
 #include <urd/repr/sequences/sequence.hpp>

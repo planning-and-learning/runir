@@ -13,15 +13,15 @@
 #include <boost/mp11.hpp>
 #include <concepts>
 #include <cstdint>
+#include <fmt/base.h>
 #include <memory>
 #include <string_view>
-#include <tyr/planning/declarations.hpp>
 #include <type_traits>
+#include <tyr/planning/declarations.hpp>
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/flat_containers_decl.hpp>
 #include <urd/elements/out_of_line.hpp>
 #include <urd/store_decl.hpp>
-#include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::policy
@@ -88,7 +88,6 @@ concept EffectObservationTag = (std::same_as<Feature, runir::kr::features::Boole
                                || (std::same_as<Feature, runir::kr::features::NumericalTag>
                                    && (std::same_as<Observation, Increases> || std::same_as<Observation, Decreases> || std::same_as<Observation, Unchanged>) );
 
-
 // Conditions and effects (features: runir/kr/features/declarations.hpp)
 
 template<typename FeatureTag, typename ObservationTag>
@@ -126,7 +125,6 @@ using EffectVariant = urd::index_variant<EffectTypes>;
 using EffectList = urd::Store<urd::sequence<EffectVariant>, urd::flat>;
 
 // Repositories
-
 
 /// Whether R is a repository of records that names their types (Repository): what the record optimizer and collector
 /// walk (optimization.hpp).
@@ -182,7 +180,6 @@ struct ProgramProofEdgeLabel
     static constexpr auto name = "ProgramProofEdgeLabel";
     using storage = urd::interned;
 };
-
 
 struct OrderTerm
 {
@@ -314,8 +311,8 @@ concept TransitionRuleKind = RuleKind<T> && !std::same_as<T, BacktrackTag>;
 
 /// A rule with effects: the binding rules, Policy, Do, Action, Call (from the call to the return) and Crule.
 template<typename T>
-concept EffectRuleKind = BindingRuleKind<T> || std::same_as<T, PolicyTag> || std::same_as<T, DoTag> || std::same_as<T, ActionTag>
-                         || std::same_as<T, CallTag> || std::same_as<T, CruleTag>;
+concept EffectRuleKind = BindingRuleKind<T> || std::same_as<T, PolicyTag> || std::same_as<T, DoTag> || std::same_as<T, ActionTag> || std::same_as<T, CallTag>
+                         || std::same_as<T, CruleTag>;
 
 template<RuleKind Kind>
 struct Rule
@@ -340,8 +337,7 @@ using ConcreteRuleTypes =
     boost::mp11::mp_transform<Rule, boost::mp11::mp_list<LoadTag, PolicyTag, ControlTag, DoTag, CallTag, ChooseTag, ActionTag, BacktrackTag, CruleTag>>;
 using RuleTypes = boost::mp11::mp_append<boost::mp11::mp_list<RuleVariant>, ConcreteRuleTypes>;
 /// A call rule's argument: a feature of any category.
-using CallArgument =
-    urd::index_variant<boost::mp11::mp_transform<runir::kr::features::Feature, runir::kr::features::FeatureCategories>>;
+using CallArgument = urd::index_variant<boost::mp11::mp_transform<runir::kr::features::Feature, runir::kr::features::FeatureCategories>>;
 using ProgramTypes = boost::mp11::mp_list<MemoryState, ModuleSymbol, Module, Program, OrderTerm>;
 using IndexicalTypes = boost::mp11::mp_list<XCondition, XEffect>;
 /// Its kinds: the policy language's.
@@ -397,7 +393,6 @@ concept BindingRuleView = LoadRuleView<R> || ChooseRuleView<R>;
 template<RuleKind Kind, typename C>
 inline constexpr bool transition_rule<urd::index_view<Rule<Kind>, C>> = TransitionRuleKind<Kind>;
 
-
 using BooleanFeatureView = runir::kr::features::FeatureView<runir::kr::features::BooleanTag>;
 using NumericalFeatureView = runir::kr::features::FeatureView<runir::kr::features::NumericalTag>;
 using RelationFeatureView = runir::kr::features::FeatureView<runir::kr::features::RelationTag>;
@@ -445,8 +440,7 @@ struct fmt::formatter<runir::kr::policy::EffectOperation> : ygg::without_format_
 template<tyr::TaskKind Kind>
 struct fmt::formatter<urd::data<runir::kr::policy::ProgramProofVertexLabel<Kind>>> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::data<runir::kr::policy::ProgramProofVertexLabel<Kind>>& value,
-                                         fmt::format_context& context) const;
+    fmt::format_context::iterator format(const urd::data<runir::kr::policy::ProgramProofVertexLabel<Kind>>& value, fmt::format_context& context) const;
 };
 
 #endif

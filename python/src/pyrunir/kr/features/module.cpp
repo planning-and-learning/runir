@@ -1,7 +1,6 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include <runir/kr/features/semantics/evaluation.hpp>
 #include "module.hpp"
 
 #include "pyrunir/module.hpp"
@@ -9,30 +8,31 @@
 #include <boost/mp11/algorithm.hpp>
 #include <memory>
 #include <nanobind/stl/optional.h>
-#include <optional>
-#include <runir/kr/features/semantics/evaluator.hpp>
-#include <runir/kr/task_context.hpp>
 #include <nanobind/stl/shared_ptr.h>
-#include <runir/kr/relational/syntax/repository.hpp>
+#include <optional>
+#include <runir/kr/arithmetic/outputs/semantics/evaluation.hpp>
+#include <runir/kr/datalog/outputs/semantics/evaluation.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
-#include <runir/kr/features/semantics/value_repository.hpp>
 #include <runir/kr/features/declarations.hpp>
 #include <runir/kr/features/languages.hpp>
-#include <runir/kr/features/syntax/repository.hpp>
-#include <tyr/formalism/planning/planning_domain.hpp>
-#include <tyr/planning/tasks/ground/task.hpp>
-#include <tyr/planning/tasks/lifted/task.hpp>
-#include <runir/kr/datalog/outputs/semantics/evaluation.hpp>
-#include <runir/kr/measures/outputs/semantics/evaluation.hpp>
-#include <runir/kr/relational/outputs/semantics/evaluation.hpp>
-#include <runir/kr/indexicals/outputs/semantics/evaluation.hpp>
-#include <runir/kr/arithmetic/outputs/semantics/evaluation.hpp>
-#include <runir/kr/propositional/outputs/semantics/evaluation.hpp>
+#include <runir/kr/features/semantics/evaluation.hpp>
+#include <runir/kr/features/semantics/evaluator.hpp>
+#include <runir/kr/features/semantics/value_repository.hpp>
 #include <runir/kr/features/syntax/arity.hpp>
 #include <runir/kr/features/syntax/formatter.hpp>
+#include <runir/kr/features/syntax/repository.hpp>
 #include <runir/kr/features/syntax/syntactic_complexity.hpp>
+#include <runir/kr/indexicals/outputs/semantics/evaluation.hpp>
+#include <runir/kr/measures/outputs/semantics/evaluation.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
+#include <runir/kr/propositional/outputs/semantics/evaluation.hpp>
+#include <runir/kr/relational/outputs/semantics/evaluation.hpp>
+#include <runir/kr/relational/syntax/repository.hpp>
+#include <runir/kr/task_context.hpp>
+#include <tyr/formalism/planning/planning_domain.hpp>
 #include <tyr/planning/states/state_repository.hpp>
+#include <tyr/planning/tasks/ground/task.hpp>
+#include <tyr/planning/tasks/lifted/task.hpp>
 #include <urd/python/bindings.hpp>
 #include <yggdrasil/python/bindings.hpp>
 
@@ -149,7 +149,9 @@ void bind_module_definitions(nb::module_& m)
         .def(nb::new_([](const tyr::planning::Task<tyr::LiftedTag>& task) { return std::make_shared<FeaturesRepository>(task.repository()); }), "lifted_task"_a)
         .def("layer", &FeaturesRepository::layer)
         .def(
-            "atoms_repository", [](FeaturesRepository& self) -> auto& { return self.get<runir::kr::atoms::Repository>(); }, nb::rv_policy::reference_internal)
+            "atoms_repository",
+            [](FeaturesRepository& self) -> auto& { return self.get<runir::kr::atoms::Repository>(); },
+            nb::rv_policy::reference_internal)
         .def(
             "description_logic_repository",
             [](FeaturesRepository& self) -> auto& { return self.get<runir::kr::description_logic::Repository>(); },
@@ -159,7 +161,9 @@ void bind_module_definitions(nb::module_& m)
             [](FeaturesRepository& self) -> auto& { return self.get<runir::kr::relational::expression::Repository>(); },
             nb::rv_policy::reference_internal)
         .def(
-            "datalog_repository", [](FeaturesRepository& self) -> auto& { return self.get<runir::kr::datalog::Repository>(); }, nb::rv_policy::reference_internal)
+            "datalog_repository",
+            [](FeaturesRepository& self) -> auto& { return self.get<runir::kr::datalog::Repository>(); },
+            nb::rv_policy::reference_internal)
         .def(
             "indexicals_repository",
             [](FeaturesRepository& self) -> auto& { return self.get<runir::kr::indexicals::Repository>(); },
@@ -192,11 +196,6 @@ void bind_module_definitions(nb::module_& m)
             bind_feature_evaluation<tyr::GroundTag, Category>(m);
             bind_feature_evaluation<tyr::LiftedTag, Category>(m);
         });
-    m.def(
-        "arity",
-        [](const FeatureView<RelationTag>& feature) { return arity(feature); },
-        nb::arg("feature"),
-        "The arity of a relation feature's tuples.");
 }
 
 }  // namespace runir::kr::features

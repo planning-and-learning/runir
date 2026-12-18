@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 #include "planning_fixtures.hpp"
-#include "runir/kr/description_logic/syntax/datas.hpp"
 #include "runir/kr/description_logic/declarations.hpp"
+#include "runir/kr/description_logic/semantics/incremental/evaluation_detail.hpp"
+#include "runir/kr/description_logic/syntax/datas.hpp"
+#include "runir/kr/policy/semantics/program_executor_detail.hpp"
 
 #include <array>
 #include <cstddef>
@@ -13,15 +15,13 @@
 #include <gtest/gtest.h>
 #include <limits>
 #include <new>
-#include <runir/kr/relational/semantics/incremental/projection.hpp>
-#include <runir/kr/relational/syntax/repository.hpp>
+#include <runir/kr/description_logic/outputs/syntax/parser.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/features/semantics/value_repository.hpp>
-#include "runir/kr/description_logic/semantics/incremental/evaluation_detail.hpp"
-#include "runir/kr/policy/semantics/program_executor_detail.hpp"
-#include <runir/kr/description_logic/outputs/syntax/parser.hpp>
 #include <runir/kr/policy/semantics/program_executor.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
+#include <runir/kr/relational/semantics/incremental/projection.hpp>
+#include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/task_context.hpp>
 #include <string>
 #include <tuple>

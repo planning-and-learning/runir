@@ -6,8 +6,8 @@
 
 #include "runir/datasets/graph_types.hpp"
 #include "runir/kr/features/declarations.hpp"
-#include "runir/kr/policy/declarations.hpp"
 #include "runir/kr/policy/analysis/structural_termination_analysis.hpp"
+#include "runir/kr/policy/declarations.hpp"
 
 #include <algorithm>
 #include <concepts>
@@ -49,7 +49,7 @@ struct PolicyAnalysis
 template<typename Features, typename Feature>
 std::size_t feature_position(const Features& features, Feature feature)
 {
-    const auto found = std::find(features.begin(), features.end(), feature);
+    const auto found = std::ranges::find_if(features, [&](const auto& listed) { return listed.index() == feature.index(); });
     if (found == features.end())
         throw std::invalid_argument("structural_termination: rule references a feature not listed in the policy");
     return static_cast<std::size_t>(std::distance(features.begin(), found));
@@ -186,10 +186,8 @@ std::uint64_t vertex_numericals(std::size_t vertex, const QualitativePolicy& pol
 std::pair<std::uint64_t, std::uint64_t> unproject_vertex(std::size_t vertex, const ProjectedPolicyComponent& projected);
 
 template<typename Result, typename Graph, typename C, typename Definition, typename MakeVertexLabel>
-Result materialize_result(Definition definition,
-                          const PolicyAnalysis<C>& analysis,
-                          const PolicySieveResult& sieve_result,
-                          const MakeVertexLabel& make_vertex_label)
+Result
+materialize_result(Definition definition, const PolicyAnalysis<C>& analysis, const PolicySieveResult& sieve_result, const MakeVertexLabel& make_vertex_label)
 {
     auto result = Result {};
     if (!sieve_result.scc_feature_positions)
@@ -197,8 +195,8 @@ Result materialize_result(Definition definition,
 
     auto& sieve = result.sieve_result.emplace();
     sieve.scc_results = materialize_scc_results<C>(*sieve_result.scc_feature_positions,
-                                                           definition.template features<runir::kr::features::BooleanTag>(),
-                                                           definition.template features<runir::kr::features::NumericalTag>());
+                                                   definition.template features<runir::kr::features::BooleanTag>(),
+                                                   definition.template features<runir::kr::features::NumericalTag>());
     if (sieve_result.components.empty())
         return result;
 
@@ -238,7 +236,8 @@ urd::Store<urd::sequence<ProjectedPolicyComponent>> project_policy_components(co
 SieveResult sieve_policy_graph(urd::Store<urd::sequence<PolicyEdge>>& edges, const QualitativePolicy& policy);
 PolicySieveResult sieve_policy(const QualitativePolicy& policy, std::size_t max_features, const IncompletePolicyResult& incomplete_result);
 PolicySieveResult sieve_policy(const QualitativePolicy& policy, std::size_t max_features, bool use_incomplete_preprocessing);
-IncompletePolicyResult incomplete_structural_termination(const QualitativePolicy& policy, bool use_memory_scc_scope = runir::kr::policy::default_use_memory_scc_scope);
+IncompletePolicyResult incomplete_structural_termination(const QualitativePolicy& policy,
+                                                         bool use_memory_scc_scope = runir::kr::policy::default_use_memory_scc_scope);
 
 }  // namespace runir::kr::policy::detail
 

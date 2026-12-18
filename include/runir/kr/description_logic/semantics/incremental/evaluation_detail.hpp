@@ -4,14 +4,14 @@
 #ifndef RUNIR_KR_DESCRIPTION_LOGIC_SEMANTICS_INCREMENTAL_EVALUATION_DETAIL_HPP_
 #define RUNIR_KR_DESCRIPTION_LOGIC_SEMANTICS_INCREMENTAL_EVALUATION_DETAIL_HPP_
 
-#include "runir/kr/description_logic/syntax/datas.hpp"
 #include "runir/kr/description_logic/declarations.hpp"
-#include "runir/kr/features/semantics/value_builder.hpp"
-#include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/description_logic/semantics/evaluation_detail.hpp"
 #include "runir/kr/description_logic/semantics/relations.hpp"
-#include "runir/kr/features/semantics/units.hpp"
+#include "runir/kr/description_logic/syntax/datas.hpp"
 #include "runir/kr/description_logic/syntax/repository.hpp"
+#include "runir/kr/features/semantics/units.hpp"
+#include "runir/kr/features/semantics/value_builder.hpp"
+#include "runir/kr/features/semantics/value_repository.hpp"
 
 #include <algorithm>
 #include <array>
@@ -57,6 +57,7 @@ class DenotationState
     std::optional<RelationDelta> m_delta;  ///< Drawn with its result, at its first initialization.
 
 public:
+    // NOLINTBEGIN(bugprone-unchecked-optional-access): value() is the check: initialize draws the delta with the result.
     /// Empties it without recording changes and returns its relation for construction; drawn from `scratch` the first time.
     ygg::FreeScratchRelation& initialize(ygg::FreeScratchRelations& scratch)
     {
@@ -66,7 +67,7 @@ public:
             m_delta.emplace(scratch, features::relation_columns(arity_of<Category>));
         }
         m_result->clear();
-        m_delta->clear();
+        m_delta.value().clear();
         return *m_result;
     }
 
@@ -75,9 +76,9 @@ public:
     void assign(const R& source, ygg::FreeScratchRelations& scratch)
     { runir::kr::relational::assign(initialize(scratch), source); }
 
-    void clear_delta() { m_delta->clear(); }
+    void clear_delta() { m_delta.value().clear(); }
 
-    [[nodiscard]] const RelationDelta& delta() const { return *m_delta; }
+    [[nodiscard]] const RelationDelta& delta() const { return m_delta.value(); }
 
     [[nodiscard]] ygg::FreeRelationBuilderView result() const { return m_result->view(); }
 
@@ -94,16 +95,18 @@ public:
         if (present)
         {
             m_result->insert(values);
-            if (!m_delta->removed->erase(values))
-                m_delta->added->insert(values);
+            if (!m_delta.value().removed->erase(values))
+                m_delta.value().added->insert(values);
         }
         else
         {
             m_result->erase(values);
-            if (!m_delta->added->erase(values))
-                m_delta->removed->insert(values);
+            if (!m_delta.value().added->erase(values))
+                m_delta.value().removed->insert(values);
         }
     }
+
+    // NOLINTEND(bugprone-unchecked-optional-access)
 };
 
 /// A row being computed: a set of objects, as flags by object and the objects in the order added.
@@ -250,7 +253,12 @@ struct ClosureWorkspace
 // dirty successor SCCs finish first. emit must immediately write each row to result
 // so later components can reuse it.
 template<ClosureTag Tag, std::invocable<Object, const Row&> Emit>
-void evaluate_closure(Tag, ygg::FreeRelationBuilderView result, ygg::FreeRelationBuilderView role, const MarkedRows& dirty, ClosureWorkspace& scratch, Emit emit)
+void evaluate_closure(Tag,
+                      ygg::FreeRelationBuilderView result,
+                      ygg::FreeRelationBuilderView role,
+                      const MarkedRows& dirty,
+                      ClosureWorkspace& scratch,
+                      Emit emit)
 {
     const auto is_dirty = [&](ygg::uint_t vertex) { return dirty.contains(Object(vertex)); };
     for (const auto source : dirty)
@@ -394,8 +402,7 @@ void for_changed(const RelationDelta& delta, Function function)
     for_each_member<Category>(delta.removed->view(), function);
 }
 
-inline bool empty(const RelationDelta& delta)
-{ return std::ranges::empty(delta.added->view().rows()) && std::ranges::empty(delta.removed->view().rows()); }
+inline bool empty(const RelationDelta& delta) { return std::ranges::empty(delta.added->view().rows()) && std::ranges::empty(delta.removed->view().rows()); }
 
 inline void mark_sources(SetOperationWorkspace& workspace, const RelationDelta& delta)
 {
@@ -472,7 +479,12 @@ void evaluate_rows(Tag, ygg::FreeRelationBuilderView role, ygg::uint_t threshold
 }
 
 template<QualifiedNumberRestrictionTag Tag, std::invocable<Object, bool> Emit>
-void evaluate_rows(Tag, ygg::FreeRelationBuilderView role, ygg::FreeRelationBuilderView concept_, ygg::uint_t threshold, SetOperationWorkspace& workspace, Emit emit)
+void evaluate_rows(Tag,
+                   ygg::FreeRelationBuilderView role,
+                   ygg::FreeRelationBuilderView concept_,
+                   ygg::uint_t threshold,
+                   SetOperationWorkspace& workspace,
+                   Emit emit)
 {
     for (const auto source : workspace.rows)
     {
@@ -492,8 +504,7 @@ void evaluate_rows(Tag, ygg::FreeRelationBuilderView lhs, ygg::FreeRelationBuild
 template<typename Objects, typename Emit>
     requires std::ranges::forward_range<const Objects> && std::ranges::sized_range<const Objects>
              && std::same_as<std::ranges::range_value_t<const Objects>, tyr::formalism::ObjectView>
-             && std::convertible_to<std::ranges::range_reference_t<const Objects>, const tyr::formalism::ObjectView&>
-             && std::invocable<Emit, Object, bool>
+             && std::convertible_to<std::ranges::range_reference_t<const Objects>, const tyr::formalism::ObjectView&> && std::invocable<Emit, Object, bool>
 void evaluate_rows(RoleFillersTag, ygg::FreeRelationBuilderView role, const Objects& fillers, SetOperationWorkspace& workspace, Emit emit)
 {
     for (const auto source : workspace.rows)
@@ -585,7 +596,8 @@ void update_set(UnionTag,
     for_changed<Category>(rhs_delta, update);
 }
 
-inline void initialize_set(NegationTag, DenotationState<ConceptTag>& output, ygg::FreeRelationBuilderView input, const RelationDelta&, SetOperationWorkspace& workspace)
+inline void
+initialize_set(NegationTag, DenotationState<ConceptTag>& output, ygg::FreeRelationBuilderView input, const RelationDelta&, SetOperationWorkspace& workspace)
 {
     auto& result = output.initialize(*workspace.scratch);
     for (ygg::uint_t object = 0; object < workspace.num_objects; ++object)
@@ -593,12 +605,17 @@ inline void initialize_set(NegationTag, DenotationState<ConceptTag>& output, ygg
             insert(result, Object(object));
 }
 
-inline void update_set(NegationTag, DenotationState<ConceptTag>& output, ygg::FreeRelationBuilderView input, const RelationDelta& delta, SetOperationWorkspace& /*workspace*/)
+inline void update_set(NegationTag,
+                       DenotationState<ConceptTag>& output,
+                       ygg::FreeRelationBuilderView input,
+                       const RelationDelta& delta,
+                       SetOperationWorkspace& /*workspace*/)
 {
     for_changed<ConceptTag>(delta, [&](Object object) { output.set(object, !contains(input, object)); });
 }
 
-inline void initialize_set(ComplementTag, DenotationState<RoleTag>& output, ygg::FreeRelationBuilderView input, const RelationDelta&, SetOperationWorkspace& workspace)
+inline void
+initialize_set(ComplementTag, DenotationState<RoleTag>& output, ygg::FreeRelationBuilderView input, const RelationDelta&, SetOperationWorkspace& workspace)
 {
     auto& result = output.initialize(*workspace.scratch);
     for (ygg::uint_t source = 0; source < workspace.num_objects; ++source)
@@ -607,29 +624,37 @@ inline void initialize_set(ComplementTag, DenotationState<RoleTag>& output, ygg:
                 insert(result, std::pair(Object(source), Object(target)));
 }
 
-inline void update_set(ComplementTag, DenotationState<RoleTag>& output, ygg::FreeRelationBuilderView input, const RelationDelta& delta, SetOperationWorkspace& /*workspace*/)
+inline void update_set(ComplementTag,
+                       DenotationState<RoleTag>& output,
+                       ygg::FreeRelationBuilderView input,
+                       const RelationDelta& delta,
+                       SetOperationWorkspace& /*workspace*/)
 {
     for_changed<RoleTag>(delta, [&](const auto& edge) { output.set(edge, !contains(input, edge)); });
 }
 
-inline void initialize_set(InverseTag, DenotationState<RoleTag>& output, ygg::FreeRelationBuilderView input, const RelationDelta&, SetOperationWorkspace& workspace)
+inline void
+initialize_set(InverseTag, DenotationState<RoleTag>& output, ygg::FreeRelationBuilderView input, const RelationDelta&, SetOperationWorkspace& workspace)
 {
     auto& result = output.initialize(*workspace.scratch);
     for_each_member<RoleTag>(input, [&](const auto& edge) { insert(result, std::pair(edge.second, edge.first)); });
 }
 
-inline void update_set(InverseTag, DenotationState<RoleTag>& output, ygg::FreeRelationBuilderView input, const RelationDelta& delta, SetOperationWorkspace& /*workspace*/)
+inline void
+update_set(InverseTag, DenotationState<RoleTag>& output, ygg::FreeRelationBuilderView input, const RelationDelta& delta, SetOperationWorkspace& /*workspace*/)
 {
     for_changed<RoleTag>(delta, [&](const auto& edge) { output.set(std::pair(edge.second, edge.first), contains(input, edge)); });
 }
 
-inline void initialize_set(IdentityTag, DenotationState<RoleTag>& output, ygg::FreeRelationBuilderView input, const RelationDelta&, SetOperationWorkspace& workspace)
+inline void
+initialize_set(IdentityTag, DenotationState<RoleTag>& output, ygg::FreeRelationBuilderView input, const RelationDelta&, SetOperationWorkspace& workspace)
 {
     auto& result = output.initialize(*workspace.scratch);
     for_each_member<ConceptTag>(input, [&](Object object) { insert(result, std::pair(object, object)); });
 }
 
-inline void update_set(IdentityTag, DenotationState<RoleTag>& output, ygg::FreeRelationBuilderView input, const RelationDelta& delta, SetOperationWorkspace& /*workspace*/)
+inline void
+update_set(IdentityTag, DenotationState<RoleTag>& output, ygg::FreeRelationBuilderView input, const RelationDelta& delta, SetOperationWorkspace& /*workspace*/)
 {
     for_changed<ConceptTag>(delta, [&](Object object) { output.set(std::pair(object, object), contains(input, object)); });
 }
@@ -699,7 +724,12 @@ void update_set(Tag,
 }
 
 template<NumberRestrictionTag Tag>
-void initialize_set(Tag, DenotationState<ConceptTag>& output, ygg::FreeRelationBuilderView role, const RelationDelta&, ygg::uint_t threshold, SetOperationWorkspace& workspace)
+void initialize_set(Tag,
+                    DenotationState<ConceptTag>& output,
+                    ygg::FreeRelationBuilderView role,
+                    const RelationDelta&,
+                    ygg::uint_t threshold,
+                    SetOperationWorkspace& workspace)
 {
     auto& result = output.initialize(*workspace.scratch);
     workspace.mark_all();
@@ -715,7 +745,12 @@ void initialize_set(Tag, DenotationState<ConceptTag>& output, ygg::FreeRelationB
 }
 
 template<NumberRestrictionTag Tag>
-void update_set(Tag, DenotationState<ConceptTag>& output, ygg::FreeRelationBuilderView role, const RelationDelta& delta, ygg::uint_t threshold, SetOperationWorkspace& workspace)
+void update_set(Tag,
+                DenotationState<ConceptTag>& output,
+                ygg::FreeRelationBuilderView role,
+                const RelationDelta& delta,
+                ygg::uint_t threshold,
+                SetOperationWorkspace& workspace)
 {
     workspace.clear_rows();
     mark_sources(workspace, delta);
@@ -803,7 +838,12 @@ template<typename Objects>
     requires std::ranges::forward_range<const Objects> && std::ranges::sized_range<const Objects>
              && std::same_as<std::ranges::range_value_t<const Objects>, tyr::formalism::ObjectView>
              && std::convertible_to<std::ranges::range_reference_t<const Objects>, const tyr::formalism::ObjectView&>
-void initialize_set(RoleFillersTag, DenotationState<ConceptTag>& output, ygg::FreeRelationBuilderView role, const RelationDelta&, const Objects& fillers, SetOperationWorkspace& workspace)
+void initialize_set(RoleFillersTag,
+                    DenotationState<ConceptTag>& output,
+                    ygg::FreeRelationBuilderView role,
+                    const RelationDelta&,
+                    const Objects& fillers,
+                    SetOperationWorkspace& workspace)
 {
     auto& result = output.initialize(*workspace.scratch);
     workspace.mark_all();
@@ -822,7 +862,12 @@ template<typename Objects>
     requires std::ranges::forward_range<const Objects> && std::ranges::sized_range<const Objects>
              && std::same_as<std::ranges::range_value_t<const Objects>, tyr::formalism::ObjectView>
              && std::convertible_to<std::ranges::range_reference_t<const Objects>, const tyr::formalism::ObjectView&>
-void update_set(RoleFillersTag, DenotationState<ConceptTag>& output, ygg::FreeRelationBuilderView role, const RelationDelta& delta, const Objects& fillers, SetOperationWorkspace& workspace)
+void update_set(RoleFillersTag,
+                DenotationState<ConceptTag>& output,
+                ygg::FreeRelationBuilderView role,
+                const RelationDelta& delta,
+                const Objects& fillers,
+                SetOperationWorkspace& workspace)
 {
     workspace.clear_rows();
     mark_sources(workspace, delta);

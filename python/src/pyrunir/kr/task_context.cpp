@@ -7,16 +7,16 @@
 #include <nanobind/stl/shared_ptr.h>
 #include <nanobind/stl/variant.h>
 #include <nanobind/stl/vector.h>
+#include <runir/kr/domain_context.hpp>
 #include <runir/kr/features/semantics/relations.hpp>
 #include <runir/kr/features/semantics/value_repository.hpp>
 #include <runir/kr/features/semantics/values.hpp>
-#include <tyr/formalism/object_view.hpp>
-#include <vector>
-#include <runir/kr/domain_context.hpp>
-#include <runir/kr/policy/semantics/execution_repository.hpp>
 #include <runir/kr/policy/semantics/execution_data.hpp>
+#include <runir/kr/policy/semantics/execution_repository.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
 #include <runir/kr/task_context.hpp>
+#include <tyr/formalism/object_view.hpp>
+#include <vector>
 
 namespace runir::kr
 {
@@ -68,7 +68,8 @@ void bind_task_context_for_kind(nb::module_& m, const char* prefix)
             "The tuples of a relation feature's value, as evaluate returns it, each a list of objects.")
         .def(
             "object",
-            [](const TaskContextT& self, ygg::uint_t index) { return self.search_context->task->repository()->view(urd::index<tyr::formalism::Object>(index)); },
+            [](const TaskContextT& self, ygg::uint_t index)
+            { return self.search_context->task->repository()->view(urd::index<tyr::formalism::Object>(index)); },
             "index"_a,
             "The task's object of this index (a register's object, as its row holds it).");
 }

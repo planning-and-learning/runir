@@ -280,8 +280,7 @@ template<CategoryTag Category, typename... PerCategory>
 using by_category = boost::mp11::mp_at<boost::mp11::mp_list<PerCategory...>, boost::mp11::mp_find<CategoryTags, Category>>;
 
 template<CategoryTag Category>
-using BaseConstructorTags =
-    by_category<Category, BaseConceptConstructorTags, BaseRoleConstructorTags>;
+using BaseConstructorTags = by_category<Category, BaseConceptConstructorTags, BaseRoleConstructorTags>;
 
 /**
  * Record shapes: the constructor tags whose records hold the same children (one data<> and view_mixin<> each).
@@ -355,7 +354,8 @@ struct Role
 template<typename Family, CategoryTag Category>
 using operand_t = typename Family::template Operand<Category>;
 
-/// The counterparts, in a builder read through C, of Family's member types (its Operand<Category>): what its records hold by key, a builder holds as children. Specialized with each family, beside its builders.
+/// The counterparts, in a builder read through C, of Family's member types (its Operand<Category>): what its records hold by key, a builder holds as children.
+/// Specialized with each family, beside its builders.
 template<typename Family, typename C>
 struct family_children;
 
@@ -413,8 +413,7 @@ using ConstructorTypes = boost::mp11::mp_transform<Constructor, CategoryTags>;
 
 using InputTypes = boost::mp11::mp_transform<inputs::Input, CategoryTags>;
 
-using SyntaxTypes =
-boost::mp11::mp_append<ConceptTypes, RoleTypes, ConstructorTypes, InputTypes>;
+using SyntaxTypes = boost::mp11::mp_append<ConceptTypes, RoleTypes, ConstructorTypes, InputTypes>;
 
 /// The constructor repository of RepositoryTypes (its syntax, concrete features and output records:
 /// description_logic/outputs/declarations.hpp) (description_logic/syntax/repository.hpp), a class of its own.

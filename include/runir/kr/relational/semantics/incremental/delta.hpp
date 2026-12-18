@@ -101,7 +101,10 @@ void require_unaliased(const V& input, const ygg::FreeScratchRelation& result, c
 
 /// A change of an input with the given columns is disjoint and borrows no evaluator storage.
 template<RelationChange C>
-void require_change(const C& change, std::span<const ygg::ColumnLayout> columns, const ygg::FreeScratchRelation& result, const features::incremental::Delta<features::RelationTag>& delta)
+void require_change(const C& change,
+                    std::span<const ygg::ColumnLayout> columns,
+                    const ygg::FreeScratchRelation& result,
+                    const features::incremental::Delta<features::RelationTag>& delta)
 {
     const auto& [added, removed] = change;
     require_delta(added, removed, columns);

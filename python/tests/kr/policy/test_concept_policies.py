@@ -8,6 +8,17 @@ from collections.abc import Sequence
 from datetime import timedelta
 
 import pytest
+from policy_execution_utils import (
+    Outcome,
+    ProgramState,
+    for_each_successor,
+    initial_node,
+    initial_program_state,
+    make_environment,
+    make_expander,
+    make_state_context,
+    same_planning_state,
+)
 from pypddl.formalism import ParserOptions
 from pypddl_datasets import data_root
 from pytyr.formalism import Parser
@@ -16,20 +27,10 @@ from pyyggdrasil.execution import ExecutionContext
 from pyyggdrasil.serialization import Dictionaries
 from relation_utils import values
 
-from policy_execution_utils import (
-    ProgramState,
-    for_each_successor,
-    initial_node,
-    initial_program_state,
-    make_state_context,
-    make_environment,
-    make_expander,
-)
 from pyrunir.datasets import GroundTaskSearchContext, LiftedTaskSearchContext
-from pyrunir.kr import DomainContext, GroundTaskContext, LiftedTaskContext
+from pyrunir.kr import DomainContext, GroundTaskContext, LiftedTaskContext, features, policy
+from pyrunir.kr.datalog.outputs import DatalogFeatureRelation
 from pyrunir.kr.features import evaluate
-from pyrunir.kr import features
-from pyrunir.kr import policy
 from pyrunir.kr.policy import ProofStatus
 
 PROGRAM = """(:program (:entry main)
@@ -92,7 +93,9 @@ def context_and_program(kind: str, source: str = PROGRAM) -> tuple[TaskContext, 
     domain = DomainContext(parser.domain())
     context: TaskContext
     if kind == "Ground":
-        context = GroundTaskContext(domain, GroundTaskSearchContext(task.instantiate_ground_task(execution).task, execution))
+        context = GroundTaskContext(
+            domain, GroundTaskSearchContext(task.instantiate_ground_task(execution).task, execution)
+        )
     else:
         context = LiftedTaskContext(domain, LiftedTaskSearchContext(task, execution))
     return context, policy.parse_program(source, parser.domain(), domain.policy_repository)
@@ -100,7 +103,11 @@ def context_and_program(kind: str, source: str = PROGRAM) -> tuple[TaskContext, 
 
 def search_options(context: TaskContext) -> SearchOptions:
     """Return search options of the kind matching ``context``: an indexical program runs with throw_on_cycle."""
-    options = policy.GroundProgramSearchOptions() if isinstance(context, GroundTaskContext) else policy.LiftedProgramSearchOptions()
+    options = (
+        policy.GroundProgramSearchOptions()
+        if isinstance(context, GroundTaskContext)
+        else policy.LiftedProgramSearchOptions()
+    )
     options.throw_on_cycle = True
     return options
 
@@ -114,11 +121,11 @@ def find_solution(context: TaskContext, program: policy.Program, options: Search
     return policy.find_lifted_solution(context, program, options)
 
 
-def collect_steps(context: TaskContext, program: policy.Program, state: ProgramState) -> list[object]:
+def collect_steps(context: TaskContext, program: policy.Program, state: ProgramState) -> list[Outcome]:
     """Return every successor step of ``state``."""
-    steps: list[object] = []
+    steps: list[Outcome] = []
 
-    def emit(step: object) -> bool:
+    def emit(step: Outcome) -> bool:
         steps.append(step)
         return True
 
@@ -161,7 +168,9 @@ def check_feature_complexity(features: Sequence[Feature], symbol: str, complexit
     """Check the complexity of the feature named ``symbol`` and of its concrete feature."""
     feature = next(value for value in features if value.symbol() == symbol)
     assert feature.syntactic_complexity() == complexity
-    assert feature.variant().syntactic_complexity() == complexity
+    variant = feature.variant()
+    assert not isinstance(variant, DatalogFeatureRelation)
+    assert variant.syntactic_complexity() == complexity
 
 
 def test_feature_complexity_uses_the_shared_description_logic_language() -> None:
@@ -180,8 +189,8 @@ def test_feature_complexity_uses_the_shared_description_logic_language() -> None
         (module.numerical_features(), "selected_count", 2),
         (module.relation_features(), "locations", 1),
     )
-    for features, symbol, complexity in cases:
-        check_feature_complexity(features, symbol, complexity)
+    for feature_list, symbol, complexity in cases:
+        check_feature_complexity(feature_list, symbol, complexity)
     total = sum(
         feature.syntactic_complexity()
         for features in (module.relation_features(), module.boolean_features(), module.numerical_features())
@@ -231,8 +240,9 @@ def test_histories_evaluation_and_owned_views(kind: str) -> None:
     initial = initial_program_state(expander, initial_node(context).state().unpack())
     assert all(len(context.tuples(history)) == 0 for history in initial.module_state().histories().concepts())
     (step,) = collect_steps(context, program, initial)
+    assert not isinstance(step, policy.Choice)
     loaded = step.target
-    assert loaded.state() == initial.state()
+    assert same_planning_state(loaded, initial)
     assert loaded != initial
     assert loaded.module_state().memory_state().name() == "pick"
     environment = make_environment(context, program)

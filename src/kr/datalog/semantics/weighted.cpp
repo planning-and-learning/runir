@@ -91,7 +91,8 @@ bool WeightedStratum::goals_hold(CompiledProgram& program, Executor& executor, s
                 continue;
             auto& read = reads(rule, Version::CURRENT);
             read[j] = Version::FRONTIER;
-            executor.run(program, rule,
+            executor.run(program,
+                         rule,
                          rule.by_source[j],
                          read,
                          [&](std::span<const ygg::uint_t> row)
@@ -151,7 +152,8 @@ void WeightedStratum::derive(CompiledProgram& program, Executor& executor, bool 
             const auto& rule = program.rules[r];
             if (std::ranges::any_of(rule.literals, [&](const Literal& l) { return l.kind == Literal::Kind::POSITIVE && info().contains(l.table); }))
                 continue;
-            executor.run(program, rule,
+            executor.run(program,
+                         rule,
                          rule.plain,
                          reads(rule, Version::CURRENT),
                          [&](std::span<const ygg::uint_t> row) { sources.emplace_back(row.begin(), row.end()); });
@@ -168,7 +170,8 @@ void WeightedStratum::derive(CompiledProgram& program, Executor& executor, bool 
         if (std::ranges::any_of(rule.literals, [&](const Literal& l) { return l.kind == Literal::Kind::POSITIVE && info().contains(l.table); }))
             continue;
         const auto position = info().position(rule.head);
-        executor.run(program, rule,
+        executor.run(program,
+                     rule,
                      rule.plain,
                      reads(rule, Version::CURRENT),
                      [&](std::span<const ygg::uint_t> row)
@@ -208,7 +211,8 @@ void WeightedStratum::derive(CompiledProgram& program, Executor& executor, bool 
                     continue;
                 auto& read = reads(rule, Version::CURRENT);
                 read[j] = Version::FRONTIER;
-                executor.run(program, rule,
+                executor.run(program,
+                             rule,
                              rule.by_source[j],
                              read,
                              [&](std::span<const ygg::uint_t> derived)

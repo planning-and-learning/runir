@@ -1,10 +1,10 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "runir/kr/relational/syntax/query.hpp"
+#include "yggdrasil/formatting/formatter.hpp"
 
 #include "kr/relational/query_helpers.hpp"
-#include "yggdrasil/formatting/formatter.hpp"
+#include "runir/kr/relational/syntax/query.hpp"
 
 #include <array>
 #include <cstdint>

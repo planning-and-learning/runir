@@ -243,11 +243,11 @@ void distance_changes(benchmark::State& state)
                               std::pair { borrow(trace.no_targets), borrow(trace.no_targets) });
         else
             kr::relational::distance(borrow(trace.sources),
-                                   borrow(forward ? trace.changed_edges : trace.edges),
-                                   borrow(trace.targets),
-                                   plan,
-                                   evaluation,
-                                   workspace);
+                                     borrow(forward ? trace.changed_edges : trace.edges),
+                                     borrow(trace.targets),
+                                     plan,
+                                     evaluation,
+                                     workspace);
     };
     const auto result = [&]() -> ygg::FreeRelationBuilderView
     {

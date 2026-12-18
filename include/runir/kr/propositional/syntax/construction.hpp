@@ -21,7 +21,9 @@ namespace runir::kr::propositional
 /// Whether an operand (a flat variant of indices) is static: its record's stored flag.
 template<typename Operand>
 bool operand_is_static(const Operand& operand, const Repository& repository)
-{ return std::visit([](auto view) { return view.is_static(); }, urd::resolve(operand, repository)); }
+{
+    return std::visit([](auto view) { return view.is_static(); }, urd::resolve(operand, repository));
+}
 
 inline void prepare_for_insert(const Repository&, urd::data<Constant>& data) { data.is_static = true; }
 
@@ -37,10 +39,7 @@ namespace runir::kr::propositional::inputs
 {
 
 inline void prepare_for_insert(const Repository& repository, urd::data<Input>& data)
-{
-    data.is_static =
-        repository.features().view(urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>(data.feature.value)).is_static();
-}
+{ data.is_static = repository.features().view(urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>(data.feature.value)).is_static(); }
 
 }  // namespace runir::kr::propositional::inputs
 

@@ -7,15 +7,16 @@ from fixture_utils import read_fixture
 from pytyr.formalism import PlanningDomain
 
 from pyrunir.datasets import GroundTaskSearchContext
-from pyrunir.kr import DomainContext, GroundTaskContext
-from pyrunir.kr import policy
-from pyrunir.kr.policy import ProofStatus
+from pyrunir.kr import DomainContext, GroundTaskContext, policy
 from pyrunir.kr.classifier import parse_classifier
+from pyrunir.kr.policy import ProofStatus
 
 
 def test_one_memory_module_exposes_declared_features(gripper_planning_domain: PlanningDomain) -> None:
     repository = DomainContext(gripper_planning_domain).policy_repository
-    module = policy.parse_module(read_fixture("kr/policy/description_logic/declared_features.module"), gripper_planning_domain, repository)
+    module = policy.parse_module(
+        read_fixture("kr/policy/description_logic/declared_features.module"), gripper_planning_domain, repository
+    )
 
     assert [feature.symbol() for feature in module.boolean_features()] == []
     assert [feature.symbol() for feature in module.numerical_features()] == ["n_balls", "n_held"]
@@ -40,7 +41,9 @@ def test_france_et_al_aaai2021_gripper_module_solves_the_task(
 
     options = policy.GroundProgramSearchOptions()
     options.classifier = parse_classifier(
-        read_fixture("kr/classifier/always.classifier"), gripper_planning_domain, context.domain_context.classifier_repository
+        read_fixture("kr/classifier/always.classifier"),
+        gripper_planning_domain,
+        context.domain_context.classifier_repository,
     )
     classified = policy.find_ground_solution(context, program, options)
     assert classified.status == ProofStatus.FAILURE

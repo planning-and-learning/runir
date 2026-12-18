@@ -4,11 +4,11 @@
 #ifndef RUNIR_KR_MEASURES_SYNTAX_MEASURE_VIEW_HPP_
 #define RUNIR_KR_MEASURES_SYNTAX_MEASURE_VIEW_HPP_
 
-#include "runir/kr/measures/syntax/measure_data.hpp"
 #include "runir/kr/measures/inputs/syntax/input_view.hpp"
+#include "runir/kr/measures/syntax/measure_data.hpp"
 
-#include <urd/elements/view.hpp>
 #include <fmt/base.h>
+#include <urd/elements/view.hpp>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace urd
@@ -21,10 +21,11 @@ private:
     [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
 
 public:
-    /// Whether it is constant for a fixed task (stored: prepare_for_insert).
-    [[nodiscard]] bool is_static() const noexcept { return self().template member<&urd::record_of<V>::is_static>(); }
     /// The input it measures.
     auto operand() const { return self().template member<&urd::record_of<V>::operand>(); }
+
+    /// Whether it is constant for a fixed task (stored: prepare_for_insert).
+    [[nodiscard]] bool is_static() const noexcept { return self().template member<&urd::record_of<V>::is_static>(); }
 };
 
 template<typename V>
@@ -34,12 +35,14 @@ private:
     [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
 
 public:
-    /// Whether it is constant for a fixed task (stored: prepare_for_insert).
-    [[nodiscard]] bool is_static() const noexcept { return self().template member<&urd::record_of<V>::is_static>(); }
     /// The input it measures.
     auto operand() const { return self().template member<&urd::record_of<V>::operand>(); }
+
     /// The column it reads (position).
     auto column() const { return self().template member<&urd::record_of<V>::column>(); }
+
+    /// Whether it is constant for a fixed task (stored: prepare_for_insert).
+    [[nodiscard]] bool is_static() const noexcept { return self().template member<&urd::record_of<V>::is_static>(); }
 };
 
 }  // namespace urd

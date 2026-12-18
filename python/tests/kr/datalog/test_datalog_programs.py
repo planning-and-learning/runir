@@ -8,8 +8,7 @@ import pytest
 from pyyggdrasil import formalism
 from relation_utils import insert, tuples
 
-from pyrunir.kr import datalog as db
-from pyrunir.kr import relational
+from pyrunir.kr import datalog as db, relational
 
 SCRATCH = relational.ScratchRelations()
 Rows = set[tuple[int, ...]]

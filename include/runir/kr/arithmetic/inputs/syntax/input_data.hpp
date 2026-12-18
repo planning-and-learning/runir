@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_ARITHMETIC_INPUTS_SYNTAX_INPUT_DATA_HPP_
 #define RUNIR_KR_ARITHMETIC_INPUTS_SYNTAX_INPUT_DATA_HPP_
 
-#include "runir/kr/features/declarations.hpp"
 #include "runir/kr/arithmetic/declarations.hpp"
+#include "runir/kr/features/declarations.hpp"
 
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
@@ -22,7 +22,9 @@ struct data<runir::kr::arithmetic::inputs::Input>
 
     data() = default;
 
-    data(runir::kr::features::InputIdentifier<runir::kr::features::NumericalTag> feature_, bool is_static_) : index(), feature(std::move(feature_)), is_static(is_static_) {}
+    data(runir::kr::features::InputIdentifier<runir::kr::features::NumericalTag> feature_, bool is_static_) : index(), feature(feature_), is_static(is_static_)
+    {
+    }
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

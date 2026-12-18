@@ -11,9 +11,7 @@ from pypddl.formalism import ParserOptions
 from pypddl_datasets import data_root
 from pytyr.formalism import Parser
 
-from pyrunir.kr.description_logic import Repository as DescriptionLogicRepository
 from pyrunir.kr import policy
-from pyrunir.kr.policy import dl
 
 SUITE = Path(__file__).with_name("module_factory.json")
 
@@ -42,9 +40,8 @@ class Suite(TypedDict):
 def main() -> None:
     suite = cast("Suite", json.loads(SUITE.read_text(encoding="utf-8")))
     planning_domain = Parser(Path(data_root()) / suite["domain_file"], ParserOptions()).domain()
-    description_logic_repository = DescriptionLogicRepository(planning_domain)
-    repository = policy.Repository(description_logic_repository)
-    modules = dl.ModuleFactory.create_bonet_et_al_icaps2024_modules(planning_domain, repository)
+    repository = policy.Repository(planning_domain)
+    modules = policy.ModuleFactory.create_bonet_et_al_icaps2024_modules(planning_domain, repository)
     suite["modules"] = [
         {
             "name": module.symbol().name(),
@@ -56,7 +53,7 @@ def main() -> None:
         }
         for module in modules
     ]
-    program = dl.ModuleFactory.create_bonet_et_al_icaps2024_program(planning_domain, repository)
+    program = policy.ModuleFactory.create_bonet_et_al_icaps2024_program(planning_domain, repository)
     suite["program"] = {
         "entry": program.entry_mod().symbol().name(),
         "modules": [module.symbol().name() for module in program.modules()],

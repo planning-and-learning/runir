@@ -4,7 +4,6 @@
 """The atoms of predicates in the state or the goal: records of the atoms repository."""
 
 from pyrunir._pyrunir.kr.atoms import (
-    Repository as Repository,
     AtomsAtomicGoalDerived as AtomsAtomicGoalDerived,
     AtomsAtomicGoalDerivedBuilder as AtomsAtomicGoalDerivedBuilder,
     AtomsAtomicGoalDerivedBuilderView as AtomsAtomicGoalDerivedBuilderView,
@@ -35,4 +34,5 @@ from pyrunir._pyrunir.kr.atoms import (
     AtomsAtomicStateStaticBuilderView as AtomsAtomicStateStaticBuilderView,
     AtomsAtomicStateStaticData as AtomsAtomicStateStaticData,
     AtomsAtomicStateStaticIndex as AtomsAtomicStateStaticIndex,
+    Repository as Repository,
 )

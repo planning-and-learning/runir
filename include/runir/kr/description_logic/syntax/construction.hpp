@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_DESCRIPTION_LOGIC_SYNTAX_CONSTRUCTION_HPP_
 #define RUNIR_KR_DESCRIPTION_LOGIC_SYNTAX_CONSTRUCTION_HPP_
 
-#include "runir/kr/description_logic/syntax/constructor_data.hpp"
 #include "runir/kr/description_logic/semantics/constructor_view.hpp"
+#include "runir/kr/description_logic/syntax/constructor_data.hpp"
 
 #include <concepts>
 #include <variant>

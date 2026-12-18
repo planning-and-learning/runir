@@ -20,8 +20,8 @@ namespace runir::kr::measures
 void bind_module_definitions(nb::module_& m)
 {
     nb::class_<Repository>(m, "Repository", "The measures (b_nonempty, n_count) of relation features.").def("layer", &Repository::layer);
-    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, SyntaxTypes>>(
-        [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/) { urd::python::bind_record<T, Repository>(m); });
+    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, SyntaxTypes>>([&]<typename T>(boost::mp11::mp_identity<T> /*kind*/)
+                                                                                               { urd::python::bind_record<T, Repository>(m); });
 
     auto outputs_module = m.def_submodule("outputs");
     outputs::bind_module_definitions(outputs_module);

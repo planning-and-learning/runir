@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_MEASURES_SYNTAX_PARSER_PARSER_DEF_HPP_
 #define RUNIR_KR_MEASURES_SYNTAX_PARSER_PARSER_DEF_HPP_
 
-#include "runir/kr/measures/syntax/parser/parser.hpp"
 #include "runir/kr/measures/syntax/parser/ast_adapted.hpp"
+#include "runir/kr/measures/syntax/parser/parser.hpp"
 
 namespace runir::kr::measures::parser::rules
 {

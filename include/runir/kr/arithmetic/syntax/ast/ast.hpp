@@ -32,8 +32,7 @@ struct Binary : boost::spirit::x3::position_tagged
     Operand right_operand;
 };
 
-struct Term :
-    PositionedVariant<Constant, Binary<AddTag>, Binary<SubTag>, Binary<MulTag>, Binary<DivTag>, Binary<MinTag>, Binary<MaxTag>>
+struct Term : PositionedVariant<Constant, Binary<AddTag>, Binary<SubTag>, Binary<MulTag>, Binary<DivTag>, Binary<MinTag>, Binary<MaxTag>>
 {
     using Base = PositionedVariant<Constant, Binary<AddTag>, Binary<SubTag>, Binary<MulTag>, Binary<DivTag>, Binary<MinTag>, Binary<MaxTag>>;
     using Base::Base;
@@ -41,10 +40,19 @@ struct Term :
 };
 
 struct Comparison :
-    PositionedVariant<Binary<NumericalEqTag>, Binary<NumericalNeTag>, Binary<NumericalLtTag>, Binary<NumericalLeTag>, Binary<NumericalGtTag>, Binary<NumericalGeTag>>
+    PositionedVariant<Binary<NumericalEqTag>,
+                      Binary<NumericalNeTag>,
+                      Binary<NumericalLtTag>,
+                      Binary<NumericalLeTag>,
+                      Binary<NumericalGtTag>,
+                      Binary<NumericalGeTag>>
 {
-    using Base =
-        PositionedVariant<Binary<NumericalEqTag>, Binary<NumericalNeTag>, Binary<NumericalLtTag>, Binary<NumericalLeTag>, Binary<NumericalGtTag>, Binary<NumericalGeTag>>;
+    using Base = PositionedVariant<Binary<NumericalEqTag>,
+                                   Binary<NumericalNeTag>,
+                                   Binary<NumericalLtTag>,
+                                   Binary<NumericalLeTag>,
+                                   Binary<NumericalGtTag>,
+                                   Binary<NumericalGeTag>>;
     using Base::Base;
     using Base::operator=;
 };

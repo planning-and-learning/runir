@@ -4,7 +4,7 @@
 #ifndef RUNIR_SRC_KR_POLICY_SYNTAX_OBSERVATIONS_HPP_
 #define RUNIR_SRC_KR_POLICY_SYNTAX_OBSERVATIONS_HPP_
 
-#include <yggdrasil/diagnostics/x3.hpp>
+#include "runir/kr/errors.hpp"
 #include "runir/kr/policy/syntax/ast/ast.hpp"
 #include "runir/kr/policy/syntax/condition_data.hpp"
 #include "runir/kr/policy/syntax/condition_view.hpp"
@@ -21,6 +21,7 @@
 #include <urd/repr/maps/std_map.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
+#include <yggdrasil/diagnostics/x3.hpp>
 #include <yggdrasil/formalism/builder.hpp>
 
 namespace runir::kr::policy::observations
@@ -42,8 +43,7 @@ auto make_condition(Repository& repository, Builder& builder, urd::index<runir::
 {
     auto concrete_data = builder.template checkout<runir::kr::policy::ConcreteCondition<FeatureTag, ObservationTag>>();
     concrete_data->feature = feature;
-    return urd::detail::as_member<urd::child_variant<runir::kr::policy::ConditionTypes, Repository>>(
-        repository.insert(*concrete_data, builder).first);
+    return urd::detail::as_member<urd::child_variant<runir::kr::policy::ConditionTypes, Repository>>(repository.insert(*concrete_data, builder).first);
 }
 
 template<typename FeatureTag, typename ObservationTag, typename Repository, typename Builder>
@@ -51,8 +51,7 @@ auto make_effect(Repository& repository, Builder& builder, urd::index<runir::kr:
 {
     auto concrete_data = builder.template checkout<runir::kr::policy::ConcreteEffect<FeatureTag, ObservationTag>>();
     concrete_data->feature = feature;
-    return urd::detail::as_member<urd::child_variant<runir::kr::policy::EffectTypes, Repository>>(
-        repository.insert(*concrete_data, builder).first);
+    return urd::detail::as_member<urd::child_variant<runir::kr::policy::EffectTypes, Repository>>(repository.insert(*concrete_data, builder).first);
 }
 
 template<typename Repository, typename Builder>
@@ -113,39 +112,45 @@ auto parse_effect(
         {
             if constexpr (std::same_as<Observation, runir::kr::policy::ast::Positive>)
             {
-                return make_effect<runir::kr::features::BooleanTag, runir::kr::policy::Positive>(repository,
-                                                                                           builder,
-                                                                                           require_feature(boolean_features, effect.feature, diagnostics));
+                return make_effect<runir::kr::features::BooleanTag, runir::kr::policy::Positive>(
+                    repository,
+                    builder,
+                    require_feature(boolean_features, effect.feature, diagnostics));
             }
             else if constexpr (std::same_as<Observation, runir::kr::policy::ast::Negative>)
             {
-                return make_effect<runir::kr::features::BooleanTag, runir::kr::policy::Negative>(repository,
-                                                                                           builder,
-                                                                                           require_feature(boolean_features, effect.feature, diagnostics));
+                return make_effect<runir::kr::features::BooleanTag, runir::kr::policy::Negative>(
+                    repository,
+                    builder,
+                    require_feature(boolean_features, effect.feature, diagnostics));
             }
             else if constexpr (std::same_as<Observation, runir::kr::policy::ast::Unchanged>)
             {
                 if (boolean_features.contains(effect.feature.text) && numerical_features.contains(effect.feature.text))
                     diagnostics.throw_at(effect.feature, runir::kr::InvalidExpressionError("Ambiguous feature \"" + effect.feature.text + "\"."));
                 if (boolean_features.contains(effect.feature.text))
-                    return make_effect<runir::kr::features::BooleanTag, runir::kr::policy::Unchanged>(repository,
-                                                                                                builder,
-                                                                                                require_feature(boolean_features, effect.feature, diagnostics));
-                return make_effect<runir::kr::features::NumericalTag, runir::kr::policy::Unchanged>(repository,
-                                                                                              builder,
-                                                                                              require_feature(numerical_features, effect.feature, diagnostics));
+                    return make_effect<runir::kr::features::BooleanTag, runir::kr::policy::Unchanged>(
+                        repository,
+                        builder,
+                        require_feature(boolean_features, effect.feature, diagnostics));
+                return make_effect<runir::kr::features::NumericalTag, runir::kr::policy::Unchanged>(
+                    repository,
+                    builder,
+                    require_feature(numerical_features, effect.feature, diagnostics));
             }
             else if constexpr (std::same_as<Observation, runir::kr::policy::ast::Increases>)
             {
-                return make_effect<runir::kr::features::NumericalTag, runir::kr::policy::Increases>(repository,
-                                                                                              builder,
-                                                                                              require_feature(numerical_features, effect.feature, diagnostics));
+                return make_effect<runir::kr::features::NumericalTag, runir::kr::policy::Increases>(
+                    repository,
+                    builder,
+                    require_feature(numerical_features, effect.feature, diagnostics));
             }
             else if constexpr (std::same_as<Observation, runir::kr::policy::ast::Decreases>)
             {
-                return make_effect<runir::kr::features::NumericalTag, runir::kr::policy::Decreases>(repository,
-                                                                                              builder,
-                                                                                              require_feature(numerical_features, effect.feature, diagnostics));
+                return make_effect<runir::kr::features::NumericalTag, runir::kr::policy::Decreases>(
+                    repository,
+                    builder,
+                    require_feature(numerical_features, effect.feature, diagnostics));
             }
         },
         effect.observation.get());

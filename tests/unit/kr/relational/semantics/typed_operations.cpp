@@ -164,13 +164,13 @@ TEST(YggdrasilTests, RelationalTypedConstantSelectionUsesCanonicalFloatEquality)
     RelationBuilder result(columns);
     const ygg::FreeRelationRepository repository;
     kr::relational::select_equal_value(borrow(input),
-                                     kr::relational::make_select_value_plan(columns, ColumnIndex(1), ygg::type_id<double>, ygg::encode_value(-0.0)),
-                                     result);
+                                       kr::relational::make_select_value_plan(columns, ColumnIndex(1), ygg::type_id<double>, ygg::encode_value(-0.0)),
+                                       result);
     ASSERT_EQ(result.size(), 1);
     EXPECT_TRUE(result.contains(std::array { ygg::encode_value(0.0), ygg::encode_value(ygg::uint_t(1)) }));
     kr::relational::select_equal_value(borrow(input),
-                                     kr::relational::make_select_value_plan(columns, ColumnIndex(1), ygg::type_id<double>, ygg::encode_value(second_nan)),
-                                     result);
+                                       kr::relational::make_select_value_plan(columns, ColumnIndex(1), ygg::type_id<double>, ygg::encode_value(second_nan)),
+                                       result);
     ASSERT_EQ(result.size(), 1);
     EXPECT_TRUE(result.contains(std::array { ygg::encode_value(first_nan), ygg::encode_value(ygg::uint_t(2)) }));
 }

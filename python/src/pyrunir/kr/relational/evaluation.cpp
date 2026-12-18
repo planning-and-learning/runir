@@ -61,7 +61,8 @@ void bind_evaluation(nb::module_& m)
             "Borrowed result; the next initialize or update invalidates it.")
         .def(
             "delta",
-            [](const IncrementalEvaluator& evaluator, size_t root) -> const runir::kr::features::incremental::Delta<runir::kr::features::RelationTag>& { return evaluator.delta(root); },
+            [](const IncrementalEvaluator& evaluator, size_t root) -> const runir::kr::features::incremental::Delta<runir::kr::features::RelationTag>&
+            { return evaluator.delta(root); },
             nb::arg("root") = 0,
             nb::rv_policy::reference_internal)
         .def("memory_usage", &IncrementalEvaluator::memory_usage);

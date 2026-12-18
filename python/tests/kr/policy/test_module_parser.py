@@ -7,9 +7,9 @@ from pathlib import Path
 from typing import TypedDict, cast
 
 import pytest
-from policy_execution_utils import ExecutionStep, Outcome, collect_steps
 from fixture_utils import FIXTURE_ROOT, load_fixture, read_fixture
 from planning_utils import planning_module
+from policy_execution_utils import ExecutionStep, Outcome, collect_steps
 from pypddl.formalism import ParserOptions
 from pypddl_datasets import data_root
 from pytyr.formalism import LiftedPlanningTask, Parser, PlanningDomain, RowActionVariantLifted
@@ -17,6 +17,7 @@ from pytyr.planning.ground import Task as GroundTask
 from pytyr.planning.ground.deterministic import OwnedPlanBuilderView as GroundPackedPlan
 from pytyr.planning.lifted import GroundTaskInstantiationOptions, Task
 from pyyggdrasil.execution import ExecutionContext
+from pyyggdrasil.formalism import RowSchema
 
 from pyrunir.datasets import GroundTaskSearchContext, LiftedTaskSearchContext, StateGraphEdgeLabelData
 from pyrunir.kr import (
@@ -29,11 +30,11 @@ from pyrunir.kr import (
     ParseError,
     SemanticError,
     UndefinedSymbolError,
+    policy,
 )
-from pyyggdrasil.formalism import RowSchema
-from pyrunir.kr import policy
-from pyrunir.kr.policy import ProofStatus
 from pyrunir.kr.classifier import parse_classifier
+from pyrunir.kr.datalog.outputs import DatalogFeatureRelation
+from pyrunir.kr.policy import ProofStatus
 
 
 class ExecutionFixture(TypedDict):
@@ -162,7 +163,9 @@ def test_paper_module_factory_descriptions_parse_and_format_round_trip() -> None
         next(feature for module in modules for feature in module.boolean_features()),
         next(feature for module in modules for feature in module.numerical_features()),
     ):
-        assert feature.syntactic_complexity() == feature.variant().syntactic_complexity()
+        variant = feature.variant()
+        assert not isinstance(variant, DatalogFeatureRelation)
+        assert feature.syntactic_complexity() == variant.syntactic_complexity()
     for module in modules:
         feature_groups = (
             module.relation_features(),
@@ -195,8 +198,13 @@ def test_paper_module_factory_descriptions_parse_and_format_round_trip() -> None
         policy.ModuleFactory.create_on_table_bonet_et_al_icaps2024(planning_domain, repository).symbol().name()
         == "on-table"
     )
-    assert policy.ModuleFactory.create_tower_bonet_et_al_icaps2024(planning_domain, repository).symbol().name() == "tower"
-    assert policy.ModuleFactory.create_blocks_bonet_et_al_icaps2024(planning_domain, repository).symbol().name() == "blocks"
+    assert (
+        policy.ModuleFactory.create_tower_bonet_et_al_icaps2024(planning_domain, repository).symbol().name() == "tower"
+    )
+    assert (
+        policy.ModuleFactory.create_blocks_bonet_et_al_icaps2024(planning_domain, repository).symbol().name()
+        == "blocks"
+    )
 
     formatted_on = str(modules[0])
     reparsed_on = policy.parse_module(formatted_on, planning_domain, repository)
@@ -276,7 +284,9 @@ def test_load_rules_require_named_features_of_the_matching_arity() -> None:
 @pytest.mark.parametrize("arity", [0, 1, 2, 3])
 def test_module_parser_accepts_more_than_four_registers(arity: int) -> None:
     planning_domain, repository = _repositories()
-    source = read_fixture("kr/policy/python/module_parser_reports_fifth_register_position/source.module").replace(" 1)", f" {arity})")
+    source = read_fixture("kr/policy/python/module_parser_reports_fifth_register_position/source.module").replace(
+        " 1)", f" {arity})"
+    )
 
     module = policy.parse_module(source, planning_domain, repository)
     assert [register.arity() for register in module.registers()] == [arity] * 5
@@ -387,7 +397,9 @@ def test_terminating_program_executes_and_proves_from_python() -> None:
     assert search_result.statistics.choice_depth == 0
 
     classifier_repository = task_context.domain_context.classifier_repository
-    classifier = parse_classifier(read_fixture("kr/classifier/always.classifier"), planning_domain, classifier_repository)
+    classifier = parse_classifier(
+        read_fixture("kr/classifier/always.classifier"), planning_domain, classifier_repository
+    )
     classified_options = policy.GroundProgramSearchOptions()
     classified_options.classifier = classifier
     lifted_options = policy.LiftedProgramSearchOptions()
@@ -434,7 +446,9 @@ def test_terminating_program_executes_and_proves_from_python() -> None:
     assert len(proof.open_states) == 0
 
 
-@pytest.mark.parametrize("mode", [policy.StateMemorization.NONE, policy.StateMemorization.CHOICE, policy.StateMemorization.ALL])
+@pytest.mark.parametrize(
+    "mode", [policy.StateMemorization.NONE, policy.StateMemorization.CHOICE, policy.StateMemorization.ALL]
+)
 def test_packed_solution_plan_owns_states_after_result_release(mode: policy.StateMemorization) -> None:
     def solve() -> tuple[GroundPackedPlan, str, str]:
         task_context, _planning_domain, program = _terminating_context_and_program()
@@ -503,7 +517,9 @@ def test_lifted_executor_binding_reports_failure_status() -> None:
     lifted_task = Task(planning_task)
     search_context = LiftedTaskSearchContext(lifted_task, execution_context)
     task_context = LiftedTaskContext(DomainContext(planning_domain), search_context)
-    _description_logic_repository = task_context.domain_context.policy_repository.features_repository().description_logic_repository()
+    _description_logic_repository = (
+        task_context.domain_context.policy_repository.features_repository().description_logic_repository()
+    )
     repository = task_context.domain_context.policy_repository
 
     program = policy.parse_program(read_fixture("kr/policy/execution/empty.program"), planning_domain, repository)
@@ -542,7 +558,9 @@ def _check_ground_successor_callbacks() -> None:
     assert task is not None
     search = GroundTaskSearchContext(task, execution_context)
     context = GroundTaskContext(DomainContext(planning_domain), search)
-    program = policy.parse_program(_SUCCESSOR_CALLBACK_PROGRAM, planning_domain, context.domain_context.policy_repository)
+    program = policy.parse_program(
+        _SUCCESSOR_CALLBACK_PROGRAM, planning_domain, context.domain_context.policy_repository
+    )
     expander = policy.GroundSuccessorExpander(context, program)
     node = search.state_repository.initial_node(search.axiom_evaluator)
     initial = expander.initial_state(node.state().unpack())
@@ -606,7 +624,9 @@ def _check_lifted_successor_callbacks() -> None:
     task = lifted_task
     search = LiftedTaskSearchContext(task, execution_context)
     context = LiftedTaskContext(DomainContext(planning_domain), search)
-    program = policy.parse_program(_SUCCESSOR_CALLBACK_PROGRAM, planning_domain, context.domain_context.policy_repository)
+    program = policy.parse_program(
+        _SUCCESSOR_CALLBACK_PROGRAM, planning_domain, context.domain_context.policy_repository
+    )
     expander = policy.LiftedSuccessorExpander(context, program)
     node = search.state_repository.initial_node(search.axiom_evaluator)
     initial = expander.initial_state(node.state().unpack())
@@ -671,7 +691,9 @@ def test_successor_callbacks_stop_and_own_their_native_steps(kind: str) -> None:
 
 def test_ground_execution_views_own_their_task_and_program_contexts() -> None:
     task_context, planning_domain, _ground_task = _ground_context_and_domain()
-    description_logic_repository = task_context.domain_context.policy_repository.features_repository().description_logic_repository()
+    description_logic_repository = (
+        task_context.domain_context.policy_repository.features_repository().description_logic_repository()
+    )
     repository = task_context.domain_context.policy_repository
     program = policy.ModuleFactory.create_bonet_et_al_icaps2024_program(planning_domain, repository)
 
@@ -707,14 +729,18 @@ def test_ground_execution_views_own_their_task_and_program_contexts() -> None:
     gc.collect()
 
 
-@pytest.mark.parametrize("mode", [policy.StateMemorization.NONE, policy.StateMemorization.CHOICE, policy.StateMemorization.ALL])
+@pytest.mark.parametrize(
+    "mode", [policy.StateMemorization.NONE, policy.StateMemorization.CHOICE, policy.StateMemorization.ALL]
+)
 def test_lifted_execution_views_and_proof_labels_survive_owner_destruction(mode: policy.StateMemorization) -> None:
     planning_task, planning_domain = _planning_task_and_domain()
     execution_context = ExecutionContext(1)
     lifted_task = Task(planning_task)
     search_context = LiftedTaskSearchContext(lifted_task, execution_context)
     task_context = LiftedTaskContext(DomainContext(planning_domain), search_context)
-    description_logic_repository = task_context.domain_context.policy_repository.features_repository().description_logic_repository()
+    description_logic_repository = (
+        task_context.domain_context.policy_repository.features_repository().description_logic_repository()
+    )
     repository = task_context.domain_context.policy_repository
     program = policy.parse_program(read_fixture("kr/policy/execution/empty.program"), planning_domain, repository)
 
@@ -734,7 +760,17 @@ def test_lifted_execution_views_and_proof_labels_survive_owner_destruction(mode:
     label = result.graph.vertex_value(vertex)
     assert isinstance(label, policy.ProgramProofVertexLabelLiftedData)
 
-    del result, expander, initial, program, repository, description_logic_repository, task_context, search_context, lifted_task
+    del (
+        result,
+        expander,
+        initial,
+        program,
+        repository,
+        description_logic_repository,
+        task_context,
+        search_context,
+        lifted_task,
+    )
     gc.collect()
 
     assert label.program_state.state() is not None

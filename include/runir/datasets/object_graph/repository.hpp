@@ -14,6 +14,7 @@
 #include <boost/mp11.hpp>
 #include <cassert>
 #include <cstddef>
+#include <fmt/base.h>
 #include <memory>
 #include <optional>
 #include <tyr/formalism/repository.hpp>
@@ -23,7 +24,6 @@
 #include <yggdrasil/formalism/layer.hpp>
 #include <yggdrasil/formalism/nested.hpp>
 #include <yggdrasil/formalism/symbol_context.hpp>
-#include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::datasets

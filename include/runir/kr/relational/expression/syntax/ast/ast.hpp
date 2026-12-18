@@ -26,7 +26,8 @@ struct Query;
 struct InputOperand :
     PositionedVariant<runir::kr::features::ast::RelationOperand, runir::kr::features::ast::BooleanOperand, runir::kr::features::ast::NumericalOperand>
 {
-    using Base = PositionedVariant<runir::kr::features::ast::RelationOperand, runir::kr::features::ast::BooleanOperand, runir::kr::features::ast::NumericalOperand>;
+    using Base =
+        PositionedVariant<runir::kr::features::ast::RelationOperand, runir::kr::features::ast::BooleanOperand, runir::kr::features::ast::NumericalOperand>;
     using Base::Base;
     using Base::operator=;
 };

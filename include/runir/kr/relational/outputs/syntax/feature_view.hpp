@@ -4,14 +4,14 @@
 #ifndef RUNIR_KR_RELATIONAL_OUTPUTS_SYNTAX_FEATURE_VIEW_HPP_
 #define RUNIR_KR_RELATIONAL_OUTPUTS_SYNTAX_FEATURE_VIEW_HPP_
 
-#include "runir/kr/relational/outputs/syntax/feature_data.hpp"
-#include "runir/kr/relational/inputs/syntax/inputs.hpp"
 #include "runir/kr/relational/expression/syntax/query_view.hpp"
+#include "runir/kr/relational/inputs/syntax/inputs.hpp"
+#include "runir/kr/relational/outputs/syntax/feature_data.hpp"
 
 #include <concepts>
 #include <cstddef>
-#include <urd/elements/view.hpp>
 #include <fmt/base.h>
+#include <urd/elements/view.hpp>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::relational::outputs
@@ -63,7 +63,7 @@ std::size_t arity(const urd::index_view<ConcreteFeature<runir::kr::features::Rel
 
 /// Calls `visit(input)` with each input its query reads.
 template<OutputCategory Category, typename C, typename Visit>
-void for_each_input(urd::index_view<ConcreteFeature<Category>, C> feature, Visit&& visit)
+void for_each_input(urd::index_view<ConcreteFeature<Category>, C> feature, Visit visit)
 { runir::kr::relational::inputs::for_each_input(feature.query(), visit); }
 
 /// Whether a relational feature is static: its query's (stored on the query, its inputs as their bound features).

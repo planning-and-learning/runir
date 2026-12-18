@@ -14,11 +14,11 @@ namespace runir::kr::arithmetic::outputs
 {
 namespace
 {
-namespace dl = runir::kr::description_logic;
 using runir::kr::features::AstContext;
 
 /// A term's record, viewed in the arithmetic repository.
-using Term = boost::mp11::mp_rename<boost::mp11::mp_transform_q<boost::mp11::mp_bind_back<urd::index_view, Repository>, NumericalExpressionTypes>, std::variant>;
+using Term =
+    boost::mp11::mp_rename<boost::mp11::mp_transform_q<boost::mp11::mp_bind_back<urd::index_view, Repository>, NumericalExpressionTypes>, std::variant>;
 
 template<typename Record, typename Fill>
 urd::index_view<Record, Repository> intern(const AstContext& context, Fill&& fill)
@@ -33,7 +33,9 @@ Term build_operand(const ast::Operand& operand, const AstContext& context)
     if (const auto* term = boost::get<ast::Term>(&expression.get()))
         return build(*term, context);
     const auto feature = runir::kr::features::build_feature(expression, context);
-    return intern<inputs::Input>(context, [&](auto& data) { data.feature = runir::kr::features::InputIdentifier<runir::kr::features::NumericalTag>(feature.index().value); });
+    return intern<inputs::Input>(context,
+                                 [&](auto& data)
+                                 { data.feature = runir::kr::features::InputIdentifier<runir::kr::features::NumericalTag>(feature.index().value); });
 }
 
 /// n_add .. n_max (Kind: ArithmeticOperatorKind) and b_eq .. b_ge (ComparisonOperatorKind).
@@ -52,14 +54,18 @@ urd::index_view<BinaryOperator<Kind>, Repository> build_binary(const ast::Binary
 }
 
 Term build_node(const ast::Constant& node, const AstContext& context)
-{ return intern<Constant>(context, [&](auto& data) { data.value = node.value; }); }
+{
+    return intern<Constant>(context, [&](auto& data) { data.value = node.value; });
+}
 
 template<typename Tag>
 Term build_node(const ast::Binary<Tag>& node, const AstContext& context)
 { return build_binary<ArithmeticOperatorKind>(node, context); }
 
 Term build(const ast::Term& node, const AstContext& context)
-{ return boost::apply_visitor([&](const auto& alternative) { return build_node(alternative, context); }, node.get()); }
+{
+    return boost::apply_visitor([&](const auto& alternative) { return build_node(alternative, context); }, node.get());
+}
 
 /// The anonymous arithmetic feature of Category over `expression` (a record's view).
 template<typename Category, typename Expression>
@@ -74,13 +80,16 @@ runir::kr::features::FeatureView<Category> intern_feature(const Expression& expr
 }  // namespace
 
 runir::kr::features::FeatureView<runir::kr::features::NumericalTag> build_feature(const ast::Term& node, const AstContext& context)
-{ return std::visit([&](auto view) { return intern_feature<runir::kr::features::NumericalTag>(view, context); }, build(node, context)); }
+{
+    return std::visit([&](auto view) { return intern_feature<runir::kr::features::NumericalTag>(view, context); }, build(node, context));
+}
 
 runir::kr::features::FeatureView<runir::kr::features::BooleanTag> build_feature(const ast::Comparison& node, const AstContext& context)
 {
-    return boost::apply_visitor([&](const auto& alternative)
-                                { return intern_feature<runir::kr::features::BooleanTag>(build_binary<runir::kr::arithmetic::ComparisonOperatorKind>(alternative, context), context); },
-                                node.get());
+    return boost::apply_visitor(
+        [&](const auto& alternative)
+        { return intern_feature<runir::kr::features::BooleanTag>(build_binary<runir::kr::arithmetic::ComparisonOperatorKind>(alternative, context), context); },
+        node.get());
 }
 
 }  // namespace runir::kr::arithmetic::outputs

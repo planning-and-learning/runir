@@ -61,12 +61,16 @@ void for_each_input(urd::index_view<ConcreteFeature<Category>, C> /*feature*/, V
 /// Whether an atoms feature is static: its atoms' (stored on them).
 template<OutputCategory Category, typename C>
 bool is_static(urd::index_view<ConcreteFeature<Category>, C> feature)
-{ return std::visit([](auto atom) { return atom.is_static(); }, feature.expression()); }
+{
+    return std::visit([](auto atom) { return atom.is_static(); }, feature.expression());
+}
 
 /// The arity of an atoms feature: its predicate's.
 template<typename C>
 std::size_t arity(const urd::index_view<ConcreteFeature<runir::kr::features::RelationTag>, C>& view)
-{ return std::visit([](auto atom) { return static_cast<std::size_t>(atom.predicate().arity()); }, view.expression()); }
+{
+    return std::visit([](auto atom) { return static_cast<std::size_t>(atom.predicate().arity()); }, view.expression());
+}
 
 }  // namespace runir::kr::atoms::outputs
 
@@ -75,8 +79,7 @@ std::size_t arity(const urd::index_view<ConcreteFeature<runir::kr::features::Rel
 template<runir::kr::atoms::outputs::OutputCategory Category>
 struct fmt::formatter<runir::kr::atoms::outputs::ConcreteFeatureView<Category>> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const runir::kr::atoms::outputs::ConcreteFeatureView<Category>& value,
-                                         fmt::format_context& context) const;
+    fmt::format_context::iterator format(const runir::kr::atoms::outputs::ConcreteFeatureView<Category>& value, fmt::format_context& context) const;
 };
 
 #endif

@@ -33,7 +33,7 @@ struct builder<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>
 {
     urd::key<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>> index;
     urd::flat_string name;
-    ygg::uint_t arity;
+    ygg::uint_t arity {};
     ::runir::kr::features::ArgumentIdentifier<runir::kr::features::RelationTag> identifier;
 
     static constexpr auto fields() noexcept

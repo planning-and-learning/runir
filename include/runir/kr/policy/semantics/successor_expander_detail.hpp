@@ -6,10 +6,10 @@
 
 #include "runir/datasets/state_graph.hpp"
 #include "runir/kr/declarations.hpp"
-#include "runir/kr/features/semantics/values.hpp"
-#include "runir/kr/features/semantics/relations.hpp"
-#include "runir/kr/policy/semantics/compatibility.hpp"
 #include "runir/kr/features/semantics/evaluation.hpp"
+#include "runir/kr/features/semantics/relations.hpp"
+#include "runir/kr/features/semantics/values.hpp"
+#include "runir/kr/policy/semantics/compatibility.hpp"
 #include "runir/kr/policy/semantics/evaluation_environment.hpp"
 #include "runir/kr/policy/semantics/execution_storage.hpp"
 #include "runir/kr/policy/semantics/execution_storage_detail.hpp"
@@ -17,9 +17,9 @@
 #include "runir/kr/policy/semantics/labeled_node.hpp"
 #include "runir/kr/policy/semantics/program_executor_data.hpp"
 #include "runir/kr/policy/semantics/program_step.hpp"
+#include "runir/kr/policy/semantics/rule_evaluator_concepts.hpp"
 #include "runir/kr/policy/syntax/program_view.hpp"
 #include "runir/kr/policy/syntax/repository.hpp"
-#include "runir/kr/policy/semantics/rule_evaluator_concepts.hpp"
 #include "runir/kr/policy/syntax/rule_variant_view.hpp"
 #include "runir/kr/policy/syntax/rule_view.hpp"
 #include "runir/kr/policy/syntax/xcondition_view.hpp"
@@ -61,13 +61,11 @@ namespace runir::kr::policy::detail
 {
 
 template<tyr::TaskKind Kind>
-policy::ProgramStep<Kind>
-make_step(policy::ProgramOutcome status, StoredProgramState<Kind> state, const runir::kr::TaskContextPtr<Kind>& task_context)
+policy::ProgramStep<Kind> make_step(policy::ProgramOutcome status, StoredProgramState<Kind> state, const runir::kr::TaskContextPtr<Kind>& task_context)
 { return policy::ProgramStep<Kind>(status, std::move(state), task_context); }
 
 template<tyr::TaskKind Kind>
-policy::ProgramStep<Kind>
-applied(StoredProgramState<Kind> state, RuleVariantView rule, const runir::kr::TaskContextPtr<Kind>& task_context)
+policy::ProgramStep<Kind> applied(StoredProgramState<Kind> state, RuleVariantView rule, const runir::kr::TaskContextPtr<Kind>& task_context)
 {
     auto step = make_step<Kind>(policy::ProgramOutcome::APPLIED, std::move(state), task_context);
     step.rule = rule;
@@ -111,11 +109,14 @@ struct RegisterBindings
     }
 
     [[nodiscard]] std::span<const ygg::Value> at(std::size_t position) const noexcept
-    { return std::span<const ygg::Value>(values.data() + (position * arity), arity); }
+    { return std::span<const ygg::Value>(values.data(), values.size()).subspan(position * arity, arity); }
 
     /// The tuple at `position` moved to `admitted` (no later than it): compacting the tuples kept.
     void move(std::size_t position, std::size_t admitted) noexcept
-    { std::copy_n(values.data() + (position * arity), arity, values.data() + (admitted * arity)); }
+    {
+        const auto all = std::span<ygg::Value>(values.data(), values.size());
+        std::ranges::copy(all.subspan(position * arity, arity), all.subspan(admitted * arity).begin());
+    }
 
     /// Only the first `kept` tuples.
     void truncate(std::size_t kept)
@@ -125,7 +126,10 @@ struct RegisterBindings
     }
 
     void swap(std::size_t lhs, std::size_t rhs) noexcept
-    { std::swap_ranges(values.data() + (lhs * arity), values.data() + ((lhs + 1) * arity), values.data() + (rhs * arity)); }
+    {
+        const auto all = std::span<ygg::Value>(values.data(), values.size());
+        std::ranges::swap_ranges(all.subspan(lhs * arity, arity), all.subspan(rhs * arity, arity));
+    }
 };
 
 /// Retains candidate bindings while child evaluations clear their denotation caches.
@@ -213,7 +217,11 @@ struct DoRuleWorkspace
 /// Load and Choose bind one register to a tuple: `source`'s registers written into caller-owned scratch, the register's
 /// flag set and its objects the tuple's.
 template<tyr::TaskKind Kind, BindingRuleKind Tag, urd::ReadsAs<runir::kr::features::ValueRow> R>
-auto bound_registers(RuleView<Tag> rule, const R& source, std::span<const ygg::Value> tuple, runir::kr::features::ValueRowBuilder& registers, ExecutionStorage<Kind>& storage)
+auto bound_registers(RuleView<Tag> rule,
+                     const R& source,
+                     std::span<const ygg::Value> tuple,
+                     runir::kr::features::ValueRowBuilder& registers,
+                     ExecutionStorage<Kind>& storage)
 {
     runir::kr::features::assign_row(registers, source);
     const auto column = static_cast<std::size_t>(ygg::uint_t(rule.slot().identifier().value));
@@ -298,8 +306,7 @@ bool action_matches_do_arguments(RuleView<DoTag> rule, Binding action, const Con
 /// evaluation environment and the rules' scratch. A rule's evaluation is a member overloaded on its prepared rule, so
 /// it reaches all of these directly. Records stay in place after construction; pending Choices borrow this owner's
 /// pools.
-template<tyr::TaskKind Kind,
-         runir::kr::features::EvaluationModeTag Mode = runir::kr::features::DeltaEvaluationTag>
+template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode = runir::kr::features::DeltaEvaluationTag>
 class RuleEvaluators
 {
     using PreparedRules = boost::mp11::mp_list<PreparedRule<LoadTag>,
@@ -371,7 +378,7 @@ class RuleEvaluators
         if (&rule.context() != &m_program.context())
             return m_rules.end();
         const auto found = m_rule_positions.find(rule.index());
-        return found == m_rule_positions.end() ? m_rules.end() : m_rules.begin() + found->second;
+        return found == m_rule_positions.end() ? m_rules.end() : m_rules.begin() + static_cast<std::ptrdiff_t>(found->second);
     }
 
     template<typename Function>
@@ -393,16 +400,14 @@ class RuleEvaluators
     // Contexts over a state and its planning state.
 
     /// The task's objects, which resolve the objects of a relation read as elements.
-    const tyr::formalism::Repository& objects() const
-    { return *m_task_context->search_context->task->repository(); }
+    [[nodiscard]] const tyr::formalism::Repository& objects() const { return *m_task_context->search_context->task->repository(); }
 
     template<ProgramStateViewConcept<Kind> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
     auto make_state_context(State state, const PlanningState& planning_state)
     {
         m_environment.select_source(state);
         return urd::visit_view(state.module_state(),
-                               [&](const auto& module_)
-                               { return m_environment.make_state_context(planning_state, module_.arguments(), module_.registers()); });
+                               [&](const auto& module_) { return m_environment.make_state_context(planning_state, module_.arguments(), module_.registers()); });
     }
 
     /// From the planning state to a candidate's (its storage's successor: of another state type, where this one is
@@ -457,30 +462,22 @@ class RuleEvaluators
 
     /// The histories after `state`'s registers become `target_registers` (a load's or a choice's binding), its planning
     /// state the same (policy::detail::next_histories).
-    template<ProgramStateViewConcept<Kind> State,
-             tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
-             urd::ReadsAs<runir::kr::features::ValueRow> R>
+    template<ProgramStateViewConcept<Kind> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState, urd::ReadsAs<runir::kr::features::ValueRow> R>
     std::optional<policy::HistoriesView> binding_histories(State state, const PlanningState& planning_state, const R& target_registers)
     {
-        return urd::visit_view(state.module_state(),
-                               [&](const auto& module_) -> std::optional<policy::HistoriesView>
-                               {
-                                   const auto mod = urd::interned_view(module_.mod());
-                                   const auto previous = urd::interned_view(module_.histories());
-                                   if (!mod.indexical())
-                                       return previous;
-                                   m_environment.select_source(state);
-                                   auto transition = m_environment.make_transition_context(planning_state,
-                                                                                           planning_state,
-                                                                                           module_.arguments(),
-                                                                                           module_.registers(),
-                                                                                           target_registers);
-                                   return policy::detail::next_histories(*m_task_context,
-                                                                         mod,
-                                                                         previous,
-                                                                         transition,
-                                                                         std::optional<tyr::formalism::ActionRowView>());
-                               });
+        return urd::visit_view(
+            state.module_state(),
+            [&](const auto& module_) -> std::optional<policy::HistoriesView>
+            {
+                const auto mod = urd::interned_view(module_.mod());
+                const auto previous = urd::interned_view(module_.histories());
+                if (!mod.indexical())
+                    return previous;
+                m_environment.select_source(state);
+                auto transition =
+                    m_environment.make_transition_context(planning_state, planning_state, module_.arguments(), module_.registers(), target_registers);
+                return policy::detail::next_histories(*m_task_context, mod, previous, transition, std::optional<tyr::formalism::ActionRowView>());
+            });
     }
 
     /// Whether a binding rule's effects hold of `state`'s registers becoming `registers`.
@@ -492,16 +489,13 @@ class RuleEvaluators
     {
         if (rule.effects().empty())
             return true;
-        return urd::visit_view(state.module_state(),
-                               [&](const auto& module_)
-                               {
-                                   auto transition = m_environment.make_transition_context(planning_state,
-                                                                                           planning_state,
-                                                                                           module_.arguments(),
-                                                                                           module_.registers(),
-                                                                                           registers);
-                                   return is_compatible_with<Kind>(rule, transition);
-                               });
+        return urd::visit_view(
+            state.module_state(),
+            [&](const auto& module_)
+            {
+                auto transition = m_environment.make_transition_context(planning_state, planning_state, module_.arguments(), module_.registers(), registers);
+                return is_compatible_with<Kind>(rule, transition);
+            });
     }
 
     /// The step of `rule` to a planning successor, unless its module's histories reject it (a concept rule's also
@@ -647,9 +641,9 @@ class RuleEvaluators
     template<ProgramStateViewConcept<Kind> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
     auto evaluate_call_arguments(RuleView<CallTag> rule, State state, const PlanningState& planning_state)
     {
-        auto state_context = urd::visit_view(state.module_state(),
-                                             [&](const auto& module_)
-                                             { return m_environment.make_call_context(planning_state, module_.arguments(), module_.registers()); });
+        auto state_context =
+            urd::visit_view(state.module_state(),
+                            [&](const auto& module_) { return m_environment.make_call_context(planning_state, module_.arguments(), module_.registers()); });
         auto relations = urd::Store<urd::sequence<ygg::Value>>();
         auto booleans = urd::Store<urd::sequence<ygg::Value>>();
         auto numericals = urd::Store<urd::sequence<ygg::Value>>();
@@ -660,9 +654,9 @@ class RuleEvaluators
                     const auto value = runir::kr::features::evaluate<Kind>(feature, state_context);
                     if constexpr (std::same_as<FeatureTag, runir::kr::features::RelationTag>)
                         relations.push_back(ygg::encode_value(runir::kr::features::intern_relation(*m_task_context->value_repository,
-                                                                                                    m_task_context->value_builder,
-                                                                                                    value,
-                                                                                                    runir::kr::features::arity(feature))
+                                                                                                   m_task_context->value_builder,
+                                                                                                   value,
+                                                                                                   runir::kr::features::arity(feature))
                                                                   .value));
                     else if constexpr (std::same_as<FeatureTag, runir::kr::features::BooleanTag>)
                         booleans.push_back(ygg::encode_value(value));
@@ -690,9 +684,9 @@ class RuleEvaluators
     template<ProgramStateViewConcept<Kind> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
     runir::kr::features::ValueRowView evaluate_call_values(RuleView<CallTag> rule, State state, const PlanningState& planning_state)
     {
-        auto state_context = urd::visit_view(state.module_state(),
-                                             [&](const auto& module_)
-                                             { return m_environment.make_call_context(planning_state, module_.arguments(), module_.registers()); });
+        auto state_context =
+            urd::visit_view(state.module_state(),
+                            [&](const auto& module_) { return m_environment.make_call_context(planning_state, module_.arguments(), module_.registers()); });
         auto types = urd::Store<urd::sequence<ygg::TypeId>>();
         auto values = urd::Store<urd::sequence<ygg::Value>>();
         for (const auto effect : rule.effects())
@@ -762,17 +756,10 @@ class RuleEvaluators
         const auto histories = binding_histories(state, planning_state, target_registers);
         if (!histories)
             throw std::logic_error("Choice: an admitted alternative's histories reject it.");
-        auto target = urd::visit_view(state.module_state(),
-                                      [&](const auto& module_)
-                                      {
-                                          return m_storage.store(planning_state,
-                                                                 module_.mod(),
-                                                                 rule.target(),
-                                                                 target_registers,
-                                                                 module_.arguments(),
-                                                                 *histories,
-                                                                 state.call_stack());
-                                      });
+        auto target = urd::visit_view(
+            state.module_state(),
+            [&](const auto& module_)
+            { return m_storage.store(planning_state, module_.mod(), rule.target(), target_registers, module_.arguments(), *histories, state.call_stack()); });
         return applied<Kind>(std::move(target), choice.rule(), m_task_context);
     }
 
@@ -805,9 +792,9 @@ class RuleEvaluators
             {
                 if (stop())
                     return false;
-                const auto target_registers = urd::visit_view(state.module_state(),
-                                                              [&](const auto& module_)
-                                                              { return bound_registers<Kind>(rule, module_.registers(), bindings.at(position), *registers, m_storage); });
+                const auto target_registers = urd::visit_view(
+                    state.module_state(),
+                    [&](const auto& module_) { return bound_registers<Kind>(rule, module_.registers(), bindings.at(position), *registers, m_storage); });
                 if (binding_effects_match(rule, state, planning_state, target_registers) && binding_histories(state, planning_state, target_registers))
                     bindings.move(position, admitted++);
             }
@@ -934,19 +921,20 @@ class RuleEvaluators
     bool xconditions_hold(const PreparedRule<CruleTag>& prepared, State state, const PlanningState& planning_state, Binding binding)
     {
         auto source = make_state_context(state, planning_state);
-        return urd::visit_view(state.module_state(),
-                               [&](const auto& module_)
-                               {
-                                   for (const auto condition : prepared.rule.xconditions())
-                                   {
-                                       const auto found = referenced_object(condition.object(), module_.registers(), binding);
-                                       if (!found
-                                           || runir::kr::features::contains_tuple(evaluate<Kind>(condition.feature(), source), std::array { ygg::encode_value(*found) })
-                                                  != (condition.operation() == ConditionOperation::BELONGS))
-                                           return false;
-                                   }
-                                   return true;
-                               });
+        return urd::visit_view(
+            state.module_state(),
+            [&](const auto& module_)
+            {
+                for (const auto condition : prepared.rule.xconditions())
+                {
+                    const auto found = referenced_object(condition.object(), module_.registers(), binding);
+                    if (!found
+                        || runir::kr::features::contains_tuple(evaluate<Kind>(condition.feature(), source), std::array { ygg::encode_value(*found) })
+                               != (condition.operation() == ConditionOperation::BELONGS))
+                        return false;
+                }
+                return true;
+            });
     }
 
     /// Whether its x-effects and effects hold of the transition to `candidate`.
@@ -960,23 +948,24 @@ class RuleEvaluators
                       const policy::LabeledNode<Kind, Candidate, Binding>& candidate)
     {
         auto transition = make_transition_context(state, planning_state, candidate);
-        const auto xeffects_hold = urd::visit_view(state.module_state(),
-                                                   [&](const auto& module_)
-                                                   {
-                                                       for (const auto effect : prepared.rule.xeffects())
-                                                       {
-                                                           const auto found = referenced_object(effect.object(), module_.registers(), candidate.label());
-                                                           if (!found)
-                                                               return false;
-                                                           const auto before = runir::kr::features::contains_tuple(evaluate<Kind>(effect.feature(), transition.source_context()),
-                                                                                                                 std::array { ygg::encode_value(*found) });
-                                                           const auto after = runir::kr::features::contains_tuple(evaluate<Kind>(effect.feature(), transition.target_context()),
-                                                                                                                std::array { ygg::encode_value(*found) });
-                                                           if (effect.operation() == EffectOperation::ENTER ? (before || !after) : (!before || after))
-                                                               return false;
-                                                       }
-                                                       return true;
-                                                   });
+        const auto xeffects_hold =
+            urd::visit_view(state.module_state(),
+                            [&](const auto& module_)
+                            {
+                                for (const auto effect : prepared.rule.xeffects())
+                                {
+                                    const auto found = referenced_object(effect.object(), module_.registers(), candidate.label());
+                                    if (!found)
+                                        return false;
+                                    const auto before = runir::kr::features::contains_tuple(evaluate<Kind>(effect.feature(), transition.source_context()),
+                                                                                            std::array { ygg::encode_value(*found) });
+                                    const auto after = runir::kr::features::contains_tuple(evaluate<Kind>(effect.feature(), transition.target_context()),
+                                                                                           std::array { ygg::encode_value(*found) });
+                                    if (effect.operation() == EffectOperation::ENTER ? (before || !after) : (!before || after))
+                                        return false;
+                                }
+                                return true;
+                            });
         return xeffects_hold && is_compatible_with<Kind>(prepared.rule, transition);
     }
 
@@ -1004,13 +993,15 @@ class RuleEvaluators
             if (stop())
                 return false;
             const auto candidate = m_storage.successor(actions, binding);
-            const auto borrowed = policy::LabeledNode<Kind, tyr::planning::NodeBuilderView<Kind>, tyr::planning::ActionBindingView<Kind>> { binding, candidate };
+            const auto borrowed =
+                policy::LabeledNode<Kind, tyr::planning::NodeBuilderView<Kind>, tyr::planning::ActionBindingView<Kind>> { binding, candidate };
             if (!effects_hold(prepared, state, planning_state, borrowed))
                 return true;
             if (stop())
                 return false;
             const auto labeled =
-                policy::LabeledNode<Kind, tyr::planning::NodeBuilderView<Kind>> { tyr::planning::intern(*search.task->repository(), binding, search.builder), candidate };
+                policy::LabeledNode<Kind, tyr::planning::NodeBuilderView<Kind>> { tyr::planning::intern(*search.task->repository(), binding, search.builder),
+                                                                                  candidate };
             auto step = planning_step(state, planning_state, labeled, prepared.variant, prepared.rule.target());
             return !step || emit(std::move(*step));
         };
@@ -1095,7 +1086,8 @@ class RuleEvaluators
             if (stop())
                 return false;
             const auto labeled =
-                policy::LabeledNode<Kind, tyr::planning::NodeBuilderView<Kind>> { tyr::planning::intern(*search.task->repository(), binding, search.builder), candidate };
+                policy::LabeledNode<Kind, tyr::planning::NodeBuilderView<Kind>> { tyr::planning::intern(*search.task->repository(), binding, search.builder),
+                                                                                  candidate };
             auto step = planning_step(state, planning_state, labeled, prepared.variant, rule.target());
             return !step || emit(std::move(*step));
         };
@@ -1140,25 +1132,21 @@ class RuleEvaluators
         {
             if (stop())
                 return false;
-            const auto target_registers = urd::visit_view(state.module_state(),
-                                                          [&](const auto& activation)
-                                                          { return bound_registers<Kind>(rule, activation.registers(), values->at(position), *registers, m_storage); });
+            const auto target_registers = urd::visit_view(
+                state.module_state(),
+                [&](const auto& activation) { return bound_registers<Kind>(rule, activation.registers(), values->at(position), *registers, m_storage); });
             if (!binding_effects_match(rule, state, planning_state, target_registers))
                 continue;
             const auto histories = binding_histories(state, planning_state, target_registers);
             if (!histories)
                 continue;
-            auto target = urd::visit_view(state.module_state(),
-                                          [&](const auto& activation)
-                                          {
-                                              return m_storage.store(planning_state,
-                                                                     activation.mod(),
-                                                                     rule.target(),
-                                                                     target_registers,
-                                                                     activation.arguments(),
-                                                                     *histories,
-                                                                     state.call_stack());
-                                          });
+            auto target = urd::visit_view(
+                state.module_state(),
+                [&](const auto& activation)
+                {
+                    return m_storage
+                        .store(planning_state, activation.mod(), rule.target(), target_registers, activation.arguments(), *histories, state.call_stack());
+                });
             if (!emit(applied<Kind>(std::move(target), prepared.variant, m_task_context)))
                 return false;
         }
@@ -1231,7 +1219,10 @@ public:
 
     auto& environment() noexcept { return m_environment; }
 
-    template<std::same_as<ProgramStateBuilderView<Kind>> State, typename Emit, policy::StopConcept Stop, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
+    template<std::same_as<ProgramStateBuilderView<Kind>> State,
+             typename Emit,
+             policy::StopConcept Stop,
+             tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
     bool for_each_successor(State state, const PlanningState& planning_state, const Emit& emit, const Stop& stop)
     {
         m_policy_rules.clear();
@@ -1292,7 +1283,8 @@ public:
             if (stop())
                 return false;
             const auto candidate = m_storage.successor(actions, binding);
-            const auto borrowed_candidate = policy::LabeledNode<Kind, tyr::planning::NodeBuilderView<Kind>, tyr::planning::ActionBindingView<Kind>> { binding, candidate };
+            const auto borrowed_candidate =
+                policy::LabeledNode<Kind, tyr::planning::NodeBuilderView<Kind>, tyr::planning::ActionBindingView<Kind>> { binding, candidate };
             auto label = std::optional<tyr::formalism::ActionRowView> {};
             for (const auto& prepared : m_policy_rules)
             {
@@ -1349,42 +1341,43 @@ public:
     std::optional<Step>
     apply(State state, const PlanningState& planning_state, RuleVariantView rule, const std::optional<policy::LabeledNode<Kind, Candidate>>& candidate)
     {
-        return with_rule(rule,
-                         [&]<typename Concrete>(const Concrete& prepared) -> std::optional<Step>
-                         {
-                             using Tag = typename Concrete::RuleTag;
-                             if constexpr (ActionSchemaRuleKind<Tag> || std::same_as<Tag, PolicyTag>)
-                             {
-                                 if (!candidate)
-                                     return std::nullopt;
-                                 const auto& search = *m_task_context->search_context;
-                                 const auto node = tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::node<Kind>(planning_state), &planning_state.context());
-                                 const auto actions = search.successor_generator->applicable_actions(
-                                     node,
-                                     tyr::planning::ActionBindingFilter<Kind> { .action = tyr::formalism::action_of(candidate->label()), .accept = {}, .stop = {} });
-                                 if (!matches(prepared, state, planning_state, actions, *candidate))
-                                     return std::nullopt;
-                                 return planning_step(state, planning_state, *candidate, rule, prepared.rule.target());
-                             }
-                             else
-                             {
-                                 auto result = std::optional<Step> {};
-                                 expand(
-                                     prepared,
-                                     state,
-                                     planning_state,
-                                     [&](auto expansion) -> bool
-                                     {
-                                         if constexpr (ChooseRuleView<RuleView<Tag>>)
-                                             result = choice_step(prepared, state, planning_state, expansion);
-                                         else
-                                             result = std::move(expansion);
-                                         return false;
-                                     },
-                                     [] { return false; });
-                                 return result;
-                             }
-                         });
+        return with_rule(
+            rule,
+            [&]<typename Concrete>(const Concrete& prepared) -> std::optional<Step>
+            {
+                using Tag = typename Concrete::RuleTag;
+                if constexpr (ActionSchemaRuleKind<Tag> || std::same_as<Tag, PolicyTag>)
+                {
+                    if (!candidate)
+                        return std::nullopt;
+                    const auto& search = *m_task_context->search_context;
+                    const auto node = tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::node<Kind>(planning_state), &planning_state.context());
+                    const auto actions = search.successor_generator->applicable_actions(
+                        node,
+                        tyr::planning::ActionBindingFilter<Kind> { .action = tyr::formalism::action_of(candidate->label()), .accept = {}, .stop = {} });
+                    if (!matches(prepared, state, planning_state, actions, *candidate))
+                        return std::nullopt;
+                    return planning_step(state, planning_state, *candidate, rule, prepared.rule.target());
+                }
+                else
+                {
+                    auto result = std::optional<Step> {};
+                    expand(
+                        prepared,
+                        state,
+                        planning_state,
+                        [&](auto expansion) -> bool
+                        {
+                            if constexpr (ChooseRuleView<RuleView<Tag>>)
+                                result = choice_step(prepared, state, planning_state, expansion);
+                            else
+                                result = std::move(expansion);
+                            return false;
+                        },
+                        [] { return false; });
+                    return result;
+                }
+            });
     }
 
     template<std::same_as<ProgramStateBuilderView<Kind>> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>

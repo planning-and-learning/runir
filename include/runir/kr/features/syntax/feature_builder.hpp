@@ -9,6 +9,7 @@
 
 #include <boost/mp11.hpp>
 #include <optional>
+#include <urd/elements/child.hpp>
 #include <urd/elements/children.hpp>
 #include <urd/elements/pack.hpp>
 #include <utility>
@@ -23,9 +24,7 @@ template<runir::kr::features::FeatureTag FeatureTag, typename C>
 struct builder<runir::kr::features::Feature<FeatureTag>, C>
 {
     urd::key<runir::kr::features::Feature<FeatureTag>> index;
-    boost::mp11::mp_apply<std::variant,
-                          boost::mp11::mp_transform_q<boost::mp11::mp_bind_back<urd::child, C>, runir::kr::features::ConcreteFeatureTypes<FeatureTag>>>
-        variant;
+    urd::child_variant<runir::kr::features::ConcreteFeatureTypes<FeatureTag>, C> variant;
     urd::flat_string symbol;
     bool is_static {};
 

@@ -130,7 +130,10 @@ struct Evaluator::Impl
     }
 };
 
-Evaluator::Evaluator(ygg::FreeScratchRelations& scratch, ProgramView program, std::span<const RelationSymbolView> outputs, std::span<const size_t> static_slots) :
+Evaluator::Evaluator(ygg::FreeScratchRelations& scratch,
+                     ProgramView program,
+                     std::span<const RelationSymbolView> outputs,
+                     std::span<const size_t> static_slots) :
     m_impl(std::make_unique<Impl>(scratch, program, outputs, static_slots))
 {
 }

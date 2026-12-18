@@ -5,10 +5,10 @@
 #define RUNIR_DATASETS_OBJECT_GRAPH_DECLARATIONS_HPP_
 
 #include <cstdint>
+#include <fmt/base.h>
 #include <string_view>
 #include <tyr/formalism/declarations.hpp>
 #include <urd/elements/index.hpp>
-#include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::datasets

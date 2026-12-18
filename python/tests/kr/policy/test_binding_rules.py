@@ -8,9 +8,7 @@ import pytest
 from pytyr.formalism import PlanningDomain
 from pyyggdrasil.serialization import Dictionaries
 
-from pyrunir.kr import DomainContext
-from pyrunir.kr import features
-from pyrunir.kr import policy
+from pyrunir.kr import DomainContext, features, policy
 from pyrunir.kr.policy import parse_module
 
 BindingRule: TypeAlias = policy.RuleLoad | policy.RuleChoose
@@ -116,7 +114,9 @@ def test_binding_rules_parse_construct_and_serialize(
 
 
 @pytest.mark.parametrize(("arity", "expression"), [(1, "c_top"), (2, "r_universal")])
-def test_choose_order_data_and_serialization(gripper_planning_domain: PlanningDomain, arity: int, expression: str) -> None:
+def test_choose_order_data_and_serialization(
+    gripper_planning_domain: PlanningDomain, arity: int, expression: str
+) -> None:
     repository = DomainContext(gripper_planning_domain).policy_repository
     source = f"""(:module (:symbol ranked) (:arguments) (:registers (:relation selected {arity}))
       (:entry a) (:memory a b)

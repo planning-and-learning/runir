@@ -38,7 +38,7 @@ inline constexpr bool is_input_view<urd::index_view<Input<Category>, C>> = true;
 /// the alternative of a variant, and every element of a range. Anything else (a number, a name, a planning symbol)
 /// holds no record.
 template<typename Value, typename Visit>
-void for_each_input(const Value& value, Visit&& visit)
+void for_each_input(const Value& value, Visit visit)
 {
     if constexpr (detail::is_input_view<Value>)
         visit(value);

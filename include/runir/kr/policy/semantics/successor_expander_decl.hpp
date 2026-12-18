@@ -5,12 +5,12 @@
 #define RUNIR_KR_POLICY_SEMANTICS_SUCCESSOR_EXPANDER_DECL_HPP_
 
 #include "runir/kr/declarations.hpp"
-#include "runir/kr/policy/semantics/successor_expander_detail.hpp"
 #include "runir/kr/policy/semantics/evaluation_environment.hpp"
 #include "runir/kr/policy/semantics/execution_storage.hpp"
-#include "runir/kr/policy/syntax/program_view.hpp"
 #include "runir/kr/policy/semantics/labeled_node.hpp"
 #include "runir/kr/policy/semantics/rule_evaluator_concepts.hpp"
+#include "runir/kr/policy/semantics/successor_expander_detail.hpp"
+#include "runir/kr/policy/syntax/program_view.hpp"
 #include "runir/kr/policy/syntax/rule_variant_view.hpp"
 
 #include <optional>
@@ -22,8 +22,7 @@ namespace runir::kr::policy
 {
 
 /// Returned choices, states and steps must not outlive this expander (its execution storage holds them).
-template<tyr::TaskKind Kind,
-         runir::kr::features::EvaluationModeTag Mode = runir::kr::features::DeltaEvaluationTag>
+template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode = runir::kr::features::DeltaEvaluationTag>
 class SuccessorExpander
 {
 public:
@@ -50,8 +49,7 @@ public:
     /// Count applied successors and caller returns, not Choice descriptors or failure markers.
     /// Callbacks may intern the source (urd insert), but must not generate successors or apply choices. Apply choices after enumeration.
     template<ProgramStateViewConcept<Kind> S, typename Emit, policy::StopConcept Stop>
-        requires policy::EmitConcept<Emit, policy::ProgramStep<Kind>>
-                 && policy::EmitConcept<Emit, detail::Choice>
+        requires policy::EmitConcept<Emit, policy::ProgramStep<Kind>> && policy::EmitConcept<Emit, detail::Choice>
     bool for_each_successor(S state, ProgramSearchStatistics& statistics, const Emit& emit, const Stop& stop);
 
     /// Apply the current admitted binding without advancing its cursor; an exhausted choice reports FAILURE.
@@ -93,11 +91,14 @@ extern template class SuccessorExpander<tyr::GroundTag>;
 extern template class SuccessorExpander<tyr::LiftedTag>;
 
 extern template policy::ProgramStep<tyr::GroundTag>
-SuccessorExpander<tyr::GroundTag>::apply_choice<ProgramStateBuilderView<tyr::GroundTag>>(ProgramStateBuilderView<tyr::GroundTag>, const detail::Choice&, ProgramSearchStatistics&);
+SuccessorExpander<tyr::GroundTag>::apply_choice<ProgramStateBuilderView<tyr::GroundTag>>(ProgramStateBuilderView<tyr::GroundTag>,
+                                                                                         const detail::Choice&,
+                                                                                         ProgramSearchStatistics&);
 
 extern template policy::ProgramStep<tyr::LiftedTag>
-SuccessorExpander<tyr::LiftedTag>::apply_choice<ProgramStateBuilderView<tyr::LiftedTag>>(ProgramStateBuilderView<tyr::LiftedTag>, const detail::Choice&, ProgramSearchStatistics&);
-
+SuccessorExpander<tyr::LiftedTag>::apply_choice<ProgramStateBuilderView<tyr::LiftedTag>>(ProgramStateBuilderView<tyr::LiftedTag>,
+                                                                                         const detail::Choice&,
+                                                                                         ProgramSearchStatistics&);
 
 #endif
 

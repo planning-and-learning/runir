@@ -42,16 +42,15 @@ constexpr auto relation_name_def = context("relation feature reference")[keyword
 constexpr auto boolean_name_def = context("boolean feature reference")[keyword("(:boolean") > identifier > lit(")")];
 constexpr auto numerical_name_def = context("numerical feature reference")[keyword("(:numerical") > identifier > lit(")")];
 
-constexpr auto relation_expression_def = relation_name | runir::kr::atoms::parser::rules::atoms | description_logic::parser::rules::concept_ | description_logic::parser::rules::role
-                                         | runir::kr::relational::expression::parser::rules::query
+constexpr auto relation_expression_def = relation_name | runir::kr::atoms::parser::rules::atoms | description_logic::parser::rules::concept_
+                                         | description_logic::parser::rules::role | runir::kr::relational::expression::parser::rules::query
                                          | indexicals::register_ | indexicals::argument<runir::kr::features::RelationTag>;
 
-constexpr auto boolean_expression_def = boolean_name | runir::kr::propositional::parser::rules::proposition
-                                        | runir::kr::arithmetic::parser::rules::comparison | runir::kr::measures::parser::rules::nonempty
-                                        | indexicals::argument<runir::kr::features::BooleanTag>;
+constexpr auto boolean_expression_def = boolean_name | runir::kr::propositional::parser::rules::proposition | runir::kr::arithmetic::parser::rules::comparison
+                                        | runir::kr::measures::parser::rules::nonempty | indexicals::argument<runir::kr::features::BooleanTag>;
 
-constexpr auto numerical_expression_def = numerical_name | runir::kr::measures::parser::rules::min | runir::kr::arithmetic::parser::rules::term | runir::kr::measures::parser::rules::count
-                                          | indexicals::argument<runir::kr::features::NumericalTag>;
+constexpr auto numerical_expression_def = numerical_name | runir::kr::measures::parser::rules::min | runir::kr::arithmetic::parser::rules::term
+                                          | runir::kr::measures::parser::rules::count | indexicals::argument<runir::kr::features::NumericalTag>;
 
 constexpr auto relation_root = expression_root<RelationTag>;
 constexpr auto boolean_root = expression_root<runir::kr::features::BooleanTag>;

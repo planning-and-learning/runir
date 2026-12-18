@@ -1,8 +1,8 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "runir/kr/datalog/syntax/construction.hpp"
 #include "runir/kr/datalog/semantics/incremental/evaluator.hpp"
+#include "runir/kr/datalog/syntax/construction.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -387,14 +387,15 @@ struct Fixture
     Programs p;
     dl::RelationSymbolView e = p.relation(100, 2, 0), v = p.relation(101, 1, 1);
     dl::RelationSymbolView tc = p.relation(0, 2), tc2 = p.relation(1, 2), odd = p.relation(2, 2), even = p.relation(3, 2), unreachable = p.relation(4, 2),
-                     loops = p.relation(5, 1), from3 = p.relation(6, 1), distinct = p.relation(7, 2), into2 = p.relation(8, 1), degree = p.relation(9, 2),
-                     edges = p.relation(10, 1), largest = p.relation(11, 2), smallest = p.relation(12, 2), weight = p.relation(13, 2),
-                     reach = p.relation(14, 2), isolated = p.relation(15, 1), has_out = p.relation(16, 1), triangle = p.relation(17, 3),
-                     cycle = p.relation(18, 2), sums = p.relation(19, 3), ascending = p.relation(20, 2), sparse = p.relation(21, 2), gaps = p.relation(22, 2),
-                     doubled = p.relation(23, 2), dist = p.weighted(24, 2), costly = p.weighted(25, 2), wide = p.weighted(26, 2), far = p.relation(27, 1);
+                           loops = p.relation(5, 1), from3 = p.relation(6, 1), distinct = p.relation(7, 2), into2 = p.relation(8, 1), degree = p.relation(9, 2),
+                           edges = p.relation(10, 1), largest = p.relation(11, 2), smallest = p.relation(12, 2), weight = p.relation(13, 2),
+                           reach = p.relation(14, 2), isolated = p.relation(15, 1), has_out = p.relation(16, 1), triangle = p.relation(17, 3),
+                           cycle = p.relation(18, 2), sums = p.relation(19, 3), ascending = p.relation(20, 2), sparse = p.relation(21, 2),
+                           gaps = p.relation(22, 2), doubled = p.relation(23, 2), dist = p.weighted(24, 2), costly = p.weighted(25, 2),
+                           wide = p.weighted(26, 2), far = p.relation(27, 1);
     urd::Store<urd::sequence<dl::RelationSymbolView>> outputs { tc,     tc2,       odd,     even,     unreachable, loops, from3,    distinct, into2,
-                                                          degree, edges,     largest, smallest, weight,      reach, isolated, triangle, cycle,
-                                                          sums,   ascending, sparse,  gaps,     doubled,     dist,  costly,   wide,     far };
+                                                                degree, edges,     largest, smallest, weight,      reach, isolated, triangle, cycle,
+                                                                sums,   ascending, sparse,  gaps,     doubled,     dist,  costly,   wide,     far };
     dl::ProgramView program = make();
 
     dl::ProgramView make()
@@ -1300,7 +1301,8 @@ TEST(Datalog, RejectsInvalidRules)
     using Operation = dl::Arithmetic::Operation;
     const auto d = p.weighted(40, 2), u = p.relation(41, 1);
     const auto base = p.rule(p.atom(d, { var(x), obj(0) }), { p.atom(e, { var(x), var(y) }) });
-    const auto invalid = [&](dl::RuleView rule) { EXPECT_THROW(dl::incremental::Evaluator(scratch(), p.program({ base, rule }), std::array { d }), std::invalid_argument); };
+    const auto invalid = [&](dl::RuleView rule)
+    { EXPECT_THROW(dl::incremental::Evaluator(scratch(), p.program({ base, rule }), std::array { d }), std::invalid_argument); };
     invalid(p.rule(p.atom(d, { var(z), var(n) }),
                    { p.atom(d, { var(y), var(x) }), p.atom(e, { var(y), var(z) }) },
                    {},

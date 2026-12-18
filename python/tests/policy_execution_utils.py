@@ -9,8 +9,7 @@ from typing import TypeAlias
 from pytyr.planning import ground, lifted
 
 from pyrunir.datasets import GroundTaskSearchContext
-from pyrunir.kr import GroundTaskContext, LiftedTaskContext
-from pyrunir.kr import features, policy
+from pyrunir.kr import GroundTaskContext, LiftedTaskContext, features, policy
 
 TaskContext: TypeAlias = GroundTaskContext | LiftedTaskContext
 Expander: TypeAlias = policy.GroundSuccessorExpander | policy.LiftedSuccessorExpander
@@ -62,6 +61,15 @@ def make_state_context(task_context: TaskContext, environment: EvaluationEnviron
     assert isinstance(task_context, LiftedTaskContext)
     assert isinstance(state, policy.ProgramStateLifted)
     return environment.make_state_context(task_context, state)
+
+
+def same_planning_state(left: ProgramState, right: ProgramState) -> bool:
+    """Whether `left` and `right`, program states of the same kind, are in the same planning state."""
+    if isinstance(left, policy.ProgramStateGround):
+        assert isinstance(right, policy.ProgramStateGround)
+        return left.state() == right.state()
+    assert isinstance(right, policy.ProgramStateLifted)
+    return left.state() == right.state()
 
 
 def for_each_successor(

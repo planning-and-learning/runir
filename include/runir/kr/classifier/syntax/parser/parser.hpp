@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_CLASSIFIER_SYNTAX_PARSER_PARSER_HPP_
 #define RUNIR_KR_CLASSIFIER_SYNTAX_PARSER_PARSER_HPP_
 
-#include "runir/kr/features/syntax/parser/parser.hpp"
 #include "runir/kr/classifier/syntax/ast/ast.hpp"
+#include "runir/kr/features/syntax/parser/parser.hpp"
 
 #include <boost/spirit/home/x3.hpp>
 

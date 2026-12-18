@@ -7,8 +7,8 @@
 #include <boost/mp11.hpp>
 #include <memory>
 #include <string_view>
-#include <tyr/formalism/declarations.hpp>
 #include <type_traits>
+#include <tyr/formalism/declarations.hpp>
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/index.hpp>
 
@@ -49,6 +49,10 @@ struct IsAtomicStateTag<AtomicStateTag<T>> : std::true_type
 
 template<typename T>
 inline constexpr bool is_atomic_state_tag_v = IsAtomicStateTag<T>::value;
+
+/// An atomic goal tag: an atom tag that is not an atomic state's.
+template<typename T>
+inline constexpr bool is_atomic_goal_tag_v = !is_atomic_state_tag_v<T>;
 
 /// The surface keywords: (q_atomic_state "p"), (q_atomic_goal "p" true|false).
 struct AtomicStateSyntaxTag

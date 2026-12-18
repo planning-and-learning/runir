@@ -20,10 +20,12 @@ private:
     [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
 
 public:
+    auto predicate() const noexcept { return self().template member<&urd::record_of<V>::predicate>(); }
+
+    auto polarity() const noexcept { return self().template member<&urd::record_of<V>::polarity>(); }
+
     /// Whether it is constant for a fixed task (stored: prepare_for_insert).
     [[nodiscard]] bool is_static() const noexcept { return self().template member<&urd::record_of<V>::is_static>(); }
-    auto predicate() const noexcept { return self().template member<&urd::record_of<V>::predicate>(); }
-    auto polarity() const noexcept { return self().template member<&urd::record_of<V>::polarity>(); }
 };
 
 }  // namespace urd

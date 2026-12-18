@@ -4,9 +4,9 @@
 #ifndef RUNIR_KR_MEASURES_SYNTAX_MEASURE_BUILDER_HPP_
 #define RUNIR_KR_MEASURES_SYNTAX_MEASURE_BUILDER_HPP_
 
+#include "runir/kr/measures/inputs/syntax/input_builder.hpp"
 #include "runir/kr/measures/syntax/measure_data.hpp"
 #include "runir/kr/measures/syntax/measure_view.hpp"
-#include "runir/kr/measures/inputs/syntax/input_builder.hpp"
 
 #include <urd/elements/children.hpp>
 
@@ -33,7 +33,8 @@ struct builder<runir::kr::measures::Measure<runir::kr::measures::MinTag>, C>
     ygg::uint_t column {};
     bool is_static {};
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"operand", &builder::operand>, urd::field<"column", &builder::column>, urd::field<"is_static", &builder::is_static>> {}; }
+    static constexpr auto fields() noexcept
+    { return urd::Fields<urd::field<"operand", &builder::operand>, urd::field<"column", &builder::column>, urd::field<"is_static", &builder::is_static>> {}; }
 };
 
 }  // namespace urd

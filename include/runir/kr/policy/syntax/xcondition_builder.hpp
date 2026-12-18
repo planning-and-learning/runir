@@ -25,8 +25,7 @@ struct builder<runir::kr::policy::XCondition, C>
 {
     urd::key<runir::kr::policy::XCondition> index;
     runir::kr::policy::ConditionOperation operation {};
-    std::variant<runir::kr::policy::ArgumentPosition, urd::child<runir::kr::indexicals::Register, C>>
-        object;
+    std::variant<runir::kr::policy::ArgumentPosition, urd::child<runir::kr::indexicals::Register, C>> object;
     urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C> feature;
 
     static constexpr auto fields() noexcept

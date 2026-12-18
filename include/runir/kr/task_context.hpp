@@ -5,9 +5,9 @@
 #define RUNIR_KR_TASK_CONTEXT_HPP_
 
 #include "runir/datasets/task_class.hpp"
-#include "runir/kr/features/semantics/value_builder.hpp"
 #include "runir/kr/description_logic/semantics/declarations.hpp"
 #include "runir/kr/domain_context.hpp"
+#include "runir/kr/features/semantics/value_builder.hpp"
 #include "runir/kr/policy/semantics/execution_declarations.hpp"
 #include "runir/kr/policy/semantics/execution_repository_types.hpp"
 

@@ -10,10 +10,8 @@
 /// language (or a feature name) is an input bound to its numerical feature.
 namespace runir::kr::arithmetic::outputs
 {
-runir::kr::features::FeatureView<runir::kr::features::NumericalTag> build_feature(const ast::Term& node,
-                                                                                                   const runir::kr::features::AstContext& context);
-runir::kr::features::FeatureView<runir::kr::features::BooleanTag> build_feature(const ast::Comparison& node,
-                                                                                                 const runir::kr::features::AstContext& context);
+runir::kr::features::FeatureView<runir::kr::features::NumericalTag> build_feature(const ast::Term& node, const runir::kr::features::AstContext& context);
+runir::kr::features::FeatureView<runir::kr::features::BooleanTag> build_feature(const ast::Comparison& node, const runir::kr::features::AstContext& context);
 }
 
 #endif

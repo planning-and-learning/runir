@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_POLICY_SYNTAX_ORDER_TERM_DATA_HPP_
 #define RUNIR_KR_POLICY_SYNTAX_ORDER_TERM_DATA_HPP_
 
-#include "runir/kr/policy/declarations.hpp"
 #include "runir/kr/features/declarations.hpp"
+#include "runir/kr/policy/declarations.hpp"
 
 #include <boost/mp11.hpp>
 #include <cista/containers/variant.h>
@@ -18,8 +18,8 @@ namespace runir::kr::policy
 {
 
 /// The feature an order term orders by: a boolean or numerical feature.
-using OrderTermFeature = urd::index_variant<
-    boost::mp11::mp_transform_q<boost::mp11::mp_bind_front<runir::kr::features::Feature>, runir::kr::features::BooleanOrNumericalTags>>;
+using OrderTermFeature =
+    urd::index_variant<boost::mp11::mp_transform_q<boost::mp11::mp_bind_front<runir::kr::features::Feature>, runir::kr::features::BooleanOrNumericalTags>>;
 
 }  // namespace runir::kr::policy
 

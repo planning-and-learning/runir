@@ -6,5 +6,17 @@
 
 #include "runir/kr/description_logic/outputs/semantics/evaluation.hpp"
 
-template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::RelationTag, runir::kr::description_logic::outputs::Units, runir::kr::description_logic::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(runir::kr::description_logic::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>, runir::kr::features::UnitContext<runir::kr::description_logic::outputs::Units, tyr::GroundTag>&);
-template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::RelationTag, runir::kr::description_logic::outputs::Units, runir::kr::description_logic::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(runir::kr::description_logic::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>, runir::kr::features::UnitContext<runir::kr::description_logic::outputs::Units, tyr::LiftedTag>&);
+template runir::kr::features::Read<runir::kr::features::RelationTag>
+runir::kr::features::read_feature<tyr::GroundTag,
+                                  runir::kr::features::RelationTag,
+                                  runir::kr::description_logic::outputs::Units,
+                                  runir::kr::description_logic::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(
+    runir::kr::description_logic::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>,
+    runir::kr::features::UnitContext<runir::kr::description_logic::outputs::Units, tyr::GroundTag>&);
+template runir::kr::features::Read<runir::kr::features::RelationTag>
+runir::kr::features::read_feature<tyr::LiftedTag,
+                                  runir::kr::features::RelationTag,
+                                  runir::kr::description_logic::outputs::Units,
+                                  runir::kr::description_logic::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(
+    runir::kr::description_logic::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>,
+    runir::kr::features::UnitContext<runir::kr::description_logic::outputs::Units, tyr::LiftedTag>&);

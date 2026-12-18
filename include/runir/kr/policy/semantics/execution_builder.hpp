@@ -9,9 +9,9 @@
 #include "runir/kr/policy/semantics/control_repository.hpp"
 #include "runir/kr/policy/semantics/control_view.hpp"
 #include "runir/kr/policy/semantics/execution_data.hpp"
+#include "runir/kr/policy/syntax/memory_state_view.hpp"
 #include "runir/kr/policy/syntax/module_view.hpp"
 #include "runir/kr/policy/syntax/repository.hpp"
-#include "runir/kr/policy/syntax/memory_state_view.hpp"
 
 #include <optional>
 #include <tyr/planning/declarations.hpp>

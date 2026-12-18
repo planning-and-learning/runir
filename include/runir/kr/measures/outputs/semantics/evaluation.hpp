@@ -4,15 +4,15 @@
 #ifndef RUNIR_KR_MEASURES_OUTPUTS_SEMANTICS_EVALUATION_HPP_
 #define RUNIR_KR_MEASURES_OUTPUTS_SEMANTICS_EVALUATION_HPP_
 
-#include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/features/declarations.hpp"
-#include "runir/kr/measures/inputs/semantics/bind.hpp"
-#include "runir/kr/features/semantics/units.hpp"
-#include "runir/kr/measures/syntax/repository.hpp"
 #include "runir/kr/features/semantics/changes.hpp"
+#include "runir/kr/features/semantics/units.hpp"
+#include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/features/semantics/values.hpp"
+#include "runir/kr/measures/inputs/semantics/bind.hpp"
 #include "runir/kr/measures/outputs/declarations.hpp"
 #include "runir/kr/measures/outputs/syntax/feature_view.hpp"
+#include "runir/kr/measures/syntax/repository.hpp"
 
 #include <concepts>
 #include <cstddef>
@@ -70,7 +70,8 @@ void initialize(Unit<Category>& unit, Context<Kind>& language_context)
 {
     const auto& context = language_context.second;
     unit.value = std::visit(
-        [&](auto expression) { return static_cast<runir::kr::features::Value<Category>>(measure(expression, context.inputs().value(expression.operand().identifier()))); },
+        [&](auto expression)
+        { return static_cast<runir::kr::features::Value<Category>>(measure(expression, context.inputs().value(expression.operand().identifier()))); },
         unit.key.expression());
 }
 
@@ -78,9 +79,33 @@ void initialize(Unit<Category>& unit, Context<Kind>& language_context)
 
 /// Compiled once per task kind and category in src/kr/measures/outputs/semantics/evaluation_instantiations.cpp (brokkr's
 /// template rules): the hub (features::read) reaches them through declarations only.
-extern template runir::kr::features::Read<runir::kr::features::BooleanTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::measures::outputs::Units, runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>(runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>, runir::kr::features::UnitContext<runir::kr::measures::outputs::Units, tyr::GroundTag>&);
-extern template runir::kr::features::Read<runir::kr::features::NumericalTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::NumericalTag, runir::kr::measures::outputs::Units, runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>>(runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>, runir::kr::features::UnitContext<runir::kr::measures::outputs::Units, tyr::GroundTag>&);
-extern template runir::kr::features::Read<runir::kr::features::BooleanTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::measures::outputs::Units, runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>(runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>, runir::kr::features::UnitContext<runir::kr::measures::outputs::Units, tyr::LiftedTag>&);
-extern template runir::kr::features::Read<runir::kr::features::NumericalTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::NumericalTag, runir::kr::measures::outputs::Units, runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>>(runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>, runir::kr::features::UnitContext<runir::kr::measures::outputs::Units, tyr::LiftedTag>&);
+extern template runir::kr::features::Read<runir::kr::features::BooleanTag>
+runir::kr::features::read_feature<tyr::GroundTag,
+                                  runir::kr::features::BooleanTag,
+                                  runir::kr::measures::outputs::Units,
+                                  runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>(
+    runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>,
+    runir::kr::features::UnitContext<runir::kr::measures::outputs::Units, tyr::GroundTag>&);
+extern template runir::kr::features::Read<runir::kr::features::NumericalTag>
+runir::kr::features::read_feature<tyr::GroundTag,
+                                  runir::kr::features::NumericalTag,
+                                  runir::kr::measures::outputs::Units,
+                                  runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>>(
+    runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>,
+    runir::kr::features::UnitContext<runir::kr::measures::outputs::Units, tyr::GroundTag>&);
+extern template runir::kr::features::Read<runir::kr::features::BooleanTag>
+runir::kr::features::read_feature<tyr::LiftedTag,
+                                  runir::kr::features::BooleanTag,
+                                  runir::kr::measures::outputs::Units,
+                                  runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>(
+    runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>,
+    runir::kr::features::UnitContext<runir::kr::measures::outputs::Units, tyr::LiftedTag>&);
+extern template runir::kr::features::Read<runir::kr::features::NumericalTag>
+runir::kr::features::read_feature<tyr::LiftedTag,
+                                  runir::kr::features::NumericalTag,
+                                  runir::kr::measures::outputs::Units,
+                                  runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>>(
+    runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>,
+    runir::kr::features::UnitContext<runir::kr::measures::outputs::Units, tyr::LiftedTag>&);
 
 #endif

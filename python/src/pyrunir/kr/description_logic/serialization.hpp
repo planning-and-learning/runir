@@ -5,8 +5,8 @@
 #define PYRUNIR_KR_DESCRIPTION_LOGIC_SERIALIZATION_HPP_
 
 #include <boost/mp11.hpp>
-#include <runir/kr/description_logic/syntax/constructor_data.hpp>
 #include <runir/kr/description_logic/declarations.hpp>
+#include <runir/kr/description_logic/syntax/constructor_data.hpp>
 #include <type_traits>
 #include <urd/elements/view.hpp>
 #include <yggdrasil/python/serialization.hpp>

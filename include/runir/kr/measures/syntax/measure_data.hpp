@@ -49,7 +49,13 @@ struct data<runir::kr::measures::Measure<runir::kr::measures::MinTag>>
 
     data() = default;
 
-    data(urd::index<runir::kr::measures::inputs::Input> operand_, ygg::uint_t column_, bool is_static_) : index(), operand(operand_), column(column_), is_static(is_static_) {}
+    data(urd::index<runir::kr::measures::inputs::Input> operand_, ygg::uint_t column_, bool is_static_) :
+        index(),
+        operand(operand_),
+        column(column_),
+        is_static(is_static_)
+    {
+    }
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -57,11 +63,13 @@ struct data<runir::kr::measures::Measure<runir::kr::measures::MinTag>>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"operand", &data::operand>, urd::field<"column", &data::column>, urd::field<"is_static", &data::is_static>> {}; }
+    static constexpr auto fields() noexcept
+    { return urd::Fields<urd::field<"operand", &data::operand>, urd::field<"column", &data::column>, urd::field<"is_static", &data::is_static>> {}; }
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
-    [[nodiscard]] urd::key<runir::kr::measures::Measure<runir::kr::measures::MinTag>> key() const noexcept { return urd::key<runir::kr::measures::Measure<runir::kr::measures::MinTag>>(index); }
+    [[nodiscard]] urd::key<runir::kr::measures::Measure<runir::kr::measures::MinTag>> key() const noexcept
+    { return urd::key<runir::kr::measures::Measure<runir::kr::measures::MinTag>>(index); }
 };
 
 }  // namespace urd

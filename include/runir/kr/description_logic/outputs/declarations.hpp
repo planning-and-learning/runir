@@ -33,7 +33,6 @@ struct ConcreteFeature
 /// The records its features refer to besides its constructors (none).
 using RecordTypes = boost::mp11::mp_list<>;
 
-
 template<OutputCategory Category>
 using ConcreteFeatureView = urd::index_view<ConcreteFeature<Category>, runir::kr::description_logic::Repository>;
 }  // namespace runir::kr::description_logic::outputs
@@ -42,9 +41,10 @@ namespace runir::kr::description_logic
 {
 /// The kinds of its repository: its syntax, then its concrete features (one per category it produces), then its other
 /// output records.
-using RepositoryTypes = boost::mp11::mp_append<SyntaxTypes,
-                                               boost::mp11::mp_transform<runir::kr::description_logic::outputs::ConcreteFeature, runir::kr::description_logic::outputs::Categories>,
-                                               runir::kr::description_logic::outputs::RecordTypes>;
+using RepositoryTypes =
+    boost::mp11::mp_append<SyntaxTypes,
+                           boost::mp11::mp_transform<runir::kr::description_logic::outputs::ConcreteFeature, runir::kr::description_logic::outputs::Categories>,
+                           runir::kr::description_logic::outputs::RecordTypes>;
 }  // namespace runir::kr::description_logic
 
 /// The constructor repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in

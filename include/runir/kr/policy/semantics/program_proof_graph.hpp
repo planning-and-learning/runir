@@ -87,8 +87,7 @@ namespace runir::kr::policy
 
 /// The program states a program's proof search reached and the transitions it took: a frozen graph, each labelled.
 template<tyr::TaskKind Kind>
-using ProgramProofGraph =
-    urd::Store<urd::graph<VertexIndex, urd::data<ProgramProofEdgeLabel>, urd::data<ProgramProofVertexLabel<Kind>>>, urd::frozen>;
+using ProgramProofGraph = urd::Store<urd::graph<VertexIndex, urd::data<ProgramProofEdgeLabel>, urd::data<ProgramProofVertexLabel<Kind>>>, urd::frozen>;
 
 }  // namespace runir::kr::policy
 

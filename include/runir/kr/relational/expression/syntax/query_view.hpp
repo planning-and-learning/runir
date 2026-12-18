@@ -4,17 +4,17 @@
 #ifndef RUNIR_KR_RELATIONAL_EXPRESSION_SYNTAX_QUERY_VIEW_HPP_
 #define RUNIR_KR_RELATIONAL_EXPRESSION_SYNTAX_QUERY_VIEW_HPP_
 
-#include "runir/kr/relational/inputs/syntax/input_view.hpp"
 #include "runir/kr/relational/expression/syntax/query_data.hpp"
+#include "runir/kr/relational/inputs/syntax/input_view.hpp"
 
 #include <concepts>
 #include <cstddef>
+#include <fmt/base.h>
 #include <ranges>
 #include <type_traits>
 #include <tyr/formalism/object_view.hpp>
 #include <tyr/formalism/predicate_view.hpp>
 #include <urd/elements/flat_containers.hpp>
-#include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::relational::expression
@@ -56,7 +56,8 @@ public:
 
     auto operand() const noexcept
         requires(std::same_as<Tag, runir::kr::relational::expression::QueryProjectTag> || std::same_as<Tag, runir::kr::relational::expression::QueryRenameTag>
-                 || std::same_as<Tag, runir::kr::relational::expression::QuerySelectEqualTag> || std::same_as<Tag, runir::kr::relational::expression::QuerySelectValueTag>)
+                 || std::same_as<Tag, runir::kr::relational::expression::QuerySelectEqualTag>
+                 || std::same_as<Tag, runir::kr::relational::expression::QuerySelectValueTag>)
     { return self().template member<&urd::record_of<V>::operand>(); }
 
     /// The input a leaf reads.
@@ -109,8 +110,10 @@ public:
     /// Its plan, derived when it was interned.
     const auto& plan() const noexcept
         requires(std::same_as<Tag, runir::kr::relational::expression::QueryJoinTag> || std::same_as<Tag, runir::kr::relational::expression::QueryUnionTag>
-                 || std::same_as<Tag, runir::kr::relational::expression::QueryDifferenceTag> || std::same_as<Tag, runir::kr::relational::expression::QueryProjectTag>
-                 || std::same_as<Tag, runir::kr::relational::expression::QuerySelectEqualTag> || std::same_as<Tag, runir::kr::relational::expression::QuerySelectValueTag>
+                 || std::same_as<Tag, runir::kr::relational::expression::QueryDifferenceTag>
+                 || std::same_as<Tag, runir::kr::relational::expression::QueryProjectTag>
+                 || std::same_as<Tag, runir::kr::relational::expression::QuerySelectEqualTag>
+                 || std::same_as<Tag, runir::kr::relational::expression::QuerySelectValueTag>
                  || std::same_as<Tag, runir::kr::relational::expression::QueryGenericJoinTag>)
     { return self().template member<&urd::record_of<V>::plan>(); }
 
@@ -160,21 +163,16 @@ std::span<const ygg::ColumnLayout> schema_of(QueryView<Tag> view)
 
 /// A query column: its name. Defined in src/kr/relational/expression/syntax/formatter.cpp.
 template<>
-struct fmt::formatter<runir::kr::relational::expression::QueryColumnView> :
-    ygg::without_format_spec
+struct fmt::formatter<runir::kr::relational::expression::QueryColumnView> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const runir::kr::relational::expression::QueryColumnView& value,
-                                         fmt::format_context& context) const;
+    fmt::format_context::iterator format(const runir::kr::relational::expression::QueryColumnView& value, fmt::format_context& context) const;
 };
 
 /// A query: (keyword components...); a query of any kind (Query<>) as the query it holds.
 template<typename Tag>
-struct fmt::formatter<runir::kr::relational::expression::QueryView<Tag>> :
-    ygg::without_format_spec
+struct fmt::formatter<runir::kr::relational::expression::QueryView<Tag>> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const runir::kr::relational::expression::QueryView<Tag>& value,
-                                         fmt::format_context& context) const;
+    fmt::format_context::iterator format(const runir::kr::relational::expression::QueryView<Tag>& value, fmt::format_context& context) const;
 };
-
 
 #endif

@@ -4,11 +4,13 @@
 #ifndef RUNIR_KR_ARITHMETIC_SYNTAX_PARSER_PARSER_DEF_HPP_
 #define RUNIR_KR_ARITHMETIC_SYNTAX_PARSER_PARSER_DEF_HPP_
 
-#include "runir/kr/arithmetic/syntax/parser/parser.hpp"
 #include "runir/kr/arithmetic/syntax/parser/ast_adapted.hpp"
+#include "runir/kr/arithmetic/syntax/parser/parser.hpp"
 
 namespace runir::kr::arithmetic::parser::rules
 {
+
+// NOLINTBEGIN(misc-redundant-expression): X3's `a > a` expects the parser a twice; it compares nothing.
 
 using namespace runir::kr::features::parser::rules;
 
@@ -28,6 +30,8 @@ constexpr auto comparison_def = rule<ComparisonClass, NumericalEqTag>(operands) 
                                 | rule<ComparisonClass, NumericalGtTag>(operands) | rule<ComparisonClass, NumericalGeTag>(operands);
 
 BOOST_SPIRIT_DEFINE(term, comparison)
+
+// NOLINTEND(misc-redundant-expression)
 
 }  // namespace runir::kr::arithmetic::parser::rules
 

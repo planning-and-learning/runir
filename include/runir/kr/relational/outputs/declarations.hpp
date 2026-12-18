@@ -41,9 +41,10 @@ namespace runir::kr::relational::expression
 {
 /// The kinds of its repository: its syntax, then its concrete features (one per category it produces), then its other
 /// output records.
-using RepositoryTypes = boost::mp11::mp_append<SyntaxTypes,
-                                               boost::mp11::mp_transform<runir::kr::relational::outputs::ConcreteFeature, runir::kr::relational::outputs::Categories>,
-                                               runir::kr::relational::outputs::RecordTypes>;
+using RepositoryTypes =
+    boost::mp11::mp_append<SyntaxTypes,
+                           boost::mp11::mp_transform<runir::kr::relational::outputs::ConcreteFeature, runir::kr::relational::outputs::Categories>,
+                           runir::kr::relational::outputs::RecordTypes>;
 }  // namespace runir::kr::relational::expression
 
 /// The expression repository's builders, of its kinds, are written (as are their views), compared and hashed out of

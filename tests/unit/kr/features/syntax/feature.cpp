@@ -5,9 +5,9 @@
 
 #include <cista/reflection/to_tuple.h>
 #include <concepts>
-#include <runir/kr/features/syntax/repository.hpp>
 #include <runir/kr/features/syntax/feature_data.hpp>
 #include <runir/kr/features/syntax/feature_view.hpp>
+#include <runir/kr/features/syntax/repository.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <yggdrasil/core/config.hpp>

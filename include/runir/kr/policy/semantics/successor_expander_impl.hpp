@@ -7,9 +7,9 @@
 #include "runir/datasets/state_graph.hpp"
 #include "runir/kr/features/semantics/evaluation.hpp"
 #include "runir/kr/policy/semantics/compatibility.hpp"
-#include "runir/kr/policy/semantics/successor_expander_detail.hpp"
-#include "runir/kr/policy/semantics/successor_expander_decl.hpp"
 #include "runir/kr/policy/semantics/labeled_node.hpp"
+#include "runir/kr/policy/semantics/successor_expander_decl.hpp"
+#include "runir/kr/policy/semantics/successor_expander_detail.hpp"
 #include "runir/kr/task_context.hpp"
 
 #include <algorithm>
@@ -58,12 +58,8 @@ auto SuccessorExpander<Kind, Mode>::start_state(ProgramStateView<Kind> state) ->
 
 template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
 template<ProgramStateViewConcept<Kind> S, typename Emit, policy::StopConcept Stop>
-    requires policy::EmitConcept<Emit, policy::ProgramStep<Kind>>
-             && policy::EmitConcept<Emit, detail::Choice>
-bool SuccessorExpander<Kind, Mode>::for_each_successor(S state,
-                                                                                     ProgramSearchStatistics& statistics,
-                                                                                     const Emit& emit,
-                                                                                     const Stop& stop)
+    requires policy::EmitConcept<Emit, policy::ProgramStep<Kind>> && policy::EmitConcept<Emit, detail::Choice>
+bool SuccessorExpander<Kind, Mode>::for_each_successor(S state, ProgramSearchStatistics& statistics, const Emit& emit, const Stop& stop)
 {
     if (stop())
         return false;
@@ -88,9 +84,7 @@ bool SuccessorExpander<Kind, Mode>::for_each_successor(S state,
 
 template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
 template<ProgramStateViewConcept<Kind> S>
-auto SuccessorExpander<Kind, Mode>::apply_choice(S state,
-                                                                               const detail::Choice& choice,
-                                                                               ProgramSearchStatistics& statistics) -> Step
+auto SuccessorExpander<Kind, Mode>::apply_choice(S state, const detail::Choice& choice, ProgramSearchStatistics& statistics) -> Step
 {
     validate_source(state);
     auto step = m_rule_evaluators.apply_choice(state, state.planning_state(), choice);
@@ -99,8 +93,7 @@ auto SuccessorExpander<Kind, Mode>::apply_choice(S state,
 }
 
 template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
-std::optional<RuleVariantView> SuccessorExpander<Kind, Mode>::matching_rule(ProgramStateView<Kind> state,
-                                                                                                          const policy::LabeledNode<Kind>& candidate)
+std::optional<RuleVariantView> SuccessorExpander<Kind, Mode>::matching_rule(ProgramStateView<Kind> state, const policy::LabeledNode<Kind>& candidate)
 {
     validate_source(state);
     validate_planning_state(candidate.node().state().unpack());
@@ -109,9 +102,8 @@ std::optional<RuleVariantView> SuccessorExpander<Kind, Mode>::matching_rule(Prog
 }
 
 template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
-auto SuccessorExpander<Kind, Mode>::apply(ProgramStateBuilderView<Kind> state,
-                                                                        RuleVariantView rule,
-                                                                        std::optional<policy::LabeledNode<Kind>> candidate) -> std::optional<Step>
+auto SuccessorExpander<Kind, Mode>::apply(ProgramStateBuilderView<Kind> state, RuleVariantView rule, std::optional<policy::LabeledNode<Kind>> candidate)
+    -> std::optional<Step>
 {
     validate_source(state);
     if (candidate)
@@ -151,7 +143,8 @@ auto SuccessorExpander<Kind, Mode>::fallback(S state, const PS& planning_state) 
         const auto effects_hold = urd::visit_view(returned.module_state(),
                                                   [&](const auto& activation)
                                                   {
-                                                      auto context = environment().make_state_context(planning_state, activation.arguments(), activation.registers());
+                                                      auto context =
+                                                          environment().make_state_context(planning_state, activation.arguments(), activation.registers());
                                                       return call_effects_hold<Kind>(caller->rule(), caller->values(), context);
                                                   });
         if (!effects_hold)

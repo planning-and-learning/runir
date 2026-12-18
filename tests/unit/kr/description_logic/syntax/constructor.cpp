@@ -1,10 +1,11 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
+#include "runir/kr/features/syntax/repository.hpp"
+
 #include <concepts>
 #include <gtest/gtest.h>
 #include <runir/kr/description_logic/syntax/repository.hpp>
-#include "runir/kr/features/syntax/repository.hpp"
 #include <tyr/formalism/repository.hpp>
 #include <utility>
 
@@ -83,7 +84,8 @@ TEST(RunirKrDescriptionLogicConstructor, SharedInterningCanonicalizesAndPrepares
         EXPECT_TRUE(first.is_static());
         EXPECT_TRUE(second.is_static());
 
-        auto data = urd::data<kr::description_logic::Concept<kr::description_logic::SemanticFamily, kr::description_logic::IntersectionTag>>(second.index(), first.index());
+        auto data = urd::data<kr::description_logic::Concept<kr::description_logic::SemanticFamily, kr::description_logic::IntersectionTag>>(second.index(),
+                                                                                                                                             first.index());
         ASSERT_FALSE(kr::description_logic::is_canonical(data));
         const auto [intersection, created] = repository->insert(data);
         EXPECT_TRUE(created);

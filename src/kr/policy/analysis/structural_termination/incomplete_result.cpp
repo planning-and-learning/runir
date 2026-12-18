@@ -10,11 +10,6 @@ namespace runir::kr::policy::detail
 
 runir::kr::policy::IncompleteStructuralTerminationResult
 make_incomplete_result(ModuleView module_, const Analysis& analysis, const runir::kr::policy::detail::IncompletePolicyResult& policy_result)
-{
-    return runir::kr::policy::detail::materialize_incomplete_result<runir::kr::policy::IncompleteStructuralTerminationResult>(
-        module_,
-        analysis,
-        policy_result);
-}
+{ return runir::kr::policy::detail::materialize_incomplete_result<runir::kr::policy::IncompleteStructuralTerminationResult>(module_, analysis, policy_result); }
 
 }  // namespace runir::kr::policy::detail

@@ -7,8 +7,8 @@
 #include "runir/kr/propositional/inputs/syntax/input_view.hpp"
 #include "runir/kr/propositional/syntax/not_data.hpp"
 
-#include <urd/elements/view.hpp>
 #include <fmt/base.h>
+#include <urd/elements/view.hpp>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace urd
@@ -21,9 +21,10 @@ private:
     [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
 
 public:
+    auto operand() const noexcept { return self().template member<&urd::record_of<V>::operand>(); }
+
     /// Whether it is constant for a fixed task (stored: prepare_for_insert).
     [[nodiscard]] bool is_static() const noexcept { return self().template member<&urd::record_of<V>::is_static>(); }
-    auto operand() const noexcept { return self().template member<&urd::record_of<V>::operand>(); }
 };
 
 }  // namespace urd

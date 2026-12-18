@@ -1,12 +1,12 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "runir/kr/relational/expression/syntax/query_view.hpp"
-
-#include "runir/kr/relational/expression/declarations_instantiations.hpp"
-#include "runir/kr/relational/expression/syntax/repository.hpp"
-#include "runir/kr/features/syntax/repository.hpp"
 #include "runir/kr/features/syntax/formatter.hpp"
+
+#include "runir/kr/features/syntax/repository.hpp"
+#include "runir/kr/relational/expression/declarations_instantiations.hpp"
+#include "runir/kr/relational/expression/syntax/query_view.hpp"
+#include "runir/kr/relational/expression/syntax/repository.hpp"
 #include "runir/kr/relational/inputs/syntax/input_view.hpp"
 #include "runir/kr/relational/outputs/syntax/feature_view.hpp"
 
@@ -29,15 +29,11 @@ namespace expression = runir::kr::relational::expression;
 static_assert(boost::mp11::mp_size<urd::out_of_line<expression::Repository>::kinds>::value == 18);
 URD_OUT_OF_LINE_KINDS(expression::Repository, 0, 18)
 
-fmt::format_context::iterator fmt::formatter<expression::QueryColumnView>::format(
-    const expression::QueryColumnView& value,
-    fmt::format_context& context) const
+fmt::format_context::iterator fmt::formatter<expression::QueryColumnView>::format(const expression::QueryColumnView& value, fmt::format_context& context) const
 { return fmt::format_to(context.out(), "{}", value.name()); }
 
 template<typename Tag>
-fmt::format_context::iterator fmt::formatter<expression::QueryView<Tag>>::format(
-    const expression::QueryView<Tag>& value,
-    fmt::format_context& context) const
+fmt::format_context::iterator fmt::formatter<expression::QueryView<Tag>>::format(const expression::QueryView<Tag>& value, fmt::format_context& context) const
 {
     if constexpr (std::same_as<Tag, void>)
         return fmt::format_to(context.out(), "{}", value.variant());
@@ -92,9 +88,9 @@ template struct fmt::formatter<expression::QueryView<expression::QueryGenericJoi
 template struct fmt::formatter<expression::QueryView<expression::QueryEmptyTag>>;
 
 template<runir::kr::features::FeatureTag Category>
-fmt::format_context::iterator fmt::formatter<runir::kr::relational::inputs::InputView<Category>>::format(
-    const runir::kr::relational::inputs::InputView<Category>& value,
-    fmt::format_context& context) const
+fmt::format_context::iterator
+fmt::formatter<runir::kr::relational::inputs::InputView<Category>>::format(const runir::kr::relational::inputs::InputView<Category>& value,
+                                                                           fmt::format_context& context) const
 { return fmt::format_to(context.out(), "{}", std::pair { value.feature(), runir::kr::features::ExpressionFormatting {} }); }
 
 template<runir::kr::relational::outputs::OutputCategory Category>

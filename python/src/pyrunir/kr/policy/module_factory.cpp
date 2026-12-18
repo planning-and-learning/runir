@@ -34,9 +34,7 @@ void bind_module_factory(nb::module_& m)
         .def_static("create_empty", &runir::kr::policy::ModuleFactory::create_empty, "repository"_a)
         .def_static(
             "create",
-            [](runir::kr::policy::ModuleSpecification specification,
-               const tyr::formalism::PlanningDomain& domain,
-               runir::kr::policy::Repository& repository)
+            [](runir::kr::policy::ModuleSpecification specification, const tyr::formalism::PlanningDomain& domain, runir::kr::policy::Repository& repository)
             { return runir::kr::policy::ModuleFactory::create(specification, domain.domain(), repository); },
             "specification"_a,
             "domain"_a,
@@ -50,8 +48,7 @@ void bind_module_factory(nb::module_& m)
             "domain"_a,
             "repository"_a)
         .def_static("create_bonet_et_al_icaps2024_descriptions", &runir::kr::policy::ModuleFactory::create_bonet_et_al_icaps2024_descriptions)
-        .def_static("create_bonet_et_al_icaps2024_program_description",
-                    &runir::kr::policy::ModuleFactory::create_bonet_et_al_icaps2024_program_description)
+        .def_static("create_bonet_et_al_icaps2024_program_description", &runir::kr::policy::ModuleFactory::create_bonet_et_al_icaps2024_program_description)
         .def_static(
             "create_bonet_et_al_icaps2024_program",
             [](const tyr::formalism::PlanningDomain& domain, runir::kr::policy::Repository& repository)
@@ -83,8 +80,7 @@ void bind_module_factory(nb::module_& m)
             "domain"_a,
             "repository"_a)
         .def_static("create_on_bonet_et_al_icaps2024_description", &runir::kr::policy::ModuleFactory::create_on_bonet_et_al_icaps2024_description)
-        .def_static("create_on_table_bonet_et_al_icaps2024_description",
-                    &runir::kr::policy::ModuleFactory::create_on_table_bonet_et_al_icaps2024_description)
+        .def_static("create_on_table_bonet_et_al_icaps2024_description", &runir::kr::policy::ModuleFactory::create_on_table_bonet_et_al_icaps2024_description)
         .def_static("create_tower_bonet_et_al_icaps2024_description", &runir::kr::policy::ModuleFactory::create_tower_bonet_et_al_icaps2024_description)
         .def_static("create_blocks_bonet_et_al_icaps2024_description", &runir::kr::policy::ModuleFactory::create_blocks_bonet_et_al_icaps2024_description)
         .def_static(
@@ -100,7 +96,8 @@ void bind_module_factory(nb::module_& m)
             { return runir::kr::policy::ModuleFactory::create_blocks3ops_france_et_al_aaai2021(domain.domain(), repository); },
             "domain"_a,
             "repository"_a)
-        .def_static("create_blocks3ops_france_et_al_aaai2021_description", &runir::kr::policy::ModuleFactory::create_blocks3ops_france_et_al_aaai2021_description)
+        .def_static("create_blocks3ops_france_et_al_aaai2021_description",
+                    &runir::kr::policy::ModuleFactory::create_blocks3ops_france_et_al_aaai2021_description)
         .def_static(
             "create_spanner_france_et_al_aaai2021",
             [](const tyr::formalism::PlanningDomain& domain, runir::kr::policy::Repository& repository)

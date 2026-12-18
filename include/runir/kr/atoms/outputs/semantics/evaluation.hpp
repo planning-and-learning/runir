@@ -6,10 +6,10 @@
 
 #include "runir/kr/atoms/outputs/declarations.hpp"
 #include "runir/kr/atoms/outputs/syntax/feature_view.hpp"
+#include "runir/kr/atoms/syntax/repository.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/features/semantics/relations.hpp"
 #include "runir/kr/features/semantics/units.hpp"
-#include "runir/kr/atoms/syntax/repository.hpp"
 
 #include <concepts>
 #include <ranges>
@@ -45,7 +45,9 @@ bool is_static(const Unit<Category>& unit)
 /// The values of an atom's row: its objects.
 template<typename A>
 auto row_values(A atom)
-{ return atom.row().values() | std::views::transform([](auto object) { return ygg::encode_value(object); }); }
+{
+    return atom.row().values() | std::views::transform([](auto object) { return ygg::encode_value(object); });
+}
 
 /// An atoms feature's rows: its predicate's atoms in the state, or in the goal of its polarity.
 template<tyr::TaskKind Kind>
@@ -74,7 +76,8 @@ void initialize(Unit<runir::kr::features::RelationTag>& unit, Context<Kind>& lan
 template<typename Atoms, typename Predicate>
 void apply(Unit<runir::kr::features::RelationTag>& unit, const Atoms& atoms, Predicate predicate, bool added)
 {
-    auto& rows = **unit.value;
+    // NOLINTNEXTLINE(bugprone-unchecked-optional-access): value() is the check: initialize drew the unit's rows and delta.
+    auto& rows = *unit.value.value();
     for (const auto atom : atoms)
     {
         if (atom.predicate() != predicate)
@@ -82,11 +85,13 @@ void apply(Unit<runir::kr::features::RelationTag>& unit, const Atoms& atoms, Pre
         if (added)
         {
             rows.insert(row_values(atom));
-            unit.delta->added->insert(row_values(atom));
+            // NOLINTNEXTLINE(bugprone-unchecked-optional-access): value() is the check: initialize drew the unit's rows and delta.
+            unit.delta.value().added->insert(row_values(atom));
         }
         else
         {
-            unit.delta->removed->insert(row_values(atom));
+            // NOLINTNEXTLINE(bugprone-unchecked-optional-access): value() is the check: initialize drew the unit's rows and delta.
+            unit.delta.value().removed->insert(row_values(atom));
             rows.erase(row_values(atom));
         }
     }
@@ -98,7 +103,8 @@ template<tyr::TaskKind Kind>
 bool update(Unit<runir::kr::features::RelationTag>& unit, Context<Kind>& language_context)
 {
     const auto& changes = language_context.second.changes();
-    unit.delta->clear();
+    // NOLINTNEXTLINE(bugprone-unchecked-optional-access): value() is the check: initialize drew the unit's rows and delta.
+    unit.delta.value().clear();
     std::visit(
         [&]<typename Tag>(AtomView<Tag> atom)
         {
@@ -123,7 +129,19 @@ bool update(Unit<runir::kr::features::RelationTag>& unit, Context<Kind>& languag
 
 /// Compiled once per task kind in src/kr/atoms/outputs/semantics/evaluation_instantiations.cpp (brokkr's template
 /// rules): the hub (features::read) reaches them through declarations only.
-extern template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::RelationTag, runir::kr::atoms::outputs::Units, runir::kr::atoms::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(runir::kr::atoms::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>, runir::kr::features::UnitContext<runir::kr::atoms::outputs::Units, tyr::GroundTag>&);
-extern template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::RelationTag, runir::kr::atoms::outputs::Units, runir::kr::atoms::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(runir::kr::atoms::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>, runir::kr::features::UnitContext<runir::kr::atoms::outputs::Units, tyr::LiftedTag>&);
+extern template runir::kr::features::Read<runir::kr::features::RelationTag>
+runir::kr::features::read_feature<tyr::GroundTag,
+                                  runir::kr::features::RelationTag,
+                                  runir::kr::atoms::outputs::Units,
+                                  runir::kr::atoms::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(
+    runir::kr::atoms::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>,
+    runir::kr::features::UnitContext<runir::kr::atoms::outputs::Units, tyr::GroundTag>&);
+extern template runir::kr::features::Read<runir::kr::features::RelationTag>
+runir::kr::features::read_feature<tyr::LiftedTag,
+                                  runir::kr::features::RelationTag,
+                                  runir::kr::atoms::outputs::Units,
+                                  runir::kr::atoms::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(
+    runir::kr::atoms::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>,
+    runir::kr::features::UnitContext<runir::kr::atoms::outputs::Units, tyr::LiftedTag>&);
 
 #endif

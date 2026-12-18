@@ -6,9 +6,9 @@
 
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/features/semantics/evaluator.hpp"
-#include "runir/kr/policy/semantics/transition_evaluation_context.hpp"
 #include "runir/kr/policy/semantics/execution_storage.hpp"
 #include "runir/kr/policy/semantics/execution_view.hpp"
+#include "runir/kr/policy/semantics/transition_evaluation_context.hpp"
 #include "runir/kr/policy/syntax/program_view.hpp"
 #include "runir/kr/task_context.hpp"
 
@@ -32,7 +32,8 @@ private:
     runir::kr::features::Evaluator<Kind, Mode> m_target;
 
 public:
-    EvaluationEnvironment(runir::kr::TaskContext<Kind>& task_context, ProgramView program) : m_program(program), 
+    EvaluationEnvironment(runir::kr::TaskContext<Kind>& task_context, ProgramView program) :
+        m_program(program),
         m_source(*task_context.search_context->state_repository, *task_context.value_repository),
         m_target(*task_context.search_context->state_repository, *task_context.value_repository)
     {
@@ -63,27 +64,22 @@ public:
         select_source(state);
         const auto planning = state.planning_state();
         return urd::visit_view(state.module_state(),
-                               [&](const auto& activation)
-                               { return make_state_context(planning, activation.arguments(), activation.registers()); });
+                               [&](const auto& activation) { return make_state_context(planning, activation.arguments(), activation.registers()); });
     }
 
     /// Over a planning state, its module's arguments and registers, each as read (a view, or a state builder's child).
     template<tyr::planning::StateBuilderViewConcept<Kind> S, typename A, typename R>
-    auto make_state_context(S state, const A& arguments, const R& registers)
+    auto make_state_context(const S& state, const A& arguments, const R& registers)
     { return m_source.make_context(state, arguments, registers); }
 
     /// A call's context: a new scope in the source evaluator.
     template<tyr::planning::StateBuilderViewConcept<Kind> S, typename A, typename R>
-    auto make_call_context(S state, const A& arguments, const R& registers)
+    auto make_call_context(const S& state, const A& arguments, const R& registers)
     { return m_source.make_context(state, arguments, registers); }
 
     /// From a source to a target planning state, each of either kind (registered, or being built).
     template<tyr::planning::StateBuilderViewConcept<Kind> S, tyr::planning::StateBuilderViewConcept<Kind> U, typename A, typename R, typename T>
-    auto make_transition_context(S source_state,
-                                 U target_state,
-                                 const A& arguments,
-                                 const R& source_registers,
-                                 const T& target_registers)
+    auto make_transition_context(const S& source_state, const U& target_state, const A& arguments, const R& source_registers, const T& target_registers)
     {
         return TransitionEvaluationContext<Kind>(m_source.make_context(source_state, arguments, source_registers),
                                                  m_target.make_context(target_state, arguments, target_registers));

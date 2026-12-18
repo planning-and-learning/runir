@@ -4,15 +4,15 @@
 #ifndef RUNIR_KR_DESCRIPTION_LOGIC_SYNTAX_RECORD_VIEW_HPP_
 #define RUNIR_KR_DESCRIPTION_LOGIC_SYNTAX_RECORD_VIEW_HPP_
 
-#include "runir/kr/description_logic/syntax/role_data.hpp"
 #include "runir/kr/description_logic/inputs/syntax/input_view.hpp"
+#include "runir/kr/description_logic/syntax/role_data.hpp"
 
 #include <cstddef>
+#include <fmt/base.h>
 #include <type_traits>
 #include <tyr/formalism/object_view.hpp>
 #include <tyr/formalism/predicate_view.hpp>
 #include <urd/elements/view.hpp>
-#include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 /// The getters of a constructor record's views, one per field in field order. Objects and predicates resolve through
@@ -47,8 +47,8 @@ public:
     static constexpr auto functions() noexcept
     {
         if constexpr (runir::kr::description_logic::semantics::Measured<V>)
-            return urd::Functions<
-                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
+            return urd::Functions<urd::function<"syntactic_complexity",
+                                                static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
         else
             return urd::Functions<> {};
     }
@@ -68,8 +68,8 @@ public:
     static constexpr auto functions() noexcept
     {
         if constexpr (runir::kr::description_logic::semantics::Measured<V>)
-            return urd::Functions<
-                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
+            return urd::Functions<urd::function<"syntactic_complexity",
+                                                static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
         else
             return urd::Functions<> {};
     }
@@ -87,8 +87,8 @@ public:
     static constexpr auto functions() noexcept
     {
         if constexpr (runir::kr::description_logic::semantics::Measured<V>)
-            return urd::Functions<
-                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
+            return urd::Functions<urd::function<"syntactic_complexity",
+                                                static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
         else
             return urd::Functions<> {};
     }
@@ -108,8 +108,8 @@ public:
     static constexpr auto functions() noexcept
     {
         if constexpr (runir::kr::description_logic::semantics::Measured<V>)
-            return urd::Functions<
-                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
+            return urd::Functions<urd::function<"syntactic_complexity",
+                                                static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
         else
             return urd::Functions<> {};
     }
@@ -129,8 +129,8 @@ public:
     static constexpr auto functions() noexcept
     {
         if constexpr (runir::kr::description_logic::semantics::Measured<V>)
-            return urd::Functions<
-                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
+            return urd::Functions<urd::function<"syntactic_complexity",
+                                                static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
         else
             return urd::Functions<> {};
     }
@@ -152,8 +152,8 @@ public:
     static constexpr auto functions() noexcept
     {
         if constexpr (runir::kr::description_logic::semantics::Measured<V>)
-            return urd::Functions<
-                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
+            return urd::Functions<urd::function<"syntactic_complexity",
+                                                static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
         else
             return urd::Functions<> {};
     }
@@ -173,8 +173,8 @@ public:
     static constexpr auto functions() noexcept
     {
         if constexpr (runir::kr::description_logic::semantics::Measured<V>)
-            return urd::Functions<
-                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
+            return urd::Functions<urd::function<"syntactic_complexity",
+                                                static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
         else
             return urd::Functions<> {};
     }
@@ -194,8 +194,8 @@ public:
     static constexpr auto functions() noexcept
     {
         if constexpr (runir::kr::description_logic::semantics::Measured<V>)
-            return urd::Functions<
-                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
+            return urd::Functions<urd::function<"syntactic_complexity",
+                                                static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
         else
             return urd::Functions<> {};
     }
@@ -213,8 +213,8 @@ public:
     static constexpr auto functions() noexcept
     {
         if constexpr (runir::kr::description_logic::semantics::Measured<V>)
-            return urd::Functions<
-                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
+            return urd::Functions<urd::function<"syntactic_complexity",
+                                                static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
         else
             return urd::Functions<> {};
     }
@@ -232,8 +232,8 @@ public:
     static constexpr auto functions() noexcept
     {
         if constexpr (runir::kr::description_logic::semantics::Measured<V>)
-            return urd::Functions<
-                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
+            return urd::Functions<urd::function<"syntactic_complexity",
+                                                static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
         else
             return urd::Functions<> {};
     }
@@ -251,8 +251,8 @@ public:
     static constexpr auto functions() noexcept
     {
         if constexpr (runir::kr::description_logic::semantics::Measured<V>)
-            return urd::Functions<
-                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
+            return urd::Functions<urd::function<"syntactic_complexity",
+                                                static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
         else
             return urd::Functions<> {};
     }
@@ -268,8 +268,8 @@ public:
     static constexpr auto functions() noexcept
     {
         if constexpr (runir::kr::description_logic::semantics::Measured<V>)
-            return urd::Functions<
-                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
+            return urd::Functions<urd::function<"syntactic_complexity",
+                                                static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
         else
             return urd::Functions<> {};
     }
@@ -289,8 +289,8 @@ public:
     static constexpr auto functions() noexcept
     {
         if constexpr (runir::kr::description_logic::semantics::Measured<V>)
-            return urd::Functions<
-                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
+            return urd::Functions<urd::function<"syntactic_complexity",
+                                                static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
         else
             return urd::Functions<> {};
     }
@@ -308,8 +308,8 @@ public:
     static constexpr auto functions() noexcept
     {
         if constexpr (runir::kr::description_logic::semantics::Measured<V>)
-            return urd::Functions<
-                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
+            return urd::Functions<urd::function<"syntactic_complexity",
+                                                static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
         else
             return urd::Functions<> {};
     }
@@ -329,8 +329,8 @@ public:
     static constexpr auto functions() noexcept
     {
         if constexpr (runir::kr::description_logic::semantics::Measured<V>)
-            return urd::Functions<
-                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
+            return urd::Functions<urd::function<"syntactic_complexity",
+                                                static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
         else
             return urd::Functions<> {};
     }
@@ -348,8 +348,8 @@ public:
     static constexpr auto functions() noexcept
     {
         if constexpr (runir::kr::description_logic::semantics::Measured<V>)
-            return urd::Functions<
-                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
+            return urd::Functions<urd::function<"syntactic_complexity",
+                                                static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
         else
             return urd::Functions<> {};
     }
@@ -367,8 +367,8 @@ public:
     static constexpr auto functions() noexcept
     {
         if constexpr (runir::kr::description_logic::semantics::Measured<V>)
-            return urd::Functions<
-                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
+            return urd::Functions<urd::function<"syntactic_complexity",
+                                                static_cast<std::size_t (*)(const V&)>(&runir::kr::description_logic::semantics::syntactic_complexity)>> {};
         else
             return urd::Functions<> {};
     }
@@ -379,14 +379,16 @@ public:
 template<typename F, typename Tag>
 struct fmt::formatter<urd::index_view<runir::kr::description_logic::Concept<F, Tag>, runir::kr::description_logic::Repository>> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::description_logic::Concept<F, Tag>, runir::kr::description_logic::Repository>& value, fmt::format_context& context) const;
+    fmt::format_context::iterator format(const urd::index_view<runir::kr::description_logic::Concept<F, Tag>, runir::kr::description_logic::Repository>& value,
+                                         fmt::format_context& context) const;
 };
 
 /// A role constructor: (keyword components...), its identifying members in record order. Defined in src/kr/description_logic/syntax/formatter.cpp.
 template<typename F, typename Tag>
 struct fmt::formatter<urd::index_view<runir::kr::description_logic::Role<F, Tag>, runir::kr::description_logic::Repository>> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const urd::index_view<runir::kr::description_logic::Role<F, Tag>, runir::kr::description_logic::Repository>& value, fmt::format_context& context) const;
+    fmt::format_context::iterator format(const urd::index_view<runir::kr::description_logic::Role<F, Tag>, runir::kr::description_logic::Repository>& value,
+                                         fmt::format_context& context) const;
 };
 
 #endif

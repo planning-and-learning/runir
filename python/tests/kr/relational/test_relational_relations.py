@@ -326,7 +326,9 @@ def test_operations_take_plans_outputs_and_workspaces() -> None:
     assert tuples(union.view()) == [(1, 2)]
 
     equal = relational.ScratchRelation(other.columns())
-    relational.select_equal_columns(other.view(), relational.make_select_equal_plan(other.columns(), *columns(0, 1)), equal)
+    relational.select_equal_columns(
+        other.view(), relational.make_select_equal_plan(other.columns(), *columns(0, 1)), equal
+    )
     assert tuples(equal.view()) == [(7, 7)]
     value = relational.make_select_value_plan(other.columns(), formalism.ColumnIndex(0), formalism.ColumnType.UINT32, 3)
     relational.select_equal_value(other.view(), value, equal)

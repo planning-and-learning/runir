@@ -92,7 +92,8 @@ void RecursiveStratum::iterate(CompiledProgram& program, Executor& executor, Ver
                     continue;
                 auto& read = reads(rule, others);
                 read[j] = Version::FRONTIER;
-                executor.run(program, rule,
+                executor.run(program,
+                             rule,
                              rule.by_source[j],
                              read,
                              [&](std::span<const ygg::uint_t> row)
@@ -125,7 +126,8 @@ void RecursiveStratum::seed(CompiledProgram& program, Executor& executor, Versio
                 if (rule.literals[i].table != npos && info().contains(rule.literals[i].table))
                     read[i] = Version::CURRENT;
             read[j] = change(literal.kind);
-            executor.run(program, rule,
+            executor.run(program,
+                         rule,
                          rule.by_source[j],
                          read,
                          [&](std::span<const ygg::uint_t> row)
@@ -168,7 +170,8 @@ bool RecursiveStratum::iterate_deletions(CompiledProgram& program, Executor& exe
                     if (rule.literals[i].table != npos && info().contains(rule.literals[i].table))
                         read[i] = Version::CURRENT;
                 read[j] = Version::FRONTIER;
-                executor.run(program, rule,
+                executor.run(program,
+                             rule,
                              rule.by_source[j],
                              read,
                              [&](std::span<const ygg::uint_t> row)

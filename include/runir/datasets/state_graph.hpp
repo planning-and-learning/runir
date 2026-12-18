@@ -10,6 +10,7 @@
 #include "runir/datasets/task_class.hpp"
 
 #include <chrono>
+#include <fmt/base.h>
 #include <limits>
 #include <memory>
 #include <optional>
@@ -26,7 +27,6 @@
 #include <utility>
 #include <yggdrasil/core/config.hpp>
 #include <yggdrasil/formalism/row_view.hpp>
-#include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace urd

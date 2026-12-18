@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 #include "module.hpp"
+
 #include "outputs/module.hpp"
 #include "pyrunir/kr/description_logic/conversions.hpp"
 #include "pyrunir/module.hpp"
-#include "runir/kr/datalog/syntax/construction.hpp"
 #include "runir/kr/datalog/semantics/incremental/evaluator.hpp"
+#include "runir/kr/datalog/syntax/construction.hpp"
 #include "runir/kr/relational/semantics/relation_view.hpp"
 #include "yggdrasil/formalism/free_relations.hpp"
 #include "yggdrasil/python/bindings.hpp"
@@ -84,8 +85,7 @@ void bind_module_definitions(nb::module_& m)
         .def_ro("rhs", &datalog::Arithmetic::rhs)
         .def_ro("result", &datalog::Arithmetic::result);
 
-    auto repository =
-        nb::class_<datalog::Repository>(m, "Repository", "Interns validated Datalog relations, atoms, aggregates, rules and programs.");
+    auto repository = nb::class_<datalog::Repository>(m, "Repository", "Interns validated Datalog relations, atoms, aggregates, rules and programs.");
     repository.def(nb::init<>());
     // Each Datalog record: bind_record, and Repository.insert of the record, prepared first (prepare_for_insert).
     boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, datalog::SyntaxTypes>>(

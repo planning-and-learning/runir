@@ -38,7 +38,12 @@ struct data<runir::kr::description_logic::Constructor<Category>>
 
     data() = default;
 
-    data(runir::kr::description_logic::detail::ConstructorDataVariant<Category> variant_, bool is_static_) : index(), variant(std::move(variant_)), is_static(is_static_) {}
+    data(runir::kr::description_logic::detail::ConstructorDataVariant<Category> variant_, bool is_static_) :
+        index(),
+        variant(std::move(variant_)),
+        is_static(is_static_)
+    {
+    }
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -53,7 +58,8 @@ struct data<runir::kr::description_logic::Constructor<Category>>
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
-    [[nodiscard]] urd::key<runir::kr::description_logic::Constructor<Category>> key() const noexcept { return urd::key<runir::kr::description_logic::Constructor<Category>>(index); }
+    [[nodiscard]] urd::key<runir::kr::description_logic::Constructor<Category>> key() const noexcept
+    { return urd::key<runir::kr::description_logic::Constructor<Category>>(index); }
 };
 
 }  // namespace urd

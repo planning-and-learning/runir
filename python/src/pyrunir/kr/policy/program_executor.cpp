@@ -1,13 +1,13 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include <runir/kr/features/semantics/evaluation.hpp>
 #include "pyrunir/kr/description_logic/conversions.hpp"
 #include "pyrunir/kr/policy/bindings.hpp"
 #include "pyrunir/kr/policy/conversions.hpp"
 #include "pyrunir/module.hpp"
-#include "runir/kr/description_logic/syntax/datas.hpp"
 #include "runir/kr/description_logic/declarations.hpp"
+#include "runir/kr/description_logic/syntax/datas.hpp"
+#include "runir/kr/policy/semantics/successor_expander_impl.hpp"
 
 #include <concepts>
 #include <functional>
@@ -20,34 +20,33 @@
 #include <nanobind/stl/string_view.h>
 #include <nanobind/stl/variant.h>
 #include <nanobind/stl/vector.h>
-#include <span>
-#include <vector>
 #include <optional>
+#include <runir/kr/classifier/syntax/repository.hpp>
 #include <runir/kr/datalog/outputs/semantics/evaluation.hpp>
-#include <runir/kr/measures/outputs/semantics/evaluation.hpp>
-#include <runir/kr/relational/outputs/semantics/evaluation.hpp>
-#include <runir/kr/indexicals/outputs/semantics/evaluation.hpp>
-#include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
-#include <runir/kr/features/semantics/value_repository.hpp>
 #include <runir/kr/features/declarations.hpp>
 #include <runir/kr/features/languages.hpp>
 #include <runir/kr/features/semantics/evaluation.hpp>
-#include "runir/kr/policy/semantics/successor_expander_impl.hpp"
+#include <runir/kr/features/semantics/value_repository.hpp>
+#include <runir/kr/indexicals/outputs/semantics/evaluation.hpp>
+#include <runir/kr/measures/outputs/semantics/evaluation.hpp>
 #include <runir/kr/policy/semantics/evaluation_environment.hpp>
-#include <runir/kr/policy/syntax/formatter.hpp>
-#include <runir/kr/policy/semantics/program_executor.hpp>
-#include <runir/kr/classifier/syntax/repository.hpp>
-#include <runir/kr/policy/syntax/repository.hpp>
 #include <runir/kr/policy/semantics/labeled_node.hpp>
+#include <runir/kr/policy/semantics/program_executor.hpp>
+#include <runir/kr/policy/syntax/formatter.hpp>
+#include <runir/kr/policy/syntax/repository.hpp>
+#include <runir/kr/relational/outputs/semantics/evaluation.hpp>
+#include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/task_context.hpp>
+#include <span>
 #include <string>
+#include <type_traits>
 #include <tyr/planning/declarations.hpp>
 #include <urd/dot.hpp>
 #include <urd/python/bindings.hpp>
 #include <urd/python/graphs.hpp>
-#include <type_traits>
 #include <utility>
+#include <vector>
 #include <vefr/python/bindings.hpp>
 #include <yggdrasil/python/bindings.hpp>
 
@@ -235,7 +234,9 @@ void bind_execution_types(nb::module_& m, const char* prefix)
         .def(
             "apply",
             [](Expander& self, StateView state, RuleVariantView rule, const tyr::planning::SuccessorBuilderView<tyr::DeterministicTag, Kind>& successor)
-            { return self.apply(self.view(self.start_state(state)), rule, policy::LabeledNode<Kind>(successor, self.task_context()->search_context->builder)); },
+            {
+                return self.apply(self.view(self.start_state(state)), rule, policy::LabeledNode<Kind>(successor, self.task_context()->search_context->builder));
+            },
             "state"_a,
             "rule"_a,
             "successor"_a,
@@ -243,7 +244,9 @@ void bind_execution_types(nb::module_& m, const char* prefix)
         .def(
             "apply",
             [](Expander& self, StateView state, RuleVariantView rule, const tyr::planning::OwnedSuccessorBuilderView<tyr::DeterministicTag, Kind>& successor)
-            { return self.apply(self.view(self.start_state(state)), rule, policy::LabeledNode<Kind>(successor, self.task_context()->search_context->builder)); },
+            {
+                return self.apply(self.view(self.start_state(state)), rule, policy::LabeledNode<Kind>(successor, self.task_context()->search_context->builder));
+            },
             "state"_a,
             "rule"_a,
             "successor"_a,

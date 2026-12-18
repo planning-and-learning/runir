@@ -6,7 +6,8 @@ language. ``Kind`` is the task's kind (ground or lifted), not a kind of context;
 
 An evaluator belongs to one task: its contexts' states come from that task's state repository. Its units live as long
 as it does, without eviction; they are bounded by the features and subexpressions of the task's feature repository. An
-evaluator is single-threaded: a parallel search holds one per thread, and they share no units. Whoever reads features uses it, and only chooses which features to read and in which context:
+evaluator is single-threaded: a parallel search holds one per thread, and they share no units. Whoever reads features
+uses it, and only chooses which features to read and in which context:
 
 - **policy execution** holds two evaluators, one for source states and one for target states: a rule compares a
   feature's source and target values (``(decreases f)``), and a unit keeps one value, so both must live at once. A

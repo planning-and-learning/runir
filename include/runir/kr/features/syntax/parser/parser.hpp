@@ -134,8 +134,9 @@ inline constexpr auto unsigned_integer = boost::spirit::x3::rule<class UnsignedI
 inline constexpr auto object_names = boost::spirit::x3::rule<class ObjectNamesClass, urd::Store<urd::sequence<ast::Identifier>>> { "object names" } =
     +object_name_string;
 
-inline constexpr auto columns = boost::spirit::x3::rule<class ColumnsClass, urd::Store<urd::sequence<ast::Identifier>>> { "query columns" } =
-    lit("(") > *identifier > lit(")");
+inline constexpr auto columns = boost::spirit::x3::rule<class ColumnsClass, urd::Store<urd::sequence<ast::Identifier>>> { "query columns" } = lit("(")
+                                                                                                                                              > *identifier
+                                                                                                                                              > lit(")");
 
 inline constexpr auto truth_value = boost::spirit::x3::rule<class TruthValueClass, bool> { "true or false" } =
     lexeme[(keyword("true") >> boost::spirit::x3::attr(true)) | (keyword("false") >> boost::spirit::x3::attr(false))];

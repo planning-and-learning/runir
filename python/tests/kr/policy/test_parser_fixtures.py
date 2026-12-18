@@ -7,8 +7,7 @@ import pytest
 from fixture_utils import load_fixture, read_fixture
 from pytyr.formalism import PlanningDomain
 
-from pyrunir.kr import SemanticError
-from pyrunir.kr import policy
+from pyrunir.kr import SemanticError, policy
 
 
 class ParserFixture(TypedDict):

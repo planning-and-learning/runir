@@ -5,9 +5,9 @@
 
 #include "runir/kr/description_logic/syntax/repository.hpp"
 #include "runir/kr/features/semantics/value_repository.hpp"
+#include "runir/kr/policy/semantics/execution_data.hpp"
 #include "runir/kr/policy/semantics/execution_repository.hpp"
 #include "runir/kr/policy/semantics/execution_repository_instantiations.hpp"
-#include "runir/kr/policy/semantics/execution_data.hpp"
 #include "runir/kr/policy/syntax/repository.hpp"
 
 #include <runir/kr/relational/syntax/repository.hpp>
@@ -32,7 +32,9 @@ TaskContextPtr<Kind> TaskContext<Kind>::create(DomainContextPtr domain_context, 
     if (!search_context || !search_context->task || !search_context->execution_context || !search_context->axiom_evaluator || !search_context->state_repository
         || !search_context->successor_generator)
         throw std::invalid_argument("TaskContext requires a fully initialized search context.");
-    if (domain_context->policy_repository->get<runir::kr::features::Repository>().get<runir::kr::description_logic::Repository>().pointer<tyr::formalism::Repository>()
+    if (domain_context->policy_repository->get<runir::kr::features::Repository>()
+            .get<runir::kr::description_logic::Repository>()
+            .pointer<tyr::formalism::Repository>()
         != search_context->task->domain().repository())
         throw std::invalid_argument("TaskContext search and domain contexts must belong to the same planning domain.");
     return TaskContextPtr<Kind>(new TaskContext(std::move(domain_context), std::move(search_context)));
@@ -47,8 +49,7 @@ TaskContext<Kind>::TaskContext(DomainContextPtr domain_context_, runir::datasets
     control_builder(),
     control_repository(std::make_shared<runir::kr::policy::ControlRepository>(value_repository, domain_context->policy_repository)),
     execution_builder(),
-    execution_repository(
-        std::make_shared<runir::kr::policy::ExecutionRepository<Kind>>(search_context->state_repository, control_repository))
+    execution_repository(std::make_shared<runir::kr::policy::ExecutionRepository<Kind>>(search_context->state_repository, control_repository))
 {
 }
 

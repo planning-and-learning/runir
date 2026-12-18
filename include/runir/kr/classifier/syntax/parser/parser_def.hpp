@@ -4,13 +4,13 @@
 #ifndef RUNIR_KR_CLASSIFIER_SYNTAX_PARSER_PARSER_DEF_HPP_
 #define RUNIR_KR_CLASSIFIER_SYNTAX_PARSER_PARSER_DEF_HPP_
 
-#include <yggdrasil/diagnostics/x3.hpp>
 #include "runir/kr/classifier/syntax/ast/ast.hpp"
 #include "runir/kr/classifier/syntax/parser/ast_adapted.hpp"
 #include "runir/kr/classifier/syntax/parser/parser.hpp"
 
 #include <boost/spirit/home/x3/support/utility/annotate_on_success.hpp>
 #include <string>
+#include <yggdrasil/diagnostics/x3.hpp>
 
 namespace runir::kr::classifier::parser::rules
 {

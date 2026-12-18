@@ -6,15 +6,15 @@
 
 #include "runir/kr/propositional/inputs/syntax/inputs.hpp"
 #include "runir/kr/propositional/outputs/syntax/feature_data.hpp"
+#include "runir/kr/propositional/syntax/binary_operator_view.hpp"
 #include "runir/kr/propositional/syntax/constant_view.hpp"
 #include "runir/kr/propositional/syntax/not_view.hpp"
-#include "runir/kr/propositional/syntax/binary_operator_view.hpp"
 
 #include <concepts>
 #include <cstddef>
+#include <fmt/base.h>
 #include <urd/elements/view.hpp>
 #include <variant>
-#include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::propositional::outputs
@@ -42,7 +42,8 @@ public:
     {
         // syntactic_complexity() where it is defined: a stored view's (index_view).
         if constexpr (urd::Indexed<V>)
-            return urd::Functions<urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::propositional::outputs::syntactic_complexity)>> {};
+            return urd::Functions<
+                urd::function<"syntactic_complexity", static_cast<std::size_t (*)(const V&)>(&runir::kr::propositional::outputs::syntactic_complexity)>> {};
         else
             return urd::Functions<> {};
     }
@@ -55,8 +56,10 @@ namespace runir::kr::propositional::outputs
 
 /// Calls visit(input) with each input its expression reads.
 template<OutputCategory Category, typename C, typename Visit>
-void for_each_input(urd::index_view<ConcreteFeature<Category>, C> feature, Visit&& visit)
-{ std::visit([&](auto expression) { runir::kr::propositional::inputs::for_each_input(expression, visit); }, feature.expression()); }
+void for_each_input(urd::index_view<ConcreteFeature<Category>, C> feature, Visit visit)
+{
+    std::visit([&](auto expression) { runir::kr::propositional::inputs::for_each_input(expression, visit); }, feature.expression());
+}
 
 /// The syntactic complexity of a proposition: 1 per record, an input 1 too (the feature bound to it is
 /// not part of the expression).
@@ -77,12 +80,16 @@ std::size_t expression_complexity(Expression expression)
 /// Whether a propositional feature is static: its expression's (stored on it).
 template<OutputCategory Category, typename C>
 bool is_static(urd::index_view<ConcreteFeature<Category>, C> feature)
-{ return std::visit([](auto expression) { return expression.is_static(); }, feature.expression()); }
+{
+    return std::visit([](auto expression) { return expression.is_static(); }, feature.expression());
+}
 
 /// The syntactic complexity of a propositional feature: its expression's.
 template<OutputCategory Category, typename C>
 std::size_t syntactic_complexity(const urd::index_view<ConcreteFeature<Category>, C>& view)
-{ return std::visit([&](auto expression) { return expression_complexity(expression); }, view.expression()); }
+{
+    return std::visit([&](auto expression) { return expression_complexity(expression); }, view.expression());
+}
 
 }  // namespace runir::kr::propositional::outputs
 

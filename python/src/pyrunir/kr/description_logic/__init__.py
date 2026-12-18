@@ -4,7 +4,6 @@
 """Description logic constructors, repositories and evaluation."""
 
 from pyrunir._pyrunir.kr.description_logic import (
-    Repository as Repository,
     DescriptionLogicInputConcept as DescriptionLogicInputConcept,
     DescriptionLogicInputConceptBuilder as DescriptionLogicInputConceptBuilder,
     DescriptionLogicInputConceptBuilderView as DescriptionLogicInputConceptBuilderView,
@@ -15,6 +14,7 @@ from pyrunir._pyrunir.kr.description_logic import (
     DescriptionLogicInputRoleBuilderView as DescriptionLogicInputRoleBuilderView,
     DescriptionLogicInputRoleData as DescriptionLogicInputRoleData,
     DescriptionLogicInputRoleIndex as DescriptionLogicInputRoleIndex,
+    Repository as Repository,
 )
 from pyrunir.kr.description_logic import (
     outputs as outputs,

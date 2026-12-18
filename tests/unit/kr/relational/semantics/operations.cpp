@@ -401,8 +401,9 @@ TEST(YggdrasilTests, RelationalPlansOwnSchemasAndReuseResolvedPositions)
 TEST(YggdrasilTests, RelationalPlansSurviveCistaRelocation)
 {
     // The owning objects and original byte buffers are gone before decoding.
-    auto projection_bytes = relocated_serialization(kr::relational::make_projection_plan(cols({ ColumnIndex(3), ColumnIndex(1), ColumnIndex(2), ColumnIndex(4) }),
-                                                                                       std::array { ColumnIndex(4), ColumnIndex(3) }));
+    auto projection_bytes =
+        relocated_serialization(kr::relational::make_projection_plan(cols({ ColumnIndex(3), ColumnIndex(1), ColumnIndex(2), ColumnIndex(4) }),
+                                                                     std::array { ColumnIndex(4), ColumnIndex(3) }));
     auto join_bytes = relocated_serialization(
         kr::relational::make_join_plan(cols({ ColumnIndex(3), ColumnIndex(1), ColumnIndex(2) }), cols({ ColumnIndex(2), ColumnIndex(4), ColumnIndex(1) })));
     const auto* projection = cista::deserialize<urd::data<kr::relational::ProjectionPlan>>(projection_bytes);
@@ -512,8 +513,8 @@ TEST(YggdrasilTests, RelationalPlansValidateSchemasAndOperationsRejectAliasedOut
     EXPECT_THROW((kr::relational::make_set_plan(duplicates, duplicates)), std::invalid_argument);
     EXPECT_THROW((kr::relational::make_select_equal_plan(left.columns(), ColumnIndex(1), ColumnIndex(9))), std::out_of_range);
     EXPECT_THROW((kr::relational::make_select_equal_plan(Layouts { { ColumnIndex(1), ygg::type_id<ygg::uint_t> }, { ColumnIndex(2), ygg::type_id<double> } },
-                                                       ColumnIndex(1),
-                                                       ColumnIndex(2))),
+                                                         ColumnIndex(1),
+                                                         ColumnIndex(2))),
                  std::invalid_argument);
     EXPECT_THROW((kr::relational::make_select_value_plan(left.columns(), ColumnIndex(9), ygg::type_id<ygg::uint_t>, 3)), std::out_of_range);
     EXPECT_THROW((kr::relational::make_select_value_plan(left.columns(), ColumnIndex(1), ygg::type_id<double>, ygg::encode_value(3.0))), std::invalid_argument);

@@ -1,10 +1,9 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "runir/kr/relational/syntax/query.hpp"
-#include "runir/kr/relational/semantics/plan_data.hpp"
-
 #include "runir/kr/relational/declarations_instantiations.hpp"
+#include "runir/kr/relational/semantics/plan_data.hpp"
+#include "runir/kr/relational/syntax/query.hpp"
 #include "runir/kr/relational/syntax/query_builder.hpp"
 #include "runir/kr/relational/syntax/query_construction.hpp"
 #include "runir/kr/relational/syntax/repository.hpp"
@@ -50,10 +49,12 @@ std::string explain(const QueryPlan& plan)
 }
 
 #if YGG_ENABLE_FMT_FORMATTERS
-fmt::format_context::iterator fmt::formatter<runir::kr::relational::QueryPlan>::format(const runir::kr::relational::QueryPlan& plan, fmt::format_context& ctx) const
+fmt::format_context::iterator fmt::formatter<runir::kr::relational::QueryPlan>::format(const runir::kr::relational::QueryPlan& plan,
+                                                                                       fmt::format_context& ctx) const
 { return runir::kr::relational::format_query_plan(ctx.out(), plan); }
 
-fmt::format_context::iterator fmt::formatter<runir::kr::relational::ColumnSlice>::format(runir::kr::relational::ColumnSlice slice, fmt::format_context& ctx) const
+fmt::format_context::iterator fmt::formatter<runir::kr::relational::ColumnSlice>::format(runir::kr::relational::ColumnSlice slice,
+                                                                                         fmt::format_context& ctx) const
 { return fmt::format_to(ctx.out(), "{}", slice.value); }
 #endif
 

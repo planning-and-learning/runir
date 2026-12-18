@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_RELATIONAL_EXPRESSION_SYNTAX_QUERY_DATA_HPP_
 #define RUNIR_KR_RELATIONAL_EXPRESSION_SYNTAX_QUERY_DATA_HPP_
 
-#include "runir/kr/relational/inputs/syntax/input_data.hpp"
 #include "runir/kr/relational/expression/declarations.hpp"
+#include "runir/kr/relational/inputs/syntax/input_data.hpp"
 
 #include <boost/mp11.hpp>
 #include <cista/containers/string.h>
@@ -29,7 +29,6 @@ namespace runir::kr::relational::expression
 
 /// The concrete query a query holds: one of the query constructors.
 using QueryVariant = urd::index_variant<boost::mp11::mp_transform<Query, QueryConstructorTags>>;
-
 
 }  // namespace runir::kr::relational::expression
 
@@ -56,7 +55,8 @@ struct data<runir::kr::relational::expression::QueryColumn>
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
-    [[nodiscard]] urd::key<runir::kr::relational::expression::QueryColumn> key() const noexcept { return urd::key<runir::kr::relational::expression::QueryColumn>(index); }
+    [[nodiscard]] urd::key<runir::kr::relational::expression::QueryColumn> key() const noexcept
+    { return urd::key<runir::kr::relational::expression::QueryColumn>(index); }
 };
 
 // A query's derived fields (its schema, or its columns and plan, and a query's is_static) are computed from its other
@@ -84,7 +84,8 @@ struct data<runir::kr::relational::expression::Query<void>>
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
-    [[nodiscard]] urd::key<runir::kr::relational::expression::Query<>> key() const noexcept { return urd::key<runir::kr::relational::expression::Query<>>(index); }
+    [[nodiscard]] urd::key<runir::kr::relational::expression::Query<>> key() const noexcept
+    { return urd::key<runir::kr::relational::expression::Query<>>(index); }
 };
 
 /// An input leaf: its input, read in the given columns.
@@ -121,7 +122,8 @@ struct data<runir::kr::relational::expression::Query<Tag>>
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
-    [[nodiscard]] urd::key<runir::kr::relational::expression::Query<Tag>> key() const noexcept { return urd::key<runir::kr::relational::expression::Query<Tag>>(index); }
+    [[nodiscard]] urd::key<runir::kr::relational::expression::Query<Tag>> key() const noexcept
+    { return urd::key<runir::kr::relational::expression::Query<Tag>>(index); }
 };
 
 template<>
@@ -211,7 +213,8 @@ struct data<runir::kr::relational::expression::Query<Tag>>
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
-    [[nodiscard]] urd::key<runir::kr::relational::expression::Query<Tag>> key() const noexcept { return urd::key<runir::kr::relational::expression::Query<Tag>>(index); }
+    [[nodiscard]] urd::key<runir::kr::relational::expression::Query<Tag>> key() const noexcept
+    { return urd::key<runir::kr::relational::expression::Query<Tag>>(index); }
 };
 
 template<>

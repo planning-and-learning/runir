@@ -24,7 +24,7 @@ struct data<runir::kr::propositional::Constant>
 
     data() = default;
 
-    data(bool value_, bool is_static_) : index(), value(std::move(value_)), is_static(is_static_) {}
+    data(bool value_, bool is_static_) : index(), value(value_), is_static(is_static_) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

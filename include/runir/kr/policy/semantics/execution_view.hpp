@@ -4,10 +4,10 @@
 #ifndef RUNIR_KR_POLICY_SEMANTICS_EXECUTION_VIEW_HPP_
 #define RUNIR_KR_POLICY_SEMANTICS_EXECUTION_VIEW_HPP_
 
-#include "runir/kr/policy/semantics/execution_repository.hpp"
 #include "runir/kr/policy/semantics/control_view.hpp"
 #include "runir/kr/policy/semantics/execution_builder.hpp"
 #include "runir/kr/policy/semantics/execution_data.hpp"
+#include "runir/kr/policy/semantics/execution_repository.hpp"
 #include "runir/kr/policy/syntax/program_view.hpp"
 #include "runir/kr/policy/syntax/repository.hpp"
 
@@ -34,6 +34,17 @@ private:
 public:
     auto state() const { return self().template member<&urd::record_of<V>::state>(); }
 
+    auto module_state() const noexcept { return self().template member<&urd::record_of<V>::module_state>(); }
+
+    /// Its call stack: its top frame, interned in either form (frames are never built).
+    [[nodiscard]] std::optional<runir::kr::policy::CallStackView> call_stack() const
+    {
+        const auto frame = self().template member<&urd::record_of<V>::call_stack>();
+        if (!frame.has_value())
+            return std::nullopt;
+        return urd::interned_view(*frame);
+    }
+
     /// Its planning state, read: an interned program state's (registered, packed) unpacked; a built one's (always built:
     /// ExecutionStorage::store) its builder's view.
     auto planning_state() const
@@ -44,15 +55,13 @@ public:
             return urd::built_view(state());
     }
 
-    auto module_state() const noexcept { return self().template member<&urd::record_of<V>::module_state>(); }
-
-    /// Its call stack: its top frame, interned in either form (frames are never built).
-    std::optional<runir::kr::policy::CallStackView> call_stack() const
+    static constexpr auto functions() noexcept
     {
-        const auto frame = self().template member<&urd::record_of<V>::call_stack>();
-        if (!frame.has_value())
-            return std::nullopt;
-        return urd::interned_view(*frame);
+        // planning_state() of a stored program state (index_view): the planning state it reads, unpacked.
+        if constexpr (std::same_as<V, runir::kr::policy::ProgramStateView<Kind>>)
+            return urd::Functions<urd::function<"planning_state", &view_mixin::planning_state>> {};
+        else
+            return urd::Functions<> {};
     }
 };
 

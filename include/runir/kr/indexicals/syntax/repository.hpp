@@ -4,11 +4,11 @@
 #ifndef RUNIR_KR_INDEXICALS_SYNTAX_REPOSITORY_HPP_
 #define RUNIR_KR_INDEXICALS_SYNTAX_REPOSITORY_HPP_
 
+#include "runir/kr/indexicals/declarations.hpp"
 #include "runir/kr/indexicals/outputs/declarations.hpp"
 #include "runir/kr/indexicals/outputs/syntax/feature_builder.hpp"
 #include "runir/kr/indexicals/outputs/syntax/feature_data.hpp"
 #include "runir/kr/indexicals/outputs/syntax/feature_view.hpp"
-#include "runir/kr/indexicals/declarations.hpp"
 #include "runir/kr/indexicals/syntax/argument_builder.hpp"
 #include "runir/kr/indexicals/syntax/argument_data.hpp"
 #include "runir/kr/indexicals/syntax/argument_view.hpp"

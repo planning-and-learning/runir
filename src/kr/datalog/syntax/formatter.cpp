@@ -1,25 +1,25 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "runir/kr/datalog/declarations.hpp"
+#include "runir/kr/features/syntax/formatter.hpp"
 
-#include "runir/kr/datalog/syntax/relation_symbol_builder.hpp"
-#include "runir/kr/datalog/syntax/atom_builder.hpp"
-#include "runir/kr/datalog/syntax/aggregate_builder.hpp"
-#include "runir/kr/datalog/syntax/rule_builder.hpp"
-#include "runir/kr/datalog/syntax/program_builder.hpp"
-#include "runir/kr/datalog/syntax/construction.hpp"
+#include "runir/kr/datalog/declarations.hpp"
 #include "runir/kr/datalog/declarations_instantiations.hpp"
-#include "runir/kr/datalog/syntax/repository.hpp"
 #include "runir/kr/datalog/inputs/syntax/input_view.hpp"
 #include "runir/kr/datalog/outputs/syntax/feature_view.hpp"
-#include "runir/kr/features/syntax/formatter.hpp"
+#include "runir/kr/datalog/syntax/aggregate_builder.hpp"
+#include "runir/kr/datalog/syntax/atom_builder.hpp"
+#include "runir/kr/datalog/syntax/construction.hpp"
+#include "runir/kr/datalog/syntax/program_builder.hpp"
+#include "runir/kr/datalog/syntax/relation_symbol_builder.hpp"
+#include "runir/kr/datalog/syntax/repository.hpp"
+#include "runir/kr/datalog/syntax/rule_builder.hpp"
 #include "runir/kr/features/syntax/repository.hpp"
-#include <utility>
 
 #include <array>
 #include <string_view>
 #include <urd/out_of_line_instantiations.hpp>
+#include <utility>
 
 #if YGG_ENABLE_FMT_FORMATTERS
 namespace dl = runir::kr::datalog;
@@ -51,12 +51,13 @@ fmt::format_context::iterator fmt::formatter<dl::Arithmetic, char>::format(const
 URD_OUT_OF_LINE(runir::kr::datalog::Repository, 8)
 
 fmt::format_context::iterator fmt::formatter<runir::kr::datalog::inputs::InputView>::format(const runir::kr::datalog::inputs::InputView& value,
-                                                                                                 fmt::format_context& context) const
+                                                                                            fmt::format_context& context) const
 { return fmt::format_to(context.out(), "{}", std::pair { value.feature(), runir::kr::features::ExpressionFormatting {} }); }
 
 template<runir::kr::datalog::outputs::OutputCategory Category>
-fmt::format_context::iterator fmt::formatter<runir::kr::datalog::outputs::ConcreteFeatureView<Category>>::format(const runir::kr::datalog::outputs::ConcreteFeatureView<Category>& value,
-                                                                                                 fmt::format_context& context) const
+fmt::format_context::iterator
+fmt::formatter<runir::kr::datalog::outputs::ConcreteFeatureView<Category>>::format(const runir::kr::datalog::outputs::ConcreteFeatureView<Category>& value,
+                                                                                   fmt::format_context& context) const
 { return fmt::format_to(context.out(), "{}", std::string_view(value.relation().name())); }
 
 // The inputs, and the Datalog features.

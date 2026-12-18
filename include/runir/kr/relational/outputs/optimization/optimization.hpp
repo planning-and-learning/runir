@@ -4,12 +4,12 @@
 #ifndef RUNIR_KR_RELATIONAL_OUTPUTS_OPTIMIZATION_OPTIMIZATION_HPP_
 #define RUNIR_KR_RELATIONAL_OUTPUTS_OPTIMIZATION_OPTIMIZATION_HPP_
 
-#include "runir/kr/features/semantics/evaluation.hpp"
 #include "runir/kr/features/semantics/context.hpp"
+#include "runir/kr/features/semantics/evaluation.hpp"
 #include "runir/kr/policy/optimization/optimization.hpp"
+#include "runir/kr/relational/expression/optimization/optimization.hpp"
 #include "runir/kr/relational/outputs/semantics/evaluation.hpp"
 #include "runir/kr/relational/outputs/syntax/feature_view.hpp"
-#include "runir/kr/relational/expression/optimization/optimization.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -34,7 +34,7 @@ public:
     }
 
     runir::kr::features::FeatureView<runir::kr::features::RelationTag> rewrite(runir::kr::features::FeatureView<runir::kr::features::RelationTag> feature,
-                                                                            runir::kr::features::Repository& repository)
+                                                                               runir::kr::features::Repository& repository)
     {
         return std::visit(
             [&]<typename Concrete>(Concrete concrete) -> runir::kr::features::FeatureView<runir::kr::features::RelationTag>
@@ -46,14 +46,13 @@ public:
                     // A query's tuples are read positionally: an optimized query replaces it only with the same columns
                     // in the same order.
                     if (optimized == query
-                        || !std::ranges::equal(runir::kr::relational::expression::schema_of(optimized),
-                                               runir::kr::relational::expression::schema_of(query)))
+                        || !std::ranges::equal(runir::kr::relational::expression::schema_of(optimized), runir::kr::relational::expression::schema_of(query)))
                         return feature;
                     auto concrete_data = urd::data<ConcreteFeature<runir::kr::features::RelationTag>>(optimized.index());
                     const auto rewritten = repository.template get<runir::kr::relational::expression::Repository>().insert(concrete_data).first;
                     auto data = urd::data<runir::kr::features::Feature<runir::kr::features::RelationTag>>(rewritten.index(),
-                                                                                                      std::string(std::string_view(feature.symbol())),
-                                                                                                      false);  // is_static derived on insert
+                                                                                                          std::string(std::string_view(feature.symbol())),
+                                                                                                          false);  // is_static derived on insert
                     return repository.insert(data).first;
                 }
                 else
@@ -105,8 +104,9 @@ public:
     {
         constexpr auto position = runir::kr::features::language_position<ConcreteFeature<runir::kr::features::RelationTag>>;
         context.enter();
-        auto language_context = std::visit([&](auto* evaluator) { return runir::kr::features::UnitContext<Units, Kind> { evaluator->template units<position>(), context }; },
-                                           context.evaluator());
+        auto language_context =
+            std::visit([&](auto* evaluator) { return runir::kr::features::UnitContext<Units, Kind> { evaluator->template units<position>(), context }; },
+                       context.evaluator());
         m_sampler.add(static_cast<std::size_t>(context.state().context().task()->task().num_objects()),
                       [&](runir::kr::relational::expression::QueryView<> leaf, const auto& add)
                       {
@@ -139,8 +139,8 @@ private:
 /// Optimizes the queries of a record of the features repository (a feature) and returns the rewritten record.
 template<typename T>
 runir::kr::policy::RecordView<runir::kr::features::Repository, T> optimize(runir::kr::policy::RecordView<runir::kr::features::Repository, T> object,
-                                                                         runir::kr::features::Repository& repository,
-                                                                         const runir::kr::relational::expression::QueryStatistics& statistics = {})
+                                                                           runir::kr::features::Repository& repository,
+                                                                           const runir::kr::relational::expression::QueryStatistics& statistics = {})
 {
     if (&object.context() != &repository)
         throw std::invalid_argument("optimize: the object belongs to another repository.");
@@ -162,9 +162,10 @@ QueryStatisticsSampler query_statistics_sampler(runir::kr::policy::RecordView<ru
 /// Leaf statistics of every query in a record of the features repository; contexts holds one state's feature context per sample state.
 /// Leaves empty in every sample are reported in warnings.
 template<tyr::TaskKind Kind, typename T>
-runir::kr::relational::expression::QueryStatistics collect_query_statistics(runir::kr::policy::RecordView<runir::kr::features::Repository, T> object,
-                                                                            const urd::Store<urd::sequence<const runir::kr::features::Context<Kind>*>>& contexts,
-                                                                            ygg::diagnostics::Warnings& warnings)
+runir::kr::relational::expression::QueryStatistics
+collect_query_statistics(runir::kr::policy::RecordView<runir::kr::features::Repository, T> object,
+                         const urd::Store<urd::sequence<const runir::kr::features::Context<Kind>*>>& contexts,
+                         ygg::diagnostics::Warnings& warnings)
 {
     auto sampler = query_statistics_sampler(object);
     for (auto* context : contexts)

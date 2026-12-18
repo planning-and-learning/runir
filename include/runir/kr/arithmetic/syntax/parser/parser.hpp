@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_ARITHMETIC_SYNTAX_PARSER_PARSER_HPP_
 #define RUNIR_KR_ARITHMETIC_SYNTAX_PARSER_PARSER_HPP_
 
-#include "runir/kr/features/syntax/parser/parser.hpp"
 #include "runir/kr/arithmetic/syntax/ast/ast.hpp"
+#include "runir/kr/features/syntax/parser/parser.hpp"
 
 /// The rules of arithmetic, defined and instantiated in parser_instantiations.cpp: terms and comparisons.
 namespace runir::kr::arithmetic::parser::rules

@@ -10,8 +10,7 @@
 /// bound to its Boolean feature.
 namespace runir::kr::propositional::outputs
 {
-runir::kr::features::FeatureView<runir::kr::features::BooleanTag> build_feature(const ast::Proposition& node,
-                                                                                                 const runir::kr::features::AstContext& context);
+runir::kr::features::FeatureView<runir::kr::features::BooleanTag> build_feature(const ast::Proposition& node, const runir::kr::features::AstContext& context);
 }
 
 #endif

@@ -4,7 +4,6 @@
 """Indexical features: a module's registers and call arguments, whose values the execution state supplies."""
 
 from pyrunir._pyrunir.kr.indexicals import (
-    outputs as outputs,
     ArgumentBoolean as ArgumentBoolean,
     ArgumentBooleanBuilder as ArgumentBooleanBuilder,
     ArgumentBooleanBuilderView as ArgumentBooleanBuilderView,
@@ -15,7 +14,6 @@ from pyrunir._pyrunir.kr.indexicals import (
     ArgumentNumericalBuilderView as ArgumentNumericalBuilderView,
     ArgumentNumericalData as ArgumentNumericalData,
     ArgumentNumericalIndex as ArgumentNumericalIndex,
-    Repository as Repository,
     ArgumentRelation as ArgumentRelation,
     ArgumentRelationBuilder as ArgumentRelationBuilder,
     ArgumentRelationBuilderView as ArgumentRelationBuilderView,
@@ -26,4 +24,6 @@ from pyrunir._pyrunir.kr.indexicals import (
     RegisterBuilderView as RegisterBuilderView,
     RegisterData as RegisterData,
     RegisterIndex as RegisterIndex,
+    Repository as Repository,
+    outputs as outputs,
 )

@@ -7,7 +7,6 @@
 #include "runir/kr/atoms/outputs/declarations.hpp"
 
 #include <urd/elements/flat_containers.hpp>
-
 #include <utility>
 
 namespace urd

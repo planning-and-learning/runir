@@ -20,7 +20,8 @@ void bind_module_definitions(nb::module_& m)
 {
     // Its concrete features (and output records), records of its own repository.
     auto repository = nb::borrow<nb::class_<runir::kr::datalog::Repository>>(nb::type<runir::kr::datalog::Repository>());
-    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, boost::mp11::mp_append<RecordTypes, boost::mp11::mp_transform<ConcreteFeature, Categories>>>>(
+    boost::mp11::mp_for_each<
+        boost::mp11::mp_transform<boost::mp11::mp_identity, boost::mp11::mp_append<RecordTypes, boost::mp11::mp_transform<ConcreteFeature, Categories>>>>(
         [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/)
         {
             urd::python::bind_record<T, runir::kr::datalog::Repository>(m);

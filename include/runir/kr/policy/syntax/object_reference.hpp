@@ -8,10 +8,10 @@
 #include "runir/kr/policy/declarations.hpp"
 
 #include <compare>
+#include <fmt/base.h>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/elements/index.hpp>
 #include <yggdrasil/core/unsigned_integer.hpp>
-#include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::policy

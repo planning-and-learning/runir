@@ -4,11 +4,11 @@
 #ifndef RUNIR_KR_ATOMS_SYNTAX_REPOSITORY_HPP_
 #define RUNIR_KR_ATOMS_SYNTAX_REPOSITORY_HPP_
 
+#include "runir/kr/atoms/declarations.hpp"
 #include "runir/kr/atoms/outputs/declarations.hpp"
 #include "runir/kr/atoms/outputs/syntax/feature_builder.hpp"
 #include "runir/kr/atoms/outputs/syntax/feature_data.hpp"
 #include "runir/kr/atoms/outputs/syntax/feature_view.hpp"
-#include "runir/kr/atoms/declarations.hpp"
 #include "runir/kr/atoms/syntax/atom_builder.hpp"
 #include "runir/kr/atoms/syntax/atom_data.hpp"
 #include "runir/kr/atoms/syntax/atom_view.hpp"
@@ -45,9 +45,7 @@ public:
         Base(),
         NestsBase(std::move(planning_repository)),
         m_index(ygg::next_layer())
-    {
-        this->clear();
-    }
+    { this->clear(); }
 
     Repository(const Repository&) = delete;
     Repository& operator=(const Repository&) = delete;

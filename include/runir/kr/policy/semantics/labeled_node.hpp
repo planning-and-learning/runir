@@ -54,8 +54,7 @@ public:
     {
         auto successor = tyr::planning::SuccessorBuilder<tyr::DeterministicTag, Kind> {};
         tyr::planning::build_action_transition(urd::builder_of(successor.label, repository.builders()), repository.builders(), m_label);
-        urd::builder_of(successor.node, repository.builders()) =
-            tyr::planning::node<Kind>(m_node.state().unpack(), m_node.metric(), m_node.accumulators());
+        urd::builder_of(successor.node, repository.builders()) = tyr::planning::node<Kind>(m_node.state().unpack(), m_node.metric(), m_node.accumulators());
         return tyr::planning::OwnedSuccessorBuilderView<tyr::DeterministicTag, Kind>(std::move(successor), &repository);
     }
 

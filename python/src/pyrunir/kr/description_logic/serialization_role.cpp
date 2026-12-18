@@ -9,5 +9,6 @@
 
 namespace runir::kr::description_logic
 {
-void bind_role_serialization() { ygg::python::bind_serialization(ygg::python::index_views<runir::kr::description_logic::Repository, runir::kr::description_logic::RoleTypes> {}); }
+void bind_role_serialization()
+{ ygg::python::bind_serialization(ygg::python::index_views<runir::kr::description_logic::Repository, runir::kr::description_logic::RoleTypes> {}); }
 }  // namespace runir::kr::description_logic

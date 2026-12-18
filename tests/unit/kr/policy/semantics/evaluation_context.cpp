@@ -39,9 +39,9 @@ struct ResourceContext
 {
     GroundTransition* transition;
 
-    auto& source_context() { return transition->source_context(); }
+    [[nodiscard]] auto& source_context() const { return transition->source_context(); }
 
-    auto& target_context() { return transition->target_context(); }
+    [[nodiscard]] auto& target_context() const { return transition->target_context(); }
 };
 
 static_assert(kr::policy::TransitionEvaluationContextConcept<ResourceContext, tyr::GroundTag>);

@@ -10,6 +10,8 @@
 // (YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS). Interning a builder then calls its children's entry points, as every
 // repository's does (brokkr's template rule T21).
 
+#include "runir/kr/policy/semantics/execution_repository_types.hpp"
+
 #include <boost/mp11.hpp>
 #include <yggdrasil/formalism/keyed_instantiations.hpp>
 

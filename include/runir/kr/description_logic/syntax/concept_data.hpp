@@ -32,7 +32,8 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
-    [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept { return urd::key<runir::kr::description_logic::Concept<F, Tag>>(index); }
+    [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept
+    { return urd::key<runir::kr::description_logic::Concept<F, Tag>>(index); }
 };
 
 template<typename F, runir::kr::description_logic::ConceptBinaryTag Tag>
@@ -44,7 +45,8 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
 
     data() = default;
 
-    data(runir::kr::description_logic::operand_t<F, runir::kr::description_logic::ConceptTag> left_operand_, runir::kr::description_logic::operand_t<F, runir::kr::description_logic::ConceptTag> right_operand_) :
+    data(runir::kr::description_logic::operand_t<F, runir::kr::description_logic::ConceptTag> left_operand_,
+         runir::kr::description_logic::operand_t<F, runir::kr::description_logic::ConceptTag> right_operand_) :
         index(),
         left_operand(std::move(left_operand_)),
         right_operand(std::move(right_operand_))
@@ -62,7 +64,8 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
-    [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept { return urd::key<runir::kr::description_logic::Concept<F, Tag>>(index); }
+    [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept
+    { return urd::key<runir::kr::description_logic::Concept<F, Tag>>(index); }
 };
 
 template<typename F>
@@ -98,7 +101,8 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
 
     data() = default;
 
-    data(runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> role_, runir::kr::description_logic::operand_t<F, runir::kr::description_logic::ConceptTag> qualifier_) :
+    data(runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> role_,
+         runir::kr::description_logic::operand_t<F, runir::kr::description_logic::ConceptTag> qualifier_) :
         index(),
         role(std::move(role_)),
         qualifier(std::move(qualifier_))
@@ -115,7 +119,8 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
-    [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept { return urd::key<runir::kr::description_logic::Concept<F, Tag>>(index); }
+    [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept
+    { return urd::key<runir::kr::description_logic::Concept<F, Tag>>(index); }
 };
 
 template<typename F, runir::kr::description_logic::NumberRestrictionTag Tag>
@@ -139,7 +144,8 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
-    [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept { return urd::key<runir::kr::description_logic::Concept<F, Tag>>(index); }
+    [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept
+    { return urd::key<runir::kr::description_logic::Concept<F, Tag>>(index); }
 };
 
 template<typename F, runir::kr::description_logic::QualifiedNumberRestrictionTag Tag>
@@ -152,7 +158,9 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
 
     data() = default;
 
-    data(ygg::uint_t n_, runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> role_, runir::kr::description_logic::operand_t<F, runir::kr::description_logic::ConceptTag> qualifier_) :
+    data(ygg::uint_t n_,
+         runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> role_,
+         runir::kr::description_logic::operand_t<F, runir::kr::description_logic::ConceptTag> qualifier_) :
         index(),
         n(n_),
         role(std::move(role_)),
@@ -171,7 +179,8 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
-    [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept { return urd::key<runir::kr::description_logic::Concept<F, Tag>>(index); }
+    [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept
+    { return urd::key<runir::kr::description_logic::Concept<F, Tag>>(index); }
 };
 
 template<typename F, runir::kr::description_logic::RoleComparisonTag Tag>
@@ -183,7 +192,8 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
 
     data() = default;
 
-    data(runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> left_operand_, runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> right_operand_) :
+    data(runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> left_operand_,
+         runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> right_operand_) :
         index(),
         left_operand(std::move(left_operand_)),
         right_operand(std::move(right_operand_))
@@ -201,7 +211,8 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
-    [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept { return urd::key<runir::kr::description_logic::Concept<F, Tag>>(index); }
+    [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept
+    { return urd::key<runir::kr::description_logic::Concept<F, Tag>>(index); }
 };
 
 template<typename F>
@@ -213,7 +224,8 @@ struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logi
 
     data() = default;
 
-    data(runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> role_, urd::Store<urd::sequence<urd::index<tyr::formalism::Object>>, urd::flat> objects_) :
+    data(runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> role_,
+         urd::Store<urd::sequence<urd::index<tyr::formalism::Object>>, urd::flat> objects_) :
         index(),
         role(std::move(role_)),
         objects(std::move(objects_))

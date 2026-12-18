@@ -55,7 +55,10 @@ void record_binding_effects(Definition definition, runir::kr::policy::detail::Ru
 {
     const auto keeps = [&](const auto feature) { return !runir::kr::features::reads_register(feature, reg); };
     move_bits(definition.template features<runir::kr::features::BooleanTag>(), profile.boolean_unconstrained_effects, profile.boolean_unchanged_effects, keeps);
-    move_bits(definition.template features<runir::kr::features::NumericalTag>(), profile.numerical_unconstrained_effects, profile.numerical_unchanged_effects, keeps);
+    move_bits(definition.template features<runir::kr::features::NumericalTag>(),
+              profile.numerical_unconstrained_effects,
+              profile.numerical_unchanged_effects,
+              keeps);
 }
 
 /// A descend into a call's callee: the callee starts in the caller's state, so every feature is unchanged but those
@@ -69,7 +72,10 @@ void record_descend_effects(Definition definition, runir::kr::policy::detail::Ru
     urd::bitset_span<std::uint64_t>(&profile.numerical_unconstrained_effects, definition.template features<runir::kr::features::NumericalTag>().size()).set();
     const auto keeps = [](const auto feature) { return !runir::kr::features::reads_indexical(feature); };
     move_bits(definition.template features<runir::kr::features::BooleanTag>(), profile.boolean_unconstrained_effects, profile.boolean_unchanged_effects, keeps);
-    move_bits(definition.template features<runir::kr::features::NumericalTag>(), profile.numerical_unconstrained_effects, profile.numerical_unchanged_effects, keeps);
+    move_bits(definition.template features<runir::kr::features::NumericalTag>(),
+              profile.numerical_unconstrained_effects,
+              profile.numerical_unchanged_effects,
+              keeps);
 }
 
 template<typename MemoryStates>

@@ -21,7 +21,8 @@ BOOST_FUSION_ADAPT_STRUCT(runir::kr::description_logic::ast::ConceptValueRestric
                           (runir::kr::description_logic::ast::Operand, role)(runir::kr::description_logic::ast::Operand, qualifier))
 BOOST_FUSION_ADAPT_STRUCT(runir::kr::description_logic::ast::ConceptExistentialQuantification,
                           (runir::kr::description_logic::ast::Operand, role)(runir::kr::description_logic::ast::Operand, qualifier))
-BOOST_FUSION_ADAPT_STRUCT(runir::kr::description_logic::ast::ConceptAtLeastNumberRestriction, (ygg::uint_t, n)(runir::kr::description_logic::ast::Operand, role))
+BOOST_FUSION_ADAPT_STRUCT(runir::kr::description_logic::ast::ConceptAtLeastNumberRestriction,
+                          (ygg::uint_t, n)(runir::kr::description_logic::ast::Operand, role))
 BOOST_FUSION_ADAPT_STRUCT(runir::kr::description_logic::ast::ConceptAtMostNumberRestriction, (ygg::uint_t, n)(runir::kr::description_logic::ast::Operand, role))
 BOOST_FUSION_ADAPT_STRUCT(runir::kr::description_logic::ast::ConceptExactNumberRestriction, (ygg::uint_t, n)(runir::kr::description_logic::ast::Operand, role))
 BOOST_FUSION_ADAPT_STRUCT(runir::kr::description_logic::ast::ConceptQualifiedAtLeastNumberRestriction,

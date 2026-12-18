@@ -9,8 +9,8 @@
 #include "runir/kr/measures/syntax/measure_view.hpp"
 
 #include <cstddef>
-#include <urd/elements/view.hpp>
 #include <fmt/base.h>
+#include <urd/elements/view.hpp>
 #include <variant>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
@@ -60,7 +60,9 @@ namespace runir::kr::measures::outputs
 /// The relation feature a measure feature measures: its measure's operand.
 template<OutputCategory Category, typename C>
 runir::kr::features::FeatureView<runir::kr::features::RelationTag> operand(const urd::index_view<ConcreteFeature<Category>, C>& feature)
-{ return std::visit([](auto measure) { return measure.operand().feature(); }, feature.expression()); }
+{
+    return std::visit([](auto measure) { return measure.operand().feature(); }, feature.expression());
+}
 
 /// The syntactic complexity of a measure feature: 1 plus its operand's (features::syntactic_complexity, found when
 /// instantiated).
@@ -70,13 +72,17 @@ std::size_t syntactic_complexity(const urd::index_view<ConcreteFeature<Category>
 
 /// Calls visit(input) with the input its measure reads.
 template<OutputCategory Category, typename C, typename Visit>
-void for_each_input(urd::index_view<ConcreteFeature<Category>, C> feature, Visit&& visit)
-{ std::visit([&](auto measure) { visit(measure.operand()); }, feature.expression()); }
+void for_each_input(urd::index_view<ConcreteFeature<Category>, C> feature, Visit visit)
+{
+    std::visit([&](auto measure) { visit(measure.operand()); }, feature.expression());
+}
 
 /// Whether a measure feature is static: its measure's (stored on it).
 template<OutputCategory Category, typename C>
 bool is_static(urd::index_view<ConcreteFeature<Category>, C> feature)
-{ return std::visit([](auto measure) { return measure.is_static(); }, feature.expression()); }
+{
+    return std::visit([](auto measure) { return measure.is_static(); }, feature.expression());
+}
 
 }  // namespace runir::kr::measures::outputs
 

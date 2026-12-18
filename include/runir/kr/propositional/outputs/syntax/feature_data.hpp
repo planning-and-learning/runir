@@ -5,12 +5,11 @@
 #define RUNIR_KR_PROPOSITIONAL_OUTPUTS_SYNTAX_FEATURE_DATA_HPP_
 
 #include "runir/kr/propositional/outputs/declarations.hpp"
+#include "runir/kr/propositional/syntax/binary_operator_data.hpp"
 #include "runir/kr/propositional/syntax/constant_data.hpp"
 #include "runir/kr/propositional/syntax/not_data.hpp"
-#include "runir/kr/propositional/syntax/binary_operator_data.hpp"
 
 #include <urd/elements/flat_containers.hpp>
-
 #include <utility>
 
 namespace urd

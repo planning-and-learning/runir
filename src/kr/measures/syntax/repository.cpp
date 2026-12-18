@@ -1,9 +1,9 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "runir/kr/measures/syntax/construction.hpp"
 #include "runir/kr/measures/syntax/repository.hpp"
 
+#include "runir/kr/measures/syntax/construction.hpp"
 #include "runir/kr/measures/syntax/repository_instantiations.hpp"
 
 #include <urd/out_of_line_instantiations.hpp>

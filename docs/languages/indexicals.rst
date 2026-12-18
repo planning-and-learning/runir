@@ -31,4 +31,5 @@ None: an indexical reads its activation, not other features.
 Outputs
 -------
 
-``runir::kr::indexicals::outputs::ConcreteFeature<C>`` for ``C`` in ``Categories``: ``BooleanTag``, ``NumericalTag``, ``RelationTag``.
+``runir::kr::indexicals::outputs::ConcreteFeature<C>`` for ``C`` in ``Categories``: ``BooleanTag``, ``NumericalTag``,
+``RelationTag``.

@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_POLICY_SYNTAX_EFFECT_DATA_HPP_
 #define RUNIR_KR_POLICY_SYNTAX_EFFECT_DATA_HPP_
 
-#include "runir/kr/policy/declarations.hpp"
 #include "runir/kr/features/declarations.hpp"
+#include "runir/kr/policy/declarations.hpp"
 
 #include <cista/containers/variant.h>
 #include <tuple>

@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
+#include "kr/relational/optimization/structural.hpp"
 #include "kr/relational/query_helpers.hpp"
 
 #include <array>
@@ -8,7 +9,6 @@
 #include <gtest/gtest.h>
 #include <limits>
 #include <random>
-#include "kr/relational/optimization/structural.hpp"
 #include <runir/kr/relational/optimization/optimization.hpp>
 #include <runir/kr/relational/semantics/bound/query_evaluation.hpp>
 #include <runir/kr/relational/semantics/incremental/query.hpp>
@@ -236,8 +236,9 @@ TEST(RelationalOptimization, BoundRootsKeepTheirJoinStructure)
     };
     EXPECT_FALSE(successors(root).empty());
     EXPECT_EQ(successors(planned), successors(root));
-    EXPECT_THROW((runir::kr::relational::optimize(std::span<const runir::kr::relational::QueryView<>>(roots), std::span<const runir::kr::relational::Evaluation>())),
-                 std::invalid_argument);
+    EXPECT_THROW(
+        (runir::kr::relational::optimize(std::span<const runir::kr::relational::QueryView<>>(roots), std::span<const runir::kr::relational::Evaluation>())),
+        std::invalid_argument);
 }
 
 TEST(RelationalOptimization, StructureChoosesGenericJoinOnlyForCyclicBlocks)

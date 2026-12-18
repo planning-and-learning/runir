@@ -5,8 +5,8 @@
 #define RUNIR_KR_POLICY_ANALYSIS_STRUCTURAL_TERMINATION_ANALYSIS_HPP_
 
 #include "runir/kr/features/declarations.hpp"
-#include "runir/kr/policy/declarations.hpp"
 #include "runir/kr/features/syntax/feature_view.hpp"
+#include "runir/kr/policy/declarations.hpp"
 
 #include <concepts>
 #include <cstddef>

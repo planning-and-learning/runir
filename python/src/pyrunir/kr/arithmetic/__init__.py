@@ -4,7 +4,6 @@
 """The terms and arithmetic atoms: records of the arithmetic repository."""
 
 from pyrunir._pyrunir.kr.arithmetic import (
-    Repository as Repository,
     ArithmeticComparison as ArithmeticComparison,
     ArithmeticComparisonBuilder as ArithmeticComparisonBuilder,
     ArithmeticComparisonBuilderView as ArithmeticComparisonBuilderView,
@@ -27,4 +26,5 @@ from pyrunir._pyrunir.kr.arithmetic import (
     ArithmeticOperationIndex as ArithmeticOperationIndex,
     ArithmeticOperatorKind as ArithmeticOperatorKind,
     ComparisonOperatorKind as ComparisonOperatorKind,
+    Repository as Repository,
 )

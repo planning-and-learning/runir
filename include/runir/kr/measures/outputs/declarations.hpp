@@ -49,9 +49,10 @@ namespace runir::kr::measures
 {
 /// The kinds of its repository: its syntax, then its concrete features (one per category it produces), then its other
 /// output records.
-using RepositoryTypes = boost::mp11::mp_append<SyntaxTypes,
-                                               boost::mp11::mp_transform<runir::kr::measures::outputs::ConcreteFeature, runir::kr::measures::outputs::Categories>,
-                                               runir::kr::measures::outputs::RecordTypes>;
+using RepositoryTypes =
+    boost::mp11::mp_append<SyntaxTypes,
+                           boost::mp11::mp_transform<runir::kr::measures::outputs::ConcreteFeature, runir::kr::measures::outputs::Categories>,
+                           runir::kr::measures::outputs::RecordTypes>;
 }  // namespace runir::kr::measures
 
 /// The repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in

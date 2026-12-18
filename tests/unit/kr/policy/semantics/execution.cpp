@@ -5,8 +5,8 @@
 #include "runir/kr/policy/semantics/execution_declarations.hpp"
 
 #include <concepts>
-#include <runir/kr/policy/semantics/execution_repository.hpp>
 #include <runir/kr/policy/semantics/execution_data.hpp>
+#include <runir/kr/policy/semantics/execution_repository.hpp>
 #include <runir/kr/policy/semantics/execution_view.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
 #include <tyr/planning/states/state_builder.hpp>
@@ -66,19 +66,18 @@ concept ModuleStateContract =
     };
 
 template<typename SharedView>
-concept CallStackContract =
-    IndexedControlView<kr::policy::CallStack, SharedView> && requires(urd::data<kr::policy::CallStack>& data, const SharedView& view) {
-        data.index;
-        data.module_state;
-        data.rule;
-        data.values;
-        data.caller;
-        view.index();
-        view.module_state();
-        view.rule();
-        view.values();
-        view.caller();
-    };
+concept CallStackContract = IndexedControlView<kr::policy::CallStack, SharedView> && requires(urd::data<kr::policy::CallStack>& data, const SharedView& view) {
+    data.index;
+    data.module_state;
+    data.rule;
+    data.values;
+    data.caller;
+    view.index();
+    view.module_state();
+    view.rule();
+    view.values();
+    view.caller();
+};
 
 template<tyr::TaskKind Kind>
 using ProgramState = kr::policy::ProgramState<Kind>;

@@ -39,14 +39,11 @@ public:
     using RepositoryTypes = runir::kr::classifier::RepositoryTypes;
 
     /// Over a features repository, shared with the policy repository whose programs the classifiers judge.
-    explicit Repository(runir::kr::features::RepositoryPtr features) : Base(), NestsBase(std::move(features)), m_index(ygg::next_layer())
-    {
-        this->clear();
-    }
+    explicit Repository(runir::kr::features::RepositoryPtr features) : Base(), NestsBase(std::move(features)), m_index(ygg::next_layer()) { this->clear(); }
 
     /// Over a features repository of its own, over the planning repository.
-    explicit Repository(std::shared_ptr<const tyr::formalism::Repository> planning_repository) :
-        Repository(std::make_shared<runir::kr::features::Repository>(std::move(planning_repository)))
+    explicit Repository(const std::shared_ptr<const tyr::formalism::Repository>& planning_repository) :
+        Repository(std::make_shared<runir::kr::features::Repository>(planning_repository))
     {
     }
 

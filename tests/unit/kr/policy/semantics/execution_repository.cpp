@@ -9,8 +9,8 @@
 #include <cista/serialization.h>
 #include <gtest/gtest.h>
 #include <optional>
-#include <runir/kr/policy/semantics/execution_repository.hpp>
 #include <runir/kr/policy/semantics/execution_data.hpp>
+#include <runir/kr/policy/semantics/execution_repository.hpp>
 #include <runir/kr/policy/semantics/execution_view.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
 #include <runir/kr/task_context.hpp>

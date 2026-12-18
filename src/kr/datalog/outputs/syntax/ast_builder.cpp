@@ -4,10 +4,10 @@
 #include "kr/datalog/outputs/syntax/ast_builder.hpp"
 
 #include "kr/atoms/outputs/syntax/ast_builder.hpp"
-#include "runir/kr/features/syntax/arity.hpp"
 #include "kr/features/syntax/ast_builder.hpp"
 #include "kr/features/syntax/resolution.hpp"
 #include "runir/kr/errors.hpp"
+#include "runir/kr/features/syntax/arity.hpp"
 #include "runir/kr/policy/syntax/repository.hpp"
 
 #include <algorithm>
@@ -15,8 +15,8 @@
 #include <charconv>
 #include <concepts>
 #include <memory>
-#include <runir/kr/datalog/syntax/construction.hpp>
 #include <runir/kr/datalog/semantics/incremental/evaluator.hpp>
+#include <runir/kr/datalog/syntax/construction.hpp>
 #include <stdexcept>
 #include <string_view>
 #include <urd/repr/sequences/flat_sequence.hpp>
@@ -91,8 +91,8 @@ public:
 
     /// Per head that a feature reads, a program with that head as its one output, so that reading a head evaluates only
     /// what it depends on; input slot s reads the relation feature m_inputs[s].
-    urd::Store<urd::map<std::string, urd::index<runir::kr::datalog::outputs::Program>>, urd::sorted> finish(const runir::kr::features::ast::Identifier& reference,
-                                                                                          const urd::Store<urd::set<std::string>, urd::sorted>& read_heads)
+    urd::Store<urd::map<std::string, urd::index<runir::kr::datalog::outputs::Program>>, urd::sorted>
+    finish(const runir::kr::features::ast::Identifier& reference, const urd::Store<urd::set<std::string>, urd::sorted>& read_heads)
     {
         auto program = std::make_unique<urd::data<ydl::Program>>();
         for (const auto rule : m_rules)
@@ -142,12 +142,11 @@ private:
     const ygg::diagnostics::DiagnosticContext* m_diagnostics;
     urd::Store<urd::map<std::string, urd::index<ydl::RelationSymbol>>, urd::sorted> m_derived;
     urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>>> m_inputs;  ///< By input slot.
-    urd::Store<urd::map<ygg::uint_t, urd::index<ydl::RelationSymbol>>, urd::sorted> m_input_relations;  ///< By feature index.
+    urd::Store<urd::map<ygg::uint_t, urd::index<ydl::RelationSymbol>>, urd::sorted> m_input_relations;               ///< By feature index.
     urd::Store<urd::map<std::string, ygg::uint_t>, urd::sorted> m_variables;
     urd::Store<urd::sequence<urd::index<ydl::Rule>>> m_rules;
 
     ydl::Repository& datalog() { return m_repository->get<runir::kr::datalog::Repository>(); }
-
 
     /// A variable, a number (digits), or an object constant.
     ydl::Term term(const runir::kr::features::ast::Identifier& name)
@@ -166,7 +165,9 @@ private:
         return ydl::Term::constant(runir::kr::features::require_object(m_domain, name, (*m_diagnostics)).index().value);
     }
 
-    ydl::AtomView atom(const runir::kr::features::ast::Identifier& name, const urd::Store<urd::sequence<runir::kr::features::ast::Identifier>>& terms, urd::index<ydl::RelationSymbol> relation)
+    ydl::AtomView atom(const runir::kr::features::ast::Identifier& name,
+                       const urd::Store<urd::sequence<runir::kr::features::ast::Identifier>>& terms,
+                       urd::index<ydl::RelationSymbol> relation)
     {
         auto data = std::make_unique<urd::data<ydl::Atom>>();
         data->relation = relation;
@@ -250,23 +251,27 @@ private:
             // A feature that reads the program's heads cannot be read by its rules.
             const auto reads_heads = [&]<typename FeatureTag>(urd::index<runir::kr::features::Feature<FeatureTag>> feature)
             {
-                return std::visit([]<typename Concrete>(Concrete)
-                                  { return std::same_as<typename Concrete::value_type, runir::kr::datalog::outputs::ConcreteFeature<runir::kr::features::RelationTag>>; },
-                                  repository.view(feature).variant());
+                return std::visit(
+                    []<typename Concrete>(Concrete)
+                    { return std::same_as<typename Concrete::value_type, runir::kr::datalog::outputs::ConcreteFeature<runir::kr::features::RelationTag>>; },
+                    repository.view(feature).variant());
             };
             // An input bound to the feature: a relation feature (Datalog reads relations only).
             const auto index = std::visit(
-                [&]<runir::kr::features::FeatureTag Category>(urd::index<runir::kr::features::Feature<Category>> resolved)
-                    -> urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>
+                [&]<runir::kr::features::FeatureTag Category>(
+                    urd::index<runir::kr::features::Feature<Category>> resolved) -> urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>
                 {
                     if (reads_heads(resolved))
-                        (*m_diagnostics).throw_at(
-                            name,
-                            InvalidExpressionError("A Datalog rule reads " + name.text + ", a feature that reads the program's heads; define it as a rule."));
+                        (*m_diagnostics)
+                            .throw_at(name,
+                                      InvalidExpressionError("A Datalog rule reads " + name.text
+                                                             + ", a feature that reads the program's heads; define it as a rule."));
                     if constexpr (std::same_as<Category, runir::kr::features::RelationTag>)
                         return resolved;
                     else
-                        (*m_diagnostics).throw_at(name, InvalidExpressionError("A Datalog rule reads relations; " + name.text + " is a " + Category::keyword + " feature."));
+                        (*m_diagnostics)
+                            .throw_at(name,
+                                      InvalidExpressionError("A Datalog rule reads relations; " + name.text + " is a " + Category::keyword + " feature."));
                 },
                 *feature);
             return input(index, name.text);
@@ -287,8 +292,7 @@ private:
                 if constexpr (std::same_as<T, xast::DatalogNegation>)
                     negated.push_back(atom(node.atom.relation, node.atom.terms, body_relation(node.atom.relation)).index());
                 else if constexpr (std::same_as<T, xast::DatalogNegatedGoal>)
-                    negated.push_back(
-                        atom(node.atom.predicate, node.atom.terms, predicate(node.atom.predicate, true, !node.atom.negative)).index());
+                    negated.push_back(atom(node.atom.predicate, node.atom.terms, predicate(node.atom.predicate, true, !node.atom.negative)).index());
                 else if constexpr (std::same_as<T, xast::DatalogGoalAtom>)
                     atoms.push_back(atom(node.predicate, node.terms, predicate(node.predicate, true, !node.negative)).index());
                 else if constexpr (std::same_as<T, xast::DatalogComparison>)
@@ -342,8 +346,8 @@ private:
     {
         using Function = xast::DatalogAggregateFunction;
         if ((syntax.function == Function::COUNT) == syntax.value.has_value())
-            (*m_diagnostics).throw_at(syntax,
-                                             InvalidExpressionError("Expected an aggregate: (count ?n (literal...)) or (sum|min|max ?n ?value (literal...))."));
+            (*m_diagnostics)
+                .throw_at(syntax, InvalidExpressionError("Expected an aggregate: (count ?n (literal...)) or (sum|min|max ?n ?value (literal...))."));
         auto data = std::make_unique<urd::data<ydl::Aggregate>>();
         data->function = syntax.function == Function::COUNT ? ydl::AggregateFunction::COUNT :
                          syntax.function == Function::SUM   ? ydl::AggregateFunction::SUM :
@@ -467,9 +471,9 @@ template<runir::kr::features::FeatureTag Category>
 runir::kr::features::FeatureReference build_feature(const runir::kr::policy::ast::HeadFeature<Category>& feature,
                                                     const runir::kr::features::ast::Identifier& symbol,
                                                     const DatalogSection& section,
-                                                         runir::kr::features::Repository& repository,
-                                                         runir::kr::features::LanguageBuilders& builders,
-                                                         const ygg::diagnostics::DiagnosticContext& diagnostics)
+                                                    runir::kr::features::Repository& repository,
+                                                    runir::kr::features::LanguageBuilders& builders,
+                                                    const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
     const auto head = section.head(feature.head);
     if (!head)

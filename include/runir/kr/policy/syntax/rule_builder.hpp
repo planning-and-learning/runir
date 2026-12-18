@@ -100,9 +100,7 @@ struct builder<runir::kr::policy::Rule<runir::kr::policy::ControlTag>, C>
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>>> conditions;
 
     static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"source", &builder::source>, urd::field<"target", &builder::target>, urd::field<"conditions", &builder::conditions>> {};
-    }
+    { return urd::Fields<urd::field<"source", &builder::source>, urd::field<"target", &builder::target>, urd::field<"conditions", &builder::conditions>> {}; }
 };
 
 /// The builder of Rule: its record's members, each the counterpart of its record's.
@@ -160,8 +158,7 @@ struct builder<runir::kr::policy::Rule<runir::kr::policy::CallTag>, C>
     urd::child<runir::kr::policy::MemoryState, C> target;
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>>> conditions;
     urd::child<runir::kr::policy::ModuleSymbol, C> callee;
-    urd::Store<urd::sequence<urd::child_variant<boost::mp11::mp_transform<runir::kr::features::Feature, runir::kr::features::FeatureCategories>, C>>>
-        arguments;
+    urd::Store<urd::sequence<urd::child_variant<boost::mp11::mp_transform<runir::kr::features::Feature, runir::kr::features::FeatureCategories>, C>>> arguments;
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>>> effects;
 
     static constexpr auto fields() noexcept

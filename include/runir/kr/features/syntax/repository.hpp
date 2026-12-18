@@ -5,8 +5,8 @@
 #define RUNIR_KR_FEATURES_SYNTAX_REPOSITORY_HPP_
 
 #include "runir/kr/arithmetic/syntax/repository.hpp"
-#include "runir/kr/datalog/syntax/repository.hpp"
 #include "runir/kr/atoms/syntax/repository.hpp"
+#include "runir/kr/datalog/syntax/repository.hpp"
 #include "runir/kr/description_logic/syntax/repository.hpp"
 #include "runir/kr/features/languages.hpp"
 #include "runir/kr/features/syntax/feature_builder.hpp"
@@ -45,9 +45,7 @@ using NestedLanguageRepositories = ygg::formalism::Nested<runir::kr::atoms::Repo
 /// The features (Feature<C>, every language's concrete features, the records they refer to), over the language
 /// repositories (nested, its own; those with inputs keep a pointer back to it). Numbered by ygg::next_layer(), the
 /// process-wide counter, so that no two contexts share a number.
-class Repository final :
-    public ygg::formalism::SymbolContext<Repository, RepositoryTypes>,
-    public ygg::formalism::Nests<Repository, NestedLanguageRepositories>
+class Repository final : public ygg::formalism::SymbolContext<Repository, RepositoryTypes>, public ygg::formalism::Nests<Repository, NestedLanguageRepositories>
 {
     using Base = ygg::formalism::SymbolContext<Repository, RepositoryTypes>;
     using NestsBase = ygg::formalism::Nests<Repository, NestedLanguageRepositories>;
@@ -59,7 +57,7 @@ public:
     using RepositoryTypes = runir::kr::features::RepositoryTypes;
 
     /// Over the planning repository the languages' records refer to; each language repository its own, built over it.
-    explicit Repository(std::shared_ptr<const tyr::formalism::Repository> planning_repository) :
+    explicit Repository(const std::shared_ptr<const tyr::formalism::Repository>& planning_repository) :
         Base(),
         NestsBase(std::make_shared<runir::kr::atoms::Repository>(planning_repository),
                   std::make_shared<runir::kr::description_logic::Repository>(planning_repository, *this),
@@ -70,9 +68,7 @@ public:
                   std::make_shared<runir::kr::arithmetic::Repository>(*this),
                   std::make_shared<runir::kr::propositional::Repository>(*this)),
         m_index(ygg::next_layer())
-    {
-        this->clear();
-    }
+    { this->clear(); }
 
     Repository(const Repository&) = delete;
     Repository& operator=(const Repository&) = delete;

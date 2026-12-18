@@ -5,7 +5,6 @@
 
 #include "runir/kr/features/semantics/value_repository.hpp"
 
-
 namespace runir::kr::features
 {
 

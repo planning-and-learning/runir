@@ -32,6 +32,7 @@ using LanguageUnits = boost::mp11::mp_list<runir::kr::atoms::outputs::Units,
                                            runir::kr::arithmetic::outputs::Units,
                                            runir::kr::propositional::outputs::Units>;
 
+// NOLINTNEXTLINE(misc-redundant-expression): two lists' sizes, equal as the assertion demands.
 static_assert(boost::mp11::mp_size<LanguageUnits>::value == boost::mp11::mp_size<FeatureLanguages>::value);
 
 }  // namespace runir::kr::features

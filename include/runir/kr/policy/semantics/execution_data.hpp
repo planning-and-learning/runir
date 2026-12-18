@@ -33,11 +33,7 @@ struct data<runir::kr::policy::Histories>
 
     data() = default;
 
-    data(urd::Store<urd::sequence<runir::kr::features::RelationIdentifier>, urd::flat> concepts_) :
-        index(),
-        concepts(std::move(concepts_))
-    {
-    }
+    data(urd::Store<urd::sequence<runir::kr::features::RelationIdentifier>, urd::flat> concepts_) : index(), concepts(std::move(concepts_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

@@ -64,13 +64,16 @@ kr::relational::QueryView<> join(kr::relational::Repository& repository, kr::rel
 kr::relational::QueryView<> union_(kr::relational::Repository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand)
 { return binary<kr::relational::QueryUnionTag>(repository, left_operand, right_operand); }
 
-kr::relational::QueryView<> difference(kr::relational::Repository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand)
+kr::relational::QueryView<>
+difference(kr::relational::Repository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand)
 { return binary<kr::relational::QueryDifferenceTag>(repository, left_operand, right_operand); }
 
-kr::relational::QueryView<> semijoin(kr::relational::Repository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand)
+kr::relational::QueryView<>
+semijoin(kr::relational::Repository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand)
 { return binary<kr::relational::QuerySemijoinTag>(repository, left_operand, right_operand); }
 
-kr::relational::QueryView<> antijoin(kr::relational::Repository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand)
+kr::relational::QueryView<>
+antijoin(kr::relational::Repository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand)
 { return binary<kr::relational::QueryAntijoinTag>(repository, left_operand, right_operand); }
 
 kr::relational::QueryView<> project(kr::relational::Repository& repository, kr::relational::QueryView<> arg, std::span<const urd::index<ygg::Column>> labels)
@@ -109,9 +112,9 @@ select_encoded(kr::relational::Repository& repository, kr::relational::QueryView
 }
 
 kr::relational::QueryView<> generic_join(kr::relational::Repository& repository,
-                                       std::span<const kr::relational::QueryView<>> inputs,
-                                       std::span<const urd::index<ygg::Column>> variable_order,
-                                       std::span<const urd::index<ygg::Column>> output_order)
+                                         std::span<const kr::relational::QueryView<>> inputs,
+                                         std::span<const urd::index<ygg::Column>> variable_order,
+                                         std::span<const urd::index<ygg::Column>> output_order)
 {
     auto data = kr::relational::checkout<kr::relational::Query<kr::relational::QueryGenericJoinTag>>(builder());
     for (const auto input : inputs)
@@ -122,9 +125,9 @@ kr::relational::QueryView<> generic_join(kr::relational::Repository& repository,
 }
 
 kr::relational::QueryView<> generic_join(kr::relational::Repository& repository,
-                                       std::initializer_list<kr::relational::QueryView<>> inputs,
-                                       std::initializer_list<urd::index<ygg::Column>> variable_order,
-                                       std::initializer_list<urd::index<ygg::Column>> output_order)
+                                         std::initializer_list<kr::relational::QueryView<>> inputs,
+                                         std::initializer_list<urd::index<ygg::Column>> variable_order,
+                                         std::initializer_list<urd::index<ygg::Column>> output_order)
 {
     return generic_join(repository,
                         std::span<const kr::relational::QueryView<>>(inputs),

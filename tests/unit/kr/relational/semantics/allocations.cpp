@@ -108,8 +108,10 @@ struct Evaluation
     urd::data<kr::relational::JoinPlan> joining = kr::relational::make_join_plan(left_operand.columns(), right_operand.columns());
     urd::data<kr::relational::ProjectionPlan> projecting = kr::relational::make_projection_plan(joined_columns, std::array { ColumnIndex(3) });
     urd::data<kr::relational::ProjectionPlan> projecting_renamed = kr::relational::make_projection_plan(renamed_columns, std::array { ColumnIndex(6) });
-    urd::data<kr::relational::ProjectionPlan> projecting_left_keys = kr::relational::make_projection_plan(left_operand.columns(), std::array { ColumnIndex(1) });
-    urd::data<kr::relational::ProjectionPlan> projecting_right_keys = kr::relational::make_projection_plan(right_operand.columns(), std::array { ColumnIndex(1) });
+    urd::data<kr::relational::ProjectionPlan> projecting_left_keys =
+        kr::relational::make_projection_plan(left_operand.columns(), std::array { ColumnIndex(1) });
+    urd::data<kr::relational::ProjectionPlan> projecting_right_keys =
+        kr::relational::make_projection_plan(right_operand.columns(), std::array { ColumnIndex(1) });
     urd::data<kr::relational::ProjectionPlan> testing_existence = kr::relational::make_projection_plan(joined_columns, std::array<ColumnIndex, 0> {});
     urd::data<kr::relational::SetPlan> keys = kr::relational::make_set_plan(key_columns, key_columns);
     Relation joined { joining.output_columns };
@@ -168,8 +170,10 @@ struct PooledEvaluation
     kr::relational::Workspace workspace;
     urd::Store<urd::sequence<ygg::ColumnLayout>> key_columns = cols({ ColumnIndex(1) });
     urd::data<kr::relational::JoinPlan> joining = kr::relational::make_join_plan(left_operand.columns(), right_operand.columns());
-    urd::data<kr::relational::ProjectionPlan> projecting_left_keys = kr::relational::make_projection_plan(left_operand.columns(), std::array { ColumnIndex(1) });
-    urd::data<kr::relational::ProjectionPlan> projecting_right_keys = kr::relational::make_projection_plan(right_operand.columns(), std::array { ColumnIndex(1) });
+    urd::data<kr::relational::ProjectionPlan> projecting_left_keys =
+        kr::relational::make_projection_plan(left_operand.columns(), std::array { ColumnIndex(1) });
+    urd::data<kr::relational::ProjectionPlan> projecting_right_keys =
+        kr::relational::make_projection_plan(right_operand.columns(), std::array { ColumnIndex(1) });
     urd::data<kr::relational::ProjectionPlan> testing_existence = kr::relational::make_projection_plan(joining.output_columns, std::array<ColumnIndex, 0> {});
     urd::data<kr::relational::SetPlan> keys = kr::relational::make_set_plan(key_columns, key_columns);
 
@@ -209,7 +213,8 @@ struct PreparedPooledEvaluation
     Relation left_operand { cols({ left_column, key_column }) };
     Relation right_operand { cols({ key_column, right_column }) };
     urd::data<kr::relational::JoinPlan> joining = kr::relational::make_join_plan(left_operand.columns(), right_operand.columns());
-    urd::data<kr::relational::ProjectionPlan> projecting = kr::relational::make_projection_plan(joining.output_columns, std::array { right_column, left_column });
+    urd::data<kr::relational::ProjectionPlan> projecting =
+        kr::relational::make_projection_plan(joining.output_columns, std::array { right_column, left_column });
     urd::data<kr::relational::ProjectionPlan> projecting_left_keys = kr::relational::make_projection_plan(left_operand.columns(), std::array { key_column });
     urd::data<kr::relational::ProjectionPlan> projecting_right_keys = kr::relational::make_projection_plan(right_operand.columns(), std::array { key_column });
     urd::data<kr::relational::ProjectionPlan> testing_existence = kr::relational::make_projection_plan(joining.output_columns, std::array<ColumnIndex, 0> {});

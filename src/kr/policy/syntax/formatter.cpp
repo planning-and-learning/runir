@@ -3,33 +3,33 @@
 
 #include "runir/kr/policy/syntax/formatter.hpp"
 
-#include "runir/kr/indexicals/syntax/argument_view.hpp"
-#include "runir/kr/indexicals/syntax/register_view.hpp"
+#include "runir/kr/datalog/outputs/syntax/feature_view.hpp"
 #include "runir/kr/description_logic/inputs/syntax/input_view.hpp"
+#include "runir/kr/description_logic/outputs/syntax/feature_view.hpp"
 #include "runir/kr/description_logic/semantics/constructor_view.hpp"
 #include "runir/kr/description_logic/syntax/formatter.hpp"
+#include "runir/kr/features/syntax/feature_view.hpp"
+#include "runir/kr/indexicals/outputs/syntax/feature_view.hpp"
+#include "runir/kr/indexicals/syntax/argument_view.hpp"
+#include "runir/kr/indexicals/syntax/register_view.hpp"
+#include "runir/kr/measures/outputs/syntax/feature_view.hpp"
+#include "runir/kr/policy/semantics/execution_view.hpp"
+#include "runir/kr/policy/semantics/program_executor_data.hpp"
+#include "runir/kr/policy/semantics/proof_status.hpp"
 #include "runir/kr/policy/syntax/condition_view.hpp"
 #include "runir/kr/policy/syntax/effect_view.hpp"
-#include "runir/kr/description_logic/outputs/syntax/feature_view.hpp"
-#include "runir/kr/datalog/outputs/syntax/feature_view.hpp"
-#include "runir/kr/measures/outputs/syntax/feature_view.hpp"
-#include "runir/kr/relational/outputs/syntax/feature_view.hpp"
-#include "runir/kr/indexicals/outputs/syntax/feature_view.hpp"
-#include "runir/kr/policy/semantics/execution_view.hpp"
+#include "runir/kr/policy/syntax/memory_state_view.hpp"
+#include "runir/kr/policy/syntax/module_symbol_view.hpp"
 #include "runir/kr/policy/syntax/module_view.hpp"
 #include "runir/kr/policy/syntax/order_term_view.hpp"
-#include "runir/kr/policy/semantics/program_executor_data.hpp"
 #include "runir/kr/policy/syntax/program_view.hpp"
 #include "runir/kr/policy/syntax/repository.hpp"
 #include "runir/kr/policy/syntax/reset_pair_view.hpp"
+#include "runir/kr/policy/syntax/rule_variant_view.hpp"
 #include "runir/kr/policy/syntax/rule_view.hpp"
 #include "runir/kr/policy/syntax/xcondition_view.hpp"
 #include "runir/kr/policy/syntax/xeffect_view.hpp"
-#include "runir/kr/features/syntax/feature_view.hpp"
-#include "runir/kr/policy/syntax/memory_state_view.hpp"
-#include "runir/kr/policy/syntax/module_symbol_view.hpp"
-#include "runir/kr/policy/semantics/proof_status.hpp"
-#include "runir/kr/policy/syntax/rule_variant_view.hpp"
+#include "runir/kr/relational/outputs/syntax/feature_view.hpp"
 
 #include <concepts>
 #include <fmt/format.h>
@@ -299,9 +299,8 @@ fmt::format_context::iterator fmt::formatter<re::ProgramView>::format(const re::
 }
 
 template<tyr::TaskKind Kind>
-fmt::format_context::iterator fmt::formatter<urd::data<rp::ProgramProofVertexLabel<Kind>>>::format(
-    const urd::data<rp::ProgramProofVertexLabel<Kind>>& value,
-    fmt::format_context& context) const
+fmt::format_context::iterator fmt::formatter<urd::data<rp::ProgramProofVertexLabel<Kind>>>::format(const urd::data<rp::ProgramProofVertexLabel<Kind>>& value,
+                                                                                                   fmt::format_context& context) const
 {
     const auto state = value.program_state;
     return fmt::format_to(context.out(),

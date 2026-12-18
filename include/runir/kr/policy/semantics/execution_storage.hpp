@@ -5,10 +5,10 @@
 #define RUNIR_KR_POLICY_SEMANTICS_EXECUTION_STORAGE_HPP_
 
 #include "runir/kr/features/semantics/evaluation.hpp"
-#include "runir/kr/policy/semantics/execution_repository.hpp"
-#include "runir/kr/policy/semantics/execution_storage_detail.hpp"
 #include "runir/kr/policy/semantics/execution_builder.hpp"
 #include "runir/kr/policy/semantics/execution_data.hpp"
+#include "runir/kr/policy/semantics/execution_repository.hpp"
+#include "runir/kr/policy/semantics/execution_storage_detail.hpp"
 #include "runir/kr/policy/semantics/execution_view.hpp"
 #include "runir/kr/policy/syntax/program_view.hpp"
 #include "runir/kr/policy/syntax/repository.hpp"
@@ -78,20 +78,19 @@ public:
     StoredState store(const S& planning_state, const M& module_state, std::optional<CallStackView> caller)
     {
         auto result = program_state(planning_state, caller);
-        urd::visit_view(
-            module_state,
-            [&](const auto& activation)
-            {
-                if constexpr (std::same_as<std::remove_cvref_t<decltype(activation)>, ModuleStateView>)
-                    result->module_state = activation;
-                else
-                    write_activation(result->module_state,
-                                     activation.mod(),
-                                     activation.memory_state(),
-                                     activation.registers(),
-                                     activation.arguments(),
-                                     urd::interned_view(activation.histories()));
-            });
+        urd::visit_view(module_state,
+                        [&](const auto& activation)
+                        {
+                            if constexpr (std::same_as<std::remove_cvref_t<decltype(activation)>, ModuleStateView>)
+                                result->module_state = activation;
+                            else
+                                write_activation(result->module_state,
+                                                 activation.mod(),
+                                                 activation.memory_state(),
+                                                 activation.registers(),
+                                                 activation.arguments(),
+                                                 urd::interned_view(activation.histories()));
+                        });
         return result;
     }
 
@@ -134,7 +133,8 @@ public:
 
     /// The caller's frame, interned: its activation, returning to `return_state`, the call rule and its effect features'
     /// values at the call, and its own caller.
-    CallStackView save_caller(ProgramStateBuilderView<Kind> state, MemoryStateView return_state, RuleView<CallTag> rule, runir::kr::features::ValueRowView values)
+    CallStackView
+    save_caller(ProgramStateBuilderView<Kind> state, MemoryStateView return_state, RuleView<CallTag> rule, runir::kr::features::ValueRowView values)
     {
         auto frame = m_frames.make_shared();
         urd::visit_view(state.module_state(),

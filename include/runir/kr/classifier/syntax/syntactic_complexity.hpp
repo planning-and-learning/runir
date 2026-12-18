@@ -4,9 +4,9 @@
 #ifndef RUNIR_KR_CLASSIFIER_SYNTAX_SYNTACTIC_COMPLEXITY_HPP_
 #define RUNIR_KR_CLASSIFIER_SYNTAX_SYNTACTIC_COMPLEXITY_HPP_
 
+#include "runir/kr/classifier/syntax/classifier_view.hpp"
 #include "runir/kr/features/syntax/feature_view.hpp"
 #include "runir/kr/features/syntax/syntactic_complexity.hpp"
-#include "runir/kr/classifier/syntax/classifier_view.hpp"
 
 #include <cstddef>
 #include <urd/elements/flat_containers.hpp>

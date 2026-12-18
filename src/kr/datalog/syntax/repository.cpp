@@ -3,13 +3,13 @@
 
 #include "runir/kr/datalog/syntax/repository.hpp"
 
-#include "runir/kr/datalog/syntax/relation_symbol_builder.hpp"
-#include "runir/kr/datalog/syntax/atom_builder.hpp"
 #include "runir/kr/datalog/syntax/aggregate_builder.hpp"
-#include "runir/kr/datalog/syntax/rule_builder.hpp"
-#include "runir/kr/datalog/syntax/program_builder.hpp"
+#include "runir/kr/datalog/syntax/atom_builder.hpp"
 #include "runir/kr/datalog/syntax/construction.hpp"
+#include "runir/kr/datalog/syntax/program_builder.hpp"
+#include "runir/kr/datalog/syntax/relation_symbol_builder.hpp"
 #include "runir/kr/datalog/syntax/repository_instantiations.hpp"
+#include "runir/kr/datalog/syntax/rule_builder.hpp"
 
 #include <yggdrasil/formalism/builder_instantiations.hpp>
 #include <yggdrasil/formalism/keyed_instantiations.hpp>

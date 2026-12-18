@@ -6,8 +6,8 @@
 
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/vector.h>
-#include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/description_logic/outputs/syntax/parser.hpp>
+#include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/policy/syntax/module_view.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
 #include <tyr/formalism/planning/planning_domain.hpp>
@@ -26,7 +26,8 @@ void bind_parser(nb::module_& m)
         [](const std::string& description,
            const tyr::formalism::PlanningDomain& domain,
            runir::kr::policy::ModuleView module_,
-           runir::kr::policy::Repository& repository) { return runir::kr::description_logic::outputs::parse_concept(description, domain.domain(), module_, repository); },
+           runir::kr::policy::Repository& repository)
+        { return runir::kr::description_logic::outputs::parse_concept(description, domain.domain(), module_, repository); },
         "description"_a,
         "domain"_a,
         "module"_a,
@@ -38,7 +39,8 @@ void bind_parser(nb::module_& m)
         [](const std::string& description,
            const tyr::formalism::PlanningDomain& domain,
            runir::kr::policy::ModuleView module_,
-           runir::kr::policy::Repository& repository) { return runir::kr::description_logic::outputs::parse_role(description, domain.domain(), module_, repository); },
+           runir::kr::policy::Repository& repository)
+        { return runir::kr::description_logic::outputs::parse_role(description, domain.domain(), module_, repository); },
         "description"_a,
         "domain"_a,
         "module"_a,
@@ -50,7 +52,8 @@ void bind_parser(nb::module_& m)
         [](const std::string& description,
            const tyr::formalism::PlanningDomain& domain,
            runir::kr::policy::ModuleView module_,
-           runir::kr::policy::Repository& repository) { return runir::kr::description_logic::outputs::parse_boolean(description, domain.domain(), module_, repository); },
+           runir::kr::policy::Repository& repository)
+        { return runir::kr::description_logic::outputs::parse_boolean(description, domain.domain(), module_, repository); },
         "description"_a,
         "domain"_a,
         "module"_a,
@@ -62,7 +65,8 @@ void bind_parser(nb::module_& m)
         [](const std::string& description,
            const tyr::formalism::PlanningDomain& domain,
            runir::kr::policy::ModuleView module_,
-           runir::kr::policy::Repository& repository) { return runir::kr::description_logic::outputs::parse_numerical(description, domain.domain(), module_, repository); },
+           runir::kr::policy::Repository& repository)
+        { return runir::kr::description_logic::outputs::parse_numerical(description, domain.domain(), module_, repository); },
         "description"_a,
         "domain"_a,
         "module"_a,

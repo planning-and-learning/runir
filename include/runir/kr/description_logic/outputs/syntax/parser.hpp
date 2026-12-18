@@ -9,12 +9,12 @@
 #include "runir/kr/policy/declarations.hpp"
 
 #include <string>
-#include <yggdrasil/diagnostics/declarations.hpp>
 #include <tyr/formalism/planning/declarations.hpp>
-#include <urd/repr/sequences/sequence.hpp>
 #include <urd/elements/view.hpp>
+#include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <vector>
+#include <yggdrasil/diagnostics/declarations.hpp>
 
 namespace runir::kr::description_logic::outputs
 {
@@ -28,17 +28,23 @@ parse_role(const std::string& description, tyr::formalism::DomainView domain, ru
 /// Parse a standalone expression in the scope of a module: registers and arguments may be referenced by their declared names.
 /// The result is an anonymous feature (empty symbol) over the expression, so that it prints and evaluates with its inputs:
 /// a Boolean or numerical expression is one of the propositional, arithmetic or measure language.
-runir::kr::features::FeatureView<runir::kr::features::RelationTag>
-parse_concept(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository);
+runir::kr::features::FeatureView<runir::kr::features::RelationTag> parse_concept(const std::string& description,
+                                                                                 tyr::formalism::DomainView domain,
+                                                                                 runir::kr::policy::ModuleView module,
+                                                                                 runir::kr::policy::Repository& repository);
 
 runir::kr::features::FeatureView<runir::kr::features::RelationTag>
 parse_role(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository);
 
-runir::kr::features::FeatureView<runir::kr::features::BooleanTag>
-parse_boolean(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository);
+runir::kr::features::FeatureView<runir::kr::features::BooleanTag> parse_boolean(const std::string& description,
+                                                                                tyr::formalism::DomainView domain,
+                                                                                runir::kr::policy::ModuleView module,
+                                                                                runir::kr::policy::Repository& repository);
 
-runir::kr::features::FeatureView<runir::kr::features::NumericalTag>
-parse_numerical(const std::string& description, tyr::formalism::DomainView domain, runir::kr::policy::ModuleView module, runir::kr::policy::Repository& repository);
+runir::kr::features::FeatureView<runir::kr::features::NumericalTag> parse_numerical(const std::string& description,
+                                                                                    tyr::formalism::DomainView domain,
+                                                                                    runir::kr::policy::ModuleView module,
+                                                                                    runir::kr::policy::Repository& repository);
 
 }  // namespace runir::kr::description_logic::outputs
 

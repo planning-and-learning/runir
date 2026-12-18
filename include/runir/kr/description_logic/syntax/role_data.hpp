@@ -41,7 +41,8 @@ struct data<runir::kr::description_logic::Role<F, Tag>>
 
     data() = default;
 
-    data(runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> left_operand_, runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> right_operand_) :
+    data(runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> left_operand_,
+         runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> right_operand_) :
         index(),
         left_operand(std::move(left_operand_)),
         right_operand(std::move(right_operand_))
@@ -59,7 +60,8 @@ struct data<runir::kr::description_logic::Role<F, Tag>>
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
-    [[nodiscard]] urd::key<runir::kr::description_logic::Role<F, Tag>> key() const noexcept { return urd::key<runir::kr::description_logic::Role<F, Tag>>(index); }
+    [[nodiscard]] urd::key<runir::kr::description_logic::Role<F, Tag>> key() const noexcept
+    { return urd::key<runir::kr::description_logic::Role<F, Tag>>(index); }
 };
 
 template<typename F, runir::kr::description_logic::RoleUnaryTag Tag>
@@ -82,7 +84,8 @@ struct data<runir::kr::description_logic::Role<F, Tag>>
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
-    [[nodiscard]] urd::key<runir::kr::description_logic::Role<F, Tag>> key() const noexcept { return urd::key<runir::kr::description_logic::Role<F, Tag>>(index); }
+    [[nodiscard]] urd::key<runir::kr::description_logic::Role<F, Tag>> key() const noexcept
+    { return urd::key<runir::kr::description_logic::Role<F, Tag>>(index); }
 };
 
 template<typename F>
@@ -94,7 +97,8 @@ struct data<runir::kr::description_logic::Role<F, runir::kr::description_logic::
 
     data() = default;
 
-    data(runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> role_, runir::kr::description_logic::operand_t<F, runir::kr::description_logic::ConceptTag> qualifier_) :
+    data(runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> role_,
+         runir::kr::description_logic::operand_t<F, runir::kr::description_logic::ConceptTag> qualifier_) :
         index(),
         role(std::move(role_)),
         qualifier(std::move(qualifier_))

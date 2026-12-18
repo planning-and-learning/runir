@@ -4,14 +4,14 @@
 #ifndef RUNIR_KR_RELATIONAL_EXPRESSION_SYNTAX_REPOSITORY_HPP_
 #define RUNIR_KR_RELATIONAL_EXPRESSION_SYNTAX_REPOSITORY_HPP_
 
-#include "runir/kr/relational/outputs/declarations.hpp"
-#include "runir/kr/relational/outputs/syntax/feature_builder.hpp"
-#include "runir/kr/relational/outputs/syntax/feature_data.hpp"
-#include "runir/kr/relational/outputs/syntax/feature_view.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/relational/expression/declarations.hpp"
 #include "runir/kr/relational/expression/syntax/query_builder.hpp"
 #include "runir/kr/relational/expression/syntax/query_view.hpp"
+#include "runir/kr/relational/outputs/declarations.hpp"
+#include "runir/kr/relational/outputs/syntax/feature_builder.hpp"
+#include "runir/kr/relational/outputs/syntax/feature_data.hpp"
+#include "runir/kr/relational/outputs/syntax/feature_view.hpp"
 
 #include <boost/mp11.hpp>
 #include <memory>
@@ -45,9 +45,7 @@ public:
         NestsBase(std::move(planning_repository)),
         m_features(&features),
         m_index(ygg::next_layer())
-    {
-        this->clear();
-    }
+    { this->clear(); }
 
     Repository(const Repository&) = delete;
     Repository& operator=(const Repository&) = delete;

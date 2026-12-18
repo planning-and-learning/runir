@@ -9,13 +9,12 @@ from pytyr.formalism import PlanningDomain
 from pyyggdrasil.serialization import Dictionaries
 
 from pyrunir.datasets import GroundTaskSearchContext
-from pyrunir.kr import DomainContext, GroundTaskContext, UndefinedSymbolError
-from pyrunir.kr.features import evaluate
-from pyrunir.kr import features, policy
+from pyrunir.kr import DomainContext, GroundTaskContext, UndefinedSymbolError, features
 from pyrunir.kr.classifier import parse_classifier
+from pyrunir.kr.features import evaluate
 from pyrunir.kr.measures.outputs import MeasureFeatureBoolean, MeasureFeatureNumerical
 from pyrunir.kr.policy import Module, parse_module, parse_program
-from pyrunir.kr.relational import outputs, expression
+from pyrunir.kr.relational import expression, outputs
 
 _MODULE_HEAD = "(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) "
 _AT = '(q_input (ball room) (q_atomic_state "at"))'
@@ -59,6 +58,13 @@ def _measured(feature: features.FeatureBoolean | features.FeatureNumerical) -> e
     return relational.query()
 
 
+def _query(feature: features.FeatureRelation) -> expression.Query:
+    """The query of a relation feature that is a relational feature."""
+    relational = feature.variant()
+    assert isinstance(relational, outputs.RelationalFeatureRelation)
+    return relational.query()
+
+
 @pytest.mark.parametrize(
     ("query", "expected"),
     [
@@ -73,7 +79,10 @@ def _measured(feature: features.FeatureBoolean | features.FeatureNumerical) -> e
     ],
 )
 def test_query_count_evaluation(
-    gripper_planning_domain: PlanningDomain, ground_gripper_search_context: GroundTaskSearchContext, query: str, expected: int
+    gripper_planning_domain: PlanningDomain,
+    ground_gripper_search_context: GroundTaskSearchContext,
+    query: str,
+    expected: int,
 ) -> None:
     domain = DomainContext(gripper_planning_domain)
     feature = _relation_feature(query, gripper_planning_domain, domain)
@@ -98,9 +107,9 @@ def test_nested_query_owner_round_trip_bindings_complexity_and_serialization(
     source = f"(b_nonempty (q_project (ball) {_AT}))"
     feature = f"(:boolean (:symbol value) (:expression {source}))"
     if family == "policy":
+        head = "(:module (:symbol root) (:arguments) (:registers) (:entry m0) (:memory m0)"
         owner = parse_program(
-            "(:program (:entry root) (:module (:symbol root) (:arguments) (:registers) "
-            f"(:entry m0) (:memory m0) (:features {feature}) (:rules)))",
+            f"(:program (:entry root) {head} (:features {feature}) (:rules)))",
             gripper_planning_domain,
             context.policy_repository,
         )
@@ -142,7 +151,10 @@ def test_nested_query_owner_round_trip_bindings_complexity_and_serialization(
     dictionaries.register_table(expression.QueryProject, "projects", "p", fields=("operand", "columns"))
     dictionaries.register_table(expression.QueryColumn, "columns", "c")
     dictionaries.register_table(
-        expression.QueryInputRelation, "inputs", "i", project=lambda value: {"columns": [column.name() for column in value.columns()]}
+        expression.QueryInputRelation,
+        "inputs",
+        "i",
+        project=lambda value: {"columns": [column.name() for column in value.columns()]},
     )
     assert dictionaries.serialize(query) == "q0"
     assert dictionaries.table(expression.QueryProject) == [{"columns": ["c0"], "operand": "q1"}]
@@ -194,7 +206,9 @@ def test_query_program_round_trip_preserves_named_references(gripper_planning_do
         "(q_project (ball) (q_join (q_input (ball) (:argument X)) (q_input (ball room) (:register R))))"
     )
     assert str(worker.numerical_features()[0].variant()) == "(n_count (q_input (ball room) (:register R)))"
-    join = worker.relation_features()[0].variant().query().variant().operand().variant()
+    project = _query(worker.relation_features()[0]).variant()
+    assert isinstance(project, expression.QueryProject)
+    join = project.operand().variant()
     assert isinstance(join, expression.QueryJoin)
     assert [column.name() for column in join.columns()] == ["ball", "room"]
     assert list(expression.QueryJoin.Fields.__members__) == ["left_operand", "right_operand", "columns", "plan"]
@@ -221,7 +235,7 @@ def test_query_program_rejects_undefined_named_references(
 def test_query_column_retains_owner_after_list_and_repository_scope(gripper_planning_domain: PlanningDomain) -> None:
     def column_after_owner_scope() -> expression.QueryColumn:
         context = DomainContext(gripper_planning_domain)
-        query = _relation_feature(f"(q_rename (room ball) {_AT})", gripper_planning_domain, context).variant().query()
+        query = _query(_relation_feature(f"(q_rename (room ball) {_AT})", gripper_planning_domain, context))
         columns = query.variant().columns()
         assert isinstance(columns, list)
         assert all(isinstance(column, expression.QueryColumn) for column in columns)
@@ -240,21 +254,28 @@ def test_native_query_construction_derives_schema_and_evaluates(
 ) -> None:
     domain = DomainContext(gripper_planning_domain)
     feature = _relation_feature(f"(q_join {_AT} {_AT_ROBBY})", gripper_planning_domain, domain)
-    original = feature.variant().query().variant()
+    original = _query(feature).variant()
     assert isinstance(original, expression.QueryJoin)
     repository = domain.policy_repository.features_repository().expression_repository()
     by_index = record(
-        expression.QueryJoinData, left_operand=original.right_operand().index(), right_operand=original.left_operand().index()
+        expression.QueryJoinData,
+        left_operand=original.right_operand().index(),
+        right_operand=original.left_operand().index(),
     )
-    by_view = record(expression.QueryJoinData, left_operand=original.right_operand(), right_operand=original.left_operand())
+    by_view = record(
+        expression.QueryJoinData, left_operand=original.right_operand(), right_operand=original.left_operand()
+    )
     assert by_index == by_view
     joined = repository.insert(by_index)[0]
     assert [column.name() for column in joined.columns()] == ["room", "ball"]
     rewritten = repository.insert(record(expression.QueryData, variant=joined.index()))[0]
 
-    # The rewritten query as a relational feature (of the expression repository), and its feature (of the features repository).
+    # The rewritten query as a relational feature (of the expression repository),
+    # and its feature (of the features repository).
     relational = repository.insert(record(outputs.RelationalFeatureRelationData, query=rewritten.index()))[0]
-    wrapped = domain.policy_repository.features_repository().insert(record(features.FeatureRelationData, variant=relational.index(), symbol=""))[0]
+    wrapped = domain.policy_repository.features_repository().insert(
+        record(features.FeatureRelationData, variant=relational.index(), symbol="")
+    )[0]
     context = _state_context(domain, ground_gripper_search_context)
     assert _num_rows(wrapped, context) == _num_rows(feature, context) == 2
 
@@ -287,17 +308,17 @@ def test_optimized_features_evaluate_like_originals(
         assert _num_rows(optimized, context) == _num_rows(feature, context)
         # The optimized query prints as valid syntax that parses back to itself.
         printed = _printed(optimized)
-        assert _relation_feature(printed, gripper_planning_domain, domain).variant().query() == optimized.variant().query()
+        assert _query(_relation_feature(printed, gripper_planning_domain, domain)) == _query(optimized)
 
 
 def test_generic_join_and_empty_bindings(gripper_planning_domain: PlanningDomain) -> None:
     domain = DomainContext(gripper_planning_domain)
     join = _relation_feature(f"(q_generic_join (ball room) (room ball) {_AT} {_BALL})", gripper_planning_domain, domain)
-    join = join.variant().query().variant()
+    join = _query(join).variant()
     assert isinstance(join, expression.QueryGenericJoin)
     assert [str(column) for column in join.variable_order()] == ["ball", "room"]
     assert [str(column) for column in join.output_order()] == ["room", "ball"]
     assert len(join.args()) == 2
-    empty = _relation_feature("(q_empty (ball))", gripper_planning_domain, domain).variant().query().variant()
+    empty = _query(_relation_feature("(q_empty (ball))", gripper_planning_domain, domain)).variant()
     assert isinstance(empty, expression.QueryEmpty)
     assert [str(column) for column in empty.columns()] == ["ball"]

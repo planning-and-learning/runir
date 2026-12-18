@@ -14,7 +14,7 @@ namespace runir::kr::relational::inputs
 /// Calls `visit(input)` with the input of each input leaf of a query, in its operands' order; a shared subquery's
 /// inputs as often as it occurs.
 template<typename C, typename Visit>
-void for_each_input(urd::index_view<runir::kr::relational::expression::Query<>, C> query, Visit&& visit)
+void for_each_input(urd::index_view<runir::kr::relational::expression::Query<>, C> query, Visit visit)
 {
     std::visit(
         [&]<typename Tag>(urd::index_view<runir::kr::relational::expression::Query<Tag>, C> concrete)

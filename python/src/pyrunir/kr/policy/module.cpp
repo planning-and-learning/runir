@@ -8,8 +8,8 @@
 #include "pyrunir/module.hpp"
 
 #include <runir/kr/policy/analysis/incomplete_structural_termination_data.hpp>
-#include <runir/kr/policy/syntax/formatter.hpp>
 #include <runir/kr/policy/semantics/proof_status.hpp>
+#include <runir/kr/policy/syntax/formatter.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
 
 namespace runir::kr::policy

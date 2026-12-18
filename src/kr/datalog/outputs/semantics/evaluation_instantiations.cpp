@@ -6,5 +6,17 @@
 
 #include "runir/kr/datalog/outputs/semantics/evaluation.hpp"
 
-template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::RelationTag, runir::kr::datalog::outputs::Units, runir::kr::datalog::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(runir::kr::datalog::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>, runir::kr::features::UnitContext<runir::kr::datalog::outputs::Units, tyr::GroundTag>&);
-template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::RelationTag, runir::kr::datalog::outputs::Units, runir::kr::datalog::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(runir::kr::datalog::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>, runir::kr::features::UnitContext<runir::kr::datalog::outputs::Units, tyr::LiftedTag>&);
+template runir::kr::features::Read<runir::kr::features::RelationTag>
+runir::kr::features::read_feature<tyr::GroundTag,
+                                  runir::kr::features::RelationTag,
+                                  runir::kr::datalog::outputs::Units,
+                                  runir::kr::datalog::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(
+    runir::kr::datalog::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>,
+    runir::kr::features::UnitContext<runir::kr::datalog::outputs::Units, tyr::GroundTag>&);
+template runir::kr::features::Read<runir::kr::features::RelationTag>
+runir::kr::features::read_feature<tyr::LiftedTag,
+                                  runir::kr::features::RelationTag,
+                                  runir::kr::datalog::outputs::Units,
+                                  runir::kr::datalog::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(
+    runir::kr::datalog::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>,
+    runir::kr::features::UnitContext<runir::kr::datalog::outputs::Units, tyr::LiftedTag>&);

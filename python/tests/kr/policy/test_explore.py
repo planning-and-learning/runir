@@ -14,15 +14,12 @@ from pytyr.planning import lifted
 from pyyggdrasil.execution import ExecutionContext
 
 from pyrunir.datasets import LiftedTaskSearchContext
-from pyrunir.kr import DomainContext, LiftedTaskContext, UndefinedSymbolError
-from pyrunir.kr import description_logic
-from pyrunir.kr import policy
+from pyrunir.kr import DomainContext, LiftedTaskContext, UndefinedSymbolError, description_logic, policy
 from pyrunir.kr.policy.explore import Budget, Session, SessionOptions, Task, TaskValidation, Validation
 from pyrunir.kr.policy.explore.graph import distinguishing_atoms
 
 CHOOSE_BALL = (
-    "(:choose (:conditions) (:relation located) (:register selected) (:effects)"
-    " (:order (min selected_has_goal)))"
+    "(:choose (:conditions) (:relation located) (:register selected) (:effects) (:order (min selected_has_goal)))"
 )
 LOAD_BALL = "(:load (:conditions) (:relation located) (:register selected) (:effects))"
 
@@ -106,9 +103,7 @@ def test_contrast_ranks_the_feature_that_orders_success_above_failure(session: S
     assert best.feature.describe() == "selected_has_goal"
     assert best.consistent
     assert best.higher == 1
-    expression = session.feature(
-        '(b_nonempty (c_and (:register selected) (c_some (q_atomic_goal "at" true) (c_top))))'
-    )
+    expression = session.feature('(b_nonempty (c_and (:register selected) (c_some (q_atomic_goal "at" true) (c_top))))')
     assert expression.category == "boolean"
     # A concept counts as membership of the binding at the Choose source.
     goal_balls = session.feature('(c_some (q_atomic_goal "at" true) (c_top))')
@@ -159,10 +154,14 @@ def test_search_from_a_start_state_continues_from_a_proof_graph_vertex(
 def test_standalone_expressions_reference_registers_by_name(gripper_parser: Parser) -> None:
     domain, program = _carry_program(gripper_parser)
     module = program.entry_mod()
-    concept = description_logic.outputs.parse_concept("(:register selected)", gripper_parser.domain(), module, domain.policy_repository)
+    concept = description_logic.outputs.parse_concept(
+        "(:register selected)", gripper_parser.domain(), module, domain.policy_repository
+    )
     assert "selected" in str(concept)
     with pytest.raises(UndefinedSymbolError, match="missing"):
-        description_logic.outputs.parse_concept("(:register missing)", gripper_parser.domain(), module, domain.policy_repository)
+        description_logic.outputs.parse_concept(
+            "(:register missing)", gripper_parser.domain(), module, domain.policy_repository
+        )
 
 
 def test_validate_executes_and_proves_every_task(session: Session) -> None:

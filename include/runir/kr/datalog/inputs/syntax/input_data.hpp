@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_DATALOG_INPUTS_SYNTAX_INPUT_DATA_HPP_
 #define RUNIR_KR_DATALOG_INPUTS_SYNTAX_INPUT_DATA_HPP_
 
-#include "runir/kr/features/declarations.hpp"
 #include "runir/kr/datalog/declarations.hpp"
+#include "runir/kr/features/declarations.hpp"
 
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
@@ -22,7 +22,9 @@ struct data<runir::kr::datalog::inputs::Input>
 
     data() = default;
 
-    data(runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> feature_, bool is_static_) : index(), feature(std::move(feature_)), is_static(is_static_) {}
+    data(runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> feature_, bool is_static_) : index(), feature(feature_), is_static(is_static_)
+    {
+    }
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

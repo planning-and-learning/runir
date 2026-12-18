@@ -20,9 +20,12 @@ namespace
 {
 using runir::kr::features::AstContext;
 
+// NOLINTBEGIN(bugprone-return-const-ref-from-parameter): called on a variant's alternative, which outlives the call.
 template<typename T>
 const T& unwrap(const T& value) noexcept
 { return value; }
+
+// NOLINTEND(bugprone-return-const-ref-from-parameter)
 
 template<typename T>
 const T& unwrap(const boost::spirit::x3::forward_ast<T>& value) noexcept
@@ -45,14 +48,15 @@ constexpr std::size_t arity_of = std::same_as<Category, ConceptTag> ? 1 : 2;
 
 /// The DL input of Category bound to a relation feature of its arity.
 template<ConceptOrRoleTag Category, typename Node>
-ConstructorView<Category>
-bind_input(const Node& node, runir::kr::features::FeatureView<runir::kr::features::RelationTag> feature, const AstContext& context)
+ConstructorView<Category> bind_input(const Node& node, runir::kr::features::FeatureView<runir::kr::features::RelationTag> feature, const AstContext& context)
 {
     if (const auto arity = runir::kr::features::arity(feature); arity != arity_of<Category>)
         context.diagnostics.throw_at(node,
                                      runir::kr::InvalidExpressionError(std::string("A ") + Category::keyword + " operand is a relation of arity "
                                                                        + std::to_string(arity_of<Category>) + ", not " + std::to_string(arity) + "."));
-    const auto input = intern<runir::kr::description_logic::inputs::Input<Category>>(context, [&](auto& data) { data.feature = runir::kr::features::InputIdentifier<runir::kr::features::RelationTag>(feature.index().value); });
+    const auto input = intern<runir::kr::description_logic::inputs::Input<Category>>(
+        context,
+        [&](auto& data) { data.feature = runir::kr::features::InputIdentifier<runir::kr::features::RelationTag>(feature.index().value); });
     return make<Category, InputTag>(context, [&](auto& data) { data.input = input.index(); });
 }
 
@@ -71,9 +75,9 @@ ConstructorView<Category> build_operand(const runir::kr::features::ast::Relation
             if constexpr (std::same_as<Node, ast::Constructor<Category>>)
                 return build(node, context);
             else if constexpr (std::same_as<Node, ast::Constructor<Other>>)
-                context.diagnostics.throw_at(node,
-                                             runir::kr::InvalidExpressionError(std::string("A ") + Other::keyword + " where a " + Category::keyword
-                                                                               + " is expected."));
+                context.diagnostics.throw_at(
+                    node,
+                    runir::kr::InvalidExpressionError(std::string("A ") + Other::keyword + " where a " + Category::keyword + " is expected."));
             else
                 return bind_input<Category>(node, runir::kr::features::build_feature(expression, context), context);
         },
@@ -85,10 +89,14 @@ ConstructorView<Category> operand(const runir::kr::features::ast::RelationOperan
 { return build_operand<Category>(node.get(), context); }
 
 ConstructorView<ConceptTag> build_node(const ast::ConceptBot&, const AstContext& context)
-{ return make<ConceptTag, BotTag>(context, [](auto&) {}); }
+{
+    return make<ConceptTag, BotTag>(context, [](auto&) {});
+}
 
 ConstructorView<ConceptTag> build_node(const ast::ConceptTop&, const AstContext& context)
-{ return make<ConceptTag, TopTag>(context, [](auto&) {}); }
+{
+    return make<ConceptTag, TopTag>(context, [](auto&) {});
+}
 
 /// A record of Category with two operands of the categories Left and Right.
 template<ConceptOrRoleTag Category, typename Tag, ConceptOrRoleTag Left, ConceptOrRoleTag Right, typename Node>
@@ -204,9 +212,9 @@ ConstructorView<ConceptTag> build_node(const ast::ConceptRoleFillers& node, cons
 
 ConstructorView<ConceptTag> build_node(const ast::ConceptOneOf& node, const AstContext& context)
 {
-    return make<ConceptTag, OneOfTag>(
-        context,
-        [&](auto& data) { runir::kr::features::append_objects(context.domain, node.object_names, context.diagnostics, data.objects); });
+    return make<ConceptTag, OneOfTag>(context,
+                                      [&](auto& data)
+                                      { runir::kr::features::append_objects(context.domain, node.object_names, context.diagnostics, data.objects); });
 }
 
 ConstructorView<ConceptTag> build_node(const ast::ConceptNominal& node, const AstContext& context)
@@ -216,7 +224,9 @@ ConstructorView<ConceptTag> build_node(const ast::ConceptNominal& node, const As
 }
 
 ConstructorView<RoleTag> build_node(const ast::RoleUniversal&, const AstContext& context)
-{ return make<RoleTag, UniversalTag>(context, [](auto&) {}); }
+{
+    return make<RoleTag, UniversalTag>(context, [](auto&) {});
+}
 
 ConstructorView<RoleTag> build_node(const ast::RoleIntersection& node, const AstContext& context)
 { return build_binary<RoleTag, IntersectionTag, RoleTag, RoleTag>(node, context); }
@@ -246,10 +256,14 @@ ConstructorView<RoleTag> build_node(const ast::RoleIdentity& node, const AstCont
 { return build_unary<RoleTag, IdentityTag, ConceptTag>(node, context); }
 
 ConstructorView<ConceptTag> build(const ast::ConceptConstructor& node, const AstContext& context)
-{ return boost::apply_visitor([&](const auto& alternative) { return build_node(unwrap(alternative), context); }, node.get()); }
+{
+    return boost::apply_visitor([&](const auto& alternative) { return build_node(unwrap(alternative), context); }, node.get());
+}
 
 ConstructorView<RoleTag> build(const ast::RoleConstructor& node, const AstContext& context)
-{ return boost::apply_visitor([&](const auto& alternative) { return build_node(unwrap(alternative), context); }, node.get()); }
+{
+    return boost::apply_visitor([&](const auto& alternative) { return build_node(unwrap(alternative), context); }, node.get());
+}
 
 }  // namespace
 
@@ -262,8 +276,10 @@ ConstructorView<Category> build_expression(const runir::kr::features::ast::Relat
 { return build_operand<Category>(node, context); }
 
 template<ConceptOrRoleTag Category>
-runir::kr::features::FeatureView<runir::kr::features::RelationTag>
-intern_feature(ConstructorView<Category> constructor, std::string_view symbol, runir::kr::features::Repository& repository, runir::kr::features::LanguageBuilders& builders)
+runir::kr::features::FeatureView<runir::kr::features::RelationTag> intern_feature(ConstructorView<Category> constructor,
+                                                                                  std::string_view symbol,
+                                                                                  runir::kr::features::Repository& repository,
+                                                                                  runir::kr::features::LanguageBuilders& builders)
 {
     using Feature = runir::kr::features::Feature<runir::kr::features::RelationTag>;
     auto bound = std::optional<urd::index<Feature>> {};
@@ -284,7 +300,9 @@ intern_feature(ConstructorView<Category> constructor, std::string_view symbol, r
 
 template ConstructorView<ConceptTag> build_expression(const runir::kr::features::ast::RelationExpression&, const AstContext&);
 template ConstructorView<RoleTag> build_expression(const runir::kr::features::ast::RelationExpression&, const AstContext&);
-template runir::kr::features::FeatureView<runir::kr::features::RelationTag> intern_feature(ConstructorView<ConceptTag>, std::string_view, runir::kr::features::Repository&, runir::kr::features::LanguageBuilders&);
-template runir::kr::features::FeatureView<runir::kr::features::RelationTag> intern_feature(ConstructorView<RoleTag>, std::string_view, runir::kr::features::Repository&, runir::kr::features::LanguageBuilders&);
+template runir::kr::features::FeatureView<runir::kr::features::RelationTag>
+intern_feature(ConstructorView<ConceptTag>, std::string_view, runir::kr::features::Repository&, runir::kr::features::LanguageBuilders&);
+template runir::kr::features::FeatureView<runir::kr::features::RelationTag>
+intern_feature(ConstructorView<RoleTag>, std::string_view, runir::kr::features::Repository&, runir::kr::features::LanguageBuilders&);
 
 }  // namespace runir::kr::description_logic::outputs

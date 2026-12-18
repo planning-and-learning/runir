@@ -14,14 +14,14 @@
 #include <numeric>
 #include <random>
 #include <runir/kr/description_logic/syntax/repository.hpp>
-#include <runir/kr/features/semantics/value_builder.hpp>
 #include <runir/kr/domain_context.hpp>
 #include <runir/kr/errors.hpp>
-#include <runir/kr/policy/syntax/parser.hpp>
+#include <runir/kr/features/semantics/value_builder.hpp>
+#include <runir/kr/features/syntax/feature_view.hpp>
 #include <runir/kr/policy/syntax/formatter.hpp>
 #include <runir/kr/policy/syntax/module_view.hpp>
+#include <runir/kr/policy/syntax/parser.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
-#include <runir/kr/features/syntax/feature_view.hpp>
 #include <string>
 #include <tyr/planning/successors/successor_generator.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -85,9 +85,9 @@ TEST(RunirTests, DatalogRejectsInvalidPrograms)
     {
         const auto domain_context = kr::DomainContext::create(search->task->domain());
         return kr::policy::parse_module("(:module (:symbol m) (:arguments) (:registers) (:entry m0) (:memory m0) (:datalog " + datalog + ") (:features "
-                                                 + features + ") (:rules))",
-                                             domain,
-                                             *domain_context->policy_repository);
+                                            + features + ") (:rules))",
+                                        domain,
+                                        *domain_context->policy_repository);
     };
     const auto read = std::string("(:relation (:symbol rs) (:head r)) (:numerical (:symbol f) (:expression (n_count (:relation rs))))");
     EXPECT_THROW(parse("(:rule (r ?x) (unknown ?x))", read), kr::UndefinedSymbolError);
@@ -95,12 +95,15 @@ TEST(RunirTests, DatalogRejectsInvalidPrograms)
     EXPECT_THROW(parse("(:rule (r ?x) (marker ?y))", read), kr::InvalidExpressionError);  // unsafe
     EXPECT_THROW(parse("(:rule (r ?x) (marker ?x)) (:rule (r ?x ?y) (edge ?x ?y))", read), kr::ArityMismatchError);
     // A DL expression reads a head of arity 1 as a concept, of arity 2 as a role.
-    EXPECT_THROW(parse("(:rule (r ?x) (marker ?x))", "(:relation (:symbol rs) (:head r)) (:numerical (:symbol f) (:expression (n_count (c_some (:relation rs) (c_top)))))"),
+    EXPECT_THROW(parse("(:rule (r ?x) (marker ?x))",
+                       "(:relation (:symbol rs) (:head r)) (:numerical (:symbol f) (:expression (n_count (c_some (:relation rs) (c_top)))))"),
                  kr::InvalidExpressionError);
-    EXPECT_NO_THROW(parse("(:rule (r ?x ?y) (edge ?x ?y))", "(:relation (:symbol rs) (:head r)) (:numerical (:symbol f) (:expression (n_count (c_some (:relation rs) (c_top)))))"));
+    EXPECT_NO_THROW(parse("(:rule (r ?x ?y) (edge ?x ?y))",
+                          "(:relation (:symbol rs) (:head r)) (:numerical (:symbol f) (:expression (n_count (c_some (:relation rs) (c_top)))))"));
     EXPECT_THROW(parse("(:rule (r ?x) (marker ?x))", "(:numerical (:symbol r) (:expression (n_const 1)))"), kr::DuplicateDefinitionError);
     EXPECT_THROW(parse("(:rule (r ?x) (marker ?x))",
-                       "(:numerical (:symbol f) (:expression (n_add (:numerical g) (n_const 1)))) (:numerical (:symbol g) (:expression (n_add (:numerical f) (n_const 1))))"),
+                       "(:numerical (:symbol f) (:expression (n_add (:numerical g) (n_const 1)))) (:numerical (:symbol g) (:expression (n_add (:numerical f) "
+                       "(n_const 1))))"),
                  kr::InvalidExpressionError);  // cycle
     // Syntax the parser rejects: a nested aggregate, a negation without an atom, a count with a value variable.
     EXPECT_THROW(parse("(:rule (r ?x) (marker ?x) (count ?n ((count ?m ((edge ?x ?y))))))", read), ygg::diagnostics::ParseError);

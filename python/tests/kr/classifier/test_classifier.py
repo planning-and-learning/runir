@@ -9,13 +9,12 @@ from fixture_utils import load_fixture, read_fixture
 from pytyr.formalism import PlanningDomain
 
 from pyrunir.datasets import GroundTaskSearchContext
-from pyrunir.kr import DomainContext, GroundTaskContext, SemanticError, policy
-from pyrunir.kr.classifier import classify
-from pyrunir.kr.features import FeatureBoolean, GroundEvaluator, evaluate
+from pyrunir.kr import DomainContext, GroundTaskContext, SemanticError
 from pyrunir.kr.arithmetic.outputs import ArithmeticFeatureBoolean
+from pyrunir.kr.classifier import classify, parse_classifier
+from pyrunir.kr.features import FeatureBoolean, GroundEvaluator, evaluate
 from pyrunir.kr.measures.outputs import MeasureFeatureBoolean
 from pyrunir.kr.propositional.outputs import PropositionalFeatureBoolean
-from pyrunir.kr.classifier import parse_classifier
 
 
 class ClassifierFixture(TypedDict):
@@ -46,14 +45,15 @@ def test_classifier_fixture(
         for feature in classifier.features():
             assert isinstance(feature, FeatureBoolean)
             concrete = feature.variant()
-            # The fixtures' features are b_nonempty (a measure), or a propositional or arithmetic expression over features.
+            # The fixtures' features are b_nonempty (a measure),
+            # or a propositional or arithmetic expression over features.
             assert isinstance(concrete, (MeasureFeatureBoolean, PropositionalFeatureBoolean, ArithmeticFeatureBoolean))
         for clause in classifier.clauses():
             for literal in clause.literals():
                 assert isinstance(literal.feature(), FeatureBoolean)
-        assert str(parse_classifier(str(classifier), gripper_planning_domain, domain_context.classifier_repository)) == str(
-            classifier
-        )
+        assert str(
+            parse_classifier(str(classifier), gripper_planning_domain, domain_context.classifier_repository)
+        ) == str(classifier)
     else:
         error = case.get("error")
         assert isinstance(error, str)

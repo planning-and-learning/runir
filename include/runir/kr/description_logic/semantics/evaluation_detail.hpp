@@ -9,8 +9,8 @@
 #include "runir/kr/description_logic/declarations.hpp"
 #include "runir/kr/description_logic/semantics/constructor_view.hpp"
 #include "runir/kr/description_logic/semantics/declarations.hpp"
-#include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/description_logic/semantics/relations.hpp"
+#include "runir/kr/features/semantics/value_repository.hpp"
 
 #include <algorithm>
 #include <cassert>
@@ -106,7 +106,7 @@ template<tyr::TaskKind Kind, typename Tag, typename C, std::invocable<Constructo
 void denote(urd::index_view<Concept<SemanticFamily, Tag>, C> constructor,
             const tyr::planning::SharedStateBuilderView<Kind>& state,
             ygg::FreeScratchRelation& out,
-            Operand&& operand)
+            Operand operand)
 {
     [[maybe_unused]] const auto num_objects = static_cast<ygg::uint_t>(state.context().task()->task().num_objects());
     const auto each_object = [&](auto&& f)
@@ -239,7 +239,7 @@ template<tyr::TaskKind Kind, typename Tag, typename C, std::invocable<Constructo
 void denote(urd::index_view<Role<SemanticFamily, Tag>, C> constructor,
             const tyr::planning::SharedStateBuilderView<Kind>& state,
             ygg::FreeScratchRelation& out,
-            Operand&& operand)
+            Operand operand)
 {
     [[maybe_unused]] const auto num_objects = static_cast<ygg::uint_t>(state.context().task()->task().num_objects());
 
@@ -341,8 +341,10 @@ void denote(urd::index_view<Role<SemanticFamily, InputTag>, C>, const tyr::plann
 
 /// A constructor's denotation, written into `out`.
 template<tyr::TaskKind Kind, CategoryTag Category, std::invocable<ConstructorView<Category>> Operand>
-void denote(ConstructorView<Category> constructor, const tyr::planning::SharedStateBuilderView<Kind>& state, ygg::FreeScratchRelation& out, Operand&& operand)
-{ std::visit([&](auto concrete) { denote<Kind>(concrete, state, out, operand); }, constructor.variant()); }
+void denote(ConstructorView<Category> constructor, const tyr::planning::SharedStateBuilderView<Kind>& state, ygg::FreeScratchRelation& out, Operand operand)
+{
+    std::visit([&](auto concrete) { denote<Kind>(concrete, state, out, operand); }, constructor.variant());
+}
 
 }  // namespace runir::kr::description_logic::semantics
 

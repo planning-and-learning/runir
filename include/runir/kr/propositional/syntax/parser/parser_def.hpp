@@ -4,11 +4,13 @@
 #ifndef RUNIR_KR_PROPOSITIONAL_SYNTAX_PARSER_PARSER_DEF_HPP_
 #define RUNIR_KR_PROPOSITIONAL_SYNTAX_PARSER_PARSER_DEF_HPP_
 
-#include "runir/kr/propositional/syntax/parser/parser.hpp"
 #include "runir/kr/propositional/syntax/parser/ast_adapted.hpp"
+#include "runir/kr/propositional/syntax/parser/parser.hpp"
 
 namespace runir::kr::propositional::parser::rules
 {
+
+// NOLINTBEGIN(misc-redundant-expression): X3's `a > a` expects the parser a twice; it compares nothing.
 
 using namespace runir::kr::features::parser::rules;
 
@@ -23,14 +25,18 @@ constexpr auto operand = boolean_expression;
 /// Boolean, has parsed, so that numerical operands parse as arithmetic's.
 template<typename Attribute, typename Tag>
 constexpr auto comparison()
-{ return boost::spirit::x3::rule<PropositionClass, Attribute> { Tag::keyword } = context(Tag::keyword)[lit("(") >> ygg::diagnostics::keyword(Tag::keyword) >> operand > operand > lit(")")]; }
+{
+    return boost::spirit::x3::rule<PropositionClass, Attribute> { Tag::keyword } =
+               context(Tag::keyword)[lit("(") >> ygg::diagnostics::keyword(Tag::keyword) >> operand > operand > lit(")")];
+}
 
-constexpr auto proposition_def = rule<ast::Constant, BooleanConstantTag>(truth_value)
-                                 | rule<ast::And, AndTag>(operand > operand) | rule<ast::Or, OrTag>(operand > operand)
-                                 | comparison<ast::Eq, BooleanEqTag>() | comparison<ast::Ne, BooleanNeTag>()
+constexpr auto proposition_def = rule<ast::Constant, BooleanConstantTag>(truth_value) | rule<ast::And, AndTag>(operand > operand)
+                                 | rule<ast::Or, OrTag>(operand > operand) | comparison<ast::Eq, BooleanEqTag>() | comparison<ast::Ne, BooleanNeTag>()
                                  | rule<ast::Not, NotTag>(operand);
 
 BOOST_SPIRIT_DEFINE(proposition)
+
+// NOLINTEND(misc-redundant-expression)
 
 }  // namespace runir::kr::propositional::parser::rules
 

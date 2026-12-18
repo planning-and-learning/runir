@@ -4,16 +4,16 @@
 #ifndef RUNIR_KR_POLICY_ANALYSIS_INCOMPLETE_STRUCTURAL_TERMINATION_DATA_HPP_
 #define RUNIR_KR_POLICY_ANALYSIS_INCOMPLETE_STRUCTURAL_TERMINATION_DATA_HPP_
 
+#include "runir/kr/features/syntax/feature_view.hpp"
 #include "runir/kr/policy/declarations.hpp"
 #include "runir/kr/policy/syntax/repository.hpp"
 #include "runir/kr/policy/syntax/rule_variant_view.hpp"
 
+#include <cstdint>
+#include <fmt/base.h>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
-#include "runir/kr/features/syntax/feature_view.hpp"
-#include <cstdint>
 #include <variant>
-#include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::policy
@@ -77,8 +77,7 @@ struct ProgramIncompleteStructuralTerminationResult
 template<>
 struct fmt::formatter<runir::kr::policy::IncompleteStructuralTerminationResult> : ygg::without_format_spec
 {
-    fmt::format_context::iterator format(const runir::kr::policy::IncompleteStructuralTerminationResult& value,
-                                         fmt::format_context& context) const;
+    fmt::format_context::iterator format(const runir::kr::policy::IncompleteStructuralTerminationResult& value, fmt::format_context& context) const;
 };
 
 /// A program's incomplete result: its verdict, its number of modules and of recursive calls.

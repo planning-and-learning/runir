@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_DOMAIN_CONTEXT_HPP_
 #define RUNIR_KR_DOMAIN_CONTEXT_HPP_
 
-#include "runir/kr/declarations.hpp"
 #include "runir/kr/classifier/declarations.hpp"
+#include "runir/kr/declarations.hpp"
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/policy/declarations.hpp"
 

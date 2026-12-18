@@ -27,9 +27,7 @@ struct data<runir::kr::datalog::outputs::Program>
 
     data() = default;
 
-    data(ygg::uint_t program_,
-         urd::Store<urd::sequence<ygg::uint_t>, urd::flat> inputs_,
-         urd::Store<urd::sequence<ygg::uint_t>, urd::flat> outputs_) :
+    data(ygg::uint_t program_, urd::Store<urd::sequence<ygg::uint_t>, urd::flat> inputs_, urd::Store<urd::sequence<ygg::uint_t>, urd::flat> outputs_) :
         index(),
         program(program_),
         inputs(std::move(inputs_)),
@@ -44,11 +42,7 @@ struct data<runir::kr::datalog::outputs::Program>
     ~data() = default;
 
     static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"program", &data::program>,
-                           urd::field<"inputs", &data::inputs>,
-                           urd::field<"outputs", &data::outputs>> {};
-    }
+    { return urd::Fields<urd::field<"program", &data::program>, urd::field<"inputs", &data::inputs>, urd::field<"outputs", &data::outputs>> {}; }
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 

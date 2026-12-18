@@ -5,8 +5,8 @@
 #define RUNIR_KR_POLICY_SYNTAX_RULE_DATA_HPP_
 
 #include "runir/kr/description_logic/declarations.hpp"
-#include "runir/kr/policy/declarations.hpp"
 #include "runir/kr/features/declarations.hpp"
+#include "runir/kr/policy/declarations.hpp"
 #include "runir/kr/policy/syntax/order_term_data.hpp"
 #include "runir/kr/policy/syntax/xcondition_data.hpp"
 #include "runir/kr/policy/syntax/xeffect_data.hpp"
@@ -53,8 +53,8 @@ struct data<runir::kr::policy::Rule<Kind>>
         source(source_),
         target(target_),
         conditions(std::move(conditions_)),
-        feature(std::move(feature_)),
-        slot(std::move(slot_)),
+        feature(feature_),
+        slot(slot_),
         effects(std::move(effects_))
     {
     }
@@ -108,8 +108,8 @@ struct data<runir::kr::policy::Rule<Kind>>
         source(source_),
         target(target_),
         conditions(std::move(conditions_)),
-        feature(std::move(feature_)),
-        slot(std::move(slot_)),
+        feature(feature_),
+        slot(slot_),
         effects(std::move(effects_)),
         order(std::move(order_))
     {
@@ -190,9 +190,7 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::ControlTag>>
 
     data() = default;
 
-    data(urd::index<runir::kr::policy::MemoryState> source_,
-         urd::index<runir::kr::policy::MemoryState> target_,
-         runir::kr::policy::ConditionList conditions_) :
+    data(urd::index<runir::kr::policy::MemoryState> source_, urd::index<runir::kr::policy::MemoryState> target_, runir::kr::policy::ConditionList conditions_) :
         index(),
         source(source_),
         target(target_),
@@ -207,9 +205,7 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::ControlTag>>
     ~data() = default;
 
     static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"source", &data::source>, urd::field<"target", &data::target>, urd::field<"conditions", &data::conditions>> {};
-    }
+    { return urd::Fields<urd::field<"source", &data::source>, urd::field<"target", &data::target>, urd::field<"conditions", &data::conditions>> {}; }
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 

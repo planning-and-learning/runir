@@ -37,9 +37,9 @@ struct data<runir::kr::indexicals::Argument<Category>>
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
-    [[nodiscard]] urd::key<runir::kr::indexicals::Argument<Category>> key() const noexcept { return urd::key<runir::kr::indexicals::Argument<Category>>(index); }
+    [[nodiscard]] urd::key<runir::kr::indexicals::Argument<Category>> key() const noexcept
+    { return urd::key<runir::kr::indexicals::Argument<Category>>(index); }
 };
-
 
 /// A relation argument also has its arity.
 template<>
@@ -47,7 +47,7 @@ struct data<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>>
 {
     urd::key<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>> index;
     urd::flat_string name;
-    ygg::uint_t arity;
+    ygg::uint_t arity {};
     runir::kr::features::ArgumentIdentifier<runir::kr::features::RelationTag> identifier;
 
     data() = default;
@@ -62,15 +62,17 @@ struct data<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>>
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
+    data(data&& other) noexcept = default;
+    data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &data::name>, urd::field<"arity", &data::arity>, urd::field<"identifier", &data::identifier>> {}; }
+    static constexpr auto fields() noexcept
+    { return urd::Fields<urd::field<"name", &data::name>, urd::field<"arity", &data::arity>, urd::field<"identifier", &data::identifier>> {}; }
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
-    [[nodiscard]] urd::key<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>> key() const noexcept { return urd::key<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>>(index); }
+    [[nodiscard]] urd::key<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>> key() const noexcept
+    { return urd::key<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>>(index); }
 };
 
 }  // namespace urd

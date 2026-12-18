@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_POLICY_SYNTAX_ORDER_TERM_VIEW_HPP_
 #define RUNIR_KR_POLICY_SYNTAX_ORDER_TERM_VIEW_HPP_
 
-#include "runir/kr/policy/syntax/order_term_data.hpp"
 #include "runir/kr/features/syntax/feature_view.hpp"
+#include "runir/kr/policy/syntax/order_term_data.hpp"
 
 #include <urd/elements/flat_containers.hpp>
 

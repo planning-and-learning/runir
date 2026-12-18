@@ -115,10 +115,11 @@ static_assert(std::is_trivially_copyable_v<ColumnsIndex>);
 static_assert(std::same_as<decltype(std::declval<const ColumnsIndexView&>().index()), ColumnsIndex>);
 
 template<typename T, typename L, typename R>
-concept CanJoinRelations =
-    requires(const L& left_operand, const R& right_operand, const urd::data<kr::relational::JoinPlan>& plan, Relation& out, kr::relational::Workspace& workspace) {
-        kr::relational::join(left_operand, right_operand, plan, out, workspace);
-    };
+concept CanJoinRelations = requires(const L& left_operand,
+                                    const R& right_operand,
+                                    const urd::data<kr::relational::JoinPlan>& plan,
+                                    Relation& out,
+                                    kr::relational::Workspace& workspace) { kr::relational::join(left_operand, right_operand, plan, out, workspace); };
 
 static_assert(CanJoinRelations<ygg::uint_t, BuilderView, DataView>);  // a record's borrowed view reads as an interned one
 static_assert(CanJoinRelations<ygg::uint_t, IndexView, BuilderView>);
@@ -341,7 +342,10 @@ TEST(YggdrasilTests, RelationalRelationViewsMixBuildersDataAndInternedIndicesInO
     expect_rows(joined, { { 4, 40, 400 } });
 
     RelationBuilder projected { runir::tests::ops::cols({ ColumnIndex(3) }) };
-    kr::relational::project(right_index_view, kr::relational::make_projection_plan(right_operand.columns(), std::array { ColumnIndex(3) }), projected, workspace);
+    kr::relational::project(right_index_view,
+                            kr::relational::make_projection_plan(right_operand.columns(), std::array { ColumnIndex(3) }),
+                            projected,
+                            workspace);
     expect_rows(projected, { { 400 }, { 600 } });
     RelationBuilder selected { runir::tests::ops::cols({ ColumnIndex(1), ColumnIndex(3) }) };
     kr::relational::select(right_index_view, [](const auto& row) { return ygg::decode_value<ygg::uint_t>(value_of(row, 0)) == 4; }, selected);

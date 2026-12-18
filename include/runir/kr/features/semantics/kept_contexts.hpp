@@ -14,11 +14,11 @@
 #include <cstdint>
 #include <optional>
 #include <stdexcept>
+#include <type_traits>
 #include <tyr/planning/declarations.hpp>
 #include <tyr/planning/states/atom_delta.hpp>
 #include <tyr/planning/states/state_repository.hpp>
 #include <tyr/planning/states/state_view_concepts.hpp>
-#include <type_traits>
 #include <urd/elements/content.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
@@ -57,7 +57,7 @@ private:
             assign_row(kept ? *kept : kept.emplace(), *row);
     }
 
-    bool equal_row(const std::optional<ValueRowRead>& row, const std::optional<ValueRowBuilder>& kept) const
+    [[nodiscard]] bool equal_row(const std::optional<ValueRowRead>& row, const std::optional<ValueRowBuilder>& kept) const
     {
         if (!row || !kept)
             return row.has_value() == kept.has_value();
@@ -78,7 +78,8 @@ public:
 
     /// The kept context (current or previous) equal to one over `state` and the scope (same state content, same
     /// argument and register values), or 0.
-    [[nodiscard]] std::uint64_t find(const PlanningState& state, const std::optional<ValueRowRead>& arguments, const std::optional<ValueRowRead>& registers) const
+    [[nodiscard]] std::uint64_t
+    find(const PlanningState& state, const std::optional<ValueRowRead>& arguments, const std::optional<ValueRowRead>& registers) const
     {
         for (const auto slot : { m_current, 1 - m_current })
         {

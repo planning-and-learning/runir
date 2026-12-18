@@ -8,8 +8,8 @@
 #include "runir/kr/description_logic/semantics/declarations.hpp"
 #include "runir/kr/policy/declarations.hpp"
 
-#include <concepts>
 #include <boost/mp11.hpp>
+#include <concepts>
 #include <memory>
 #include <optional>
 #include <type_traits>
@@ -60,7 +60,6 @@ using ControlRepositoryTypes = boost::mp11::mp_list<ModuleState, CallStack, Hist
 template<tyr::TaskKind Kind>
 using ExecutionRepositoryTypes = boost::mp11::mp_list<ProgramState<Kind>>;
 
-
 using ModuleStateView = urd::index_view<ModuleState, ControlRepository>;
 
 using CallStackView = urd::index_view<CallStack, ControlRepository>;
@@ -72,9 +71,8 @@ using ProgramStateView = urd::index_view<ProgramState<Kind>, policy::ExecutionRe
 using ModuleStateBuilderView = urd::borrowed_view<ModuleState, ControlRepository, urd::builder<ModuleState, ControlRepository>>;
 
 template<tyr::TaskKind Kind>
-using ProgramStateBuilderView = urd::borrowed_view<ProgramState<Kind>,
-                                                   policy::ExecutionRepository<Kind>,
-                                                   urd::builder<ProgramState<Kind>, policy::ExecutionRepository<Kind>>>;
+using ProgramStateBuilderView =
+    urd::borrowed_view<ProgramState<Kind>, policy::ExecutionRepository<Kind>, urd::builder<ProgramState<Kind>, policy::ExecutionRepository<Kind>>>;
 
 /// A view of a program state, interned (ProgramStateView) or being built (ProgramStateBuilderView): compared and hashed by
 /// its identity (urd::Identifiable), read through its execution repository; its planning state a tyr state view, its

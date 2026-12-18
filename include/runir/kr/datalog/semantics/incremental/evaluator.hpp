@@ -61,7 +61,6 @@ public:
     void finish_update();
 
 private:
-
     template<ygg::RelationViewConcept<ygg::Schema> V, typename F>
     void decode(size_t slot, const V& relation, const F& f)
     {

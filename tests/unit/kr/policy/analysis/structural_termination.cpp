@@ -212,15 +212,17 @@ TEST(RunirTests, PackedPolicyEdgesRejectFullWidthBeforePackingValuations)
 
 TEST(RunirTests, CommonFeaturePositionRejectsUndeclaredFeatureBeforeMaskShift)
 {
+    // A feature view's stand-in: feature_position compares by index().
     struct Feature
     {
-        std::size_t index;
-        bool operator==(const Feature&) const = default;
+        std::size_t key;
+
+        [[nodiscard]] std::size_t index() const { return key; }
     };
 
     auto features = std::array<Feature, 64> {};
     for (std::size_t position = 0; position < features.size(); ++position)
-        features[position].index = position;
+        features[position].key = position;
 
     EXPECT_EQ(kr::policy::detail::feature_position(features, Feature { 63 }), 63);
     EXPECT_THROW((void) kr::policy::detail::feature_position(features, Feature { 64 }), std::invalid_argument);
@@ -789,7 +791,8 @@ TEST(RunirTests, CommonIncompleteSieveTreatsUnconstrainedBooleanEffectAsOpponent
 TEST(RunirTests, CommonIncompleteSieveHasNoFeatureLimit)
 {
     for (const auto position : { 16u, 63u })
-        for (const auto progress : { &kr::policy::detail::RuleProfile::numerical_decrease_effects, &kr::policy::detail::RuleProfile::numerical_increase_effects })
+        for (const auto progress :
+             { &kr::policy::detail::RuleProfile::numerical_decrease_effects, &kr::policy::detail::RuleProfile::numerical_increase_effects })
         {
             SCOPED_TRACE(position);
             auto policy = kr::policy::detail::QualitativePolicy(1, 0, position + 1);

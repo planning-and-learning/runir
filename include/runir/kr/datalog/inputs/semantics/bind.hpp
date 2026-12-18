@@ -26,9 +26,9 @@ bool bound(urd::index_view<Input, C> input, Target& target)
 /// Binds an input in the state of `target`: its bound feature's value as it is, and its change.
 template<typename C, runir::kr::features::InputTarget Target>
 void bind_input(urd::index_view<Input, C> input,
-          runir::kr::features::Value<runir::kr::features::RelationTag> value,
-          std::optional<runir::kr::features::Change<runir::kr::features::RelationTag>> change,
-          Target& target)
+                runir::kr::features::Value<runir::kr::features::RelationTag> value,
+                std::optional<runir::kr::features::Change<runir::kr::features::RelationTag>> change,
+                Target& target)
 { target.inputs().assign(input.identifier(), std::move(value), std::move(change)); }
 
 }  // namespace runir::kr::datalog::inputs

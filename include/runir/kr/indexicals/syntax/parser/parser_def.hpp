@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_INDEXICALS_SYNTAX_PARSER_PARSER_DEF_HPP_
 #define RUNIR_KR_INDEXICALS_SYNTAX_PARSER_PARSER_DEF_HPP_
 
-#include "runir/kr/indexicals/syntax/parser/parser.hpp"
 #include "runir/kr/indexicals/syntax/parser/ast_adapted.hpp"
+#include "runir/kr/indexicals/syntax/parser/parser.hpp"
 
 namespace runir::kr::indexicals::parser::rules
 {

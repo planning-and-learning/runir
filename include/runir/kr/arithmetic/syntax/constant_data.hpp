@@ -9,8 +9,8 @@
 #include "runir/kr/features/declarations.hpp"
 
 #include <urd/elements/flat_containers.hpp>
-#include <yggdrasil/core/config.hpp>
 #include <utility>
+#include <yggdrasil/core/config.hpp>
 
 namespace urd
 {
@@ -24,7 +24,7 @@ struct data<runir::kr::arithmetic::Constant>
 
     data() = default;
 
-    data(ygg::uint_t value_, bool is_static_) : index(), value(std::move(value_)), is_static(is_static_) {}
+    data(ygg::uint_t value_, bool is_static_) : index(), value(value_), is_static(is_static_) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

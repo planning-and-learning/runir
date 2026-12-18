@@ -4,12 +4,11 @@
 #ifndef RUNIR_KR_POLICY_SEMANTICS_PROOF_STATUS_HPP_
 #define RUNIR_KR_POLICY_SEMANTICS_PROOF_STATUS_HPP_
 
-#include <yggdrasil/formatting/without_format_spec.hpp>
-
 #include <cstdint>
 #include <fmt/format.h>
 #include <stdexcept>
 #include <string_view>
+#include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::policy
 {

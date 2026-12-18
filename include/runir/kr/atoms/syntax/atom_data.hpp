@@ -44,7 +44,7 @@ struct data<runir::kr::atoms::Atom<Tag>>
 };
 
 template<typename Tag>
-    requires(!runir::kr::atoms::is_atomic_state_tag_v<Tag>)
+    requires runir::kr::atoms::is_atomic_goal_tag_v<Tag>
 struct data<runir::kr::atoms::Atom<Tag>>
 {
     urd::key<runir::kr::atoms::Atom<Tag>> index;
@@ -69,9 +69,7 @@ struct data<runir::kr::atoms::Atom<Tag>>
     ~data() = default;
 
     static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"predicate", &data::predicate>, urd::field<"polarity", &data::polarity>, urd::field<"is_static", &data::is_static>> {};
-    }
+    { return urd::Fields<urd::field<"predicate", &data::predicate>, urd::field<"polarity", &data::polarity>, urd::field<"is_static", &data::is_static>> {}; }
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 

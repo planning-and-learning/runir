@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Literal, TypeAlias
 
 import pytest
+from fixture_utils import FIXTURE_ROOT, read_fixture
 from policy_execution_utils import (
     ExecutionStep,
     Expander,
@@ -21,11 +22,10 @@ from policy_execution_utils import (
     for_each_successor,
     initial_node,
     initial_program_state,
-    make_state_context,
     make_environment,
     make_expander,
+    make_state_context,
 )
-from fixture_utils import FIXTURE_ROOT, read_fixture
 from pypddl.formalism import ParserOptions
 from pypddl_datasets import data_root
 from pytyr.formalism import Object, Parser, PlanningDomain
@@ -33,12 +33,10 @@ from pytyr.planning import ground, lifted
 from pyyggdrasil.execution import ExecutionContext
 
 from pyrunir.datasets import GroundTaskSearchContext, LiftedTaskSearchContext
-from pyrunir.kr import DomainContext, GroundTaskContext, LiftedTaskContext
-from pyrunir.kr import policy
-from pyrunir.kr.features import arity, evaluate
-from pyrunir.kr.policy import ProofStatus
-from pyrunir.kr.policy import parse_program
+from pyrunir.kr import DomainContext, GroundTaskContext, LiftedTaskContext, policy
 from pyrunir.kr.classifier import parse_classifier
+from pyrunir.kr.features import evaluate
+from pyrunir.kr.policy import ProofStatus, parse_program
 
 SearchOptions: TypeAlias = policy.GroundProgramSearchOptions | policy.LiftedProgramSearchOptions
 ProofResults: TypeAlias = policy.GroundProgramProofResults | policy.LiftedProgramProofResults
@@ -168,8 +166,8 @@ def test_call_rule_arguments_preserve_feature_views_and_order() -> None:
     rule = module.memory_transitions()[0][0].variant()
     assert isinstance(rule, policy.RuleCall)
     arguments = rule.arguments()
-    (concept,) = (feature for feature in module.relation_features() if arity(feature) == 1)
-    (role,) = (feature for feature in module.relation_features() if arity(feature) == 2)
+    (concept,) = (feature for feature in module.relation_features() if feature.arity() == 1)
+    (role,) = (feature for feature in module.relation_features() if feature.arity() == 2)
     assert arguments == [
         concept,
         role,
@@ -187,11 +185,18 @@ CALL_EFFECTS_PROGRAM = """(:program (:entry root)
 
 
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
-@pytest.mark.parametrize(("effects", "status"), [("(unchanged balls)", "restored_caller"), ("(decreases balls)", "failure")])
+@pytest.mark.parametrize(
+    ("effects", "status"), [("(unchanged balls)", "restored_caller"), ("(decreases balls)", "failure")]
+)
 def test_call_effects_are_checked_at_the_return(kind: Literal["ground", "lifted"], effects: str, status: str) -> None:
-    """The callee returns at once, leaving the planning state as it was: the return keeps `unchanged`, fails `decreases`."""
+    """The callee returns at once, leaving the planning state as it was.
+
+    The return keeps `unchanged` and fails `decreases`.
+    """
     task_context, domain = _task_context(kind)
-    program = parse_program(CALL_EFFECTS_PROGRAM.format(effects=effects), domain, task_context.domain_context.policy_repository)
+    program = parse_program(
+        CALL_EFFECTS_PROGRAM.format(effects=effects), domain, task_context.domain_context.policy_repository
+    )
     expander = make_expander(task_context, program)
     initial = initial_program_state(expander, initial_node(task_context).state().unpack())
     (call,) = collect_steps(expander, initial)
@@ -407,7 +412,12 @@ def test_choice_callbacks_filter_effects_and_keep_independent_cursors(kind: Lite
         column = declared.identifier().value
         if not registers.get(column):
             return []
-        return [[task_context.object(registers.get(column + 1 + i)) for i in range(declared.arity())]]
+        objects: list[Object] = []
+        for i in range(declared.arity()):
+            index = registers.get(column + 1 + i)
+            assert isinstance(index, int)
+            objects.append(task_context.object(index))
+        return [objects]
 
     concept_steps = bindings(child)
     assert len(concept_steps) == 2
@@ -440,10 +450,15 @@ def test_state_memorization_options(kind: Literal["ground", "lifted"]) -> None:
 
 
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
-@pytest.mark.parametrize("mode", [policy.StateMemorization.NONE, policy.StateMemorization.CHOICE, policy.StateMemorization.ALL])
+@pytest.mark.parametrize(
+    "mode", [policy.StateMemorization.NONE, policy.StateMemorization.CHOICE, policy.StateMemorization.ALL]
+)
 @pytest.mark.parametrize("evaluation", [policy.FeatureEvaluation.FULL, policy.FeatureEvaluation.DELTA])
 def test_state_memorization_preserves_axiom_closure(
-    tmp_path: Path, kind: Literal["ground", "lifted"], mode: policy.StateMemorization, evaluation: policy.FeatureEvaluation
+    tmp_path: Path,
+    kind: Literal["ground", "lifted"],
+    mode: policy.StateMemorization,
+    evaluation: policy.FeatureEvaluation,
 ) -> None:
     domain_source = read_fixture("kr/policy/choose/domain.pddl")
     domain_source = domain_source.replace(":requirements :strips", ":requirements :strips :derived-predicates")
@@ -525,19 +540,25 @@ def test_execution_requires_whole_program_structural_termination(
 
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
 @pytest.mark.parametrize("universal", [False, True])
-@pytest.mark.parametrize("mode", [policy.StateMemorization.ALL, policy.StateMemorization.NONE, policy.StateMemorization.CHOICE])
+@pytest.mark.parametrize(
+    "mode", [policy.StateMemorization.ALL, policy.StateMemorization.NONE, policy.StateMemorization.CHOICE]
+)
 def test_throw_on_cycle_replaces_the_termination_precondition(
     kind: Literal["ground", "lifted"], universal: bool, mode: policy.StateMemorization
 ) -> None:
     context, domain = _task_context(kind)
     program = parse_program(
-        read_fixture("kr/policy/description_logic/non_terminating.program"), domain, context.domain_context.policy_repository
+        read_fixture("kr/policy/description_logic/non_terminating.program"),
+        domain,
+        context.domain_context.policy_repository,
     )
     options = _options(kind)
     options.universal = universal
     options.state_memorization = mode
     options.throw_on_cycle = True
-    with pytest.raises(RuntimeError, match=r"^policy find_solution reached a state on its current path: the program has a cycle\.$"):
+    with pytest.raises(
+        RuntimeError, match=r"^policy find_solution reached a state on its current path: the program has a cycle\.$"
+    ):
         _find_solution(context, program, options)
 
 
@@ -623,7 +644,9 @@ def test_initial_goal_classifier_and_zero_time_results(
 
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
 @pytest.mark.parametrize("universal", [False, True])
-@pytest.mark.parametrize("mode", [policy.StateMemorization.NONE, policy.StateMemorization.CHOICE, policy.StateMemorization.ALL])
+@pytest.mark.parametrize(
+    "mode", [policy.StateMemorization.NONE, policy.StateMemorization.CHOICE, policy.StateMemorization.ALL]
+)
 def test_choose_search_statistics_count_choice_depth_and_width(
     kind: Literal["ground", "lifted"],
     universal: bool,

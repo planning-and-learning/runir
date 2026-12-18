@@ -4,13 +4,13 @@
 #ifndef RUNIR_KR_DATALOG_SYNTAX_CONSTRUCTION_HPP_
 #define RUNIR_KR_DATALOG_SYNTAX_CONSTRUCTION_HPP_
 
-#include "runir/kr/datalog/syntax/relation_symbol_builder.hpp"
-#include "runir/kr/datalog/syntax/atom_builder.hpp"
-#include "runir/kr/datalog/syntax/aggregate_builder.hpp"
-#include "runir/kr/datalog/syntax/rule_builder.hpp"
-#include "runir/kr/datalog/syntax/program_builder.hpp"
 #include "runir/kr/datalog/inputs/syntax/input_data.hpp"
+#include "runir/kr/datalog/syntax/aggregate_builder.hpp"
+#include "runir/kr/datalog/syntax/atom_builder.hpp"
+#include "runir/kr/datalog/syntax/program_builder.hpp"
+#include "runir/kr/datalog/syntax/relation_symbol_builder.hpp"
 #include "runir/kr/datalog/syntax/repository.hpp"
+#include "runir/kr/datalog/syntax/rule_builder.hpp"
 #include "yggdrasil/formalism/builder.hpp"
 #include "yggdrasil/formalism/interning.hpp"
 

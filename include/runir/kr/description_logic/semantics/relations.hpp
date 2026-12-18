@@ -5,9 +5,9 @@
 #define RUNIR_KR_DESCRIPTION_LOGIC_SEMANTICS_RELATIONS_HPP_
 
 #include "runir/kr/description_logic/categories.hpp"
+#include "runir/kr/features/semantics/relations.hpp"
 #include "runir/kr/features/semantics/value_builder.hpp"
 #include "runir/kr/features/semantics/value_repository.hpp"
-#include "runir/kr/features/semantics/relations.hpp"
 
 #include <array>
 #include <concepts>
@@ -76,7 +76,7 @@ Member<Category> member_of(const Values& values)
 
 /// Calls `f(member)` with each member of a relation of Category, in order.
 template<ConceptOrRoleTag Category, ygg::RelationViewConcept<ygg::Schema> R, typename F>
-void for_each_member(const R& relation, F&& f)
+void for_each_member(const R& relation, F f)
 {
     for (const auto row : relation.rows())
         ygg::with_values(row, [&](const auto& values) { f(member_of<Category>(values)); });
@@ -96,11 +96,13 @@ std::pair<std::size_t, std::size_t> successor_positions(const R& relation, Objec
 /// The target of a role's row at a position.
 template<ygg::RelationViewConcept<ygg::Schema> R>
 Object target_at(const R& relation, std::size_t position)
-{ return ygg::with_values(relation.rows()[position], [](const auto& values) { return object_of(std::ranges::begin(values)[1]); }); }
+{
+    return ygg::with_values(relation.rows()[position], [](const auto& values) { return object_of(std::ranges::begin(values)[1]); });
+}
 
 /// Calls `f(target)` with each target of `source` in a role's relation, in order.
 template<ygg::RelationViewConcept<ygg::Schema> R, typename F>
-void for_each_successor(const R& relation, Object source, F&& f)
+void for_each_successor(const R& relation, Object source, F f)
 {
     const auto key = values_of(source);
     for (const auto row : relation.with_prefix(key))

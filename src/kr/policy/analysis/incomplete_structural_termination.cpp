@@ -11,11 +11,12 @@
 namespace runir::kr::policy
 {
 
-runir::kr::policy::IncompleteStructuralTerminationResult incomplete_structural_termination(ModuleView module_,
-                                                                                                                    bool use_memory_scc_scope)
+runir::kr::policy::IncompleteStructuralTerminationResult incomplete_structural_termination(ModuleView module_, bool use_memory_scc_scope)
 {
     const auto analysis = detail::analyze_module(module_);
-    return detail::make_incomplete_result(module_, analysis, runir::kr::policy::detail::incomplete_structural_termination(analysis.policy, use_memory_scc_scope));
+    return detail::make_incomplete_result(module_,
+                                          analysis,
+                                          runir::kr::policy::detail::incomplete_structural_termination(analysis.policy, use_memory_scc_scope));
 }
 
 ProgramIncompleteStructuralTerminationResult incomplete_structural_termination(ProgramView program, bool use_memory_scc_scope)

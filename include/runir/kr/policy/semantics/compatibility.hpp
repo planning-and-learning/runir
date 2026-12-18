@@ -4,15 +4,15 @@
 #ifndef RUNIR_KR_POLICY_SEMANTICS_COMPATIBILITY_HPP_
 #define RUNIR_KR_POLICY_SEMANTICS_COMPATIBILITY_HPP_
 
-#include "runir/kr/description_logic/syntax/datas.hpp"
 #include "runir/kr/description_logic/declarations.hpp"
+#include "runir/kr/description_logic/syntax/datas.hpp"
 #include "runir/kr/features/semantics/context.hpp"
-#include "runir/kr/policy/syntax/condition_view.hpp"
-#include "runir/kr/policy/declarations.hpp"
 #include "runir/kr/features/semantics/evaluation.hpp"
-#include "runir/kr/policy/semantics/transition_evaluation_context.hpp"
-#include "runir/kr/policy/syntax/effect_view.hpp"
+#include "runir/kr/policy/declarations.hpp"
 #include "runir/kr/policy/semantics/evaluation_environment.hpp"
+#include "runir/kr/policy/semantics/transition_evaluation_context.hpp"
+#include "runir/kr/policy/syntax/condition_view.hpp"
+#include "runir/kr/policy/syntax/effect_view.hpp"
 #include "runir/kr/policy/syntax/rule_variant_view.hpp"
 #include "runir/kr/policy/syntax/rule_view.hpp"
 
@@ -27,7 +27,8 @@ namespace runir::kr::policy
 {
 
 template<tyr::TaskKind Kind, runir::kr::features::FeatureTag FeatureTag, runir::kr::policy::ConditionObservationTag<FeatureTag> ObservationTag, typename C>
-bool is_compatible_with(urd::index_view<runir::kr::policy::ConcreteCondition<FeatureTag, ObservationTag>, C> condition, const runir::kr::features::Context<Kind>& context)
+bool is_compatible_with(urd::index_view<runir::kr::policy::ConcreteCondition<FeatureTag, ObservationTag>, C> condition,
+                        const runir::kr::features::Context<Kind>& context)
 {
     const auto value = runir::kr::features::evaluate<Kind>(condition.feature(), context);
     if constexpr (std::same_as<FeatureTag, runir::kr::features::BooleanTag> && std::same_as<ObservationTag, runir::kr::policy::Positive>)
@@ -57,18 +58,23 @@ bool effect_holds(const Value& target, const Source& source)
         return target < source();
 }
 
-template<tyr::TaskKind Kind, runir::kr::features::FeatureTag FeatureTag, runir::kr::policy::EffectObservationTag<FeatureTag> ObservationTag, typename C, runir::kr::policy::TransitionEvaluationContextConcept<Kind> Context>
+template<tyr::TaskKind Kind,
+         runir::kr::features::FeatureTag FeatureTag,
+         runir::kr::policy::EffectObservationTag<FeatureTag> ObservationTag,
+         typename C,
+         runir::kr::policy::TransitionEvaluationContextConcept<Kind> Context>
 bool is_compatible_with(urd::index_view<runir::kr::policy::ConcreteEffect<FeatureTag, ObservationTag>, C> effect, Context& context)
 {
     const auto target = runir::kr::features::evaluate<Kind>(effect.feature(), context.target_context());
-    return effect_holds<FeatureTag, ObservationTag>(target,
-                                                    [&] { return runir::kr::features::evaluate<Kind>(effect.feature(), context.source_context()); });
+    return effect_holds<FeatureTag, ObservationTag>(target, [&] { return runir::kr::features::evaluate<Kind>(effect.feature(), context.source_context()); });
 }
 
 /// Whether a call rule's effects hold from the call to the return: `values` is the row of its effect features' values at
 /// the call (a column per effect, in effect order), `context` the caller's at the return.
 template<tyr::TaskKind Kind, typename C, typename Values>
-bool call_effects_hold(urd::index_view<runir::kr::policy::Rule<runir::kr::policy::CallTag>, C> rule, const Values& values, const runir::kr::features::Context<Kind>& context)
+bool call_effects_hold(urd::index_view<runir::kr::policy::Rule<runir::kr::policy::CallTag>, C> rule,
+                       const Values& values,
+                       const runir::kr::features::Context<Kind>& context)
 {
     auto column = std::size_t { 0 };
     for (const auto effect : rule.effects())
@@ -79,8 +85,7 @@ bool call_effects_hold(urd::index_view<runir::kr::policy::Rule<runir::kr::policy
             {
                 const auto target = runir::kr::features::evaluate<Kind>(concrete.feature(), context);
                 const auto at = column++;
-                return effect_holds<FeatureTag, ObservationTag>(target,
-                                                                [&] { return values.template get<runir::kr::features::Value<FeatureTag>>(at); });
+                return effect_holds<FeatureTag, ObservationTag>(target, [&] { return values.template get<runir::kr::features::Value<FeatureTag>>(at); });
             },
             effect);
         if (!holds)
@@ -133,10 +138,7 @@ template<tyr::TaskKind Kind,
          ProgramStateViewConcept<Kind> S,
          tyr::planning::StateBuilderViewConcept<Kind> PS,
          runir::kr::features::EvaluationModeTag Mode>
-bool rule_is_applicable(urd::index_view<Rule<RuleKindT>, C> rule,
-                        S state,
-                        const PS& planning_state,
-                        EvaluationEnvironment<Kind, Mode>& environment)
+bool rule_is_applicable(urd::index_view<Rule<RuleKindT>, C> rule, S state, const PS& planning_state, EvaluationEnvironment<Kind, Mode>& environment)
 {
     if (!has_current_source<Kind>(rule, state))
         return false;

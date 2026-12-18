@@ -37,7 +37,7 @@ struct builder<runir::kr::policy::Module, C>
     urd::Store<urd::sequence<urd::child<runir::kr::policy::MemoryState, C>>> memory_states;
     urd::Store<urd::sequence<urd::Store<urd::sequence<urd::child<runir::kr::policy::RuleVariant, C>>>>> memory_transitions;
     urd::flat_string datalog;
-    bool indexical = false;
+    bool indexical {};
     urd::Store<urd::sequence<urd::builder<runir::kr::policy::ResetPair, C>>> reset_pairs;
 
     static constexpr auto fields() noexcept

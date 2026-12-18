@@ -13,6 +13,7 @@
 #include <boost/mp11.hpp>
 #include <compare>
 #include <cstdint>
+#include <fmt/base.h>
 #include <limits>
 #include <string_view>
 #include <tuple>
@@ -20,7 +21,6 @@
 #include <urd/elements/flat_containers_decl.hpp>
 #include <urd/elements/index.hpp>
 #include <urd/elements/out_of_line.hpp>
-#include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 /// Stratified Datalog over relations of object columns, with aggregates, evaluated by evaluator.hpp.

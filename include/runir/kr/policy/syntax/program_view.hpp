@@ -5,20 +5,20 @@
 #define RUNIR_KR_POLICY_SYNTAX_PROGRAM_VIEW_HPP_
 
 #include "runir/kr/policy/declarations.hpp"
+#include "runir/kr/policy/syntax/module_symbol_view.hpp"
 #include "runir/kr/policy/syntax/module_view.hpp"
 #include "runir/kr/policy/syntax/program_data.hpp"
-#include "runir/kr/policy/syntax/module_symbol_view.hpp"
 
 #include <algorithm>
 #include <cstddef>
+#include <fmt/base.h>
 #include <optional>
 #include <ranges>
 #include <tuple>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
-#include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/formalism/declarations.hpp>
-#include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::policy
@@ -60,7 +60,7 @@ public:
         auto result = urd::Store<urd::sequence<Feature>> {};
         for (auto module_ : modules())
             for (auto feature : module_.template features<FeatureTag>())
-                if (std::ranges::find(result, feature) == result.end())
+                if (std::ranges::none_of(result, [&](const auto& kept) { return kept.index() == feature.index(); }))
                     result.push_back(feature);
         return result;
     }

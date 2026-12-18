@@ -22,7 +22,9 @@ struct data<runir::kr::measures::inputs::Input>
 
     data() = default;
 
-    data(runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> feature_, bool is_static_) : index(), feature(std::move(feature_)), is_static(is_static_) {}
+    data(runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> feature_, bool is_static_) : index(), feature(feature_), is_static(is_static_)
+    {
+    }
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

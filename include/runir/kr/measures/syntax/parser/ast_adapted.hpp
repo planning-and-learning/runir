@@ -8,7 +8,7 @@
 
 #include <boost/fusion/include/adapt_struct.hpp>
 
-BOOST_FUSION_ADAPT_TPL_STRUCT((Tag), (runir::kr::measures::ast::Measure)(Tag), operand)
+BOOST_FUSION_ADAPT_TPL_STRUCT((Tag), (runir::kr::measures::ast::Measure) (Tag), operand)
 BOOST_FUSION_ADAPT_STRUCT(runir::kr::measures::ast::Min, column, operand)
 
 #endif

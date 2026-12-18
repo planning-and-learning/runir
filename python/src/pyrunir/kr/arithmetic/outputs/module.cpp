@@ -6,9 +6,9 @@
 #include "pyrunir/module.hpp"
 
 #include <boost/mp11/algorithm.hpp>
-#include <runir/kr/features/syntax/formatter.hpp>
 #include <runir/kr/arithmetic/outputs/syntax/feature_view.hpp>
 #include <runir/kr/arithmetic/syntax/repository.hpp>
+#include <runir/kr/features/syntax/formatter.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
 #include <urd/python/bindings.hpp>
 #include <yggdrasil/python/bindings.hpp>

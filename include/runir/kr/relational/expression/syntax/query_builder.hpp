@@ -4,9 +4,9 @@
 #ifndef RUNIR_KR_RELATIONAL_EXPRESSION_SYNTAX_QUERY_BUILDER_HPP_
 #define RUNIR_KR_RELATIONAL_EXPRESSION_SYNTAX_QUERY_BUILDER_HPP_
 
-#include "runir/kr/relational/inputs/syntax/input_builder.hpp"
 #include "runir/kr/relational/expression/syntax/query_data.hpp"
 #include "runir/kr/relational/expression/syntax/query_view.hpp"
+#include "runir/kr/relational/inputs/syntax/input_builder.hpp"
 
 #include <optional>
 #include <tyr/formalism/declarations.hpp>
@@ -37,7 +37,8 @@ template<typename C>
 struct builder<runir::kr::relational::expression::Query<void>, C>
 {
     urd::key<runir::kr::relational::expression::Query<>> index;
-    urd::child_variant<boost::mp11::mp_transform<::runir::kr::relational::expression::Query, ::runir::kr::relational::expression::QueryConstructorTags>, C> variant;
+    urd::child_variant<boost::mp11::mp_transform<::runir::kr::relational::expression::Query, ::runir::kr::relational::expression::QueryConstructorTags>, C>
+        variant;
     bool is_static {};
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"variant", &builder::variant>, urd::field<"is_static", &builder::is_static>> {}; }

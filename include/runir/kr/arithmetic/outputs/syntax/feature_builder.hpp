@@ -6,8 +6,8 @@
 
 #include "runir/kr/arithmetic/outputs/syntax/feature_data.hpp"
 #include "runir/kr/arithmetic/outputs/syntax/feature_view.hpp"
-#include "runir/kr/arithmetic/syntax/constant_builder.hpp"
 #include "runir/kr/arithmetic/syntax/binary_operator_builder.hpp"
+#include "runir/kr/arithmetic/syntax/constant_builder.hpp"
 
 #include <urd/elements/children.hpp>
 

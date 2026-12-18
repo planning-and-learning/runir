@@ -24,8 +24,10 @@ ConstructorView<Category> build_expression(const runir::kr::features::ast::Relat
 /// The feature over a DL constructor, named `symbol` (empty: anonymous): where the constructor is only an input, the
 /// feature it is bound to.
 template<ConceptOrRoleTag Category>
-runir::kr::features::FeatureView<runir::kr::features::RelationTag>
-intern_feature(ConstructorView<Category> constructor, std::string_view symbol, runir::kr::features::Repository& repository, runir::kr::features::LanguageBuilders& builders);
+runir::kr::features::FeatureView<runir::kr::features::RelationTag> intern_feature(ConstructorView<Category> constructor,
+                                                                                  std::string_view symbol,
+                                                                                  runir::kr::features::Repository& repository,
+                                                                                  runir::kr::features::LanguageBuilders& builders);
 
 }  // namespace runir::kr::description_logic::outputs
 

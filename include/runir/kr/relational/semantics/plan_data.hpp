@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <fmt/base.h>
 #include <span>
 #include <stdexcept>
 #include <tuple>
@@ -20,7 +21,6 @@
 #include <urd/store.hpp>
 #include <utility>
 #include <vector>
-#include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::relational

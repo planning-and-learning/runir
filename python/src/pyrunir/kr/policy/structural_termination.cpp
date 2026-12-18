@@ -9,7 +9,6 @@
 #include <nanobind/stl/shared_ptr.h>
 #include <nanobind/stl/variant.h>
 #include <nanobind/stl/vector.h>
-#include <runir/kr/policy/syntax/formatter.hpp>
 #include <runir/kr/policy/analysis/incomplete_structural_termination.hpp>
 #include <runir/kr/policy/analysis/structural_termination.hpp>
 #include <runir/kr/policy/syntax/formatter.hpp>

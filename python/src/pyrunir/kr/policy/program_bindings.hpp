@@ -19,11 +19,11 @@
 #include <runir/kr/policy/syntax/module_symbol_data.hpp>
 #include <runir/kr/policy/syntax/module_symbol_view.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
+#include <runir/kr/policy/syntax/rule_variant_data.hpp>
+#include <runir/kr/policy/syntax/rule_variant_view.hpp>
 #include <tyr/formalism/planning/planning_domain.hpp>
 #include <tyr/planning/tasks/ground/task.hpp>
 #include <tyr/planning/tasks/lifted/task.hpp>
-#include <runir/kr/policy/syntax/rule_variant_data.hpp>
-#include <runir/kr/policy/syntax/rule_variant_view.hpp>
 #include <urd/python/bindings.hpp>
 #include <yggdrasil/python/bindings.hpp>
 

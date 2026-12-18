@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_FEATURES_SYNTAX_REGISTERS_HPP_
 #define RUNIR_KR_FEATURES_SYNTAX_REGISTERS_HPP_
 
-#include "runir/kr/features/languages_syntax.hpp"
 #include "runir/kr/features/languages.hpp"
+#include "runir/kr/features/languages_syntax.hpp"
 #include "runir/kr/features/syntax/feature_view.hpp"
 
 #include <boost/mp11.hpp>
@@ -42,9 +42,7 @@ bool reads_register(urd::index_view<ConcreteFeature<FeatureCategory>, C> feature
         feature.reference());
 }
 
-
 }  // namespace runir::kr::indexicals::outputs
-
 
 namespace runir::kr::features
 {

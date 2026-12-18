@@ -4,18 +4,18 @@
 #ifndef RUNIR_KR_ARITHMETIC_SYNTAX_REPOSITORY_HPP_
 #define RUNIR_KR_ARITHMETIC_SYNTAX_REPOSITORY_HPP_
 
+#include "runir/kr/arithmetic/declarations.hpp"
 #include "runir/kr/arithmetic/outputs/declarations.hpp"
 #include "runir/kr/arithmetic/outputs/syntax/feature_builder.hpp"
 #include "runir/kr/arithmetic/outputs/syntax/feature_data.hpp"
 #include "runir/kr/arithmetic/outputs/syntax/feature_view.hpp"
-#include "runir/kr/features/declarations.hpp"
-#include "runir/kr/arithmetic/declarations.hpp"
-#include "runir/kr/arithmetic/syntax/constant_builder.hpp"
 #include "runir/kr/arithmetic/syntax/binary_operator_builder.hpp"
-#include "runir/kr/arithmetic/syntax/constant_data.hpp"
 #include "runir/kr/arithmetic/syntax/binary_operator_data.hpp"
-#include "runir/kr/arithmetic/syntax/constant_view.hpp"
 #include "runir/kr/arithmetic/syntax/binary_operator_view.hpp"
+#include "runir/kr/arithmetic/syntax/constant_builder.hpp"
+#include "runir/kr/arithmetic/syntax/constant_data.hpp"
+#include "runir/kr/arithmetic/syntax/constant_view.hpp"
+#include "runir/kr/features/declarations.hpp"
 
 #include <boost/mp11.hpp>
 #include <cstddef>
@@ -31,8 +31,7 @@ namespace runir::kr::arithmetic
 
 /// The terms and arithmetic atoms. Numbered by ygg::next_layer(), the process-wide counter, so that no two
 /// contexts share a number.
-class Repository final :
-    public ygg::formalism::SymbolContext<Repository, RepositoryTypes>
+class Repository final : public ygg::formalism::SymbolContext<Repository, RepositoryTypes>
 {
     using Base = ygg::formalism::SymbolContext<Repository, RepositoryTypes>;
 

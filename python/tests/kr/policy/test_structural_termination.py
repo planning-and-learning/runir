@@ -18,7 +18,8 @@ SEPARATED_BOOLEAN_RULES_MODULE = read_fixture("kr/policy/description_logic/separ
 PROJECTED_COMPONENTS_MODULE = read_fixture("kr/policy/description_logic/projected_components.module")
 
 
-def _repository(planning_domain: PlanningDomain) -> policy.Repository:    return policy.Repository(planning_domain)
+def _repository(planning_domain: PlanningDomain) -> policy.Repository:
+    return policy.Repository(planning_domain)
 
 
 @pytest.mark.parametrize("vertex_property", [False, True])
@@ -210,7 +211,9 @@ def test_policy_structural_termination_is_terminating(gripper_planning_domain: P
     ]
 
 
-def test_policy_structural_termination_counterexample_spans_memory_states(gripper_planning_domain: PlanningDomain) -> None:
+def test_policy_structural_termination_counterexample_spans_memory_states(
+    gripper_planning_domain: PlanningDomain,
+) -> None:
     repository = _repository(gripper_planning_domain)
     module = policy.parse_module(NON_TERMINATING_MODULE, gripper_planning_domain, repository)
 
@@ -309,7 +312,9 @@ def test_policy_structural_termination_lifts_projected_components(
     assert {counterexample.edge_value(edge).index() for edge in cycle} < surviving_rule_ids
 
 
-def test_policy_incomplete_structural_termination_uses_memory_components(gripper_planning_domain: PlanningDomain) -> None:
+def test_policy_incomplete_structural_termination_uses_memory_components(
+    gripper_planning_domain: PlanningDomain,
+) -> None:
     repository = _repository(gripper_planning_domain)
     module = policy.parse_module(SEPARATED_BOOLEAN_RULES_MODULE, gripper_planning_domain, repository)
 

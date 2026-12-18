@@ -66,9 +66,7 @@ def query(repo: db.Repository, data: QueryRecord) -> db.Query:
     return repo.insert(db.QueryData(concrete.index()))[0]
 
 
-def inputs_of(
-    repo: db.Repository, relations: Sequence[Readable], slots: Iterable[int] | None = None
-) -> list[db.Query]:
+def inputs_of(repo: db.Repository, relations: Sequence[Readable], slots: Iterable[int] | None = None) -> list[db.Query]:
     slots = range(len(relations)) if slots is None else slots
     return [query(repo, db.QueryInputData(slot, value.columns())) for slot, value in zip(slots, relations, strict=True)]
 

@@ -4,8 +4,8 @@
 #include "module.hpp"
 
 #include "bindings.hpp"
-#include "pyrunir/module.hpp"
 #include "outputs/module.hpp"
+#include "pyrunir/module.hpp"
 #include "semantics/module.hpp"
 
 namespace runir::kr::description_logic

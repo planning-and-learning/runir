@@ -8,8 +8,9 @@
 #include "kr/policy/module_fixtures.hpp"
 #include "planning_fixtures.hpp"
 #include "record_copy.hpp"
-#include "state_builders.hpp"
+#include "runir/kr/policy/semantics/successor_expander_detail.hpp"
 #include "runir/kr/policy/semantics/successor_expander_impl.hpp"
+#include "state_builders.hpp"
 #include "tyr/formalism/planning/environment_actions.hpp"
 
 #include <algorithm>
@@ -18,19 +19,17 @@
 #include <filesystem>
 #include <fmt/format.h>
 #include <gtest/gtest.h>
-#include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/features/semantics/value_repository.hpp>
-#include <runir/kr/policy/semantics/execution_repository.hpp>
-#include "runir/kr/policy/semantics/successor_expander_detail.hpp"
-#include "runir/kr/policy/semantics/successor_expander_impl.hpp"
-#include <runir/kr/policy/syntax/parser.hpp>
 #include <runir/kr/policy/semantics/execution_data.hpp>
+#include <runir/kr/policy/semantics/execution_repository.hpp>
 #include <runir/kr/policy/semantics/execution_storage.hpp>
-#include <runir/kr/policy/syntax/formatter.hpp>
 #include <runir/kr/policy/semantics/program_executor.hpp>
-#include <runir/kr/policy/syntax/repository.hpp>
 #include <runir/kr/policy/semantics/rule_evaluator_concepts.hpp>
+#include <runir/kr/policy/syntax/formatter.hpp>
+#include <runir/kr/policy/syntax/parser.hpp>
+#include <runir/kr/policy/syntax/repository.hpp>
+#include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/task_context.hpp>
 #include <set>
 #include <stdexcept>
@@ -83,7 +82,9 @@ auto create_feature(kr::policy::Repository& repository, urd::index<kr::descripti
     return features.insert(feature_data).first;
 }
 
-inline auto create_concept_feature(kr::policy::Repository& repository, urd::index<kr::description_logic::Constructor<kr::description_logic::ConceptTag>> expression, const std::string& name)
+inline auto create_concept_feature(kr::policy::Repository& repository,
+                                   urd::index<kr::description_logic::Constructor<kr::description_logic::ConceptTag>> expression,
+                                   const std::string& name)
 { return create_feature<kr::features::RelationTag>(repository, expression, name); }
 
 template<tyr::TaskKind Kind>
@@ -109,8 +110,8 @@ void expect_unknown_action_rejected_during_preparation()
   (:features (:relation (:symbol Moves) (:expression (q_input (from to) (q_atomic_state "edge")))))
   (:rules))
 )",
-                                                      task_context->search_context->task->domain().domain(),
-                                                      repository);
+                                                 task_context->search_context->task->domain().domain(),
+                                                 repository);
     // Programmatic rules can bypass the parser's schema lookup. Even an
     // unreachable rule must have its action resolved when preparing the program.
     auto action_data = urd::data<kr::policy::Rule<Tag>> {};

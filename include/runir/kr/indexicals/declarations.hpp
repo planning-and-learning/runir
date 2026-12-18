@@ -48,10 +48,8 @@ struct ArgumentSyntaxTag
 };
 
 /// The registers and call arguments of every category: the kinds of its repository.
-using SyntaxTypes = boost::mp11::mp_list<Register,
-                                             Argument<runir::kr::features::RelationTag>,
-                                             Argument<runir::kr::features::BooleanTag>,
-                                             Argument<runir::kr::features::NumericalTag>>;
+using SyntaxTypes = boost::mp11::
+    mp_list<Register, Argument<runir::kr::features::RelationTag>, Argument<runir::kr::features::BooleanTag>, Argument<runir::kr::features::NumericalTag>>;
 
 /// What an indexical feature of Category refers to: a register (relations) or a call argument.
 template<runir::kr::features::FeatureTag Category>

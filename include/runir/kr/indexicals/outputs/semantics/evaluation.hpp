@@ -4,33 +4,33 @@
 #ifndef RUNIR_KR_INDEXICALS_OUTPUTS_SEMANTICS_EVALUATION_HPP_
 #define RUNIR_KR_INDEXICALS_OUTPUTS_SEMANTICS_EVALUATION_HPP_
 
-#include "runir/kr/features/semantics/value_builder.hpp"
-#include "runir/kr/features/semantics/value_repository.hpp"
+#include "runir/kr/features/declarations.hpp"
+#include "runir/kr/features/semantics/changes.hpp"
 #include "runir/kr/features/semantics/relations.hpp"
 #include "runir/kr/features/semantics/units.hpp"
+#include "runir/kr/features/semantics/value_builder.hpp"
+#include "runir/kr/features/semantics/value_repository.hpp"
+#include "runir/kr/features/semantics/values.hpp"
+#include "runir/kr/indexicals/outputs/syntax/feature_view.hpp"
 #include "runir/kr/indexicals/syntax/repository.hpp"
 #include "runir/kr/relational/semantics/incremental/delta.hpp"
 #include "runir/kr/relational/semantics/operations.hpp"
-#include "runir/kr/features/declarations.hpp"
-#include "runir/kr/features/semantics/changes.hpp"
-#include "runir/kr/features/semantics/values.hpp"
-#include "runir/kr/indexicals/outputs/syntax/feature_view.hpp"
 
+#include <boost/mp11.hpp>
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
-#include <tuple>
-#include <boost/mp11.hpp>
-#include <urd/repr/maps/flat_map.hpp>
-#include <urd/repr/maps/unordered_flat_map.hpp>
-#include <urd/store.hpp>
 #include <optional>
 #include <ranges>
 #include <span>
 #include <stdexcept>
+#include <tuple>
 #include <tyr/planning/states/state_view_concepts.hpp>
 #include <urd/elements/view.hpp>
+#include <urd/repr/maps/flat_map.hpp>
+#include <urd/repr/maps/unordered_flat_map.hpp>
+#include <urd/store.hpp>
 #include <variant>
 
 namespace runir::kr::indexicals::outputs
@@ -78,21 +78,26 @@ void initialize(Unit<Category>& unit, Context<Kind>& language_context)
             const auto column = static_cast<std::size_t>(ygg::uint_t(reference.identifier().value));
             if constexpr (std::same_as<Reference, Register>)
             {
-                const auto arity = static_cast<std::size_t>(reference.arity());
-                auto& relation = unit.draw(language_context.first->scratch(), runir::kr::features::relation_columns(arity));
-                urd::visit_view(context.registers(),
-                                [&](const auto& row)
-                                {
-                                    const auto count = static_cast<std::size_t>(std::ranges::size(row.values()));
-                                    if (column + arity >= count)
-                                        detail::throw_unbound_register(column, count);
-                                    if (!runir::kr::features::register_bound(row, column))
-                                        return;
-                                    auto tuple = urd::Store<urd::sequence<ygg::Value>>();
-                                    for (std::size_t i = 0; i < arity; ++i)
-                                        tuple.push_back(row.value(column + 1 + i));
-                                    relation.insert(tuple);
-                                });
+                // Only a relation has registers (ReferenceTypesOf): checked on its own, so that the other units' bodies,
+                // which have no draw, are discarded.
+                if constexpr (std::same_as<Category, runir::kr::features::RelationTag>)
+                {
+                    const auto arity = static_cast<std::size_t>(reference.arity());
+                    auto& relation = unit.draw(language_context.first->scratch(), runir::kr::features::relation_columns(arity));
+                    urd::visit_view(context.registers(),
+                                    [&](const auto& row)
+                                    {
+                                        const auto count = static_cast<std::size_t>(std::ranges::size(row.values()));
+                                        if (column + arity >= count)
+                                            detail::throw_unbound_register(column, count);
+                                        if (!runir::kr::features::register_bound(row, column))
+                                            return;
+                                        auto tuple = urd::Store<urd::sequence<ygg::Value>>();
+                                        for (std::size_t i = 0; i < arity; ++i)
+                                            tuple.push_back(row.value(column + 1 + i));
+                                        relation.insert(tuple);
+                                    });
+                }
             }
             else
             {
@@ -121,11 +126,47 @@ void initialize(Unit<Category>& unit, Context<Kind>& language_context)
 
 /// Compiled once per task kind and category in src/kr/indexicals/outputs/semantics/evaluation_instantiations.cpp (brokkr's
 /// template rules): the hub (features::read) reaches them through declarations only.
-extern template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::RelationTag, runir::kr::indexicals::outputs::Units, runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>, runir::kr::features::UnitContext<runir::kr::indexicals::outputs::Units, tyr::GroundTag>&);
-extern template runir::kr::features::Read<runir::kr::features::BooleanTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::indexicals::outputs::Units, runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>(runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>, runir::kr::features::UnitContext<runir::kr::indexicals::outputs::Units, tyr::GroundTag>&);
-extern template runir::kr::features::Read<runir::kr::features::NumericalTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::NumericalTag, runir::kr::indexicals::outputs::Units, runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>>(runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>, runir::kr::features::UnitContext<runir::kr::indexicals::outputs::Units, tyr::GroundTag>&);
-extern template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::RelationTag, runir::kr::indexicals::outputs::Units, runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>, runir::kr::features::UnitContext<runir::kr::indexicals::outputs::Units, tyr::LiftedTag>&);
-extern template runir::kr::features::Read<runir::kr::features::BooleanTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::indexicals::outputs::Units, runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>(runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>, runir::kr::features::UnitContext<runir::kr::indexicals::outputs::Units, tyr::LiftedTag>&);
-extern template runir::kr::features::Read<runir::kr::features::NumericalTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::NumericalTag, runir::kr::indexicals::outputs::Units, runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>>(runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>, runir::kr::features::UnitContext<runir::kr::indexicals::outputs::Units, tyr::LiftedTag>&);
+extern template runir::kr::features::Read<runir::kr::features::RelationTag>
+runir::kr::features::read_feature<tyr::GroundTag,
+                                  runir::kr::features::RelationTag,
+                                  runir::kr::indexicals::outputs::Units,
+                                  runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(
+    runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>,
+    runir::kr::features::UnitContext<runir::kr::indexicals::outputs::Units, tyr::GroundTag>&);
+extern template runir::kr::features::Read<runir::kr::features::BooleanTag>
+runir::kr::features::read_feature<tyr::GroundTag,
+                                  runir::kr::features::BooleanTag,
+                                  runir::kr::indexicals::outputs::Units,
+                                  runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>(
+    runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>,
+    runir::kr::features::UnitContext<runir::kr::indexicals::outputs::Units, tyr::GroundTag>&);
+extern template runir::kr::features::Read<runir::kr::features::NumericalTag>
+runir::kr::features::read_feature<tyr::GroundTag,
+                                  runir::kr::features::NumericalTag,
+                                  runir::kr::indexicals::outputs::Units,
+                                  runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>>(
+    runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>,
+    runir::kr::features::UnitContext<runir::kr::indexicals::outputs::Units, tyr::GroundTag>&);
+extern template runir::kr::features::Read<runir::kr::features::RelationTag>
+runir::kr::features::read_feature<tyr::LiftedTag,
+                                  runir::kr::features::RelationTag,
+                                  runir::kr::indexicals::outputs::Units,
+                                  runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(
+    runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>,
+    runir::kr::features::UnitContext<runir::kr::indexicals::outputs::Units, tyr::LiftedTag>&);
+extern template runir::kr::features::Read<runir::kr::features::BooleanTag>
+runir::kr::features::read_feature<tyr::LiftedTag,
+                                  runir::kr::features::BooleanTag,
+                                  runir::kr::indexicals::outputs::Units,
+                                  runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>(
+    runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>,
+    runir::kr::features::UnitContext<runir::kr::indexicals::outputs::Units, tyr::LiftedTag>&);
+extern template runir::kr::features::Read<runir::kr::features::NumericalTag>
+runir::kr::features::read_feature<tyr::LiftedTag,
+                                  runir::kr::features::NumericalTag,
+                                  runir::kr::indexicals::outputs::Units,
+                                  runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>>(
+    runir::kr::indexicals::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>,
+    runir::kr::features::UnitContext<runir::kr::indexicals::outputs::Units, tyr::LiftedTag>&);
 
 #endif

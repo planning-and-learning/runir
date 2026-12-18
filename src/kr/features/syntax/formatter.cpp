@@ -18,25 +18,22 @@
 namespace features = runir::kr::features;
 
 template<features::FeatureTag Category>
-fmt::format_context::iterator
-fmt::formatter<features::FeatureView<Category>>::format(const features::FeatureView<Category>& value,
-                                                                                           fmt::format_context& context) const
+fmt::format_context::iterator fmt::formatter<features::FeatureView<Category>>::format(const features::FeatureView<Category>& value,
+                                                                                      fmt::format_context& context) const
 {
     auto out = fmt::format_to(context.out(), "(:{}", Category::keyword);
     {
         const auto deeper = urd::scoped_indent();
         out = fmt::format_to(out, "{}(:symbol {})", urd::new_line(), value.symbol());
-        out = std::visit(
-            [&]<typename Concrete>(Concrete concrete)
-            { return fmt::format_to(out, "{}(:{} {})", urd::new_line(), features::LanguageOf<typename Concrete::value_type>::section, concrete); },
-            value.variant());
+        out = std::visit([&]<typename Concrete>(Concrete concrete)
+                         { return fmt::format_to(out, "{}(:{} {})", urd::new_line(), features::LanguageOf<typename Concrete::value_type>::section, concrete); },
+                         value.variant());
     }
     return fmt::format_to(out, "{})", urd::new_line());
 }
 
 template<features::FeatureTag Category>
-fmt::format_context::iterator
-fmt::formatter<std::pair<features::FeatureView<Category>, features::ExpressionFormatting>>::format(
+fmt::format_context::iterator fmt::formatter<std::pair<features::FeatureView<Category>, features::ExpressionFormatting>>::format(
     const std::pair<features::FeatureView<Category>, features::ExpressionFormatting>& value,
     fmt::format_context& context) const
 {

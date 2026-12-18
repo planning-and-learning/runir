@@ -4,10 +4,9 @@
 #ifndef PYRUNIR_KR_RELATIONAL_OUTPUTS_OPTIMIZATION_BINDINGS_HPP_
 #define PYRUNIR_KR_RELATIONAL_OUTPUTS_OPTIMIZATION_BINDINGS_HPP_
 
-#include <runir/kr/features/semantics/evaluation.hpp>
-
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/vector.h>
+#include <runir/kr/features/semantics/evaluation.hpp>
 #include <runir/kr/relational/outputs/optimization/optimization.hpp>
 #include <urd/python/sequences/sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -33,7 +32,8 @@ void bind_optimize(nanobind::module_& m)
          nb::keep_alive<0, 2>())
         .def(
             "optimize",
-            [](const View& view, Repository& repository, const Statistics& statistics) { return runir::kr::relational::outputs::optimize(view, repository, statistics); },
+            [](const View& view, Repository& repository, const Statistics& statistics)
+            { return runir::kr::relational::outputs::optimize(view, repository, statistics); },
             nb::arg("view"),
             nb::arg("repository"),
             nb::arg("statistics"),

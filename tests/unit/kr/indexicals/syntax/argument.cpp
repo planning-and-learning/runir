@@ -49,7 +49,9 @@ TEST(RunirKrIndexicalsArgument, ExposesNameAndIdentifier)
 {
     auto planning_repository = std::make_shared<tyr::formalism::Repository>();
     auto repository = std::make_shared<kr::policy::Repository>(planning_repository);
-    auto data = urd::data<kr::indexicals::Argument<runir::kr::features::RelationTag>>(std::string("source"), 1, kr::features::ArgumentIdentifier<runir::kr::features::RelationTag>(3));
+    auto data = urd::data<kr::indexicals::Argument<runir::kr::features::RelationTag>>(std::string("source"),
+                                                                                      1,
+                                                                                      kr::features::ArgumentIdentifier<runir::kr::features::RelationTag>(3));
     const auto argument = repository->insert(data).first;
 
     EXPECT_EQ(argument.name(), "source");

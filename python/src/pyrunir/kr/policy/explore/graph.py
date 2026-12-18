@@ -14,11 +14,11 @@ from pytyr.planning import lifted
 
 from pyrunir.kr import LiftedTaskContext
 from pyrunir.kr.indexicals import Register
-from pyrunir.kr.policy import ProofStatus
 from pyrunir.kr.policy import (
     LiftedProgramProofGraph,
     LiftedProgramProofResults,
     ModuleState,
+    ProofStatus,
     RuleChoose,
     RuleVariant,
 )
@@ -131,17 +131,25 @@ def deltas(before: Mapping[str, Value], after: Mapping[str, Value]) -> dict[str,
 
 
 def register_name(task_context: LiftedTaskContext, module_state: ModuleState, register: Register) -> str | None:
-    """Return the name of the tuple a register holds: an object's name, `(a b)` for several, `()` for the empty tuple,
-    or None while it is unbound. Its identifier is the column of its bound flag in the row of registers, its objects
-    the columns after."""
+    """Return the name of the tuple a register holds.
+
+    That is an object's name, `(a b)` for several, `()` for the empty tuple, or None while it is unbound. Its
+    identifier is the column of its bound flag in the row of registers, its objects the columns after.
+    """
     registers = module_state.registers()
     column = register.identifier().value
     if not registers.get(column):
         return None
-    objects = [task_context.object(registers.get(column + 1 + i)) for i in range(register.arity())]
-    if len(objects) == 1:
-        return str(objects[0].name())
-    return "(" + " ".join(str(o.name()) for o in objects) + ")"
+    names: list[str] = []
+    for i in range(register.arity()):
+        index = registers.get(column + 1 + i)
+        if not isinstance(index, int):
+            msg = f"register object column {column + 1 + i} holds {index!r}, not an object index"
+            raise TypeError(msg)
+        names.append(str(task_context.object(index).name()))
+    if len(names) == 1:
+        return names[0]
+    return "(" + " ".join(names) + ")"
 
 
 def register_value(task_context: LiftedTaskContext, module_state: ModuleState, rule: RuleVariant) -> str | None:

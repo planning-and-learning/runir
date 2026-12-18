@@ -5,14 +5,13 @@
 #define RUNIR_KR_RELATIONAL_SYNTAX_REPOSITORY_HPP_
 
 #include "runir/kr/relational/syntax/query_view.hpp"
-#include "yggdrasil/formalism/declarations.hpp"
-#include "yggdrasil/formalism/symbol_context.hpp"
-#include "yggdrasil/formalism/layer.hpp"
 #include "yggdrasil/formalism/builder.hpp"
+#include "yggdrasil/formalism/declarations.hpp"
 #include "yggdrasil/formalism/interning.hpp"
+#include "yggdrasil/formalism/layer.hpp"
+#include "yggdrasil/formalism/symbol_context.hpp"
 
 #include <boost/mp11.hpp>
-
 #include <cassert>
 #include <limits>
 #include <memory>
@@ -34,6 +33,7 @@ class Repository final : public ::ygg::formalism::SymbolContext<Repository, Repo
 
 public:
     Repository() : Base(), m_index(ygg::next_layer()) { this->clear(); }
+
     ~Repository() = default;
 
     /// An index as its view here (urd's resolves contract): what compositions of indices are read through (urd::resolve).

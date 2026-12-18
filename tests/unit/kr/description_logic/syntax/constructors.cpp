@@ -1,12 +1,13 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
+#include "runir/kr/features/syntax/repository.hpp"
+
 #include <array>
 #include <boost/mp11.hpp>
 #include <concepts>
 #include <gtest/gtest.h>
 #include <runir/kr/description_logic/syntax/repository.hpp>
-#include "runir/kr/features/syntax/repository.hpp"
 #include <tyr/formalism/repository.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/core/config.hpp>
@@ -70,8 +71,8 @@ consteval bool family_records_and_views()
 static_assert(family_records_and_views<SemanticFamily, kr::description_logic::Repository>());
 
 // The repository names its views of the records.
-static_assert(
-    std::same_as<kr::description_logic::ConceptView<kr::description_logic::TopTag>, urd::index_view<kr::description_logic::Concept<SemanticFamily, kr::description_logic::TopTag>, kr::description_logic::Repository>>);
+static_assert(std::same_as<kr::description_logic::ConceptView<kr::description_logic::TopTag>,
+                           urd::index_view<kr::description_logic::Concept<SemanticFamily, kr::description_logic::TopTag>, kr::description_logic::Repository>>);
 
 }  // namespace
 
@@ -88,12 +89,14 @@ TEST(RunirKrDescriptionLogicConcept, RoutesUnaryBinaryAndNumberRestrictionData)
     const auto unary = repository->insert(unary_data).first;
     EXPECT_EQ((*repository)[unary.index()]->operand, urd::index<Concept>(3));
 
-    auto binary_data = urd::data<kr::description_logic::Concept<SemanticFamily, kr::description_logic::ValueRestrictionTag>>(urd::index<Role>(1), urd::index<Concept>(2));
+    auto binary_data =
+        urd::data<kr::description_logic::Concept<SemanticFamily, kr::description_logic::ValueRestrictionTag>>(urd::index<Role>(1), urd::index<Concept>(2));
     const auto binary = repository->insert(binary_data).first;
     EXPECT_EQ((*repository)[binary.index()]->role, urd::index<Role>(1));
     EXPECT_EQ((*repository)[binary.index()]->qualifier, urd::index<Concept>(2));
 
-    auto restriction_data = urd::data<kr::description_logic::Concept<SemanticFamily, kr::description_logic::AtLeastNumberRestrictionTag>>(5, urd::index<Role>(4));
+    auto restriction_data =
+        urd::data<kr::description_logic::Concept<SemanticFamily, kr::description_logic::AtLeastNumberRestrictionTag>>(5, urd::index<Role>(4));
     const auto restriction = repository->insert(restriction_data).first;
     EXPECT_EQ(restriction.n(), 5);
     EXPECT_EQ((*repository)[restriction.index()]->role, urd::index<Role>(4));
@@ -111,7 +114,8 @@ TEST(RunirKrDescriptionLogicRole, RoutesUnaryAndMixedBinaryData)
     const auto unary = repository->insert(unary_data).first;
     EXPECT_EQ((*repository)[unary.index()]->operand, urd::index<Role>(3));
 
-    auto binary_data = urd::data<kr::description_logic::Role<SemanticFamily, kr::description_logic::RestrictionTag>>(urd::index<Role>(1), urd::index<Concept>(2));
+    auto binary_data =
+        urd::data<kr::description_logic::Role<SemanticFamily, kr::description_logic::RestrictionTag>>(urd::index<Role>(1), urd::index<Concept>(2));
     const auto binary = repository->insert(binary_data).first;
     EXPECT_EQ((*repository)[binary.index()]->role, urd::index<Role>(1));
     EXPECT_EQ((*repository)[binary.index()]->qualifier, urd::index<Concept>(2));

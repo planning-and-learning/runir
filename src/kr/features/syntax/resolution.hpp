@@ -6,20 +6,23 @@
 
 #include "runir/kr/errors.hpp"
 #include "runir/kr/features/syntax/ast/ast_fwd.hpp"
-#include <yggdrasil/diagnostics/x3.hpp>
 
 #include <tyr/formalism/planning/declarations.hpp>
 #include <tyr/formalism/repository.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
+#include <yggdrasil/diagnostics/x3.hpp>
 
 namespace runir::kr::features
 {
 
 /// A predicate by name: make(kind, predicate) for the first static, fluent or derived predicate of that name.
 template<typename Make>
-auto resolve_predicate(tyr::formalism::DomainView domain, const runir::kr::features::ast::Identifier& name, const ygg::diagnostics::DiagnosticContext& diagnostics, Make make)
+auto resolve_predicate(tyr::formalism::DomainView domain,
+                       const runir::kr::features::ast::Identifier& name,
+                       const ygg::diagnostics::DiagnosticContext& diagnostics,
+                       Make make)
 {
     for (auto predicate : domain.template predicates<tyr::formalism::StaticTag>())
         if (predicate.name() == name.text)
@@ -33,7 +36,8 @@ auto resolve_predicate(tyr::formalism::DomainView domain, const runir::kr::featu
     diagnostics.throw_at(name, UndefinedSymbolError("predicate", name.text));
 }
 
-inline tyr::formalism::ObjectView require_object(tyr::formalism::DomainView domain, const runir::kr::features::ast::Identifier& name, const ygg::diagnostics::DiagnosticContext& diagnostics)
+inline tyr::formalism::ObjectView
+require_object(tyr::formalism::DomainView domain, const runir::kr::features::ast::Identifier& name, const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
     for (auto object : domain.constants())
         if (object.name() == name.text)

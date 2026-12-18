@@ -15,6 +15,8 @@
 #include <boost/mp11.hpp>
 #include <yggdrasil/formalism/keyed_instantiations.hpp>
 
+// The number of types the entry points below cover, as the macro takes it.
+// NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
 static_assert(boost::mp11::mp_size<runir::kr::atoms::Builder::Types>::value == 7,
               "runir/kr/atoms/syntax/repository_instantiations.hpp: the builder types changed: declare each one's entry point");
 

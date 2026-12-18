@@ -93,7 +93,8 @@ void run_bound(const CompiledProgram& program,
     for (const auto& bound : rules)
     {
         reads.assign(bound.rule.literals.size(), Version::CURRENT);
-        executor.run_bound(program, bound.rule,
+        executor.run_bound(program,
+                           bound.rule,
                            bound.plan,
                            reads,
                            bound.inputs,
@@ -427,7 +428,8 @@ bool GoalHeuristic::unreachable(const CompiledProgram& program, Executor& execut
 {
     const auto group = m_goal_keys.find(goal_key_of(key, m_goal_columns, m_key));
     return group.is_none()
-           || std::ranges::any_of(m_state_projections, [&](Projection& projection) { return weight(program, executor, projection, group, key) == Arithmetic::infinity; });
+           || std::ranges::any_of(m_state_projections,
+                                  [&](Projection& projection) { return weight(program, executor, projection, group, key) == Arithmetic::infinity; });
 }
 
 size_t GoalHeuristic::proof_cost() const noexcept
@@ -646,7 +648,8 @@ struct UnitSearch::Oracle
         for (const auto& bound : forward ? search->m_forward : search->m_reversed)
         {
             reads.assign(bound.rule.literals.size(), Version::CURRENT);
-            executor->run_bound(*program, bound.rule,
+            executor->run_bound(*program,
+                                bound.rule,
                                 bound.plan,
                                 reads,
                                 bound.inputs,
@@ -876,7 +879,8 @@ void UnitSearch::changed(CompiledProgram& program, Executor& executor)
         m_reads.assign(delta.rule.literals.size(), Version::CURRENT);
         m_reads[delta.literal] = delta.change;
         m_derived.clear();
-        executor.run(program, delta.rule,
+        executor.run(program,
+                     delta.rule,
                      delta.rule.by_source[delta.literal],
                      m_reads,
                      [&](std::span<const ygg::uint_t> edge) { m_derived.emplace_back(edge.begin(), edge.end()); });

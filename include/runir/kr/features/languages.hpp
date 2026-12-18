@@ -146,7 +146,8 @@ struct ProducesCategory
 
 /// The concrete features of FeatureTag, one per feature language that produces it: a feature's alternatives.
 template<typename FeatureTag>
-using ConcreteFeatureTypes = boost::mp11::mp_transform_q<ConcreteFeatureOf<FeatureTag>, boost::mp11::mp_filter_q<ProducesCategory<FeatureTag>, FeatureLanguages>>;
+using ConcreteFeatureTypes =
+    boost::mp11::mp_transform_q<ConcreteFeatureOf<FeatureTag>, boost::mp11::mp_filter_q<ProducesCategory<FeatureTag>, FeatureLanguages>>;
 
 /// The concrete features of a feature language, one per category it produces.
 template<typename Language>

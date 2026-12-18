@@ -10,10 +10,10 @@
 #include "runir/kr/policy/semantics/execution_view.hpp"
 #include "runir/kr/policy/semantics/program_executor_data.hpp"
 #include "runir/kr/policy/semantics/program_executor_decl.hpp"
-#include "runir/kr/policy/syntax/rule_variant_view.hpp"
 #include "runir/kr/policy/semantics/successor_expander.hpp"
 #include "runir/kr/policy/semantics/successor_expander_impl.hpp"
 #include "runir/kr/policy/semantics/unsolvability.hpp"
+#include "runir/kr/policy/syntax/rule_variant_view.hpp"
 #include "runir/kr/task_context.hpp"
 
 #include <algorithm>
@@ -379,9 +379,7 @@ void build_proof_graph(ProgramProofResults<Kind>& result,
 
 /// Materialize only a selected reached path; it is diagnostic, not a complete AND/OR proof.
 template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
-void build_witness_graph(ProgramProofResults<Kind>& result,
-                         SuccessorExpander<Kind, Mode>& expander,
-                         const std::shared_ptr<SearchPath<Kind>>& witness)
+void build_witness_graph(ProgramProofResults<Kind>& result, SuccessorExpander<Kind, Mode>& expander, const std::shared_ptr<SearchPath<Kind>>& witness)
 {
     using PathPtr = std::shared_ptr<SearchPath<Kind>>;
     auto path = urd::Store<urd::sequence<PathPtr>> {};
@@ -399,7 +397,12 @@ void build_witness_graph(ProgramProofResults<Kind>& result,
         const auto index = static_cast<VertexIndex>(i);
         // Retained paths are initialized; only released pool entries lack a state.
         URD_ASSUME(entry.state.has_value());
-        vertices.emplace_back(expander.task_context()->execution_repository->insert(expander.view(*entry.state), expander.task_context()->execution_builder).first, i == 0, entry.is_goal, !entry.is_unsolvable, entry.is_unsolvable);
+        vertices.emplace_back(
+            expander.task_context()->execution_repository->insert(expander.view(*entry.state), expander.task_context()->execution_builder).first,
+            i == 0,
+            entry.is_goal,
+            !entry.is_unsolvable,
+            entry.is_unsolvable);
         if (entry.is_deadend)
             result.deadend_states.push_back(index);
         if (entry.is_open)
@@ -427,19 +430,17 @@ namespace detail
 
 /// Evaluate terminating executions in postorder. The storage policy controls state
 /// admission, memoization and graph retention; AND/OR traversal is identical in every mode.
-template<tyr::TaskKind Kind,
-         runir::kr::features::EvaluationModeTag Mode,
-         policy::UnsolvabilityConcept<Kind> Unsolvability>
+template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode, policy::UnsolvabilityConcept<Kind> Unsolvability>
 policy::ProofStatus depth_first_search(SuccessorExpander<Kind, Mode>& expander,
-                               const tyr::planning::SharedStateBuilderView<Kind>& initial_state,
-                               const StoredProgramState<Kind>& initial,
-                               const ProgramSearchOptions<Kind>& options,
-                               Unsolvability& classifier,
-                               SearchStorage<Kind>& storage,
-                               ProgramSearchStatistics& statistics,
-                               urd::Store<urd::slots<SearchPath<Kind>>>& path_pool,
-                               std::shared_ptr<SearchPath<Kind>>& first_goal,
-                               std::shared_ptr<SearchPath<Kind>>& witness)
+                                       const tyr::planning::SharedStateBuilderView<Kind>& initial_state,
+                                       const StoredProgramState<Kind>& initial,
+                                       const ProgramSearchOptions<Kind>& options,
+                                       Unsolvability& classifier,
+                                       SearchStorage<Kind>& storage,
+                                       ProgramSearchStatistics& statistics,
+                                       urd::Store<urd::slots<SearchPath<Kind>>>& path_pool,
+                                       std::shared_ptr<SearchPath<Kind>>& first_goal,
+                                       std::shared_ptr<SearchPath<Kind>>& witness)
 {
     using Step = policy::ProgramStep<Kind>;
     using PathPtr = std::shared_ptr<SearchPath<Kind>>;
@@ -476,7 +477,10 @@ policy::ProofStatus depth_first_search(SuccessorExpander<Kind, Mode>& expander,
         return std::pair(goal, !goal && classifier.is_unsolvable(*task_context, planning));
     };
     const auto retain = [&](const StoredProgramState<Kind>& state)
-    { return storage.retained([&] { return expander.task_context()->execution_repository->insert(expander.view(state), expander.task_context()->execution_builder).first; }); };
+    {
+        return storage.retained(
+            [&] { return expander.task_context()->execution_repository->insert(expander.view(state), expander.task_context()->execution_builder).first; });
+    };
     const auto record_transition =
         [&](std::optional<ProgramStateView<Kind>> source, const Step& step, std::optional<ProgramStateView<Kind>> target, std::size_t choice_width)
     {
@@ -522,7 +526,8 @@ policy::ProofStatus depth_first_search(SuccessorExpander<Kind, Mode>& expander,
             {
                 const auto interned = expander.task_context()->execution_repository->insert(state, expander.task_context()->execution_builder).first;
                 for (auto ancestor = path->parent.get(); ancestor; ancestor = ancestor->parent.get())
-                    if (expander.task_context()->execution_repository->insert(expander.view(*ancestor->state), expander.task_context()->execution_builder).first == interned)
+                    if (expander.task_context()->execution_repository->insert(expander.view(*ancestor->state), expander.task_context()->execution_builder).first
+                        == interned)
                         throw std::runtime_error("policy find_solution reached a state on its current path: the program has a cycle.");
             }
             const auto memo_state = path->retained;
@@ -588,7 +593,8 @@ policy::ProofStatus depth_first_search(SuccessorExpander<Kind, Mode>& expander,
                     {
                         if (!frame.memo_state)
                         {
-                            frame.memo_state = storage.choice_memo_state([&] { return expander.task_context()->execution_repository->insert(state, expander.task_context()->execution_builder).first; });
+                            frame.memo_state = storage.choice_memo_state(
+                                [&] { return expander.task_context()->execution_repository->insert(state, expander.task_context()->execution_builder).first; });
                             if (frame.memo_state)
                             {
                                 if (const auto cached = storage.completed(*frame.memo_state))
@@ -707,13 +713,9 @@ policy::ProofStatus depth_first_search(SuccessorExpander<Kind, Mode>& expander,
 
 /// Own the search lifetime, then construct its graph and optional execution plan.
 /// `options.start_state` replaces the initial program state; such searches return no plan.
-template<tyr::TaskKind Kind,
-         runir::kr::features::EvaluationModeTag Mode,
-         policy::UnsolvabilityConcept<Kind> Unsolvability>
-ProgramProofResults<Kind> find_solution(SuccessorExpander<Kind, Mode>& expander,
-                                        SearchStorage<Kind>& storage,
-                                        const ProgramSearchOptions<Kind>& options,
-                                        Unsolvability& classifier)
+template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode, policy::UnsolvabilityConcept<Kind> Unsolvability>
+ProgramProofResults<Kind>
+find_solution(SuccessorExpander<Kind, Mode>& expander, SearchStorage<Kind>& storage, const ProgramSearchOptions<Kind>& options, Unsolvability& classifier)
 {
     const auto& task_context = expander.task_context();
     auto& search = *task_context->search_context;
@@ -758,7 +760,10 @@ ProgramProofResults<Kind> find_solution(SuccessorExpander<Kind, Mode>& expander,
     }
     else
     {
-        const auto initial_retained = storage.num_reached ? std::optional(expander.task_context()->execution_repository->insert(expander.view(initial), expander.task_context()->execution_builder).first) : std::nullopt;
+        const auto initial_retained =
+            storage.num_reached ?
+                std::optional(expander.task_context()->execution_repository->insert(expander.view(initial), expander.task_context()->execution_builder).first) :
+                std::nullopt;
         build_proof_graph(result, storage.nodes, storage.predecessors, initial_retained);
         if (status == policy::ProofStatus::SUCCESS && first_goal)
         {
@@ -780,7 +785,8 @@ ProgramProofResults<Kind> find_solution(SuccessorExpander<Kind, Mode>& expander,
 /// One search with the features evaluated by Mode, in the rules and in the classifier: a transient
 /// expander, whatever the memorization mode (ALL interns what it retains).
 template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
-ProgramProofResults<Kind> find_solution(runir::kr::TaskContextPtr<Kind> task_context_owner, ProgramView program, const ProgramSearchOptions<Kind>& options)
+ProgramProofResults<Kind>
+find_solution(const runir::kr::TaskContextPtr<Kind>& task_context_owner, ProgramView program, const ProgramSearchOptions<Kind>& options)
 {
     auto expander = SuccessorExpander<Kind, Mode>(task_context_owner, program);
     auto storage = SearchStorage<Kind>(options);
@@ -796,7 +802,7 @@ ProgramProofResults<Kind> find_solution(runir::kr::TaskContextPtr<Kind> task_con
 }  // namespace detail
 
 template<tyr::TaskKind Kind>
-auto find_solution(runir::kr::TaskContextPtr<Kind> task_context_owner, ProgramView program, const ProgramSearchOptions<Kind>& options)
+auto find_solution(const runir::kr::TaskContextPtr<Kind>& task_context_owner, ProgramView program, const ProgramSearchOptions<Kind>& options)
     -> ProgramProofResults<Kind>
 {
     if (!options.throw_on_cycle && !runir::kr::policy::structural_termination(program).is_terminating())

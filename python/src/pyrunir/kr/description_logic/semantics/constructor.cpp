@@ -7,16 +7,15 @@
 
 #include <boost/mp11/algorithm.hpp>
 #include <nanobind/stl/variant.h>
-#include <runir/kr/relational/syntax/query.hpp>
-#include <runir/kr/relational/syntax/repository.hpp>
-#include <runir/kr/description_logic/syntax/repository.hpp>
-#include <runir/kr/description_logic/semantics/constructor_view.hpp>
-#include <runir/kr/features/semantics/value_repository.hpp>
 #include <runir/kr/description_logic/inputs/syntax/input_view.hpp>
 #include <runir/kr/description_logic/semantics/constructor_view.hpp>
-#include <runir/kr/description_logic/syntax/formatter.hpp>
 #include <runir/kr/description_logic/semantics/syntactic_complexity.hpp>
+#include <runir/kr/description_logic/syntax/formatter.hpp>
+#include <runir/kr/description_logic/syntax/repository.hpp>
+#include <runir/kr/features/semantics/value_repository.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
+#include <runir/kr/relational/syntax/query.hpp>
+#include <runir/kr/relational/syntax/repository.hpp>
 #include <urd/python/bindings.hpp>
 
 namespace runir::kr::description_logic
@@ -27,9 +26,7 @@ namespace
 /// The constructor of Category.
 template<CategoryTag Category>
 void bind_constructor(nb::module_& m)
-{
-    urd::python::bind_record<Constructor<Category>, Repository>(m);
-}
+{ urd::python::bind_record<Constructor<Category>, Repository>(m); }
 
 }  // namespace
 

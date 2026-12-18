@@ -1,9 +1,8 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "runir/kr/policy/analysis/structural_termination_analysis.hpp"
-
 #include "runir/datasets/graph_types.hpp"
+#include "runir/kr/policy/analysis/structural_termination_analysis.hpp"
 #include "structural_termination/detail.hpp"
 
 #include <algorithm>

@@ -143,21 +143,23 @@ TEST(RelationalQuery, RecordConstructorsMatchFieldsAndValidateConstantTypes)
     EXPECT_EQ(insert(urd::data<runir::kr::relational::Query<runir::kr::relational::QueryProjectTag>>(a.index(), labels, {})).index(),
               runir::tests::qb::project(repository, a, { x }).index());
     EXPECT_EQ(insert(urd::data<runir::kr::relational::Query<runir::kr::relational::QuerySelectValueTag>>(a.index(),
-                                                                                                     x,
-                                                                                                     ygg::encode_value(ygg::uint_t(7)),
-                                                                                                     ygg::type_id<ygg::uint_t>,
-                                                                                                     {}))
+                                                                                                         x,
+                                                                                                         ygg::encode_value(ygg::uint_t(7)),
+                                                                                                         ygg::type_id<ygg::uint_t>,
+                                                                                                         {}))
                   .index(),
               runir::tests::qb::select_value(repository, a, x, ygg::uint_t(7)).index());
-    const auto generic = insert(
-        urd::data<runir::kr::relational::Query<runir::kr::relational::QueryGenericJoinTag>>(std::array { a.index(), b.index() }, std::array { y, x, z }, {}, {}));
+    const auto generic = insert(urd::data<runir::kr::relational::Query<runir::kr::relational::QueryGenericJoinTag>>(std::array { a.index(), b.index() },
+                                                                                                                    std::array { y, x, z },
+                                                                                                                    {},
+                                                                                                                    {}));
     EXPECT_TRUE(std::ranges::equal(columns_of(generic) | std::views::transform(&ygg::ColumnLayout::label), std::array { x, y, z }));
 
     auto mismatched = urd::data<runir::kr::relational::Query<runir::kr::relational::QuerySelectValueTag>>(a.index(),
-                                                                                                      x,
-                                                                                                      ygg::encode_value(static_cast<std::int32_t>(7)),
-                                                                                                      ygg::type_id<std::int32_t>,
-                                                                                                      {});
+                                                                                                          x,
+                                                                                                          ygg::encode_value(static_cast<std::int32_t>(7)),
+                                                                                                          ygg::type_id<std::int32_t>,
+                                                                                                          {});
     EXPECT_EQ(mismatched.constant_type, (ygg::type_id<std::int32_t>) );
     EXPECT_THROW(static_cast<void>(repository.insert(mismatched)), std::invalid_argument);
 }

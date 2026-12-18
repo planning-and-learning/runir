@@ -8,7 +8,6 @@
 #include "runir/kr/indexicals/declarations.hpp"
 
 #include <boost/mp11.hpp>
-
 #include <string_view>
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/index.hpp>
@@ -38,7 +37,6 @@ using FeatureReferenceTypes = ReferenceTypes<Category>;
 /// The records its features refer to besides the indexicals repository's (none).
 using RecordTypes = boost::mp11::mp_list<>;
 
-
 template<OutputCategory Category>
 using ConcreteFeatureView = urd::index_view<ConcreteFeature<Category>, runir::kr::indexicals::Repository>;
 }  // namespace runir::kr::indexicals::outputs
@@ -47,9 +45,10 @@ namespace runir::kr::indexicals
 {
 /// The kinds of its repository: its syntax, then its concrete features (one per category it produces), then its other
 /// output records.
-using RepositoryTypes = boost::mp11::mp_append<SyntaxTypes,
-                                               boost::mp11::mp_transform<runir::kr::indexicals::outputs::ConcreteFeature, runir::kr::indexicals::outputs::Categories>,
-                                               runir::kr::indexicals::outputs::RecordTypes>;
+using RepositoryTypes =
+    boost::mp11::mp_append<SyntaxTypes,
+                           boost::mp11::mp_transform<runir::kr::indexicals::outputs::ConcreteFeature, runir::kr::indexicals::outputs::Categories>,
+                           runir::kr::indexicals::outputs::RecordTypes>;
 }  // namespace runir::kr::indexicals
 
 /// The repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in

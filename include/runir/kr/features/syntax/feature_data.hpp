@@ -19,7 +19,7 @@ namespace runir::kr::features
 
 /// The concrete feature a feature of FeatureTag holds: one alternative per feature language.
 template<runir::kr::features::FeatureTag FeatureTag>
-using FeatureVariant = boost::mp11::mp_apply<urd::flat_variant, boost::mp11::mp_transform<urd::index, ConcreteFeatureTypes<FeatureTag>>>;
+using FeatureVariant = urd::index_variant<ConcreteFeatureTypes<FeatureTag>>;
 
 }  // namespace runir::kr::features
 
@@ -61,8 +61,7 @@ struct data<runir::kr::features::Feature<FeatureTag>>
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
-    [[nodiscard]] urd::key<runir::kr::features::Feature<FeatureTag>> key() const noexcept
-    { return urd::key<runir::kr::features::Feature<FeatureTag>>(index); }
+    [[nodiscard]] urd::key<runir::kr::features::Feature<FeatureTag>> key() const noexcept { return urd::key<runir::kr::features::Feature<FeatureTag>>(index); }
 };
 
 }  // namespace urd

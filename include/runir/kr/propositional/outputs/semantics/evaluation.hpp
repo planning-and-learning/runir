@@ -4,17 +4,17 @@
 #ifndef RUNIR_KR_PROPOSITIONAL_OUTPUTS_SEMANTICS_EVALUATION_HPP_
 #define RUNIR_KR_PROPOSITIONAL_OUTPUTS_SEMANTICS_EVALUATION_HPP_
 
-#include "runir/kr/features/semantics/value_builder.hpp"
-#include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/features/declarations.hpp"
-#include "runir/kr/propositional/inputs/semantics/bind.hpp"
 #include "runir/kr/features/semantics/changes.hpp"
 #include "runir/kr/features/semantics/units.hpp"
-#include "runir/kr/propositional/syntax/repository.hpp"
+#include "runir/kr/features/semantics/value_builder.hpp"
+#include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/features/semantics/values.hpp"
+#include "runir/kr/propositional/inputs/semantics/bind.hpp"
 #include "runir/kr/propositional/outputs/declarations.hpp"
 #include "runir/kr/propositional/outputs/syntax/feature_view.hpp"
 #include "runir/kr/propositional/semantics/operations.hpp"
+#include "runir/kr/propositional/syntax/repository.hpp"
 
 #include <concepts>
 #include <memory>
@@ -50,8 +50,6 @@ bool truth(Expression expression, const runir::kr::features::Context<Kind>& cont
         return static_cast<bool>(context.inputs().value(expression.identifier()));
     else if constexpr (std::same_as<Record, Not>)
         return !operand(expression.operand());
-    else if constexpr (std::same_as<Record, BinaryOperator<LogicalOperatorKind>>)
-        return apply(expression.operation(), operand(expression.left_operand()), operand(expression.right_operand()));
     else
         return apply(expression.operation(), operand(expression.left_operand()), operand(expression.right_operand()));
 }
@@ -78,7 +76,19 @@ void initialize(Unit<Category>& unit, Context<Kind>& language_context)
 
 /// Compiled once per task kind and category in src/kr/propositional/outputs/semantics/evaluation_instantiations.cpp (brokkr's
 /// template rules): the hub (features::read) reaches them through declarations only.
-extern template runir::kr::features::Read<runir::kr::features::BooleanTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::propositional::outputs::Units, runir::kr::propositional::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>(runir::kr::propositional::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>, runir::kr::features::UnitContext<runir::kr::propositional::outputs::Units, tyr::GroundTag>&);
-extern template runir::kr::features::Read<runir::kr::features::BooleanTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::propositional::outputs::Units, runir::kr::propositional::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>(runir::kr::propositional::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>, runir::kr::features::UnitContext<runir::kr::propositional::outputs::Units, tyr::LiftedTag>&);
+extern template runir::kr::features::Read<runir::kr::features::BooleanTag>
+runir::kr::features::read_feature<tyr::GroundTag,
+                                  runir::kr::features::BooleanTag,
+                                  runir::kr::propositional::outputs::Units,
+                                  runir::kr::propositional::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>(
+    runir::kr::propositional::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>,
+    runir::kr::features::UnitContext<runir::kr::propositional::outputs::Units, tyr::GroundTag>&);
+extern template runir::kr::features::Read<runir::kr::features::BooleanTag>
+runir::kr::features::read_feature<tyr::LiftedTag,
+                                  runir::kr::features::BooleanTag,
+                                  runir::kr::propositional::outputs::Units,
+                                  runir::kr::propositional::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>(
+    runir::kr::propositional::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>,
+    runir::kr::features::UnitContext<runir::kr::propositional::outputs::Units, tyr::LiftedTag>&);
 
 #endif

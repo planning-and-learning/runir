@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 #include "runir/kr/features/semantics/value_repository.hpp"
-#include "runir/kr/policy/semantics/program_executor_detail.hpp"
 #include "runir/kr/policy/semantics/program_executor.hpp"
+#include "runir/kr/policy/semantics/program_executor_detail.hpp"
 
 #include <runir/kr/relational/syntax/repository.hpp>
 
@@ -15,9 +15,11 @@ template class SuccessorExpander<tyr::LiftedTag>;
 template class ExecutionStorage<tyr::LiftedTag>;
 
 template policy::ProgramStep<tyr::LiftedTag>
-SuccessorExpander<tyr::LiftedTag>::apply_choice<ProgramStateBuilderView<tyr::LiftedTag>>(ProgramStateBuilderView<tyr::LiftedTag>, const detail::Choice&, ProgramSearchStatistics&);
+SuccessorExpander<tyr::LiftedTag>::apply_choice<ProgramStateBuilderView<tyr::LiftedTag>>(ProgramStateBuilderView<tyr::LiftedTag>,
+                                                                                         const detail::Choice&,
+                                                                                         ProgramSearchStatistics&);
 
-template auto find_solution<tyr::LiftedTag>(runir::kr::TaskContextPtr<tyr::LiftedTag> task_context,
+template auto find_solution<tyr::LiftedTag>(const runir::kr::TaskContextPtr<tyr::LiftedTag>& task_context,
                                             ProgramView program,
                                             const ProgramSearchOptions<tyr::LiftedTag>& options) -> ProgramProofResults<tyr::LiftedTag>;
 

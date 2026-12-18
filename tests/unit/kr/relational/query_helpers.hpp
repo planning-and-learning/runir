@@ -186,9 +186,11 @@ kr::relational::QueryView<> union_(kr::relational::Repository& repository, kr::r
 kr::relational::QueryView<>
 difference(kr::relational::Repository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand);
 
-kr::relational::QueryView<> semijoin(kr::relational::Repository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand);
+kr::relational::QueryView<>
+semijoin(kr::relational::Repository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand);
 
-kr::relational::QueryView<> antijoin(kr::relational::Repository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand);
+kr::relational::QueryView<>
+antijoin(kr::relational::Repository& repository, kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand);
 
 template<typename Tag>
 kr::relational::QueryView<> relabel(kr::relational::Repository& repository, kr::relational::QueryView<> arg, std::span<const urd::index<ygg::Column>> labels)
@@ -228,14 +230,14 @@ kr::relational::QueryView<> select_value(kr::relational::Repository& repository,
 }
 
 kr::relational::QueryView<> generic_join(kr::relational::Repository& repository,
-                                       std::span<const kr::relational::QueryView<>> inputs,
-                                       std::span<const urd::index<ygg::Column>> variable_order,
-                                       std::span<const urd::index<ygg::Column>> output_order = {});
+                                         std::span<const kr::relational::QueryView<>> inputs,
+                                         std::span<const urd::index<ygg::Column>> variable_order,
+                                         std::span<const urd::index<ygg::Column>> output_order = {});
 
 kr::relational::QueryView<> generic_join(kr::relational::Repository& repository,
-                                       std::initializer_list<kr::relational::QueryView<>> inputs,
-                                       std::initializer_list<urd::index<ygg::Column>> variable_order,
-                                       std::initializer_list<urd::index<ygg::Column>> output_order = {});
+                                         std::initializer_list<kr::relational::QueryView<>> inputs,
+                                         std::initializer_list<urd::index<ygg::Column>> variable_order,
+                                         std::initializer_list<urd::index<ygg::Column>> output_order = {});
 }  // namespace runir::tests::qb
 
 /// Test-only evaluation of one operation: its plan built from the inputs' columns, into a new output of the plan's

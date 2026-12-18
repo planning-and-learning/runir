@@ -14,10 +14,8 @@ from pytyr.planning.lifted import GroundTaskInstantiationOptions, Task
 from pyyggdrasil.execution import ExecutionContext
 
 from pyrunir.datasets import GroundTaskSearchContext
-from pyrunir.kr import DomainContext, GroundTaskContext
-from pyrunir.kr import policy
-from pyrunir.kr.policy import ProofStatus
-from pyrunir.kr.policy import dl
+from pyrunir.kr import DomainContext, GroundTaskContext, policy
+from pyrunir.kr.policy import ProofStatus, parse_program
 
 ROOT = Path(__file__).resolve().parents[5]
 SUITE = ROOT / "tests/support/data/kr/policy/execution.json"
@@ -51,7 +49,7 @@ def main() -> None:
 
     for case in suite["cases"]:
         description = (ROOT / "tests/support/data" / case["program_file"]).read_text(encoding="utf-8")
-        program = dl.parse_program(description, planning_domain, task_context.domain_context.policy_repository)
+        program = parse_program(description, planning_domain, task_context.domain_context.policy_repository)
         options = policy.GroundProgramSearchOptions()
         options.universal = case["universal"]
         result = policy.find_ground_solution(task_context, program, options)

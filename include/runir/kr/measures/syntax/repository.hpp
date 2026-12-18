@@ -4,13 +4,13 @@
 #ifndef RUNIR_KR_MEASURES_SYNTAX_REPOSITORY_HPP_
 #define RUNIR_KR_MEASURES_SYNTAX_REPOSITORY_HPP_
 
+#include "runir/kr/features/declarations.hpp"
+#include "runir/kr/measures/declarations.hpp"
+#include "runir/kr/measures/inputs/syntax/input_builder.hpp"
 #include "runir/kr/measures/outputs/declarations.hpp"
 #include "runir/kr/measures/outputs/syntax/feature_builder.hpp"
 #include "runir/kr/measures/outputs/syntax/feature_data.hpp"
 #include "runir/kr/measures/outputs/syntax/feature_view.hpp"
-#include "runir/kr/features/declarations.hpp"
-#include "runir/kr/measures/declarations.hpp"
-#include "runir/kr/measures/inputs/syntax/input_builder.hpp"
 #include "runir/kr/measures/syntax/measure_builder.hpp"
 #include "runir/kr/measures/syntax/measure_data.hpp"
 #include "runir/kr/measures/syntax/measure_view.hpp"
@@ -29,8 +29,7 @@ namespace runir::kr::measures
 
 /// The measures (b_nonempty, n_count) of relation features. Numbered by ygg::next_layer(), the process-wide counter, so that no two
 /// contexts share a number.
-class Repository final :
-    public ygg::formalism::SymbolContext<Repository, RepositoryTypes>
+class Repository final : public ygg::formalism::SymbolContext<Repository, RepositoryTypes>
 {
     using Base = ygg::formalism::SymbolContext<Repository, RepositoryTypes>;
 

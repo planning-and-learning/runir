@@ -19,15 +19,16 @@ namespace runir::kr::policy
 /// Materializing that returned path is separate from search memorization. Unmemorized states may be expanded again.
 /// Limits count work across attempted bindings; only successful non-universal searches from the initial state return a plan.
 template<tyr::TaskKind Kind>
-auto find_solution(runir::kr::TaskContextPtr<Kind> task_context, ProgramView program, const ProgramSearchOptions<Kind>& options) -> ProgramProofResults<Kind>;
+auto find_solution(const runir::kr::TaskContextPtr<Kind>& task_context, ProgramView program, const ProgramSearchOptions<Kind>& options)
+    -> ProgramProofResults<Kind>;
 
 #ifndef RUNIR_HEADER_INSTANTIATION
 
-extern template auto find_solution<tyr::GroundTag>(runir::kr::TaskContextPtr<tyr::GroundTag> task_context,
+extern template auto find_solution<tyr::GroundTag>(const runir::kr::TaskContextPtr<tyr::GroundTag>& task_context,
                                                    ProgramView program,
                                                    const ProgramSearchOptions<tyr::GroundTag>& options) -> ProgramProofResults<tyr::GroundTag>;
 
-extern template auto find_solution<tyr::LiftedTag>(runir::kr::TaskContextPtr<tyr::LiftedTag> task_context,
+extern template auto find_solution<tyr::LiftedTag>(const runir::kr::TaskContextPtr<tyr::LiftedTag>& task_context,
                                                    ProgramView program,
                                                    const ProgramSearchOptions<tyr::LiftedTag>& options) -> ProgramProofResults<tyr::LiftedTag>;
 

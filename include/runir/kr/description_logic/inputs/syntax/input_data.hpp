@@ -36,7 +36,8 @@ struct data<runir::kr::description_logic::inputs::Input<Category>>
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
-    [[nodiscard]] urd::key<runir::kr::description_logic::inputs::Input<Category>> key() const noexcept { return urd::key<runir::kr::description_logic::inputs::Input<Category>>(index); }
+    [[nodiscard]] urd::key<runir::kr::description_logic::inputs::Input<Category>> key() const noexcept
+    { return urd::key<runir::kr::description_logic::inputs::Input<Category>>(index); }
 };
 
 }  // namespace urd

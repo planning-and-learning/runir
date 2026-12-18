@@ -4,16 +4,16 @@
 #ifndef RUNIR_KR_ARITHMETIC_OUTPUTS_SEMANTICS_EVALUATION_HPP_
 #define RUNIR_KR_ARITHMETIC_OUTPUTS_SEMANTICS_EVALUATION_HPP_
 
+#include "runir/kr/arithmetic/inputs/semantics/bind.hpp"
 #include "runir/kr/arithmetic/outputs/declarations.hpp"
 #include "runir/kr/arithmetic/outputs/syntax/feature_view.hpp"
 #include "runir/kr/arithmetic/semantics/operations.hpp"
-#include "runir/kr/features/semantics/value_builder.hpp"
-#include "runir/kr/features/semantics/value_repository.hpp"
+#include "runir/kr/arithmetic/syntax/repository.hpp"
 #include "runir/kr/features/declarations.hpp"
-#include "runir/kr/arithmetic/inputs/semantics/bind.hpp"
 #include "runir/kr/features/semantics/changes.hpp"
 #include "runir/kr/features/semantics/units.hpp"
-#include "runir/kr/arithmetic/syntax/repository.hpp"
+#include "runir/kr/features/semantics/value_builder.hpp"
+#include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/features/semantics/values.hpp"
 
 #include <concepts>
@@ -56,7 +56,9 @@ ygg::uint_t term_value(Term term, const runir::kr::features::InputValues& values
 
 template<typename Operand>
 ygg::uint_t operand_value(Operand operand, const runir::kr::features::InputValues& values)
-{ return std::visit([&](auto term) { return term_value(term, values); }, operand); }
+{
+    return std::visit([&](auto term) { return term_value(term, values); }, operand);
+}
 
 /// The value of an arithmetic feature's expression: a term's number, an arithmetic atom's truth value.
 template<typename Expression>
@@ -64,9 +66,7 @@ auto value_of(Expression expression, const runir::kr::features::InputValues& val
 {
     using Record = urd::view_kind_t<Expression>;
     if constexpr (std::same_as<Record, BinaryOperator<ComparisonOperatorKind>>)
-        return apply(expression.operation(),
-                                               operand_value(expression.left_operand(), values),
-                                               operand_value(expression.right_operand(), values));
+        return apply(expression.operation(), operand_value(expression.left_operand(), values), operand_value(expression.right_operand(), values));
     else
         return term_value(expression, values);
 }
@@ -94,9 +94,33 @@ void initialize(Unit<Category>& unit, Context<Kind>& language_context)
 
 /// Compiled once per task kind and category in src/kr/arithmetic/outputs/semantics/evaluation_instantiations.cpp (brokkr's
 /// template rules): the hub (features::read) reaches them through declarations only.
-extern template runir::kr::features::Read<runir::kr::features::BooleanTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::BooleanTag, runir::kr::arithmetic::outputs::Units, runir::kr::arithmetic::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>(runir::kr::arithmetic::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>, runir::kr::features::UnitContext<runir::kr::arithmetic::outputs::Units, tyr::GroundTag>&);
-extern template runir::kr::features::Read<runir::kr::features::NumericalTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::NumericalTag, runir::kr::arithmetic::outputs::Units, runir::kr::arithmetic::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>>(runir::kr::arithmetic::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>, runir::kr::features::UnitContext<runir::kr::arithmetic::outputs::Units, tyr::GroundTag>&);
-extern template runir::kr::features::Read<runir::kr::features::BooleanTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::BooleanTag, runir::kr::arithmetic::outputs::Units, runir::kr::arithmetic::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>(runir::kr::arithmetic::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>, runir::kr::features::UnitContext<runir::kr::arithmetic::outputs::Units, tyr::LiftedTag>&);
-extern template runir::kr::features::Read<runir::kr::features::NumericalTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::NumericalTag, runir::kr::arithmetic::outputs::Units, runir::kr::arithmetic::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>>(runir::kr::arithmetic::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>, runir::kr::features::UnitContext<runir::kr::arithmetic::outputs::Units, tyr::LiftedTag>&);
+extern template runir::kr::features::Read<runir::kr::features::BooleanTag>
+runir::kr::features::read_feature<tyr::GroundTag,
+                                  runir::kr::features::BooleanTag,
+                                  runir::kr::arithmetic::outputs::Units,
+                                  runir::kr::arithmetic::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>(
+    runir::kr::arithmetic::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>,
+    runir::kr::features::UnitContext<runir::kr::arithmetic::outputs::Units, tyr::GroundTag>&);
+extern template runir::kr::features::Read<runir::kr::features::NumericalTag>
+runir::kr::features::read_feature<tyr::GroundTag,
+                                  runir::kr::features::NumericalTag,
+                                  runir::kr::arithmetic::outputs::Units,
+                                  runir::kr::arithmetic::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>>(
+    runir::kr::arithmetic::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>,
+    runir::kr::features::UnitContext<runir::kr::arithmetic::outputs::Units, tyr::GroundTag>&);
+extern template runir::kr::features::Read<runir::kr::features::BooleanTag>
+runir::kr::features::read_feature<tyr::LiftedTag,
+                                  runir::kr::features::BooleanTag,
+                                  runir::kr::arithmetic::outputs::Units,
+                                  runir::kr::arithmetic::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>(
+    runir::kr::arithmetic::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>,
+    runir::kr::features::UnitContext<runir::kr::arithmetic::outputs::Units, tyr::LiftedTag>&);
+extern template runir::kr::features::Read<runir::kr::features::NumericalTag>
+runir::kr::features::read_feature<tyr::LiftedTag,
+                                  runir::kr::features::NumericalTag,
+                                  runir::kr::arithmetic::outputs::Units,
+                                  runir::kr::arithmetic::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>>(
+    runir::kr::arithmetic::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>,
+    runir::kr::features::UnitContext<runir::kr::arithmetic::outputs::Units, tyr::LiftedTag>&);
 
 #endif

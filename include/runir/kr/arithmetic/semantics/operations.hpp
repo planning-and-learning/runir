@@ -7,8 +7,8 @@
 #include "runir/kr/arithmetic/declarations.hpp"
 
 #include <algorithm>
-#include <stdexcept>
 #include <limits>
+#include <stdexcept>
 #include <yggdrasil/core/config.hpp>
 
 namespace runir::kr::arithmetic

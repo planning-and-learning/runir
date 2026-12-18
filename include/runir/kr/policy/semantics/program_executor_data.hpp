@@ -5,22 +5,22 @@
 #define RUNIR_KR_POLICY_SEMANTICS_PROGRAM_EXECUTOR_DATA_HPP_
 
 #include "runir/datasets/graph_types.hpp"
+#include "runir/kr/classifier/declarations.hpp"
+#include "runir/kr/classifier/syntax/classifier_view.hpp"
 #include "runir/kr/declarations.hpp"
 #include "runir/kr/policy/semantics/execution_view.hpp"
 #include "runir/kr/policy/semantics/program_proof_graph.hpp"
 #include "runir/kr/policy/semantics/proof_status.hpp"
-#include "runir/kr/classifier/syntax/classifier_view.hpp"
-#include "runir/kr/classifier/declarations.hpp"
 
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <fmt/base.h>
 #include <limits>
 #include <memory>
 #include <optional>
 #include <tyr/planning/declarations.hpp>
 #include <tyr/planning/environments/deterministic/plans/plan_view.hpp>
-#include <fmt/base.h>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
 namespace runir::kr::policy

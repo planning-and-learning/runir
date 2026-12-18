@@ -7,12 +7,12 @@
 #include "pyrunir/module.hpp"
 
 #include <boost/mp11/algorithm.hpp>
-#include <runir/kr/relational/syntax/repository.hpp>
 #include <runir/kr/description_logic/syntax/repository.hpp>
 #include <runir/kr/features/semantics/value_repository.hpp>
+#include <runir/kr/policy/declarations.hpp>
 #include <runir/kr/policy/syntax/formatter.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
-#include <runir/kr/policy/declarations.hpp>
+#include <runir/kr/relational/syntax/repository.hpp>
 #include <urd/python/bindings.hpp>
 #include <yggdrasil/python/bindings.hpp>
 

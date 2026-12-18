@@ -35,7 +35,8 @@ FeatureView intern_feature(AtomView<Tag> atom, runir::kr::features::Repository& 
 
 /// The anonymous atoms feature of a predicate's atoms in the state.
 template<tyr::formalism::FactKind T>
-FeatureView intern_state_feature(tyr::formalism::PredicateView<T> predicate, runir::kr::features::Repository& repository, runir::kr::features::LanguageBuilders& builders)
+FeatureView
+intern_state_feature(tyr::formalism::PredicateView<T> predicate, runir::kr::features::Repository& repository, runir::kr::features::LanguageBuilders& builders)
 {
     auto& atoms = repository.get<Repository>();
     auto data = checkout<Atom<AtomicStateTag<T>>>(builders.atoms);
@@ -45,8 +46,10 @@ FeatureView intern_state_feature(tyr::formalism::PredicateView<T> predicate, run
 
 /// The anonymous atoms feature of a predicate's atoms in the goal, of a polarity.
 template<tyr::formalism::FactKind T>
-FeatureView
-intern_goal_feature(tyr::formalism::PredicateView<T> predicate, bool polarity, runir::kr::features::Repository& repository, runir::kr::features::LanguageBuilders& builders)
+FeatureView intern_goal_feature(tyr::formalism::PredicateView<T> predicate,
+                                bool polarity,
+                                runir::kr::features::Repository& repository,
+                                runir::kr::features::LanguageBuilders& builders)
 {
     auto& atoms = repository.get<Repository>();
     auto data = checkout<Atom<AtomicGoalTag<T>>>(builders.atoms);
@@ -61,16 +64,17 @@ inline FeatureView build_feature(const ast::Atoms& node, const runir::kr::featur
     return boost::apply_visitor(
         [&]<typename Node>(const Node& alternative) -> FeatureView
         {
-            return runir::kr::features::resolve_predicate(context.domain,
-                                                          alternative.predicate_name,
-                                                          context.diagnostics,
-                                                          [&]<typename T>(T, tyr::formalism::PredicateView<T> predicate)
-                                                          {
-                                                              if constexpr (std::same_as<Node, ast::AtomicState>)
-                                                                  return intern_state_feature<T>(predicate, context.repository, context.builders);
-                                                              else
-                                                                  return intern_goal_feature<T>(predicate, alternative.polarity, context.repository, context.builders);
-                                                          });
+            return runir::kr::features::resolve_predicate(
+                context.domain,
+                alternative.predicate_name,
+                context.diagnostics,
+                [&]<typename T>(T, tyr::formalism::PredicateView<T> predicate)
+                {
+                    if constexpr (std::same_as<Node, ast::AtomicState>)
+                        return intern_state_feature<T>(predicate, context.repository, context.builders);
+                    else
+                        return intern_goal_feature<T>(predicate, alternative.polarity, context.repository, context.builders);
+                });
         },
         node.get());
 }

@@ -4,8 +4,8 @@
 #ifndef RUNIR_KR_DESCRIPTION_LOGIC_SYNTAX_CANONICALIZATION_HPP_
 #define RUNIR_KR_DESCRIPTION_LOGIC_SYNTAX_CANONICALIZATION_HPP_
 
-#include "runir/kr/description_logic/syntax/concept_data.hpp"
 #include "runir/kr/description_logic/declarations.hpp"
+#include "runir/kr/description_logic/syntax/concept_data.hpp"
 #include "runir/kr/description_logic/syntax/role_data.hpp"
 
 #include <urd/elements/flat_containers.hpp>

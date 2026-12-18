@@ -4,16 +4,16 @@
 #ifndef RUNIR_KR_RELATIONAL_OUTPUTS_SEMANTICS_EVALUATION_HPP_
 #define RUNIR_KR_RELATIONAL_OUTPUTS_SEMANTICS_EVALUATION_HPP_
 
-#include "runir/kr/features/semantics/value_repository.hpp"
 #include "runir/kr/features/declarations.hpp"
+#include "runir/kr/features/semantics/changes.hpp"
 #include "runir/kr/features/semantics/units.hpp"
+#include "runir/kr/features/semantics/value_repository.hpp"
+#include "runir/kr/features/semantics/values.hpp"
+#include "runir/kr/relational/expression/optimization/translation.hpp"
 #include "runir/kr/relational/expression/syntax/repository.hpp"
 #include "runir/kr/relational/inputs/semantics/bind.hpp"
-#include "runir/kr/features/semantics/changes.hpp"
-#include "runir/kr/features/semantics/values.hpp"
 #include "runir/kr/relational/outputs/declarations.hpp"
 #include "runir/kr/relational/outputs/syntax/feature_view.hpp"
-#include "runir/kr/relational/expression/optimization/translation.hpp"
 
 #include <algorithm>
 #include <array>
@@ -24,11 +24,11 @@
 #include <memory>
 #include <optional>
 #include <ranges>
+#include <runir/kr/relational/semantics/incremental/query.hpp>
 #include <span>
 #include <stdexcept>
 #include <type_traits>
 #include <tyr/planning/states/state_view_concepts.hpp>
-#include <runir/kr/relational/semantics/incremental/query.hpp>
 #include <urd/elements/view.hpp>
 #include <urd/repr/maps/unordered_flat_map.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -36,11 +36,6 @@
 #include <utility>
 #include <variant>
 #include <yggdrasil/formalism/free_relations.hpp>
-
-namespace runir::kr::policy
-{
-class Repository;
-}
 
 namespace runir::kr::relational::outputs
 {
@@ -58,10 +53,10 @@ template<>
 struct Unit<runir::kr::features::RelationTag>
 {
     runir::kr::relational::expression::QueryView<> key;
-    std::optional<runir::kr::relational::incremental::detail::QueryValue> rows;  ///< A leaf's.
-    std::optional<runir::kr::relational::incremental::QueryEvaluator> plan;      ///< Otherwise its plan, made on first use,
-    urd::Store<urd::sequence<runir::kr::relational::expression::QueryView<>>> leaves;  ///< over these leaves' units.
-    urd::Store<urd::sequence<ygg::FreeRelationBuilderView>> results;  ///< The leaves' rows, as the plan reads them.
+    std::optional<runir::kr::relational::incremental::detail::QueryValue> rows;                                ///< A leaf's.
+    std::optional<runir::kr::relational::incremental::QueryEvaluator> plan;                                    ///< Otherwise its plan, made on first use,
+    urd::Store<urd::sequence<runir::kr::relational::expression::QueryView<>>> leaves;                          ///< over these leaves' units.
+    urd::Store<urd::sequence<ygg::FreeRelationBuilderView>> results;                                           ///< The leaves' rows, as the plan reads them.
     urd::Store<urd::sequence<std::pair<ygg::FreeRelationBuilderView, ygg::FreeRelationBuilderView>>> changes;  ///< Their changes.
 
     explicit Unit(runir::kr::relational::expression::QueryView<> key_) : key(key_) {}
@@ -70,14 +65,16 @@ struct Unit<runir::kr::features::RelationTag>
     {
         if (rows)
             return rows->result();
-        return plan->result();
+        // NOLINTNEXTLINE(bugprone-unchecked-optional-access): value() is the check: a unit without a leaf's rows has its plan (initialize).
+        return plan.value().result();
     }
 
     [[nodiscard]] const runir::kr::features::incremental::Delta<runir::kr::features::RelationTag>& delta() const
     {
         if (rows)
             return rows->delta();
-        return plan->delta();
+        // NOLINTNEXTLINE(bugprone-unchecked-optional-access): value() is the check: a unit without a leaf's rows has its plan (initialize).
+        return plan.value().delta();
     }
 };
 
@@ -100,8 +97,7 @@ inline bool is_leaf(runir::kr::relational::expression::QueryView<> query)
 
 /// A static query reads only what is the same in every state of a task: static features' values (an input is static as
 /// its bound feature). Its change stays empty: initialize clears every node's.
-inline bool is_static(const Unit<runir::kr::features::RelationTag>& unit)
-{ return unit.key.is_static(); }
+inline bool is_static(const Unit<runir::kr::features::RelationTag>& unit) { return unit.key.is_static(); }
 
 /// Inserts a leaf's rows in the context: its input's bound value (a relation's tuples, a Boolean's empty row where it
 /// holds, a numerical's value).
@@ -178,10 +174,12 @@ bool update(Unit<runir::kr::features::RelationTag>& unit, Context<Kind>& languag
                 return false;
             unit.changes.push_back(entry.unit.delta().change());
         }
-        unit.plan->update(unit.changes);
+        // NOLINTNEXTLINE(bugprone-unchecked-optional-access): value() is the check: a unit without a leaf's rows has its plan (initialize).
+        unit.plan.value().update(unit.changes);
         return true;
     }
-    auto& rows = *unit.rows;
+    // NOLINTNEXTLINE(bugprone-unchecked-optional-access): value() is the check: initialize made the leaf's rows.
+    auto& rows = unit.rows.value();
     rows.m_delta.clear();
     return std::visit(
         [&]<typename Tag>(runir::kr::relational::expression::QueryView<Tag> query) -> bool
@@ -193,8 +191,7 @@ bool update(Unit<runir::kr::features::RelationTag>& unit, Context<Kind>& languag
                 if (!known)
                     return false;
                 if constexpr (std::same_as<Category, runir::kr::features::RelationTag>)
-                    runir::kr::features::for_each_tuple_change(*known,
-                                                               [&](const auto& values, bool added) { rows.set(values, added); });
+                    runir::kr::features::for_each_tuple_change(*known, [&](const auto& values, bool added) { rows.set(values, added); });
                 else if (known->changed)
                 {
                     // A Boolean's or numerical's leaf holds one row or none, which changes whole.
@@ -228,7 +225,19 @@ runir::kr::features::Change<runir::kr::features::RelationTag> delta(const Unit<r
 
 /// Compiled once per task kind and category in src/kr/relational/outputs/semantics/evaluation_instantiations.cpp (brokkr's
 /// template rules): the hub (features::read) reaches them through declarations only.
-extern template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::RelationTag, runir::kr::relational::outputs::Units, runir::kr::relational::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(runir::kr::relational::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>, runir::kr::features::UnitContext<runir::kr::relational::outputs::Units, tyr::GroundTag>&);
-extern template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::RelationTag, runir::kr::relational::outputs::Units, runir::kr::relational::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(runir::kr::relational::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>, runir::kr::features::UnitContext<runir::kr::relational::outputs::Units, tyr::LiftedTag>&);
+extern template runir::kr::features::Read<runir::kr::features::RelationTag>
+runir::kr::features::read_feature<tyr::GroundTag,
+                                  runir::kr::features::RelationTag,
+                                  runir::kr::relational::outputs::Units,
+                                  runir::kr::relational::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(
+    runir::kr::relational::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>,
+    runir::kr::features::UnitContext<runir::kr::relational::outputs::Units, tyr::GroundTag>&);
+extern template runir::kr::features::Read<runir::kr::features::RelationTag>
+runir::kr::features::read_feature<tyr::LiftedTag,
+                                  runir::kr::features::RelationTag,
+                                  runir::kr::relational::outputs::Units,
+                                  runir::kr::relational::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(
+    runir::kr::relational::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>,
+    runir::kr::features::UnitContext<runir::kr::relational::outputs::Units, tyr::LiftedTag>&);
 
 #endif

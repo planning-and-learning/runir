@@ -58,8 +58,8 @@ public:
         m_delta(delta),
         m_values(values),
         m_state(std::move(state)),
-        m_arguments(std::move(arguments)),
-        m_registers(std::move(registers)),
+        m_arguments(arguments),
+        m_registers(registers),
         m_inputs(inputs),
         m_contexts(contexts),
         m_evaluator(evaluator)

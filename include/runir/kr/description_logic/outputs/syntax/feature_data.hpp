@@ -41,7 +41,11 @@ struct data<runir::kr::description_logic::outputs::ConcreteFeature<Category>>
 
     data() = default;
 
-    explicit data(urd::index_variant<typename runir::kr::description_logic::outputs::FeatureExpression<Category>::Types> expression_) : index(), expression(std::move(expression_)) {}
+    explicit data(urd::index_variant<typename runir::kr::description_logic::outputs::FeatureExpression<Category>::Types> expression_) :
+        index(),
+        expression(std::move(expression_))
+    {
+    }
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

@@ -64,9 +64,8 @@ struct InputTag
     using Category = C;
 };
 
-using QueryInputTags = boost::mp11::mp_list<InputTag<runir::kr::features::RelationTag>,
-                                            InputTag<runir::kr::features::BooleanTag>,
-                                            InputTag<runir::kr::features::NumericalTag>>;
+using QueryInputTags =
+    boost::mp11::mp_list<InputTag<runir::kr::features::RelationTag>, InputTag<runir::kr::features::BooleanTag>, InputTag<runir::kr::features::NumericalTag>>;
 
 template<typename T>
 concept QueryInputTag = boost::mp11::mp_contains<QueryInputTags, T>::value;

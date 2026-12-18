@@ -17,8 +17,8 @@ template<typename Attribute, typename Tag, typename Parser>
 constexpr auto rule(const Parser& operands)
 { return boost::spirit::x3::rule<AtomsClass, Attribute> { Tag::keyword } = constructor(Tag::keyword, operands); }
 
-constexpr auto atoms_def = rule<ast::AtomicState, AtomicStateSyntaxTag>(predicate_name_string)
-                           | rule<ast::AtomicGoal, AtomicGoalSyntaxTag>(predicate_name_string > truth_value);
+constexpr auto atoms_def =
+    rule<ast::AtomicState, AtomicStateSyntaxTag>(predicate_name_string) | rule<ast::AtomicGoal, AtomicGoalSyntaxTag>(predicate_name_string > truth_value);
 
 BOOST_SPIRIT_DEFINE(atoms)
 

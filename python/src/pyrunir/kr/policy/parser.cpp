@@ -7,8 +7,8 @@
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/vector.h>
 #include <runir/kr/description_logic/syntax/repository.hpp>
-#include <runir/kr/policy/syntax/parser.hpp>
 #include <runir/kr/policy/syntax/module_view.hpp>
+#include <runir/kr/policy/syntax/parser.hpp>
 #include <runir/kr/policy/syntax/repository.hpp>
 #include <tyr/formalism/planning/planning_domain.hpp>
 #include <urd/python/sequences/sequence.hpp>

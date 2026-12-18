@@ -29,17 +29,14 @@ void bind_module_definitions(nb::module_& m)
         .def(nb::new_([](const tyr::planning::Task<tyr::LiftedTag>& task) { return std::make_shared<Repository>(task.repository()); }), "lifted_task"_a)
         .def("clear", &Repository::clear)
         .def("layer", &Repository::layer)
-        .def(
-            "features_repository",
-            [](Repository& self) -> auto& { return self.get<runir::kr::features::Repository>(); },
-            nb::rv_policy::reference_internal);
+        .def("features_repository", [](Repository& self) -> auto& { return self.get<runir::kr::features::Repository>(); }, nb::rv_policy::reference_internal);
     bind_classifier_literal(m);
     bind_classifier_clause(m);
     bind_classifier(m);
     bind_parser(m);
     bind_classifier_factory(m);
-    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, RepositoryTypes>>(
-        [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/) { ygg::bind_insert<T>(repository); });
+    boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, RepositoryTypes>>([&]<typename T>(boost::mp11::mp_identity<T> /*kind*/)
+                                                                                                   { ygg::bind_insert<T>(repository); });
 }
 
 }  // namespace runir::kr::classifier

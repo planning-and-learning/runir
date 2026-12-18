@@ -23,7 +23,8 @@ template<runir::kr::features::FeatureTag Category, typename C>
 struct builder<runir::kr::description_logic::outputs::ConcreteFeature<Category>, C>
 {
     urd::key<runir::kr::description_logic::outputs::ConcreteFeature<Category>> index;
-    urd::child_variant<typename runir::kr::description_logic::outputs::FeatureExpression<Category>::Types, ::runir::kr::description_logic::Repository> expression;
+    urd::child_variant<typename runir::kr::description_logic::outputs::FeatureExpression<Category>::Types, ::runir::kr::description_logic::Repository>
+        expression;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"expression", &builder::expression>> {}; }
 };

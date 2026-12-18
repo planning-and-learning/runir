@@ -13,7 +13,7 @@
 
 template<typename Tag>
 fmt::format_context::iterator fmt::formatter<runir::kr::atoms::AtomView<Tag>>::format(const runir::kr::atoms::AtomView<Tag>& value,
-                                                                                         fmt::format_context& context) const
+                                                                                      fmt::format_context& context) const
 {
     if constexpr (runir::kr::atoms::is_atomic_state_tag_v<Tag>)
         return fmt::format_to(context.out(), "({} \"{}\")", runir::kr::atoms::AtomicStateSyntaxTag::keyword, std::string_view(value.predicate().name()));
@@ -26,9 +26,12 @@ fmt::format_context::iterator fmt::formatter<runir::kr::atoms::AtomView<Tag>>::f
 }
 
 template<runir::kr::atoms::outputs::OutputCategory Category>
-fmt::format_context::iterator fmt::formatter<runir::kr::atoms::outputs::ConcreteFeatureView<Category>>::format(const runir::kr::atoms::outputs::ConcreteFeatureView<Category>& value,
-                                                                                         fmt::format_context& context) const
-{ return std::visit([&](auto atom) { return fmt::format_to(context.out(), "{}", atom); }, value.expression()); }
+fmt::format_context::iterator
+fmt::formatter<runir::kr::atoms::outputs::ConcreteFeatureView<Category>>::format(const runir::kr::atoms::outputs::ConcreteFeatureView<Category>& value,
+                                                                                 fmt::format_context& context) const
+{
+    return std::visit([&](auto atom) { return fmt::format_to(context.out(), "{}", atom); }, value.expression());
+}
 
 template struct fmt::formatter<runir::kr::atoms::AtomView<runir::kr::atoms::AtomicStateTag<tyr::formalism::StaticTag>>>;
 template struct fmt::formatter<runir::kr::atoms::AtomView<runir::kr::atoms::AtomicStateTag<tyr::formalism::FluentTag>>>;

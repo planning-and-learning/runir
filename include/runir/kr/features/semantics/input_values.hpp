@@ -69,7 +69,9 @@ public:
 
     /// Another state: no input is bound.
     void clear()
-    { std::apply([](auto&... values) { (values.clear(), ...); }, m_values); }
+    {
+        std::apply([](auto&... values) { (values.clear(), ...); }, m_values);
+    }
 };
 
 using InputValues = InputValuesOf<>;

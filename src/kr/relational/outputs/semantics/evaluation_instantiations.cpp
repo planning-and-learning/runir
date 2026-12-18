@@ -6,5 +6,17 @@
 
 #include "runir/kr/relational/outputs/semantics/evaluation.hpp"
 
-template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::GroundTag, runir::kr::features::RelationTag, runir::kr::relational::outputs::Units, runir::kr::relational::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(runir::kr::relational::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>, runir::kr::features::UnitContext<runir::kr::relational::outputs::Units, tyr::GroundTag>&);
-template runir::kr::features::Read<runir::kr::features::RelationTag> runir::kr::features::read_feature<tyr::LiftedTag, runir::kr::features::RelationTag, runir::kr::relational::outputs::Units, runir::kr::relational::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(runir::kr::relational::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>, runir::kr::features::UnitContext<runir::kr::relational::outputs::Units, tyr::LiftedTag>&);
+template runir::kr::features::Read<runir::kr::features::RelationTag>
+runir::kr::features::read_feature<tyr::GroundTag,
+                                  runir::kr::features::RelationTag,
+                                  runir::kr::relational::outputs::Units,
+                                  runir::kr::relational::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(
+    runir::kr::relational::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>,
+    runir::kr::features::UnitContext<runir::kr::relational::outputs::Units, tyr::GroundTag>&);
+template runir::kr::features::Read<runir::kr::features::RelationTag>
+runir::kr::features::read_feature<tyr::LiftedTag,
+                                  runir::kr::features::RelationTag,
+                                  runir::kr::relational::outputs::Units,
+                                  runir::kr::relational::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>(
+    runir::kr::relational::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>,
+    runir::kr::features::UnitContext<runir::kr::relational::outputs::Units, tyr::LiftedTag>&);

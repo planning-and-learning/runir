@@ -7,18 +7,18 @@ import sys
 from typing import TypeGuard
 
 import pytest
-from policy_execution_utils import collect_steps, initial_node
 from fixture_utils import read_fixture
+from policy_execution_utils import collect_steps, initial_node
 from pytyr import formalism
 from pytyr.planning import ground
 from pyyggdrasil.formalism import RowSchema, Schema
 from pyyggdrasil.serialization import Dictionaries
 
 from pyrunir.datasets import GroundTaskSearchContext, StateGraphEdgeLabelData
-from pyrunir.kr import DomainContext, GroundTaskContext
-from pyrunir.kr import policy
-from pyrunir.kr.policy import parse_module, parse_program
+from pyrunir.kr import DomainContext, GroundTaskContext, policy
+from pyrunir.kr.atoms.outputs import AtomsFeatureRelation
 from pyrunir.kr.measures.outputs import MeasureFeatureBoolean, MeasureFeatureNumerical
+from pyrunir.kr.policy import parse_module, parse_program
 
 
 def _is_row(value: object) -> TypeGuard[dict[str, object]]:
@@ -92,9 +92,9 @@ def test_nonempty_requires_registered_operands_or_an_explicit_text_projection(
     gripper_planning_domain: formalism.PlanningDomain, operand: str
 ) -> None:
     context = DomainContext(gripper_planning_domain)
+    head = "(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s)"
     module = parse_module(
-        "(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) "
-        f"(:features (:boolean (:symbol b) (:expression (b_nonempty ({operand}))))) (:rules))",
+        f"{head} (:features (:boolean (:symbol b) (:expression (b_nonempty ({operand}))))) (:rules))",
         gripper_planning_domain,
         context.policy_repository,
     )
@@ -126,7 +126,9 @@ def test_rule_text_requires_an_explicit_projection(gripper_planning_domain: form
     )
     ((rule,),) = module.memory_transitions()
     policy_rule = rule.variant()
+    assert isinstance(policy_rule, policy.RulePolicy)
     feature = module.numerical_features()[0].variant()
+    assert isinstance(feature, MeasureFeatureNumerical)
     dictionaries = Dictionaries()
     dictionaries.register_table(policy.RulePolicy, "rules", "r")
     with pytest.raises(ValueError, match=r"^Unregistered serialization type: .*Module"):
@@ -167,9 +169,11 @@ def test_rule_text_requires_an_explicit_projection(gripper_planning_domain: form
     ]
     assert dictionaries.table(MeasureFeatureNumerical) == []
     assert dictionaries.serialize(feature) == "f0"
+    operand = feature.operand().variant()
+    assert isinstance(operand, AtomsFeatureRelation)
     assert dictionaries.table(MeasureFeatureNumerical) == [
         {
-            "operand": str(feature.operand().variant().expression()),
+            "operand": str(operand.expression()),
         }
     ]
 
