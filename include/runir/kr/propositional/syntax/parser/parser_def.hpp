@@ -25,9 +25,7 @@ template<typename Attribute, typename Tag>
 constexpr auto comparison()
 { return boost::spirit::x3::rule<PropositionClass, Attribute> { Tag::keyword } = context(Tag::keyword)[lit("(") >> ygg::diagnostics::keyword(Tag::keyword) >> operand > operand > lit(")")]; }
 
-constexpr auto proposition_def = rule<ast::AtomicState, AtomicStateSyntaxTag>(predicate_name_string)
-                                 | rule<ast::AtomicGoal, AtomicGoalSyntaxTag>(predicate_name_string > truth_value)
-                                 | rule<ast::Constant, BooleanConstantTag>(truth_value)
+constexpr auto proposition_def = rule<ast::Constant, BooleanConstantTag>(truth_value)
                                  | rule<ast::And, AndTag>(operand > operand) | rule<ast::Or, OrTag>(operand > operand)
                                  | comparison<ast::Eq, BooleanEqTag>() | comparison<ast::Ne, BooleanNeTag>()
                                  | rule<ast::Not, NotTag>(operand);

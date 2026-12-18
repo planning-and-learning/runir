@@ -37,28 +37,6 @@ Expression build_operand(const ast::Operand& operand, const AstContext& context)
     return intern<inputs::Input>(context, [&](auto& data) { data.feature = runir::kr::features::InputIdentifier<runir::kr::features::BooleanTag>(feature.index().value); });
 }
 
-template<typename SyntaxTag>
-Expression build_node(const ast::Atom<SyntaxTag>& node, const AstContext& context)
-{
-    constexpr auto is_state = std::same_as<SyntaxTag, AtomicStateSyntaxTag>;
-    return runir::kr::features::resolve_predicate(context.domain,
-                                                node.predicate_name,
-                                                0,
-                                                SyntaxTag::keyword,
-                                                context.diagnostics,
-                                                [&]<typename T>(T, auto predicate) -> Expression
-                                                {
-                                                    using AtomicTag = std::conditional_t<is_state, AtomicStateTag<T>, AtomicGoalTag<T>>;
-                                                    return intern<Atom<AtomicTag>>(context,
-                                                                                   [&](auto& data)
-                                                                                   {
-                                                                                       urd::assign(data.predicate, predicate);
-                                                                                       if constexpr (!is_state)
-                                                                                           data.polarity = node.polarity;
-                                                                                   });
-                                                });
-}
-
 Expression build_node(const ast::Constant& node, const AstContext& context)
 { return intern<Constant>(context, [&](auto& data) { data.value = node.value; }); }
 

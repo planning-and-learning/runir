@@ -14,11 +14,11 @@
 #include <yggdrasil/formatting/formatter.hpp>  // the operator kinds, written by name (to_string)
 
 // The repository's symbols, which the library's other sources only declare (yggdrasil/formalism/symbol_context.hpp).
-YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::propositional::Repository, 11)
-YGG_FORMALISM_BUILDER(, runir::kr::propositional::Builder, 11)
-YGG_FORMALISM_INTERNING(, runir::kr::propositional::Builder, 0, 11)
-YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::propositional::Builder, 0, 11)
+YGG_FORMALISM_SYMBOL_CONTEXT(, runir::kr::propositional::Repository, 5)
+YGG_FORMALISM_BUILDER(, runir::kr::propositional::Builder, 5)
+YGG_FORMALISM_INTERNING(, runir::kr::propositional::Builder, 0, 5)
+YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(runir::kr::propositional::Builder, 0, 5)
 
 // The writers of runir::kr::propositional::Repository's builders and their views, and the comparisons and hashes of the
 // builders (urd::out_of_line: runir/kr/propositional/declarations.hpp).
-URD_OUT_OF_LINE(runir::kr::propositional::Repository, 11)
+URD_OUT_OF_LINE(runir::kr::propositional::Repository, 5)

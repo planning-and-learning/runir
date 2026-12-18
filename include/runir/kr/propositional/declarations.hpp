@@ -11,7 +11,6 @@
 #include <stdexcept>
 #include <memory>
 #include <string_view>
-#include <tyr/formalism/declarations.hpp>
 #include <urd/elements/flat_containers_decl.hpp>
 #include <urd/elements/index.hpp>
 
@@ -33,39 +32,6 @@ enum class ComparisonOperatorKind : std::uint8_t
     Eq,
     Ne,
 };
-
-/// The atoms of a nullary predicate in the state.
-template<tyr::formalism::FactKind T>
-struct AtomicStateTag
-{
-    static constexpr std::string_view name = urd::joined_name<"AtomicState", T::name>;
-    using FactKind = T;
-};
-
-/// The atoms of a nullary predicate in the goal, of a polarity.
-template<tyr::formalism::FactKind T>
-struct AtomicGoalTag
-{
-    static constexpr std::string_view name = urd::joined_name<"AtomicGoal", T::name>;
-    using FactKind = T;
-};
-
-/// Fact kind of an atomic state or goal tag.
-template<typename Tag>
-using TagFactKind = typename Tag::FactKind;
-
-template<typename T>
-struct IsAtomicStateTag : std::false_type
-{
-};
-
-template<tyr::formalism::FactKind T>
-struct IsAtomicStateTag<AtomicStateTag<T>> : std::true_type
-{
-};
-
-template<typename T>
-inline constexpr bool is_atomic_state_tag_v = IsAtomicStateTag<T>::value;
 
 /// An operation of a binary operator record.
 template<typename O>
@@ -127,16 +93,6 @@ constexpr std::string_view to_string(ComparisonOperatorKind operation)
  * operation it parses to.
  */
 
-struct AtomicStateSyntaxTag
-{
-    static constexpr auto keyword = "b_atomic_state";
-};
-
-struct AtomicGoalSyntaxTag
-{
-    static constexpr auto keyword = "b_atomic_goal";
-};
-
 struct BooleanEqTag
 {
     static constexpr auto name = "BooleanEq";
@@ -178,17 +134,9 @@ struct NotTag
 };
 
 /**
- * Records: a proposition over the state's and the goal's nullary atoms and Boolean inputs (propositional/syntax). An
+ * Records: a proposition over Boolean inputs (propositional/syntax). An
  * operand is a proposition (Expression).
  */
-
-template<typename AtomicTag>
-struct Atom
-{
-    using Tag = AtomicTag;
-    static constexpr std::string_view name = urd::joined_name<"PropositionalAtom", AtomicTag::name>;
-    using storage = urd::interned;
-};
 
 struct Constant
 {
@@ -221,16 +169,8 @@ struct BinaryOperator
     using storage = urd::interned;
 };
 
-using AtomTypes = boost::mp11::mp_list<Atom<runir::kr::propositional::AtomicStateTag<tyr::formalism::StaticTag>>,
-                                       Atom<runir::kr::propositional::AtomicStateTag<tyr::formalism::FluentTag>>,
-                                       Atom<runir::kr::propositional::AtomicStateTag<tyr::formalism::DerivedTag>>,
-                                       Atom<runir::kr::propositional::AtomicGoalTag<tyr::formalism::StaticTag>>,
-                                       Atom<runir::kr::propositional::AtomicGoalTag<tyr::formalism::FluentTag>>,
-                                       Atom<runir::kr::propositional::AtomicGoalTag<tyr::formalism::DerivedTag>>>;
-
 /// The records a proposition is one of.
-using ExpressionTypes =
-    boost::mp11::mp_append<AtomTypes, boost::mp11::mp_list<Constant, inputs::Input, Not, BinaryOperator<LogicalOperatorKind>, BinaryOperator<ComparisonOperatorKind>>>;
+using ExpressionTypes = boost::mp11::mp_list<Constant, inputs::Input, Not, BinaryOperator<LogicalOperatorKind>, BinaryOperator<ComparisonOperatorKind>>;
 
 /// A proposition: an operand, and a propositional feature's expression.
 using Expression = urd::index_variant<ExpressionTypes>;

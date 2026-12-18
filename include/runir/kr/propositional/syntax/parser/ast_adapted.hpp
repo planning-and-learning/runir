@@ -8,8 +8,6 @@
 
 #include <boost/fusion/include/adapt_struct.hpp>
 
-BOOST_FUSION_ADAPT_STRUCT(runir::kr::propositional::ast::AtomicState, predicate_name)
-BOOST_FUSION_ADAPT_STRUCT(runir::kr::propositional::ast::AtomicGoal, predicate_name, polarity)
 BOOST_FUSION_ADAPT_STRUCT(runir::kr::propositional::ast::Constant, value)
 BOOST_FUSION_ADAPT_TPL_STRUCT((Tag), (runir::kr::propositional::ast::Binary)(Tag), left_operand, right_operand)
 BOOST_FUSION_ADAPT_STRUCT(runir::kr::propositional::ast::Not, operand)

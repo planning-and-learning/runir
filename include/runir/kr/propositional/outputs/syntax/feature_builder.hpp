@@ -6,7 +6,6 @@
 
 #include "runir/kr/propositional/outputs/syntax/feature_data.hpp"
 #include "runir/kr/propositional/outputs/syntax/feature_view.hpp"
-#include "runir/kr/propositional/syntax/atom_builder.hpp"
 #include "runir/kr/propositional/syntax/constant_builder.hpp"
 #include "runir/kr/propositional/syntax/not_builder.hpp"
 #include "runir/kr/propositional/syntax/binary_operator_builder.hpp"

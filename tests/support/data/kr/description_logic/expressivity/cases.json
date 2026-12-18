@@ -211,27 +211,27 @@
       "datalog": "(:rule (r ?x ?y) (q ?x) (object ?y) (= ?x ?y))"
     },
     {
-      "name": "b_atomic_state",
+      "name": "boolean q_atomic_state",
       "category": "boolean",
-      "dl": "(b_atomic_state \"flag\")",
+      "dl": "(b_nonempty (q_atomic_state \"flag\"))",
       "datalog": "(:rule (r) (flag))"
     },
     {
-      "name": "b_atomic_state negative",
+      "name": "boolean q_atomic_state negative",
       "category": "boolean",
-      "dl": "(b_not (b_atomic_state \"flag\"))",
+      "dl": "(b_not (b_nonempty (q_atomic_state \"flag\")))",
       "datalog": "(:rule (r) (not (flag)))"
     },
     {
-      "name": "b_atomic_goal",
+      "name": "boolean q_atomic_goal",
       "category": "boolean",
-      "dl": "(b_atomic_goal \"flag\" true)",
+      "dl": "(b_nonempty (q_atomic_goal \"flag\" true))",
       "datalog": "(:rule (r) (goal flag))"
     },
     {
-      "name": "b_atomic_goal negative",
+      "name": "boolean q_atomic_goal negative",
       "category": "boolean",
-      "dl": "(b_atomic_goal \"flag\" false)",
+      "dl": "(b_nonempty (q_atomic_goal \"flag\" false))",
       "datalog": "(:rule (r) (goal (not (flag))))"
     },
     {

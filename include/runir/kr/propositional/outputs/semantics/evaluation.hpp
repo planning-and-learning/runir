@@ -53,23 +53,8 @@ bool truth(Expression expression, const runir::kr::features::Context<Kind>& cont
         return !operand(expression.operand());
     else if constexpr (std::same_as<Record, BinaryOperator<LogicalOperatorKind>>)
         return apply(expression.operation(), operand(expression.left_operand()), operand(expression.right_operand()));
-    else if constexpr (std::same_as<Record, BinaryOperator<ComparisonOperatorKind>>)
-        return apply(expression.operation(), operand(expression.left_operand()), operand(expression.right_operand()));
     else
-    {
-        using Tag = typename Record::Tag;
-        using T = runir::kr::propositional::TagFactKind<Tag>;
-        if constexpr (runir::kr::propositional::is_atomic_state_tag_v<Tag>)
-        {
-            auto atoms = context.state().atoms(expression.predicate());
-            return atoms.begin() != atoms.end();
-        }
-        else
-        {
-            auto atoms = context.state().context().task()->task().goal().template atoms<T>(expression.polarity(), expression.predicate());
-            return atoms.begin() != atoms.end();
-        }
-    }
+        return apply(expression.operation(), operand(expression.left_operand()), operand(expression.right_operand()));
 }
 
 /// A propositional feature's unit is its own.

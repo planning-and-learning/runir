@@ -23,14 +23,6 @@ template<typename Operand>
 bool operand_is_static(const Operand& operand, const Repository& repository)
 { return std::visit([](auto view) { return view.is_static(); }, urd::resolve(operand, repository)); }
 
-template<tyr::formalism::FactKind K>
-void prepare_for_insert(const Repository&, urd::data<Atom<AtomicStateTag<K>>>& data)
-{ data.is_static = std::same_as<K, tyr::formalism::StaticTag>; }
-
-template<tyr::formalism::FactKind K>
-void prepare_for_insert(const Repository&, urd::data<Atom<AtomicGoalTag<K>>>& data)
-{ data.is_static = true; }
-
 inline void prepare_for_insert(const Repository&, urd::data<Constant>& data) { data.is_static = true; }
 
 inline void prepare_for_insert(const Repository& repository, urd::data<Not>& data) { data.is_static = operand_is_static(data.operand, repository); }

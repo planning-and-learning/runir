@@ -6,7 +6,6 @@
 
 #include "runir/kr/propositional/inputs/syntax/inputs.hpp"
 #include "runir/kr/propositional/outputs/syntax/feature_data.hpp"
-#include "runir/kr/propositional/syntax/atom_view.hpp"
 #include "runir/kr/propositional/syntax/constant_view.hpp"
 #include "runir/kr/propositional/syntax/not_view.hpp"
 #include "runir/kr/propositional/syntax/binary_operator_view.hpp"

@@ -1,8 +1,8 @@
 Atoms
 =====
 
-The atoms of a predicate in the state or in the goal, as a relation. Datalog, relational expressions and description
-logic read the state only through them, as inputs.
+The atoms of a predicate in the state or in the goal, as a relation. Every other language reads the state only through
+them, as inputs.
 
 Syntax
 ------

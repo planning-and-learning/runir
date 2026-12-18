@@ -91,7 +91,7 @@ public:
                   std::make_shared<runir::kr::indexicals::Repository>(),
                   std::make_shared<runir::kr::measures::Repository>(*this),
                   std::make_shared<runir::kr::arithmetic::Repository>(*this),
-                  std::make_shared<runir::kr::propositional::Repository>(planning_repository, *this)),
+                  std::make_shared<runir::kr::propositional::Repository>(*this)),
         m_index(ygg::next_layer())
     {
         this->clear();
