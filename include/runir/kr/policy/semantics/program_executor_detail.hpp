@@ -224,7 +224,7 @@ struct SearchStorage
         return std::nullopt;
     }
 
-    bool admit(std::optional<ProgramStateView<Kind>> retained, urd::ViewOf<ProgramState<Kind>> auto state, auto&& classify)
+    bool admit(std::optional<ProgramStateView<Kind>> retained, ProgramStateViewConcept<Kind> auto state, auto&& classify)
     {
         if (!retained)
         {
@@ -248,7 +248,7 @@ struct SearchStorage
 
     bool record_transition(std::optional<ProgramStateView<Kind>> source,
                            std::optional<ProgramStateView<Kind>> target,
-                           urd::ViewOf<ProgramState<Kind>> auto target_state,
+                           ProgramStateViewConcept<Kind> auto target_state,
                            std::optional<tyr::formalism::ActionRowView> action,
                            std::optional<RuleVariantView> rule,
                            std::size_t choice_width,
@@ -285,7 +285,7 @@ struct SearchStorage
         return std::nullopt;
     }
 
-    auto classify(std::optional<ProgramStateView<Kind>> retained, urd::ViewOf<ProgramState<Kind>> auto state, auto&& classify)
+    auto classify(std::optional<ProgramStateView<Kind>> retained, ProgramStateViewConcept<Kind> auto state, auto&& classify)
     {
         if (!retained)
             return classify(state);
@@ -469,9 +469,9 @@ policy::ProofStatus depth_first_search(SuccessorExpander<Kind, Mode>& expander,
     auto next = PathPtr {};
     auto completed = std::optional<bool> {};
     const auto out_of_time = [&] { return stopwatch && stopwatch->has_finished(); };
-    const auto classify = [&](urd::ViewOf<ProgramState<Kind>> auto state)
+    const auto classify = [&](ProgramStateViewConcept<Kind> auto state)
     {
-        const auto planning = planning_state(state);
+        const auto planning = state.planning_state();
         const bool goal = static_goal && goal_strategy.is_dynamic_goal_satisfied(initial_state, planning);
         return std::pair(goal, !goal && classifier.is_unsolvable(*task_context, planning));
     };

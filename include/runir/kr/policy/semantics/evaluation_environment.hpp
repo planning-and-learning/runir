@@ -45,7 +45,7 @@ public:
     ~EvaluationEnvironment() = default;
 
     /// Rejects a state whose module is not one of the program's.
-    template<urd::ViewOf<ProgramState<Kind>> S>
+    template<ProgramStateViewConcept<Kind> S>
     void select_source(S state)
     {
         const auto module_ = urd::visit_view(state.module_state(), [](const auto& module_state) { return urd::interned_view(module_state.mod()); });
@@ -55,13 +55,13 @@ public:
 
     /// A source state's context: contexts borrow its stored register and argument data. A state of another program is
     /// rejected (select_source).
-    template<urd::ViewOf<ProgramState<Kind>> S>
+    template<ProgramStateViewConcept<Kind> S>
     auto make_state_context(runir::kr::TaskContext<Kind>& task_context, S state)
     {
         if (&state.context() != task_context.execution_repository.get())
             throw std::invalid_argument("EvaluationEnvironment requires an execution state from the selected task.");
         select_source(state);
-        const auto planning = planning_state(state);
+        const auto planning = state.planning_state();
         return urd::visit_view(state.module_state(),
                                [&](const auto& activation)
                                { return make_state_context(planning, activation.arguments(), activation.registers()); });

@@ -49,13 +49,13 @@ public:
     /// Return true on exhaustion; emit returning false or stop returning true ends enumeration.
     /// Count applied successors and caller returns, not Choice descriptors or failure markers.
     /// Callbacks may intern the source (urd insert), but must not generate successors or apply choices. Apply choices after enumeration.
-    template<urd::ViewOf<ProgramState<Kind>> S, typename Emit, policy::StopConcept Stop>
+    template<ProgramStateViewConcept<Kind> S, typename Emit, policy::StopConcept Stop>
         requires policy::EmitConcept<Emit, policy::ProgramStep<Kind>>
                  && policy::EmitConcept<Emit, detail::Choice>
     bool for_each_successor(S state, ProgramSearchStatistics& statistics, const Emit& emit, const Stop& stop);
 
     /// Apply the current admitted binding without advancing its cursor; an exhausted choice reports FAILURE.
-    template<urd::ViewOf<ProgramState<Kind>> S>
+    template<ProgramStateViewConcept<Kind> S>
     Step apply_choice(S state, const detail::Choice& choice, ProgramSearchStatistics& statistics);
 
     /// Find the first rule that admits this planning successor; control-only rules do not match planning actions.
@@ -71,12 +71,12 @@ private:
     template<tyr::planning::StateBuilderViewConcept<Kind> S>
     void validate_planning_state(const S& state) const;
 
-    template<urd::ViewOf<ProgramState<Kind>> S>
+    template<ProgramStateViewConcept<Kind> S>
     void validate_source(S state) const;
 
     /// With no emitted rule outcome, return to the caller or report an open top-level state.
     /// Restore caller control and bindings while retaining the planning state reached by the callee.
-    template<urd::ViewOf<ProgramState<Kind>> S, tyr::planning::StateBuilderViewConcept<Kind> PS>
+    template<ProgramStateViewConcept<Kind> S, tyr::planning::StateBuilderViewConcept<Kind> PS>
     Step fallback(S state, const PS& planning_state);
 
     runir::kr::TaskContextPtr<Kind> m_task_context;

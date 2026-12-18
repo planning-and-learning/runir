@@ -12,6 +12,7 @@
 #include "runir/kr/policy/syntax/repository.hpp"
 
 #include <boost/mp11.hpp>
+#include <concepts>
 #include <optional>
 #include <stdexcept>
 #include <tuple>
@@ -33,9 +34,26 @@ private:
 public:
     auto state() const { return self().template member<&urd::record_of<V>::state>(); }
 
+    /// Its planning state, read: an interned program state's (registered, packed) unpacked; a built one's (always built:
+    /// ExecutionStorage::store) its builder's view.
+    auto planning_state() const
+    {
+        if constexpr (std::same_as<V, runir::kr::policy::ProgramStateView<Kind>>)
+            return state().unpack();
+        else
+            return urd::built_view(state());
+    }
+
     auto module_state() const noexcept { return self().template member<&urd::record_of<V>::module_state>(); }
 
-    auto call_stack() const { return self().template member<&urd::record_of<V>::call_stack>(); }
+    /// Its call stack: its top frame, interned in either form (frames are never built).
+    std::optional<runir::kr::policy::CallStackView> call_stack() const
+    {
+        const auto frame = self().template member<&urd::record_of<V>::call_stack>();
+        if (!frame.has_value())
+            return std::nullopt;
+        return urd::interned_view(*frame);
+    }
 };
 
 #endif

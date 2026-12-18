@@ -120,7 +120,7 @@ template<tyr::TaskKind Kind, RuleKind Tag, typename C>
 bool conditions_are_compatible(urd::index_view<Rule<Tag>, C> rule, const runir::kr::features::Context<Kind>& context)
 { return all_conditions_hold<Kind>(rule.conditions(), context); }
 
-template<tyr::TaskKind Kind, RuleKind RuleKindT, typename C, urd::ViewOf<ProgramState<Kind>> S>
+template<tyr::TaskKind Kind, RuleKind RuleKindT, typename C, ProgramStateViewConcept<Kind> S>
 bool has_current_source(urd::index_view<Rule<RuleKindT>, C> rule, S state)
 {
     return rule.source() == urd::visit_view(state.module_state(), [](const auto& activation) { return urd::interned_view(activation.memory_state()); });
@@ -130,7 +130,7 @@ bool has_current_source(urd::index_view<Rule<RuleKindT>, C> rule, S state)
 template<tyr::TaskKind Kind,
          RuleKind RuleKindT,
          typename C,
-         urd::ViewOf<ProgramState<Kind>> S,
+         ProgramStateViewConcept<Kind> S,
          tyr::planning::StateBuilderViewConcept<Kind> PS,
          runir::kr::features::EvaluationModeTag Mode>
 bool rule_is_applicable(urd::index_view<Rule<RuleKindT>, C> rule,

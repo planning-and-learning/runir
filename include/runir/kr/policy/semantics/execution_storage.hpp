@@ -34,28 +34,6 @@
 namespace runir::kr::policy
 {
 
-/// A program state's planning state, read: an interned program state's (registered, packed) unpacked; a stored one's
-/// (always built: ExecutionStorage::store) its builder's view.
-template<tyr::TaskKind Kind>
-tyr::planning::SharedStateBuilderView<Kind> planning_state(ProgramStateView<Kind> state)
-{ return state.state().unpack(); }
-
-template<tyr::TaskKind Kind>
-tyr::planning::StateBuilderView<Kind> planning_state(const ProgramStateBuilderView<Kind>& state)
-{ return urd::built_view(state.state()); }
-
-/// A program state's call stack: its top frame, interned in either storage (frames are never built).
-template<tyr::TaskKind Kind>
-std::optional<CallStackView> call_stack(ProgramStateView<Kind> state)
-{ return state.call_stack(); }
-
-template<tyr::TaskKind Kind>
-std::optional<CallStackView> call_stack(const ProgramStateBuilderView<Kind>& state)
-{
-    const auto frame = state.call_stack();
-    return frame.has_value() ? std::optional(urd::interned_view(*frame)) : std::nullopt;
-}
-
 /// How the expander and the search hold program states, whatever the memorization mode: each a builder of its own,
 /// drawn from pools. What must persist (a mode's retained states, a step's target read from Python) is interned by
 /// urd's insert of the builder (its built children with it). Call frames and their saved activations are
@@ -89,7 +67,7 @@ public:
 
     [[nodiscard]] StateView view(const StoredState& state) const noexcept { return urd::resolve(*state, *m_context->execution_repository); }
 
-    StoredState retain(StateView state) { return store(planning_state(state), state.module_state(), call_stack(state)); }
+    StoredState retain(StateView state) { return store(state.planning_state(), state.module_state(), state.call_stack()); }
 
     /// A row as written (registers, call arguments), read through the value repository (not interned).
     auto registers(const runir::kr::features::ValueRowBuilder& row) { return urd::resolve(row, *m_context->value_repository); }
@@ -152,7 +130,7 @@ public:
     }
 
     /// Continue from an interned program state of this task and program.
-    StoredState start_state(ProgramStateView<Kind> state) { return store(planning_state(state), state.module_state(), call_stack(state)); }
+    StoredState start_state(ProgramStateView<Kind> state) { return store(state.planning_state(), state.module_state(), state.call_stack()); }
 
     /// The caller's frame, interned: its activation, returning to `return_state`, the call rule and its effect features'
     /// values at the call, and its own caller.
@@ -172,7 +150,7 @@ public:
         frame->rule = rule;
         frame->values = values;
         frame->caller.reset();
-        if (const auto caller = call_stack(state); caller.has_value())
+        if (const auto caller = state.call_stack(); caller.has_value())
             frame->caller.emplace() = caller->index();
         return m_context->control_repository->insert(*frame, m_context->control_builder).first;
     }

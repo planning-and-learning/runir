@@ -347,7 +347,7 @@ class RuleEvaluators
     }
 
     /// The rules of a state's module from its memory state (each interned: urd::interned_view).
-    template<urd::ViewOf<ProgramState<Kind>> S>
+    template<ProgramStateViewConcept<Kind> S>
     [[nodiscard]] auto source_rules(S state) const
     {
         return urd::visit_view(state.module_state(),
@@ -396,7 +396,7 @@ class RuleEvaluators
     const tyr::formalism::Repository& objects() const
     { return *m_task_context->search_context->task->repository(); }
 
-    template<urd::ViewOf<ProgramState<Kind>> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
+    template<ProgramStateViewConcept<Kind> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
     auto make_state_context(State state, const PlanningState& planning_state)
     {
         m_environment.select_source(state);
@@ -407,7 +407,7 @@ class RuleEvaluators
 
     /// From the planning state to a candidate's (its storage's successor: of another state type, where this one is
     /// registered and the storage builds its successors).
-    template<urd::ViewOf<ProgramState<Kind>> State,
+    template<ProgramStateViewConcept<Kind> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
              typename Candidate,
              ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
@@ -427,7 +427,7 @@ class RuleEvaluators
 
     /// The histories after `state`'s planning transition to `candidate` (policy::detail::next_histories), with
     /// `progress` required of the candidate's binding (a concept rule's).
-    template<urd::ViewOf<ProgramState<Kind>> State,
+    template<ProgramStateViewConcept<Kind> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
              typename Candidate,
              ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
@@ -457,7 +457,7 @@ class RuleEvaluators
 
     /// The histories after `state`'s registers become `target_registers` (a load's or a choice's binding), its planning
     /// state the same (policy::detail::next_histories).
-    template<urd::ViewOf<ProgramState<Kind>> State,
+    template<ProgramStateViewConcept<Kind> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
              urd::ReadsAs<runir::kr::features::ValueRow> R>
     std::optional<policy::HistoriesView> binding_histories(State state, const PlanningState& planning_state, const R& target_registers)
@@ -485,7 +485,7 @@ class RuleEvaluators
 
     /// Whether a binding rule's effects hold of `state`'s registers becoming `registers`.
     template<BindingRuleKind Tag,
-             urd::ViewOf<ProgramState<Kind>> State,
+             ProgramStateViewConcept<Kind> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
              urd::ReadsAs<runir::kr::features::ValueRow> R>
     bool binding_effects_match(RuleView<Tag> rule, State state, const PlanningState& planning_state, const R& registers)
@@ -506,7 +506,7 @@ class RuleEvaluators
 
     /// The step of `rule` to a planning successor, unless its module's histories reject it (a concept rule's also
     /// requires progress: next_histories).
-    template<urd::ViewOf<ProgramState<Kind>> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState, typename PlanningNode>
+    template<ProgramStateViewConcept<Kind> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState, typename PlanningNode>
     std::optional<Step> planning_step(State state,
                                       const PlanningState& planning_state,
                                       const policy::LabeledNode<Kind, PlanningNode>& successor,
@@ -525,7 +525,7 @@ class RuleEvaluators
                                                                  module_.registers(),
                                                                  module_.arguments(),
                                                                  *histories,
-                                                                 call_stack(state));
+                                                                 state.call_stack());
                                       });
         auto step = applied<Kind>(std::move(target), rule, m_task_context);
         step.planning_successor = successor.pack(*m_task_context->search_context->state_repository);
@@ -535,7 +535,7 @@ class RuleEvaluators
 
     // Action rules: the bindings a query offers of an action schema.
 
-    template<urd::ViewOf<ProgramState<Kind>> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState, typename Candidate>
+    template<ProgramStateViewConcept<Kind> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState, typename Candidate>
     bool effects_hold(const PreparedRule<ActionTag>& prepared, State state, const PlanningState& planning_state, const Candidate& candidate)
     {
         auto transition = urd::visit_view(state.module_state(),
@@ -596,7 +596,7 @@ class RuleEvaluators
             });
     }
 
-    template<urd::ViewOf<ProgramState<Kind>> State,
+    template<ProgramStateViewConcept<Kind> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
              typename Candidate,
              ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
@@ -644,7 +644,7 @@ class RuleEvaluators
     /// urd's insert interns it with the state): its relation arguments (each interned as a relation of the feature's
     /// arity, whatever its form, its identifier the column), then its Boolean, then its numerical ones, each in call
     /// order (the callee's ArgumentIdentifier<C> their columns).
-    template<urd::ViewOf<ProgramState<Kind>> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
+    template<ProgramStateViewConcept<Kind> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
     auto evaluate_call_arguments(RuleView<CallTag> rule, State state, const PlanningState& planning_state)
     {
         auto state_context = urd::visit_view(state.module_state(),
@@ -687,7 +687,7 @@ class RuleEvaluators
 
     /// The row of the values of the rule's effect features at the call (a column per effect, in effect order), in the
     /// caller's context: the return checks the effects against them.
-    template<urd::ViewOf<ProgramState<Kind>> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
+    template<ProgramStateViewConcept<Kind> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
     runir::kr::features::ValueRowView evaluate_call_values(RuleView<CallTag> rule, State state, const PlanningState& planning_state)
     {
         auto state_context = urd::visit_view(state.module_state(),
@@ -771,7 +771,7 @@ class RuleEvaluators
                                                                  target_registers,
                                                                  module_.arguments(),
                                                                  *histories,
-                                                                 call_stack(state));
+                                                                 state.call_stack());
                                       });
         return applied<Kind>(std::move(target), choice.rule(), m_task_context);
     }
@@ -779,7 +779,7 @@ class RuleEvaluators
     /// Ordering is evaluated after binding, and only rearranges the admitted values.
     template<policy::EmitConcept<Choice> Emit,
              policy::StopConcept Stop,
-             urd::ViewOf<ProgramState<Kind>> State,
+             ProgramStateViewConcept<Kind> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
     bool emit_choice(const PreparedRule<ChooseTag>& prepared,
                      State state,
@@ -918,7 +918,7 @@ class RuleEvaluators
                                                                  activation.registers(),
                                                                  activation.arguments(),
                                                                  urd::interned_view(activation.histories()),
-                                                                 call_stack(state));
+                                                                 state.call_stack());
                                       });
         return emit(applied<Kind>(std::move(target), prepared.variant, m_task_context));
     }
@@ -928,7 +928,7 @@ class RuleEvaluators
     // it only with progress (next_histories).
 
     /// Whether its x-conditions hold of `binding` in `state`'s source context.
-    template<urd::ViewOf<ProgramState<Kind>> State,
+    template<ProgramStateViewConcept<Kind> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
              ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
     bool xconditions_hold(const PreparedRule<CruleTag>& prepared, State state, const PlanningState& planning_state, Binding binding)
@@ -950,7 +950,7 @@ class RuleEvaluators
     }
 
     /// Whether its x-effects and effects hold of the transition to `candidate`.
-    template<urd::ViewOf<ProgramState<Kind>> State,
+    template<ProgramStateViewConcept<Kind> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
              typename Candidate,
              ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
@@ -1017,7 +1017,7 @@ class RuleEvaluators
         return search.successor_generator->for_each_applicable_action_binding(actions, std::ref(visit));
     }
 
-    template<urd::ViewOf<ProgramState<Kind>> State,
+    template<ProgramStateViewConcept<Kind> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
              typename Candidate,
              ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
@@ -1036,7 +1036,7 @@ class RuleEvaluators
 
     // Do rules: the bindings of an action schema whose objects are in the rule's argument concepts.
 
-    template<urd::ViewOf<ProgramState<Kind>> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
+    template<ProgramStateViewConcept<Kind> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState>
     const auto& evaluate_do_arguments(RuleView<DoTag> rule, State state, const PlanningState& planning_state)
     {
         auto& denotations = m_do.denotations;
@@ -1047,7 +1047,7 @@ class RuleEvaluators
         return denotations;
     }
 
-    template<urd::ViewOf<ProgramState<Kind>> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState, typename Candidate>
+    template<ProgramStateViewConcept<Kind> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState, typename Candidate>
     bool do_effects_match(RuleView<DoTag> rule, State state, const PlanningState& planning_state, const Candidate& target_state)
     {
         auto transition = urd::visit_view(state.module_state(),
@@ -1102,7 +1102,7 @@ class RuleEvaluators
         return search.successor_generator->for_each_applicable_action_binding(actions, std::ref(visit));
     }
 
-    template<urd::ViewOf<ProgramState<Kind>> State,
+    template<ProgramStateViewConcept<Kind> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
              typename Candidate,
              ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
@@ -1157,7 +1157,7 @@ class RuleEvaluators
                                                                      target_registers,
                                                                      activation.arguments(),
                                                                      *histories,
-                                                                     call_stack(state));
+                                                                     state.call_stack());
                                           });
             if (!emit(applied<Kind>(std::move(target), prepared.variant, m_task_context)))
                 return false;
@@ -1167,7 +1167,7 @@ class RuleEvaluators
 
     // Policy rules: matched on the planning successors of the shared batch (one transition each).
 
-    template<urd::ViewOf<ProgramState<Kind>> State,
+    template<ProgramStateViewConcept<Kind> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
              typename Candidate,
              ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
@@ -1186,7 +1186,7 @@ class RuleEvaluators
     /// Whether `prepared`'s rule matches `candidate`, generated with `actions` (the applicable actions of the planning
     /// node, an action rule checks the candidate's binding with); rules without a planning transition match none.
     template<typename Concrete,
-             urd::ViewOf<ProgramState<Kind>> State,
+             ProgramStateViewConcept<Kind> State,
              tyr::planning::StateBuilderViewConcept<Kind> PlanningState,
              typename Candidate,
              ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
@@ -1314,7 +1314,7 @@ public:
         return generator.for_each_applicable_action_binding(actions, std::ref(visit));
     }
 
-    template<urd::ViewOf<ProgramState<Kind>> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState, typename Candidate>
+    template<ProgramStateViewConcept<Kind> State, tyr::planning::StateBuilderViewConcept<Kind> PlanningState, typename Candidate>
     std::optional<RuleVariantView> matching_rule(State state, const PlanningState& planning_state, const policy::LabeledNode<Kind, Candidate>& candidate)
     {
         for (const auto rule : source_rules(state))

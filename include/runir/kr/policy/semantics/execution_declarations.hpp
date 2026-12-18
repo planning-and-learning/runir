@@ -8,9 +8,13 @@
 #include "runir/kr/description_logic/semantics/declarations.hpp"
 #include "runir/kr/policy/declarations.hpp"
 
+#include <concepts>
 #include <boost/mp11.hpp>
 #include <memory>
+#include <optional>
+#include <type_traits>
 #include <tyr/planning/declarations.hpp>
+#include <tyr/planning/states/state_view_concepts.hpp>
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/flat_containers_decl.hpp>
 #include <urd/elements/out_of_line.hpp>
@@ -71,6 +75,16 @@ template<tyr::TaskKind Kind>
 using ProgramStateBuilderView = urd::borrowed_view<ProgramState<Kind>,
                                                    policy::ExecutionRepository<Kind>,
                                                    urd::builder<ProgramState<Kind>, policy::ExecutionRepository<Kind>>>;
+
+/// A view of a program state, interned (ProgramStateView) or being built (ProgramStateBuilderView): compared and hashed by
+/// its identity (urd::Identifiable), read through its execution repository; its planning state a tyr state view, its
+/// call stack its interned top frame.
+template<typename T, typename Kind>
+concept ProgramStateViewConcept = tyr::TaskKind<Kind> && urd::Identifiable<std::remove_cvref_t<T>> && requires(const std::remove_cvref_t<T>& state) {
+    { state.context() } -> std::same_as<const ExecutionRepository<Kind>&>;
+    { state.planning_state() } -> tyr::planning::StateBuilderViewConcept<Kind>;
+    { state.call_stack() } -> std::same_as<std::optional<CallStackView>>;
+};
 
 /// A program state as the execution storage holds it: a builder of its own, shared. urd's insert interns it.
 template<tyr::TaskKind Kind>

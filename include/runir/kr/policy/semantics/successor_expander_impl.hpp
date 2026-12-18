@@ -57,7 +57,7 @@ auto SuccessorExpander<Kind, Mode>::start_state(ProgramStateView<Kind> state) ->
 }
 
 template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
-template<urd::ViewOf<ProgramState<Kind>> S, typename Emit, policy::StopConcept Stop>
+template<ProgramStateViewConcept<Kind> S, typename Emit, policy::StopConcept Stop>
     requires policy::EmitConcept<Emit, policy::ProgramStep<Kind>>
              && policy::EmitConcept<Emit, detail::Choice>
 bool SuccessorExpander<Kind, Mode>::for_each_successor(S state,
@@ -78,7 +78,7 @@ bool SuccessorExpander<Kind, Mode>::for_each_successor(S state,
             statistics.num_generated += expansion.status == policy::ProgramOutcome::APPLIED || expansion.status == policy::ProgramOutcome::RESTORED_CALLER;
         return emit(std::forward<Expansion>(expansion));
     };
-    const auto planning = planning_state(state);
+    const auto planning = state.planning_state();
     if (!m_rule_evaluators.for_each_successor(state, planning, emit_expansion, stop))
         return false;
     if (stop())
@@ -87,13 +87,13 @@ bool SuccessorExpander<Kind, Mode>::for_each_successor(S state,
 }
 
 template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
-template<urd::ViewOf<ProgramState<Kind>> S>
+template<ProgramStateViewConcept<Kind> S>
 auto SuccessorExpander<Kind, Mode>::apply_choice(S state,
                                                                                const detail::Choice& choice,
                                                                                ProgramSearchStatistics& statistics) -> Step
 {
     validate_source(state);
-    auto step = m_rule_evaluators.apply_choice(state, planning_state(state), choice);
+    auto step = m_rule_evaluators.apply_choice(state, state.planning_state(), choice);
     statistics.num_generated += step.status == policy::ProgramOutcome::APPLIED;
     return step;
 }
@@ -105,7 +105,7 @@ std::optional<RuleVariantView> SuccessorExpander<Kind, Mode>::matching_rule(Prog
     validate_source(state);
     validate_planning_state(candidate.node().state().unpack());
     environment().select_source(state);
-    return m_rule_evaluators.matching_rule(state, planning_state(state), candidate);
+    return m_rule_evaluators.matching_rule(state, state.planning_state(), candidate);
 }
 
 template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
@@ -117,7 +117,7 @@ auto SuccessorExpander<Kind, Mode>::apply(ProgramStateBuilderView<Kind> state,
     if (candidate)
         validate_planning_state(candidate->node().state().unpack());
     environment().select_source(state);
-    return m_rule_evaluators.apply(state, planning_state(state), rule, candidate);
+    return m_rule_evaluators.apply(state, state.planning_state(), rule, candidate);
 }
 
 template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
@@ -129,7 +129,7 @@ void SuccessorExpander<Kind, Mode>::validate_planning_state(const S& state) cons
 }
 
 template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
-template<urd::ViewOf<ProgramState<Kind>> S>
+template<ProgramStateViewConcept<Kind> S>
 void SuccessorExpander<Kind, Mode>::validate_source(S state) const
 {
     // A state of another program is rejected where its module is selected (EvaluationEnvironment::select_source).
@@ -138,10 +138,10 @@ void SuccessorExpander<Kind, Mode>::validate_source(S state) const
 }
 
 template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
-template<urd::ViewOf<ProgramState<Kind>> S, tyr::planning::StateBuilderViewConcept<Kind> PS>
+template<ProgramStateViewConcept<Kind> S, tyr::planning::StateBuilderViewConcept<Kind> PS>
 auto SuccessorExpander<Kind, Mode>::fallback(S state, const PS& planning_state) -> Step
 {
-    if (const auto caller = call_stack(state))
+    if (const auto caller = state.call_stack())
     {
         // Return: the caller's activation (at its return memory state) and its caller, over the current planning state,
         // if the call rule's effects hold from the call to here in the caller's context.

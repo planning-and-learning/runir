@@ -679,7 +679,7 @@ void check_transient_builder_values_and_reuse()
     EXPECT_EQ(frame_of(activation_of(head_register_values), tail).index(), head.index());
     const auto stack = program_state.call_stack();
     ASSERT_TRUE(stack);
-    const auto head_frame = urd::interned_view(stack.value());
+    const auto head_frame = stack.value();
     EXPECT_EQ(head_frame.index(), head.index());
     EXPECT_TRUE(urd::EqualTo<kr::policy::ModuleView> {}(head_frame.module_state().mod(), module_));
     EXPECT_TRUE(urd::EqualTo<kr::policy::MemoryStateView> {}(head_frame.module_state().memory_state(), module_.entry_memory_state()));
@@ -736,7 +736,7 @@ void check_transient_builder_values_and_reuse()
     EXPECT_FALSE(same(*first, *separate));
     runir::kr::features::assign_row(separate_registers, registers_of(module_state));
     separate->call_stack.emplace() = tail.index();
-    EXPECT_EQ(urd::interned_view(program_state.call_stack().value()).index(), head.index());
+    EXPECT_EQ(program_state.call_stack().value().index(), head.index());
     EXPECT_FALSE(same(*first, *separate));
 
     // Releasing a program retains its mutable builders and their buffers for reuse.
