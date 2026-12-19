@@ -34,7 +34,6 @@ from pypddl.formalism import ParserOptions
 from pytyr.formalism import Parser
 from pytyr.planning import SearchBudget, lifted
 from pytyr.planning.lifted.deterministic import gbfs_lazy
-from pyyggdrasil.execution import ExecutionContext
 
 from pyrunir.datasets import LiftedTaskSearchContext
 from pyrunir.kr import DomainContext, LiftedTaskContext
@@ -747,7 +746,7 @@ class Session:
             lifted.deterministic.Environment(
                 search.successor_generator, search.state_repository, search.axiom_evaluator
             ),
-            lifted.FFRPGHeuristic(search.task, search.execution_context),
+            lifted.FFRPGHeuristic(search.task),
             options,
         )
         self._spent += time.monotonic() - started
@@ -823,7 +822,7 @@ class Session:
         if task.name not in self._task_contexts:
             planning_task = self._parser.parse_task(self._task_paths[task.name], ParserOptions())
             self._task_contexts[task.name] = LiftedTaskContext(
-                self._domain, LiftedTaskSearchContext(lifted.Task(planning_task), ExecutionContext(1))
+                self._domain, LiftedTaskSearchContext(lifted.Task(planning_task))
             )
         return self._task_contexts[task.name]
 

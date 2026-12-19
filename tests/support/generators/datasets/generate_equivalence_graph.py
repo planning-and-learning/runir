@@ -11,7 +11,6 @@ from pypddl.formalism import ParserOptions
 from pypddl_datasets import data_root
 from pytyr.formalism import Parser
 from pytyr.planning.lifted import GroundTaskInstantiationOptions, Task
-from pyyggdrasil.execution import ExecutionContext
 
 from pyrunir.datasets import (
     ColorRepository,
@@ -44,12 +43,11 @@ class Suite(TypedDict):
 def make_contexts(case: Case) -> list[GroundTaskSearchContext]:
     root = Path(data_root())
     parser = Parser(root / str(case["domain_file"]), ParserOptions())
-    execution_context = ExecutionContext(1)
     contexts: list[GroundTaskSearchContext] = []
     for task_file in case["task_files"]:
         planning_task = parser.parse_task(root / task_file, ParserOptions())
-        task = Task(planning_task).instantiate_ground_task(execution_context, GroundTaskInstantiationOptions()).task
-        contexts.append(GroundTaskSearchContext(task, execution_context))
+        task = Task(planning_task).instantiate_ground_task(GroundTaskInstantiationOptions()).task
+        contexts.append(GroundTaskSearchContext(task))
     return contexts
 
 

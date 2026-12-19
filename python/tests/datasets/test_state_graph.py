@@ -13,7 +13,6 @@ from pypddl_datasets import data_root
 from pytyr.formalism import Parser, RowActionVariantLifted
 from pytyr.planning.ground import State as GroundPackedState
 from pytyr.planning.lifted import GroundTaskInstantiationOptions, State as LiftedPackedState, Task
-from pyyggdrasil.execution import ExecutionContext
 
 from pyrunir.datasets import (
     ColorRepository,
@@ -50,12 +49,11 @@ def _make_ground_contexts(case: EquivalenceGraphFixture) -> list[GroundTaskSearc
     root = Path(data_root())
     parser_options = ParserOptions()
     parser = Parser(root / case["domain_file"], parser_options)
-    execution_context = ExecutionContext(1)
     contexts: list[GroundTaskSearchContext] = []
     for task_file in case["task_files"]:
         planning_task = parser.parse_task(root / task_file, parser_options)
-        task = Task(planning_task).instantiate_ground_task(execution_context, GroundTaskInstantiationOptions()).task
-        contexts.append(GroundTaskSearchContext(task, execution_context))
+        task = Task(planning_task).instantiate_ground_task(GroundTaskInstantiationOptions()).task
+        contexts.append(GroundTaskSearchContext(task))
     return contexts
 
 
@@ -96,9 +94,8 @@ def _state_graph_options() -> StateGraphGenerationOptions:
 
 def test_ground_state_graph_labels_own_packed_states_and_action_bindings(gripper_data_dir: Path) -> None:
     lifted_task = _parse_gripper_task(gripper_data_dir)
-    execution_context = ExecutionContext(1)
-    task = lifted_task.instantiate_ground_task(execution_context, GroundTaskInstantiationOptions()).task
-    context = GroundTaskSearchContext(task, execution_context)
+    task = lifted_task.instantiate_ground_task(GroundTaskInstantiationOptions()).task
+    context = GroundTaskSearchContext(task)
 
     graph = generate_ground_state_graph(context, _state_graph_options())
     edge_label = graph.edge_value(graph.edges()[0])
@@ -121,8 +118,7 @@ def test_ground_state_graph_labels_own_packed_states_and_action_bindings(gripper
 
 def test_lifted_state_graph_labels_own_packed_states_and_action_bindings(gripper_data_dir: Path) -> None:
     task = _parse_gripper_task(gripper_data_dir)
-    execution_context = ExecutionContext(1)
-    context = LiftedTaskSearchContext(task, execution_context)
+    context = LiftedTaskSearchContext(task)
 
     graph = generate_lifted_state_graph(context, _state_graph_options())
     edge_label = graph.edge_value(graph.edges()[0])

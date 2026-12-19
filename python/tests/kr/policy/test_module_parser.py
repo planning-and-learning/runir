@@ -16,7 +16,6 @@ from pytyr.formalism import LiftedPlanningTask, Parser, PlanningDomain, RowActio
 from pytyr.planning.ground import Task as GroundTask
 from pytyr.planning.ground.deterministic import OwnedPlanBuilderView as GroundPackedPlan
 from pytyr.planning.lifted import GroundTaskInstantiationOptions, Task
-from pyyggdrasil.execution import ExecutionContext
 from pyyggdrasil.formalism import RowSchema
 
 from pyrunir.datasets import GroundTaskSearchContext, LiftedTaskSearchContext, StateGraphEdgeLabelData
@@ -88,10 +87,9 @@ def _planning_task_and_domain() -> tuple[LiftedPlanningTask, PlanningDomain]:
 
 def _ground_context_and_domain() -> tuple[GroundTaskContext, PlanningDomain, GroundTask]:
     planning_task, planning_domain = _planning_task_and_domain()
-    execution_context = ExecutionContext(1)
     lifted_task = Task(planning_task)
-    ground_task = lifted_task.instantiate_ground_task(execution_context, GroundTaskInstantiationOptions()).task
-    search_context = GroundTaskSearchContext(ground_task, execution_context)
+    ground_task = lifted_task.instantiate_ground_task(GroundTaskInstantiationOptions()).task
+    search_context = GroundTaskSearchContext(ground_task)
     return GroundTaskContext(DomainContext(planning_domain), search_context), planning_domain, ground_task
 
 
@@ -99,11 +97,10 @@ def _terminating_context_and_program() -> tuple[GroundTaskContext, PlanningDomai
     directory = FIXTURE_ROOT / "kr/policy/choose"
     parser = Parser(directory / "domain.pddl", ParserOptions())
     task = Task(parser.parse_task(directory / "task.pddl", ParserOptions()))
-    execution = ExecutionContext(1)
-    ground_task = task.instantiate_ground_task(execution, GroundTaskInstantiationOptions()).task
+    ground_task = task.instantiate_ground_task(GroundTaskInstantiationOptions()).task
     context = GroundTaskContext(
         DomainContext(parser.domain()),
-        GroundTaskSearchContext(ground_task, execution),
+        GroundTaskSearchContext(ground_task),
     )
     program = policy.parse_program(
         """(:program (:entry main)
@@ -498,9 +495,8 @@ def test_program_parser_rejects_missing_action() -> None:
 
 def test_lifted_executor_binding_reports_failure_status() -> None:
     planning_task, planning_domain = _planning_task_and_domain()
-    execution_context = ExecutionContext(1)
     lifted_task = Task(planning_task)
-    search_context = LiftedTaskSearchContext(lifted_task, execution_context)
+    search_context = LiftedTaskSearchContext(lifted_task)
     task_context = LiftedTaskContext(DomainContext(planning_domain), search_context)
     _description_logic_repository = (
         task_context.domain_context.policy_repository.features_repository().description_logic_repository()
@@ -537,11 +533,10 @@ def _check_ground_successor_callbacks() -> None:
     parser = Parser(directory / "domain.pddl", ParserOptions())
     planning_task = parser.parse_task(directory / "test-1.pddl", ParserOptions())
     planning_domain = parser.domain()
-    execution_context = ExecutionContext(1)
     lifted_task = Task(planning_task)
-    task = lifted_task.instantiate_ground_task(execution_context, GroundTaskInstantiationOptions()).task
+    task = lifted_task.instantiate_ground_task(GroundTaskInstantiationOptions()).task
     assert task is not None
-    search = GroundTaskSearchContext(task, execution_context)
+    search = GroundTaskSearchContext(task)
     context = GroundTaskContext(DomainContext(planning_domain), search)
     program = policy.parse_program(
         _SUCCESSOR_CALLBACK_PROGRAM, planning_domain, context.domain_context.policy_repository
@@ -587,7 +582,7 @@ def _check_ground_successor_callbacks() -> None:
     signature = (str(_transition(retained).action), str(retained.target.state().unpack()))
     actual.clear()
     del expected, node, initial, expander, program, context, search, task, lifted_task
-    del planning_task, planning_domain, execution_context, parser
+    del planning_task, planning_domain, parser
     gc.collect()
 
     assert (
@@ -604,10 +599,9 @@ def _check_lifted_successor_callbacks() -> None:
     parser = Parser(directory / "domain.pddl", ParserOptions())
     planning_task = parser.parse_task(directory / "test-1.pddl", ParserOptions())
     planning_domain = parser.domain()
-    execution_context = ExecutionContext(1)
     lifted_task = Task(planning_task)
     task = lifted_task
-    search = LiftedTaskSearchContext(task, execution_context)
+    search = LiftedTaskSearchContext(task)
     context = LiftedTaskContext(DomainContext(planning_domain), search)
     program = policy.parse_program(
         _SUCCESSOR_CALLBACK_PROGRAM, planning_domain, context.domain_context.policy_repository
@@ -654,7 +648,7 @@ def _check_lifted_successor_callbacks() -> None:
     signature = (str(_transition(retained).action), str(retained.target.state().unpack()))
     actual.clear()
     del expected, node, initial, expander, program, context, search, task, lifted_task
-    del planning_task, planning_domain, execution_context, parser
+    del planning_task, planning_domain, parser
     gc.collect()
 
     assert (
@@ -719,9 +713,8 @@ def test_ground_execution_views_own_their_task_and_program_contexts() -> None:
 )
 def test_lifted_execution_views_and_proof_labels_survive_owner_destruction(mode: policy.StateMemorization) -> None:
     planning_task, planning_domain = _planning_task_and_domain()
-    execution_context = ExecutionContext(1)
     lifted_task = Task(planning_task)
-    search_context = LiftedTaskSearchContext(lifted_task, execution_context)
+    search_context = LiftedTaskSearchContext(lifted_task)
     task_context = LiftedTaskContext(DomainContext(planning_domain), search_context)
     description_logic_repository = (
         task_context.domain_context.policy_repository.features_repository().description_logic_repository()

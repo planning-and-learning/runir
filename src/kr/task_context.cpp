@@ -29,7 +29,7 @@ TaskContextPtr<Kind> TaskContext<Kind>::create(DomainContextPtr domain_context, 
 {
     if (!domain_context)
         throw std::invalid_argument("TaskContext requires a domain context.");
-    if (!search_context || !search_context->task || !search_context->execution_context || !search_context->axiom_evaluator || !search_context->state_repository
+    if (!search_context || !search_context->task || !search_context->axiom_evaluator || !search_context->state_repository
         || !search_context->successor_generator)
         throw std::invalid_argument("TaskContext requires a fully initialized search context.");
     if (domain_context->policy_repository->get<runir::kr::features::Repository>()

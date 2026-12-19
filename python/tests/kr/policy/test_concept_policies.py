@@ -23,7 +23,6 @@ from pypddl.formalism import ParserOptions
 from pypddl_datasets import data_root
 from pytyr.formalism import Parser
 from pytyr.planning import lifted
-from pyyggdrasil.execution import ExecutionContext
 from pyyggdrasil.serialization import Dictionaries
 from relation_utils import values
 
@@ -89,15 +88,12 @@ def context_and_program(kind: str, source: str = PROGRAM) -> tuple[TaskContext, 
     directory = data_root() / "classical" / "tests" / "gripper"
     parser = Parser(directory / "domain.pddl", ParserOptions())
     task = lifted.Task(parser.parse_task(directory / "test-1.pddl", ParserOptions()))
-    execution = ExecutionContext(1)
     domain = DomainContext(parser.domain())
     context: TaskContext
     if kind == "Ground":
-        context = GroundTaskContext(
-            domain, GroundTaskSearchContext(task.instantiate_ground_task(execution).task, execution)
-        )
+        context = GroundTaskContext(domain, GroundTaskSearchContext(task.instantiate_ground_task().task))
     else:
-        context = LiftedTaskContext(domain, LiftedTaskSearchContext(task, execution))
+        context = LiftedTaskContext(domain, LiftedTaskSearchContext(task))
     return context, policy.parse_program(source, parser.domain(), domain.policy_repository)
 
 

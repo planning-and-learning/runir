@@ -27,7 +27,6 @@ from pypddl.formalism import ParserOptions
 from pytyr.formalism import Object, Parser, PlanningDomain, RowActionVariantLifted, RowActionVariantLiftedBuilderView
 from pytyr.planning import ground, lifted
 from pyyggdrasil import formalism
-from pyyggdrasil.execution import ExecutionContext
 from pyyggdrasil.formalism import ObjectIndex
 from pyyggdrasil.serialization import Dictionaries
 from relation_utils import intern, rename, values
@@ -79,15 +78,12 @@ def _context(kind: str) -> tuple[TaskContext, PlanningDomain]:
     directory = FIXTURE_ROOT / "kr/policy/choose"
     parser = Parser(directory / "domain.pddl", ParserOptions())
     task = lifted.Task(parser.parse_task(directory / "task.pddl", ParserOptions()))
-    execution = ExecutionContext(1)
     domain = DomainContext(parser.domain())
     context: TaskContext
     if kind == "ground":
-        context = GroundTaskContext(
-            domain, GroundTaskSearchContext(task.instantiate_ground_task(execution).task, execution)
-        )
+        context = GroundTaskContext(domain, GroundTaskSearchContext(task.instantiate_ground_task().task))
     else:
-        context = LiftedTaskContext(domain, LiftedTaskSearchContext(task, execution))
+        context = LiftedTaskContext(domain, LiftedTaskSearchContext(task))
     return context, parser.domain()
 
 
@@ -567,15 +563,12 @@ def test_action_query_preserves_correlated_parameter_tuples(kind: str, tmp_path:
       (:goal (and (linked a c) (linked a d) (linked b c) (linked b d))))""")
     parser = Parser(domain_file, ParserOptions())
     task = lifted.Task(parser.parse_task(task_file, ParserOptions()))
-    execution = ExecutionContext(1)
     domain = DomainContext(parser.domain())
     task_context: TaskContext
     if kind == "ground":
-        task_context = GroundTaskContext(
-            domain, GroundTaskSearchContext(task.instantiate_ground_task(execution).task, execution)
-        )
+        task_context = GroundTaskContext(domain, GroundTaskSearchContext(task.instantiate_ground_task().task))
     else:
-        task_context = LiftedTaskContext(domain, LiftedTaskSearchContext(task, execution))
+        task_context = LiftedTaskContext(domain, LiftedTaskSearchContext(task))
     program = policy.parse_program(
         """(:program (:entry root)
       (:module (:symbol root) (:arguments) (:registers)

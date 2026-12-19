@@ -11,7 +11,6 @@ from pypddl.formalism import ParserOptions
 from pypddl_datasets import data_root
 from pytyr.formalism import Parser
 from pytyr.planning.lifted import GroundTaskInstantiationOptions, Task
-from pyyggdrasil.execution import ExecutionContext
 
 from pyrunir.datasets import GroundTaskSearchContext
 from pyrunir.kr import DomainContext, GroundTaskContext, policy
@@ -42,9 +41,8 @@ def main() -> None:
     parser = Parser(benchmark / "domain.pddl", ParserOptions())
     planning_task = parser.parse_task(benchmark / "p-100-2.pddl", ParserOptions())
     planning_domain = parser.domain()
-    execution_context = ExecutionContext(1)
-    task = Task(planning_task).instantiate_ground_task(execution_context, GroundTaskInstantiationOptions()).task
-    task_context = GroundTaskContext(DomainContext(planning_domain), GroundTaskSearchContext(task, execution_context))
+    task = Task(planning_task).instantiate_ground_task(GroundTaskInstantiationOptions()).task
+    task_context = GroundTaskContext(DomainContext(planning_domain), GroundTaskSearchContext(task))
 
     for case in suite["cases"]:
         description = (ROOT / "tests/support/data" / case["program_file"]).read_text(encoding="utf-8")

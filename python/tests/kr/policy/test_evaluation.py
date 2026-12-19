@@ -30,7 +30,6 @@ from pypddl.formalism import ParserOptions
 from pypddl_datasets import data_root
 from pytyr.formalism import Object, Parser, PlanningDomain
 from pytyr.planning import ground, lifted
-from pyyggdrasil.execution import ExecutionContext
 
 from pyrunir.datasets import GroundTaskSearchContext, LiftedTaskSearchContext
 from pyrunir.kr import DomainContext, GroundTaskContext, LiftedTaskContext, policy
@@ -133,14 +132,13 @@ def _task_context(
     directory = data_root() / "classical" / "tests" / "gripper"
     parser = Parser(directory / "domain.pddl", ParserOptions())
     task = lifted.Task(parser.parse_task(directory / "test-1.pddl", ParserOptions()))
-    execution = ExecutionContext(1)
     domain = DomainContext(parser.domain())
     if kind == "ground":
         return GroundTaskContext(
             domain,
-            GroundTaskSearchContext(task.instantiate_ground_task(execution).task, execution),
+            GroundTaskSearchContext(task.instantiate_ground_task().task),
         ), parser.domain()
-    return LiftedTaskContext(domain, LiftedTaskSearchContext(task, execution)), parser.domain()
+    return LiftedTaskContext(domain, LiftedTaskSearchContext(task)), parser.domain()
 
 
 def _loaded_frame(
@@ -472,14 +470,11 @@ def test_state_memorization_preserves_axiom_closure(
     )
     parser = Parser(domain_path, ParserOptions())
     task = lifted.Task(parser.parse_task(task_path, ParserOptions()))
-    execution = ExecutionContext(1)
     domain = DomainContext(parser.domain())
     if kind == "ground":
-        context = GroundTaskContext(
-            domain, GroundTaskSearchContext(task.instantiate_ground_task(execution).task, execution)
-        )
+        context = GroundTaskContext(domain, GroundTaskSearchContext(task.instantiate_ground_task().task))
     else:
-        context = LiftedTaskContext(domain, LiftedTaskSearchContext(task, execution))
+        context = LiftedTaskContext(domain, LiftedTaskSearchContext(task))
     program = parse_program(
         """(:program (:entry main)
       (:module (:symbol main) (:arguments) (:registers (:relation selected 1))
@@ -537,15 +532,14 @@ def test_initial_goal_classifier_and_zero_time_results(
     task_path.write_text(read_fixture("kr/policy/choose/task.pddl").replace("(:goal (at goal))", f"(:goal {goal})"))
     parser = Parser(directory / "domain.pddl", ParserOptions())
     task = lifted.Task(parser.parse_task(task_path, ParserOptions()))
-    execution = ExecutionContext(1)
     domain = DomainContext(parser.domain())
     if kind == "ground":
         context = GroundTaskContext(
             domain,
-            GroundTaskSearchContext(task.instantiate_ground_task(execution).task, execution),
+            GroundTaskSearchContext(task.instantiate_ground_task().task),
         )
     else:
-        context = LiftedTaskContext(domain, LiftedTaskSearchContext(task, execution))
+        context = LiftedTaskContext(domain, LiftedTaskSearchContext(task))
     program = parse_program(
         read_fixture("kr/policy/execution/empty.program"),
         parser.domain(),
@@ -613,15 +607,14 @@ def test_choose_search_statistics_count_choice_depth_and_width(
     directory = FIXTURE_ROOT / "kr/policy/choose"
     parser = Parser(directory / "domain.pddl", ParserOptions())
     task = lifted.Task(parser.parse_task(directory / "task.pddl", ParserOptions()))
-    execution = ExecutionContext(1)
     domain = DomainContext(parser.domain())
     if kind == "ground":
         context = GroundTaskContext(
             domain,
-            GroundTaskSearchContext(task.instantiate_ground_task(execution).task, execution),
+            GroundTaskSearchContext(task.instantiate_ground_task().task),
         )
     else:
-        context = LiftedTaskContext(domain, LiftedTaskSearchContext(task, execution))
+        context = LiftedTaskContext(domain, LiftedTaskSearchContext(task))
     options = _options(kind)
     program = parse_program(
         """(:program (:entry search)
@@ -676,15 +669,14 @@ def test_choose_order_scores_bound_candidates(
     directory = FIXTURE_ROOT / "kr/policy/choose"
     parser = Parser(directory / "domain.pddl", ParserOptions())
     task = lifted.Task(parser.parse_task(directory / "task.pddl", ParserOptions()))
-    execution = ExecutionContext(1)
     domain = DomainContext(parser.domain())
     if kind == "ground":
         context = GroundTaskContext(
             domain,
-            GroundTaskSearchContext(task.instantiate_ground_task(execution).task, execution),
+            GroundTaskSearchContext(task.instantiate_ground_task().task),
         )
     else:
-        context = LiftedTaskContext(domain, LiftedTaskSearchContext(task, execution))
+        context = LiftedTaskContext(domain, LiftedTaskSearchContext(task))
     options = _options(kind)
     candidates = '(q_atomic_state "candidate")'
     target = "(:register selected)"

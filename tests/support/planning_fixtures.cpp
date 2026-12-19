@@ -11,31 +11,27 @@
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
-#include <yggdrasil/execution/onetbb.hpp>
 
 namespace runir::tests
 {
 
 auto make_ground_context(const std::filesystem::path& domain_file, const std::filesystem::path& task_file) -> datasets::TaskSearchContextPtr<tyr::GroundTag>
 {
-    auto execution_context = ygg::ExecutionContext::create(1);
     auto lifted_task = tyr::planning::Task<tyr::LiftedTag>::create(tyr::formalism::Parser(domain_file).parse_task(task_file));
-    auto task = lifted_task->instantiate_ground_task(*execution_context).task;
-    return datasets::TaskSearchContext<tyr::GroundTag>::create(std::move(task), std::move(execution_context));
+    auto task = lifted_task->instantiate_ground_task().task;
+    return datasets::TaskSearchContext<tyr::GroundTag>::create(std::move(task));
 }
 
 auto make_lifted_context(const std::filesystem::path& domain_file, const std::filesystem::path& task_file) -> datasets::TaskSearchContextPtr<tyr::LiftedTag>
 {
-    auto execution_context = ygg::ExecutionContext::create(1);
     auto task = tyr::planning::Task<tyr::LiftedTag>::create(tyr::formalism::Parser(domain_file).parse_task(task_file));
-    return datasets::TaskSearchContext<tyr::LiftedTag>::create(std::move(task), std::move(execution_context));
+    return datasets::TaskSearchContext<tyr::LiftedTag>::create(std::move(task));
 }
 
 auto make_ground_contexts(const std::filesystem::path& domain_file, const urd::Store<urd::sequence<std::filesystem::path>>& task_files)
     -> datasets::TaskSearchContextList<tyr::GroundTag>
 {
     auto parser = tyr::formalism::Parser(domain_file);
-    auto execution_context = ygg::ExecutionContext::create(1);
     auto contexts = datasets::TaskSearchContextList<tyr::GroundTag> {};
     contexts.reserve(task_files.size());
 
@@ -43,8 +39,8 @@ auto make_ground_contexts(const std::filesystem::path& domain_file, const urd::S
     {
         const auto planning_task = parser.parse_task(task_file);
         auto lifted_task = tyr::planning::Task<tyr::LiftedTag>(planning_task);
-        auto task = lifted_task.instantiate_ground_task(*execution_context).task;
-        contexts.push_back(datasets::TaskSearchContext<tyr::GroundTag>::create(task, execution_context));
+        auto task = lifted_task.instantiate_ground_task().task;
+        contexts.push_back(datasets::TaskSearchContext<tyr::GroundTag>::create(task));
     }
 
     return contexts;

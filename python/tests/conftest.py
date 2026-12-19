@@ -8,7 +8,6 @@ from pypddl.formalism import ParserOptions
 from pypddl_datasets import data_root
 from pytyr.formalism import Parser, PlanningDomain
 from pytyr.planning.lifted import GroundTaskInstantiationOptions, Task
-from pyyggdrasil.execution import ExecutionContext
 
 from pyrunir.datasets import GroundTaskSearchContext
 
@@ -32,7 +31,6 @@ def gripper_planning_domain(gripper_parser: Parser) -> PlanningDomain:
 def ground_gripper_search_context(gripper_data_dir: Path, gripper_parser: Parser) -> GroundTaskSearchContext:
     planning_task = gripper_parser.parse_task(gripper_data_dir / "test-1.pddl", ParserOptions())
 
-    execution_context = ExecutionContext(1)
     lifted_task = Task(planning_task)
-    ground_task = lifted_task.instantiate_ground_task(execution_context, GroundTaskInstantiationOptions()).task
-    return GroundTaskSearchContext(ground_task, execution_context)
+    ground_task = lifted_task.instantiate_ground_task(GroundTaskInstantiationOptions()).task
+    return GroundTaskSearchContext(ground_task)

@@ -11,7 +11,6 @@ import pytest
 from pypddl.formalism import ParserOptions
 from pytyr.formalism import Parser
 from pytyr.planning import lifted
-from pyyggdrasil.execution import ExecutionContext
 
 from pyrunir.datasets import LiftedTaskSearchContext
 from pyrunir.kr import DomainContext, LiftedTaskContext, UndefinedSymbolError, description_logic, policy
@@ -136,7 +135,7 @@ def test_search_from_a_start_state_continues_from_a_proof_graph_vertex(
 ) -> None:
     domain, program = _carry_program(gripper_parser)
     planning_task = gripper_parser.parse_task(gripper_data_dir / "test-1.pddl", ParserOptions())
-    task_context = LiftedTaskContext(domain, LiftedTaskSearchContext(lifted.Task(planning_task), ExecutionContext(1)))
+    task_context = LiftedTaskContext(domain, LiftedTaskSearchContext(lifted.Task(planning_task)))
     options = policy.LiftedProgramSearchOptions()
     options.max_time = timedelta(seconds=10)
     graph = policy.find_lifted_solution(task_context, program, options).graph
