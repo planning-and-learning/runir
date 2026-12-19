@@ -371,7 +371,7 @@ void build_proof_graph(ProgramProofResults<Kind>& result,
             label.action = *predecessor.action;
         if (predecessor.rule)
             label.rule = *predecessor.rule;
-        edges.emplace_back(source, target, std::move(label));
+        edges.emplace_back(source, target, label);
     }
     result.graph = std::make_shared<policy::ProgramProofGraph<Kind>>(
         urd::graph_data<Edge, vertex_label_t<policy::ProgramProofGraph<Kind>>> { vertices.size(), edges, {}, vertices });
@@ -414,7 +414,7 @@ void build_witness_graph(ProgramProofResults<Kind>& result, SuccessorExpander<Ki
                 label.action = entry.transition->action;
             if (entry.rule)
                 label.rule = *entry.rule;
-            edges.emplace_back(index - 1, index, std::move(label));
+            edges.emplace_back(index - 1, index, label);
         }
     }
     result.graph = std::make_shared<policy::ProgramProofGraph<Kind>>(

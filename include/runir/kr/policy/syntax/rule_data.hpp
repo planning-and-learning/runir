@@ -271,25 +271,25 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::ActionTag>>
     urd::index<runir::kr::policy::MemoryState> source;
     urd::index<runir::kr::policy::MemoryState> target;
     runir::kr::policy::ConditionList conditions;
+    urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> feature;
     runir::kr::policy::EffectList effects;
     urd::flat_string action_name;
-    urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> feature;
 
     data() = default;
 
     data(urd::index<runir::kr::policy::MemoryState> source_,
          urd::index<runir::kr::policy::MemoryState> target_,
          runir::kr::policy::ConditionList conditions_,
+         urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> feature_,
          runir::kr::policy::EffectList effects_,
-         urd::flat_string action_name_,
-         urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> feature_) :
+         urd::flat_string action_name_) :
         index(),
         source(source_),
         target(target_),
         conditions(std::move(conditions_)),
+        feature(feature_),
         effects(std::move(effects_)),
-        action_name(std::move(action_name_)),
-        feature(feature_)
+        action_name(std::move(action_name_))
     {
     }
 
@@ -304,9 +304,9 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::ActionTag>>
         return urd::Fields<urd::field<"source", &data::source>,
                            urd::field<"target", &data::target>,
                            urd::field<"conditions", &data::conditions>,
+                           urd::field<"feature", &data::feature>,
                            urd::field<"effects", &data::effects>,
-                           urd::field<"action_name", &data::action_name>,
-                           urd::field<"feature", &data::feature>> {};
+                           urd::field<"action_name", &data::action_name>> {};
     }
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
@@ -322,25 +322,25 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::CallTag>>
     urd::index<runir::kr::policy::MemoryState> source;
     urd::index<runir::kr::policy::MemoryState> target;
     runir::kr::policy::ConditionList conditions;
+    runir::kr::policy::EffectList effects;
     urd::index<runir::kr::policy::ModuleSymbol> callee;
     urd::Store<urd::sequence<runir::kr::policy::CallArgument>, urd::flat> arguments;
-    runir::kr::policy::EffectList effects;
 
     data() = default;
 
     data(urd::index<runir::kr::policy::MemoryState> source_,
          urd::index<runir::kr::policy::MemoryState> target_,
          runir::kr::policy::ConditionList conditions_,
+         runir::kr::policy::EffectList effects_,
          urd::index<runir::kr::policy::ModuleSymbol> callee_,
-         urd::Store<urd::sequence<runir::kr::policy::CallArgument>, urd::flat> arguments_,
-         runir::kr::policy::EffectList effects_) :
+         urd::Store<urd::sequence<runir::kr::policy::CallArgument>, urd::flat> arguments_) :
         index(),
         source(source_),
         target(target_),
         conditions(std::move(conditions_)),
+        effects(std::move(effects_)),
         callee(callee_),
-        arguments(std::move(arguments_)),
-        effects(std::move(effects_))
+        arguments(std::move(arguments_))
     {
     }
 
@@ -355,9 +355,9 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::CallTag>>
         return urd::Fields<urd::field<"source", &data::source>,
                            urd::field<"target", &data::target>,
                            urd::field<"conditions", &data::conditions>,
+                           urd::field<"effects", &data::effects>,
                            urd::field<"callee", &data::callee>,
-                           urd::field<"arguments", &data::arguments>,
-                           urd::field<"effects", &data::effects>> {};
+                           urd::field<"arguments", &data::arguments>> {};
     }
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }

@@ -115,7 +115,7 @@ struct data<runir::kr::policy::CallStack>
         module_state(module_state_),
         rule(rule_),
         values(values_),
-        caller(std::move(caller_))
+        caller(caller_)
     {
     }
 
@@ -156,7 +156,7 @@ struct data<runir::kr::policy::ProgramState<Kind>>
         index(),
         state(state_),
         module_state(module_state_),
-        call_stack(std::move(call_stack_))
+        call_stack(call_stack_)
     {
     }
 

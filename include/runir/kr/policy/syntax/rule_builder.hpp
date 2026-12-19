@@ -134,18 +134,18 @@ struct builder<runir::kr::policy::Rule<runir::kr::policy::ActionTag>, C>
     urd::child<runir::kr::policy::MemoryState, C> source;
     urd::child<runir::kr::policy::MemoryState, C> target;
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>>> conditions;
+    urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C> feature;
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>>> effects;
     urd::flat_string action_name;
-    urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C> feature;
 
     static constexpr auto fields() noexcept
     {
         return urd::Fields<urd::field<"source", &builder::source>,
                            urd::field<"target", &builder::target>,
                            urd::field<"conditions", &builder::conditions>,
+                           urd::field<"feature", &builder::feature>,
                            urd::field<"effects", &builder::effects>,
-                           urd::field<"action_name", &builder::action_name>,
-                           urd::field<"feature", &builder::feature>> {};
+                           urd::field<"action_name", &builder::action_name>> {};
     }
 };
 
@@ -157,18 +157,18 @@ struct builder<runir::kr::policy::Rule<runir::kr::policy::CallTag>, C>
     urd::child<runir::kr::policy::MemoryState, C> source;
     urd::child<runir::kr::policy::MemoryState, C> target;
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>>> conditions;
+    urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>>> effects;
     urd::child<runir::kr::policy::ModuleSymbol, C> callee;
     urd::Store<urd::sequence<urd::child_variant<boost::mp11::mp_transform<runir::kr::features::Feature, runir::kr::features::FeatureCategories>, C>>> arguments;
-    urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>>> effects;
 
     static constexpr auto fields() noexcept
     {
         return urd::Fields<urd::field<"source", &builder::source>,
                            urd::field<"target", &builder::target>,
                            urd::field<"conditions", &builder::conditions>,
+                           urd::field<"effects", &builder::effects>,
                            urd::field<"callee", &builder::callee>,
-                           urd::field<"arguments", &builder::arguments>,
-                           urd::field<"effects", &builder::effects>> {};
+                           urd::field<"arguments", &builder::arguments>> {};
     }
 };
 

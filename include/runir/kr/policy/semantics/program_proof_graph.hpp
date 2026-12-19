@@ -71,9 +71,15 @@ struct data<runir::kr::policy::ProgramProofEdgeLabel>
     data() = default;
 
     data(urd::flat_optional<tyr::formalism::ActionRowView> action_, urd::flat_optional<runir::kr::policy::RuleVariantView> rule_) noexcept :
-        action(std::move(action_)),
-        rule(std::move(rule_))
+        action(action_),
+        rule(rule_)
     {
+    }
+
+    static constexpr bool copyable() noexcept
+    {
+        static_assert(std::is_trivially_copyable_v<data>, "a copyable record is trivially copyable");
+        return true;
     }
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"action", &data::action>, urd::field<"rule", &data::rule>> {}; }
