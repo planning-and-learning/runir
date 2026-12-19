@@ -47,15 +47,17 @@ using NestedLanguageRepositories = ygg::formalism::Nested<runir::kr::atoms::Repo
 /// process-wide counter, so that no two contexts share a number.
 class Repository final : public ygg::formalism::SymbolContext<Repository, RepositoryTypes>, public ygg::formalism::Nests<Repository, NestedLanguageRepositories>
 {
+public:
+    /// The types of the records it holds.
+    using RepositoryTypes = runir::kr::features::RepositoryTypes;
+
+private:
     using Base = ygg::formalism::SymbolContext<Repository, RepositoryTypes>;
     using NestsBase = ygg::formalism::Nests<Repository, NestedLanguageRepositories>;
 
     std::size_t m_index;
 
 public:
-    /// The types of the records it holds.
-    using RepositoryTypes = runir::kr::features::RepositoryTypes;
-
     /// Over the planning repository the languages' records refer to; each language repository its own, built over it.
     explicit Repository(const std::shared_ptr<const tyr::formalism::Repository>& planning_repository) :
         Base(),

@@ -54,15 +54,17 @@ class Repository final :
     public ygg::formalism::SymbolContext<Repository, RepositoryTypes>,
     public ygg::formalism::Nests<Repository, ygg::formalism::Nested<runir::kr::features::Repository>>
 {
+public:
+    /// The types of the records it holds.
+    using RepositoryTypes = runir::kr::policy::RepositoryTypes;
+
+private:
     using Base = ygg::formalism::SymbolContext<Repository, RepositoryTypes>;
     using NestsBase = ygg::formalism::Nests<Repository, ygg::formalism::Nested<runir::kr::features::Repository>>;
 
     std::size_t m_index;
 
 public:
-    /// The types of the records it holds.
-    using RepositoryTypes = runir::kr::policy::RepositoryTypes;
-
     /// Over a features repository, shared with the classifier repository whose classifiers judge its programs.
     explicit Repository(runir::kr::features::RepositoryPtr features) : Base(), NestsBase(std::move(features)), m_index(ygg::next_layer()) { this->clear(); }
 

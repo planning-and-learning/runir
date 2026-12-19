@@ -111,7 +111,6 @@ public:
         {
             (*m_diagnostics).throw_at(reference, InvalidExpressionError(std::string("Datalog program: ") + error.what()));
         }
-        auto& repository = *m_repository;
         auto& builder = m_builders->datalog;
         auto programs = urd::Store<urd::map<std::string, urd::index<runir::kr::datalog::outputs::Program>>, urd::sorted>();
         for (const auto& [name, relation] : m_derived)
@@ -249,12 +248,12 @@ private:
         {
             auto& repository = *m_repository;
             // A feature that reads the program's heads cannot be read by its rules.
-            const auto reads_heads = [&]<typename FeatureTag>(urd::index<runir::kr::features::Feature<FeatureTag>> feature)
+            const auto reads_heads = [&]<typename FeatureTag>(urd::index<runir::kr::features::Feature<FeatureTag>> read)
             {
                 return std::visit(
                     []<typename Concrete>(Concrete)
                     { return std::same_as<typename Concrete::value_type, runir::kr::datalog::outputs::ConcreteFeature<runir::kr::features::RelationTag>>; },
-                    repository.view(feature).variant());
+                    repository.view(read).variant());
             };
             // An input bound to the feature: a relation feature (Datalog reads relations only).
             const auto index = std::visit(

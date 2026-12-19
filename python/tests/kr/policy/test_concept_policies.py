@@ -103,12 +103,11 @@ def context_and_program(kind: str, source: str = PROGRAM) -> tuple[TaskContext, 
 
 def search_options(context: TaskContext) -> SearchOptions:
     """Return search options of the kind matching ``context``."""
-    options = (
+    return (
         policy.GroundProgramSearchOptions()
         if isinstance(context, GroundTaskContext)
         else policy.LiftedProgramSearchOptions()
     )
-    return options
 
 
 def find_solution(context: TaskContext, program: policy.Program, options: SearchOptions) -> SearchResults:
