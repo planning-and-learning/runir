@@ -13,7 +13,8 @@ from pytyr.formalism import Parser
 
 from pyrunir.kr import policy
 
-SUITE = Path(__file__).with_name("module_factory.json")
+ROOT = Path(__file__).resolve().parents[6]
+SUITE = ROOT / "tests/support/data/kr/policy/description_logic/module_factory.json"
 
 
 class Module(TypedDict):
