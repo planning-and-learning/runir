@@ -104,6 +104,8 @@ public:
     template<typename Category>
     struct Entry
     {
+        explicit Entry(Key<Category> key) : unit(key) {}
+
         UnitOf<Category> unit;
         std::uint64_t last = 0;
         std::uint64_t from = 0;
@@ -130,11 +132,8 @@ public:
     template<typename Category>
     Entry<Category>& entry(Key<Category> key)
     {
-        auto& entries = std::get<Entries<Category>>(m_entries);
-        auto found = entries.find(key);
-        if (found == entries.end())
-            found = entries.emplace(key, Entry<Category> { UnitOf<Category>(key) }).first;
-        return found->second;
+        // Built in its node: moving a unit (its variant) out of a temporary trips GCC 15's -Wmaybe-uninitialized.
+        return std::get<Entries<Category>>(m_entries).try_emplace(key, key).first->second;
     }
 };
 
