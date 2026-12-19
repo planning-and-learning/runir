@@ -61,5 +61,4 @@ fmt::formatter<runir::kr::datalog::outputs::ConcreteFeatureView<Category>>::form
 { return fmt::format_to(context.out(), "{}", std::string_view(value.relation().name())); }
 
 // The inputs, and the Datalog features.
-template struct fmt::formatter<runir::kr::datalog::inputs::InputView>;
 template struct fmt::formatter<runir::kr::datalog::outputs::ConcreteFeatureView<runir::kr::features::RelationTag>>;

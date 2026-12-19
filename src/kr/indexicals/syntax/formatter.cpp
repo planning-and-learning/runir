@@ -38,7 +38,6 @@ fmt::format_context::iterator fmt::formatter<runir::kr::indexicals::outputs::Con
 }
 
 // Each record of the indexicals repository, and the indexical features.
-template struct fmt::formatter<runir::kr::indexicals::RegisterView>;
 template struct fmt::formatter<runir::kr::indexicals::ArgumentView<runir::kr::features::RelationTag>>;
 template struct fmt::formatter<runir::kr::indexicals::ArgumentView<runir::kr::features::BooleanTag>>;
 template struct fmt::formatter<runir::kr::indexicals::ArgumentView<runir::kr::features::NumericalTag>>;

@@ -56,9 +56,6 @@ fmt::format_context::iterator fmt::formatter<runir::kr::propositional::outputs::
 }
 
 // Each record of the propositional repository, and the propositional features.
-template struct fmt::formatter<runir::kr::propositional::ConstantView>;
-template struct fmt::formatter<runir::kr::propositional::NotView>;
 template struct fmt::formatter<runir::kr::propositional::BinaryOperatorView<runir::kr::propositional::LogicalOperatorKind>>;
 template struct fmt::formatter<runir::kr::propositional::BinaryOperatorView<runir::kr::propositional::ComparisonOperatorKind>>;
-template struct fmt::formatter<runir::kr::propositional::inputs::InputView>;
 template struct fmt::formatter<runir::kr::propositional::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>;

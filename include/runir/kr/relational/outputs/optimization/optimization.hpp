@@ -92,11 +92,7 @@ private:
 class QueryStatisticsSampler
 {
 public:
-    QueryStatisticsSampler(runir::kr::relational::expression::QueryStatisticsSampler sampler, const runir::kr::features::Repository& repository) :
-        m_sampler(std::move(sampler)),
-        m_repository(&repository)
-    {
-    }
+    explicit QueryStatisticsSampler(runir::kr::relational::expression::QueryStatisticsSampler sampler) : m_sampler(std::move(sampler)) {}
 
     /// Evaluates every leaf in the state of `context` (in its evaluator's relational units) and adds the sample.
     template<tyr::TaskKind Kind>
@@ -133,7 +129,6 @@ public:
 
 private:
     runir::kr::relational::expression::QueryStatisticsSampler m_sampler;
-    const runir::kr::features::Repository* m_repository;
 };
 
 /// Optimizes the queries of a record of the features repository (a feature) and returns the rewritten record.
@@ -156,7 +151,7 @@ QueryStatisticsSampler query_statistics_sampler(runir::kr::policy::RecordView<ru
 {
     auto collector = runir::kr::policy::RecordCollector<runir::kr::features::Repository, FeatureStatisticsCollector>();
     collector.template add<T>(object);
-    return QueryStatisticsSampler(collector.leaves().collector().sampler(), object.context());
+    return QueryStatisticsSampler(collector.leaves().collector().sampler());
 }
 
 /// Leaf statistics of every query in a record of the features repository; contexts holds one state's feature context per sample state.

@@ -32,18 +32,15 @@ constexpr auto concept__def =
     | rule<ConceptTag, NegationTag>(constructor(NegationTag::keyword, operand))
     | rule<ConceptTag, ValueRestrictionTag>(constructor(ValueRestrictionTag::keyword, operand > operand))
     | rule<ConceptTag, ExistentialQuantificationTag>(constructor(ExistentialQuantificationTag::keyword, operand > operand))
-    | rule<ConceptTag, QualifiedAtLeastNumberRestrictionTag>(context(
-        QualifiedAtLeastNumberRestrictionTag::keyword)[lit("(")
-                                                       >> ((keyword(QualifiedAtLeastNumberRestrictionTag::keyword) > unsigned_integer > operand) >> operand)
-                                                       > lit(")")])
-    | rule<ConceptTag, QualifiedAtMostNumberRestrictionTag>(context(
-        QualifiedAtMostNumberRestrictionTag::keyword)[lit("(")
-                                                      >> ((keyword(QualifiedAtMostNumberRestrictionTag::keyword) > unsigned_integer > operand) >> operand)
-                                                      > lit(")")])
+    | rule<ConceptTag, QualifiedAtLeastNumberRestrictionTag>(
+        context(QualifiedAtLeastNumberRestrictionTag::keyword)
+            [(lit("(") >> ((keyword(QualifiedAtLeastNumberRestrictionTag::keyword) > unsigned_integer > operand) >> operand)) > lit(")")])
+    | rule<ConceptTag, QualifiedAtMostNumberRestrictionTag>(
+        context(QualifiedAtMostNumberRestrictionTag::keyword)
+            [(lit("(") >> ((keyword(QualifiedAtMostNumberRestrictionTag::keyword) > unsigned_integer > operand) >> operand)) > lit(")")])
     | rule<ConceptTag, QualifiedExactNumberRestrictionTag>(
-        context(QualifiedExactNumberRestrictionTag::keyword)[lit("(")
-                                                             >> ((keyword(QualifiedExactNumberRestrictionTag::keyword) > unsigned_integer > operand) >> operand)
-                                                             > lit(")")])
+        context(QualifiedExactNumberRestrictionTag::keyword)
+            [(lit("(") >> ((keyword(QualifiedExactNumberRestrictionTag::keyword) > unsigned_integer > operand) >> operand)) > lit(")")])
     | rule<ConceptTag, AtLeastNumberRestrictionTag>(constructor(AtLeastNumberRestrictionTag::keyword, unsigned_integer > operand))
     | rule<ConceptTag, AtMostNumberRestrictionTag>(constructor(AtMostNumberRestrictionTag::keyword, unsigned_integer > operand))
     | rule<ConceptTag, ExactNumberRestrictionTag>(constructor(ExactNumberRestrictionTag::keyword, unsigned_integer > operand))

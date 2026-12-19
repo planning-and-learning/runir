@@ -210,9 +210,9 @@ template<tyr::TaskKind Kind, FeatureTag Category, typename Units, typename Concr
 Read<Category> read_key(Concrete feature, K unit_key, UnitContext<Units, Kind>& context)
 {
     auto& entry = read<typename Units::template CategoryOf<K>>(context, unit_key);
-    const auto known = entry.from != 0 && entry.from == context.second.previous();
-    auto change = known ? std::optional<Change<Category>>(delta(entry.unit, feature)) : std::nullopt;
-    return Read<Category> { value(entry.unit, feature), std::move(change) };
+    if (entry.from != 0 && entry.from == context.second.previous())
+        return Read<Category> { value(entry.unit, feature), delta(entry.unit, feature) };
+    return Read<Category> { value(entry.unit, feature), std::nullopt };
 }
 
 /// Where a feature's key is one of several (DL: a concept's or a role's), through the one it holds.

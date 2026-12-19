@@ -40,6 +40,5 @@ fmt::formatter<runir::kr::measures::outputs::ConcreteFeatureView<Category>>::for
 template struct fmt::formatter<runir::kr::measures::MeasureView<runir::kr::measures::NonemptyTag>>;
 template struct fmt::formatter<runir::kr::measures::MeasureView<runir::kr::measures::CountTag>>;
 template struct fmt::formatter<runir::kr::measures::MeasureView<runir::kr::measures::MinTag>>;
-template struct fmt::formatter<runir::kr::measures::inputs::InputView>;
 template struct fmt::formatter<runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>;
 template struct fmt::formatter<runir::kr::measures::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>>;

@@ -41,9 +41,7 @@ fmt::format_context::iterator fmt::formatter<runir::kr::arithmetic::outputs::Con
 }
 
 // Each record of the arithmetic repository, and the arithmetic features.
-template struct fmt::formatter<runir::kr::arithmetic::ConstantView>;
 template struct fmt::formatter<runir::kr::arithmetic::BinaryOperatorView<runir::kr::arithmetic::ArithmeticOperatorKind>>;
 template struct fmt::formatter<runir::kr::arithmetic::BinaryOperatorView<runir::kr::arithmetic::ComparisonOperatorKind>>;
-template struct fmt::formatter<runir::kr::arithmetic::inputs::InputView>;
 template struct fmt::formatter<runir::kr::arithmetic::outputs::ConcreteFeatureView<runir::kr::features::BooleanTag>>;
 template struct fmt::formatter<runir::kr::arithmetic::outputs::ConcreteFeatureView<runir::kr::features::NumericalTag>>;

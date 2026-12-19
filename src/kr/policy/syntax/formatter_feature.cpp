@@ -59,4 +59,3 @@ template struct fmt::formatter<urd::index_view<rp::ConcreteEffect<runir::kr::fea
 template struct fmt::formatter<urd::index_view<rp::ConcreteEffect<runir::kr::features::NumericalTag, rp::Increases>, rk::policy::Repository>>;
 template struct fmt::formatter<urd::index_view<rp::ConcreteEffect<runir::kr::features::NumericalTag, rp::Decreases>, rk::policy::Repository>>;
 template struct fmt::formatter<urd::index_view<rp::ConcreteEffect<runir::kr::features::NumericalTag, rp::Unchanged>, rk::policy::Repository>>;
-template struct fmt::formatter<urd::data<rp::ProgramProofEdgeLabel>>;
