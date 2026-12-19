@@ -11,8 +11,8 @@
 namespace runir::kr::policy
 {
 /// Execute greedily, retry ordinary alternatives with and_backtracking, or prove every continuation with universal.
-/// Requires whole-program structural termination and throws std::invalid_argument otherwise, unless throw_on_cycle is set:
-/// then it throws std::runtime_error when the search reaches a state on its current path.
+/// Checks no termination: a program that cycles runs until max_time or max_num_states. Termination is the caller's
+/// responsibility (structural_termination analyses it).
 /// Each Choose needs one successful binding; universal search requires every enabled Choose rule.
 /// ALL memoizes every state and returns the full explored graph, including rejected branches.
 /// NONE and CHOICE return only a selected solution or diagnostic path; they never retain the full graph.

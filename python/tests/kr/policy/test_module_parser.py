@@ -368,20 +368,6 @@ def test_empty_module_factory_uses_policy_repositories() -> None:
     assert reparsed.syntactic_complexity() == 0
 
 
-@pytest.mark.parametrize("universal", [False, True])
-def test_paper_program_requires_structural_termination(universal: bool) -> None:
-    task_context, planning_domain, _ground_task = _ground_context_and_domain()
-    program = policy.ModuleFactory.create_bonet_et_al_icaps2024_program(
-        planning_domain,
-        task_context.domain_context.policy_repository,
-    )
-    assert not policy.structural_termination(program).is_terminating()
-    options = policy.GroundProgramSearchOptions()
-    options.universal = universal
-    with pytest.raises(ValueError, match=r"^policy find_solution requires a structurally terminating program\.$"):
-        policy.find_ground_solution(task_context, program, options)
-
-
 def test_terminating_program_executes_and_proves_from_python() -> None:
     task_context, planning_domain, program = _terminating_context_and_program()
     assert policy.structural_termination(program).is_terminating()
@@ -478,11 +464,6 @@ def test_executor_fixture(case: ExecutionFixture) -> None:
     )
     options = policy.GroundProgramSearchOptions()
     options.universal = case["universal"]
-
-    if case["name"] == "load_deadend":
-        with pytest.raises(ValueError, match=r"^policy find_solution requires a structurally terminating program\.$"):
-            policy.find_ground_solution(task_context, program, options)
-        return
 
     outcome = cast("ExecutionOutcomeFixture", case)
     result = policy.find_ground_solution(task_context, program, options)

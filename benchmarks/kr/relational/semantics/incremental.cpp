@@ -199,7 +199,7 @@ size_t changed_rows(const Relation& before, const Relation& after)
     return result;
 }
 
-bool equal_delta(const kr::relational::incremental::Delta& delta, const Relation& before, const Relation& after)
+bool equal_delta(const kr::features::incremental::Delta<kr::features::RelationTag>& delta, const Relation& before, const Relation& after)
 {
     size_t added = 0;
     size_t removed = 0;

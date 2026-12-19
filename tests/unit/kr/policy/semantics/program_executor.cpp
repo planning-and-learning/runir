@@ -157,100 +157,6 @@ TEST(RunirTests, PolicyControlRuleMovesMemoryWithoutAPlanningStep)
     EXPECT_EQ(first.program_state.state().index(), second.program_state.state().index());
 }
 
-TEST(RunirTests, PolicyFindSolutionRejectsNonterminatingPaperModules)
-{
-    const auto domain = benchmark_path("classical/profiling/blocksworld-large-simple/domain.pddl");
-    const auto task_file = benchmark_path("classical/profiling/blocksworld-large-simple/p-100-2.pddl");
-    auto search_context = make_ground_context(domain, task_file);
-    auto task = search_context->task;
-    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
-
-    auto description_logic_repository =
-        task_context->domain_context->policy_repository->get<runir::kr::features::Repository>().pointer<runir::kr::description_logic::Repository>();
-    auto repository = task_context->domain_context->policy_repository;
-
-    const auto program = kr::policy::ModuleFactory::create_bonet_et_al_icaps2024_program(task->domain().domain(), *repository);
-    ASSERT_EQ(program.modules().size(), 5);
-
-    ASSERT_FALSE(kr::policy::structural_termination(program).is_terminating());
-    for (const auto universal : { false, true })
-    {
-        auto options = kr::policy::ProgramSearchOptions<tyr::GroundTag> {};
-        options.universal = universal;
-        EXPECT_THROW((void) kr::policy::find_solution(task_context, program, options), std::invalid_argument);
-    }
-}
-
-TEST(RunirTests, PolicyFindSolutionRejectsCyclesBeforeInterningStates)
-{
-    auto search_context = make_gripper_ground_context();
-    auto task = search_context->task;
-    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
-
-    auto description_logic_repository =
-        task_context->domain_context->policy_repository->get<runir::kr::features::Repository>().pointer<runir::kr::description_logic::Repository>();
-    auto repository = task_context->domain_context->policy_repository;
-    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/executor/find_solution_reports_the_complete_three_state_cycle/module.module"),
-                                                  task->domain().domain(),
-                                                  *repository);
-    const auto program = create_program(*repository, module_, { module_ });
-
-    ASSERT_FALSE(kr::policy::structural_termination(program).is_terminating());
-    for (const auto universal : { false, true })
-    {
-        auto options = kr::policy::ProgramSearchOptions<tyr::GroundTag> {};
-        options.universal = universal;
-        try
-        {
-            (void) kr::policy::find_solution(task_context, program, options);
-            FAIL() << "a cyclic program must be rejected";
-        }
-        catch (const std::invalid_argument& error)
-        {
-            EXPECT_STREQ(error.what(), "policy find_solution requires a structurally terminating program.");
-        }
-        EXPECT_EQ(task_context->execution_repository->size<kr::policy::ProgramState<tyr::GroundTag>>(), 0);
-    }
-}
-
-TEST(RunirTests, PolicyFindSolutionThrowsOnCycleWhenAsked)
-{
-    auto search_context = make_gripper_ground_context();
-    auto task = search_context->task;
-    auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->domain()), search_context);
-    auto& repository = *task_context->domain_context->policy_repository;
-    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/executor/find_solution_reports_the_complete_three_state_cycle/module.module"),
-                                                  task->domain().domain(),
-                                                  repository);
-    const auto cyclic = create_program(repository, module_, { module_ });
-    // NOLINTNEXTLINE(clang-analyzer-deadcode.DeadStores): read after the cyclic search in each pass of the loop below.
-    const auto acyclic = one_rule_program(repository, task->domain().domain(), "(:control (:conditions))");
-
-    for (const auto mode : { kr::policy::StateMemorization::ALL, kr::policy::StateMemorization::NONE, kr::policy::StateMemorization::CHOICE })
-    {
-        for (const auto universal : { false, true })
-        {
-            SCOPED_TRACE(fmt::format("mode={} universal={}", static_cast<int>(mode), universal));
-            auto options = kr::policy::ProgramSearchOptions<tyr::GroundTag> {};
-            options.state_memorization = mode;
-            options.universal = universal;
-            options.throw_on_cycle = true;
-            try
-            {
-                (void) kr::policy::find_solution(task_context, cyclic, options);
-                FAIL() << "the search must reach the cycle";
-            }
-            catch (const std::runtime_error& error)
-            {
-                EXPECT_STREQ(error.what(), "policy find_solution reached a state on its current path: the program has a cycle.");
-            }
-            const auto result = kr::policy::find_solution(task_context, acyclic, options);
-            ASSERT_TRUE(result.graph);
-            EXPECT_EQ(result.graph->num_vertices(), 2);
-        }
-    }
-}
-
 TEST(RunirTests, PolicyExecutorFixtureOutcomesMatch)
 {
     const auto domain = benchmark_path("classical/profiling/blocksworld-large-simple/domain.pddl");
@@ -269,12 +175,6 @@ TEST(RunirTests, PolicyExecutorFixtureOutcomesMatch)
                                                        *task_context->domain_context->policy_repository);
         auto options = kr::policy::ProgramSearchOptions<tyr::GroundTag>();
         options.universal = ygg::common::as_bool(test_case, "universal", "case");
-        if (ygg::common::as_string(test_case, "name", "case") == "load_deadend")
-        {
-            EXPECT_THROW((void) kr::policy::find_solution(task_context, program, options), std::invalid_argument);
-            continue;
-        }
-
         const auto result = kr::policy::find_solution(task_context, program, options);
 
         const auto status = ygg::common::as_string(test_case, "status", "case");

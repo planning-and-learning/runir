@@ -21,6 +21,7 @@
 namespace runir::benchmarks
 {
 using runir::tests::borrow;
+namespace qb = runir::tests::qb;
 using runir::tests::Relation;
 using runir::tests::scratch;
 using runir::tests::values_of;
@@ -56,8 +57,7 @@ struct Triangle
     std::array<Relation, 3> removed { Relation(cols({ Column(0), Column(1) })),
                                       Relation(cols({ Column(1), Column(2) })),
                                       Relation(cols({ Column(2), Column(0) })) };
-    kr::relational::QueryRepository repository;
-    kr::relational::QueryBuilder builder;
+    kr::relational::Repository repository;
     kr::relational::QueryView<> root;
 
     explicit Triangle(ygg::uint_t count) : root(make_query(count)) {}
@@ -73,24 +73,8 @@ struct Triangle
             added[input].insert(std::array { ygg::encode_value(count), ygg::encode_value(count) });
             removed[input].insert(std::array { ygg::encode_value(static_cast<ygg::uint_t>(0)), ygg::encode_value(static_cast<ygg::uint_t>(0)) });
         }
-        return join(join(input(0), input(1)), input(2));
-    }
-
-    kr::relational::QueryView<> input(size_t slot)
-    {
-        auto data = kr::relational::checkout<kr::relational::Query<kr::relational::QueryInputTag>>(builder);
-        data->input_slot = slot;
-        const auto columns = initial[slot].columns();
-        data->columns.assign(columns.begin(), columns.end());
-        return kr::relational::insert_query(repository, builder, *data);
-    }
-
-    kr::relational::QueryView<> join(kr::relational::QueryView<> left_operand, kr::relational::QueryView<> right_operand)
-    {
-        auto data = kr::relational::checkout<kr::relational::Query<kr::relational::QueryJoinTag>>(builder);
-        urd::assign(data->left_operand, left_operand);
-        urd::assign(data->right_operand, right_operand);
-        return kr::relational::insert_query(repository, builder, *data);
+        const auto input = [&](size_t slot) { return qb::input(repository, slot, initial[slot].columns()); };
+        return qb::join(repository, qb::join(repository, input(0), input(1)), input(2));
     }
 
     [[nodiscard]] auto deltas(bool forward) const
@@ -114,7 +98,7 @@ bool equal(ygg::FreeRelationBuilderView left, ygg::FreeRelationBuilderView right
     return true;
 }
 
-bool exact_delta(const kr::relational::incremental::Delta& delta, const Relation& before, const Relation& after)
+bool exact_delta(const kr::features::incremental::Delta<kr::features::RelationTag>& delta, const Relation& before, const Relation& after)
 {
     size_t added = 0, removed = 0;
     for (const auto& row : borrow(after).rows())

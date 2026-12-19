@@ -5,7 +5,6 @@
 #define RUNIR_KR_POLICY_SEMANTICS_PROGRAM_EXECUTOR_DETAIL_HPP_
 
 #include "runir/datasets/state_graph.hpp"
-#include "runir/kr/policy/analysis/structural_termination.hpp"
 #include "runir/kr/policy/semantics/execution_storage.hpp"
 #include "runir/kr/policy/semantics/execution_view.hpp"
 #include "runir/kr/policy/semantics/program_executor_data.hpp"
@@ -520,16 +519,6 @@ policy::ProofStatus depth_first_search(SuccessorExpander<Kind, Mode>& expander,
             auto path = std::exchange(next, PathPtr {});
             URD_ASSUME(path->state.has_value());
             const auto state = expander.view(*path->state);
-            // Materialized (interned) states compare by index.
-            // ponytail: O(depth) walk per expansion, paid only with throw_on_cycle; a set of path states if it matters.
-            if (options.throw_on_cycle)
-            {
-                const auto interned = expander.task_context()->execution_repository->insert(state, expander.task_context()->execution_builder).first;
-                for (auto ancestor = path->parent.get(); ancestor; ancestor = ancestor->parent.get())
-                    if (expander.task_context()->execution_repository->insert(expander.view(*ancestor->state), expander.task_context()->execution_builder).first
-                        == interned)
-                        throw std::runtime_error("policy find_solution reached a state on its current path: the program has a cycle.");
-            }
             const auto memo_state = path->retained;
             if (memo_state)
             {
@@ -805,9 +794,6 @@ template<tyr::TaskKind Kind>
 auto find_solution(const runir::kr::TaskContextPtr<Kind>& task_context_owner, ProgramView program, const ProgramSearchOptions<Kind>& options)
     -> ProgramProofResults<Kind>
 {
-    if (!options.throw_on_cycle && !runir::kr::policy::structural_termination(program).is_terminating())
-        throw std::invalid_argument("policy find_solution requires a structurally terminating program.");
-
     switch (options.evaluation)
     {
         case FeatureEvaluation::FULL:

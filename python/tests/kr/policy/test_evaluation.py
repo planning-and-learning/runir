@@ -521,49 +521,6 @@ def test_state_memorization_preserves_axiom_closure(
 
 @pytest.mark.parametrize("kind", ["ground", "lifted"])
 @pytest.mark.parametrize("universal", [False, True])
-@pytest.mark.parametrize("program_file", ["non_terminating.program", "recursive_calls.program"])
-def test_execution_requires_whole_program_structural_termination(
-    kind: Literal["ground", "lifted"], universal: bool, program_file: str
-) -> None:
-    context, domain = _task_context(kind)
-    program = parse_program(
-        read_fixture(f"kr/policy/description_logic/{program_file}"),
-        domain,
-        context.domain_context.policy_repository,
-    )
-    options = _options(kind)
-    options.universal = universal
-    options.max_time = timedelta(0)
-    with pytest.raises(ValueError, match=r"^policy find_solution requires a structurally terminating program\.$"):
-        _find_solution(context, program, options)
-
-
-@pytest.mark.parametrize("kind", ["ground", "lifted"])
-@pytest.mark.parametrize("universal", [False, True])
-@pytest.mark.parametrize(
-    "mode", [policy.StateMemorization.ALL, policy.StateMemorization.NONE, policy.StateMemorization.CHOICE]
-)
-def test_throw_on_cycle_replaces_the_termination_precondition(
-    kind: Literal["ground", "lifted"], universal: bool, mode: policy.StateMemorization
-) -> None:
-    context, domain = _task_context(kind)
-    program = parse_program(
-        read_fixture("kr/policy/description_logic/non_terminating.program"),
-        domain,
-        context.domain_context.policy_repository,
-    )
-    options = _options(kind)
-    options.universal = universal
-    options.state_memorization = mode
-    options.throw_on_cycle = True
-    with pytest.raises(
-        RuntimeError, match=r"^policy find_solution reached a state on its current path: the program has a cycle\.$"
-    ):
-        _find_solution(context, program, options)
-
-
-@pytest.mark.parametrize("kind", ["ground", "lifted"])
-@pytest.mark.parametrize("universal", [False, True])
 @pytest.mark.parametrize("initial_goal_satisfied", [False, True])
 def test_initial_goal_classifier_and_zero_time_results(
     tmp_path: Path,

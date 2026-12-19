@@ -102,13 +102,12 @@ def context_and_program(kind: str, source: str = PROGRAM) -> tuple[TaskContext, 
 
 
 def search_options(context: TaskContext) -> SearchOptions:
-    """Return search options of the kind matching ``context``: an indexical program runs with throw_on_cycle."""
+    """Return search options of the kind matching ``context``."""
     options = (
         policy.GroundProgramSearchOptions()
         if isinstance(context, GroundTaskContext)
         else policy.LiftedProgramSearchOptions()
     )
-    options.throw_on_cycle = True
     return options
 
 
@@ -150,15 +149,6 @@ def test_search_and_round_trip(kind: str, *, universal: bool) -> None:
     assert not result.deadend_states
     assert not result.open_states
     assert (result.plan is None) == universal
-
-
-@pytest.mark.parametrize("kind", ["Ground", "Lifted"])
-def test_indexical_programs_require_throw_on_cycle(kind: str) -> None:
-    context, program = context_and_program(kind)
-    options = search_options(context)
-    options.throw_on_cycle = False
-    with pytest.raises(ValueError, match="indexical"):
-        find_solution(context, program, options)
 
 
 Feature = features.FeatureRelation | features.FeatureBoolean | features.FeatureNumerical

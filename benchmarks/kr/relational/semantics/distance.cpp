@@ -195,7 +195,7 @@ bool equal_rows(ygg::FreeRelationBuilderView actual, const RelationBuilder& expe
     return true;
 }
 
-bool equal_delta(const kr::relational::incremental::Delta& actual, const RelationBuilder& before, const RelationBuilder& after)
+bool equal_delta(const kr::features::incremental::Delta<kr::features::RelationTag>& actual, const RelationBuilder& before, const RelationBuilder& after)
 {
     size_t added = 0, removed = 0;
     for (const auto& row : borrow(after).rows())

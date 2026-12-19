@@ -47,8 +47,6 @@ def main() -> None:
     task_context = GroundTaskContext(DomainContext(planning_domain), GroundTaskSearchContext(task, execution_context))
 
     for case in suite["cases"]:
-        if case["name"] == "load_deadend":  # not structurally terminating: the test expects find_solution to throw
-            continue
         description = (ROOT / "tests/support/data" / case["program_file"]).read_text(encoding="utf-8")
         program = parse_program(description, planning_domain, task_context.domain_context.policy_repository)
         options = policy.GroundProgramSearchOptions()

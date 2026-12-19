@@ -137,8 +137,7 @@ TEST(RunirTests, PolicyStructuralTerminationThrowsForIndexicalRules)
 {
     const auto domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
     auto repository = std::make_shared<kr::policy::Repository>(domain.repository());
-    // Histories (a :reset-spo section) and concept rules have no termination analysis: such programs run with
-    // throw_on_cycle.
+    // Histories (a :reset-spo section) and concept rules have no termination analysis.
     const auto module_source = [](const std::string& rule, const std::string& resets)
     {
         return fmt::format(R"(

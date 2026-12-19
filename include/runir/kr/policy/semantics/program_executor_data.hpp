@@ -56,10 +56,6 @@ struct ProgramSearchOptions
     FeatureEvaluation evaluation = FeatureEvaluation::DELTA;
     /// Try alternative ordinary continuations after failure; ignored by universal search.
     bool and_backtracking = false;
-    /// Skip find_solution's structural termination precondition; instead throw std::runtime_error when the search reaches
-    /// a state on its current path. For programs the analysis cannot prove terminating. NONE and CHOICE then intern the
-    /// states of the current path in the task repositories.
-    bool throw_on_cycle = false;
 };
 
 struct ProgramSearchStatistics

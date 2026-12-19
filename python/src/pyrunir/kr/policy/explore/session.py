@@ -838,9 +838,6 @@ class Session:
     ) -> tuple[LiftedProgramProofResults, float]:
         self._check_budget()
         program = program or self._program
-        if not structural_termination(program).is_terminating():
-            msg = "the program is not structurally terminating; `termination` shows the rules that keep a cycle"
-            raise ValueError(msg)
         options = LiftedProgramSearchOptions()
         options.universal = universal
         options.state_memorization = StateMemorization.ALL
