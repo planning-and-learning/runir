@@ -41,6 +41,9 @@ class ExecutionFixture(TypedDict):
     name: str
     program_file: str
     universal: bool
+
+
+class ExecutionOutcomeFixture(ExecutionFixture):
     status: str
     num_vertices: int
     num_edges: int
@@ -481,6 +484,7 @@ def test_executor_fixture(case: ExecutionFixture) -> None:
             policy.find_ground_solution(task_context, program, options)
         return
 
+    outcome = cast("ExecutionOutcomeFixture", case)
     result = policy.find_ground_solution(task_context, program, options)
 
     expected_status = {
@@ -488,12 +492,12 @@ def test_executor_fixture(case: ExecutionFixture) -> None:
         "failure": ProofStatus.FAILURE,
         "out_of_time": ProofStatus.OUT_OF_TIME,
         "out_of_states": ProofStatus.OUT_OF_STATES,
-    }[case["status"]]
+    }[outcome["status"]]
     assert result.status == expected_status
-    assert result.graph.num_vertices == case["num_vertices"]
-    assert result.graph.num_edges == case["num_edges"]
-    assert len(result.deadend_states) == case["num_deadends"]
-    assert bool(result.open_states) == case["has_open_states"]
+    assert result.graph.num_vertices == outcome["num_vertices"]
+    assert result.graph.num_edges == outcome["num_edges"]
+    assert len(result.deadend_states) == outcome["num_deadends"]
+    assert bool(result.open_states) == outcome["has_open_states"]
     for vertex in result.deadend_states:
         assert result.graph.vertex_value(vertex).is_unsolvable
 

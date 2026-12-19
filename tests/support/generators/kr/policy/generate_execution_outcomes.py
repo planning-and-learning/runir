@@ -5,7 +5,7 @@
 
 import json
 from pathlib import Path
-from typing import TypedDict, cast
+from typing import NotRequired, TypedDict, cast
 
 from pypddl.formalism import ParserOptions
 from pypddl_datasets import data_root
@@ -25,12 +25,11 @@ class Case(TypedDict):
     name: str
     program_file: str
     universal: bool
-    status: str
-    num_vertices: int
-    num_edges: int
-    num_deadends: int
-    has_open_states: bool
-    cycle_length: int
+    status: NotRequired[str]
+    num_vertices: NotRequired[int]
+    num_edges: NotRequired[int]
+    num_deadends: NotRequired[int]
+    has_open_states: NotRequired[bool]
 
 
 class Suite(TypedDict):
@@ -48,6 +47,8 @@ def main() -> None:
     task_context = GroundTaskContext(DomainContext(planning_domain), GroundTaskSearchContext(task, execution_context))
 
     for case in suite["cases"]:
+        if case["name"] == "load_deadend":  # not structurally terminating: the test expects find_solution to throw
+            continue
         description = (ROOT / "tests/support/data" / case["program_file"]).read_text(encoding="utf-8")
         program = parse_program(description, planning_domain, task_context.domain_context.policy_repository)
         options = policy.GroundProgramSearchOptions()

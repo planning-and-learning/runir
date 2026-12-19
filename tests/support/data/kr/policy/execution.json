@@ -13,12 +13,7 @@
     {
       "name": "load_deadend",
       "program_file": "kr/policy/execution/load_deadend.program",
-      "universal": true,
-      "status": "failure",
-      "num_vertices": 1,
-      "num_edges": 0,
-      "num_deadends": 0,
-      "has_open_states": true
+      "universal": true
     }
   ]
 }
