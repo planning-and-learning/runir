@@ -40,9 +40,7 @@ struct builder<runir::kr::policy::Module, C>
     bool indexical {};
     urd::Store<urd::sequence<urd::builder<runir::kr::policy::ResetPair, C>>> reset_pairs;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"symbol", &builder::symbol>,
+    using fields = urd::Fields<urd::field<"symbol", &builder::symbol>,
                            urd::field<"relation_arguments", &builder::relation_arguments>,
                            urd::field<"boolean_arguments", &builder::boolean_arguments>,
                            urd::field<"numerical_arguments", &builder::numerical_arguments>,
@@ -55,8 +53,7 @@ struct builder<runir::kr::policy::Module, C>
                            urd::field<"memory_transitions", &builder::memory_transitions>,
                            urd::field<"datalog", &builder::datalog>,
                            urd::field<"indexical", &builder::indexical>,
-                           urd::field<"reset_pairs", &builder::reset_pairs>> {};
-    }
+                           urd::field<"reset_pairs", &builder::reset_pairs>>;
 };
 
 }  // namespace urd

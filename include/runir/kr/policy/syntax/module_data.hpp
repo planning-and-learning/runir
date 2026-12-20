@@ -82,9 +82,7 @@ struct data<runir::kr::policy::Module>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"symbol", &data::symbol>,
+    using fields = urd::Fields<urd::field<"symbol", &data::symbol>,
                            urd::field<"relation_arguments", &data::relation_arguments>,
                            urd::field<"boolean_arguments", &data::boolean_arguments>,
                            urd::field<"numerical_arguments", &data::numerical_arguments>,
@@ -97,10 +95,7 @@ struct data<runir::kr::policy::Module>
                            urd::field<"memory_transitions", &data::memory_transitions>,
                            urd::field<"datalog", &data::datalog>,
                            urd::field<"indexical", &data::indexical>,
-                           urd::field<"reset_pairs", &data::reset_pairs>> {};
-    }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+                           urd::field<"reset_pairs", &data::reset_pairs>>;
 
     [[nodiscard]] urd::key<runir::kr::policy::Module> key() const noexcept { return urd::key<runir::kr::policy::Module>(index); }
 };

@@ -55,17 +55,12 @@ struct urd::data<runir::kr::relational::GenericJoinPlan>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"input_columns", &data::input_columns>,
+    using fields = urd::Fields<urd::field<"input_columns", &data::input_columns>,
                            urd::field<"output_columns", &data::output_columns>,
                            urd::field<"variable_order", &data::variable_order>,
                            urd::field<"input_keys", &data::input_keys>,
                            urd::field<"variable_inputs", &data::variable_inputs>,
-                           urd::field<"output_positions", &data::output_positions>> {};
-    }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+                           urd::field<"output_positions", &data::output_positions>>;
 };
 
 #endif

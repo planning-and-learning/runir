@@ -26,7 +26,7 @@ struct builder<runir::kr::policy::OrderTerm, C>
     urd::child_variant<boost::mp11::mp_transform_q<boost::mp11::mp_bind_front<runir::kr::features::Feature>, runir::kr::features::BooleanOrNumericalTags>, C>
         feature;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"direction", &builder::direction>, urd::field<"feature", &builder::feature>> {}; }
+    using fields = urd::Fields<urd::field<"direction", &builder::direction>, urd::field<"feature", &builder::feature>>;
 };
 
 }  // namespace urd

@@ -22,7 +22,7 @@ struct builder<runir::kr::propositional::outputs::ConcreteFeature<Category>, C>
     urd::key<runir::kr::propositional::outputs::ConcreteFeature<Category>> index;
     urd::child_variant<runir::kr::propositional::ExpressionTypes, C> expression;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"expression", &builder::expression>> {}; }
+    using fields = urd::Fields<urd::field<"expression", &builder::expression>>;
 };
 
 }  // namespace urd

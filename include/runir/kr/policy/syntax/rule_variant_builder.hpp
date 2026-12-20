@@ -25,7 +25,7 @@ struct builder<runir::kr::policy::RuleVariant, C>
     urd::flat_string symbol;
     urd::child_variant<runir::kr::policy::ConcreteRuleTypes, C> variant;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"symbol", &builder::symbol>, urd::field<"variant", &builder::variant>> {}; }
+    using fields = urd::Fields<urd::field<"symbol", &builder::symbol>, urd::field<"variant", &builder::variant>>;
 };
 
 }  // namespace urd

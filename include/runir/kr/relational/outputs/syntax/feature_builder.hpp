@@ -19,7 +19,7 @@ struct builder<runir::kr::relational::outputs::ConcreteFeature<Category>, C>
     urd::key<runir::kr::relational::outputs::ConcreteFeature<Category>> index;
     urd::child<runir::kr::relational::expression::Query<>, C> query;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"query", &builder::query>> {}; }
+    using fields = urd::Fields<urd::field<"query", &builder::query>>;
 };
 
 }  // namespace urd

@@ -32,7 +32,7 @@ struct TaskClass : urd::compared_by_identity<TaskClass<Kind>>
 
     static constexpr auto cista_members() noexcept { return urd::Members<&TaskClass::tasks> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&TaskClass::tasks> {}; }
+    using identifying_members = urd::Members<&TaskClass::tasks>;
 };
 
 template<tyr::TaskKind Kind>

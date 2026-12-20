@@ -40,10 +40,7 @@ struct data<runir::kr::indexicals::Register>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"name", &data::name>, urd::field<"arity", &data::arity>, urd::field<"identifier", &data::identifier>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"name", &data::name>, urd::field<"arity", &data::arity>, urd::field<"identifier", &data::identifier>>;
 
     [[nodiscard]] urd::key<runir::kr::indexicals::Register> key() const noexcept { return urd::key<runir::kr::indexicals::Register>(index); }
 };

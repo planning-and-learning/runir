@@ -26,7 +26,7 @@ struct builder<runir::kr::policy::Program, C>
     urd::child<runir::kr::policy::Module, C> entry_mod;
     urd::Store<urd::sequence<urd::child<runir::kr::policy::Module, C>>> modules;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"entry_mod", &builder::entry_mod>, urd::field<"modules", &builder::modules>> {}; }
+    using fields = urd::Fields<urd::field<"entry_mod", &builder::entry_mod>, urd::field<"modules", &builder::modules>>;
 };
 
 }  // namespace urd

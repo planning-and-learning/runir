@@ -41,10 +41,7 @@ struct data<runir::kr::policy::XCondition>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"operation", &data::operation>, urd::field<"object", &data::object>, urd::field<"feature", &data::feature>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"operation", &data::operation>, urd::field<"object", &data::object>, urd::field<"feature", &data::feature>>;
 
     [[nodiscard]] urd::key<runir::kr::policy::XCondition> key() const noexcept { return urd::key<runir::kr::policy::XCondition>(index); }
 };

@@ -17,7 +17,7 @@ struct builder<runir::kr::relational::inputs::Input<Category>, C>
     urd::key<runir::kr::relational::inputs::Input<Category>> index;
     runir::kr::features::InputIdentifier<Category> feature;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &builder::feature>> {}; }
+    using fields = urd::Fields<urd::field<"feature", &builder::feature>>;
 };
 
 }  // namespace urd

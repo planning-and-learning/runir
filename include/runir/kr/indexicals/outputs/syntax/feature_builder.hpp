@@ -19,7 +19,7 @@ struct builder<runir::kr::indexicals::outputs::ConcreteFeature<Category>, C>
     urd::key<runir::kr::indexicals::outputs::ConcreteFeature<Category>> index;
     runir::kr::indexicals::outputs::Reference<Category> reference;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"reference", &builder::reference>> {}; }
+    using fields = urd::Fields<urd::field<"reference", &builder::reference>>;
 };
 
 }  // namespace urd

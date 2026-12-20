@@ -49,10 +49,7 @@ struct data<runir::datasets::EquivalenceVertexLabel>
         return true;
     }
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"state_graph_index", &data::state_graph_index>, urd::field<"state_vertex_index", &data::state_vertex_index>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"state_graph_index", &data::state_graph_index>, urd::field<"state_vertex_index", &data::state_vertex_index>>;
 };
 
 template<>
@@ -91,18 +88,13 @@ struct data<runir::datasets::AnnotatedEquivalenceVertexLabel>
         return true;
     }
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"state_graph_index", &data::state_graph_index>,
+    using fields = urd::Fields<urd::field<"state_graph_index", &data::state_graph_index>,
                            urd::field<"state_vertex_index", &data::state_vertex_index>,
                            urd::field<"goal_distance", &data::goal_distance>,
                            urd::field<"is_initial", &data::is_initial>,
                            urd::field<"is_goal", &data::is_goal>,
                            urd::field<"is_alive", &data::is_alive>,
-                           urd::field<"is_unsolvable", &data::is_unsolvable>> {};
-    }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+                           urd::field<"is_unsolvable", &data::is_unsolvable>>;
 };
 
 template<>
@@ -125,10 +117,7 @@ struct data<runir::datasets::EquivalenceEdgeLabel>
         return true;
     }
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"state_graph_index", &data::state_graph_index>, urd::field<"state_edge_index", &data::state_edge_index>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"state_graph_index", &data::state_graph_index>, urd::field<"state_edge_index", &data::state_edge_index>>;
 };
 }  // namespace urd
 

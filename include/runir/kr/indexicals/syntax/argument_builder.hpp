@@ -25,7 +25,7 @@ struct builder<runir::kr::indexicals::Argument<Category>, C>
     urd::flat_string name;
     ::runir::kr::features::ArgumentIdentifier<Category> identifier;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>, urd::field<"identifier", &builder::identifier>> {}; }
+    using fields = urd::Fields<urd::field<"name", &builder::name>, urd::field<"identifier", &builder::identifier>>;
 };
 
 template<typename C>
@@ -36,8 +36,7 @@ struct builder<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>
     ygg::uint_t arity {};
     ::runir::kr::features::ArgumentIdentifier<runir::kr::features::RelationTag> identifier;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"name", &builder::name>, urd::field<"arity", &builder::arity>, urd::field<"identifier", &builder::identifier>> {}; }
+    using fields = urd::Fields<urd::field<"name", &builder::name>, urd::field<"arity", &builder::arity>, urd::field<"identifier", &builder::identifier>>;
 };
 
 }  // namespace urd

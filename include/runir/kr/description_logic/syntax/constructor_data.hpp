@@ -51,12 +51,10 @@ struct data<runir::kr::description_logic::Constructor<Category>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"variant", &data::variant>, urd::field<"is_static", &data::is_static>> {}; }
+    using fields = urd::Fields<urd::field<"variant", &data::variant>, urd::field<"is_static", &data::is_static>>;
 
     // is_static is derived from the variant before the record is interned (detail::prepare): stored, not identifying.
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::variant> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using identifying_members = urd::Members<&data::variant>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Constructor<Category>> key() const noexcept
     { return urd::key<runir::kr::description_logic::Constructor<Category>>(index); }

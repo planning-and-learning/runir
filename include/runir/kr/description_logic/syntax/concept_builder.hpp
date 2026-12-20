@@ -26,7 +26,7 @@ struct builder<runir::kr::description_logic::Concept<F, Tag>, C>
 {
     urd::key<runir::kr::description_logic::Concept<F, Tag>> index;
 
-    static constexpr auto fields() noexcept { return urd::Fields<> {}; }
+    using fields = urd::Fields<>;
 };
 
 /// The builder of Concept: its record's members, each the counterpart of its record's.
@@ -37,8 +37,7 @@ struct builder<runir::kr::description_logic::Concept<F, Tag>, C>
     runir::kr::description_logic::operand_child_t<F, runir::kr::description_logic::ConceptTag, C> left_operand;
     runir::kr::description_logic::operand_child_t<F, runir::kr::description_logic::ConceptTag, C> right_operand;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"left_operand", &builder::left_operand>, urd::field<"right_operand", &builder::right_operand>> {}; }
+    using fields = urd::Fields<urd::field<"left_operand", &builder::left_operand>, urd::field<"right_operand", &builder::right_operand>>;
 };
 
 /// The builder of Concept: its record's members, each the counterpart of its record's.
@@ -48,7 +47,7 @@ struct builder<runir::kr::description_logic::Concept<F, runir::kr::description_l
     urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::NegationTag>> index;
     runir::kr::description_logic::operand_child_t<F, runir::kr::description_logic::ConceptTag, C> operand;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"operand", &builder::operand>> {}; }
+    using fields = urd::Fields<urd::field<"operand", &builder::operand>>;
 };
 
 /// The builder of Concept: its record's members, each the counterpart of its record's.
@@ -59,7 +58,7 @@ struct builder<runir::kr::description_logic::Concept<F, Tag>, C>
     runir::kr::description_logic::operand_child_t<F, runir::kr::description_logic::RoleTag, C> role;
     runir::kr::description_logic::operand_child_t<F, runir::kr::description_logic::ConceptTag, C> qualifier;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"role", &builder::role>, urd::field<"qualifier", &builder::qualifier>> {}; }
+    using fields = urd::Fields<urd::field<"role", &builder::role>, urd::field<"qualifier", &builder::qualifier>>;
 };
 
 /// The builder of Concept: its record's members, each the counterpart of its record's.
@@ -70,7 +69,7 @@ struct builder<runir::kr::description_logic::Concept<F, Tag>, C>
     ygg::uint_t n;
     runir::kr::description_logic::operand_child_t<F, runir::kr::description_logic::RoleTag, C> role;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"n", &builder::n>, urd::field<"role", &builder::role>> {}; }
+    using fields = urd::Fields<urd::field<"n", &builder::n>, urd::field<"role", &builder::role>>;
 };
 
 /// The builder of Concept: its record's members, each the counterpart of its record's.
@@ -82,8 +81,7 @@ struct builder<runir::kr::description_logic::Concept<F, Tag>, C>
     runir::kr::description_logic::operand_child_t<F, runir::kr::description_logic::RoleTag, C> role;
     runir::kr::description_logic::operand_child_t<F, runir::kr::description_logic::ConceptTag, C> qualifier;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"n", &builder::n>, urd::field<"role", &builder::role>, urd::field<"qualifier", &builder::qualifier>> {}; }
+    using fields = urd::Fields<urd::field<"n", &builder::n>, urd::field<"role", &builder::role>, urd::field<"qualifier", &builder::qualifier>>;
 };
 
 /// The builder of Concept: its record's members, each the counterpart of its record's.
@@ -94,8 +92,7 @@ struct builder<runir::kr::description_logic::Concept<F, Tag>, C>
     runir::kr::description_logic::operand_child_t<F, runir::kr::description_logic::RoleTag, C> left_operand;
     runir::kr::description_logic::operand_child_t<F, runir::kr::description_logic::RoleTag, C> right_operand;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"left_operand", &builder::left_operand>, urd::field<"right_operand", &builder::right_operand>> {}; }
+    using fields = urd::Fields<urd::field<"left_operand", &builder::left_operand>, urd::field<"right_operand", &builder::right_operand>>;
 };
 
 /// The builder of Concept: its record's members, each the counterpart of its record's.
@@ -106,7 +103,7 @@ struct builder<runir::kr::description_logic::Concept<F, runir::kr::description_l
     runir::kr::description_logic::operand_child_t<F, runir::kr::description_logic::RoleTag, C> role;
     urd::Store<urd::sequence<urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>>> objects;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"role", &builder::role>, urd::field<"objects", &builder::objects>> {}; }
+    using fields = urd::Fields<urd::field<"role", &builder::role>, urd::field<"objects", &builder::objects>>;
 };
 
 /// The builder of Concept: its record's members, each the counterpart of its record's.
@@ -116,7 +113,7 @@ struct builder<runir::kr::description_logic::Concept<F, runir::kr::description_l
     urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::OneOfTag>> index;
     urd::Store<urd::sequence<urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>>> objects;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"objects", &builder::objects>> {}; }
+    using fields = urd::Fields<urd::field<"objects", &builder::objects>>;
 };
 
 /// The builder of Concept: its record's members, each the counterpart of its record's.
@@ -126,7 +123,7 @@ struct builder<runir::kr::description_logic::Concept<F, runir::kr::description_l
     urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::NominalTag>> index;
     urd::child<tyr::formalism::Object, ::tyr::formalism::Repository> object;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"object", &builder::object>> {}; }
+    using fields = urd::Fields<urd::field<"object", &builder::object>>;
 };
 
 /// The builder of Concept: its record's members, each the counterpart of its record's.
@@ -136,7 +133,7 @@ struct builder<runir::kr::description_logic::Concept<F, runir::kr::description_l
     urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::InputTag>> index;
     urd::child<runir::kr::description_logic::inputs::Input<runir::kr::description_logic::ConceptTag>, C> input;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"input", &builder::input>> {}; }
+    using fields = urd::Fields<urd::field<"input", &builder::input>>;
 };
 
 }  // namespace urd

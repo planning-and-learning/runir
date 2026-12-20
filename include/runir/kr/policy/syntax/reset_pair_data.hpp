@@ -36,9 +36,7 @@ struct data<runir::kr::policy::ResetPair>
         return true;
     }
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"before", &data::before>, urd::field<"after", &data::after>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"before", &data::before>, urd::field<"after", &data::after>>;
 };
 
 }  // namespace urd

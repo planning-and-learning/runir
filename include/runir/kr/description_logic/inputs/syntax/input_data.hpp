@@ -32,9 +32,7 @@ struct data<runir::kr::description_logic::inputs::Input<Category>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &data::feature>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"feature", &data::feature>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::inputs::Input<Category>> key() const noexcept
     { return urd::key<runir::kr::description_logic::inputs::Input<Category>>(index); }

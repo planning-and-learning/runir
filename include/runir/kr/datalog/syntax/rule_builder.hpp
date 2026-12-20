@@ -29,15 +29,12 @@ struct builder<runir::kr::datalog::Rule, C>
     urd::Store<urd::sequence<urd::child<runir::kr::datalog::Aggregate, C>>> aggregates;
     urd::Store<urd::sequence<runir::kr::datalog::Arithmetic>> arithmetic;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"head", &builder::head>,
+    using fields = urd::Fields<urd::field<"head", &builder::head>,
                            urd::field<"atoms", &builder::atoms>,
                            urd::field<"negated", &builder::negated>,
                            urd::field<"comparisons", &builder::comparisons>,
                            urd::field<"aggregates", &builder::aggregates>,
-                           urd::field<"arithmetic", &builder::arithmetic>> {};
-    }
+                           urd::field<"arithmetic", &builder::arithmetic>>;
 };
 
 }  // namespace urd

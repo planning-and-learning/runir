@@ -53,17 +53,12 @@ struct data<runir::kr::datalog::Rule>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"head", &data::head>,
+    using fields = urd::Fields<urd::field<"head", &data::head>,
                            urd::field<"atoms", &data::atoms>,
                            urd::field<"negated", &data::negated>,
                            urd::field<"comparisons", &data::comparisons>,
                            urd::field<"aggregates", &data::aggregates>,
-                           urd::field<"arithmetic", &data::arithmetic>> {};
-    }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+                           urd::field<"arithmetic", &data::arithmetic>>;
 
     [[nodiscard]] urd::key<runir::kr::datalog::Rule> key() const noexcept { return urd::key<runir::kr::datalog::Rule>(index); }
 };

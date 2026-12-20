@@ -22,7 +22,7 @@ struct builder<runir::kr::propositional::Not, C>
     urd::child_variant<runir::kr::propositional::ExpressionTypes, C> operand;
     bool is_static {};
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"operand", &builder::operand>, urd::field<"is_static", &builder::is_static>> {}; }
+    using fields = urd::Fields<urd::field<"operand", &builder::operand>, urd::field<"is_static", &builder::is_static>>;
 };
 
 }  // namespace urd

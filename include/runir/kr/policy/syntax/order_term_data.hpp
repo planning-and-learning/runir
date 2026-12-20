@@ -48,9 +48,7 @@ struct data<runir::kr::policy::OrderTerm>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"direction", &data::direction>, urd::field<"feature", &data::feature>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"direction", &data::direction>, urd::field<"feature", &data::feature>>;
 
     [[nodiscard]] urd::key<runir::kr::policy::OrderTerm> key() const noexcept { return urd::key<runir::kr::policy::OrderTerm>(index); }
 };

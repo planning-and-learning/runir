@@ -31,9 +31,7 @@ struct data<runir::datasets::Color>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"values", &data::values>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"values", &data::values>>;
 
     [[nodiscard]] urd::key<runir::datasets::Color> key() const noexcept { return urd::key<runir::datasets::Color>(index); }
 };

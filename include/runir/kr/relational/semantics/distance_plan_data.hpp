@@ -45,15 +45,10 @@ struct urd::data<runir::kr::relational::DistancePlan>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"source_columns", &data::source_columns>,
+    using fields = urd::Fields<urd::field<"source_columns", &data::source_columns>,
                            urd::field<"edge_columns", &data::edge_columns>,
                            urd::field<"target_columns", &data::target_columns>,
-                           urd::field<"output_columns", &data::output_columns>> {};
-    }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+                           urd::field<"output_columns", &data::output_columns>>;
 };
 
 #endif

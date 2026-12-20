@@ -20,7 +20,7 @@ struct builder<runir::kr::arithmetic::Constant, C>
     ygg::uint_t value {};
     bool is_static {};
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &builder::value>, urd::field<"is_static", &builder::is_static>> {}; }
+    using fields = urd::Fields<urd::field<"value", &builder::value>, urd::field<"is_static", &builder::is_static>>;
 };
 
 }  // namespace urd

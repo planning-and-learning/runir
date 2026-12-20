@@ -24,7 +24,7 @@ struct builder<runir::kr::policy::ModuleSymbol, C>
     urd::key<runir::kr::policy::ModuleSymbol> index;
     urd::flat_string name;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>> {}; }
+    using fields = urd::Fields<urd::field<"name", &builder::name>>;
 };
 
 }  // namespace urd

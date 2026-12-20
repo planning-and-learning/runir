@@ -24,7 +24,7 @@ struct builder<runir::kr::policy::MemoryState, C>
     urd::key<runir::kr::policy::MemoryState> index;
     urd::flat_string name;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>> {}; }
+    using fields = urd::Fields<urd::field<"name", &builder::name>>;
 };
 
 }  // namespace urd

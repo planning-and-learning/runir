@@ -41,15 +41,10 @@ struct data<runir::kr::propositional::BinaryOperator<O>>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"operation", &data::operation>,
+    using fields = urd::Fields<urd::field<"operation", &data::operation>,
                            urd::field<"left_operand", &data::left_operand>,
                            urd::field<"right_operand", &data::right_operand>,
-                           urd::field<"is_static", &data::is_static>> {};
-    }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+                           urd::field<"is_static", &data::is_static>>;
 
     [[nodiscard]] urd::key<runir::kr::propositional::BinaryOperator<O>> key() const noexcept
     { return urd::key<runir::kr::propositional::BinaryOperator<O>>(index); }

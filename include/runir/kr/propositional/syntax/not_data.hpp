@@ -32,9 +32,7 @@ struct data<runir::kr::propositional::Not>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"operand", &data::operand>, urd::field<"is_static", &data::is_static>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"operand", &data::operand>, urd::field<"is_static", &data::is_static>>;
 
     [[nodiscard]] urd::key<runir::kr::propositional::Not> key() const noexcept { return urd::key<runir::kr::propositional::Not>(index); }
 };

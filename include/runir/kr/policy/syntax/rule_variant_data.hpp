@@ -44,9 +44,7 @@ struct data<runir::kr::policy::RuleVariant>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"symbol", &data::symbol>, urd::field<"variant", &data::variant>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"symbol", &data::symbol>, urd::field<"variant", &data::variant>>;
 
     [[nodiscard]] urd::key<runir::kr::policy::RuleVariant> key() const noexcept { return urd::key<runir::kr::policy::RuleVariant>(index); }
 };

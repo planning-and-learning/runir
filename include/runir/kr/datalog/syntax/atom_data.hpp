@@ -39,9 +39,7 @@ struct data<runir::kr::datalog::Atom>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"relation", &data::relation>, urd::field<"terms", &data::terms>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"relation", &data::relation>, urd::field<"terms", &data::terms>>;
 
     [[nodiscard]] urd::key<runir::kr::datalog::Atom> key() const noexcept { return urd::key<runir::kr::datalog::Atom>(index); }
 };

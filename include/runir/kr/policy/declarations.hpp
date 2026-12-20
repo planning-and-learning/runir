@@ -355,7 +355,7 @@ using ModuleView = urd::index_view<Module, Repository>;
 using ProgramView = urd::index_view<Program, Repository>;
 using XConditionView = urd::index_view<XCondition, Repository>;
 using XEffectView = urd::index_view<XEffect, Repository>;
-using ResetPairView = urd::borrowed_view<ResetPair, Repository>;
+using ResetPairView = urd::owning_view<ResetPair, Repository>;
 using RuleVariantView = urd::index_view<RuleVariant, Repository>;
 
 template<RuleKind Kind>

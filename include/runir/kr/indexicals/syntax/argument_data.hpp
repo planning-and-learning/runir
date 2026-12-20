@@ -33,9 +33,7 @@ struct data<runir::kr::indexicals::Argument<Category>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &data::name>, urd::field<"identifier", &data::identifier>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"name", &data::name>, urd::field<"identifier", &data::identifier>>;
 
     [[nodiscard]] urd::key<runir::kr::indexicals::Argument<Category>> key() const noexcept
     { return urd::key<runir::kr::indexicals::Argument<Category>>(index); }
@@ -66,10 +64,7 @@ struct data<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"name", &data::name>, urd::field<"arity", &data::arity>, urd::field<"identifier", &data::identifier>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"name", &data::name>, urd::field<"arity", &data::arity>, urd::field<"identifier", &data::identifier>>;
 
     [[nodiscard]] urd::key<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>> key() const noexcept
     { return urd::key<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>>(index); }

@@ -39,9 +39,7 @@ struct data<runir::kr::policy::Program>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"entry_mod", &data::entry_mod>, urd::field<"modules", &data::modules>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"entry_mod", &data::entry_mod>, urd::field<"modules", &data::modules>>;
 
     [[nodiscard]] urd::key<runir::kr::policy::Program> key() const noexcept { return urd::key<runir::kr::policy::Program>(index); }
 };

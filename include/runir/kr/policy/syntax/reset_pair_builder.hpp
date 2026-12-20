@@ -21,7 +21,7 @@ struct builder<runir::kr::policy::ResetPair, C>
     urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C> before;
     urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C> after;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"before", &builder::before>, urd::field<"after", &builder::after>> {}; }
+    using fields = urd::Fields<urd::field<"before", &builder::before>, urd::field<"after", &builder::after>>;
 };
 
 }  // namespace urd

@@ -20,7 +20,7 @@ struct builder<runir::kr::atoms::outputs::ConcreteFeature<Category>, C>
     urd::key<runir::kr::atoms::outputs::ConcreteFeature<Category>> index;
     urd::child_variant<runir::kr::atoms::outputs::ExpressionTypes<Category>, C> expression;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"expression", &builder::expression>> {}; }
+    using fields = urd::Fields<urd::field<"expression", &builder::expression>>;
 };
 
 }  // namespace urd

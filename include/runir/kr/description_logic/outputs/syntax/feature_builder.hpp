@@ -26,7 +26,7 @@ struct builder<runir::kr::description_logic::outputs::ConcreteFeature<Category>,
     urd::child_variant<typename runir::kr::description_logic::outputs::FeatureExpression<Category>::Types, ::runir::kr::description_logic::Repository>
         expression;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"expression", &builder::expression>> {}; }
+    using fields = urd::Fields<urd::field<"expression", &builder::expression>>;
 };
 
 }  // namespace urd

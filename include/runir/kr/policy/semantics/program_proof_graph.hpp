@@ -50,16 +50,11 @@ struct data<runir::kr::policy::ProgramProofVertexLabel<Kind>>
         return true;
     }
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"program_state", &data::program_state>,
+    using fields = urd::Fields<urd::field<"program_state", &data::program_state>,
                            urd::field<"is_initial", &data::is_initial>,
                            urd::field<"is_goal", &data::is_goal>,
                            urd::field<"is_alive", &data::is_alive>,
-                           urd::field<"is_unsolvable", &data::is_unsolvable>> {};
-    }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+                           urd::field<"is_unsolvable", &data::is_unsolvable>>;
 };
 
 template<>
@@ -82,9 +77,7 @@ struct data<runir::kr::policy::ProgramProofEdgeLabel>
         return true;
     }
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"action", &data::action>, urd::field<"rule", &data::rule>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"action", &data::action>, urd::field<"rule", &data::rule>>;
 };
 }  // namespace urd
 

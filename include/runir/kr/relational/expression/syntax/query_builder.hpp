@@ -29,7 +29,7 @@ struct builder<runir::kr::relational::expression::QueryColumn, C>
     urd::key<runir::kr::relational::expression::QueryColumn> index;
     urd::flat_string name;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>> {}; }
+    using fields = urd::Fields<urd::field<"name", &builder::name>>;
 };
 
 /// The builder of Query: its record's members, each the counterpart of its record's.
@@ -41,9 +41,9 @@ struct builder<runir::kr::relational::expression::Query<void>, C>
         variant;
     bool is_static {};
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"variant", &builder::variant>, urd::field<"is_static", &builder::is_static>> {}; }
+    using fields = urd::Fields<urd::field<"variant", &builder::variant>, urd::field<"is_static", &builder::is_static>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::variant> {}; }
+    using identifying_members = urd::Members<&builder::variant>;
 };
 
 /// The builder of an input: its record's members, each the counterpart of its record's.
@@ -55,10 +55,9 @@ struct builder<runir::kr::relational::expression::Query<Tag>, C>
     urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> columns;
     urd::Store<urd::sequence<ygg::ColumnLayout>> schema;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"input", &builder::input>, urd::field<"columns", &builder::columns>, urd::field<"schema", &builder::schema>> {}; }
+    using fields = urd::Fields<urd::field<"input", &builder::input>, urd::field<"columns", &builder::columns>, urd::field<"schema", &builder::schema>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::input, &builder::columns> {}; }
+    using identifying_members = urd::Members<&builder::input, &builder::columns>;
 };
 
 /// The builder of Query: its record's members, each the counterpart of its record's.
@@ -71,15 +70,12 @@ struct builder<runir::kr::relational::expression::Query<runir::kr::relational::e
     urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> columns;
     urd::data<runir::kr::relational::JoinPlan> plan;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"left_operand", &builder::left_operand>,
+    using fields = urd::Fields<urd::field<"left_operand", &builder::left_operand>,
                            urd::field<"right_operand", &builder::right_operand>,
                            urd::field<"columns", &builder::columns>,
-                           urd::field<"plan", &builder::plan>> {};
-    }
+                           urd::field<"plan", &builder::plan>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::left_operand, &builder::right_operand> {}; }
+    using identifying_members = urd::Members<&builder::left_operand, &builder::right_operand>;
 };
 
 /// The builder of Query: its record's members, each the counterpart of its record's.
@@ -93,15 +89,12 @@ struct builder<runir::kr::relational::expression::Query<Tag>, C>
     urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> columns;
     urd::data<runir::kr::relational::SetPlan> plan;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"left_operand", &builder::left_operand>,
+    using fields = urd::Fields<urd::field<"left_operand", &builder::left_operand>,
                            urd::field<"right_operand", &builder::right_operand>,
                            urd::field<"columns", &builder::columns>,
-                           urd::field<"plan", &builder::plan>> {};
-    }
+                           urd::field<"plan", &builder::plan>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::left_operand, &builder::right_operand> {}; }
+    using identifying_members = urd::Members<&builder::left_operand, &builder::right_operand>;
 };
 
 /// The builder of Query: its record's members, each the counterpart of its record's.
@@ -113,10 +106,9 @@ struct builder<runir::kr::relational::expression::Query<runir::kr::relational::e
     urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> columns;
     urd::data<runir::kr::relational::ProjectionPlan> plan;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"operand", &builder::operand>, urd::field<"columns", &builder::columns>, urd::field<"plan", &builder::plan>> {}; }
+    using fields = urd::Fields<urd::field<"operand", &builder::operand>, urd::field<"columns", &builder::columns>, urd::field<"plan", &builder::plan>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::operand, &builder::columns> {}; }
+    using identifying_members = urd::Members<&builder::operand, &builder::columns>;
 };
 
 /// The builder of Query: its record's members, each the counterpart of its record's.
@@ -128,10 +120,9 @@ struct builder<runir::kr::relational::expression::Query<runir::kr::relational::e
     urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> columns;
     urd::Store<urd::sequence<ygg::ColumnLayout>> schema;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"operand", &builder::operand>, urd::field<"columns", &builder::columns>, urd::field<"schema", &builder::schema>> {}; }
+    using fields = urd::Fields<urd::field<"operand", &builder::operand>, urd::field<"columns", &builder::columns>, urd::field<"schema", &builder::schema>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::operand, &builder::columns> {}; }
+    using identifying_members = urd::Members<&builder::operand, &builder::columns>;
 };
 
 /// The builder of Query: its record's members, each the counterpart of its record's.
@@ -145,16 +136,13 @@ struct builder<runir::kr::relational::expression::Query<runir::kr::relational::e
     urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> columns;
     urd::data<runir::kr::relational::SelectEqualPlan> plan;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"operand", &builder::operand>,
+    using fields = urd::Fields<urd::field<"operand", &builder::operand>,
                            urd::field<"left_column", &builder::left_column>,
                            urd::field<"right_column", &builder::right_column>,
                            urd::field<"columns", &builder::columns>,
-                           urd::field<"plan", &builder::plan>> {};
-    }
+                           urd::field<"plan", &builder::plan>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::operand, &builder::left_column, &builder::right_column> {}; }
+    using identifying_members = urd::Members<&builder::operand, &builder::left_column, &builder::right_column>;
 };
 
 /// The builder of Query: its record's members, each the counterpart of its record's.
@@ -168,16 +156,13 @@ struct builder<runir::kr::relational::expression::Query<runir::kr::relational::e
     urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> columns;
     urd::data<runir::kr::relational::SelectValuePlan> plan;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"operand", &builder::operand>,
+    using fields = urd::Fields<urd::field<"operand", &builder::operand>,
                            urd::field<"column", &builder::column>,
                            urd::field<"object", &builder::object>,
                            urd::field<"columns", &builder::columns>,
-                           urd::field<"plan", &builder::plan>> {};
-    }
+                           urd::field<"plan", &builder::plan>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::operand, &builder::column, &builder::object> {}; }
+    using identifying_members = urd::Members<&builder::operand, &builder::column, &builder::object>;
 };
 
 /// The builder of Query: its record's members, each the counterpart of its record's.
@@ -191,16 +176,13 @@ struct builder<runir::kr::relational::expression::Query<runir::kr::relational::e
     urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> columns;
     urd::data<runir::kr::relational::GenericJoinPlan> plan;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"args", &builder::args>,
+    using fields = urd::Fields<urd::field<"args", &builder::args>,
                            urd::field<"variable_order", &builder::variable_order>,
                            urd::field<"output_order", &builder::output_order>,
                            urd::field<"columns", &builder::columns>,
-                           urd::field<"plan", &builder::plan>> {};
-    }
+                           urd::field<"plan", &builder::plan>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::args, &builder::variable_order, &builder::output_order> {}; }
+    using identifying_members = urd::Members<&builder::args, &builder::variable_order, &builder::output_order>;
 };
 
 /// The builder of Query: its record's members, each the counterpart of its record's.
@@ -211,9 +193,9 @@ struct builder<runir::kr::relational::expression::Query<runir::kr::relational::e
     urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> columns;
     urd::Store<urd::sequence<ygg::ColumnLayout>> schema;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"columns", &builder::columns>, urd::field<"schema", &builder::schema>> {}; }
+    using fields = urd::Fields<urd::field<"columns", &builder::columns>, urd::field<"schema", &builder::schema>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::columns> {}; }
+    using identifying_members = urd::Members<&builder::columns>;
 };
 
 }  // namespace urd

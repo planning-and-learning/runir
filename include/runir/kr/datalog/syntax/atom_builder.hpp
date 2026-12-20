@@ -24,7 +24,7 @@ struct builder<runir::kr::datalog::Atom, C>
     urd::child<runir::kr::datalog::RelationSymbol, C> relation;
     urd::Store<urd::sequence<runir::kr::datalog::Term>> terms;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"relation", &builder::relation>, urd::field<"terms", &builder::terms>> {}; }
+    using fields = urd::Fields<urd::field<"relation", &builder::relation>, urd::field<"terms", &builder::terms>>;
 };
 
 }  // namespace urd

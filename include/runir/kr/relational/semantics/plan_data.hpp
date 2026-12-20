@@ -64,14 +64,9 @@ struct urd::data<runir::kr::relational::ProjectionPlan>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"input_columns", &data::input_columns>,
+    using fields = urd::Fields<urd::field<"input_columns", &data::input_columns>,
                            urd::field<"output_columns", &data::output_columns>,
-                           urd::field<"positions", &data::positions>> {};
-    }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+                           urd::field<"positions", &data::positions>>;
 };
 
 /// Natural join (and semijoin, antijoin) keys and payload: common labels must have the same type. The output is the left
@@ -109,17 +104,12 @@ struct urd::data<runir::kr::relational::JoinPlan>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"left_columns", &data::left_columns>,
+    using fields = urd::Fields<urd::field<"left_columns", &data::left_columns>,
                            urd::field<"right_columns", &data::right_columns>,
                            urd::field<"output_columns", &data::output_columns>,
                            urd::field<"left_keys", &data::left_keys>,
                            urd::field<"right_keys", &data::right_keys>,
-                           urd::field<"right_payload", &data::right_payload>> {};
-    }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+                           urd::field<"right_payload", &data::right_payload>>;
 };
 
 /// Union and difference: both inputs have the same columns in the same order (project one first to align them).
@@ -139,9 +129,7 @@ struct urd::data<runir::kr::relational::SetPlan>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"output_columns", &data::output_columns>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"output_columns", &data::output_columns>>;
 };
 
 /// The rows whose columns at `left_position` and `right_position` (of the same type) hold equal values.
@@ -168,14 +156,9 @@ struct urd::data<runir::kr::relational::SelectEqualPlan>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"output_columns", &data::output_columns>,
+    using fields = urd::Fields<urd::field<"output_columns", &data::output_columns>,
                            urd::field<"left_position", &data::left_position>,
-                           urd::field<"right_position", &data::right_position>> {};
-    }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+                           urd::field<"right_position", &data::right_position>>;
 };
 
 /// The rows whose column at `position` holds `value` (canonical, encode_value) of the column's type.
@@ -202,10 +185,7 @@ struct urd::data<runir::kr::relational::SelectValuePlan>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"output_columns", &data::output_columns>, urd::field<"position", &data::position>, urd::field<"value", &data::value>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"output_columns", &data::output_columns>, urd::field<"position", &data::position>, urd::field<"value", &data::value>>;
 };
 
 #if YGG_ENABLE_FMT_FORMATTERS

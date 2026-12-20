@@ -51,9 +51,7 @@ struct data<runir::kr::relational::expression::QueryColumn>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &data::name>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"name", &data::name>>;
 
     [[nodiscard]] urd::key<runir::kr::relational::expression::QueryColumn> key() const noexcept
     { return urd::key<runir::kr::relational::expression::QueryColumn>(index); }
@@ -78,11 +76,9 @@ struct data<runir::kr::relational::expression::Query<void>>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"variant", &data::variant>, urd::field<"is_static", &data::is_static>> {}; }
+    using fields = urd::Fields<urd::field<"variant", &data::variant>, urd::field<"is_static", &data::is_static>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::variant> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using identifying_members = urd::Members<&data::variant>;
 
     [[nodiscard]] urd::key<runir::kr::relational::expression::Query<>> key() const noexcept
     { return urd::key<runir::kr::relational::expression::Query<>>(index); }
@@ -115,12 +111,9 @@ struct data<runir::kr::relational::expression::Query<Tag>>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"input", &data::input>, urd::field<"columns", &data::columns>, urd::field<"schema", &data::schema>> {}; }
+    using fields = urd::Fields<urd::field<"input", &data::input>, urd::field<"columns", &data::columns>, urd::field<"schema", &data::schema>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::input, &data::columns> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using identifying_members = urd::Members<&data::input, &data::columns>;
 
     [[nodiscard]] urd::key<runir::kr::relational::expression::Query<Tag>> key() const noexcept
     { return urd::key<runir::kr::relational::expression::Query<Tag>>(index); }
@@ -155,17 +148,12 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"left_operand", &data::left_operand>,
+    using fields = urd::Fields<urd::field<"left_operand", &data::left_operand>,
                            urd::field<"right_operand", &data::right_operand>,
                            urd::field<"columns", &data::columns>,
-                           urd::field<"plan", &data::plan>> {};
-    }
+                           urd::field<"plan", &data::plan>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::left_operand, &data::right_operand> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using identifying_members = urd::Members<&data::left_operand, &data::right_operand>;
 
     [[nodiscard]] urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryJoinTag>> key() const noexcept
     { return urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryJoinTag>>(index); }
@@ -201,17 +189,12 @@ struct data<runir::kr::relational::expression::Query<Tag>>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"left_operand", &data::left_operand>,
+    using fields = urd::Fields<urd::field<"left_operand", &data::left_operand>,
                            urd::field<"right_operand", &data::right_operand>,
                            urd::field<"columns", &data::columns>,
-                           urd::field<"plan", &data::plan>> {};
-    }
+                           urd::field<"plan", &data::plan>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::left_operand, &data::right_operand> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using identifying_members = urd::Members<&data::left_operand, &data::right_operand>;
 
     [[nodiscard]] urd::key<runir::kr::relational::expression::Query<Tag>> key() const noexcept
     { return urd::key<runir::kr::relational::expression::Query<Tag>>(index); }
@@ -243,12 +226,9 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"operand", &data::operand>, urd::field<"columns", &data::columns>, urd::field<"plan", &data::plan>> {}; }
+    using fields = urd::Fields<urd::field<"operand", &data::operand>, urd::field<"columns", &data::columns>, urd::field<"plan", &data::plan>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::operand, &data::columns> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using identifying_members = urd::Members<&data::operand, &data::columns>;
 
     [[nodiscard]] urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryProjectTag>> key() const noexcept
     { return urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryProjectTag>>(index); }
@@ -280,12 +260,9 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"operand", &data::operand>, urd::field<"columns", &data::columns>, urd::field<"schema", &data::schema>> {}; }
+    using fields = urd::Fields<urd::field<"operand", &data::operand>, urd::field<"columns", &data::columns>, urd::field<"schema", &data::schema>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::operand, &data::columns> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using identifying_members = urd::Members<&data::operand, &data::columns>;
 
     [[nodiscard]] urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryRenameTag>> key() const noexcept
     { return urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryRenameTag>>(index); }
@@ -323,18 +300,13 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"operand", &data::operand>,
+    using fields = urd::Fields<urd::field<"operand", &data::operand>,
                            urd::field<"left_column", &data::left_column>,
                            urd::field<"right_column", &data::right_column>,
                            urd::field<"columns", &data::columns>,
-                           urd::field<"plan", &data::plan>> {};
-    }
+                           urd::field<"plan", &data::plan>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::operand, &data::left_column, &data::right_column> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using identifying_members = urd::Members<&data::operand, &data::left_column, &data::right_column>;
 
     [[nodiscard]] urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QuerySelectEqualTag>> key() const noexcept
     { return urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QuerySelectEqualTag>>(index); }
@@ -372,18 +344,13 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"operand", &data::operand>,
+    using fields = urd::Fields<urd::field<"operand", &data::operand>,
                            urd::field<"column", &data::column>,
                            urd::field<"object", &data::object>,
                            urd::field<"columns", &data::columns>,
-                           urd::field<"plan", &data::plan>> {};
-    }
+                           urd::field<"plan", &data::plan>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::operand, &data::column, &data::object> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using identifying_members = urd::Members<&data::operand, &data::column, &data::object>;
 
     [[nodiscard]] urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QuerySelectValueTag>> key() const noexcept
     { return urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QuerySelectValueTag>>(index); }
@@ -421,18 +388,13 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"args", &data::args>,
+    using fields = urd::Fields<urd::field<"args", &data::args>,
                            urd::field<"variable_order", &data::variable_order>,
                            urd::field<"output_order", &data::output_order>,
                            urd::field<"columns", &data::columns>,
-                           urd::field<"plan", &data::plan>> {};
-    }
+                           urd::field<"plan", &data::plan>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::args, &data::variable_order, &data::output_order> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using identifying_members = urd::Members<&data::args, &data::variable_order, &data::output_order>;
 
     [[nodiscard]] urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryGenericJoinTag>> key() const noexcept
     { return urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryGenericJoinTag>>(index); }
@@ -461,11 +423,9 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"columns", &data::columns>, urd::field<"schema", &data::schema>> {}; }
+    using fields = urd::Fields<urd::field<"columns", &data::columns>, urd::field<"schema", &data::schema>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::columns> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using identifying_members = urd::Members<&data::columns>;
 
     [[nodiscard]] urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryEmptyTag>> key() const noexcept
     { return urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryEmptyTag>>(index); }

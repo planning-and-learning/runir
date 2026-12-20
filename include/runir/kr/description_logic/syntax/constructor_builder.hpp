@@ -37,9 +37,9 @@ struct builder<runir::kr::description_logic::Constructor<Category>, C>
     urd::child_variant<runir::kr::description_logic::detail::ConstructorDataTypes<Category>, C> variant;
     bool is_static;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"variant", &builder::variant>, urd::field<"is_static", &builder::is_static>> {}; }
+    using fields = urd::Fields<urd::field<"variant", &builder::variant>, urd::field<"is_static", &builder::is_static>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::variant> {}; }
+    using identifying_members = urd::Members<&builder::variant>;
 };
 
 }  // namespace urd

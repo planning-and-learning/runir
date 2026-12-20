@@ -46,9 +46,7 @@ struct data<runir::datasets::StateGraphVertexLabel<Kind>>
         return true;
     }
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"state", &data::state>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"state", &data::state>>;
 };
 
 template<tyr::TaskKind Kind>
@@ -79,17 +77,12 @@ struct data<runir::datasets::AnnotatedStateGraphVertexLabel<Kind>>
         return true;
     }
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"state", &data::state>,
+    using fields = urd::Fields<urd::field<"state", &data::state>,
                            urd::field<"goal_distance", &data::goal_distance>,
                            urd::field<"is_initial", &data::is_initial>,
                            urd::field<"is_goal", &data::is_goal>,
                            urd::field<"is_alive", &data::is_alive>,
-                           urd::field<"is_unsolvable", &data::is_unsolvable>> {};
-    }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+                           urd::field<"is_unsolvable", &data::is_unsolvable>>;
 };
 
 template<>
@@ -108,9 +101,7 @@ struct data<runir::datasets::StateGraphEdgeLabel>
         return true;
     }
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"action", &data::action>, urd::field<"cost", &data::cost>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"action", &data::action>, urd::field<"cost", &data::cost>>;
 };
 }  // namespace urd
 

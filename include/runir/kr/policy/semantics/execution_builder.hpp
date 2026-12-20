@@ -37,14 +37,11 @@ struct builder<runir::kr::policy::ModuleState, C>
     urd::child<runir::kr::features::ValueRow, ::runir::kr::features::ValueRepository> arguments;
     urd::child<runir::kr::policy::Histories, C> histories;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"mod", &builder::mod>,
+    using fields = urd::Fields<urd::field<"mod", &builder::mod>,
                            urd::field<"memory_state", &builder::memory_state>,
                            urd::field<"registers", &builder::registers>,
                            urd::field<"arguments", &builder::arguments>,
-                           urd::field<"histories", &builder::histories>> {};
-    }
+                           urd::field<"histories", &builder::histories>>;
 };
 
 /// The builder of Histories: its record's members, each the counterpart of its record's.
@@ -54,7 +51,7 @@ struct builder<runir::kr::policy::Histories, C>
     urd::key<runir::kr::policy::Histories> index;
     urd::Store<urd::sequence<runir::kr::features::RelationIdentifier>> concepts;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"concepts", &builder::concepts>> {}; }
+    using fields = urd::Fields<urd::field<"concepts", &builder::concepts>>;
 };
 
 /// The builder of CallStack: its record's members, each the counterpart of its record's.
@@ -67,13 +64,10 @@ struct builder<runir::kr::policy::CallStack, C>
     urd::child<runir::kr::features::ValueRow, ::runir::kr::features::ValueRepository> values;
     std::optional<urd::child<runir::kr::policy::CallStack, C>> caller;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"module_state", &builder::module_state>,
+    using fields = urd::Fields<urd::field<"module_state", &builder::module_state>,
                            urd::field<"rule", &builder::rule>,
                            urd::field<"values", &builder::values>,
-                           urd::field<"caller", &builder::caller>> {};
-    }
+                           urd::field<"caller", &builder::caller>>;
 };
 
 /// The builder of ProgramState: its record's members, each the counterpart of its record's.
@@ -85,11 +79,8 @@ struct builder<runir::kr::policy::ProgramState<Kind>, C>
     urd::child<runir::kr::policy::ModuleState, ::runir::kr::policy::ControlRepository> module_state;
     std::optional<urd::child<runir::kr::policy::CallStack, ::runir::kr::policy::ControlRepository>> call_stack;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::
-            Fields<urd::field<"state", &builder::state>, urd::field<"module_state", &builder::module_state>, urd::field<"call_stack", &builder::call_stack>> {};
-    }
+    using fields = urd::
+            Fields<urd::field<"state", &builder::state>, urd::field<"module_state", &builder::module_state>, urd::field<"call_stack", &builder::call_stack>>;
 };
 
 }  // namespace urd

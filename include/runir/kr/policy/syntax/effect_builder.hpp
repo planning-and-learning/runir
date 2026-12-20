@@ -24,7 +24,7 @@ struct builder<runir::kr::policy::ConcreteEffect<FeatureTag, ObservationTag>, C>
     urd::key<runir::kr::policy::ConcreteEffect<FeatureTag, ObservationTag>> index;
     urd::child<runir::kr::features::Feature<FeatureTag>, C> feature;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &builder::feature>> {}; }
+    using fields = urd::Fields<urd::field<"feature", &builder::feature>>;
 };
 
 }  // namespace urd

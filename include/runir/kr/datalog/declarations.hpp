@@ -125,7 +125,7 @@ struct Term
 
     static constexpr auto cista_members() noexcept { return urd::Members<&Term::kind, &Term::value> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&Term::kind, &Term::value> {}; }
+    using identifying_members = urd::Members<&Term::kind, &Term::value>;
 };
 
 /// Values are ordered as uint_t; the largest value stands for infinity (see Arithmetic).
@@ -162,7 +162,7 @@ struct Comparison
 
     static constexpr auto cista_members() noexcept { return urd::Members<&Comparison::kind, &Comparison::lhs, &Comparison::rhs> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&Comparison::kind, &Comparison::lhs, &Comparison::rhs> {}; }
+    using identifying_members = urd::Members<&Comparison::kind, &Comparison::lhs, &Comparison::rhs>;
 };
 
 /// `result = lhs operation rhs`, binding the variable `result`. Values are {0, ..., M - 1} and infinity, M = the largest
@@ -214,8 +214,7 @@ struct Arithmetic
 
     static constexpr auto cista_members() noexcept { return urd::Members<&Arithmetic::operation, &Arithmetic::lhs, &Arithmetic::rhs, &Arithmetic::result> {}; }
 
-    static constexpr auto identifying_members() noexcept
-    { return urd::Members<&Arithmetic::operation, &Arithmetic::lhs, &Arithmetic::rhs, &Arithmetic::result> {}; }
+    using identifying_members = urd::Members<&Arithmetic::operation, &Arithmetic::lhs, &Arithmetic::rhs, &Arithmetic::result>;
 };
 }  // namespace runir::kr::datalog
 

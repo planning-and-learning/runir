@@ -21,7 +21,7 @@ struct builder<runir::kr::arithmetic::outputs::ConcreteFeature<Category>, C>
     urd::key<runir::kr::arithmetic::outputs::ConcreteFeature<Category>> index;
     urd::child_variant<runir::kr::arithmetic::outputs::ExpressionTypes<Category>, C> expression;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"expression", &builder::expression>> {}; }
+    using fields = urd::Fields<urd::field<"expression", &builder::expression>>;
 };
 
 }  // namespace urd

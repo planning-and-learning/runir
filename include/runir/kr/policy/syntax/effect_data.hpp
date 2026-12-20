@@ -33,9 +33,7 @@ struct data<runir::kr::policy::ConcreteEffect<FeatureTag, ObservationTag>>
         return true;
     }
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &data::feature>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"feature", &data::feature>>;
 
     [[nodiscard]] urd::key<runir::kr::policy::ConcreteEffect<FeatureTag, ObservationTag>> key() const noexcept
     { return urd::key<runir::kr::policy::ConcreteEffect<FeatureTag, ObservationTag>>(index); }

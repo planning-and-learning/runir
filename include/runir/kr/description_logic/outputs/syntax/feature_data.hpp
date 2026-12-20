@@ -53,9 +53,7 @@ struct data<runir::kr::description_logic::outputs::ConcreteFeature<Category>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"expression", &data::expression>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"expression", &data::expression>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::outputs::ConcreteFeature<Category>> key() const noexcept
     { return urd::key<runir::kr::description_logic::outputs::ConcreteFeature<Category>>(index); }

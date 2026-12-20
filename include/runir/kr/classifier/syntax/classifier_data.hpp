@@ -48,9 +48,7 @@ struct data<runir::kr::classifier::ClassifierLiteral>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &data::feature>, urd::field<"polarity", &data::polarity>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"feature", &data::feature>, urd::field<"polarity", &data::polarity>>;
 
     [[nodiscard]] urd::key<runir::kr::classifier::ClassifierLiteral> key() const noexcept { return urd::key<runir::kr::classifier::ClassifierLiteral>(index); }
 };
@@ -72,9 +70,7 @@ struct data<runir::kr::classifier::ClassifierClause>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"literals", &data::literals>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"literals", &data::literals>>;
 
     [[nodiscard]] urd::key<runir::kr::classifier::ClassifierClause> key() const noexcept { return urd::key<runir::kr::classifier::ClassifierClause>(index); }
 };
@@ -106,10 +102,7 @@ struct data<runir::kr::classifier::Classifier>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"symbol", &data::symbol>, urd::field<"features", &data::features>, urd::field<"clauses", &data::clauses>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"symbol", &data::symbol>, urd::field<"features", &data::features>, urd::field<"clauses", &data::clauses>>;
 
     [[nodiscard]] urd::key<runir::kr::classifier::Classifier> key() const noexcept { return urd::key<runir::kr::classifier::Classifier>(index); }
 };

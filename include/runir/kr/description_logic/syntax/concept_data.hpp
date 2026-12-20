@@ -28,9 +28,7 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept
     { return urd::key<runir::kr::description_logic::Concept<F, Tag>>(index); }
@@ -59,10 +57,7 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"left_operand", &data::left_operand>, urd::field<"right_operand", &data::right_operand>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"left_operand", &data::left_operand>, urd::field<"right_operand", &data::right_operand>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept
     { return urd::key<runir::kr::description_logic::Concept<F, Tag>>(index); }
@@ -84,9 +79,7 @@ struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logi
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"operand", &data::operand>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"operand", &data::operand>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::NegationTag>> key() const noexcept
     { return urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::NegationTag>>(index); }
@@ -115,9 +108,7 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"role", &data::role>, urd::field<"qualifier", &data::qualifier>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"role", &data::role>, urd::field<"qualifier", &data::qualifier>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept
     { return urd::key<runir::kr::description_logic::Concept<F, Tag>>(index); }
@@ -140,9 +131,7 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"n", &data::n>, urd::field<"role", &data::role>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"n", &data::n>, urd::field<"role", &data::role>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept
     { return urd::key<runir::kr::description_logic::Concept<F, Tag>>(index); }
@@ -174,10 +163,7 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"n", &data::n>, urd::field<"role", &data::role>, urd::field<"qualifier", &data::qualifier>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"n", &data::n>, urd::field<"role", &data::role>, urd::field<"qualifier", &data::qualifier>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept
     { return urd::key<runir::kr::description_logic::Concept<F, Tag>>(index); }
@@ -206,10 +192,7 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"left_operand", &data::left_operand>, urd::field<"right_operand", &data::right_operand>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"left_operand", &data::left_operand>, urd::field<"right_operand", &data::right_operand>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept
     { return urd::key<runir::kr::description_logic::Concept<F, Tag>>(index); }
@@ -238,9 +221,7 @@ struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logi
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"role", &data::role>, urd::field<"objects", &data::objects>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"role", &data::role>, urd::field<"objects", &data::objects>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::RoleFillersTag>> key() const noexcept
     { return urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::RoleFillersTag>>(index); }
@@ -262,9 +243,7 @@ struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logi
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"objects", &data::objects>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"objects", &data::objects>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::OneOfTag>> key() const noexcept
     { return urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::OneOfTag>>(index); }
@@ -286,9 +265,7 @@ struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logi
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"object", &data::object>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"object", &data::object>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::NominalTag>> key() const noexcept
     { return urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::NominalTag>>(index); }
@@ -310,9 +287,7 @@ struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logi
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"input", &data::input>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"input", &data::input>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::InputTag>> key() const noexcept
     { return urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::InputTag>>(index); }

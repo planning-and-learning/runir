@@ -34,8 +34,7 @@ struct StateGraphVertexRef : urd::compared_by_identity<StateGraphVertexRef>
     static constexpr auto cista_members() noexcept
     { return urd::Members<&StateGraphVertexRef::state_graph_index, &StateGraphVertexRef::state_vertex_index> {}; }
 
-    static constexpr auto identifying_members() noexcept
-    { return urd::Members<&StateGraphVertexRef::state_graph_index, &StateGraphVertexRef::state_vertex_index> {}; }
+    using identifying_members = urd::Members<&StateGraphVertexRef::state_graph_index, &StateGraphVertexRef::state_vertex_index>;
 };
 
 template<tyr::TaskKind Kind>
@@ -53,8 +52,7 @@ struct StateGraphVertexCandidate : urd::compared_by_identity<StateGraphVertexCan
 
     static constexpr auto cista_members() noexcept { return urd::Members<&StateGraphVertexCandidate::state_graph_index, &StateGraphVertexCandidate::state> {}; }
 
-    static constexpr auto identifying_members() noexcept
-    { return urd::Members<&StateGraphVertexCandidate::state_graph_index, &StateGraphVertexCandidate::state> {}; }
+    using identifying_members = urd::Members<&StateGraphVertexCandidate::state_graph_index, &StateGraphVertexCandidate::state>;
 };
 
 /// A policy names the representative of a state's equivalence class: representative(candidate, allocate)

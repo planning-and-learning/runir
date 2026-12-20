@@ -41,10 +41,7 @@ struct data<runir::kr::datalog::outputs::Program>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"program", &data::program>, urd::field<"inputs", &data::inputs>, urd::field<"outputs", &data::outputs>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"program", &data::program>, urd::field<"inputs", &data::inputs>, urd::field<"outputs", &data::outputs>>;
 
     [[nodiscard]] urd::key<runir::kr::datalog::outputs::Program> key() const noexcept { return urd::key<runir::kr::datalog::outputs::Program>(index); }
 };
@@ -67,9 +64,7 @@ struct data<runir::kr::datalog::outputs::ConcreteFeature<Category>>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"program", &data::program>, urd::field<"relation", &data::relation>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"program", &data::program>, urd::field<"relation", &data::relation>>;
 
     [[nodiscard]] urd::key<runir::kr::datalog::outputs::ConcreteFeature<Category>> key() const noexcept
     { return urd::key<runir::kr::datalog::outputs::ConcreteFeature<Category>>(index); }

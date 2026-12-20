@@ -28,8 +28,7 @@ struct builder<runir::kr::policy::XCondition, C>
     std::variant<runir::kr::policy::ArgumentPosition, urd::child<runir::kr::indexicals::Register, C>> object;
     urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C> feature;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"operation", &builder::operation>, urd::field<"object", &builder::object>, urd::field<"feature", &builder::feature>> {}; }
+    using fields = urd::Fields<urd::field<"operation", &builder::operation>, urd::field<"object", &builder::object>, urd::field<"feature", &builder::feature>>;
 };
 
 }  // namespace urd

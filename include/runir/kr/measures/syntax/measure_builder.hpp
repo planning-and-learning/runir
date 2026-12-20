@@ -21,7 +21,7 @@ struct builder<runir::kr::measures::Measure<Tag>, C>
     urd::child<runir::kr::measures::inputs::Input, C> operand;
     bool is_static {};
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"operand", &builder::operand>, urd::field<"is_static", &builder::is_static>> {}; }
+    using fields = urd::Fields<urd::field<"operand", &builder::operand>, urd::field<"is_static", &builder::is_static>>;
 };
 
 /// The builder of n_min: also its column.
@@ -33,8 +33,7 @@ struct builder<runir::kr::measures::Measure<runir::kr::measures::MinTag>, C>
     ygg::uint_t column {};
     bool is_static {};
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"operand", &builder::operand>, urd::field<"column", &builder::column>, urd::field<"is_static", &builder::is_static>> {}; }
+    using fields = urd::Fields<urd::field<"operand", &builder::operand>, urd::field<"column", &builder::column>, urd::field<"is_static", &builder::is_static>>;
 };
 
 }  // namespace urd

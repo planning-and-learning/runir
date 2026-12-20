@@ -75,7 +75,7 @@ fmt::formatter<std::pair<urd::index_view<description_logic::Concept<F, Tag>, des
             out = fmt::format_to(out, " {}", component);
     };
     [&]<auto... Ms>(urd::Members<Ms...> /*members*/) { (write(value.first.template member<Ms>()), ...); }(
-        urd::identifying_members_of<urd::record_of<urd::index_view<description_logic::Concept<F, Tag>, description_logic::Repository>>>());
+        urd::identifying_members_t<urd::record_of<urd::index_view<description_logic::Concept<F, Tag>, description_logic::Repository>>> {});
     return out;
 }
 
@@ -111,7 +111,7 @@ fmt::formatter<std::pair<urd::index_view<description_logic::Role<F, Tag>, descri
             out = fmt::format_to(out, " {}", component);
     };
     [&]<auto... Ms>(urd::Members<Ms...> /*members*/) { (write(value.first.template member<Ms>()), ...); }(
-        urd::identifying_members_of<urd::record_of<urd::index_view<description_logic::Role<F, Tag>, description_logic::Repository>>>());
+        urd::identifying_members_t<urd::record_of<urd::index_view<description_logic::Role<F, Tag>, description_logic::Repository>>> {});
     return out;
 }
 

@@ -18,7 +18,7 @@ struct builder<runir::kr::measures::inputs::Input, C>
     runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> feature;
     bool is_static {};
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &builder::feature>, urd::field<"is_static", &builder::is_static>> {}; }
+    using fields = urd::Fields<urd::field<"feature", &builder::feature>, urd::field<"is_static", &builder::is_static>>;
 };
 
 }  // namespace urd

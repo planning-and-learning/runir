@@ -27,9 +27,7 @@ struct data<runir::kr::relational::outputs::ConcreteFeature<Category>>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"query", &data::query>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"query", &data::query>>;
 
     [[nodiscard]] urd::key<runir::kr::relational::outputs::ConcreteFeature<Category>> key() const noexcept
     { return urd::key<runir::kr::relational::outputs::ConcreteFeature<Category>>(index); }

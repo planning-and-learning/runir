@@ -23,8 +23,7 @@ struct builder<runir::kr::datalog::outputs::Program, C>
     urd::Store<urd::sequence<ygg::uint_t>> inputs;
     urd::Store<urd::sequence<ygg::uint_t>> outputs;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"program", &builder::program>, urd::field<"inputs", &builder::inputs>, urd::field<"outputs", &builder::outputs>> {}; }
+    using fields = urd::Fields<urd::field<"program", &builder::program>, urd::field<"inputs", &builder::inputs>, urd::field<"outputs", &builder::outputs>>;
 };
 
 /// The builder of a Datalog feature: its record's members, each the counterpart of its record's.
@@ -35,7 +34,7 @@ struct builder<runir::kr::datalog::outputs::ConcreteFeature<Category>, C>
     urd::child<runir::kr::datalog::outputs::Program, C> program;
     ygg::uint_t relation {};
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"program", &builder::program>, urd::field<"relation", &builder::relation>> {}; }
+    using fields = urd::Fields<urd::field<"program", &builder::program>, urd::field<"relation", &builder::relation>>;
 };
 
 }  // namespace urd

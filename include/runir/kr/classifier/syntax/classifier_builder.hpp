@@ -26,7 +26,7 @@ struct builder<runir::kr::classifier::ClassifierLiteral, C>
     std::variant<urd::child<runir::kr::features::Feature<runir::kr::features::BooleanTag>, C>> feature;
     bool polarity {};
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"feature", &builder::feature>, urd::field<"polarity", &builder::polarity>> {}; }
+    using fields = urd::Fields<urd::field<"feature", &builder::feature>, urd::field<"polarity", &builder::polarity>>;
 };
 
 /// The builder of ClassifierClause: its record's members, each the counterpart of its record's.
@@ -36,7 +36,7 @@ struct builder<runir::kr::classifier::ClassifierClause, C>
     urd::key<runir::kr::classifier::ClassifierClause> index;
     urd::Store<urd::sequence<urd::child<runir::kr::classifier::ClassifierLiteral, C>>> literals;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"literals", &builder::literals>> {}; }
+    using fields = urd::Fields<urd::field<"literals", &builder::literals>>;
 };
 
 /// The builder of Classifier: its record's members, each the counterpart of its record's.
@@ -48,8 +48,7 @@ struct builder<runir::kr::classifier::Classifier, C>
     urd::Store<urd::sequence<urd::child<runir::kr::features::Feature<runir::kr::features::BooleanTag>, C>>> features;
     urd::Store<urd::sequence<urd::child<runir::kr::classifier::ClassifierClause, C>>> clauses;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"symbol", &builder::symbol>, urd::field<"features", &builder::features>, urd::field<"clauses", &builder::clauses>> {}; }
+    using fields = urd::Fields<urd::field<"symbol", &builder::symbol>, urd::field<"features", &builder::features>, urd::field<"clauses", &builder::clauses>>;
 };
 
 }  // namespace urd

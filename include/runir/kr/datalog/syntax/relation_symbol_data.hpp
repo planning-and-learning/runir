@@ -50,17 +50,12 @@ struct data<runir::kr::datalog::RelationSymbol>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"id", &data::id>,
+    using fields = urd::Fields<urd::field<"id", &data::id>,
                            urd::field<"arity", &data::arity>,
                            urd::field<"input", &data::input>,
                            urd::field<"input_slot", &data::input_slot>,
                            urd::field<"name", &data::name>,
-                           urd::field<"weighted", &data::weighted>> {};
-    }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+                           urd::field<"weighted", &data::weighted>>;
 
     [[nodiscard]] urd::key<runir::kr::datalog::RelationSymbol> key() const noexcept { return urd::key<runir::kr::datalog::RelationSymbol>(index); }
 };

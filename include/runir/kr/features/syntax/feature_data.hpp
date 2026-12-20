@@ -53,13 +53,10 @@ struct data<runir::kr::features::Feature<FeatureTag>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"variant", &data::variant>, urd::field<"symbol", &data::symbol>, urd::field<"is_static", &data::is_static>> {}; }
+    using fields = urd::Fields<urd::field<"variant", &data::variant>, urd::field<"symbol", &data::symbol>, urd::field<"is_static", &data::is_static>>;
 
     // is_static is derived from the variant before the record is interned (prepare_for_insert): stored, not identifying.
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::variant, &data::symbol> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using identifying_members = urd::Members<&data::variant, &data::symbol>;
 
     [[nodiscard]] urd::key<runir::kr::features::Feature<FeatureTag>> key() const noexcept { return urd::key<runir::kr::features::Feature<FeatureTag>>(index); }
 };

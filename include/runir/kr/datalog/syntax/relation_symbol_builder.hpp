@@ -27,15 +27,12 @@ struct builder<runir::kr::datalog::RelationSymbol, C>
     urd::flat_string name;
     bool weighted {};
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"id", &builder::id>,
+    using fields = urd::Fields<urd::field<"id", &builder::id>,
                            urd::field<"arity", &builder::arity>,
                            urd::field<"input", &builder::input>,
                            urd::field<"input_slot", &builder::input_slot>,
                            urd::field<"name", &builder::name>,
-                           urd::field<"weighted", &builder::weighted>> {};
-    }
+                           urd::field<"weighted", &builder::weighted>>;
 };
 
 }  // namespace urd

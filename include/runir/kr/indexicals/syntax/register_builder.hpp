@@ -26,8 +26,7 @@ struct builder<runir::kr::indexicals::Register, C>
     ygg::uint_t arity {};
     ::runir::kr::features::RegisterIdentifier identifier;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"name", &builder::name>, urd::field<"arity", &builder::arity>, urd::field<"identifier", &builder::identifier>> {}; }
+    using fields = urd::Fields<urd::field<"name", &builder::name>, urd::field<"arity", &builder::arity>, urd::field<"identifier", &builder::identifier>>;
 };
 
 }  // namespace urd

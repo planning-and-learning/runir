@@ -41,9 +41,7 @@ struct data<runir::kr::policy::Histories>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"concepts", &data::concepts>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"concepts", &data::concepts>>;
 
     [[nodiscard]] urd::key<runir::kr::policy::Histories> key() const noexcept { return urd::key<runir::kr::policy::Histories>(index); }
 };
@@ -80,16 +78,11 @@ struct data<runir::kr::policy::ModuleState>
         return true;
     }
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"mod", &data::mod>,
+    using fields = urd::Fields<urd::field<"mod", &data::mod>,
                            urd::field<"memory_state", &data::memory_state>,
                            urd::field<"registers", &data::registers>,
                            urd::field<"arguments", &data::arguments>,
-                           urd::field<"histories", &data::histories>> {};
-    }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+                           urd::field<"histories", &data::histories>>;
 
     [[nodiscard]] urd::key<runir::kr::policy::ModuleState> key() const noexcept { return urd::key<runir::kr::policy::ModuleState>(index); }
 };
@@ -125,15 +118,10 @@ struct data<runir::kr::policy::CallStack>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"module_state", &data::module_state>,
+    using fields = urd::Fields<urd::field<"module_state", &data::module_state>,
                            urd::field<"rule", &data::rule>,
                            urd::field<"values", &data::values>,
-                           urd::field<"caller", &data::caller>> {};
-    }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+                           urd::field<"caller", &data::caller>>;
 
     [[nodiscard]] urd::key<runir::kr::policy::CallStack> key() const noexcept { return urd::key<runir::kr::policy::CallStack>(index); }
 };
@@ -166,10 +154,7 @@ struct data<runir::kr::policy::ProgramState<Kind>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"state", &data::state>, urd::field<"module_state", &data::module_state>, urd::field<"call_stack", &data::call_stack>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"state", &data::state>, urd::field<"module_state", &data::module_state>, urd::field<"call_stack", &data::call_stack>>;
 
     [[nodiscard]] urd::key<runir::kr::policy::ProgramState<Kind>> key() const noexcept { return urd::key<runir::kr::policy::ProgramState<Kind>>(index); }
 };
