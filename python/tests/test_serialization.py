@@ -196,7 +196,7 @@ def test_runir_and_tyr_share_dictionary_references(ground_gripper_search_context
     )
     expander = policy.GroundSuccessorExpander(context, program)
     planning_state = initial_node(context).state()
-    assert isinstance(planning_state, ground.StateBuilderView)
+    assert isinstance(planning_state, ground.StateBuilderView | ground.SharedStateBuilderView)
     initial = expander.initial_state(planning_state)
     (step,) = collect_steps(expander, initial)
     with pytest.raises(ValueError, match=r"^Unregistered serialization type: .*ProgramState.*GroundTag"):

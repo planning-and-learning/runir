@@ -97,10 +97,10 @@ PROGRAM = """(:program
 
 
 def _same_state(first: PlanningState, second: PlanningState) -> bool:
-    if isinstance(first, ground.StateBuilderView):
-        assert isinstance(second, ground.StateBuilderView)
+    if isinstance(first, ground.StateBuilderView | ground.SharedStateBuilderView):
+        assert isinstance(second, ground.StateBuilderView | ground.SharedStateBuilderView)
         return first == second
-    assert isinstance(second, lifted.StateBuilderView)
+    assert isinstance(second, lifted.StateBuilderView | lifted.SharedStateBuilderView)
     return first == second
 
 
@@ -563,12 +563,12 @@ def test_initial_goal_classifier_and_zero_time_results(
         if isinstance(start, ground.NodeBuilderView | ground.OwnedNodeBuilderView):
             assert isinstance(initial, ground.OwnedNodeBuilderView)
             start_state = start.state()
-            assert isinstance(start_state, ground.StateBuilderView)
+            assert isinstance(start_state, ground.StateBuilderView | ground.SharedStateBuilderView)
             assert start_state.pack() == initial.state().unpack().pack()
         else:
             assert isinstance(initial, lifted.OwnedNodeBuilderView)
             start_state = start.state()
-            assert isinstance(start_state, lifted.StateBuilderView)
+            assert isinstance(start_state, lifted.StateBuilderView | lifted.SharedStateBuilderView)
             assert start_state.pack() == initial.state().unpack().pack()
         assert start.metric() == initial.metric()
     else:

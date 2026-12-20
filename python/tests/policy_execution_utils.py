@@ -17,7 +17,9 @@ ProgramState: TypeAlias = policy.ProgramStateGround | policy.ProgramStateLifted
 EvaluationEnvironment: TypeAlias = policy.GroundEvaluationEnvironment | policy.LiftedEvaluationEnvironment
 ExecutionStep: TypeAlias = policy.GroundProgramExecutionStep | policy.LiftedProgramExecutionStep
 Outcome: TypeAlias = ExecutionStep | policy.Choice
-PlanningState: TypeAlias = ground.StateBuilderView | lifted.StateBuilderView
+PlanningState: TypeAlias = (
+    ground.StateBuilderView | ground.SharedStateBuilderView | lifted.StateBuilderView | lifted.SharedStateBuilderView
+)
 Context: TypeAlias = features.GroundContext | features.LiftedContext
 
 
@@ -46,8 +48,12 @@ def make_environment(task_context: TaskContext, program: policy.Program) -> Eval
 def initial_program_state(expander: Expander, state: PlanningState) -> ProgramState:
     """Return the program state that starts `expander`'s program in the planning `state` of the same kind."""
     if isinstance(expander, policy.GroundSuccessorExpander):
+        if isinstance(state, ground.SharedStateBuilderView):
+            state = ground.StateBuilderView(state)
         assert isinstance(state, ground.StateBuilderView)
         return expander.initial_state(state)
+    if isinstance(state, lifted.SharedStateBuilderView):
+        state = lifted.StateBuilderView(state)
     assert isinstance(state, lifted.StateBuilderView)
     return expander.initial_state(state)
 
