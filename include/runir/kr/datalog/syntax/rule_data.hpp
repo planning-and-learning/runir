@@ -54,11 +54,11 @@ struct data<runir::kr::datalog::Rule>
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"head", &data::head>,
-                           urd::field<"atoms", &data::atoms>,
-                           urd::field<"negated", &data::negated>,
-                           urd::field<"comparisons", &data::comparisons>,
-                           urd::field<"aggregates", &data::aggregates>,
-                           urd::field<"arithmetic", &data::arithmetic>>;
+                               urd::field<"atoms", &data::atoms>,
+                               urd::field<"negated", &data::negated>,
+                               urd::field<"comparisons", &data::comparisons>,
+                               urd::field<"aggregates", &data::aggregates>,
+                               urd::field<"arithmetic", &data::arithmetic>>;
 
     [[nodiscard]] urd::key<runir::kr::datalog::Rule> key() const noexcept { return urd::key<runir::kr::datalog::Rule>(index); }
 };

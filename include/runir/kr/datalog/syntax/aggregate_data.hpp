@@ -59,12 +59,12 @@ struct data<runir::kr::datalog::Aggregate>
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"function", &data::function>,
-                           urd::field<"result", &data::result>,
-                           urd::field<"value", &data::value>,
-                           urd::field<"atoms", &data::atoms>,
-                           urd::field<"negated", &data::negated>,
-                           urd::field<"comparisons", &data::comparisons>,
-                           urd::field<"arithmetic", &data::arithmetic>>;
+                               urd::field<"result", &data::result>,
+                               urd::field<"value", &data::value>,
+                               urd::field<"atoms", &data::atoms>,
+                               urd::field<"negated", &data::negated>,
+                               urd::field<"comparisons", &data::comparisons>,
+                               urd::field<"arithmetic", &data::arithmetic>>;
 
     [[nodiscard]] urd::key<runir::kr::datalog::Aggregate> key() const noexcept { return urd::key<runir::kr::datalog::Aggregate>(index); }
 };

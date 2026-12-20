@@ -28,11 +28,11 @@ struct builder<runir::kr::datalog::RelationSymbol, C>
     bool weighted {};
 
     using fields = urd::Fields<urd::field<"id", &builder::id>,
-                           urd::field<"arity", &builder::arity>,
-                           urd::field<"input", &builder::input>,
-                           urd::field<"input_slot", &builder::input_slot>,
-                           urd::field<"name", &builder::name>,
-                           urd::field<"weighted", &builder::weighted>>;
+                               urd::field<"arity", &builder::arity>,
+                               urd::field<"input", &builder::input>,
+                               urd::field<"input_slot", &builder::input_slot>,
+                               urd::field<"name", &builder::name>,
+                               urd::field<"weighted", &builder::weighted>>;
 };
 
 }  // namespace urd

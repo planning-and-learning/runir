@@ -35,11 +35,11 @@ struct builder<runir::kr::policy::Rule<Kind>, C>
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>>> effects;
 
     using fields = urd::Fields<urd::field<"source", &builder::source>,
-                           urd::field<"target", &builder::target>,
-                           urd::field<"conditions", &builder::conditions>,
-                           urd::field<"feature", &builder::feature>,
-                           urd::field<"slot", &builder::slot>,
-                           urd::field<"effects", &builder::effects>>;
+                               urd::field<"target", &builder::target>,
+                               urd::field<"conditions", &builder::conditions>,
+                               urd::field<"feature", &builder::feature>,
+                               urd::field<"slot", &builder::slot>,
+                               urd::field<"effects", &builder::effects>>;
 };
 
 /// The builder of Rule: its record's members, each the counterpart of its record's.
@@ -57,12 +57,12 @@ struct builder<runir::kr::policy::Rule<Kind>, C>
     urd::Store<urd::sequence<urd::child<runir::kr::policy::OrderTerm, C>>> order;
 
     using fields = urd::Fields<urd::field<"source", &builder::source>,
-                           urd::field<"target", &builder::target>,
-                           urd::field<"conditions", &builder::conditions>,
-                           urd::field<"feature", &builder::feature>,
-                           urd::field<"slot", &builder::slot>,
-                           urd::field<"effects", &builder::effects>,
-                           urd::field<"order", &builder::order>>;
+                               urd::field<"target", &builder::target>,
+                               urd::field<"conditions", &builder::conditions>,
+                               urd::field<"feature", &builder::feature>,
+                               urd::field<"slot", &builder::slot>,
+                               urd::field<"effects", &builder::effects>,
+                               urd::field<"order", &builder::order>>;
 };
 
 /// The builder of Rule: its record's members, each the counterpart of its record's.
@@ -76,9 +76,9 @@ struct builder<runir::kr::policy::Rule<runir::kr::policy::PolicyTag>, C>
     urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>>> effects;
 
     using fields = urd::Fields<urd::field<"source", &builder::source>,
-                           urd::field<"target", &builder::target>,
-                           urd::field<"conditions", &builder::conditions>,
-                           urd::field<"effects", &builder::effects>>;
+                               urd::field<"target", &builder::target>,
+                               urd::field<"conditions", &builder::conditions>,
+                               urd::field<"effects", &builder::effects>>;
 };
 
 /// The builder of Rule: its record's members, each the counterpart of its record's.
@@ -106,11 +106,11 @@ struct builder<runir::kr::policy::Rule<runir::kr::policy::DoTag>, C>
     urd::Store<urd::sequence<urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C>>> arguments;
 
     using fields = urd::Fields<urd::field<"source", &builder::source>,
-                           urd::field<"target", &builder::target>,
-                           urd::field<"conditions", &builder::conditions>,
-                           urd::field<"effects", &builder::effects>,
-                           urd::field<"action_name", &builder::action_name>,
-                           urd::field<"arguments", &builder::arguments>>;
+                               urd::field<"target", &builder::target>,
+                               urd::field<"conditions", &builder::conditions>,
+                               urd::field<"effects", &builder::effects>,
+                               urd::field<"action_name", &builder::action_name>,
+                               urd::field<"arguments", &builder::arguments>>;
 };
 
 /// The builder of Rule: its record's members, each the counterpart of its record's.
@@ -126,11 +126,11 @@ struct builder<runir::kr::policy::Rule<runir::kr::policy::ActionTag>, C>
     urd::flat_string action_name;
 
     using fields = urd::Fields<urd::field<"source", &builder::source>,
-                           urd::field<"target", &builder::target>,
-                           urd::field<"conditions", &builder::conditions>,
-                           urd::field<"feature", &builder::feature>,
-                           urd::field<"effects", &builder::effects>,
-                           urd::field<"action_name", &builder::action_name>>;
+                               urd::field<"target", &builder::target>,
+                               urd::field<"conditions", &builder::conditions>,
+                               urd::field<"feature", &builder::feature>,
+                               urd::field<"effects", &builder::effects>,
+                               urd::field<"action_name", &builder::action_name>>;
 };
 
 /// The builder of Rule: its record's members, each the counterpart of its record's.
@@ -146,11 +146,11 @@ struct builder<runir::kr::policy::Rule<runir::kr::policy::CallTag>, C>
     urd::Store<urd::sequence<urd::child_variant<boost::mp11::mp_transform<runir::kr::features::Feature, runir::kr::features::FeatureCategories>, C>>> arguments;
 
     using fields = urd::Fields<urd::field<"source", &builder::source>,
-                           urd::field<"target", &builder::target>,
-                           urd::field<"conditions", &builder::conditions>,
-                           urd::field<"effects", &builder::effects>,
-                           urd::field<"callee", &builder::callee>,
-                           urd::field<"arguments", &builder::arguments>>;
+                               urd::field<"target", &builder::target>,
+                               urd::field<"conditions", &builder::conditions>,
+                               urd::field<"effects", &builder::effects>,
+                               urd::field<"callee", &builder::callee>,
+                               urd::field<"arguments", &builder::arguments>>;
 };
 
 /// The builder of Rule: its record's members, each the counterpart of its record's.
@@ -179,13 +179,13 @@ struct builder<runir::kr::policy::Rule<runir::kr::policy::CruleTag>, C>
     urd::Store<urd::sequence<urd::child<runir::kr::policy::XEffect, C>>> xeffects;
 
     using fields = urd::Fields<urd::field<"source", &builder::source>,
-                           urd::field<"target", &builder::target>,
-                           urd::field<"conditions", &builder::conditions>,
-                           urd::field<"effects", &builder::effects>,
-                           urd::field<"action_name", &builder::action_name>,
-                           urd::field<"argument_names", &builder::argument_names>,
-                           urd::field<"xconditions", &builder::xconditions>,
-                           urd::field<"xeffects", &builder::xeffects>>;
+                               urd::field<"target", &builder::target>,
+                               urd::field<"conditions", &builder::conditions>,
+                               urd::field<"effects", &builder::effects>,
+                               urd::field<"action_name", &builder::action_name>,
+                               urd::field<"argument_names", &builder::argument_names>,
+                               urd::field<"xconditions", &builder::xconditions>,
+                               urd::field<"xeffects", &builder::xeffects>>;
 };
 
 }  // namespace urd

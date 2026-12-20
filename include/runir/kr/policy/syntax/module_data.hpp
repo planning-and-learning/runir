@@ -83,19 +83,19 @@ struct data<runir::kr::policy::Module>
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"symbol", &data::symbol>,
-                           urd::field<"relation_arguments", &data::relation_arguments>,
-                           urd::field<"boolean_arguments", &data::boolean_arguments>,
-                           urd::field<"numerical_arguments", &data::numerical_arguments>,
-                           urd::field<"registers", &data::registers>,
-                           urd::field<"relation_features", &data::relation_features>,
-                           urd::field<"boolean_features", &data::boolean_features>,
-                           urd::field<"numerical_features", &data::numerical_features>,
-                           urd::field<"entry_memory_state", &data::entry_memory_state>,
-                           urd::field<"memory_states", &data::memory_states>,
-                           urd::field<"memory_transitions", &data::memory_transitions>,
-                           urd::field<"datalog", &data::datalog>,
-                           urd::field<"indexical", &data::indexical>,
-                           urd::field<"reset_pairs", &data::reset_pairs>>;
+                               urd::field<"relation_arguments", &data::relation_arguments>,
+                               urd::field<"boolean_arguments", &data::boolean_arguments>,
+                               urd::field<"numerical_arguments", &data::numerical_arguments>,
+                               urd::field<"registers", &data::registers>,
+                               urd::field<"relation_features", &data::relation_features>,
+                               urd::field<"boolean_features", &data::boolean_features>,
+                               urd::field<"numerical_features", &data::numerical_features>,
+                               urd::field<"entry_memory_state", &data::entry_memory_state>,
+                               urd::field<"memory_states", &data::memory_states>,
+                               urd::field<"memory_transitions", &data::memory_transitions>,
+                               urd::field<"datalog", &data::datalog>,
+                               urd::field<"indexical", &data::indexical>,
+                               urd::field<"reset_pairs", &data::reset_pairs>>;
 
     [[nodiscard]] urd::key<runir::kr::policy::Module> key() const noexcept { return urd::key<runir::kr::policy::Module>(index); }
 };

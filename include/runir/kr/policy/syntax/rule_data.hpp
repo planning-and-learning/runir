@@ -66,11 +66,11 @@ struct data<runir::kr::policy::Rule<Kind>>
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"source", &data::source>,
-                           urd::field<"target", &data::target>,
-                           urd::field<"conditions", &data::conditions>,
-                           urd::field<"feature", &data::feature>,
-                           urd::field<"slot", &data::slot>,
-                           urd::field<"effects", &data::effects>>;
+                               urd::field<"target", &data::target>,
+                               urd::field<"conditions", &data::conditions>,
+                               urd::field<"feature", &data::feature>,
+                               urd::field<"slot", &data::slot>,
+                               urd::field<"effects", &data::effects>>;
 
     [[nodiscard]] urd::key<runir::kr::policy::Rule<Kind>> key() const noexcept { return urd::key<runir::kr::policy::Rule<Kind>>(index); }
 };
@@ -117,12 +117,12 @@ struct data<runir::kr::policy::Rule<Kind>>
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"source", &data::source>,
-                           urd::field<"target", &data::target>,
-                           urd::field<"conditions", &data::conditions>,
-                           urd::field<"feature", &data::feature>,
-                           urd::field<"slot", &data::slot>,
-                           urd::field<"effects", &data::effects>,
-                           urd::field<"order", &data::order>>;
+                               urd::field<"target", &data::target>,
+                               urd::field<"conditions", &data::conditions>,
+                               urd::field<"feature", &data::feature>,
+                               urd::field<"slot", &data::slot>,
+                               urd::field<"effects", &data::effects>,
+                               urd::field<"order", &data::order>>;
 
     [[nodiscard]] urd::key<runir::kr::policy::Rule<Kind>> key() const noexcept { return urd::key<runir::kr::policy::Rule<Kind>>(index); }
 };
@@ -157,9 +157,9 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::PolicyTag>>
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"source", &data::source>,
-                           urd::field<"target", &data::target>,
-                           urd::field<"conditions", &data::conditions>,
-                           urd::field<"effects", &data::effects>>;
+                               urd::field<"target", &data::target>,
+                               urd::field<"conditions", &data::conditions>,
+                               urd::field<"effects", &data::effects>>;
 
     [[nodiscard]] urd::key<runir::kr::policy::Rule<runir::kr::policy::PolicyTag>> key() const noexcept
     { return urd::key<runir::kr::policy::Rule<runir::kr::policy::PolicyTag>>(index); }
@@ -231,11 +231,11 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::DoTag>>
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"source", &data::source>,
-                           urd::field<"target", &data::target>,
-                           urd::field<"conditions", &data::conditions>,
-                           urd::field<"effects", &data::effects>,
-                           urd::field<"action_name", &data::action_name>,
-                           urd::field<"arguments", &data::arguments>>;
+                               urd::field<"target", &data::target>,
+                               urd::field<"conditions", &data::conditions>,
+                               urd::field<"effects", &data::effects>,
+                               urd::field<"action_name", &data::action_name>,
+                               urd::field<"arguments", &data::arguments>>;
 
     [[nodiscard]] urd::key<runir::kr::policy::Rule<runir::kr::policy::DoTag>> key() const noexcept
     { return urd::key<runir::kr::policy::Rule<runir::kr::policy::DoTag>>(index); }
@@ -277,11 +277,11 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::ActionTag>>
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"source", &data::source>,
-                           urd::field<"target", &data::target>,
-                           urd::field<"conditions", &data::conditions>,
-                           urd::field<"feature", &data::feature>,
-                           urd::field<"effects", &data::effects>,
-                           urd::field<"action_name", &data::action_name>>;
+                               urd::field<"target", &data::target>,
+                               urd::field<"conditions", &data::conditions>,
+                               urd::field<"feature", &data::feature>,
+                               urd::field<"effects", &data::effects>,
+                               urd::field<"action_name", &data::action_name>>;
 
     [[nodiscard]] urd::key<runir::kr::policy::Rule<runir::kr::policy::ActionTag>> key() const noexcept
     { return urd::key<runir::kr::policy::Rule<runir::kr::policy::ActionTag>>(index); }
@@ -323,11 +323,11 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::CallTag>>
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"source", &data::source>,
-                           urd::field<"target", &data::target>,
-                           urd::field<"conditions", &data::conditions>,
-                           urd::field<"effects", &data::effects>,
-                           urd::field<"callee", &data::callee>,
-                           urd::field<"arguments", &data::arguments>>;
+                               urd::field<"target", &data::target>,
+                               urd::field<"conditions", &data::conditions>,
+                               urd::field<"effects", &data::effects>,
+                               urd::field<"callee", &data::callee>,
+                               urd::field<"arguments", &data::arguments>>;
 
     [[nodiscard]] urd::key<runir::kr::policy::Rule<runir::kr::policy::CallTag>> key() const noexcept
     { return urd::key<runir::kr::policy::Rule<runir::kr::policy::CallTag>>(index); }
@@ -403,13 +403,13 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::CruleTag>>
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"source", &data::source>,
-                           urd::field<"target", &data::target>,
-                           urd::field<"conditions", &data::conditions>,
-                           urd::field<"effects", &data::effects>,
-                           urd::field<"action_name", &data::action_name>,
-                           urd::field<"argument_names", &data::argument_names>,
-                           urd::field<"xconditions", &data::xconditions>,
-                           urd::field<"xeffects", &data::xeffects>>;
+                               urd::field<"target", &data::target>,
+                               urd::field<"conditions", &data::conditions>,
+                               urd::field<"effects", &data::effects>,
+                               urd::field<"action_name", &data::action_name>,
+                               urd::field<"argument_names", &data::argument_names>,
+                               urd::field<"xconditions", &data::xconditions>,
+                               urd::field<"xeffects", &data::xeffects>>;
 
     [[nodiscard]] urd::key<runir::kr::policy::Rule<runir::kr::policy::CruleTag>> key() const noexcept
     { return urd::key<runir::kr::policy::Rule<runir::kr::policy::CruleTag>>(index); }

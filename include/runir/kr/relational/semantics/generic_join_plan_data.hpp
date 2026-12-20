@@ -56,11 +56,11 @@ struct urd::data<runir::kr::relational::GenericJoinPlan>
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"input_columns", &data::input_columns>,
-                           urd::field<"output_columns", &data::output_columns>,
-                           urd::field<"variable_order", &data::variable_order>,
-                           urd::field<"input_keys", &data::input_keys>,
-                           urd::field<"variable_inputs", &data::variable_inputs>,
-                           urd::field<"output_positions", &data::output_positions>>;
+                               urd::field<"output_columns", &data::output_columns>,
+                               urd::field<"variable_order", &data::variable_order>,
+                               urd::field<"input_keys", &data::input_keys>,
+                               urd::field<"variable_inputs", &data::variable_inputs>,
+                               urd::field<"output_positions", &data::output_positions>>;
 };
 
 #endif

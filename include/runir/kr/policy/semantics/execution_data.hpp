@@ -79,10 +79,10 @@ struct data<runir::kr::policy::ModuleState>
     }
 
     using fields = urd::Fields<urd::field<"mod", &data::mod>,
-                           urd::field<"memory_state", &data::memory_state>,
-                           urd::field<"registers", &data::registers>,
-                           urd::field<"arguments", &data::arguments>,
-                           urd::field<"histories", &data::histories>>;
+                               urd::field<"memory_state", &data::memory_state>,
+                               urd::field<"registers", &data::registers>,
+                               urd::field<"arguments", &data::arguments>,
+                               urd::field<"histories", &data::histories>>;
 
     [[nodiscard]] urd::key<runir::kr::policy::ModuleState> key() const noexcept { return urd::key<runir::kr::policy::ModuleState>(index); }
 };
@@ -119,9 +119,9 @@ struct data<runir::kr::policy::CallStack>
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"module_state", &data::module_state>,
-                           urd::field<"rule", &data::rule>,
-                           urd::field<"values", &data::values>,
-                           urd::field<"caller", &data::caller>>;
+                               urd::field<"rule", &data::rule>,
+                               urd::field<"values", &data::values>,
+                               urd::field<"caller", &data::caller>>;
 
     [[nodiscard]] urd::key<runir::kr::policy::CallStack> key() const noexcept { return urd::key<runir::kr::policy::CallStack>(index); }
 };

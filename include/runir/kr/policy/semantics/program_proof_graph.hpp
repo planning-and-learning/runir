@@ -51,10 +51,10 @@ struct data<runir::kr::policy::ProgramProofVertexLabel<Kind>>
     }
 
     using fields = urd::Fields<urd::field<"program_state", &data::program_state>,
-                           urd::field<"is_initial", &data::is_initial>,
-                           urd::field<"is_goal", &data::is_goal>,
-                           urd::field<"is_alive", &data::is_alive>,
-                           urd::field<"is_unsolvable", &data::is_unsolvable>>;
+                               urd::field<"is_initial", &data::is_initial>,
+                               urd::field<"is_goal", &data::is_goal>,
+                               urd::field<"is_alive", &data::is_alive>,
+                               urd::field<"is_unsolvable", &data::is_unsolvable>>;
 };
 
 template<>

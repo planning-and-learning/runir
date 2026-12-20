@@ -30,12 +30,12 @@ struct builder<runir::kr::datalog::Aggregate, C>
     urd::Store<urd::sequence<runir::kr::datalog::Arithmetic>> arithmetic;
 
     using fields = urd::Fields<urd::field<"function", &builder::function>,
-                           urd::field<"result", &builder::result>,
-                           urd::field<"value", &builder::value>,
-                           urd::field<"atoms", &builder::atoms>,
-                           urd::field<"negated", &builder::negated>,
-                           urd::field<"comparisons", &builder::comparisons>,
-                           urd::field<"arithmetic", &builder::arithmetic>>;
+                               urd::field<"result", &builder::result>,
+                               urd::field<"value", &builder::value>,
+                               urd::field<"atoms", &builder::atoms>,
+                               urd::field<"negated", &builder::negated>,
+                               urd::field<"comparisons", &builder::comparisons>,
+                               urd::field<"arithmetic", &builder::arithmetic>>;
 };
 
 }  // namespace urd

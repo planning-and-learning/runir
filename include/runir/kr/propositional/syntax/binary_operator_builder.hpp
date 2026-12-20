@@ -25,9 +25,9 @@ struct builder<runir::kr::propositional::BinaryOperator<O>, C>
     bool is_static {};
 
     using fields = urd::Fields<urd::field<"operation", &builder::operation>,
-                           urd::field<"left_operand", &builder::left_operand>,
-                           urd::field<"right_operand", &builder::right_operand>,
-                           urd::field<"is_static", &builder::is_static>>;
+                               urd::field<"left_operand", &builder::left_operand>,
+                               urd::field<"right_operand", &builder::right_operand>,
+                               urd::field<"is_static", &builder::is_static>>;
 };
 
 }  // namespace urd

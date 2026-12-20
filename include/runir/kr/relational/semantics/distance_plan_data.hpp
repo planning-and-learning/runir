@@ -46,9 +46,9 @@ struct urd::data<runir::kr::relational::DistancePlan>
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"source_columns", &data::source_columns>,
-                           urd::field<"edge_columns", &data::edge_columns>,
-                           urd::field<"target_columns", &data::target_columns>,
-                           urd::field<"output_columns", &data::output_columns>>;
+                               urd::field<"edge_columns", &data::edge_columns>,
+                               urd::field<"target_columns", &data::target_columns>,
+                               urd::field<"output_columns", &data::output_columns>>;
 };
 
 #endif

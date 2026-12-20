@@ -149,9 +149,9 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"left_operand", &data::left_operand>,
-                           urd::field<"right_operand", &data::right_operand>,
-                           urd::field<"columns", &data::columns>,
-                           urd::field<"plan", &data::plan>>;
+                               urd::field<"right_operand", &data::right_operand>,
+                               urd::field<"columns", &data::columns>,
+                               urd::field<"plan", &data::plan>>;
 
     using identifying_members = urd::Members<&data::left_operand, &data::right_operand>;
 
@@ -190,9 +190,9 @@ struct data<runir::kr::relational::expression::Query<Tag>>
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"left_operand", &data::left_operand>,
-                           urd::field<"right_operand", &data::right_operand>,
-                           urd::field<"columns", &data::columns>,
-                           urd::field<"plan", &data::plan>>;
+                               urd::field<"right_operand", &data::right_operand>,
+                               urd::field<"columns", &data::columns>,
+                               urd::field<"plan", &data::plan>>;
 
     using identifying_members = urd::Members<&data::left_operand, &data::right_operand>;
 
@@ -301,10 +301,10 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"operand", &data::operand>,
-                           urd::field<"left_column", &data::left_column>,
-                           urd::field<"right_column", &data::right_column>,
-                           urd::field<"columns", &data::columns>,
-                           urd::field<"plan", &data::plan>>;
+                               urd::field<"left_column", &data::left_column>,
+                               urd::field<"right_column", &data::right_column>,
+                               urd::field<"columns", &data::columns>,
+                               urd::field<"plan", &data::plan>>;
 
     using identifying_members = urd::Members<&data::operand, &data::left_column, &data::right_column>;
 
@@ -345,10 +345,10 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"operand", &data::operand>,
-                           urd::field<"column", &data::column>,
-                           urd::field<"object", &data::object>,
-                           urd::field<"columns", &data::columns>,
-                           urd::field<"plan", &data::plan>>;
+                               urd::field<"column", &data::column>,
+                               urd::field<"object", &data::object>,
+                               urd::field<"columns", &data::columns>,
+                               urd::field<"plan", &data::plan>>;
 
     using identifying_members = urd::Members<&data::operand, &data::column, &data::object>;
 
@@ -389,10 +389,10 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"args", &data::args>,
-                           urd::field<"variable_order", &data::variable_order>,
-                           urd::field<"output_order", &data::output_order>,
-                           urd::field<"columns", &data::columns>,
-                           urd::field<"plan", &data::plan>>;
+                               urd::field<"variable_order", &data::variable_order>,
+                               urd::field<"output_order", &data::output_order>,
+                               urd::field<"columns", &data::columns>,
+                               urd::field<"plan", &data::plan>>;
 
     using identifying_members = urd::Members<&data::args, &data::variable_order, &data::output_order>;
 

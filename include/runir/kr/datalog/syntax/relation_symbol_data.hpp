@@ -51,11 +51,11 @@ struct data<runir::kr::datalog::RelationSymbol>
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"id", &data::id>,
-                           urd::field<"arity", &data::arity>,
-                           urd::field<"input", &data::input>,
-                           urd::field<"input_slot", &data::input_slot>,
-                           urd::field<"name", &data::name>,
-                           urd::field<"weighted", &data::weighted>>;
+                               urd::field<"arity", &data::arity>,
+                               urd::field<"input", &data::input>,
+                               urd::field<"input_slot", &data::input_slot>,
+                               urd::field<"name", &data::name>,
+                               urd::field<"weighted", &data::weighted>>;
 
     [[nodiscard]] urd::key<runir::kr::datalog::RelationSymbol> key() const noexcept { return urd::key<runir::kr::datalog::RelationSymbol>(index); }
 };

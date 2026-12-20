@@ -40,8 +40,8 @@ struct data<runir::datasets::PredicateColor<T>>
     }
 
     using fields = urd::Fields<urd::field<"predicate", &data::predicate>,
-                           urd::field<"argument_position", &data::argument_position>,
-                           urd::field<"predicate_context", &data::predicate_context>>;
+                               urd::field<"argument_position", &data::argument_position>,
+                               urd::field<"predicate_context", &data::predicate_context>>;
 
     [[nodiscard]] urd::key<runir::datasets::PredicateColor<T>> key() const noexcept { return urd::key<runir::datasets::PredicateColor<T>>(index); }
 };

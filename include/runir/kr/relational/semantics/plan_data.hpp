@@ -65,8 +65,8 @@ struct urd::data<runir::kr::relational::ProjectionPlan>
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"input_columns", &data::input_columns>,
-                           urd::field<"output_columns", &data::output_columns>,
-                           urd::field<"positions", &data::positions>>;
+                               urd::field<"output_columns", &data::output_columns>,
+                               urd::field<"positions", &data::positions>>;
 };
 
 /// Natural join (and semijoin, antijoin) keys and payload: common labels must have the same type. The output is the left
@@ -105,11 +105,11 @@ struct urd::data<runir::kr::relational::JoinPlan>
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"left_columns", &data::left_columns>,
-                           urd::field<"right_columns", &data::right_columns>,
-                           urd::field<"output_columns", &data::output_columns>,
-                           urd::field<"left_keys", &data::left_keys>,
-                           urd::field<"right_keys", &data::right_keys>,
-                           urd::field<"right_payload", &data::right_payload>>;
+                               urd::field<"right_columns", &data::right_columns>,
+                               urd::field<"output_columns", &data::output_columns>,
+                               urd::field<"left_keys", &data::left_keys>,
+                               urd::field<"right_keys", &data::right_keys>,
+                               urd::field<"right_payload", &data::right_payload>>;
 };
 
 /// Union and difference: both inputs have the same columns in the same order (project one first to align them).
@@ -157,8 +157,8 @@ struct urd::data<runir::kr::relational::SelectEqualPlan>
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"output_columns", &data::output_columns>,
-                           urd::field<"left_position", &data::left_position>,
-                           urd::field<"right_position", &data::right_position>>;
+                               urd::field<"left_position", &data::left_position>,
+                               urd::field<"right_position", &data::right_position>>;
 };
 
 /// The rows whose column at `position` holds `value` (canonical, encode_value) of the column's type.

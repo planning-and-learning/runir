@@ -71,9 +71,9 @@ struct builder<runir::kr::relational::expression::Query<runir::kr::relational::e
     urd::data<runir::kr::relational::JoinPlan> plan;
 
     using fields = urd::Fields<urd::field<"left_operand", &builder::left_operand>,
-                           urd::field<"right_operand", &builder::right_operand>,
-                           urd::field<"columns", &builder::columns>,
-                           urd::field<"plan", &builder::plan>>;
+                               urd::field<"right_operand", &builder::right_operand>,
+                               urd::field<"columns", &builder::columns>,
+                               urd::field<"plan", &builder::plan>>;
 
     using identifying_members = urd::Members<&builder::left_operand, &builder::right_operand>;
 };
@@ -90,9 +90,9 @@ struct builder<runir::kr::relational::expression::Query<Tag>, C>
     urd::data<runir::kr::relational::SetPlan> plan;
 
     using fields = urd::Fields<urd::field<"left_operand", &builder::left_operand>,
-                           urd::field<"right_operand", &builder::right_operand>,
-                           urd::field<"columns", &builder::columns>,
-                           urd::field<"plan", &builder::plan>>;
+                               urd::field<"right_operand", &builder::right_operand>,
+                               urd::field<"columns", &builder::columns>,
+                               urd::field<"plan", &builder::plan>>;
 
     using identifying_members = urd::Members<&builder::left_operand, &builder::right_operand>;
 };
@@ -137,10 +137,10 @@ struct builder<runir::kr::relational::expression::Query<runir::kr::relational::e
     urd::data<runir::kr::relational::SelectEqualPlan> plan;
 
     using fields = urd::Fields<urd::field<"operand", &builder::operand>,
-                           urd::field<"left_column", &builder::left_column>,
-                           urd::field<"right_column", &builder::right_column>,
-                           urd::field<"columns", &builder::columns>,
-                           urd::field<"plan", &builder::plan>>;
+                               urd::field<"left_column", &builder::left_column>,
+                               urd::field<"right_column", &builder::right_column>,
+                               urd::field<"columns", &builder::columns>,
+                               urd::field<"plan", &builder::plan>>;
 
     using identifying_members = urd::Members<&builder::operand, &builder::left_column, &builder::right_column>;
 };
@@ -157,10 +157,10 @@ struct builder<runir::kr::relational::expression::Query<runir::kr::relational::e
     urd::data<runir::kr::relational::SelectValuePlan> plan;
 
     using fields = urd::Fields<urd::field<"operand", &builder::operand>,
-                           urd::field<"column", &builder::column>,
-                           urd::field<"object", &builder::object>,
-                           urd::field<"columns", &builder::columns>,
-                           urd::field<"plan", &builder::plan>>;
+                               urd::field<"column", &builder::column>,
+                               urd::field<"object", &builder::object>,
+                               urd::field<"columns", &builder::columns>,
+                               urd::field<"plan", &builder::plan>>;
 
     using identifying_members = urd::Members<&builder::operand, &builder::column, &builder::object>;
 };
@@ -177,10 +177,10 @@ struct builder<runir::kr::relational::expression::Query<runir::kr::relational::e
     urd::data<runir::kr::relational::GenericJoinPlan> plan;
 
     using fields = urd::Fields<urd::field<"args", &builder::args>,
-                           urd::field<"variable_order", &builder::variable_order>,
-                           urd::field<"output_order", &builder::output_order>,
-                           urd::field<"columns", &builder::columns>,
-                           urd::field<"plan", &builder::plan>>;
+                               urd::field<"variable_order", &builder::variable_order>,
+                               urd::field<"output_order", &builder::output_order>,
+                               urd::field<"columns", &builder::columns>,
+                               urd::field<"plan", &builder::plan>>;
 
     using identifying_members = urd::Members<&builder::args, &builder::variable_order, &builder::output_order>;
 };

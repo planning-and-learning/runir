@@ -41,19 +41,19 @@ struct builder<runir::kr::policy::Module, C>
     urd::Store<urd::sequence<urd::builder<runir::kr::policy::ResetPair, C>>> reset_pairs;
 
     using fields = urd::Fields<urd::field<"symbol", &builder::symbol>,
-                           urd::field<"relation_arguments", &builder::relation_arguments>,
-                           urd::field<"boolean_arguments", &builder::boolean_arguments>,
-                           urd::field<"numerical_arguments", &builder::numerical_arguments>,
-                           urd::field<"registers", &builder::registers>,
-                           urd::field<"relation_features", &builder::relation_features>,
-                           urd::field<"boolean_features", &builder::boolean_features>,
-                           urd::field<"numerical_features", &builder::numerical_features>,
-                           urd::field<"entry_memory_state", &builder::entry_memory_state>,
-                           urd::field<"memory_states", &builder::memory_states>,
-                           urd::field<"memory_transitions", &builder::memory_transitions>,
-                           urd::field<"datalog", &builder::datalog>,
-                           urd::field<"indexical", &builder::indexical>,
-                           urd::field<"reset_pairs", &builder::reset_pairs>>;
+                               urd::field<"relation_arguments", &builder::relation_arguments>,
+                               urd::field<"boolean_arguments", &builder::boolean_arguments>,
+                               urd::field<"numerical_arguments", &builder::numerical_arguments>,
+                               urd::field<"registers", &builder::registers>,
+                               urd::field<"relation_features", &builder::relation_features>,
+                               urd::field<"boolean_features", &builder::boolean_features>,
+                               urd::field<"numerical_features", &builder::numerical_features>,
+                               urd::field<"entry_memory_state", &builder::entry_memory_state>,
+                               urd::field<"memory_states", &builder::memory_states>,
+                               urd::field<"memory_transitions", &builder::memory_transitions>,
+                               urd::field<"datalog", &builder::datalog>,
+                               urd::field<"indexical", &builder::indexical>,
+                               urd::field<"reset_pairs", &builder::reset_pairs>>;
 };
 
 }  // namespace urd

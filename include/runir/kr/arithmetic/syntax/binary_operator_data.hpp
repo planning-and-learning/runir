@@ -42,9 +42,9 @@ struct data<runir::kr::arithmetic::BinaryOperator<O>>
     ~data() = default;
 
     using fields = urd::Fields<urd::field<"operation", &data::operation>,
-                           urd::field<"left_operand", &data::left_operand>,
-                           urd::field<"right_operand", &data::right_operand>,
-                           urd::field<"is_static", &data::is_static>>;
+                               urd::field<"left_operand", &data::left_operand>,
+                               urd::field<"right_operand", &data::right_operand>,
+                               urd::field<"is_static", &data::is_static>>;
 
     [[nodiscard]] urd::key<runir::kr::arithmetic::BinaryOperator<O>> key() const noexcept { return urd::key<runir::kr::arithmetic::BinaryOperator<O>>(index); }
 };

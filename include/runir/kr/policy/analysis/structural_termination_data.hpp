@@ -47,9 +47,8 @@ struct ModulePolicyGraphVertexLabel : urd::compared_by_identity<ModulePolicyGrap
                             &ModulePolicyGraphVertexLabel::memory_state> {};
     }
 
-    using identifying_members = urd::Members<&ModulePolicyGraphVertexLabel::boolean_values,
-                            &ModulePolicyGraphVertexLabel::numerical_values,
-                            &ModulePolicyGraphVertexLabel::memory_state>;
+    using identifying_members = urd::
+        Members<&ModulePolicyGraphVertexLabel::boolean_values, &ModulePolicyGraphVertexLabel::numerical_values, &ModulePolicyGraphVertexLabel::memory_state>;
 };
 
 /// A counterexample to a module's termination: feature valuations with memory states and the rules between them.

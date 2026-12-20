@@ -36,8 +36,8 @@ struct builder<runir::kr::atoms::Atom<Tag>, C>
     bool polarity {};
     bool is_static {};
 
-    using fields = urd::
-            Fields<urd::field<"predicate", &builder::predicate>, urd::field<"polarity", &builder::polarity>, urd::field<"is_static", &builder::is_static>>;
+    using fields =
+        urd::Fields<urd::field<"predicate", &builder::predicate>, urd::field<"polarity", &builder::polarity>, urd::field<"is_static", &builder::is_static>>;
 };
 
 }  // namespace urd
