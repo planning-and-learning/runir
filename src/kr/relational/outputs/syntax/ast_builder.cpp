@@ -105,8 +105,7 @@ expression::QueryView<> build_node(const expression::ast::QueryGenericJoin& node
     return make<expression::QueryGenericJoinTag>(context,
                                                  [&](auto& data)
                                                  {
-                                                     for (const auto arg : args)
-                                                         urd::append(data.args, arg);
+                                                     urd::extend(data.args, args);
                                                      data.variable_order = build_columns(node.variable_order, queries(context), context.builders.relational);
                                                      data.output_order = build_columns(node.output_order, queries(context), context.builders.relational);
                                                  });
