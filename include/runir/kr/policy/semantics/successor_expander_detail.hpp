@@ -580,7 +580,10 @@ class RuleEvaluators
                 else
                     binding = search.task->repository()->insert(offer, search.builder).first;
                 URD_ASSUME(binding.has_value());
-                const auto candidate = m_storage.successor(actions, *binding);
+                const auto successor = m_storage.successor(actions, *binding);
+                if (!successor)
+                    throw std::logic_error("Action rule: offered action is not applicable.");
+                const auto& candidate = *successor;
                 // Effects filter the offered transitions, as for Do rules.
                 if (!effects_hold(prepared, state, planning_state, candidate))
                     return true;
@@ -992,7 +995,10 @@ class RuleEvaluators
         {
             if (stop())
                 return false;
-            const auto candidate = m_storage.successor(actions, binding);
+            const auto successor = m_storage.successor(actions, binding);
+            if (!successor)
+                return true;
+            const auto& candidate = *successor;
             const auto borrowed =
                 policy::LabeledNode<Kind, tyr::planning::NodeBuilderView<Kind>, tyr::planning::ActionBindingView<Kind>> { binding, candidate };
             if (!effects_hold(prepared, state, planning_state, borrowed))
@@ -1080,7 +1086,10 @@ class RuleEvaluators
         {
             if (stop())
                 return false;
-            const auto candidate = m_storage.successor(actions, binding);
+            const auto successor = m_storage.successor(actions, binding);
+            if (!successor)
+                return true;
+            const auto& candidate = *successor;
             if (!do_effects_match(rule, state, planning_state, candidate.state().unpack()))
                 return true;
             if (stop())
@@ -1282,7 +1291,10 @@ public:
         {
             if (stop())
                 return false;
-            const auto candidate = m_storage.successor(actions, binding);
+            const auto successor = m_storage.successor(actions, binding);
+            if (!successor)
+                return true;
+            const auto& candidate = *successor;
             const auto borrowed_candidate =
                 policy::LabeledNode<Kind, tyr::planning::NodeBuilderView<Kind>, tyr::planning::ActionBindingView<Kind>> { binding, candidate };
             auto label = std::optional<tyr::formalism::ActionRowView> {};

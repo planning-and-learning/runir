@@ -135,6 +135,61 @@ TEST(RunirTests, PolicyRuleWithoutEffectsPermitsEveryTransition)
     EXPECT_EQ(result.statistics.num_generated, num_actions);
 }
 
+namespace
+{
+/// An applicable binding whose effects are invalid has no successor: each kind of rule that enumerates bindings skips it.
+template<tyr::TaskKind Kind>
+void check_invalid_effects_are_skipped()
+{
+    const auto directory = std::filesystem::path(__FILE__).parent_path() / "../../../../support/data/kr/policy/invalid_effects";
+    const auto search_context = [&]
+    {
+        if constexpr (std::same_as<Kind, tyr::GroundTag>)
+            return make_ground_context(directory / "domain.pddl", directory / "task.pddl");
+        else
+            return make_lifted_context(directory / "domain.pddl", directory / "task.pddl");
+    }();
+    const auto task = search_context->task;
+    auto task_context = kr::TaskContext<Kind>::create(kr::DomainContext::create(task->domain()), search_context);
+    auto& repository = *task_context->domain_context->policy_repository;
+
+    // The enumeration reports both objects' bindings.
+    auto& states = *search_context->state_repository;
+    const auto initial = states.initial_node(*search_context->axiom_evaluator).state().unpack().pack();
+    const auto node = tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::keyed_node<Kind>(initial.index(), 0), &states);
+    auto num_bindings = std::size_t { 0 };
+    search_context->successor_generator->for_each_applicable_action_binding(search_context->successor_generator->applicable_actions(node),
+                                                                            [&](auto)
+                                                                            {
+                                                                                ++num_bindings;
+                                                                                return true;
+                                                                            });
+    EXPECT_EQ(num_bindings, 2);
+
+    for (const auto* rule : { "(:policy (:conditions) (:effects))",
+                              R"((:do (:conditions) (:action "step") (:arguments all) (:effects)))",
+                              R"((:crule (:action "step") (:arguments x) (:conditions) (:xconditions) (:xeffects) (:effects)))" })
+    {
+        SCOPED_TRACE(rule);
+        const auto description = std::string(R"((:module (:symbol module) (:arguments) (:registers) (:entry source) (:memory source target)
+            (:features (:relation (:symbol all) (:expression (c_top))))
+            (:rules (:rule (:symbol only) (:expression (:source-memory source) (:target-memory target) )")
+                                 + rule + "))))";
+        const auto module_ = kr::policy::parse_module(description, task->domain().domain(), repository);
+        auto options = kr::policy::ProgramSearchOptions<Kind> {};
+        options.universal = true;
+        const auto result = kr::policy::find_solution(task_context, create_program(repository, module_, { module_ }), options);
+        ASSERT_TRUE(result.graph);
+        EXPECT_EQ(result.graph->num_edges(), 1);
+        EXPECT_EQ(result.statistics.num_generated, 1);
+    }
+}
+}  // namespace
+
+TEST(RunirTests, PolicyRulesSkipBindingsWithInvalidEffectsGround) { check_invalid_effects_are_skipped<tyr::GroundTag>(); }
+
+TEST(RunirTests, PolicyRulesSkipBindingsWithInvalidEffectsLifted) { check_invalid_effects_are_skipped<tyr::LiftedTag>(); }
+
 TEST(RunirTests, PolicyControlRuleMovesMemoryWithoutAPlanningStep)
 {
     auto search_context = make_gripper_ground_context();

@@ -1,0 +1,5 @@
+(define (problem invalid-effects-1)
+  (:domain invalid-effects)
+  (:objects valid clashing)
+  (:init (clash clashing) (= (level) 0))
+  (:goal (and (done valid) (done clashing))))

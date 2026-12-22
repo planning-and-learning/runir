@@ -158,9 +158,10 @@ public:
     /// The returned state borrows scratch storage until the next successor() call.
     /// Consume or copy it before then; the source must not borrow this same scratch storage.
     /// Of the node of `actions`: closed under the axioms, registered nowhere. Written into the scratch node, its state
-    /// builder reused in place (its buffers kept), so a warm call allocates nothing.
+    /// builder reused in place (its buffers kept), so a warm call allocates nothing. None where the binding's effects are
+    /// invalid in the node's state (an enumeration of applicable bindings reports those too).
     template<ygg::RowViewConcept<tyr::formalism::ActionVariant<tyr::LiftedTag>> Binding>
-    PlanningNode successor(const tyr::planning::ApplicableActions<Kind>& actions, Binding binding)
+    std::optional<PlanningNode> successor(const tyr::planning::ApplicableActions<Kind>& actions, Binding binding)
     {
         auto& search = *m_context->search_context;
         auto& repository = *search.state_repository;
@@ -170,10 +171,13 @@ public:
         reached.state = std::move(std::get<tyr::planning::StateBuilderHandle<Kind>>(m_successor.state));
         // A state generated into is new: it has no index, whatever the builder held before.
         urd::built(reached.state).set(urd::index<tyr::planning::State<Kind>> {});
-        if (!search.successor_generator->generate_successor(actions, binding, repository, generated))
-            throw std::invalid_argument("successor: the binding's transition cannot happen in the node's state.");
-        search.axiom_evaluator->extend(generated, repository);
+        const auto happens = search.successor_generator->generate_successor(actions, binding, repository, generated);
+        if (happens)
+            search.axiom_evaluator->extend(generated, repository);
+        // The scratch node takes its state builder back either way.
         m_successor = std::exchange(urd::built(generated.node), {});
+        if (!happens)
+            return std::nullopt;
         return PlanningNode(&m_successor, &repository);
     }
 
