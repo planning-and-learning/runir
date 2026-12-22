@@ -175,8 +175,7 @@ public:
 
     bool should_prune_state(const tyr::planning::StateBuilderView<Kind>& state) override { return m_coordinator->register_start(m_worker, state.pack()); }
 
-    bool
-    should_prune_successor_state(const tyr::planning::StateBuilderView<Kind>&, const tyr::planning::StateBuilderView<Kind>& successor, bool is_new) override
+    bool should_prune_successor_state(const tyr::planning::StateBuilderView<Kind>& successor, const tyr::planning::StateDelta&, bool, bool is_new) override
     { return m_coordinator->should_prune_successor(m_worker, successor, is_new); }
 
 private:
@@ -291,7 +290,7 @@ auto create_astar_options(const StateGraphGenerationOptions& options)
 {
     auto result = tyr::planning::astar_eager::Options<Kind> {};
     result.search_budget = { options.max_num_states, options.max_time };
-    result.num_search_workers = 1;
+    result.num_shared_search_workers = 1;
     return result;
 }
 

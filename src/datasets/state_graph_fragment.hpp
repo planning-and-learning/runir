@@ -43,12 +43,7 @@ template<tyr::TaskKind Kind>
 class StateGraphFragment
 {
 public:
-    /// A transition a search generated, by its binding (interned).
-    void record(const tyr::planning::NodeBuilderView<Kind>& source, tyr::formalism::ActionRowView binding, const tyr::planning::NodeBuilderView<Kind>& target)
-    {
-        m_transitions.push_back(
-            StateGraphTransition<Kind> { source.state().unpack().pack(), target.state().unpack().pack(), binding, target.metric() - source.metric() });
-    }
+    void record(StateGraphTransition<Kind> transition) { m_transitions.push_back(std::move(transition)); }
 
     const auto& get_transitions() const noexcept { return m_transitions; }
 
@@ -64,12 +59,23 @@ public:
 
     void on_generate_transition(const tyr::planning::NodeBuilderView<Kind>& source,
                                 const tyr::planning::TransitionLabel<Kind>& transition,
-                                const tyr::planning::NodeBuilderView<Kind>& target,
-                                tyr::planning::TransitionOutcome /*outcome*/) override
-    { m_fragment->record(source, tyr::planning::binding_of(transition, m_builder), target); }
+                                const tyr::planning::NodeBuilderView<Kind>& target) override
+    {
+        m_generated.emplace(source.state().unpack().pack(),
+                            target.state().unpack().pack(),
+                            tyr::planning::binding_of(transition, m_builder),
+                            target.metric() - source.metric());
+    }
+
+    /// A sequential search accepts a successor right after generating it, unless its state budget ends it in between: the
+    /// transition to a state past the budget is not part of the graph.
+    void on_accept_successor(const tyr::planning::NodeBuilderView<Kind>&, tyr::planning::TransitionOutcome) override
+    { m_fragment->record(*std::exchange(m_generated, std::nullopt)); }
 
 private:
     StateGraphFragment<Kind>* m_fragment;
+    /// The transition generated last, by its binding (interned).
+    std::optional<StateGraphTransition<Kind>> m_generated;
     /// Scratch a lifted transition's binding is interned through.
     tyr::formalism::Builder m_builder;
 };

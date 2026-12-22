@@ -98,6 +98,7 @@ def test_ground_state_graph_labels_own_packed_states_and_action_bindings(gripper
     context = GroundTaskSearchContext(task)
 
     graph = generate_ground_state_graph(context, _state_graph_options())
+    assert graph.num_vertices == 4
     edge_label = graph.edge_value(graph.edges()[0])
 
     assert isinstance(edge_label, StateGraphEdgeLabelData)
@@ -155,7 +156,7 @@ def test_generate_ground_equivalence_graph_exposes_owned_result_graphs(
     assert result.get_num_state_graph_results() == 1
     state_graph_result = result.get_state_graph_result(0)
     state_graph = state_graph_result.graph
-    assert state_graph.num_vertices > 0
+    assert state_graph.num_vertices == 4
     for vertex in state_graph.vertices():
         assert (
             state_graph.vertex_value(vertex).state.context().layer()
