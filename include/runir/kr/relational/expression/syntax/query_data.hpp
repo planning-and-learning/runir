@@ -4,7 +4,6 @@
 #ifndef RUNIR_KR_RELATIONAL_EXPRESSION_SYNTAX_QUERY_DATA_HPP_
 #define RUNIR_KR_RELATIONAL_EXPRESSION_SYNTAX_QUERY_DATA_HPP_
 
-#include <runir/kr/relational/declarations.hpp>
 #include "runir/kr/relational/expression/declarations.hpp"
 #include "runir/kr/relational/inputs/syntax/input_data.hpp"
 
@@ -13,6 +12,7 @@
 #include <cista/containers/variant.h>
 #include <cstddef>
 #include <optional>
+#include <runir/kr/relational/declarations.hpp>
 #include <runir/kr/relational/semantics/generic_join_plan_data.hpp>
 #include <tuple>
 #include <tyr/formalism/declarations.hpp>
