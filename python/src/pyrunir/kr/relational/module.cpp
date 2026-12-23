@@ -33,13 +33,7 @@ void bind_plans(nb::module_& m)
     nb::class_<Workspace>(m, "Workspace", "Scratch storage of the relational operations; reuse one, never concurrently.")
         .def(nb::init<>())
         .def("memory_usage", &Workspace::memory_usage);
-    // The plans: records (bind_data), each made from its inputs' columns by its make_* function.
-    ygg::bind_unsigned_integer<ColumnSlice>(m, "ColumnSlice");
-    urd::python::bind_data<ProjectionPlan>(m);
-    urd::python::bind_data<JoinPlan>(m);
-    urd::python::bind_data<SetPlan>(m);
-    urd::python::bind_data<SelectEqualPlan>(m);
-    urd::python::bind_data<SelectValuePlan>(m);
+    // The plans, each made from its inputs' columns by its make_* function; pytyr.formalism binds tyr's.
     urd::python::bind_data<GenericJoinPlan>(m);
     m.def("make_projection_plan", &make_projection_plan, nb::arg("input"), nb::arg("labels"));
     m.def("make_join_plan", &make_join_plan, nb::arg("left"), nb::arg("right"));

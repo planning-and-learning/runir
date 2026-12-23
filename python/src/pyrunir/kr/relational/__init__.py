@@ -3,16 +3,22 @@
 
 """Relational operations, queries and their evaluation over pyyggdrasil.formalism's free relations."""
 
-from pyrunir._pyrunir.kr.relational import (
+from pytyr.formalism import (
     ColumnSlice as ColumnSlice,
+    JoinPlanData as JoinPlanData,
+    ProjectionPlanData as ProjectionPlanData,
+    SelectEqualPlanData as SelectEqualPlanData,
+    SelectValuePlanData as SelectValuePlanData,
+    SetPlanData as SetPlanData,
+)
+
+from pyrunir._pyrunir.kr.relational import (
     DistanceEvaluator as DistanceEvaluator,
     DistancePlanData as DistancePlanData,
     DistanceWorkspace as DistanceWorkspace,
     Evaluation as Evaluation,
     GenericJoinPlanData as GenericJoinPlanData,
     IncrementalQueryEvaluator as IncrementalQueryEvaluator,
-    JoinPlanData as JoinPlanData,
-    ProjectionPlanData as ProjectionPlanData,
     Query as Query,
     QueryAntijoin as QueryAntijoin,
     QueryAntijoinBuilder as QueryAntijoinBuilder,
@@ -85,9 +91,6 @@ from pyrunir._pyrunir.kr.relational import (
     Repository as Repository,
     ScratchRelation as ScratchRelation,
     ScratchRelations as ScratchRelations,
-    SelectEqualPlanData as SelectEqualPlanData,
-    SelectValuePlanData as SelectValuePlanData,
-    SetPlanData as SetPlanData,
     Statistics as Statistics,
     Workspace as Workspace,
     antijoin as antijoin,
