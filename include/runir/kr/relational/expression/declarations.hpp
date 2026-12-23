@@ -21,7 +21,7 @@
 /**
  * The relational expressions: queries over the atoms of a state or a goal and over the values of other features
  * (inputs), as a policy writes them (q_*). Each is interned in the expression repository, with the relational plan
- * of its operation (relational/semantics/plan_data.hpp) derived when it is interned.
+ * of its operation (tyr/formalism/relational/plan_data.hpp) derived when it is interned.
  */
 
 namespace runir::kr::relational::expression

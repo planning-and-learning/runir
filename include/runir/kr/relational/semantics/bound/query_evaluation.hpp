@@ -6,9 +6,9 @@
 
 #include "runir/kr/relational/semantics/bound/conjunctive_plan.hpp"
 #include "runir/kr/relational/semantics/bound/union_normal_form.hpp"
-#include "runir/kr/relational/semantics/join_index.hpp"
-#include "runir/kr/relational/semantics/operations.hpp"
 #include "runir/kr/relational/semantics/relation_view.hpp"
+#include "tyr/formalism/relational/join_index.hpp"
+#include "tyr/formalism/relational/operations.hpp"
 #include "yggdrasil/core/config.hpp"
 
 #include <algorithm>

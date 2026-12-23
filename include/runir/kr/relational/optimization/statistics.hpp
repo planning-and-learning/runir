@@ -4,9 +4,9 @@
 #ifndef RUNIR_KR_RELATIONAL_OPTIMIZATION_STATISTICS_HPP_
 #define RUNIR_KR_RELATIONAL_OPTIMIZATION_STATISTICS_HPP_
 
-#include "runir/kr/relational/semantics/operations.hpp"
 #include "runir/kr/relational/semantics/relation_view.hpp"
 #include "runir/kr/relational/syntax/query.hpp"
+#include "tyr/formalism/relational/operations.hpp"
 
 #include <iterator>
 #include <optional>

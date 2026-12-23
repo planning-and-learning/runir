@@ -5,6 +5,7 @@
 #define RUNIR_KR_RELATIONAL_SEMANTICS_QUERY_EVALUATION_HPP_
 
 #include "runir/kr/relational/semantics/generic_join.hpp"
+#include "runir/kr/relational/semantics/relation_view.hpp"
 #include "runir/kr/relational/syntax/query.hpp"
 
 #include <algorithm>

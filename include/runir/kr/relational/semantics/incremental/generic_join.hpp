@@ -6,6 +6,7 @@
 
 #include "runir/kr/relational/semantics/generic_join.hpp"
 #include "runir/kr/relational/semantics/incremental/delta.hpp"
+#include "runir/kr/relational/semantics/relation_view.hpp"
 
 namespace runir::kr::relational::incremental
 {

@@ -6,8 +6,8 @@
 #include "runir/kr/relational/semantics/incremental/distance.hpp"
 #include "runir/kr/relational/semantics/incremental/join.hpp"
 #include "runir/kr/relational/semantics/incremental/projection.hpp"
-#include "runir/kr/relational/semantics/operations.hpp"
 #include "runir/kr/relational/semantics/relation_view.hpp"
+#include "tyr/formalism/relational/operations.hpp"
 
 #include <algorithm>
 #include <array>

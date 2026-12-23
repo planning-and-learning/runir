@@ -23,12 +23,13 @@
 #include <memory>
 #include <optional>
 #include <ranges>
+#include <runir/kr/relational/declarations.hpp>
 #include <runir/kr/relational/semantics/incremental/delta.hpp>
-#include <runir/kr/relational/semantics/operations.hpp>
 #include <span>
 #include <stdexcept>
 #include <tuple>
 #include <type_traits>
+#include <tyr/formalism/relational/operations.hpp>
 #include <tyr/planning/states/state_view_concepts.hpp>
 #include <urd/config.hpp>
 #include <urd/elements/flat_containers.hpp>

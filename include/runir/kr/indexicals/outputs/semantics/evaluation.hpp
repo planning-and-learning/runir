@@ -13,8 +13,9 @@
 #include "runir/kr/features/semantics/values.hpp"
 #include "runir/kr/indexicals/outputs/syntax/feature_view.hpp"
 #include "runir/kr/indexicals/syntax/repository.hpp"
+#include "runir/kr/relational/declarations.hpp"
 #include "runir/kr/relational/semantics/incremental/delta.hpp"
-#include "runir/kr/relational/semantics/operations.hpp"
+#include "tyr/formalism/relational/operations.hpp"
 
 #include <boost/mp11.hpp>
 #include <concepts>

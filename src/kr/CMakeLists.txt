@@ -40,7 +40,6 @@ add_library(kr SHARED
     datalog/semantics/translation.cpp
     datalog/semantics/weighted.cpp
     relational/semantics/distance.cpp
-    relational/semantics/plans.cpp
     relational/semantics/generic_join.cpp
     relational/semantics/incremental/delta.cpp
     relational/semantics/incremental/distance_repair.cpp

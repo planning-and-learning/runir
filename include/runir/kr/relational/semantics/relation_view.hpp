@@ -5,6 +5,7 @@
 #define RUNIR_KR_RELATIONAL_SEMANTICS_RELATION_VIEW_HPP_
 
 #include "runir/kr/relational/declarations.hpp"
+#include "tyr/formalism/relational/relation_view.hpp"
 #include "yggdrasil/formalism/relation_view.hpp"
 #include "yggdrasil/formalism/relation_view_concepts.hpp"
 #include "yggdrasil/formalism/repository.hpp"
@@ -39,13 +40,6 @@ concept RowPredicate = std::predicate<const F&, std::span<const ygg::Value>>;
 /// The inputs of a query by slot: f(slot) returns the relation view bound to input slot `slot`.
 template<typename F>
 concept SlotRelations = std::invocable<const F&, std::size_t> && ygg::RelationViewConcept<std::invoke_result_t<const F&, std::size_t>, ygg::Schema>;
-
-/// Whether a relation's view reads the scratch relation `out`: its context is out's repository (a builder's view of out;
-/// an interned view of a relation of another repository reads none). An operation's output is none of its inputs.
-template<ygg::RelationViewConcept<ygg::Schema> V>
-[[nodiscard]] bool reads(const V& view, const ygg::FreeScratchRelation& out) noexcept
-{ return &view.context() == &out.rows; }
-
 }  // namespace runir::kr::relational
 
 #endif

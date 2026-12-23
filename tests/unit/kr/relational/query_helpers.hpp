@@ -12,12 +12,12 @@
 #include <optional>
 #include <ranges>
 #include <runir/kr/relational/semantics/distance.hpp>
-#include <runir/kr/relational/semantics/operations.hpp>
 #include <runir/kr/relational/semantics/relation_view.hpp>
 #include <runir/kr/relational/syntax/query.hpp>
 #include <span>
 #include <stdexcept>
 #include <type_traits>
+#include <tyr/formalism/relational/operations.hpp>
 #include <urd/repr/maps/unordered_flat_map.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>

@@ -4,9 +4,9 @@
 #ifndef RUNIR_KR_RELATIONAL_SEMANTICS_DISTANCE_HPP_
 #define RUNIR_KR_RELATIONAL_SEMANTICS_DISTANCE_HPP_
 
-#include "runir/kr/relational/semantics/operations.hpp"
 #include "runir/kr/relational/semantics/plan_construction.hpp"
 #include "runir/kr/relational/semantics/search/concepts.hpp"
+#include "tyr/formalism/relational/operations.hpp"
 #include "yggdrasil/core/config.hpp"
 
 #include <algorithm>

@@ -9,11 +9,11 @@
 #include <limits>
 #include <random>
 #include <runir/kr/relational/semantics/bound/query_evaluation.hpp>
-#include <runir/kr/relational/semantics/operations.hpp>
 #include <runir/kr/relational/semantics/query_evaluation.hpp>
 #include <runir/kr/relational/semantics/relation_view.hpp>
 #include <runir/kr/relational/syntax/query.hpp>
 #include <runir/kr/relational/syntax/translations/relaxation.hpp>
+#include <tyr/formalism/relational/operations.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <vector>

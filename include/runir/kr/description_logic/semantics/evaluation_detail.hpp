@@ -16,12 +16,13 @@
 #include <cassert>
 #include <concepts>
 #include <limits>
+#include <runir/kr/relational/declarations.hpp>
 #include <runir/kr/relational/semantics/distance.hpp>
-#include <runir/kr/relational/semantics/operations.hpp>
 #include <stdexcept>
 #include <type_traits>
 #include <tyr/formalism/conjunctive_condition_view.hpp>
 #include <tyr/formalism/declarations.hpp>
+#include <tyr/formalism/relational/operations.hpp>
 #include <tyr/formalism/repository.hpp>
 #include <tyr/planning/states/state_builder.hpp>
 #include <tyr/planning/states/state_repository.hpp>

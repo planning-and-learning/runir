@@ -5,8 +5,8 @@
 #define RUNIR_KR_RELATIONAL_SEMANTICS_INCREMENTAL_BOUND_QUERY_EVALUATION_HPP_
 
 #include "runir/kr/relational/semantics/bound/query_evaluation.hpp"
-#include "runir/kr/relational/semantics/operations.hpp"
 #include "runir/kr/relational/semantics/relation_view.hpp"
+#include "tyr/formalism/relational/operations.hpp"
 
 #include <algorithm>
 #include <cassert>

@@ -4,8 +4,9 @@
 #ifndef RUNIR_KR_RELATIONAL_SEMANTICS_GENERIC_JOIN_HPP_
 #define RUNIR_KR_RELATIONAL_SEMANTICS_GENERIC_JOIN_HPP_
 
-#include "runir/kr/relational/semantics/operations.hpp"
 #include "runir/kr/relational/semantics/plan_construction.hpp"
+#include "runir/kr/relational/semantics/relation_view.hpp"
+#include "tyr/formalism/relational/operations.hpp"
 
 #include <cassert>
 #include <cista/containers/vector.h>

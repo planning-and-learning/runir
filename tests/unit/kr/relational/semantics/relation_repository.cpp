@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 #include "kr/relational/query_helpers.hpp"
-#include "runir/kr/relational/semantics/operations.hpp"
 #include "runir/kr/relational/semantics/relation_view.hpp"
+#include "tyr/formalism/relational/operations.hpp"
 
 #include <algorithm>
 #include <array>

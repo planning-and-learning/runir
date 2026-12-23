@@ -10,7 +10,8 @@
 #include "runir/kr/features/semantics/incremental/delta.hpp"
 #include "runir/kr/features/semantics/input_values.hpp"
 #include "runir/kr/features/semantics/values.hpp"
-#include "runir/kr/relational/semantics/operations.hpp"
+#include "runir/kr/relational/declarations.hpp"
+#include "tyr/formalism/relational/operations.hpp"
 
 #include <boost/mp11.hpp>
 #include <concepts>

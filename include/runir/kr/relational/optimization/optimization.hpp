@@ -5,9 +5,9 @@
 #define RUNIR_KR_RELATIONAL_OPTIMIZATION_OPTIMIZATION_HPP_
 
 #include "runir/kr/relational/optimization/statistics.hpp"
-#include "runir/kr/relational/semantics/operations.hpp"
 #include "runir/kr/relational/semantics/relation_view.hpp"
 #include "runir/kr/relational/syntax/query.hpp"
+#include "tyr/formalism/relational/operations.hpp"
 #include "yggdrasil/diagnostics/warnings.hpp"
 
 #include <algorithm>

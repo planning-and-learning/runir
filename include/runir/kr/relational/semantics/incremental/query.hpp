@@ -9,6 +9,7 @@
 #include "runir/kr/relational/semantics/incremental/projection.hpp"
 #include "runir/kr/relational/semantics/incremental/semijoin.hpp"
 #include "runir/kr/relational/semantics/query_evaluation.hpp"
+#include "runir/kr/relational/semantics/relation_view.hpp"
 
 #include <boost/mp11.hpp>
 #include <ranges>

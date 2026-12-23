@@ -4,6 +4,7 @@
 #ifndef RUNIR_KR_RELATIONAL_DECLARATIONS_HPP_
 #define RUNIR_KR_RELATIONAL_DECLARATIONS_HPP_
 
+#include "tyr/formalism/relational/declarations.hpp"
 #include "yggdrasil/core/config.hpp"
 #include "yggdrasil/formalism/declarations.hpp"
 #include "yggdrasil/formalism/free_relations.hpp"
@@ -20,35 +21,22 @@
 #include <urd/elements/index.hpp>
 #include <urd/elements/out_of_line.hpp>
 
+namespace tyr::formalism::relational::detail
+{
+}
+
 namespace runir::kr::relational
 {
-/// The prepared operations (urd::data<Plan>, values: no Store holds them), each built from its inputs' columns by its
-/// make_ function.
-struct ProjectionPlan
-{
-    static constexpr std::string_view name = "ProjectionPlan";
-};
+/// The operations of the relational algebra, their plans and the functions that make these (projection, selections, joins, set operations) are tyr's.
+using namespace tyr::formalism::relational;
 
-struct JoinPlan
+namespace detail
 {
-    static constexpr std::string_view name = "JoinPlan";
-};
+/// The parts of tyr's operations (hashing a join's key, copying fields, preparing an output) that runir's own are written with.
+using namespace tyr::formalism::relational::detail;
+}
 
-struct SetPlan
-{
-    static constexpr std::string_view name = "SetPlan";
-};
-
-struct SelectEqualPlan
-{
-    static constexpr std::string_view name = "SelectEqualPlan";
-};
-
-struct SelectValuePlan
-{
-    static constexpr std::string_view name = "SelectValuePlan";
-};
-
+/// The prepared operations of runir's own (urd::data<Plan>, values: no Store holds them), each built from its inputs' columns by its make_ function.
 struct GenericJoinPlan
 {
     static constexpr std::string_view name = "GenericJoinPlan";

@@ -4,8 +4,9 @@
 #ifndef RUNIR_KR_RELATIONAL_SEMANTICS_INCREMENTAL_PROJECTION_HPP_
 #define RUNIR_KR_RELATIONAL_SEMANTICS_INCREMENTAL_PROJECTION_HPP_
 
+#include "runir/kr/relational/declarations.hpp"
 #include "runir/kr/relational/semantics/incremental/delta.hpp"
-#include "runir/kr/relational/semantics/operations.hpp"
+#include "tyr/formalism/relational/operations.hpp"
 
 #include <algorithm>
 #include <cassert>

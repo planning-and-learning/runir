@@ -4,9 +4,10 @@
 #ifndef RUNIR_KR_RELATIONAL_SEMANTICS_PLAN_CONSTRUCTION_HPP_
 #define RUNIR_KR_RELATIONAL_SEMANTICS_PLAN_CONSTRUCTION_HPP_
 
+#include "runir/kr/relational/declarations.hpp"
 #include "runir/kr/relational/semantics/distance_plan_data.hpp"
 #include "runir/kr/relational/semantics/generic_join_plan_data.hpp"
-#include "runir/kr/relational/semantics/plan_data.hpp"
+#include "tyr/formalism/relational/plan_construction.hpp"
 
 #include <cstddef>
 #include <span>
@@ -16,21 +17,6 @@
 /// The plans made from their inputs' columns, which they validate (make_*), and what is computed from a plan.
 namespace runir::kr::relational
 {
-/// Keeps the input's columns `columns` in that order (each an input label, once).
-urd::data<ProjectionPlan> make_projection_plan(std::span<const ygg::ColumnLayout> input, std::span<const urd::index<ygg::Column>> columns);
-
-/// Joins inputs of the columns `left` and `right` on their common labels.
-urd::data<JoinPlan> make_join_plan(std::span<const ygg::ColumnLayout> left, std::span<const ygg::ColumnLayout> right);
-
-/// Unites or subtracts inputs of the columns `left` and `right`, which are the same.
-urd::data<SetPlan> make_set_plan(std::span<const ygg::ColumnLayout> left, std::span<const ygg::ColumnLayout> right);
-
-/// Selects the rows of `input` whose columns `left` and `right` (of the same type) hold equal values.
-urd::data<SelectEqualPlan> make_select_equal_plan(std::span<const ygg::ColumnLayout> input, urd::index<ygg::Column> left, urd::index<ygg::Column> right);
-
-/// Selects the rows of `input` whose column `column` holds `value` (canonical, encode_value) of type `type`, the column's.
-urd::data<SelectValuePlan> make_select_value_plan(std::span<const ygg::ColumnLayout> input, urd::index<ygg::Column> column, ygg::TypeId type, ygg::Value value);
-
 /// Joins inputs of the columns `inputs`, enumerating their variables in `variable_order`, its output in `output_order`.
 urd::data<GenericJoinPlan> make_generic_join_plan(std::span<const urd::Store<urd::sequence<ygg::ColumnLayout>>> inputs,
                                                   std::span<const urd::index<ygg::Column>> variable_order,

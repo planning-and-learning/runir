@@ -4,7 +4,8 @@
 #ifndef RUNIR_KR_RELATIONAL_SEMANTICS_GENERIC_JOIN_PLAN_DATA_HPP_
 #define RUNIR_KR_RELATIONAL_SEMANTICS_GENERIC_JOIN_PLAN_DATA_HPP_
 
-#include "runir/kr/relational/semantics/plan_data.hpp"
+#include "runir/kr/relational/declarations.hpp"
+#include "tyr/formalism/relational/plan_data.hpp"
 
 #include <cstddef>
 #include <span>

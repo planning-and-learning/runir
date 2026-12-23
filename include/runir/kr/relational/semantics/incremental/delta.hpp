@@ -6,7 +6,8 @@
 
 #include "runir/kr/features/categories.hpp"
 #include "runir/kr/features/semantics/incremental/delta.hpp"
-#include "runir/kr/relational/semantics/operations.hpp"
+#include "runir/kr/relational/declarations.hpp"
+#include "tyr/formalism/relational/operations.hpp"
 
 #include <cassert>
 #include <concepts>
