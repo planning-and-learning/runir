@@ -5,7 +5,7 @@ requires = [
     "pyyggdrasil>=0.18.0,<0.19",
     "pyurd>=0.9.1,<0.10",
     "pybrokkr>=0.5.0,<0.6",
-    "pytyr>=0.18.0,<0.19",
+    "pytyr>=0.19.0,<0.20",
     "pypddl>=1.19.0,<1.20",
     "pyvefr>=0.8.0,<0.9",
 ]
@@ -14,7 +14,7 @@ backend-path = ["python"]
 
 [project]
 name = "pyrunir"
-version = "0.17.0"
+version = "0.18.0"
 description = "Runir description logic feature library"
 readme = "README.md"
 license = "AGPL-3.0-only"
@@ -27,7 +27,7 @@ dependencies = [
     "pyyggdrasil>=0.18.0,<0.19",
     "pyurd>=0.9.1,<0.10",
     "pybrokkr>=0.5.0,<0.6",
-    "pytyr>=0.18.0,<0.19",
+    "pytyr>=0.19.0,<0.20",
     "pypddl>=1.19.0,<1.20",
     "pyvefr>=0.8.0,<0.9",
 ]
@@ -98,7 +98,7 @@ container-engine = "docker"
 # Because --no-isolation also skips scikit-build-core's dynamic build tools,
 # cmake/ninja must be installed here too (manylinux ships cmake but not ninja).
 build-frontend = { name = "build", args = ["--no-isolation"] }
-before-build = "n=0; until python -m pip install --no-cache-dir 'scikit-build-core>=1.0.3,<2' 'cmake>=3.21' 'ninja>=1.5' 'nanobind-backend>=1.0' 'pypddl>=1.19.0,<1.20' 'pyyggdrasil>=0.18.0,<0.19' 'pytyr>=0.18.0,<0.19' 'pybrokkr>=0.5.0,<0.6' 'pyvefr>=0.8.0,<0.9'; do n=$((n+1)); [ $n -ge 30 ] && exit 1; echo 'provider wheels not on the index yet; retrying in 60s'; sleep 60; done"
+before-build = "n=0; until python -m pip install --no-cache-dir 'scikit-build-core>=1.0.3,<2' 'cmake>=3.21' 'ninja>=1.5' 'nanobind-backend>=1.0' 'pypddl>=1.19.0,<1.20' 'pyyggdrasil>=0.18.0,<0.19' 'pytyr>=0.19.0,<0.20' 'pybrokkr>=0.5.0,<0.6' 'pyvefr>=0.8.0,<0.9'; do n=$((n+1)); [ $n -ge 30 ] && exit 1; echo 'provider wheels not on the index yet; retrying in 60s'; sleep 60; done"
 
 [tool.cibuildwheel.linux]
 repair-wheel-command = "python -m pyurd.repair --providers pypddl,pyyggdrasil,pytyr,pyurd_native,pyvefr --dest-dir {dest_dir} {wheel}"
