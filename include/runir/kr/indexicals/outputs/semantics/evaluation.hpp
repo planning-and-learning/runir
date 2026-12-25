@@ -76,7 +76,7 @@ void initialize(Unit<Category>& unit, Context<Kind>& language_context)
         [&](auto reference)
         {
             using Reference = typename decltype(reference)::value_type;
-            const auto column = static_cast<std::size_t>(ygg::uint_t(reference.identifier().value));
+            const auto column = static_cast<std::size_t>(reference.identifier().value);
             if constexpr (std::same_as<Reference, Register>)
             {
                 // Only a relation has registers (ReferenceTypesOf): checked on its own, so that the other units' bodies,

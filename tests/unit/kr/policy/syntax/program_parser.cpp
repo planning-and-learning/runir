@@ -539,7 +539,7 @@ TEST(RunirTests, PolicyModuleParserLowersSupportedTransitions)
             using View = std::decay_t<decltype(rule)>;
             using Expected = urd::index_view<kr::policy::Rule<kr::policy::LoadTag>, kr::policy::Repository>;
             if constexpr (std::same_as<View, Expected>)
-                return ygg::uint_t(rule.slot().identifier().value) == 0 && rule.conditions().size() == 1;
+                return rule.slot().identifier().value == 0 && rule.conditions().size() == 1;
             else
                 return false;
         },

@@ -206,7 +206,7 @@ void denote(urd::index_view<Concept<SemanticFamily, Tag>, C> constructor,
     }
     else if constexpr (std::same_as<Tag, NominalTag>)
     {
-        assert(ygg::uint_t(constructor.object().index().value) < num_objects);
+        assert(constructor.object().index().value < num_objects);
         insert(out, constructor.object().index());
     }
     else if constexpr (std::same_as<Tag, RoleFillersTag>)

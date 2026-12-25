@@ -224,7 +224,7 @@ auto bound_registers(RuleView<Tag> rule,
                      ExecutionStorage<Kind>& storage)
 {
     runir::kr::features::assign_row(registers, source);
-    const auto column = static_cast<std::size_t>(ygg::uint_t(rule.slot().identifier().value));
+    const auto column = static_cast<std::size_t>(rule.slot().identifier().value);
     registers.values[column] = ygg::encode_value(true);
     for (std::size_t i = 0; i < tuple.size(); ++i)
         registers.values[column + 1 + i] = tuple[i];
@@ -277,7 +277,7 @@ std::optional<urd::index<tyr::formalism::Object>> referenced_object(const auto& 
                 return urd::visit_view(registers,
                                        [&](const auto& row) -> std::optional<urd::index<tyr::formalism::Object>>
                                        {
-                                           const auto column = static_cast<std::size_t>(ygg::uint_t(written.identifier().value));
+                                           const auto column = static_cast<std::size_t>(written.identifier().value);
                                            if (!runir::kr::features::register_bound(row, column))
                                                return std::nullopt;
                                            return urd::index<tyr::formalism::Object>(static_cast<ygg::uint_t>(row.value(column + 1)));

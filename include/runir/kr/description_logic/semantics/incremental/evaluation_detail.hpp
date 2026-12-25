@@ -264,7 +264,7 @@ void evaluate_closure(Tag,
     const auto is_dirty = [&](ygg::uint_t vertex) { return dirty.contains(Object(vertex)); };
     for (const auto source : dirty)
     {
-        const auto vertex = static_cast<ygg::uint_t>(source.value);
+        const auto vertex = source.value;
         scratch.discovery[vertex] = scratch.lowlink[vertex] = 0;
         scratch.active.erase(vertex);
     }
@@ -282,16 +282,16 @@ void evaluate_closure(Tag,
     };
     for (const auto source : dirty)
     {
-        if (scratch.discovery[static_cast<ygg::uint_t>(source.value)])
+        if (scratch.discovery[source.value])
             continue;
-        discover(static_cast<ygg::uint_t>(source.value));
+        discover(source.value);
         while (!scratch.frames.empty())
         {
             auto& frame = scratch.frames.back();
             const auto vertex = frame.vertex;
             if (frame.next != frame.last)
             {
-                const auto target = static_cast<ygg::uint_t>(target_at(role, frame.next).value);
+                const auto target = target_at(role, frame.next).value;
                 ++frame.next;
                 if (is_dirty(target))
                 {
@@ -335,10 +335,9 @@ void evaluate_closure(Tag,
                                            return;
                                        reached.insert(target);
                                        // A strict singleton self-edge must not reuse its unfinished row.
-                                       if (static_cast<ygg::uint_t>(target.value) != member)
+                                       if (target.value != member)
                                        {
-                                           assert(!is_dirty(static_cast<ygg::uint_t>(target.value))
-                                                  || (scratch.discovery[target.value] && !scratch.active.contains(static_cast<ygg::uint_t>(target.value))));
+                                           assert(!is_dirty(target.value) || (scratch.discovery[target.value] && !scratch.active.contains(target.value)));
                                            for_each_successor(result, target, [&](Object next) { reached.insert(next); });
                                        }
                                    });

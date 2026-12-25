@@ -118,7 +118,7 @@ private:
 
     EquivalenceWorkerState<Kind>& get_worker(urd::index<tyr::planning::Worker> worker)
     {
-        const auto index = static_cast<size_t>(static_cast<ygg::uint_t>(worker.value));
+        const auto index = static_cast<size_t>(worker.value);
         assert(index < m_workers.size());
         return m_workers[index];
     }
