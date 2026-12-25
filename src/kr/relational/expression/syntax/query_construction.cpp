@@ -19,8 +19,8 @@ namespace runir::kr::relational::expression::detail
 {
 
 void require_generic_join_order(std::string_view name,
-                                const urd::Store<urd::sequence<urd::index<QueryColumn>>, urd::flat>& order,
-                                const urd::Store<urd::sequence<urd::index<QueryColumn>>>& input_columns,
+                                const urd::Sequence<urd::index<QueryColumn>, urd::flat>& order,
+                                const urd::Sequence<urd::index<QueryColumn>>& input_columns,
                                 const Repository& repository)
 {
     const auto column_name = [&](urd::index<QueryColumn> column) { return std::string(urd::resolve(column, repository).name()); };
@@ -37,9 +37,9 @@ void require_generic_join_order(std::string_view name,
             throw std::invalid_argument("q_generic_join: " + std::string(name) + " is missing column `" + column_name(column) + "`.");
 }
 
-const urd::Store<urd::sequence<urd::index<QueryColumn>>, urd::flat>& get_query_columns(urd::index<Query<>> index, const Repository& repository)
+const urd::Sequence<urd::index<QueryColumn>, urd::flat>& get_query_columns(urd::index<Query<>> index, const Repository& repository)
 {
-    return std::visit([&](auto concrete) -> const urd::Store<urd::sequence<urd::index<QueryColumn>>, urd::flat>& { return repository[concrete]->columns; },
+    return std::visit([&](auto concrete) -> const urd::Sequence<urd::index<QueryColumn>, urd::flat>& { return repository[concrete]->columns; },
                       repository[index]->variant);
 }
 

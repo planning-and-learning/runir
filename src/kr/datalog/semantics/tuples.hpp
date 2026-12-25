@@ -15,7 +15,7 @@
 namespace runir::kr::datalog::detail
 {
 /// Tuples of object ids, interned in a urd pool; a tuple is its handle, and iterating gives the handles.
-using Rows = urd::Store<urd::pool<urd::Store<urd::sequence<ygg::uint_t>, urd::frozen>>, urd::multi_indexed>;
+using Rows = urd::Pool<urd::Sequence<ygg::uint_t, urd::frozen>, urd::multi_indexed>;
 using RowHandle = Rows::handle_type;
 /// What is kept per tuple of a pool, addressed by its handle.
 template<typename T>

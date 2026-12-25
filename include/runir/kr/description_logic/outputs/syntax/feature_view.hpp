@@ -32,11 +32,7 @@ namespace urd
 template<runir::kr::features::FeatureTag Category, typename V>
 struct view_mixin<runir::kr::description_logic::outputs::ConcreteFeature<Category>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    auto expression() const noexcept { return self().template member<&urd::record_of<V>::expression>(); }
+    auto expression() const noexcept { return member<&record_of<V>::expression>(*this); }
 
     static constexpr auto functions() noexcept
     {

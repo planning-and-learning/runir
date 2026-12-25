@@ -112,10 +112,9 @@ struct Change
 
 /// A row's values, as it is held: a row view, or a builder's row child resolved.
 template<typename R>
-urd::Store<urd::sequence<ygg::Value>> values_of(const R& row)
+urd::Sequence<ygg::Value> values_of(const R& row)
 {
-    return ygg::with_values(row,
-                            [](const auto& values) { return urd::Store<urd::sequence<ygg::Value>>(std::ranges::begin(values), std::ranges::end(values)); });
+    return ygg::with_values(row, [](const auto& values) { return urd::Sequence<ygg::Value>(std::ranges::begin(values), std::ranges::end(values)); });
 }
 
 /// Where a relation's row holds its values (a scratch relation's rows are row builders, held in their slots; a stored
@@ -140,16 +139,16 @@ namespace runir::tests::qb
 {
 /// A schema whose columns all have type T (by default ygg::uint_t).
 template<ygg::ColumnValueType T = ygg::uint_t>
-urd::Store<urd::sequence<ygg::ColumnLayout>> columns_of(std::span<const urd::index<ygg::Column>> labels)
+urd::Sequence<ygg::ColumnLayout> columns_of(std::span<const urd::index<ygg::Column>> labels)
 {
-    urd::Store<urd::sequence<ygg::ColumnLayout>> columns;
+    urd::Sequence<ygg::ColumnLayout> columns;
     for (const auto label : labels)
         columns.push_back({ label, ygg::type_id<T> });
     return columns;
 }
 
 template<ygg::ColumnValueType T = ygg::uint_t>
-urd::Store<urd::sequence<ygg::ColumnLayout>> columns_of(std::initializer_list<urd::index<ygg::Column>> labels)
+urd::Sequence<ygg::ColumnLayout> columns_of(std::initializer_list<urd::index<ygg::Column>> labels)
 { return columns_of<T>(std::span<const urd::index<ygg::Column>>(labels)); }
 
 kr::relational::Repository repository();
@@ -245,7 +244,7 @@ kr::relational::QueryView<> generic_join(kr::relational::Repository& repository,
 namespace runir::tests::ops
 {
 /// uint_t columns labeled `labels`.
-urd::Store<urd::sequence<ygg::ColumnLayout>> cols(std::initializer_list<urd::index<ygg::Column>> labels);
+urd::Sequence<ygg::ColumnLayout> cols(std::initializer_list<urd::index<ygg::Column>> labels);
 
 /// Interns the columns and the relation of `relation` (its pool and rows set) in `repository`.
 std::pair<ygg::FreeRelationView, bool>
@@ -333,14 +332,14 @@ Relation distances(const S& sources, const E& edges, const T& targets, const urd
 /// Shared by the min-distance tests: relations borrowed as views, rows decoded to uint_t values, reference distances.
 namespace runir::tests::distances
 {
-urd::Store<urd::sequence<ygg::FreeRelationBuilderView>> borrow_all(const urd::Store<urd::sequence<Relation>>& relations);
+urd::Sequence<ygg::FreeRelationBuilderView> borrow_all(const urd::Sequence<Relation>& relations);
 
-urd::Store<urd::sequence<ygg::uint_t>> decode(std::span<const ygg::Value> row);
+urd::Sequence<ygg::uint_t> decode(std::span<const ygg::Value> row);
 
 /// A row's values, as it is held (a row view, or a builder's row child resolved), decoded.
 template<typename R>
     requires(!std::convertible_to<const R&, std::span<const ygg::Value>>)
-urd::Store<urd::sequence<ygg::uint_t>> decode(const R& row)
+urd::Sequence<ygg::uint_t> decode(const R& row)
 {
     const auto values = values_of(row);
     return decode(std::span<const ygg::Value>(values));
@@ -349,7 +348,7 @@ urd::Store<urd::sequence<ygg::uint_t>> decode(const R& row)
 /// Half the distance to the targets in a supergraph of every state: consistent in all of them.
 struct HalfDistance
 {
-    urd::Store<urd::map<urd::Store<urd::sequence<ygg::uint_t>>, ygg::uint_t>> distances;
+    urd::Map<urd::Sequence<ygg::uint_t>, ygg::uint_t> distances;
     std::span<const ygg::ColumnLayout> columns;
 
     [[nodiscard]] ygg::uint_t estimate(std::span<const ygg::Value> vertex) const
@@ -360,8 +359,7 @@ struct HalfDistance
 };
 
 /// Backward breadth-first distances to the targets over materialized edges.
-urd::Store<urd::map<urd::Store<urd::sequence<ygg::uint_t>>, ygg::uint_t>>
-distances_to(ygg::FreeRelationBuilderView edges, ygg::FreeRelationBuilderView targets, size_t k);
+urd::Map<urd::Sequence<ygg::uint_t>, ygg::uint_t> distances_to(ygg::FreeRelationBuilderView edges, ygg::FreeRelationBuilderView targets, size_t k);
 }  // namespace runir::tests::distances
 
 #endif

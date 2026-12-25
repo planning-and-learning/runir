@@ -24,14 +24,14 @@ namespace runir::kr::relational::bound
 {
 
 /// Variables of a query (UnionNormalForm::variables), by index. Sorted: equal sets are equal keys of a hashed map.
-using VariableSet = urd::Store<urd::set<uint32_t>, urd::dense, urd::sorted>;
+using VariableSet = urd::Set<uint32_t, urd::dense, urd::sorted>;
 
 /// Filters of a branch that become checkable at one point of a plan.
 struct ConjunctiveFilters
 {
-    urd::Store<urd::sequence<std::pair<uint32_t, uint32_t>>> equal;    ///< Variables that must hold equal values.
-    urd::Store<urd::sequence<std::pair<uint32_t, ygg::Value>>> value;  ///< Variable, the constant it must hold.
-    urd::Store<urd::sequence<size_t>> negations;                       ///< Indices into the plan's negation_plans.
+    urd::Sequence<std::pair<uint32_t, uint32_t>> equal;    ///< Variables that must hold equal values.
+    urd::Sequence<std::pair<uint32_t, ygg::Value>> value;  ///< Variable, the constant it must hold.
+    urd::Sequence<size_t> negations;                       ///< Indices into the plan's negation_plans.
 };
 
 /// One atom of a conjunctive plan: its input slot, the columns bound on arrival (its lookup key), the variables it
@@ -41,9 +41,9 @@ struct ConjunctiveStep
     static constexpr size_t unresolved = std::numeric_limits<size_t>::max();
 
     size_t slot = 0;
-    urd::Store<urd::sequence<std::pair<size_t, uint32_t>>> key;      ///< Column, variable bound on arrival, in column order.
-    urd::Store<urd::sequence<std::pair<size_t, uint32_t>>> assign;   ///< Column, variable bound here.
-    urd::Store<urd::sequence<std::pair<size_t, uint32_t>>> compare;  ///< Column, variable bound earlier in this row.
+    urd::Sequence<std::pair<size_t, uint32_t>> key;      ///< Column, variable bound on arrival, in column order.
+    urd::Sequence<std::pair<size_t, uint32_t>> assign;   ///< Column, variable bound here.
+    urd::Sequence<std::pair<size_t, uint32_t>> compare;  ///< Column, variable bound earlier in this row.
     ConjunctiveFilters filters;
     bool exists = false;        ///< No later step, filter or output reads its variables: one matching row suffices.
     size_t index = unresolved;  ///< The executor's lookup structure for (slot, key columns); set by the executor.
@@ -55,8 +55,8 @@ struct ConjunctiveStep
 struct ConjunctivePlan
 {
     ConjunctiveFilters filters;  ///< Checkable before the first step.
-    urd::Store<urd::sequence<ConjunctiveStep>> steps;
-    urd::Store<urd::sequence<urd::Store<urd::sequence<ConjunctivePlan>>>> negation_plans;  ///< Per negation, per branch.
+    urd::Sequence<ConjunctiveStep> steps;
+    urd::Sequence<urd::Sequence<ConjunctivePlan>> negation_plans;  ///< Per negation, per branch.
 };
 
 /// A greedy left-deep order for index nested-loop evaluation: next the atom with the smallest expected fanout, using
@@ -87,9 +87,9 @@ ConjunctivePlan plan_branch(const UnionNormalForm& query, const ConjunctiveBranc
     };
     auto plan = ConjunctivePlan {};
     // The filters attached so far, by their index in the branch.
-    auto attached_equal = urd::Store<urd::set<size_t>, urd::dense>();
-    auto attached_value = urd::Store<urd::set<size_t>, urd::dense>();
-    auto attached_negation = urd::Store<urd::set<size_t>, urd::dense>();
+    auto attached_equal = urd::Set<size_t, urd::dense>();
+    auto attached_value = urd::Set<size_t, urd::dense>();
+    auto attached_negation = urd::Set<size_t, urd::dense>();
     const auto attach = [&](ConjunctiveFilters& filters)
     {
         for (size_t i = 0; i < branch.equal.size(); ++i)
@@ -112,7 +112,7 @@ ConjunctivePlan plan_branch(const UnionNormalForm& query, const ConjunctiveBranc
             }
     };
     attach(plan.filters);
-    auto remaining = urd::Store<urd::sequence<size_t>>(branch.atoms.size());
+    auto remaining = urd::Sequence<size_t>(branch.atoms.size());
     for (size_t i = 0; i < remaining.size(); ++i)
         remaining[i] = i;
     while (!remaining.empty())
@@ -121,7 +121,7 @@ ConjunctivePlan plan_branch(const UnionNormalForm& query, const ConjunctiveBranc
         const auto& atom = branch.atoms[*best];
         auto& step = plan.steps.emplace_back();
         step.slot = atom.slot;
-        auto assigned = urd::Store<urd::sequence<uint32_t>>();
+        auto assigned = urd::Sequence<uint32_t>();
         for (size_t c = 0; c < atom.vars.size(); ++c)
         {
             const auto var = atom.vars[c];

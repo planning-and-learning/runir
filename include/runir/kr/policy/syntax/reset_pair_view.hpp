@@ -15,13 +15,9 @@ namespace urd
 template<typename V>
 struct view_mixin<runir::kr::policy::ResetPair, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto before() const noexcept { return member<&record_of<V>::before>(*this); }
 
-public:
-    auto before() const noexcept { return self().template member<&urd::record_of<V>::before>(); }
-
-    auto after() const noexcept { return self().template member<&urd::record_of<V>::after>(); }
+    auto after() const noexcept { return member<&record_of<V>::after>(*this); }
 };
 }  // namespace urd
 

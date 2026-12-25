@@ -21,9 +21,9 @@ namespace runir
 {
 
 using VertexIndex = ygg::uint_t;
-using VertexIndexList = urd::Store<urd::sequence<VertexIndex>>;
+using VertexIndexList = urd::Sequence<VertexIndex>;
 using EdgeIndex = ygg::uint_t;
-using EdgeIndexList = urd::Store<urd::sequence<EdgeIndex>>;
+using EdgeIndexList = urd::Sequence<EdgeIndex>;
 
 /// The label of a graph's vertices, and of its edges (std::monostate, a unit, for none).
 template<typename G>
@@ -51,7 +51,7 @@ void describe_fields(Archive& ar, std::type_identity<G> /*type*/)
     ar.field("edges",
              [](const G& value)
              {
-                 auto result = urd::Store<urd::sequence<std::pair<::runir::VertexIndex, ::runir::VertexIndex>>>();
+                 auto result = urd::Sequence<std::pair<::runir::VertexIndex, ::runir::VertexIndex>>();
                  for (const auto e : value.edges())
                      result.emplace_back(value.source(e), value.target(e));
                  return result;

@@ -16,7 +16,7 @@ namespace runir::kr::datalog
 {
 namespace
 {
-void add_variables(AtomView atom, urd::Store<urd::sequence<ygg::uint_t>>& variables)
+void add_variables(AtomView atom, urd::Sequence<ygg::uint_t>& variables)
 {
     for (const auto term : atom.terms())
         if (term.is_variable() && std::ranges::find(variables, term.value) == variables.end())
@@ -24,7 +24,7 @@ void add_variables(AtomView atom, urd::Store<urd::sequence<ygg::uint_t>>& variab
 }
 
 /// Binds the results of `arithmetic` in order; its operands must be bound and its results fresh.
-void bind_arithmetic(std::span<const Arithmetic> arithmetic, urd::Store<urd::sequence<ygg::uint_t>>& bound, const char* what)
+void bind_arithmetic(std::span<const Arithmetic> arithmetic, urd::Sequence<ygg::uint_t>& bound, const char* what)
 {
     for (const auto& operation : arithmetic)
     {
@@ -38,7 +38,7 @@ void bind_arithmetic(std::span<const Arithmetic> arithmetic, urd::Store<urd::seq
 }
 
 template<typename Atoms>
-void require_bound(const Atoms& atoms, std::span<const Comparison> comparisons, const urd::Store<urd::sequence<ygg::uint_t>>& bound, const char* what)
+void require_bound(const Atoms& atoms, std::span<const Comparison> comparisons, const urd::Sequence<ygg::uint_t>& bound, const char* what)
 {
     const auto check = [&](Term term)
     {
@@ -70,7 +70,7 @@ void prepare_for_insert(const Repository& repository, urd::data<Atom>& data)
 
 void prepare_for_insert(const Repository& repository, urd::data<Aggregate>& data)
 {
-    auto bound = urd::Store<urd::sequence<ygg::uint_t>>();
+    auto bound = urd::Sequence<ygg::uint_t>();
     for (const auto atom : urd::resolve(data.atoms, repository))
         add_variables(atom, bound);
     bind_arithmetic({ data.arithmetic.data(), data.arithmetic.size() }, bound, "an aggregate");
@@ -88,7 +88,7 @@ void prepare_for_insert(const Repository& repository, urd::data<Rule>& data)
     const auto head = repository.view(data.head);
     if (head.relation().input())
         throw std::invalid_argument("Datalog: a rule's head is an input relation.");
-    auto head_variables = urd::Store<urd::sequence<ygg::uint_t>>();
+    auto head_variables = urd::Sequence<ygg::uint_t>();
     const auto terms = head.terms();
     for (size_t i = 0; i < terms.size(); ++i)
     {
@@ -99,7 +99,7 @@ void prepare_for_insert(const Repository& repository, urd::data<Rule>& data)
             throw std::invalid_argument("Datalog: a rule's head must have distinct variables.");
         head_variables.push_back(terms[i].value);
     }
-    auto bound = urd::Store<urd::sequence<ygg::uint_t>>();
+    auto bound = urd::Sequence<ygg::uint_t>();
     for (const auto atom : urd::resolve(data.atoms, repository))
         add_variables(atom, bound);
     for (const auto aggregate : urd::resolve(data.aggregates, repository))

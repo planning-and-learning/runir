@@ -53,11 +53,11 @@ template<>
 struct Unit<runir::kr::features::RelationTag>
 {
     runir::kr::relational::expression::QueryView<> key;
-    std::optional<runir::kr::relational::incremental::detail::QueryValue> rows;                                ///< A leaf's.
-    std::optional<runir::kr::relational::incremental::QueryEvaluator> plan;                                    ///< Otherwise its plan, made on first use,
-    urd::Store<urd::sequence<runir::kr::relational::expression::QueryView<>>> leaves;                          ///< over these leaves' units.
-    urd::Store<urd::sequence<ygg::FreeRelationBuilderView>> results;                                           ///< The leaves' rows, as the plan reads them.
-    urd::Store<urd::sequence<std::pair<ygg::FreeRelationBuilderView, ygg::FreeRelationBuilderView>>> changes;  ///< Their changes.
+    std::optional<runir::kr::relational::incremental::detail::QueryValue> rows;                    ///< A leaf's.
+    std::optional<runir::kr::relational::incremental::QueryEvaluator> plan;                        ///< Otherwise its plan, made on first use,
+    urd::Sequence<runir::kr::relational::expression::QueryView<>> leaves;                          ///< over these leaves' units.
+    urd::Sequence<ygg::FreeRelationBuilderView> results;                                           ///< The leaves' rows, as the plan reads them.
+    urd::Sequence<std::pair<ygg::FreeRelationBuilderView, ygg::FreeRelationBuilderView>> changes;  ///< Their changes.
 
     explicit Unit(runir::kr::relational::expression::QueryView<> key_) : key(key_) {}
 

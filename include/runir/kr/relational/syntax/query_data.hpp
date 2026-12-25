@@ -58,7 +58,7 @@ struct data<runir::kr::relational::Query<runir::kr::relational::QueryInputTag>>
 {
     urd::key<runir::kr::relational::Query<runir::kr::relational::QueryInputTag>> index;
     size_t input_slot = 0;
-    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> columns;
+    urd::Sequence<ygg::ColumnLayout, urd::flat> columns;
 
     data() = default;
 
@@ -80,7 +80,7 @@ template<>
 struct data<runir::kr::relational::Query<runir::kr::relational::QueryEmptyTag>>
 {
     urd::key<runir::kr::relational::Query<runir::kr::relational::QueryEmptyTag>> index;
-    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> columns;
+    urd::Sequence<ygg::ColumnLayout, urd::flat> columns;
 
     data() = default;
 
@@ -172,7 +172,7 @@ struct data<runir::kr::relational::Query<runir::kr::relational::QueryProjectTag>
 {
     urd::key<runir::kr::relational::Query<runir::kr::relational::QueryProjectTag>> index;
     urd::index<runir::kr::relational::Query<>> operand;
-    urd::Store<urd::sequence<urd::index<ygg::Column>>, urd::flat> labels;
+    urd::Sequence<urd::index<ygg::Column>, urd::flat> labels;
     urd::data<runir::kr::relational::ProjectionPlan> plan;
 
     data() = default;
@@ -203,8 +203,8 @@ struct data<runir::kr::relational::Query<runir::kr::relational::QueryRenameTag>>
 {
     urd::key<runir::kr::relational::Query<runir::kr::relational::QueryRenameTag>> index;
     urd::index<runir::kr::relational::Query<>> operand;
-    urd::Store<urd::sequence<urd::index<ygg::Column>>, urd::flat> labels;
-    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> columns;
+    urd::Sequence<urd::index<ygg::Column>, urd::flat> labels;
+    urd::Sequence<ygg::ColumnLayout, urd::flat> columns;
 
     data() = default;
 
@@ -317,9 +317,9 @@ template<>
 struct data<runir::kr::relational::Query<runir::kr::relational::QueryGenericJoinTag>>
 {
     urd::key<runir::kr::relational::Query<runir::kr::relational::QueryGenericJoinTag>> index;
-    urd::Store<urd::sequence<urd::index<runir::kr::relational::Query<>>>, urd::flat> inputs;
-    urd::Store<urd::sequence<urd::index<ygg::Column>>, urd::flat> variable_order;
-    urd::Store<urd::sequence<urd::index<ygg::Column>>, urd::flat> output_order;
+    urd::Sequence<urd::index<runir::kr::relational::Query<>>, urd::flat> inputs;
+    urd::Sequence<urd::index<ygg::Column>, urd::flat> variable_order;
+    urd::Sequence<urd::index<ygg::Column>, urd::flat> output_order;
     urd::data<runir::kr::relational::GenericJoinPlan> plan;
 
     data() = default;

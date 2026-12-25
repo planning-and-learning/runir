@@ -9,9 +9,9 @@
 
 namespace runir::kr::relational
 {
-urd::Store<urd::sequence<size_t>> input_slots(std::span<const QueryView<>> roots)
+urd::Sequence<size_t> input_slots(std::span<const QueryView<>> roots)
 {
-    auto slots = urd::Store<urd::sequence<size_t>>();
+    auto slots = urd::Sequence<size_t>();
     for (const auto query : reachable(roots))
         if (is<QueryInputTag>(query))
             slots.push_back(as<QueryInputTag>(query).input_slot());
@@ -30,7 +30,7 @@ QueryPlan compile_plan(std::span<const QueryView<>> roots)
         return QueryPlan {};
     auto repository = std::make_shared<Repository>();
     Builder builder;
-    urd::Store<urd::sequence<urd::index<Query<>>>> outputs;
+    urd::Sequence<urd::index<Query<>>> outputs;
     for (const auto root : roots)
         outputs.push_back(urd::copy(root, *repository, builder));
     return QueryPlan(std::move(repository), std::move(outputs));

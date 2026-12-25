@@ -33,13 +33,13 @@ static_assert(sizeof(ColumnIndex) == sizeof(ygg::uint_t));
 static_assert(std::is_trivially_copyable_v<ColumnIndex>);
 
 static_assert(std::same_as<decltype(std::declval<const Relation&>().columns()), std::span<const ygg::ColumnLayout>>);
-static_assert(std::same_as<decltype(urd::data<kr::relational::ProjectionPlan>::output_columns), urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat>>);
-static_assert(std::same_as<decltype(urd::data<kr::relational::JoinPlan>::output_columns), urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat>>);
+static_assert(std::same_as<decltype(urd::data<kr::relational::ProjectionPlan>::output_columns), urd::Sequence<ygg::ColumnLayout, urd::flat>>);
+static_assert(std::same_as<decltype(urd::data<kr::relational::JoinPlan>::output_columns), urd::Sequence<ygg::ColumnLayout, urd::flat>>);
 
 namespace
 {
 
-using Layouts = urd::Store<urd::sequence<ygg::ColumnLayout>>;
+using Layouts = urd::Sequence<ygg::ColumnLayout>;
 
 /// Columns of type T labeled `labels`.
 template<ygg::ColumnValueType T = ygg::uint_t>
@@ -76,7 +76,7 @@ auto cells(Args... values)
 template<typename T>
 auto packed(std::span<const T> values)
 {
-    urd::Store<urd::sequence<ygg::Value>> result(values.size());
+    urd::Sequence<ygg::Value> result(values.size());
     for (size_t i = 0; i < values.size(); ++i)
         result[i] = ygg::encode_value(values[i]);
     return result;
@@ -87,10 +87,10 @@ void expect_relation(const Relation& relation,
                      std::initializer_list<ColumnIndex> columns,
                      std::initializer_list<std::initializer_list<std::type_identity_t<T>>> rows)
 {
-    urd::Store<urd::sequence<ColumnIndex>> labels;
+    urd::Sequence<ColumnIndex> labels;
     for (const auto column : relation.columns())
         labels.push_back(column.label);
-    EXPECT_EQ(labels, urd::Store<urd::sequence<ColumnIndex>>(columns));
+    EXPECT_EQ(labels, urd::Sequence<ColumnIndex>(columns));
     ASSERT_EQ(relation.size(), rows.size());
     for (const auto row : rows)
         EXPECT_TRUE(relation.contains(packed(std::span<const T>(row.begin(), row.size()))));

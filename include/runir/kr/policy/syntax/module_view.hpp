@@ -36,44 +36,40 @@ namespace urd
 template<typename V>
 struct view_mixin<runir::kr::policy::Module, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    [[nodiscard]] auto symbol() const noexcept { return member<&record_of<V>::symbol>(*this); }
 
-public:
-    [[nodiscard]] auto symbol() const noexcept { return self().template member<&urd::record_of<V>::symbol>(); }
+    [[nodiscard]] auto relation_arguments() const noexcept { return member<&record_of<V>::relation_arguments>(*this); }
 
-    [[nodiscard]] auto relation_arguments() const noexcept { return self().template member<&urd::record_of<V>::relation_arguments>(); }
+    [[nodiscard]] auto boolean_arguments() const noexcept { return member<&record_of<V>::boolean_arguments>(*this); }
 
-    [[nodiscard]] auto boolean_arguments() const noexcept { return self().template member<&urd::record_of<V>::boolean_arguments>(); }
+    [[nodiscard]] auto numerical_arguments() const noexcept { return member<&record_of<V>::numerical_arguments>(*this); }
 
-    [[nodiscard]] auto numerical_arguments() const noexcept { return self().template member<&urd::record_of<V>::numerical_arguments>(); }
+    [[nodiscard]] auto registers() const noexcept { return member<&record_of<V>::registers>(*this); }
 
-    [[nodiscard]] auto registers() const noexcept { return self().template member<&urd::record_of<V>::registers>(); }
+    [[nodiscard]] auto relation_features() const noexcept { return member<&record_of<V>::relation_features>(*this); }
 
-    [[nodiscard]] auto relation_features() const noexcept { return self().template member<&urd::record_of<V>::relation_features>(); }
+    [[nodiscard]] auto boolean_features() const noexcept { return member<&record_of<V>::boolean_features>(*this); }
 
-    [[nodiscard]] auto boolean_features() const noexcept { return self().template member<&urd::record_of<V>::boolean_features>(); }
+    [[nodiscard]] auto numerical_features() const noexcept { return member<&record_of<V>::numerical_features>(*this); }
 
-    [[nodiscard]] auto numerical_features() const noexcept { return self().template member<&urd::record_of<V>::numerical_features>(); }
+    [[nodiscard]] auto entry_memory_state() const noexcept { return member<&record_of<V>::entry_memory_state>(*this); }
 
-    [[nodiscard]] auto entry_memory_state() const noexcept { return self().template member<&urd::record_of<V>::entry_memory_state>(); }
+    [[nodiscard]] auto memory_states() const noexcept { return member<&record_of<V>::memory_states>(*this); }
 
-    [[nodiscard]] auto memory_states() const noexcept { return self().template member<&urd::record_of<V>::memory_states>(); }
-
-    [[nodiscard]] auto memory_transitions() const noexcept { return self().template member<&urd::record_of<V>::memory_transitions>(); }
+    [[nodiscard]] auto memory_transitions() const noexcept { return member<&record_of<V>::memory_transitions>(*this); }
 
     /// The rules of its :datalog section as written; empty without one.
-    [[nodiscard]] std::string_view datalog() const noexcept { return std::string_view(self().template member<&urd::record_of<V>::datalog>()); }
+    [[nodiscard]] std::string_view datalog() const noexcept { return std::string_view(member<&record_of<V>::datalog>(*this)); }
 
     /// Whether it has a :reset-spo section: then its relation features of arity 1 have histories.
-    [[nodiscard]] bool indexical() const noexcept { return self().template member<&urd::record_of<V>::indexical>(); }
+    [[nodiscard]] bool indexical() const noexcept { return member<&record_of<V>::indexical>(*this); }
 
     /// Its :reset-spo section's pairs: a change of `after` clears `before`'s history.
-    [[nodiscard]] auto reset_pairs() const noexcept { return self().template member<&urd::record_of<V>::reset_pairs>(); }
+    [[nodiscard]] auto reset_pairs() const noexcept { return member<&record_of<V>::reset_pairs>(*this); }
 
     // user: one getter templated on the tag over the fields it chooses (next to the record), besides the plain getters.
     template<runir::kr::features::FeatureTag Category>
-    [[nodiscard]] auto arguments() const noexcept
+    [[nodiscard]] auto arguments(Category /*kind*/) const noexcept
     {
         if constexpr (std::same_as<Category, runir::kr::features::RelationTag>)
             return relation_arguments();
@@ -85,7 +81,7 @@ public:
 
     // user: one getter templated on the tag over the fields it chooses (next to the record), besides the plain getters.
     template<typename FeatureTag>
-    [[nodiscard]] auto features() const noexcept
+    [[nodiscard]] auto features(FeatureTag /*kind*/) const noexcept
     {
         if constexpr (std::same_as<FeatureTag, runir::kr::features::RelationTag>)
             return relation_features();

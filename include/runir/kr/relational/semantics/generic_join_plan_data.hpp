@@ -23,24 +23,24 @@ template<>
 struct urd::data<runir::kr::relational::GenericJoinPlan>
 {
     /// The columns of each input.
-    urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat>>, urd::flat> input_columns;
-    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> output_columns;
-    urd::Store<urd::sequence<urd::index<ygg::Column>>, urd::flat> variable_order;
+    urd::Sequence<urd::Sequence<ygg::ColumnLayout, urd::flat>, urd::flat> input_columns;
+    urd::Sequence<ygg::ColumnLayout, urd::flat> output_columns;
+    urd::Sequence<urd::index<ygg::Column>, urd::flat> variable_order;
     /// Of each input, the positions of its columns in variable order.
-    urd::Store<urd::sequence<urd::Store<urd::sequence<runir::kr::relational::ColumnSlice>, urd::flat>>, urd::flat> input_keys;
+    urd::Sequence<urd::Sequence<runir::kr::relational::ColumnSlice, urd::flat>, urd::flat> input_keys;
     /// Of each variable (by its depth), the inputs that have its column.
-    urd::Store<urd::sequence<urd::Store<urd::sequence<size_t>, urd::flat>>, urd::flat> variable_inputs;
+    urd::Sequence<urd::Sequence<size_t, urd::flat>, urd::flat> variable_inputs;
     /// Of each variable (by its depth), its column's position in the output.
-    urd::Store<urd::sequence<runir::kr::relational::ColumnSlice>, urd::flat> output_positions;
+    urd::Sequence<runir::kr::relational::ColumnSlice, urd::flat> output_positions;
 
     data() = default;
 
-    data(urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat>>, urd::flat> input_columns_,
-         urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> output_columns_,
-         urd::Store<urd::sequence<urd::index<ygg::Column>>, urd::flat> variable_order_,
-         urd::Store<urd::sequence<urd::Store<urd::sequence<runir::kr::relational::ColumnSlice>, urd::flat>>, urd::flat> input_keys_,
-         urd::Store<urd::sequence<urd::Store<urd::sequence<size_t>, urd::flat>>, urd::flat> variable_inputs_,
-         urd::Store<urd::sequence<runir::kr::relational::ColumnSlice>, urd::flat> output_positions_) :
+    data(urd::Sequence<urd::Sequence<ygg::ColumnLayout, urd::flat>, urd::flat> input_columns_,
+         urd::Sequence<ygg::ColumnLayout, urd::flat> output_columns_,
+         urd::Sequence<urd::index<ygg::Column>, urd::flat> variable_order_,
+         urd::Sequence<urd::Sequence<runir::kr::relational::ColumnSlice, urd::flat>, urd::flat> input_keys_,
+         urd::Sequence<urd::Sequence<size_t, urd::flat>, urd::flat> variable_inputs_,
+         urd::Sequence<runir::kr::relational::ColumnSlice, urd::flat> output_positions_) :
         input_columns(std::move(input_columns_)),
         output_columns(std::move(output_columns_)),
         variable_order(std::move(variable_order_)),

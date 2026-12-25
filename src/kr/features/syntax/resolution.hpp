@@ -24,13 +24,13 @@ auto resolve_predicate(tyr::formalism::DomainView domain,
                        const ygg::diagnostics::DiagnosticContext& diagnostics,
                        Make make)
 {
-    for (auto predicate : domain.template predicates<tyr::formalism::StaticTag>())
+    for (auto predicate : domain.predicates(tyr::formalism::StaticTag {}))
         if (predicate.name() == name.text)
             return make(tyr::formalism::StaticTag {}, predicate);
-    for (auto predicate : domain.template predicates<tyr::formalism::FluentTag>())
+    for (auto predicate : domain.predicates(tyr::formalism::FluentTag {}))
         if (predicate.name() == name.text)
             return make(tyr::formalism::FluentTag {}, predicate);
-    for (auto predicate : domain.template predicates<tyr::formalism::DerivedTag>())
+    for (auto predicate : domain.predicates(tyr::formalism::DerivedTag {}))
         if (predicate.name() == name.text)
             return make(tyr::formalism::DerivedTag {}, predicate);
     diagnostics.throw_at(name, UndefinedSymbolError("predicate", name.text));
@@ -49,9 +49,9 @@ require_object(tyr::formalism::DomainView domain, const runir::kr::features::ast
 /// The constants of these names, appended to a builder's list of object children.
 template<typename Identifier>
 void append_objects(tyr::formalism::DomainView domain,
-                    const urd::Store<urd::sequence<Identifier>>& names,
+                    const urd::Sequence<Identifier>& names,
                     const ygg::diagnostics::DiagnosticContext& diagnostics,
-                    urd::Store<urd::sequence<urd::child<tyr::formalism::Object, tyr::formalism::Repository>>>& result)
+                    urd::Sequence<urd::child<tyr::formalism::Object, tyr::formalism::Repository>>& result)
 {
     result.reserve(result.size() + names.size());
     for (const auto& name : names)

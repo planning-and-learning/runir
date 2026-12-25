@@ -87,7 +87,7 @@ struct data<runir::kr::policy::Rule<Kind>>
     urd::index<runir::kr::indexicals::Register> slot;
     runir::kr::policy::EffectList effects;
 
-    urd::Store<urd::sequence<urd::index<runir::kr::policy::OrderTerm>>, urd::flat> order;
+    urd::Sequence<urd::index<runir::kr::policy::OrderTerm>, urd::flat> order;
 
     data() = default;
 
@@ -98,7 +98,7 @@ struct data<runir::kr::policy::Rule<Kind>>
          urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>> feature_,
          urd::index<runir::kr::indexicals::Register> slot_,
          runir::kr::policy::EffectList effects_,
-         urd::Store<urd::sequence<urd::index<runir::kr::policy::OrderTerm>>, urd::flat> order_) :
+         urd::Sequence<urd::index<runir::kr::policy::OrderTerm>, urd::flat> order_) :
         index(),
         source(source_),
         target(target_),
@@ -204,7 +204,7 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::DoTag>>
     runir::kr::policy::ConditionList conditions;
     runir::kr::policy::EffectList effects;
     urd::flat_string action_name;
-    urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>>, urd::flat> arguments;
+    urd::Sequence<urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>, urd::flat> arguments;
 
     data() = default;
 
@@ -213,7 +213,7 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::DoTag>>
          runir::kr::policy::ConditionList conditions_,
          runir::kr::policy::EffectList effects_,
          urd::flat_string action_name_,
-         urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>>, urd::flat> arguments_) :
+         urd::Sequence<urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>, urd::flat> arguments_) :
         index(),
         source(source_),
         target(target_),
@@ -296,7 +296,7 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::CallTag>>
     runir::kr::policy::ConditionList conditions;
     runir::kr::policy::EffectList effects;
     urd::index<runir::kr::policy::ModuleSymbol> callee;
-    urd::Store<urd::sequence<runir::kr::policy::CallArgument>, urd::flat> arguments;
+    urd::Sequence<runir::kr::policy::CallArgument, urd::flat> arguments;
 
     data() = default;
 
@@ -305,7 +305,7 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::CallTag>>
          runir::kr::policy::ConditionList conditions_,
          runir::kr::policy::EffectList effects_,
          urd::index<runir::kr::policy::ModuleSymbol> callee_,
-         urd::Store<urd::sequence<runir::kr::policy::CallArgument>, urd::flat> arguments_) :
+         urd::Sequence<runir::kr::policy::CallArgument, urd::flat> arguments_) :
         index(),
         source(source_),
         target(target_),
@@ -370,9 +370,9 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::CruleTag>>
     runir::kr::policy::ConditionList conditions;
     runir::kr::policy::EffectList effects;
     urd::flat_string action_name;
-    urd::Store<urd::sequence<urd::flat_string>, urd::flat> argument_names;
-    urd::Store<urd::sequence<urd::index<runir::kr::policy::XCondition>>, urd::flat> xconditions;
-    urd::Store<urd::sequence<urd::index<runir::kr::policy::XEffect>>, urd::flat> xeffects;
+    urd::Sequence<urd::flat_string, urd::flat> argument_names;
+    urd::Sequence<urd::index<runir::kr::policy::XCondition>, urd::flat> xconditions;
+    urd::Sequence<urd::index<runir::kr::policy::XEffect>, urd::flat> xeffects;
 
     data() = default;
 
@@ -381,9 +381,9 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::CruleTag>>
          runir::kr::policy::ConditionList conditions_,
          runir::kr::policy::EffectList effects_,
          urd::flat_string action_name_,
-         urd::Store<urd::sequence<urd::flat_string>, urd::flat> argument_names_,
-         urd::Store<urd::sequence<urd::index<runir::kr::policy::XCondition>>, urd::flat> xconditions_,
-         urd::Store<urd::sequence<urd::index<runir::kr::policy::XEffect>>, urd::flat> xeffects_) :
+         urd::Sequence<urd::flat_string, urd::flat> argument_names_,
+         urd::Sequence<urd::index<runir::kr::policy::XCondition>, urd::flat> xconditions_,
+         urd::Sequence<urd::index<runir::kr::policy::XEffect>, urd::flat> xeffects_) :
         index(),
         source(source_),
         target(target_),

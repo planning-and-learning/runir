@@ -24,7 +24,7 @@ namespace runir::kr::datalog::detail
 namespace
 {
 /// The goal key of a row: its `columns`, or (0) without any.
-std::span<const ygg::uint_t> goal_key_of(std::span<const ygg::uint_t> row, std::span<const size_t> columns, urd::Store<urd::sequence<ygg::uint_t>>& out)
+std::span<const ygg::uint_t> goal_key_of(std::span<const ygg::uint_t> row, std::span<const size_t> columns, urd::Sequence<ygg::uint_t>& out)
 {
     out.clear();
     for (const auto c : columns)
@@ -44,13 +44,13 @@ bool reads_static_input(const CompiledProgram& program, const Literal& literal)
 
 /// The variables of the terms.
 template<typename Terms>
-bool all_bound(const Terms& terms, const urd::Store<urd::set<ygg::uint_t>, urd::sorted>& bound)
+bool all_bound(const Terms& terms, const urd::Set<ygg::uint_t, urd::sorted>& bound)
 {
     return std::ranges::all_of(terms, [&](Term t) { return !t.is_variable() || bound.contains(t.value); });
 }
 
 /// A search vertex as a key of R, copied into `key`.
-void from_vertex(std::span<const ygg::uint_t> vertex, urd::Store<urd::sequence<ygg::uint_t>>& key) { key.assign(vertex.begin(), vertex.end()); }
+void from_vertex(std::span<const ygg::uint_t> vertex, urd::Sequence<ygg::uint_t>& key) { key.assign(vertex.begin(), vertex.end()); }
 
 /// The head weight is the read row's weight plus 1, by one addition that nothing else reads.
 bool adds_one(const CompiledRule& rule, const Literal& source)
@@ -73,9 +73,9 @@ bool adds_one(const CompiledRule& rule, const Literal& source)
     return adds && uses == 3;
 }
 
-urd::Store<urd::sequence<Term>> project(std::span<const Term> terms, std::span<const size_t> columns)
+urd::Sequence<Term> project(std::span<const Term> terms, std::span<const size_t> columns)
 {
-    auto projected = urd::Store<urd::sequence<Term>>();
+    auto projected = urd::Sequence<Term>();
     for (const auto c : columns)
         projected.push_back(terms[c]);
     return projected;
@@ -86,8 +86,8 @@ void run_bound(const CompiledProgram& program,
                Executor& executor,
                std::span<const BoundRule> rules,
                std::span<const ygg::uint_t> row,
-               urd::Store<urd::sequence<Version>>& reads,
-               urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::uint_t>>>>& derived)
+               urd::Sequence<Version>& reads,
+               urd::Sequence<urd::Sequence<ygg::uint_t>>& derived)
 {
     derived.clear();
     for (const auto& bound : rules)
@@ -114,7 +114,7 @@ std::optional<GoalSearch> GoalSearch::make(CompiledProgram& program, const Strat
     for (const auto r : stratum.rules)
     {
         const auto& rule = program.rules[r];
-        auto sources = urd::Store<urd::sequence<size_t>>();
+        auto sources = urd::Sequence<size_t>();
         for (size_t j = 0; j < rule.literals.size(); ++j)
             if (rule.literals[j].kind == Literal::Kind::POSITIVE && rule.literals[j].table == table)
                 sources.push_back(j);
@@ -130,13 +130,13 @@ std::optional<GoalSearch> GoalSearch::make(CompiledProgram& program, const Strat
     if (result.rules.empty())
         return std::nullopt;
     // A column that a goal leaves unbound (any value is a target) is no target column.
-    auto keys = urd::Store<urd::sequence<urd::Store<urd::sequence<Term>>>>();
+    auto keys = urd::Sequence<urd::Sequence<Term>>();
     for (size_t c = 0; c < key_arity; ++c)
         result.target_columns.push_back(c);
     for (const auto g : goals)
     {
         const auto& rule = program.rules[g];
-        auto bound = urd::Store<urd::set<ygg::uint_t>, urd::sorted>();
+        auto bound = urd::Set<ygg::uint_t, urd::sorted>();
         for (const auto& literal : rule.literals)
         {
             if (literal.kind == Literal::Kind::POSITIVE && literal.table == table)
@@ -147,7 +147,7 @@ std::optional<GoalSearch> GoalSearch::make(CompiledProgram& program, const Strat
                         bound.insert(t.value);
         }
         erase_if(result.target_columns, [&](size_t c) { return keys.back()[c].is_variable() && !bound.contains(keys.back()[c].value); });
-        auto columns = urd::Store<urd::sequence<size_t>>();
+        auto columns = urd::Sequence<size_t>();
         for (size_t i = 0; i + 1 < rule.head_terms.size(); ++i)
             columns.push_back(static_cast<size_t>(std::ranges::find(keys.back(), rule.head_terms[i]) - keys.back().begin()));
         result.goal_columns.push_back(std::move(columns));
@@ -172,10 +172,9 @@ std::optional<GoalSearch> GoalSearch::make(CompiledProgram& program, const Strat
     return result;
 }
 
-std::optional<urd::Store<urd::sequence<BoundRule>>>
-GoalSearch::reverse(CompiledProgram& program, std::span<const size_t> columns, bool abstract, StateEdges* state) const
+std::optional<urd::Sequence<BoundRule>> GoalSearch::reverse(CompiledProgram& program, std::span<const size_t> columns, bool abstract, StateEdges* state) const
 {
-    auto edges = urd::Store<urd::sequence<BoundRule>>();
+    auto edges = urd::Sequence<BoundRule>();
     for (const auto& [r, j] : rules)
     {
         const auto& rule = program.rules[r];
@@ -202,7 +201,7 @@ GoalSearch::reverse(CompiledProgram& program, std::span<const size_t> columns, b
         edge.head_terms = project(source.terms, columns);
         edge.head_terms.push_back(zero(rule.head_terms.back()));
         // Atoms bind their variables, arithmetic its result once its operands are bound; the other literals are filters.
-        auto bound = urd::Store<urd::set<ygg::uint_t>, urd::sorted>();
+        auto bound = urd::Set<ygg::uint_t, urd::sorted>();
         const auto bind = [&](const auto& terms)
         {
             for (const auto t : terms)
@@ -251,7 +250,7 @@ GoalSearch::reverse(CompiledProgram& program, std::span<const size_t> columns, b
     return edges;
 }
 
-void GoalSearch::read_targets(const CompiledProgram& program, Executor& executor, urd::Store<urd::sequence<Version>>& reads, Rows& keys) const
+void GoalSearch::read_targets(const CompiledProgram& program, Executor& executor, urd::Sequence<Version>& reads, Rows& keys) const
 {
     for (const auto& rule : targets)
     {
@@ -265,7 +264,7 @@ std::unique_ptr<GoalHeuristic> GoalHeuristic::make(CompiledProgram& program, con
     auto result = std::unique_ptr<GoalHeuristic>(new GoalHeuristic(search));
     for (const auto column : search.target_columns)
     {
-        const auto columns = urd::Store<urd::sequence<size_t>> { column };
+        const auto columns = urd::Sequence<size_t> { column };
         auto state = GoalSearch::StateEdges {};
         auto edges = search.reverse(program, columns, true, proofs ? &state : nullptr);
         if (!edges || edges->empty())
@@ -330,11 +329,11 @@ void GoalHeuristic::read_targets(CompiledProgram& program, Executor& executor, b
                         m_key.push_back(m_target_keys.at(target)[static_cast<size_t>(std::ranges::find(target_columns, c) - target_columns.begin())]);
                     targets.insert(m_key);
                 }
-                auto rows = urd::Store<urd::sequence<std::span<const ygg::uint_t>>>();
+                auto rows = urd::Sequence<std::span<const ygg::uint_t>>();
                 for (const auto handle : targets)
                     rows.push_back(targets.at(handle));
                 std::ranges::sort(rows, [](auto lhs, auto rhs) { return std::ranges::lexicographical_compare(lhs, rhs); });
-                auto flat = urd::Store<urd::sequence<ygg::uint_t>>();
+                auto flat = urd::Sequence<ygg::uint_t>();
                 for (const auto row : rows)
                     flat.insert(flat.end(), row.begin(), row.end());
                 if (projection.wanted[index] != flat)
@@ -350,7 +349,7 @@ void GoalHeuristic::read_targets(CompiledProgram& program, Executor& executor, b
     if (!m_read || state_changed)
     {
         // The current state of the state tables, by an id per distinct state (sizes first, so that it is unambiguous).
-        auto state = urd::Store<urd::sequence<ygg::uint_t>>();
+        auto state = urd::Sequence<ygg::uint_t>();
         for (const auto t : m_state_tables)
         {
             state.push_back(static_cast<ygg::uint_t>(program.tables[t]->size(Version::CURRENT)));
@@ -376,7 +375,7 @@ void GoalHeuristic::read_targets(CompiledProgram& program, Executor& executor, b
         projection.current.resize(m_goal_keys.size(), nullptr);
         for (const auto index : m_goal_keys)
         {
-            auto key = urd::Store<urd::sequence<ygg::uint_t>>();
+            auto key = urd::Sequence<ygg::uint_t>();
             if (!domain.wanted[index].empty())
             {
                 key = domain.wanted[index];
@@ -452,7 +451,7 @@ uint64_t GoalHeuristic::generation(std::span<const ygg::uint_t> goal_key) const
 PerRow<ygg::uint_t> GoalHeuristic::backward(const CompiledProgram& program, Executor& executor, Projection& projection, const Rows& targets)
 {
     auto best = PerRow<ygg::uint_t>();
-    auto queue = urd::Store<urd::sequence<std::pair<ygg::uint_t, RowHandle>>>();
+    auto queue = urd::Sequence<std::pair<ygg::uint_t, RowHandle>>();
     const auto relax = [&](std::span<const ygg::uint_t> key, ygg::uint_t weight)
     {
         const auto handle = projection.keys.insert(key).first;
@@ -467,7 +466,7 @@ PerRow<ygg::uint_t> GoalHeuristic::backward(const CompiledProgram& program, Exec
     };
     for (const auto handle : targets)
         relax(targets.at(handle), 0);
-    auto row = urd::Store<urd::sequence<ygg::uint_t>>();
+    auto row = urd::Sequence<ygg::uint_t>();
     while (!queue.empty())
     {
         std::ranges::pop_heap(queue, std::greater {});
@@ -498,7 +497,7 @@ size_t GoalHeuristic::memory_usage() const noexcept
     return result;
 }
 
-GoalFrontier::GoalFrontier(const GoalSearch& search, urd::Store<urd::sequence<size_t>> goal_columns, urd::Store<urd::sequence<BoundRule>> edges) :
+GoalFrontier::GoalFrontier(const GoalSearch& search, urd::Sequence<size_t> goal_columns, urd::Sequence<BoundRule> edges) :
     m_search(search),
     m_goal_columns(std::move(goal_columns)),
     m_edges(std::move(edges))
@@ -557,7 +556,7 @@ void GoalFrontier::advance(const CompiledProgram& program, Executor& executor, s
     }
     // The rows of R from which the next row is derivable in one step, in the current state.
     const auto next = m_rows.at(side.rows[side.next]);
-    auto row = urd::Store<urd::sequence<ygg::uint_t>>(next.begin(), next.end());
+    auto row = urd::Sequence<ygg::uint_t>(next.begin(), next.end());
     ++side.next;
     run_bound(program, executor, m_edges, row, m_reads, m_derived);
     for (const auto& derived : m_derived)
@@ -594,17 +593,17 @@ struct UnitSearch::Key
     relational::incremental::BasicEdgeList<ygg::uint_t> added;
     relational::incremental::BasicTreeRepair<ygg::uint_t> repair;
     relational::BasicAStarStorage<ygg::uint_t> storage;
-    urd::Store<urd::sequence<relational::BasicVertexSet<ygg::uint_t>::handle_type>> ids;
+    urd::Sequence<relational::BasicVertexSet<ygg::uint_t>::handle_type> ids;
 
     /// Per delta rule with partial edges, the stored keys by the rule's columns, up to `indexed` of them.
     struct Index
     {
         Rows parts;
-        PerRow<urd::Store<urd::sequence<relational::BasicVertexSet<ygg::uint_t>::handle_type>>> ids;
+        PerRow<urd::Sequence<relational::BasicVertexSet<ygg::uint_t>::handle_type>> ids;
         size_t indexed = 0;
     };
 
-    urd::Store<urd::sequence<std::optional<Index>>> indexes;
+    urd::Sequence<std::optional<Index>> indexes;
     uint64_t generation = 0;
     bool reset = true;
     bool restart = false;
@@ -629,10 +628,10 @@ struct UnitSearch::Oracle
     Executor* executor = nullptr;
     UnitSearch* search = nullptr;
     /// Per call depth, the neighbors found (as vertices) and the vertex's row.
-    urd::Store<urd::sequence<std::pair<urd::Store<urd::sequence<ygg::uint_t>>, urd::Store<urd::sequence<ygg::uint_t>>>>> buffers;
+    urd::Sequence<std::pair<urd::Sequence<ygg::uint_t>, urd::Sequence<ygg::uint_t>>> buffers;
     size_t depth = 0;
-    urd::Store<urd::sequence<Version>> reads;
-    urd::Store<urd::sequence<ygg::uint_t>> edge;
+    urd::Sequence<Version> reads;
+    urd::Sequence<ygg::uint_t> edge;
 
     template<typename F>
     void neighbors(std::span<const ygg::uint_t> vertex, bool forward, const F& on_vertex)
@@ -696,7 +695,7 @@ struct Estimate
     const CompiledProgram* program;
     Executor* executor;
     GoalHeuristic* heuristic;
-    urd::Store<urd::sequence<ygg::uint_t>>* key;
+    urd::Sequence<ygg::uint_t>* key;
 
     [[nodiscard]] ygg::uint_t estimate(std::span<const ygg::uint_t> vertex) const
     {
@@ -720,7 +719,7 @@ struct Estimate
 /// Vertices as a VertexRange.
 struct Vertices
 {
-    const urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::uint_t>>>>* rows;
+    const urd::Sequence<urd::Sequence<ygg::uint_t>>* rows;
 
     [[nodiscard]] size_t size() const noexcept { return rows->size(); }
 
@@ -728,10 +727,7 @@ struct Vertices
 };
 }  // namespace
 
-UnitSearch::UnitSearch(const GoalSearch& search,
-                       urd::Store<urd::sequence<BoundRule>> forward,
-                       urd::Store<urd::sequence<BoundRule>> edges,
-                       urd::Store<urd::sequence<BoundRule>> reversed) :
+UnitSearch::UnitSearch(const GoalSearch& search, urd::Sequence<BoundRule> forward, urd::Sequence<BoundRule> edges, urd::Sequence<BoundRule> reversed) :
     m_search(search),
     m_goal_columns(search.goal_columns.front()),
     m_forward(std::move(forward)),
@@ -757,7 +753,7 @@ std::unique_ptr<UnitSearch> UnitSearch::make(CompiledProgram& program, const Str
     auto reversed = search.reverse(program, search.target_columns, false);
     if (!reversed)
         return nullptr;
-    auto forward = urd::Store<urd::sequence<BoundRule>>(), edges = urd::Store<urd::sequence<BoundRule>>();
+    auto forward = urd::Sequence<BoundRule>(), edges = urd::Sequence<BoundRule>();
     for (const auto& [r, j] : search.rules)
     {
         auto edge = program.rules[r];
@@ -784,7 +780,7 @@ std::unique_ptr<UnitSearch> UnitSearch::make(CompiledProgram& program, const Str
             auto delta = Delta { rule, i - (i > j ? 1 : 0), changed.kind == Literal::Kind::NEGATED ? Version::REMOVED : Version::ADDED, {} };
             delta.rule.literals.erase(delta.rule.literals.begin() + static_cast<std::ptrdiff_t>(j));
             delta.rule.literals[delta.literal].kind = changed.kind == Literal::Kind::AGGREGATE ? Literal::Kind::AGGREGATE : Literal::Kind::POSITIVE;
-            auto bound = urd::Store<urd::set<ygg::uint_t>, urd::sorted>();
+            auto bound = urd::Set<ygg::uint_t, urd::sorted>();
             for (bool grew = true; grew;)
             {
                 const auto before = bound.size();
@@ -898,7 +894,7 @@ void UnitSearch::changed(CompiledProgram& program, Executor& executor)
                 key.added.add(from, to);
         };
         const auto width = delta.columns.size();
-        auto from = urd::Store<urd::sequence<ygg::uint_t>>(arity), to = urd::Store<urd::sequence<ygg::uint_t>>(arity);
+        auto from = urd::Sequence<ygg::uint_t>(arity), to = urd::Sequence<ygg::uint_t>(arity);
         if (width == arity)
         {
             for (const auto& edge : m_derived)
@@ -919,7 +915,7 @@ void UnitSearch::changed(CompiledProgram& program, Executor& executor)
         if (m_derived.empty())
             continue;
         const auto position = static_cast<size_t>(&delta - &m_deltas.front());
-        auto part = urd::Store<urd::sequence<ygg::uint_t>>(width);
+        auto part = urd::Sequence<ygg::uint_t>(width);
         for (auto& key : m_keys)
         {
             if (key->reset)
@@ -970,12 +966,12 @@ void UnitSearch::changed(CompiledProgram& program, Executor& executor)
 
 void UnitSearch::run(CompiledProgram& program,
                      Executor& executor,
-                     std::span<const urd::Store<urd::sequence<ygg::uint_t>>> sources,
+                     std::span<const urd::Sequence<ygg::uint_t>> sources,
                      GoalHeuristic* heuristic,
                      bool targets_changed)
 {
     const auto arity = m_search.target_columns.size();
-    const auto vertex = [](std::span<const ygg::uint_t> key) { return urd::Store<urd::sequence<ygg::uint_t>>(key.begin(), key.end()); };
+    const auto vertex = [](std::span<const ygg::uint_t> key) { return urd::Sequence<ygg::uint_t>(key.begin(), key.end()); };
     // Per goal key, its targets (read anew only if they can have changed) and sources as vertices.
     const auto reread = targets_changed || !m_read;
     if (reread)
@@ -1005,13 +1001,13 @@ void UnitSearch::run(CompiledProgram& program,
         m_read = true;
     }
     const auto& key_targets = m_key_targets;
-    auto key_sources = PerRow<urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::uint_t>>>>>();
+    auto key_sources = PerRow<urd::Sequence<urd::Sequence<ygg::uint_t>>>();
     key_sources.resize(m_keys.size());
     for (const auto& source : sources)
         if (const auto index = m_goal_keys.find(goal_key(std::span<const ygg::uint_t>(source).first(arity))); !index.is_none() && !key_targets[index].empty())
             key_sources[index].push_back(vertex(std::span<const ygg::uint_t>(source).first(arity)));
     auto oracle = Oracle { &program, &executor, this, {}, 0, {}, {} };
-    auto estimate_key = urd::Store<urd::sequence<ygg::uint_t>>();
+    auto estimate_key = urd::Sequence<ygg::uint_t>();
     const auto estimate = Estimate { &program, &executor, heuristic, &estimate_key };
     auto& table = *program.tables[m_search.table];
     for (const auto index : m_goal_keys)
@@ -1057,7 +1053,7 @@ void UnitSearch::run(CompiledProgram& program,
         const auto distance = search.run(Vertices { &key_sources[index] });
         if (distance == relational::infinity)
             continue;
-        auto reached = urd::Store<urd::sequence<ygg::uint_t>>();
+        auto reached = urd::Sequence<ygg::uint_t>();
         search.path(
             [&](std::span<const ygg::uint_t> on_path)
             {

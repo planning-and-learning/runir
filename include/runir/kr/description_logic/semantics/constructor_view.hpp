@@ -28,13 +28,9 @@ namespace urd
 template<runir::kr::description_logic::CategoryTag Category, typename V>
 struct view_mixin<runir::kr::description_logic::Constructor<Category>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto variant() const noexcept { return member<&record_of<V>::variant>(*this); }
 
-public:
-    auto variant() const noexcept { return self().template member<&urd::record_of<V>::variant>(); }
-
-    [[nodiscard]] bool is_static() const noexcept { return self().template member<&urd::record_of<V>::is_static>(); }
+    [[nodiscard]] bool is_static() const noexcept { return member<&record_of<V>::is_static>(*this); }
 
     static constexpr auto functions() noexcept
     {

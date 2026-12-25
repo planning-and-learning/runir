@@ -49,7 +49,7 @@ class QueryEvaluator
 {
 public:
     /// `static_slots` marks inputs that never change after the first bind().
-    QueryEvaluator(ygg::FreeScratchRelations& scratch, QueryView<> query, const urd::Store<urd::set<size_t>, urd::dense>& static_slots = {}) :
+    QueryEvaluator(ygg::FreeScratchRelations& scratch, QueryView<> query, const urd::Set<size_t, urd::dense>& static_slots = {}) :
         m_query(union_normal_form(query)),
         m_columns(columns_of(query).begin(), columns_of(query).end()),
         m_static(static_slots)
@@ -151,7 +151,7 @@ public:
 
     /// Evaluation with the output columns at `positions` bound, in that order; returns its handle. The plans are
     /// compiled at the first evaluation, when the inputs' sizes are known.
-    size_t prepare(urd::Store<urd::sequence<size_t>> positions)
+    size_t prepare(urd::Sequence<size_t> positions)
     {
         for (size_t binding = 0; binding < m_bindings.size(); ++binding)
             if (m_bindings[binding].positions == positions)
@@ -180,7 +180,7 @@ public:
     [[nodiscard]] const UnionNormalForm& query() const noexcept { return m_query; }
 
     /// One plan per branch, with the variables marked in `bound` bound on arrival, for the current inputs' sizes.
-    urd::Store<urd::sequence<ConjunctivePlan>> plans(const VariableSet& bound);
+    urd::Sequence<ConjunctivePlan> plans(const VariableSet& bound);
 
     /// Binds the atom's variables to an input row, by its values; false if the row repeats a variable with different
     /// values.
@@ -209,17 +209,17 @@ public:
 private:
     struct Binding
     {
-        urd::Store<urd::sequence<size_t>> positions;
-        urd::Store<urd::sequence<ConjunctivePlan>> plans;
+        urd::Sequence<size_t> positions;
+        urd::Sequence<ConjunctivePlan> plans;
     };
 
     /// The rows of an input slot keyed by some of its columns; with no key columns, a scan.
     struct KeyIndex
     {
         size_t slot = 0;
-        urd::Store<urd::sequence<size_t>> positions;
-        urd::Store<urd::sequence<ColumnSlice>> keys;                                                       ///< The key columns in the slot's rows.
-        urd::Store<urd::map<ygg::hash_t, ygg::FreeScratchRelation::Slot>, urd::multi, urd::retains> rows;  ///< Row slots by key hash, once built.
+        urd::Sequence<size_t> positions;
+        urd::Sequence<ColumnSlice> keys;                                                       ///< The key columns in the slot's rows.
+        urd::Map<ygg::hash_t, ygg::FreeScratchRelation::Slot, urd::multi, urd::retains> rows;  ///< Row slots by key hash, once built.
         bool built = false;
     };
 
@@ -227,19 +227,19 @@ private:
     struct Lookup
     {
         size_t index = 0;
-        urd::Store<urd::sequence<ColumnSlice>> probe;
+        urd::Sequence<ColumnSlice> probe;
     };
 
     UnionNormalForm m_query;
-    urd::Store<urd::sequence<ygg::ColumnLayout>> m_columns;
-    urd::Store<urd::sequence<ygg::Value>> m_frame;                              ///< The variables' values while a branch runs, by variable.
-    urd::Store<urd::set<size_t>, urd::dense> m_static;                          ///< The input slots that never change after the first bind().
-    urd::Store<urd::sequence<urd::handle<ygg::FreeScratchRelation>>> m_inputs;  ///< The input snapshots.
-    urd::Store<urd::set<size_t>, urd::dense> m_bound;                           ///< The input slots bound so far.
-    urd::Store<urd::sequence<KeyIndex>, urd::stable_refs> m_indexes;
-    urd::Store<urd::sequence<Lookup>, urd::stable_refs> m_lookups;  ///< By ConjunctiveStep::index.
-    urd::Store<urd::sequence<Binding>> m_bindings;
-    urd::Store<urd::sequence<ygg::Value>> m_row;
+    urd::Sequence<ygg::ColumnLayout> m_columns;
+    urd::Sequence<ygg::Value> m_frame;                              ///< The variables' values while a branch runs, by variable.
+    urd::Set<size_t, urd::dense> m_static;                          ///< The input slots that never change after the first bind().
+    urd::Sequence<urd::handle<ygg::FreeScratchRelation>> m_inputs;  ///< The input snapshots.
+    urd::Set<size_t, urd::dense> m_bound;                           ///< The input slots bound so far.
+    urd::Sequence<KeyIndex, urd::stable_refs> m_indexes;
+    urd::Sequence<Lookup, urd::stable_refs> m_lookups;  ///< By ConjunctiveStep::index.
+    urd::Sequence<Binding> m_bindings;
+    urd::Sequence<ygg::Value> m_row;
     uint64_t m_version = 0;
 
     std::span<const ygg::Value> output_row()

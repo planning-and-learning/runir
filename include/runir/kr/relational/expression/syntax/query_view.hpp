@@ -32,80 +32,72 @@ namespace urd
 template<typename V>
 struct view_mixin<runir::kr::relational::expression::QueryColumn, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    const auto& name() const noexcept { return self().template member<&urd::record_of<V>::name>(); }
+    const auto& name() const noexcept { return member<&record_of<V>::name>(*this); }
 };
 
 template<typename Tag, typename V>
 struct view_mixin<runir::kr::relational::expression::Query<Tag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
     auto variant() const noexcept
         requires std::same_as<Tag, void>
-    { return self().template member<&urd::record_of<V>::variant>(); }
+    { return member<&record_of<V>::variant>(*this); }
 
     [[nodiscard]] bool is_static() const noexcept
         requires std::same_as<Tag, void>
-    { return self().template member<&urd::record_of<V>::is_static>(); }
+    { return member<&record_of<V>::is_static>(*this); }
 
     auto operand() const noexcept
         requires(std::same_as<Tag, runir::kr::relational::expression::QueryProjectTag> || std::same_as<Tag, runir::kr::relational::expression::QueryRenameTag>
                  || std::same_as<Tag, runir::kr::relational::expression::QuerySelectEqualTag>
                  || std::same_as<Tag, runir::kr::relational::expression::QuerySelectValueTag>)
-    { return self().template member<&urd::record_of<V>::operand>(); }
+    { return member<&record_of<V>::operand>(*this); }
 
     /// The input a leaf reads.
     auto input() const noexcept
         requires runir::kr::relational::expression::QueryInputTag<Tag>
-    { return self().template member<&urd::record_of<V>::input>(); }
+    { return member<&record_of<V>::input>(*this); }
 
     auto left_operand() const noexcept
         requires(std::same_as<Tag, runir::kr::relational::expression::QueryJoinTag> || std::same_as<Tag, runir::kr::relational::expression::QueryUnionTag>
                  || std::same_as<Tag, runir::kr::relational::expression::QueryDifferenceTag>)
-    { return self().template member<&urd::record_of<V>::left_operand>(); }
+    { return member<&record_of<V>::left_operand>(*this); }
 
     auto right_operand() const noexcept
         requires(std::same_as<Tag, runir::kr::relational::expression::QueryJoinTag> || std::same_as<Tag, runir::kr::relational::expression::QueryUnionTag>
                  || std::same_as<Tag, runir::kr::relational::expression::QueryDifferenceTag>)
-    { return self().template member<&urd::record_of<V>::right_operand>(); }
+    { return member<&record_of<V>::right_operand>(*this); }
 
     auto left_column() const noexcept
         requires std::same_as<Tag, runir::kr::relational::expression::QuerySelectEqualTag>
-    { return self().template member<&urd::record_of<V>::left_column>(); }
+    { return member<&record_of<V>::left_column>(*this); }
 
     auto right_column() const noexcept
         requires std::same_as<Tag, runir::kr::relational::expression::QuerySelectEqualTag>
-    { return self().template member<&urd::record_of<V>::right_column>(); }
+    { return member<&record_of<V>::right_column>(*this); }
 
     auto column() const noexcept
         requires std::same_as<Tag, runir::kr::relational::expression::QuerySelectValueTag>
-    { return self().template member<&urd::record_of<V>::column>(); }
+    { return member<&record_of<V>::column>(*this); }
 
     auto object() const noexcept
         requires std::same_as<Tag, runir::kr::relational::expression::QuerySelectValueTag>
-    { return self().template member<&urd::record_of<V>::object>(); }
+    { return member<&record_of<V>::object>(*this); }
 
     auto args() const noexcept
         requires std::same_as<Tag, runir::kr::relational::expression::QueryGenericJoinTag>
-    { return self().template member<&urd::record_of<V>::args>(); }
+    { return member<&record_of<V>::args>(*this); }
 
     auto variable_order() const noexcept
         requires std::same_as<Tag, runir::kr::relational::expression::QueryGenericJoinTag>
-    { return self().template member<&urd::record_of<V>::variable_order>(); }
+    { return member<&record_of<V>::variable_order>(*this); }
 
     auto output_order() const noexcept
         requires std::same_as<Tag, runir::kr::relational::expression::QueryGenericJoinTag>
-    { return self().template member<&urd::record_of<V>::output_order>(); }
+    { return member<&record_of<V>::output_order>(*this); }
 
     auto columns() const noexcept
         requires(!std::same_as<Tag, void>)
-    { return self().template member<&urd::record_of<V>::columns>(); }
+    { return member<&record_of<V>::columns>(*this); }
 
     /// Its plan, derived when it was interned.
     const auto& plan() const noexcept
@@ -115,15 +107,15 @@ public:
                  || std::same_as<Tag, runir::kr::relational::expression::QuerySelectEqualTag>
                  || std::same_as<Tag, runir::kr::relational::expression::QuerySelectValueTag>
                  || std::same_as<Tag, runir::kr::relational::expression::QueryGenericJoinTag>)
-    { return self().template member<&urd::record_of<V>::plan>(); }
+    { return member<&record_of<V>::plan>(*this); }
 
     [[nodiscard]] std::span<const ygg::ColumnLayout> schema() const noexcept
         requires(!std::same_as<Tag, void>)
     {
-        if constexpr (requires { self().template member<&urd::record_of<V>::plan>().output_columns; })
-            return self().template member<&urd::record_of<V>::plan>().output_columns;
+        if constexpr (requires { member<&record_of<V>::plan>(*this).output_columns; })
+            return member<&record_of<V>::plan>(*this).output_columns;
         else
-            return { self().template member<&urd::record_of<V>::schema>().data(), self().template member<&urd::record_of<V>::schema>().size() };
+            return { member<&record_of<V>::schema>(*this).data(), member<&record_of<V>::schema>(*this).size() };
     }
 
     static constexpr auto functions() noexcept

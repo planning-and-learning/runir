@@ -49,12 +49,12 @@ class DistanceRepairWorkspace
 {
     using Entry = std::pair<ygg::uint_t, VertexSet::handle_type>;  // Distance, then vertex (or predecessor in a local heap).
     // The least entry leaves first; push gives a handle that update and erase take.
-    using Heap = urd::Store<urd::queue<Entry>, urd::by_priority, urd::handles>;
+    using Heap = urd::Queue<Entry, urd::by_priority, urd::handles>;
 
     Heap m_global;
     urd::Store<urd::sequence<Heap, VertexSet::handle_type>> m_local;
-    urd::Store<urd::map<VertexSet::handle_type, Heap::handle_type>, urd::dense, urd::constant_clear> m_vertices;  ///< A scheduled vertex's handle in m_global.
-    urd::Store<urd::map<std::pair<VertexSet::handle_type, VertexSet::handle_type>, Heap::handle_type>> m_edges;
+    urd::Map<VertexSet::handle_type, Heap::handle_type, urd::dense, urd::constant_clear> m_vertices;  ///< A scheduled vertex's handle in m_global.
+    urd::Map<std::pair<VertexSet::handle_type, VertexSet::handle_type>, Heap::handle_type> m_edges;
 
     static void update(Heap& heap, Heap::handle_type handle, Entry entry)
     {

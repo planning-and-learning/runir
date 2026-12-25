@@ -37,7 +37,7 @@ template<typename... Categories>
 class InputValuesOf<boost::mp11::mp_list<Categories...>>
 {
     template<FeatureTag Category>
-    using Values = urd::Store<urd::map<InputIdentifier<Category>, Read<Category>>, urd::dense>;
+    using Values = urd::Map<InputIdentifier<Category>, Read<Category>, urd::dense>;
 
     std::tuple<Values<Categories>...> m_values;
 

@@ -31,12 +31,8 @@ namespace urd
 template<runir::kr::measures::outputs::OutputCategory Category, typename V>
 struct view_mixin<runir::kr::measures::outputs::ConcreteFeature<Category>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
     /// The measure it is (in the measures repository).
-    auto expression() const noexcept { return self().template member<&urd::record_of<V>::expression>(); }
+    auto expression() const noexcept { return member<&record_of<V>::expression>(*this); }
 
     static constexpr auto functions() noexcept
     {

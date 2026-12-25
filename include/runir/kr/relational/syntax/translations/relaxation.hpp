@@ -26,8 +26,8 @@ namespace runir::kr::relational
 /// Relaxations of queries over inputs of which only some are known.
 struct Relaxation
 {
-    urd::Store<urd::sequence<std::optional<QueryView<>>>> queries;  ///< Per root; nullopt if nothing is constrained.
-    urd::Store<urd::sequence<size_t>> slots;                        ///< The original input slot of each relaxed input, shared by all roots.
+    urd::Sequence<std::optional<QueryView<>>> queries;  ///< Per root; nullopt if nothing is constrained.
+    urd::Sequence<size_t> slots;                        ///< The original input slot of each relaxed input, shared by all roots.
 };
 
 namespace detail
@@ -46,7 +46,7 @@ constexpr Polarity flip(Polarity polarity) noexcept { return polarity == Polarit
 template<std::predicate<size_t> Known>
 class Relaxer
 {
-    using Labels = urd::Store<urd::sequence<urd::index<ygg::Column>>>;
+    using Labels = urd::Sequence<urd::index<ygg::Column>>;
 
 public:
     Relaxer(Repository& repository, Builder& builder, Known known) : m_build(repository, builder), m_known(std::move(known)) {}
@@ -62,7 +62,7 @@ public:
         return result;
     }
 
-    urd::Store<urd::sequence<size_t>> slots() && { return std::move(m_slots); }
+    urd::Sequence<size_t> slots() && { return std::move(m_slots); }
 
     static Labels labels(QueryView<> query)
     {
@@ -75,7 +75,7 @@ public:
 private:
     OperatorBuilder m_build;
     Known m_known;
-    urd::Store<urd::sequence<size_t>> m_slots;  ///< The original slot of each relaxed input.
+    urd::Sequence<size_t> m_slots;  ///< The original slot of each relaxed input.
 
     static bool contains(const Labels& labels, urd::index<ygg::Column> label) { return std::ranges::find(labels, label) != labels.end(); }
 
@@ -157,7 +157,7 @@ private:
             return m_build.empty(concrete.columns());
         else if constexpr (std::same_as<Tag, QueryJoinTag> || std::same_as<Tag, QueryGenericJoinTag>)
         {
-            auto conjuncts = urd::Store<urd::sequence<QueryView<>>>();
+            auto conjuncts = urd::Sequence<QueryView<>>();
             if constexpr (std::same_as<Tag, QueryJoinTag>)
                 conjuncts = { concrete.left_operand(), concrete.right_operand() };
             else
@@ -323,7 +323,7 @@ template<std::predicate<size_t> Known>
 Relaxation relax(std::span<const QueryView<>> roots, Known&& known, Repository& repository, Builder& builder)
 {
     auto relaxer = detail::Relaxer<std::remove_cvref_t<Known>>(repository, builder, std::forward<Known>(known));
-    auto queries = urd::Store<urd::sequence<std::optional<QueryView<>>>>();
+    auto queries = urd::Sequence<std::optional<QueryView<>>>();
     for (const auto root : roots)
         queries.push_back(relaxer.relax(root, relaxer.labels(root), detail::Polarity::over));
     return Relaxation { std::move(queries), std::move(relaxer).slots() };

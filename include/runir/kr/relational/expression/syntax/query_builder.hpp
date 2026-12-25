@@ -52,8 +52,8 @@ struct builder<runir::kr::relational::expression::Query<Tag>, C>
 {
     urd::key<runir::kr::relational::expression::Query<Tag>> index;
     urd::child<runir::kr::relational::expression::Input<Tag>, C> input;
-    urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> columns;
-    urd::Store<urd::sequence<ygg::ColumnLayout>> schema;
+    urd::Sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>> columns;
+    urd::Sequence<ygg::ColumnLayout> schema;
 
     using fields = urd::Fields<urd::field<"input", &builder::input>, urd::field<"columns", &builder::columns>, urd::field<"schema", &builder::schema>>;
 
@@ -67,7 +67,7 @@ struct builder<runir::kr::relational::expression::Query<runir::kr::relational::e
     urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryJoinTag>> index;
     urd::child<runir::kr::relational::expression::Query<>, C> left_operand;
     urd::child<runir::kr::relational::expression::Query<>, C> right_operand;
-    urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> columns;
+    urd::Sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>> columns;
     urd::data<runir::kr::relational::JoinPlan> plan;
 
     using fields = urd::Fields<urd::field<"left_operand", &builder::left_operand>,
@@ -86,7 +86,7 @@ struct builder<runir::kr::relational::expression::Query<Tag>, C>
     urd::key<runir::kr::relational::expression::Query<Tag>> index;
     urd::child<runir::kr::relational::expression::Query<>, C> left_operand;
     urd::child<runir::kr::relational::expression::Query<>, C> right_operand;
-    urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> columns;
+    urd::Sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>> columns;
     urd::data<runir::kr::relational::SetPlan> plan;
 
     using fields = urd::Fields<urd::field<"left_operand", &builder::left_operand>,
@@ -103,7 +103,7 @@ struct builder<runir::kr::relational::expression::Query<runir::kr::relational::e
 {
     urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryProjectTag>> index;
     urd::child<runir::kr::relational::expression::Query<>, C> operand;
-    urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> columns;
+    urd::Sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>> columns;
     urd::data<runir::kr::relational::ProjectionPlan> plan;
 
     using fields = urd::Fields<urd::field<"operand", &builder::operand>, urd::field<"columns", &builder::columns>, urd::field<"plan", &builder::plan>>;
@@ -117,8 +117,8 @@ struct builder<runir::kr::relational::expression::Query<runir::kr::relational::e
 {
     urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryRenameTag>> index;
     urd::child<runir::kr::relational::expression::Query<>, C> operand;
-    urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> columns;
-    urd::Store<urd::sequence<ygg::ColumnLayout>> schema;
+    urd::Sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>> columns;
+    urd::Sequence<ygg::ColumnLayout> schema;
 
     using fields = urd::Fields<urd::field<"operand", &builder::operand>, urd::field<"columns", &builder::columns>, urd::field<"schema", &builder::schema>>;
 
@@ -133,7 +133,7 @@ struct builder<runir::kr::relational::expression::Query<runir::kr::relational::e
     urd::child<runir::kr::relational::expression::Query<>, C> operand;
     urd::child<runir::kr::relational::expression::QueryColumn, C> left_column;
     urd::child<runir::kr::relational::expression::QueryColumn, C> right_column;
-    urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> columns;
+    urd::Sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>> columns;
     urd::data<runir::kr::relational::SelectEqualPlan> plan;
 
     using fields = urd::Fields<urd::field<"operand", &builder::operand>,
@@ -153,7 +153,7 @@ struct builder<runir::kr::relational::expression::Query<runir::kr::relational::e
     urd::child<runir::kr::relational::expression::Query<>, C> operand;
     urd::child<runir::kr::relational::expression::QueryColumn, C> column;
     urd::child<tyr::formalism::Object, ::tyr::formalism::Repository> object;
-    urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> columns;
+    urd::Sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>> columns;
     urd::data<runir::kr::relational::SelectValuePlan> plan;
 
     using fields = urd::Fields<urd::field<"operand", &builder::operand>,
@@ -170,10 +170,10 @@ template<typename C>
 struct builder<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryGenericJoinTag>, C>
 {
     urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryGenericJoinTag>> index;
-    urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::Query<>, C>>> args;
-    urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> variable_order;
-    urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> output_order;
-    urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> columns;
+    urd::Sequence<urd::child<runir::kr::relational::expression::Query<>, C>> args;
+    urd::Sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>> variable_order;
+    urd::Sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>> output_order;
+    urd::Sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>> columns;
     urd::data<runir::kr::relational::GenericJoinPlan> plan;
 
     using fields = urd::Fields<urd::field<"args", &builder::args>,
@@ -190,8 +190,8 @@ template<typename C>
 struct builder<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryEmptyTag>, C>
 {
     urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryEmptyTag>> index;
-    urd::Store<urd::sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>>> columns;
-    urd::Store<urd::sequence<ygg::ColumnLayout>> schema;
+    urd::Sequence<urd::child<runir::kr::relational::expression::QueryColumn, C>> columns;
+    urd::Sequence<ygg::ColumnLayout> schema;
 
     using fields = urd::Fields<urd::field<"columns", &builder::columns>, urd::field<"schema", &builder::schema>>;
 

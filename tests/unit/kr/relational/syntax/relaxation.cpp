@@ -31,9 +31,9 @@ namespace qb = runir::tests::qb;
 const Column x(0), y(1), z(2);
 
 /// Evaluates a query over the given inputs.
-Relation evaluate(View query, const urd::Store<urd::sequence<const Relation*>>& inputs)
+Relation evaluate(View query, const urd::Sequence<const Relation*>& inputs)
 {
-    auto bindings = urd::Store<urd::sequence<ygg::FreeRelationBuilderView>>();
+    auto bindings = urd::Sequence<ygg::FreeRelationBuilderView>();
     for (const auto* input : inputs)
         bindings.push_back(borrow(*input));
     auto evaluator = runir::kr::relational::QueryEvaluator(scratch(), runir::kr::relational::compile_plan({ query }));
@@ -65,11 +65,11 @@ void expect_superset(View query, const runir::kr::relational::Relaxation& relaxa
     if (!relaxed_query)
         return;
     const auto full = evaluate(query, { &inputs[0], &inputs[1], &inputs[2], &inputs[3] });
-    auto known = urd::Store<urd::sequence<const Relation*>>();
+    auto known = urd::Sequence<const Relation*>();
     for (const auto slot : relaxation.slots)
         known.push_back(&inputs[slot]);
     const auto relaxed = evaluate(*relaxed_query, known);
-    auto labels = urd::Store<urd::sequence<Column>>();
+    auto labels = urd::Sequence<Column>();
     const auto schema = columns_of(query);
     for (const auto& column : columns_of(*relaxed_query))
     {
@@ -97,7 +97,7 @@ TEST(RelationalRelaxation, RandomExpressionsAreOverApproximatedAndExactWhenKnown
     auto random = std::mt19937(4711);
     const auto labels_of = [](View query)
     {
-        auto result = urd::Store<urd::sequence<Column>>();
+        auto result = urd::Sequence<Column>();
         for (const auto& column : columns_of(query))
             result.push_back(column.label);
         return result;
@@ -192,7 +192,7 @@ TEST(RelationalRelaxation, RandomExpressionsAreOverApproximatedAndExactWhenKnown
         ASSERT_TRUE(all_known->relaxation.queries[0].has_value());
         EXPECT_TRUE(
             std::ranges::equal(columns_of(all_known->relaxation.queries[0].value()) | std::views::transform(&ygg::ColumnLayout::label), labels_of(root)));
-        auto all = urd::Store<urd::sequence<const Relation*>>();
+        auto all = urd::Sequence<const Relation*>();
         for (const auto slot : all_known->relaxation.slots)
             all.push_back(&inputs[slot]);
         const auto expected = evaluate(root, { &inputs[0], &inputs[1], &inputs[2], &inputs[3] });
@@ -215,8 +215,8 @@ TEST(RelationalRelaxation, UnknownInputsDropConstraints)
     const auto joined = relax(qb::join(queries, known_edges, unknown), both_known);
     ASSERT_TRUE(joined->relaxation.queries[0].has_value());
     EXPECT_TRUE(std::ranges::equal(columns_of(joined->relaxation.queries[0].value()) | std::views::transform(&ygg::ColumnLayout::label),
-                                   (urd::Store<urd::sequence<Column>> { x, y })));
-    EXPECT_EQ(joined->relaxation.slots, (urd::Store<urd::sequence<size_t>> { 0 }));
+                                   (urd::Sequence<Column> { x, y })));
+    EXPECT_EQ(joined->relaxation.slots, (urd::Sequence<size_t> { 0 }));
 
     // A union with an unknown side constrains nothing.
     const auto renamed = qb::rename(queries, unknown, { x, y });
@@ -225,8 +225,8 @@ TEST(RelationalRelaxation, UnknownInputsDropConstraints)
     // A semijoin with an unknown left operand still constrains the shared label y by its known right operand: ⊤ ⋉ B̂ = B̂ on y.
     const auto semi = relax(qb::semijoin(queries, unknown, known_edges), both_known);
     ASSERT_TRUE(semi->relaxation.queries[0].has_value());
-    EXPECT_TRUE(std::ranges::equal(columns_of(semi->relaxation.queries[0].value()) | std::views::transform(&ygg::ColumnLayout::label),
-                                   (urd::Store<urd::sequence<Column>> { y })));
+    EXPECT_TRUE(
+        std::ranges::equal(columns_of(semi->relaxation.queries[0].value()) | std::views::transform(&ygg::ColumnLayout::label), (urd::Sequence<Column> { y })));
 
     // A known antijoin right operand stays: the result is exact.
     const auto anti = relax(qb::antijoin(queries, known_edges, blocked), both_known);
@@ -281,7 +281,7 @@ TEST(RelationalRelaxation, RootsShareOneInputNumbering)
     const auto roots = std::array { qb::project(queries, joined, { x }), qb::project(queries, c, { z }) };
     const auto relaxed = relax(roots, { true, false, true, false });
     ASSERT_TRUE(relaxed->relaxation.queries[0].has_value() && relaxed->relaxation.queries[1].has_value());
-    EXPECT_EQ(relaxed->relaxation.slots, (urd::Store<urd::sequence<size_t>> { 0, 2 }));
+    EXPECT_EQ(relaxed->relaxation.slots, (urd::Sequence<size_t> { 0, 2 }));
     auto inputs = std::array<Relation, 4> { Relation(runir::tests::ops::cols({ x, y })),
                                             Relation(runir::tests::ops::cols({ x, y })),
                                             Relation(runir::tests::ops::cols({ y, z })),
@@ -314,7 +314,7 @@ TEST(RelationalRelaxation, ProjectedAwayConjunctsAreTestedOnceByBoundEvaluation)
     evaluator.bind_slot(0, borrow(edges));
     evaluator.bind_slot(1, borrow(identity));
     const auto predecessors = evaluator.prepare({ 1 });
-    auto emitted = urd::Store<urd::sequence<ygg::uint_t>>();
+    auto emitted = urd::Sequence<ygg::uint_t>();
     evaluator.evaluate(predecessors,
                        std::array { ygg::encode_value(static_cast<ygg::uint_t>(0)) },
                        [&](std::span<const ygg::Value> row)
@@ -323,7 +323,7 @@ TEST(RelationalRelaxation, ProjectedAwayConjunctsAreTestedOnceByBoundEvaluation)
                            return true;
                        });
     std::ranges::sort(emitted);
-    auto expected = urd::Store<urd::sequence<ygg::uint_t>>();
+    auto expected = urd::Sequence<ygg::uint_t>();
     for (ygg::uint_t o = 0; o < objects; ++o)
         expected.push_back(o);
     EXPECT_EQ(emitted, expected);
@@ -331,14 +331,13 @@ TEST(RelationalRelaxation, ProjectedAwayConjunctsAreTestedOnceByBoundEvaluation)
 
 /// The y of each row a bound evaluation of `query` (columns x, y) emits for x = 0, in order; on_row asks to stop after
 /// `limit` rows.
-urd::Store<urd::sequence<ygg::uint_t>>
-bound_successors(View query, const urd::Store<urd::sequence<const Relation*>>& inputs, size_t limit = std::numeric_limits<size_t>::max())
+urd::Sequence<ygg::uint_t> bound_successors(View query, const urd::Sequence<const Relation*>& inputs, size_t limit = std::numeric_limits<size_t>::max())
 {
     auto evaluator = runir::kr::relational::bound::QueryEvaluator(scratch(), query);
     for (size_t slot = 0; slot < inputs.size(); ++slot)
         evaluator.bind_slot(slot, borrow(*inputs[slot]));
     const auto successors = evaluator.prepare({ 0 });
-    auto emitted = urd::Store<urd::sequence<ygg::uint_t>>();
+    auto emitted = urd::Sequence<ygg::uint_t>();
     evaluator.evaluate(successors,
                        std::array { ygg::encode_value(static_cast<ygg::uint_t>(0)) },
                        [&](std::span<const ygg::Value> row)
@@ -370,7 +369,7 @@ TEST(RelationalRelaxation, VariablesReadByLaterFiltersAreNotExistenceTests)
     const auto equal = qb::project(queries, qb::select_equal(queries, qb::join(queries, edges, identity), u, y), { x, y });
     auto successors = bound_successors(equal, { &e, &i });
     std::ranges::sort(successors);
-    EXPECT_EQ(successors, (urd::Store<urd::sequence<ygg::uint_t>> { 5, 6, 7 }));
+    EXPECT_EQ(successors, (urd::Sequence<ygg::uint_t> { 5, 6, 7 }));
 
     // A later antijoin reads u as an outer variable; it rejects I's first row, u = 5. I binds u, so it may repeat rows.
     const auto anti =
@@ -430,7 +429,7 @@ TEST(RelationalRelaxation, SharedSubqueriesKeepTheRequestedColumnOrder)
     const auto relaxed = relax(roots, { true, true, true, true });
     ASSERT_TRUE(relaxed->relaxation.queries[1].has_value());
     EXPECT_TRUE(std::ranges::equal(columns_of(relaxed->relaxation.queries[1].value()) | std::views::transform(&ygg::ColumnLayout::label),
-                                   (urd::Store<urd::sequence<Column>> { x, y })));
+                                   (urd::Sequence<Column> { x, y })));
 }
 
 /// Whether the root's relaxation, evaluated on the known inputs, equals `expected` evaluated on all of them.
@@ -438,7 +437,7 @@ void expect_relaxes_to(View query, View expected, const std::array<bool, 4>& kno
 {
     const auto relaxed = relax(query, known);
     ASSERT_TRUE(relaxed->relaxation.queries[0].has_value());
-    auto bound = urd::Store<urd::sequence<const Relation*>>();
+    auto bound = urd::Sequence<const Relation*>();
     for (const auto slot : relaxed->relaxation.slots)
         bound.push_back(&inputs[slot]);
     const auto actual = evaluate(relaxed->relaxation.queries[0].value(), bound);

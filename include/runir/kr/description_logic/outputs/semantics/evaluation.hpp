@@ -82,7 +82,7 @@ public:
 
     Key<Category> key;
     /// Its operands' keys: an update needs each operand's change.
-    urd::Store<urd::sequence<std::variant<Key<ConceptTag>, Key<RoleTag>>>> operands;
+    urd::Sequence<std::variant<Key<ConceptTag>, Key<RoleTag>>> operands;
     Evaluator evaluator;
 
     explicit Unit(Key<Category> key_) : key(key_), evaluator(std::visit([&](auto concrete) { return prepare(concrete); }, key_.variant())) {}

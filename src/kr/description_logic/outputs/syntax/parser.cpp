@@ -51,9 +51,9 @@ Names module_names(runir::kr::policy::ModuleView module, runir::kr::features::Re
             declarations.push_back(
                 { std::string(view.name()), runir::kr::indexicals::outputs::intern_feature<FeatureTag>(view.index(), repository, builders).index() });
     };
-    add(names.relation_arguments, module.arguments<runir::kr::features::RelationTag>());
-    add(names.boolean_arguments, module.arguments<runir::kr::features::BooleanTag>());
-    add(names.numerical_arguments, module.arguments<runir::kr::features::NumericalTag>());
+    add(names.relation_arguments, module.arguments(runir::kr::features::RelationTag {}));
+    add(names.boolean_arguments, module.arguments(runir::kr::features::BooleanTag {}));
+    add(names.numerical_arguments, module.arguments(runir::kr::features::NumericalTag {}));
     add(names.registers, module.registers());
     return names;
 }

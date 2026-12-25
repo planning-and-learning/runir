@@ -91,14 +91,14 @@ struct data<runir::kr::relational::expression::Query<Tag>>
 {
     urd::key<runir::kr::relational::expression::Query<Tag>> index;
     urd::index<runir::kr::relational::expression::Input<Tag>> input {};
-    urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> columns {};
-    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema {};
+    urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> columns {};
+    urd::Sequence<ygg::ColumnLayout, urd::flat> schema {};
 
     data() = default;
 
     data(urd::index<runir::kr::relational::expression::Input<Tag>> input_,
-         urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> columns_,
-         urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema_) :
+         urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> columns_,
+         urd::Sequence<ygg::ColumnLayout, urd::flat> schema_) :
         index(),
         input(input_),
         columns(std::move(columns_)),
@@ -126,14 +126,14 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryJoinTag>> index;
     urd::index<runir::kr::relational::expression::Query<>> left_operand {};
     urd::index<runir::kr::relational::expression::Query<>> right_operand {};
-    urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> columns {};
+    urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> columns {};
     urd::data<runir::kr::relational::JoinPlan> plan {};
 
     data() = default;
 
     data(urd::index<runir::kr::relational::expression::Query<>> left_operand_,
          urd::index<runir::kr::relational::expression::Query<>> right_operand_,
-         urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> columns_,
+         urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> columns_,
          urd::data<runir::kr::relational::JoinPlan> plan_) :
         index(),
         left_operand(left_operand_),
@@ -167,14 +167,14 @@ struct data<runir::kr::relational::expression::Query<Tag>>
     urd::key<runir::kr::relational::expression::Query<Tag>> index;
     urd::index<runir::kr::relational::expression::Query<>> left_operand {};
     urd::index<runir::kr::relational::expression::Query<>> right_operand {};
-    urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> columns {};
+    urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> columns {};
     urd::data<runir::kr::relational::SetPlan> plan {};
 
     data() = default;
 
     data(urd::index<runir::kr::relational::expression::Query<>> left_operand_,
          urd::index<runir::kr::relational::expression::Query<>> right_operand_,
-         urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> columns_,
+         urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> columns_,
          urd::data<runir::kr::relational::SetPlan> plan_) :
         index(),
         left_operand(left_operand_),
@@ -206,13 +206,13 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
 {
     urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryProjectTag>> index;
     urd::index<runir::kr::relational::expression::Query<>> operand {};
-    urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> columns {};
+    urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> columns {};
     urd::data<runir::kr::relational::ProjectionPlan> plan {};
 
     data() = default;
 
     data(urd::index<runir::kr::relational::expression::Query<>> operand_,
-         urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> columns_,
+         urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> columns_,
          urd::data<runir::kr::relational::ProjectionPlan> plan_) :
         index(),
         operand(operand_),
@@ -240,14 +240,14 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
 {
     urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryRenameTag>> index;
     urd::index<runir::kr::relational::expression::Query<>> operand {};
-    urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> columns {};
-    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema {};
+    urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> columns {};
+    urd::Sequence<ygg::ColumnLayout, urd::flat> schema {};
 
     data() = default;
 
     data(urd::index<runir::kr::relational::expression::Query<>> operand_,
-         urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> columns_,
-         urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema_) :
+         urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> columns_,
+         urd::Sequence<ygg::ColumnLayout, urd::flat> schema_) :
         index(),
         operand(operand_),
         columns(std::move(columns_)),
@@ -276,7 +276,7 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     urd::index<runir::kr::relational::expression::Query<>> operand {};
     urd::index<runir::kr::relational::expression::QueryColumn> left_column {};
     urd::index<runir::kr::relational::expression::QueryColumn> right_column {};
-    urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> columns {};
+    urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> columns {};
     urd::data<runir::kr::relational::SelectEqualPlan> plan {};
 
     data() = default;
@@ -284,7 +284,7 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     data(urd::index<runir::kr::relational::expression::Query<>> operand_,
          urd::index<runir::kr::relational::expression::QueryColumn> left_column_,
          urd::index<runir::kr::relational::expression::QueryColumn> right_column_,
-         urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> columns_,
+         urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> columns_,
          urd::data<runir::kr::relational::SelectEqualPlan> plan_) :
         index(),
         operand(operand_),
@@ -320,7 +320,7 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     urd::index<runir::kr::relational::expression::Query<>> operand {};
     urd::index<runir::kr::relational::expression::QueryColumn> column {};
     urd::index<tyr::formalism::Object> object {};
-    urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> columns {};
+    urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> columns {};
     urd::data<runir::kr::relational::SelectValuePlan> plan {};
 
     data() = default;
@@ -328,7 +328,7 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     data(urd::index<runir::kr::relational::expression::Query<>> operand_,
          urd::index<runir::kr::relational::expression::QueryColumn> column_,
          urd::index<tyr::formalism::Object> object_,
-         urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> columns_,
+         urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> columns_,
          urd::data<runir::kr::relational::SelectValuePlan> plan_) :
         index(),
         operand(operand_),
@@ -361,18 +361,18 @@ template<>
 struct data<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryGenericJoinTag>>
 {
     urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryGenericJoinTag>> index;
-    urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::Query<>>>, urd::flat> args {};
-    urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> variable_order {};
-    urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> output_order {};
-    urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> columns {};
+    urd::Sequence<urd::index<runir::kr::relational::expression::Query<>>, urd::flat> args {};
+    urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> variable_order {};
+    urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> output_order {};
+    urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> columns {};
     urd::data<runir::kr::relational::GenericJoinPlan> plan {};
 
     data() = default;
 
-    data(urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::Query<>>>, urd::flat> args_,
-         urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> variable_order_,
-         urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> output_order_,
-         urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> columns_,
+    data(urd::Sequence<urd::index<runir::kr::relational::expression::Query<>>, urd::flat> args_,
+         urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> variable_order_,
+         urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> output_order_,
+         urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> columns_,
          urd::data<runir::kr::relational::GenericJoinPlan> plan_) :
         index(),
         args(std::move(args_)),
@@ -405,13 +405,12 @@ template<>
 struct data<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryEmptyTag>>
 {
     urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryEmptyTag>> index;
-    urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> columns {};
-    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema {};
+    urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> columns {};
+    urd::Sequence<ygg::ColumnLayout, urd::flat> schema {};
 
     data() = default;
 
-    data(urd::Store<urd::sequence<urd::index<runir::kr::relational::expression::QueryColumn>>, urd::flat> columns_,
-         urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> schema_) :
+    data(urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> columns_, urd::Sequence<ygg::ColumnLayout, urd::flat> schema_) :
         index(),
         columns(std::move(columns_)),
         schema(std::move(schema_))

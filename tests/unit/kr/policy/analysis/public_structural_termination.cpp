@@ -80,8 +80,8 @@ TEST(RunirTests, PublicStructuralTerminationReportsFailureFrontier)
     const auto result = kr::policy::structural_termination(policy);
 
     EXPECT_EQ(result.status, kr::policy::StructuralTerminationStatus::NON_TERMINATING);
-    EXPECT_EQ(kr::policy::incomplete_structural_termination(policy).cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 1, 2 }));
-    EXPECT_EQ(result.cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 1, 2 }));
+    EXPECT_EQ(kr::policy::incomplete_structural_termination(policy).cyclic_rule_positions(), urd::Sequence<std::size_t>({ 1, 2 }));
+    EXPECT_EQ(result.cyclic_rule_positions(), urd::Sequence<std::size_t>({ 1, 2 }));
     ASSERT_TRUE(result.incomplete_frontier.has_value());
     const auto& frontier = result.incomplete_frontier.value();
     ASSERT_EQ(frontier.surviving_rules.size(), 2);
@@ -89,34 +89,34 @@ TEST(RunirTests, PublicStructuralTerminationReportsFailureFrontier)
     ASSERT_EQ(frontier.surviving_rules[0].blocking_reasons.size(), 1);
     EXPECT_EQ(frontier.surviving_rules[0].blocking_reasons[0].feature_kind, kr::policy::IncompletePolicyResult::FeatureKind::BOOLEAN);
     EXPECT_EQ(frontier.surviving_rules[0].blocking_reasons[0].feature_position, 0);
-    EXPECT_EQ(frontier.surviving_rules[0].blocking_reasons[0].opposing_rule_positions, urd::Store<urd::sequence<std::size_t>>({ 2 }));
+    EXPECT_EQ(frontier.surviving_rules[0].blocking_reasons[0].opposing_rule_positions, urd::Sequence<std::size_t>({ 2 }));
     EXPECT_EQ(frontier.surviving_rules[1].rule_position, 2);
     ASSERT_EQ(frontier.surviving_rules[1].blocking_reasons.size(), 1);
     EXPECT_EQ(frontier.surviving_rules[1].blocking_reasons[0].feature_kind, kr::policy::IncompletePolicyResult::FeatureKind::BOOLEAN);
     EXPECT_EQ(frontier.surviving_rules[1].blocking_reasons[0].feature_position, 0);
-    EXPECT_EQ(frontier.surviving_rules[1].blocking_reasons[0].opposing_rule_positions, urd::Store<urd::sequence<std::size_t>>({ 1 }));
+    EXPECT_EQ(frontier.surviving_rules[1].blocking_reasons[0].opposing_rule_positions, urd::Sequence<std::size_t>({ 1 }));
 
     ASSERT_EQ(frontier.residual_scopes.size(), 2);
     const auto scope_zero = std::ranges::find(frontier.residual_scopes,
-                                              urd::Store<urd::sequence<std::size_t>> { 0 },
+                                              urd::Sequence<std::size_t> { 0 },
                                               &kr::policy::IncompletePolicyResult::ResidualMemoryScope::memory_positions);
     const auto scope_one = std::ranges::find(frontier.residual_scopes,
-                                             urd::Store<urd::sequence<std::size_t>> { 1 },
+                                             urd::Sequence<std::size_t> { 1 },
                                              &kr::policy::IncompletePolicyResult::ResidualMemoryScope::memory_positions);
     ASSERT_NE(scope_zero, frontier.residual_scopes.end());
     ASSERT_NE(scope_one, frontier.residual_scopes.end());
     ASSERT_EQ(scope_zero->marked_features.size(), 1);
     EXPECT_EQ(scope_zero->marked_features[0].feature_kind, kr::policy::IncompletePolicyResult::FeatureKind::BOOLEAN);
     EXPECT_EQ(scope_zero->marked_features[0].feature_position, 0);
-    EXPECT_EQ(scope_zero->marked_features[0].witnessing_rule_positions, urd::Store<urd::sequence<std::size_t>>({ 0 }));
+    EXPECT_EQ(scope_zero->marked_features[0].witnessing_rule_positions, urd::Sequence<std::size_t>({ 0 }));
     EXPECT_TRUE(scope_one->marked_features.empty());
 
     ASSERT_EQ(result.counterexample_components.size(), 1);
     const auto& counterexample = result.counterexample_components.front();
     expect_closed_cycle(counterexample);
     EXPECT_EQ(counterexample.cycle().size(), 2);
-    EXPECT_EQ(counterexample.memory_positions, urd::Store<urd::sequence<std::size_t>>({ 1 }));
-    EXPECT_EQ(counterexample.boolean_positions, urd::Store<urd::sequence<std::size_t>>({ 0 }));
+    EXPECT_EQ(counterexample.memory_positions, urd::Sequence<std::size_t>({ 1 }));
+    EXPECT_EQ(counterexample.boolean_positions, urd::Sequence<std::size_t>({ 0 }));
     EXPECT_TRUE(counterexample.numerical_positions.empty());
     ASSERT_EQ(counterexample.vertices.size(), 2);
     ASSERT_EQ(counterexample.edges.size(), 2);
@@ -155,14 +155,14 @@ TEST(RunirTests, PublicStructuralTerminationReportsFailureFrontier)
     disjoint_cycles.rule_profiles.push_back(explicit_effects(true_loop));
 
     const auto split = kr::policy::structural_termination(disjoint_cycles);
-    EXPECT_EQ(split.cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 0, 1 }));
+    EXPECT_EQ(split.cyclic_rule_positions(), urd::Sequence<std::size_t>({ 0, 1 }));
     ASSERT_EQ(split.counterexample_components.size(), 2);
     for (std::size_t position = 0; position < split.counterexample_components.size(); ++position)
     {
         const auto& component = split.counterexample_components[position];
         ASSERT_EQ(component.vertices.size(), 1);
         ASSERT_EQ(component.edges.size(), 1);
-        EXPECT_EQ(component.cycle(), urd::Store<urd::sequence<std::size_t>>({ 0 }));
+        EXPECT_EQ(component.cycle(), urd::Sequence<std::size_t>({ 0 }));
         expect_closed_cycle(component);
         EXPECT_EQ(component.edges[0].rule_position, position);
         EXPECT_EQ(component.vertices[0].boolean_values, position);
@@ -186,7 +186,7 @@ TEST(RunirTests, PublicHybridFrontierDoesNotRetainEliminationFalsePositives)
     policy.rule_profiles.push_back(explicit_effects(to_false));
 
     // The unchanged selector separates the two apparent Boolean opponents.
-    EXPECT_EQ(kr::policy::incomplete_structural_termination(policy).cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 0, 1 }));
+    EXPECT_EQ(kr::policy::incomplete_structural_termination(policy).cyclic_rule_positions(), urd::Sequence<std::size_t>({ 0, 1 }));
     for (const bool preprocess : { false, true })
     {
         const auto result = kr::policy::structural_termination(policy, kr::policy::default_max_features, preprocess);
@@ -214,7 +214,7 @@ TEST(RunirTests, PublicCyclicRulesIncludeAllInstancesButExcludeAcyclicEdges)
     for (const bool preprocess : { false, true })
     {
         const auto result = kr::policy::structural_termination(policy, kr::policy::default_max_features, preprocess);
-        EXPECT_EQ(result.cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 0, 1, 2, 3 }));
+        EXPECT_EQ(result.cyclic_rule_positions(), urd::Sequence<std::size_t>({ 0, 1, 2, 3 }));
         ASSERT_EQ(result.counterexample_components.size(), 2);
         std::size_t shared_instances = 0;
         std::size_t retained_assignments = 0;
@@ -237,12 +237,12 @@ TEST(RunirTests, PublicFinalFrontierExcludesSurvivingCrossComponentRules)
     policy.rule_profiles.emplace_back(0, 0, 0, 0);
     policy.rule_profiles.emplace_back(0, 0, 0, 1);
     policy.rule_profiles.emplace_back(0, 0, 1, 1);
-    EXPECT_EQ(kr::policy::incomplete_structural_termination(policy).cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 0, 2 }));
-    EXPECT_EQ(kr::policy::incomplete_structural_termination(policy, false).cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 0, 1, 2 }));
+    EXPECT_EQ(kr::policy::incomplete_structural_termination(policy).cyclic_rule_positions(), urd::Sequence<std::size_t>({ 0, 2 }));
+    EXPECT_EQ(kr::policy::incomplete_structural_termination(policy, false).cyclic_rule_positions(), urd::Sequence<std::size_t>({ 0, 1, 2 }));
     for (const bool preprocess : { false, true })
     {
         const auto result = kr::policy::structural_termination(policy, kr::policy::default_max_features, preprocess, false);
-        EXPECT_EQ(result.cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 0, 2 }));
+        EXPECT_EQ(result.cyclic_rule_positions(), urd::Sequence<std::size_t>({ 0, 2 }));
         ASSERT_EQ(result.counterexample_components.size(), 2);
         for (const auto& component : result.counterexample_components)
             expect_closed_cycle(component);
@@ -258,14 +258,14 @@ TEST(RunirTests, PublicCyclePreservesOrderedEdgePositionsAndParallelRuleLabels)
     for (const bool preprocess : { false, true })
     {
         const auto result = kr::policy::structural_termination(policy, kr::policy::default_max_features, preprocess);
-        EXPECT_EQ(result.cyclic_rule_positions(), urd::Store<urd::sequence<std::size_t>>({ 0, 1, 2 }));
+        EXPECT_EQ(result.cyclic_rule_positions(), urd::Sequence<std::size_t>({ 0, 1, 2 }));
         ASSERT_EQ(result.counterexample_components.size(), 1);
         const auto& component = result.counterexample_components.front();
         ASSERT_EQ(component.edges.size(), 3);
         expect_closed_cycle(component);
         const auto cycle = component.cycle();
         ASSERT_EQ(cycle.size(), 2);
-        auto rules = urd::Store<urd::sequence<std::size_t>> {};
+        auto rules = urd::Sequence<std::size_t> {};
         for (const auto position : cycle)
             rules.push_back(component.edges.at(position).rule_position);
         std::ranges::sort(rules);
@@ -425,8 +425,8 @@ TEST(RunirTests, PublicStructuralTerminationRequiresCompleteEffectCoverage)
         auto policy = kr::policy::QualitativePolicy(1, num_booleans, num_numericals);
         auto rule = kr::policy::RuleProfile(num_booleans, num_numericals);
         const auto full = [](std::size_t size) { return size == 64 ? std::numeric_limits<std::uint64_t>::max() : (std::uint64_t { 1 } << size) - 1; };
-        EXPECT_EQ((rule.effects<runir::kr::features::BooleanTag, kr::policy::Unconstrained>()), full(num_booleans));
-        EXPECT_EQ((rule.effects<runir::kr::features::NumericalTag, kr::policy::Unconstrained>()), full(num_numericals));
+        EXPECT_EQ((rule.effects(runir::kr::features::BooleanTag {}, kr::policy::Unconstrained {})), full(num_booleans));
+        EXPECT_EQ((rule.effects(runir::kr::features::NumericalTag {}, kr::policy::Unconstrained {})), full(num_numericals));
         EXPECT_EQ(rule.boolean_positive_conditions | rule.boolean_negative_conditions | rule.numerical_greater_conditions | rule.numerical_zero_conditions, 0);
         EXPECT_EQ(rule.boolean_positive_effects | rule.boolean_negative_effects | rule.boolean_unchanged_effects, 0);
         EXPECT_EQ(rule.numerical_increase_effects | rule.numerical_decrease_effects | rule.numerical_unchanged_effects, 0);

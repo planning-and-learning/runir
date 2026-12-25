@@ -44,19 +44,19 @@ using Literal = PositionedVariant<PositiveLiteral, NegativeLiteral>;
 
 struct Conjunction : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<Literal>> literals;
+    urd::Sequence<Literal> literals;
 };
 
 struct Disjunction : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<Conjunction>> clauses;
+    urd::Sequence<Conjunction> clauses;
 };
 
 struct Classifier : boost::spirit::x3::position_tagged
 {
     using storage = urd::interned;
     runir::kr::features::ast::Identifier symbol;
-    urd::Store<urd::sequence<BooleanFeature>> features;
+    urd::Sequence<BooleanFeature> features;
     Disjunction expression;
 };
 

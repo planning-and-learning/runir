@@ -30,7 +30,7 @@ inline constexpr ygg::uint_t none = std::numeric_limits<ygg::uint_t>::max();
 /// urd::sequence addressed by it. V is ygg::Value (canonical values: the distances of relations) or ygg::uint_t (the
 /// rows of the Datalog evaluator); the search classes are templates on it.
 template<typename V>
-using BasicVertexSet = urd::Store<urd::pool<urd::Store<urd::sequence<V>, urd::frozen>>>;
+using BasicVertexSet = urd::Pool<urd::Sequence<V, urd::frozen>>;
 using VertexSet = BasicVertexSet<ygg::Value>;
 
 /// An estimate of a vertex's distance to the targets; infinity means no target is reachable.
@@ -61,13 +61,12 @@ struct BlindDistanceHeuristic
     { return 0; }
 };
 
-inline std::span<const ygg::uint_t> vertex_values(std::span<const ygg::uint_t> vertex, urd::Store<urd::sequence<ygg::uint_t>>& /*buffer*/) noexcept
-{ return vertex; }
+inline std::span<const ygg::uint_t> vertex_values(std::span<const ygg::uint_t> vertex, urd::Sequence<ygg::uint_t>& /*buffer*/) noexcept { return vertex; }
 
 /// A vertex as its values: values held contiguously as they are, others (a stored row's, packed) read into `buffer`,
 /// which the result borrows.
 template<ygg::RowValues R>
-std::span<const ygg::Value> vertex_values(const R& row, urd::Store<urd::sequence<ygg::Value>>& buffer)
+std::span<const ygg::Value> vertex_values(const R& row, urd::Sequence<ygg::Value>& buffer)
 {
     if constexpr (std::ranges::contiguous_range<R>)
         return std::span<const ygg::Value>(row);
@@ -83,7 +82,7 @@ std::span<const ygg::Value> vertex_values(const R& row, urd::Store<urd::sequence
 /// A row's values, the row as it is held: a row view, or a builder's row child resolved (the view of its form).
 template<typename R>
     requires urd::View<R> || urd::variant_value<R> || urd::ChildView<R>
-std::span<const ygg::Value> vertex_values(const R& row, urd::Store<urd::sequence<ygg::Value>>& buffer)
+std::span<const ygg::Value> vertex_values(const R& row, urd::Sequence<ygg::Value>& buffer)
 {
     return ygg::with_values(row, [&buffer](const auto& values) { return vertex_values(values, buffer); });
 }
@@ -101,7 +100,7 @@ size_t vertex_count(const R& range)
 /// A random-access sequence of vertices: vertex_count() of them, row(i) the i-th, its values or a stored row (e.g. a
 /// relation view).
 template<typename R, typename V = ygg::Value>
-concept VertexRange = requires(const R& range, size_t i, urd::Store<urd::sequence<V>>& buffer) {
+concept VertexRange = requires(const R& range, size_t i, urd::Sequence<V>& buffer) {
     { vertex_count(range) } -> std::convertible_to<size_t>;
     { vertex_values(range.row(i), buffer) } -> std::same_as<std::span<const V>>;
 };

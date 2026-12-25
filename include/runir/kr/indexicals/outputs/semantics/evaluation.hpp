@@ -93,7 +93,7 @@ void initialize(Unit<Category>& unit, Context<Kind>& language_context)
                                             detail::throw_unbound_register(column, count);
                                         if (!runir::kr::features::register_bound(row, column))
                                             return;
-                                        auto tuple = urd::Store<urd::sequence<ygg::Value>>();
+                                        auto tuple = urd::Sequence<ygg::Value>();
                                         for (std::size_t i = 0; i < arity; ++i)
                                             tuple.push_back(row.value(column + 1 + i));
                                         relation.insert(tuple);

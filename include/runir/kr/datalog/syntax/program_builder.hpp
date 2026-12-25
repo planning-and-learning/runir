@@ -21,7 +21,7 @@ template<typename C>
 struct builder<runir::kr::datalog::Program, C>
 {
     urd::key<runir::kr::datalog::Program> index;
-    urd::Store<urd::sequence<urd::child<runir::kr::datalog::Rule, C>>> rules;
+    urd::Sequence<urd::child<runir::kr::datalog::Rule, C>> rules;
 
     using fields = urd::Fields<urd::field<"rules", &builder::rules>>;
 };

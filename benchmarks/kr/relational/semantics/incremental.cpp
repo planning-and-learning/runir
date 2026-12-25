@@ -40,9 +40,9 @@ namespace
 using ColumnIndex = urd::index<ygg::Column>;
 
 /// ygg::Columns of type ygg::uint_t with these labels.
-urd::Store<urd::sequence<ygg::ColumnLayout>> cols(std::initializer_list<ColumnIndex> labels)
+urd::Sequence<ygg::ColumnLayout> cols(std::initializer_list<ColumnIndex> labels)
 {
-    urd::Store<urd::sequence<ygg::ColumnLayout>> result;
+    urd::Sequence<ygg::ColumnLayout> result;
     for (const auto label : labels)
         result.emplace_back(label, ygg::type_id<ygg::uint_t>);
     return result;
@@ -119,7 +119,7 @@ struct Trace
         // Check before multiplication and the conversion to ygg::uint_t below.
         if (generation > std::numeric_limits<ygg::uint_t>::max() / rows - 4)
             throw std::overflow_error("Benchmark trace generation exceeds the tuple value range.");
-        urd::Store<urd::sequence<std::array<ygg::uint_t, 2>>> current;
+        urd::Sequence<std::array<ygg::uint_t, 2>> current;
         current.reserve(rows);
         for (size_t i = 0; i < rows; ++i)
             current.push_back({ static_cast<ygg::uint_t>(i / witnesses), static_cast<ygg::uint_t>(i) });

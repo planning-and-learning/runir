@@ -24,7 +24,7 @@ class Executor;
 struct BoundRule
 {
     CompiledRule rule;
-    urd::Store<urd::sequence<Term>> inputs;
+    urd::Sequence<Term> inputs;
     Plan plan;
 };
 
@@ -34,15 +34,15 @@ struct GoalSearch
 {
     size_t table;
     /// The recursive rules, each with its one read of R.
-    urd::Store<urd::sequence<std::pair<size_t, size_t>>> rules;
+    urd::Sequence<std::pair<size_t, size_t>> rules;
     /// The key columns of R that every goal's other literals bind, and per goal those literals with these columns of
     /// its read's key as head.
-    urd::Store<urd::sequence<size_t>> target_columns;
-    urd::Store<urd::sequence<CompiledRule>> targets;
+    urd::Sequence<size_t> target_columns;
+    urd::Sequence<CompiledRule> targets;
     /// Per goal, the key columns of its read of R that are its key.
-    urd::Store<urd::sequence<urd::Store<urd::sequence<size_t>>>> goal_columns;
+    urd::Sequence<urd::Sequence<size_t>> goal_columns;
     /// The tables that the targets' literals read: the targets change only with them.
-    urd::Store<urd::sequence<size_t>> target_tables;
+    urd::Sequence<size_t> target_tables;
     /// Whether no weight of the goals' heads can be observed (set by the translation): then a goal holds with any
     /// weight a derivation gives, a search may stop at the first target it reaches, and its row is derived at weight 0.
     bool any_path = false;
@@ -51,8 +51,8 @@ struct GoalSearch
     /// literals' tables.
     struct StateEdges
     {
-        urd::Store<urd::sequence<BoundRule>> edges;
-        urd::Store<urd::sequence<size_t>> tables;
+        urd::Sequence<BoundRule> edges;
+        urd::Sequence<size_t> tables;
     };
 
     /// None unless the stratum has this shape.
@@ -64,10 +64,10 @@ struct GoalSearch
     /// left unbound are dropped, which only adds derivations. With `abstract` and `state`, also the same edges with the
     /// other literals that those bind completely as filters (read in the current state) into `state`. None if a rule
     /// cannot bind the read row's `columns` and the weight.
-    [[nodiscard]] std::optional<urd::Store<urd::sequence<BoundRule>>>
+    [[nodiscard]] std::optional<urd::Sequence<BoundRule>>
     reverse(CompiledProgram& program, std::span<const size_t> columns, bool abstract, StateEdges* state = nullptr) const;
     /// Adds the targets of the current state, rows of `target_columns`.
-    void read_targets(const CompiledProgram& program, Executor& executor, urd::Store<urd::sequence<Version>>& reads, Rows& keys) const;
+    void read_targets(const CompiledProgram& program, Executor& executor, urd::Sequence<Version>& reads, Rows& keys) const;
 };
 
 /// A* for a GoalSearch, with a heuristic derived from its rules (Felzenszwalb & McAllester 2007, §5.1), per goal key to
@@ -107,16 +107,16 @@ public:
 private:
     struct Projection
     {
-        urd::Store<urd::sequence<size_t>> columns;
-        urd::Store<urd::sequence<BoundRule>> edges;
+        urd::Sequence<size_t> columns;
+        urd::Sequence<BoundRule> edges;
         Rows keys;
         /// Per set of projected targets (its sorted rows, flattened), the abstract weight to them of each key in
         /// `keys`, infinity for keys without an entry.
-        urd::Store<urd::map<urd::Store<urd::sequence<ygg::uint_t>>, PerRow<ygg::uint_t>>, urd::sorted> weights;
+        urd::Map<urd::Sequence<ygg::uint_t>, PerRow<ygg::uint_t>, urd::sorted> weights;
         /// Per goal key, its current targets, their key of `weights` (empty without targets) and their weights once
         /// computed.
         PerRow<Rows> targets;
-        PerRow<urd::Store<urd::sequence<ygg::uint_t>>> wanted;
+        PerRow<urd::Sequence<ygg::uint_t>> wanted;
         PerRow<const PerRow<ygg::uint_t>*> current;
         /// For a state projection, the static projection of its column, whose targets it uses (and its key there,
         /// followed by the state's id); npos otherwise.
@@ -125,28 +125,28 @@ private:
 
     static constexpr size_t max_weights = 64;
     GoalSearch m_search;
-    urd::Store<urd::sequence<Projection>> m_projections;
+    urd::Sequence<Projection> m_projections;
     /// The projections with the literals over the current state, the tables they read, and an id per distinct state of
     /// those (the latest few), the current one's in m_state.
-    urd::Store<urd::sequence<Projection>> m_state_projections;
-    urd::Store<urd::sequence<size_t>> m_state_tables;
-    urd::Store<urd::map<urd::Store<urd::sequence<ygg::uint_t>>, ygg::uint_t>, urd::sorted> m_states;
+    urd::Sequence<Projection> m_state_projections;
+    urd::Sequence<size_t> m_state_tables;
+    urd::Map<urd::Sequence<ygg::uint_t>, ygg::uint_t, urd::sorted> m_states;
     ygg::uint_t m_state = 0;
     ygg::uint_t m_next_state = 0;
     /// With one goal whose key columns are target columns, their positions in target_columns: each goal key has
     /// weights to its own targets. Otherwise empty, and one goal key, (0), has every target.
-    urd::Store<urd::sequence<size_t>> m_goal_positions;
-    urd::Store<urd::sequence<size_t>> m_goal_columns;
-    urd::Store<urd::sequence<ygg::uint_t>> m_no_goal_key { 0 };
+    urd::Sequence<size_t> m_goal_positions;
+    urd::Sequence<size_t> m_goal_columns;
+    urd::Sequence<ygg::uint_t> m_no_goal_key { 0 };
     Rows m_goal_keys;
     /// Per goal key, its targets (rows of m_target_keys) and its generation.
-    PerRow<urd::Store<urd::sequence<RowHandle>>> m_members;
+    PerRow<urd::Sequence<RowHandle>> m_members;
     PerRow<uint64_t> m_generations;
     bool m_read = false;
     Rows m_target_keys;
-    urd::Store<urd::sequence<Version>> m_reads;
-    urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::uint_t>>>> m_derived;
-    urd::Store<urd::sequence<ygg::uint_t>> m_key;
+    urd::Sequence<Version> m_reads;
+    urd::Sequence<urd::Sequence<ygg::uint_t>> m_derived;
+    urd::Sequence<ygg::uint_t> m_key;
 
     explicit GoalHeuristic(const GoalSearch& search) : m_search(search) {}
 
@@ -191,24 +191,24 @@ private:
     /// The backward search of one goal key: its rows (of m_rows) in the order found.
     struct Side
     {
-        urd::Store<urd::sequence<RowHandle>> rows;
+        urd::Sequence<RowHandle> rows;
         size_t next = 0;
         Status status = Status::SEARCHING;
     };
 
     GoalSearch m_search;
-    urd::Store<urd::sequence<size_t>> m_goal_columns;
-    urd::Store<urd::sequence<BoundRule>> m_edges;
+    urd::Sequence<size_t> m_goal_columns;
+    urd::Sequence<BoundRule> m_edges;
     /// The goal keys with targets, each with its side; the rows found backward; the sources.
     Rows m_goal_keys;
     PerRow<Side> m_sides;
     Rows m_rows;
     Rows m_sources;
-    urd::Store<urd::sequence<Version>> m_reads;
-    urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::uint_t>>>> m_derived;
-    urd::Store<urd::sequence<ygg::uint_t>> m_key;
+    urd::Sequence<Version> m_reads;
+    urd::Sequence<urd::Sequence<ygg::uint_t>> m_derived;
+    urd::Sequence<ygg::uint_t> m_key;
 
-    GoalFrontier(const GoalSearch& search, urd::Store<urd::sequence<size_t>> goal_columns, urd::Store<urd::sequence<BoundRule>> edges);
+    GoalFrontier(const GoalSearch& search, urd::Sequence<size_t> goal_columns, urd::Sequence<BoundRule> edges);
     /// The goal key of a key of R; a goal without key columns has one goal key, (0).
     std::span<const ygg::uint_t> goal_key(std::span<const ygg::uint_t> key);
 };
@@ -241,11 +241,7 @@ public:
     /// Searches each goal key from its sources (rows of R derived by the base rules) and derives the reached target's
     /// row into R's current rows. `heuristic` estimates for the current targets, or is null.
     /// `targets_changed` false: the targets are those of the last run.
-    void run(CompiledProgram& program,
-             Executor& executor,
-             std::span<const urd::Store<urd::sequence<ygg::uint_t>>> sources,
-             GoalHeuristic* heuristic,
-             bool targets_changed);
+    void run(CompiledProgram& program, Executor& executor, std::span<const urd::Sequence<ygg::uint_t>> sources, GoalHeuristic* heuristic, bool targets_changed);
     [[nodiscard]] size_t memory_usage() const noexcept;
 
 private:
@@ -260,34 +256,31 @@ private:
         CompiledRule rule;
         size_t literal = 0;
         Version change = Version::CURRENT;
-        urd::Store<urd::sequence<size_t>> columns;
+        urd::Sequence<size_t> columns;
     };
 
     GoalSearch m_search;
-    urd::Store<urd::sequence<size_t>> m_goal_columns;
+    urd::Sequence<size_t> m_goal_columns;
     /// The recursive rules without their read of R, run from a key at weight 0, and reversed; `m_edges` are the
     /// forward rules run with the head's key bound too, which check one edge.
-    urd::Store<urd::sequence<BoundRule>> m_forward;
-    urd::Store<urd::sequence<BoundRule>> m_edges;
-    urd::Store<urd::sequence<BoundRule>> m_reversed;
-    urd::Store<urd::sequence<Delta>> m_deltas;
+    urd::Sequence<BoundRule> m_forward;
+    urd::Sequence<BoundRule> m_edges;
+    urd::Sequence<BoundRule> m_reversed;
+    urd::Sequence<Delta> m_deltas;
     /// The tables whose changes the delta rules cannot express, and those that the recursive rules read.
-    urd::Store<urd::sequence<size_t>> m_opaque;
-    urd::Store<urd::sequence<size_t>> m_edge_tables;
+    urd::Sequence<size_t> m_opaque;
+    urd::Sequence<size_t> m_edge_tables;
     Rows m_goal_keys;
     PerRow<std::unique_ptr<Key>> m_keys;
     /// Per goal key, its targets as vertices, from the last run that read them.
-    PerRow<urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::uint_t>>>>> m_key_targets;
+    PerRow<urd::Sequence<urd::Sequence<ygg::uint_t>>> m_key_targets;
     bool m_read = false;
     uint64_t m_version = 0;
-    urd::Store<urd::sequence<Version>> m_reads;
-    urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::uint_t>>>> m_derived;
-    urd::Store<urd::sequence<ygg::uint_t>> m_key;
+    urd::Sequence<Version> m_reads;
+    urd::Sequence<urd::Sequence<ygg::uint_t>> m_derived;
+    urd::Sequence<ygg::uint_t> m_key;
 
-    UnitSearch(const GoalSearch& search,
-               urd::Store<urd::sequence<BoundRule>> forward,
-               urd::Store<urd::sequence<BoundRule>> edges,
-               urd::Store<urd::sequence<BoundRule>> reversed);
+    UnitSearch(const GoalSearch& search, urd::Sequence<BoundRule> forward, urd::Sequence<BoundRule> edges, urd::Sequence<BoundRule> reversed);
     std::span<const ygg::uint_t> goal_key(std::span<const ygg::uint_t> key);
     /// The goal key, with its search made on first use.
     RowHandle key_search(std::span<const ygg::uint_t> goal_key);

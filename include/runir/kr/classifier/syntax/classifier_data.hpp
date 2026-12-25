@@ -58,11 +58,11 @@ template<>
 struct data<runir::kr::classifier::ClassifierClause>
 {
     urd::key<runir::kr::classifier::ClassifierClause> index;
-    urd::Store<urd::sequence<urd::index<runir::kr::classifier::ClassifierLiteral>>, urd::flat> literals;
+    urd::Sequence<urd::index<runir::kr::classifier::ClassifierLiteral>, urd::flat> literals;
 
     data() = default;
 
-    data(urd::Store<urd::sequence<urd::index<runir::kr::classifier::ClassifierLiteral>>, urd::flat> literals_) : index(), literals(std::move(literals_)) {}
+    data(urd::Sequence<urd::index<runir::kr::classifier::ClassifierLiteral>, urd::flat> literals_) : index(), literals(std::move(literals_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -81,14 +81,14 @@ struct data<runir::kr::classifier::Classifier>
 {
     urd::key<runir::kr::classifier::Classifier> index;
     urd::flat_string symbol;
-    urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>>, urd::flat> features;
-    urd::Store<urd::sequence<urd::index<runir::kr::classifier::ClassifierClause>>, urd::flat> clauses;
+    urd::Sequence<urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>, urd::flat> features;
+    urd::Sequence<urd::index<runir::kr::classifier::ClassifierClause>, urd::flat> clauses;
 
     data() = default;
 
     data(urd::flat_string symbol_,
-         urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>>, urd::flat> features_,
-         urd::Store<urd::sequence<urd::index<runir::kr::classifier::ClassifierClause>>, urd::flat> clauses_) :
+         urd::Sequence<urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>, urd::flat> features_,
+         urd::Sequence<urd::index<runir::kr::classifier::ClassifierClause>, urd::flat> clauses_) :
         index(),
         symbol(std::move(symbol_)),
         features(std::move(features_)),

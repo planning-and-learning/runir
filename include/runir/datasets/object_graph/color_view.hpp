@@ -13,11 +13,7 @@ namespace urd
 template<typename V>
 struct view_mixin<runir::datasets::Color, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    auto values() const noexcept { return self().template member<&urd::record_of<V>::values>(); }
+    auto values() const noexcept { return member<&record_of<V>::values>(*this); }
 };
 }  // namespace urd
 

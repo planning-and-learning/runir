@@ -41,13 +41,13 @@ static_assert(requires(Data& data) {
 static_assert(requires(const View& view) {
     view.index();
     view.symbol();
-    view.template arguments<runir::kr::features::RelationTag>();
-    view.template arguments<runir::kr::features::BooleanTag>();
-    view.template arguments<runir::kr::features::NumericalTag>();
+    view.arguments(runir::kr::features::RelationTag {});
+    view.arguments(runir::kr::features::BooleanTag {});
+    view.arguments(runir::kr::features::NumericalTag {});
     view.registers();
-    view.template features<kr::features::RelationTag>();
-    view.template features<runir::kr::features::BooleanTag>();
-    view.template features<runir::kr::features::NumericalTag>();
+    view.features(kr::features::RelationTag {});
+    view.features(runir::kr::features::BooleanTag {});
+    view.features(runir::kr::features::NumericalTag {});
     view.relation_features();
     view.entry_memory_state();
     view.memory_states();

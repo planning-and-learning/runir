@@ -24,10 +24,10 @@ struct builder<runir::kr::datalog::Aggregate, C>
     runir::kr::datalog::AggregateFunction function {};
     ygg::uint_t result {};
     ygg::uint_t value {};
-    urd::Store<urd::sequence<urd::child<runir::kr::datalog::Atom, C>>> atoms;
-    urd::Store<urd::sequence<urd::child<runir::kr::datalog::Atom, C>>> negated;
-    urd::Store<urd::sequence<runir::kr::datalog::Comparison>> comparisons;
-    urd::Store<urd::sequence<runir::kr::datalog::Arithmetic>> arithmetic;
+    urd::Sequence<urd::child<runir::kr::datalog::Atom, C>> atoms;
+    urd::Sequence<urd::child<runir::kr::datalog::Atom, C>> negated;
+    urd::Sequence<runir::kr::datalog::Comparison> comparisons;
+    urd::Sequence<runir::kr::datalog::Arithmetic> arithmetic;
 
     using fields = urd::Fields<urd::field<"function", &builder::function>,
                                urd::field<"result", &builder::result>,

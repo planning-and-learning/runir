@@ -35,7 +35,7 @@ template<typename G>
 auto compute_goal_distances(const G& graph, const VertexIndexList& goal_vertices, StateGraphCostMode cost_mode)
 {
     const auto backward = vefr::reversed(graph);
-    auto result = urd::Store<urd::sequence<ygg::float_t>>(graph.num_vertices(), std::numeric_limits<ygg::float_t>::infinity());
+    auto result = urd::Sequence<ygg::float_t>(graph.num_vertices(), std::numeric_limits<ygg::float_t>::infinity());
     switch (cost_mode)
     {
         case StateGraphCostMode::UNIT_COST:
@@ -99,7 +99,7 @@ auto annotate_state_graph(TaskSearchContext<Kind>& context, const StateGraph<Kin
     const auto initial_state = initial_node.state().unpack();
     const auto packed_initial_state = initial_state.pack();
 
-    auto is_goal = urd::Store<urd::set<VertexIndex>, urd::dense> {};
+    auto is_goal = urd::Set<VertexIndex, urd::dense> {};
     auto goal_vertices = VertexIndexList {};
 
     for (const auto vertex_index : graph.vertices())
@@ -131,7 +131,7 @@ auto annotate_state_graph(TaskSearchContext<Kind>& context, const StateGraph<Kin
 
     // The same edges in the same order: the annotated graph numbers them as the state graph does.
     using Edge = std::tuple<VertexIndex, VertexIndex, urd::data<StateGraphEdgeLabel>>;
-    auto edges = urd::Store<urd::sequence<Edge>> {};
+    auto edges = urd::Sequence<Edge> {};
     edges.reserve(graph.num_edges());
     for (const auto edge : graph.edges())
         edges.emplace_back(graph.source(edge), graph.target(edge), graph[edge]);

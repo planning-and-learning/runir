@@ -15,20 +15,16 @@
 template<typename V>
 struct urd::view_mixin<runir::kr::policy::ModuleState, V>
 {
-private:
-    const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto mod() const noexcept { return member<&record_of<V>::mod>(*this); }
 
-public:
-    auto mod() const noexcept { return self().template member<&urd::record_of<V>::mod>(); }
+    auto memory_state() const noexcept { return member<&record_of<V>::memory_state>(*this); }
 
-    auto memory_state() const noexcept { return self().template member<&urd::record_of<V>::memory_state>(); }
+    auto registers() const noexcept { return member<&record_of<V>::registers>(*this); }
 
-    auto registers() const noexcept { return self().template member<&urd::record_of<V>::registers>(); }
-
-    auto arguments() const noexcept { return self().template member<&urd::record_of<V>::arguments>(); }
+    auto arguments() const noexcept { return member<&record_of<V>::arguments>(*this); }
 
     /// Its concept histories: one per concept feature of an indexical module, none otherwise.
-    auto histories() const noexcept { return self().template member<&urd::record_of<V>::histories>(); }
+    auto histories() const noexcept { return member<&record_of<V>::histories>(*this); }
 };
 
 /// Getters shared by the views of a call stack frame: the suspended activation (its memory state the one to return to),
@@ -36,28 +32,20 @@ public:
 template<typename V>
 struct urd::view_mixin<runir::kr::policy::CallStack, V>
 {
-private:
-    const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto module_state() const noexcept { return member<&record_of<V>::module_state>(*this); }
 
-public:
-    auto module_state() const noexcept { return self().template member<&urd::record_of<V>::module_state>(); }
+    auto rule() const noexcept { return member<&record_of<V>::rule>(*this); }
 
-    auto rule() const noexcept { return self().template member<&urd::record_of<V>::rule>(); }
+    auto values() const noexcept { return member<&record_of<V>::values>(*this); }
 
-    auto values() const noexcept { return self().template member<&urd::record_of<V>::values>(); }
-
-    auto caller() const { return self().template member<&urd::record_of<V>::caller>(); }
+    auto caller() const { return member<&record_of<V>::caller>(*this); }
 };
 
 /// Getters shared by the views of an activation's concept histories.
 template<typename V>
 struct urd::view_mixin<runir::kr::policy::Histories, V>
 {
-private:
-    const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    auto concepts() const { return self().template member<&urd::record_of<V>::concepts>(); }
+    auto concepts() const { return member<&record_of<V>::concepts>(*this); }
 };
 
 #endif

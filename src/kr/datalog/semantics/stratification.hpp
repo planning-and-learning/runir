@@ -23,7 +23,7 @@ struct Dependency
 /// A strongly connected component of the dependencies, a stratum of the program.
 struct Component
 {
-    urd::Store<urd::sequence<size_t>> relations;
+    urd::Sequence<size_t> relations;
     /// Whether a relation of the stratum reads one of the stratum's relations, itself included.
     bool recursive = false;
 };
@@ -31,7 +31,7 @@ struct Component
 /// The strongly connected components of the relations' dependencies, in dependency order. Relations are 0, ..., n - 1;
 /// dependencies on other relations (inputs) are ignored. Throws std::invalid_argument if a negative dependency lies on
 /// a cycle.
-urd::Store<urd::sequence<Component>> stratify(size_t relations, std::span<const Dependency> dependencies);
+urd::Sequence<Component> stratify(size_t relations, std::span<const Dependency> dependencies);
 }  // namespace runir::kr::datalog::detail
 
 #endif

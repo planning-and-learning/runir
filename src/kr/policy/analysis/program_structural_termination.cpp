@@ -17,7 +17,7 @@ namespace runir::kr::policy
 namespace detail
 {
 
-urd::Store<urd::sequence<RuleVariantView>> find_recursive_call_rules(ProgramView program)
+urd::Sequence<RuleVariantView> find_recursive_call_rules(ProgramView program)
 {
     const auto program_analysis = analyze_program(program);
     auto result = program_analysis.unresolved_call_rules;

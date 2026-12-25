@@ -135,9 +135,9 @@ struct QueryCategory
 
 /// A denotation as sorted strings: concept members, role pairs, query rows or a Boolean or numerical value.
 template<typename Category, typename V>
-urd::Store<urd::sequence<std::string>> contents(const V& value)
+urd::Sequence<std::string> contents(const V& value)
 {
-    auto result = urd::Store<urd::sequence<std::string>>();
+    auto result = urd::Sequence<std::string>();
     if constexpr (std::same_as<Category, kr::description_logic::ConceptTag>)
     {
         for (const auto element : value.indices())
@@ -152,7 +152,7 @@ urd::Store<urd::sequence<std::string>> contents(const V& value)
         result.push_back(std::to_string(value.value()));
     else
     {
-        auto rows = urd::Store<urd::set<std::string>, urd::sorted>();
+        auto rows = urd::Set<std::string, urd::sorted>();
         for (const auto& held : value.rows())
             ygg::with_values(held,
                              [&](const auto& values)

@@ -112,13 +112,13 @@ TEST(RunirTests, PolicyModuleParserLowersArgumentRegisterMemorySections)
 
     const auto module_ = kr::policy::parse_module(description, planning_task.domain().domain(), *repository);
     EXPECT_EQ(module_.symbol().name(), "entry");
-    EXPECT_EQ(module_.arguments<runir::kr::features::RelationTag>().size(), 2);
-    EXPECT_EQ(module_.arguments<runir::kr::features::BooleanTag>().size(), 1);
-    EXPECT_EQ(module_.arguments<runir::kr::features::NumericalTag>().size(), 1);
+    EXPECT_EQ(module_.arguments(runir::kr::features::RelationTag {}).size(), 2);
+    EXPECT_EQ(module_.arguments(runir::kr::features::BooleanTag {}).size(), 1);
+    EXPECT_EQ(module_.arguments(runir::kr::features::NumericalTag {}).size(), 1);
     ASSERT_EQ(module_.registers().size(), 2);
     EXPECT_EQ(module_.registers()[0].arity(), 1);
     EXPECT_EQ(module_.registers()[1].arity(), 2);
-    EXPECT_EQ(module_.features<kr::features::RelationTag>().size(), 1);
+    EXPECT_EQ(module_.features(kr::features::RelationTag {}).size(), 1);
     EXPECT_EQ(module_.entry_memory_state().name(), "m0");
     EXPECT_EQ(module_.memory_states().size(), 2);
 }
@@ -385,9 +385,9 @@ TEST(RunirTests, PolicyModuleParserLowersPaperFactoryDescriptionsAgainstBlockswo
         const auto& expected = ygg::common::as_object(cases[i], "module");
         const auto module_ = modules[i];
         EXPECT_EQ(module_.symbol().name(), ygg::common::as_string(expected, "name", "module"));
-        EXPECT_EQ(module_.features<kr::features::RelationTag>().size(), ygg::common::as_size(expected, "relation_features", "module"));
-        EXPECT_EQ(module_.features<runir::kr::features::BooleanTag>().size(), ygg::common::as_size(expected, "boolean_features", "module"));
-        EXPECT_EQ(module_.features<runir::kr::features::NumericalTag>().size(), ygg::common::as_size(expected, "numerical_features", "module"));
+        EXPECT_EQ(module_.features(kr::features::RelationTag {}).size(), ygg::common::as_size(expected, "relation_features", "module"));
+        EXPECT_EQ(module_.features(runir::kr::features::BooleanTag {}).size(), ygg::common::as_size(expected, "boolean_features", "module"));
+        EXPECT_EQ(module_.features(runir::kr::features::NumericalTag {}).size(), ygg::common::as_size(expected, "numerical_features", "module"));
         EXPECT_EQ(module_.memory_transitions().size(), ygg::common::as_size(expected, "transitions", "module"));
         EXPECT_EQ(kr::policy::syntactic_complexity(module_), ygg::common::as_size(expected, "syntactic_complexity", "module"));
     }
@@ -423,9 +423,9 @@ TEST(RunirTests, PolicyModuleFormatterRoundTripsPaperFactoryDescriptions)
             EXPECT_EQ(reparsed.symbol().name(), module_.symbol().name());
             EXPECT_EQ(reparsed.memory_states().size(), module_.memory_states().size());
             EXPECT_EQ(reparsed.memory_transitions().size(), module_.memory_transitions().size());
-            EXPECT_EQ(reparsed.arguments<runir::kr::features::RelationTag>().size(), module_.arguments<runir::kr::features::RelationTag>().size());
-            EXPECT_EQ(reparsed.arguments<runir::kr::features::BooleanTag>().size(), module_.arguments<runir::kr::features::BooleanTag>().size());
-            EXPECT_EQ(reparsed.arguments<runir::kr::features::NumericalTag>().size(), module_.arguments<runir::kr::features::NumericalTag>().size());
+            EXPECT_EQ(reparsed.arguments(runir::kr::features::RelationTag {}).size(), module_.arguments(runir::kr::features::RelationTag {}).size());
+            EXPECT_EQ(reparsed.arguments(runir::kr::features::BooleanTag {}).size(), module_.arguments(runir::kr::features::BooleanTag {}).size());
+            EXPECT_EQ(reparsed.arguments(runir::kr::features::NumericalTag {}).size(), module_.arguments(runir::kr::features::NumericalTag {}).size());
         }
         catch (const std::exception& err)
         {
@@ -455,7 +455,7 @@ TEST(RunirTests, PolicyModuleFormatterPreservesOrderedDeclarations)
     kr::policy::parse_module(seed, planning_task.domain().domain(), *repository);
     const auto module_ = kr::policy::parse_module(target, planning_task.domain().domain(), *repository);
 
-    const auto arguments = module_.arguments<runir::kr::features::RelationTag>();
+    const auto arguments = module_.arguments(runir::kr::features::RelationTag {});
     ASSERT_EQ(arguments.size(), 2);
     EXPECT_EQ(arguments[0].name(), "Y");
     EXPECT_EQ(arguments[1].name(), "X");
@@ -469,7 +469,7 @@ TEST(RunirTests, PolicyModuleFormatterPreservesOrderedDeclarations)
     auto reparsed_repository = std::make_shared<kr::policy::Repository>(planning_task.repository());
     const auto reparsed = kr::policy::parse_module(formatted, planning_task.domain().domain(), *reparsed_repository);
     EXPECT_EQ(fmt::format("{}", reparsed), formatted);
-    EXPECT_EQ(reparsed.arguments<runir::kr::features::RelationTag>()[0].name(), "Y");
+    EXPECT_EQ(reparsed.arguments(runir::kr::features::RelationTag {})[0].name(), "Y");
     EXPECT_EQ(reparsed.registers()[0].name(), "RY");
 }
 

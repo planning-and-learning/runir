@@ -17,11 +17,11 @@ template<typename C>
 std::size_t syntactic_complexity(const urd::index_view<Module, C>& view)
 {
     auto result = std::size_t { 0 };
-    for (auto feature : view.template features<runir::kr::features::RelationTag>())
+    for (auto feature : view.features(runir::kr::features::RelationTag {}))
         result += runir::kr::features::syntactic_complexity(feature);
-    for (auto feature : view.template features<runir::kr::features::BooleanTag>())
+    for (auto feature : view.features(runir::kr::features::BooleanTag {}))
         result += runir::kr::features::syntactic_complexity(feature);
-    for (auto feature : view.template features<runir::kr::features::NumericalTag>())
+    for (auto feature : view.features(runir::kr::features::NumericalTag {}))
         result += runir::kr::features::syntactic_complexity(feature);
     return result;
 }

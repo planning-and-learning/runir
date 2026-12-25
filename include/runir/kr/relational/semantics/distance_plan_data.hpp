@@ -21,17 +21,17 @@
 template<>
 struct urd::data<runir::kr::relational::DistancePlan>
 {
-    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> source_columns;
-    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> edge_columns;
-    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> target_columns;
-    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> output_columns;
+    urd::Sequence<ygg::ColumnLayout, urd::flat> source_columns;
+    urd::Sequence<ygg::ColumnLayout, urd::flat> edge_columns;
+    urd::Sequence<ygg::ColumnLayout, urd::flat> target_columns;
+    urd::Sequence<ygg::ColumnLayout, urd::flat> output_columns;
 
     data() = default;
 
-    data(urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> source_columns_,
-         urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> edge_columns_,
-         urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> target_columns_,
-         urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> output_columns_) :
+    data(urd::Sequence<ygg::ColumnLayout, urd::flat> source_columns_,
+         urd::Sequence<ygg::ColumnLayout, urd::flat> edge_columns_,
+         urd::Sequence<ygg::ColumnLayout, urd::flat> target_columns_,
+         urd::Sequence<ygg::ColumnLayout, urd::flat> output_columns_) :
         source_columns(std::move(source_columns_)),
         edge_columns(std::move(edge_columns_)),
         target_columns(std::move(target_columns_)),

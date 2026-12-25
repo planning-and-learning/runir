@@ -120,9 +120,9 @@ using CoreTypes = boost::mp11::mp_append<ConditionTypes, EffectTypes>;
 
 /// A condition or effect: one of the concrete records. Stored as it is, not interned.
 using ConditionVariant = urd::index_variant<ConditionTypes>;
-using ConditionList = urd::Store<urd::sequence<ConditionVariant>, urd::flat>;
+using ConditionList = urd::Sequence<ConditionVariant, urd::flat>;
 using EffectVariant = urd::index_variant<EffectTypes>;
-using EffectList = urd::Store<urd::sequence<EffectVariant>, urd::flat>;
+using EffectList = urd::Sequence<EffectVariant, urd::flat>;
 
 // Repositories
 

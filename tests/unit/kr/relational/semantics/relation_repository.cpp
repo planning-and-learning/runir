@@ -54,7 +54,7 @@ auto cells(Args... values)
 template<typename T>
 auto packed(std::span<const T> values)
 {
-    urd::Store<urd::sequence<ygg::Value>> result(values.size());
+    urd::Sequence<ygg::Value> result(values.size());
     for (size_t i = 0; i < values.size(); ++i)
         result[i] = ygg::encode_value(values[i]);
     return result;
@@ -152,9 +152,9 @@ auto insert_columns(Repository& repository, std::initializer_list<ColumnIndex> l
 }
 
 /// The columns relabeled.
-urd::Store<urd::sequence<ygg::ColumnLayout>> relabeled(std::span<const ygg::ColumnLayout> columns, std::initializer_list<ColumnIndex> labels)
+urd::Sequence<ygg::ColumnLayout> relabeled(std::span<const ygg::ColumnLayout> columns, std::initializer_list<ColumnIndex> labels)
 {
-    auto result = urd::Store<urd::sequence<ygg::ColumnLayout>>(columns.begin(), columns.end());
+    auto result = urd::Sequence<ygg::ColumnLayout>(columns.begin(), columns.end());
     const auto new_labels = std::span<const ColumnIndex>(labels);
     for (size_t i = 0; i < result.size(); ++i)
         result[i].label = new_labels[i];
@@ -486,7 +486,7 @@ TEST(YggdrasilTests, RelationalRelationRepositoryRejectsInvalidRelabelingAndFore
     const std::array duplicate_columns { ygg::ColumnLayout { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
                                          ygg::ColumnLayout { ColumnIndex(1), ygg::type_id<ygg::uint_t> } };
     EXPECT_THROW(runir::tests::ops::rename(repository, original, std::span<const ygg::ColumnLayout>(duplicate_columns)), std::invalid_argument);
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> retyped { { ColumnIndex(1), ygg::type_id<double> }, { ColumnIndex(2), ygg::type_id<ygg::uint_t> } };
+    const urd::Sequence<ygg::ColumnLayout> retyped { { ColumnIndex(1), ygg::type_id<double> }, { ColumnIndex(2), ygg::type_id<ygg::uint_t> } };
     EXPECT_THROW(runir::tests::ops::rename(repository, original, retyped), std::invalid_argument);
     EXPECT_EQ(relation_count(repository), 1);
     EXPECT_EQ(original.columns()[0].label, ColumnIndex(1));
@@ -658,7 +658,7 @@ TEST(YggdrasilTests, TypedRelationRowsLeaveIndicesOfOtherRepositoriesRaw)
     const auto first_value = first.index().value;
     const auto second_value = second.index().value;
     Repository rows;
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> }, { ColumnIndex(2), ygg::type_id<ygg::uint_t> } };
+    const urd::Sequence<ygg::ColumnLayout> columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> }, { ColumnIndex(2), ygg::type_id<ygg::uint_t> } };
     auto builder = Relation(columns);
     builder.insert(std::array { ygg::encode_value(first_value), ygg::encode_value(second_value) });
     const auto published = runir::tests::ops::intern(rows, builder).first;
@@ -701,7 +701,7 @@ TEST(YggdrasilTests, TypedRelationRowsLeaveIndicesOfOtherRepositoriesRaw)
     Repository other_rows;
     EXPECT_THROW(runir::tests::ops::rename(other_rows, index_view, labels), std::out_of_range);  // its pool is not declared there
 
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> probe_columns { { ColumnIndex(2), ygg::type_id<ygg::uint_t> } };
+    const urd::Sequence<ygg::ColumnLayout> probe_columns { { ColumnIndex(2), ygg::type_id<ygg::uint_t> } };
     auto probe = Relation(probe_columns);
     probe.insert(std::array { ygg::encode_value(second_value) });
     auto joined = runir::tests::ops::joined(index_view, probe.view());
@@ -755,10 +755,10 @@ TEST(YggdrasilTests, RelationalMixedWidthRowsPreserveTypedValuesAndResolveIndice
 {
     Repository entities;
     const auto entity = insert_columns(entities, { ColumnIndex(11) }).first;
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { ColumnIndex(4), ygg::type_id<ygg::uint_t> },
-                                                                 { ColumnIndex(9), ygg::type_id<double> },
-                                                                 { ColumnIndex(2), ygg::type_id<bool> },
-                                                                 { ColumnIndex(7), ygg::type_id<ygg::uint_t> } };
+    const urd::Sequence<ygg::ColumnLayout> columns { { ColumnIndex(4), ygg::type_id<ygg::uint_t> },
+                                                     { ColumnIndex(9), ygg::type_id<double> },
+                                                     { ColumnIndex(2), ygg::type_id<bool> },
+                                                     { ColumnIndex(7), ygg::type_id<ygg::uint_t> } };
     ASSERT_EQ(columns.size(), 4);
 
     Repository rows;
@@ -803,7 +803,7 @@ TEST(YggdrasilTests, RelationalMixedWidthRowsPreserveTypedValuesAndResolveIndice
 
 TEST(YggdrasilTests, RelationalFloatingPointRowsInternCanonicalNaNsAndSignedZero)
 {
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { ColumnIndex(1), ygg::type_id<double> }, { ColumnIndex(2), ygg::type_id<bool> } };
+    const urd::Sequence<ygg::ColumnLayout> columns { { ColumnIndex(1), ygg::type_id<double> }, { ColumnIndex(2), ygg::type_id<bool> } };
     Relation builder(columns);
     const double first_nan = std::bit_cast<double>(uint64_t { 0x7ff8000000000001 });
     const double second_nan = std::bit_cast<double>(uint64_t { 0xfff8000000000042 });
@@ -834,10 +834,10 @@ TEST(YggdrasilTests, RelationalFloatingPointRowsInternCanonicalNaNsAndSignedZero
 
 TEST(YggdrasilTests, RelationalTypedSchemaRejectsMalformedMetadataBeforeMutation)
 {
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> }, { ColumnIndex(2), ygg::type_id<double> } };
+    const urd::Sequence<ygg::ColumnLayout> columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> }, { ColumnIndex(2), ygg::type_id<double> } };
     Relation relation(columns);
     relation.insert(std::array { ygg::encode_value(ygg::uint_t { 7 }), ygg::encode_value(3.25) });
-    auto invalid = urd::Store<urd::sequence<ygg::ColumnLayout>>(columns.begin(), columns.end());
+    auto invalid = urd::Sequence<ygg::ColumnLayout>(columns.begin(), columns.end());
     invalid[1].label = invalid[0].label;
     EXPECT_THROW(relation.initialize(std::span(invalid)), std::invalid_argument);
     invalid.assign(columns.begin(), columns.end());
@@ -850,10 +850,10 @@ TEST(YggdrasilTests, RelationalTypedSchemaRejectsMalformedMetadataBeforeMutation
 
 TEST(YggdrasilTests, RelationalBuiltinCodecsPreserveSignedAndWideValues)
 {
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { ColumnIndex(0), ygg::type_id<uint32_t> }, { ColumnIndex(1), ygg::type_id<int32_t> },
-                                                                 { ColumnIndex(2), ygg::type_id<uint64_t> }, { ColumnIndex(3), ygg::type_id<int64_t> },
-                                                                 { ColumnIndex(4), ygg::type_id<float> },    { ColumnIndex(5), ygg::type_id<double> },
-                                                                 { ColumnIndex(6), ygg::type_id<bool> } };
+    const urd::Sequence<ygg::ColumnLayout> columns { { ColumnIndex(0), ygg::type_id<uint32_t> }, { ColumnIndex(1), ygg::type_id<int32_t> },
+                                                     { ColumnIndex(2), ygg::type_id<uint64_t> }, { ColumnIndex(3), ygg::type_id<int64_t> },
+                                                     { ColumnIndex(4), ygg::type_id<float> },    { ColumnIndex(5), ygg::type_id<double> },
+                                                     { ColumnIndex(6), ygg::type_id<bool> } };
     Relation relation(columns);
     const auto values = std::array { ygg::encode_value(std::numeric_limits<uint32_t>::max()),
                                      ygg::encode_value(std::numeric_limits<int32_t>::min()),
@@ -877,10 +877,9 @@ TEST(YggdrasilTests, RelationalBuiltinCodecsPreserveSignedAndWideValues)
 
 TEST(YggdrasilTests, HomogeneousRowsRoundTripThroughReusableBuffers)
 {
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { ColumnIndex(1), ygg::type_id<std::uint64_t> },
-                                                                 { ColumnIndex(2), ygg::type_id<std::uint64_t> } };
-    const auto values = urd::Store<urd::sequence<std::uint64_t>> { 4, 9 };
-    auto encoded = urd::Store<urd::sequence<ygg::Value>>();
+    const urd::Sequence<ygg::ColumnLayout> columns { { ColumnIndex(1), ygg::type_id<std::uint64_t> }, { ColumnIndex(2), ygg::type_id<std::uint64_t> } };
+    const auto values = urd::Sequence<std::uint64_t> { 4, 9 };
+    auto encoded = urd::Sequence<ygg::Value>();
     for (const auto value : values)
         encoded.push_back(ygg::encode_value(value));
     EXPECT_EQ(encoded.size(), columns.size());
@@ -908,9 +907,9 @@ TEST(YggdrasilTests, RelationalPoolsKeepTheirSchema)
     EXPECT_NE(other, key);
     EXPECT_TRUE(std::ranges::equal(repository.at(key)->column_types, unsigned_types));
     EXPECT_EQ(repository.size<ygg::Row<ygg::Schema>>(key), 0U);  // no pool before its first row
-    auto row = urd::data<ygg::Row<ygg::Schema>>(key, urd::Store<urd::sequence<ygg::Value>, urd::flat> { 1, 2 });
+    auto row = urd::data<ygg::Row<ygg::Schema>>(key, urd::Sequence<ygg::Value, urd::flat> { 1, 2 });
     EXPECT_TRUE(repository.insert(row).second);
-    auto wrong = urd::data<ygg::Row<ygg::Schema>>(key, urd::Store<urd::sequence<ygg::Value>, urd::flat> { 1, 2, 3 });
+    auto wrong = urd::data<ygg::Row<ygg::Schema>>(key, urd::Sequence<ygg::Value, urd::flat> { 1, 2, 3 });
     EXPECT_THROW((void) repository.insert(wrong), std::invalid_argument);  // checked against its column types
     {
         auto child = ygg::FreeRelationRepository(&repository);

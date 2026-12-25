@@ -31,12 +31,8 @@ namespace urd
 template<runir::kr::propositional::outputs::OutputCategory Category, typename V>
 struct view_mixin<runir::kr::propositional::outputs::ConcreteFeature<Category>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
     /// Its expression: an atom, a constant, a negation, a connective or a comparison.
-    auto expression() const noexcept { return self().template member<&urd::record_of<V>::expression>(); }
+    auto expression() const noexcept { return member<&record_of<V>::expression>(*this); }
 
     static constexpr auto functions() noexcept
     {

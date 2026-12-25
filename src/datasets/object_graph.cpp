@@ -36,9 +36,9 @@ private:
 
     ColorRepository* m_repository;
     /// The objects by vertex: an object's vertex is its position.
-    urd::Store<urd::set<ObjectView>, urd::positional> m_objects;
-    urd::Store<urd::sequence<urd::Store<urd::sequence<ColorVariant>, urd::flat>>> m_vertex_colors;
-    urd::Store<urd::set<Edge>> m_edges;
+    urd::Set<ObjectView, urd::positional> m_objects;
+    urd::Sequence<urd::Sequence<ColorVariant, urd::flat>> m_vertex_colors;
+    urd::Set<Edge> m_edges;
 
     auto get_or_create_vertex(ObjectView object) -> VertexIndex
     {
@@ -96,7 +96,7 @@ public:
             vertices.push_back(m_repository->insert(color_data).first);
         }
 
-        auto edges = urd::Store<urd::sequence<Edge>> {};
+        auto edges = urd::Sequence<Edge> {};
         edges.reserve(2 * m_edges.size());
         for (const auto& [source, target] : m_edges)
         {
@@ -123,7 +123,7 @@ void add_objects(tyr::planning::StateBuilderView<Kind> state, ObjectGraphConstru
 template<tyr::TaskKind Kind>
 void add_atoms(tyr::planning::StateBuilderView<Kind> state, ObjectGraphConstructionContext& context)
 {
-    for (auto atom : state.template atoms<tyr::formalism::StaticTag>())
+    for (auto atom : state.atoms(tyr::formalism::StaticTag {}))
         context.template add_atom<PredicateContext::STATE>(atom);
 
     for (const auto& fact : state.fluent_facts())
@@ -136,14 +136,14 @@ void add_goal_atoms(tyr::planning::StateBuilderView<Kind> state, ObjectGraphCons
 {
     const auto goal = state.context().task()->task().goal();
 
-    for (auto literal : goal.template literals<tyr::formalism::StaticTag>())
+    for (auto literal : goal.literals(tyr::formalism::StaticTag {}))
         context.template add_atom<PredicateContext::GOAL>(literal.atom());
 
-    for (auto fact : goal.template facts<tyr::formalism::PositiveTag>())
+    for (auto fact : goal.facts(tyr::formalism::PositiveTag {}))
         if (const auto atom = fact.atom())
             context.template add_atom<PredicateContext::GOAL>(*atom);
 
-    for (auto fact : goal.template facts<tyr::formalism::NegativeTag>())
+    for (auto fact : goal.facts(tyr::formalism::NegativeTag {}))
         if (const auto atom = fact.atom())
             context.template add_atom<PredicateContext::GOAL>(*atom);
 }

@@ -51,7 +51,7 @@ TEST(RunirTests, SyntacticComplexityRecursesIntoConceptChildren)
     const auto at_least = repo.insert(at_least_data).first;
     EXPECT_EQ(runir::kr::description_logic::semantics::syntactic_complexity(at_least), 3);
 
-    auto objects = urd::Store<urd::sequence<urd::index<tyr::formalism::Object>>, urd::flat> {};
+    auto objects = urd::Sequence<urd::index<tyr::formalism::Object>, urd::flat> {};
     objects.push_back(planning_domain.domain().constants().front().index());
     auto fillers_data =
         urd::data<runir::kr::description_logic::Concept<runir::kr::description_logic::SemanticFamily, runir::kr::description_logic::RoleFillersTag>>(

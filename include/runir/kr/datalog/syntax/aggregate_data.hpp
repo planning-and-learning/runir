@@ -27,21 +27,21 @@ struct data<runir::kr::datalog::Aggregate>
     ygg::uint_t result = 0;
     /// The aggregated variable of SUM, MIN and MAX; COUNT counts the body's distinct variable assignments.
     ygg::uint_t value = 0;
-    urd::Store<urd::sequence<urd::index<runir::kr::datalog::Atom>>, urd::flat> atoms;
-    urd::Store<urd::sequence<urd::index<runir::kr::datalog::Atom>>, urd::flat> negated;
-    urd::Store<urd::sequence<runir::kr::datalog::Comparison>, urd::flat> comparisons;
+    urd::Sequence<urd::index<runir::kr::datalog::Atom>, urd::flat> atoms;
+    urd::Sequence<urd::index<runir::kr::datalog::Atom>, urd::flat> negated;
+    urd::Sequence<runir::kr::datalog::Comparison, urd::flat> comparisons;
     /// In order; each may read the atoms' variables and the earlier results.
-    urd::Store<urd::sequence<runir::kr::datalog::Arithmetic>, urd::flat> arithmetic;
+    urd::Sequence<runir::kr::datalog::Arithmetic, urd::flat> arithmetic;
 
     data() = default;
 
     data(runir::kr::datalog::AggregateFunction function_,
          ygg::uint_t result_,
          ygg::uint_t value_,
-         urd::Store<urd::sequence<urd::index<runir::kr::datalog::Atom>>, urd::flat> atoms_,
-         urd::Store<urd::sequence<urd::index<runir::kr::datalog::Atom>>, urd::flat> negated_,
-         urd::Store<urd::sequence<runir::kr::datalog::Comparison>, urd::flat> comparisons_,
-         urd::Store<urd::sequence<runir::kr::datalog::Arithmetic>, urd::flat> arithmetic_) :
+         urd::Sequence<urd::index<runir::kr::datalog::Atom>, urd::flat> atoms_,
+         urd::Sequence<urd::index<runir::kr::datalog::Atom>, urd::flat> negated_,
+         urd::Sequence<runir::kr::datalog::Comparison, urd::flat> comparisons_,
+         urd::Sequence<runir::kr::datalog::Arithmetic, urd::flat> arithmetic_) :
         function(function_),
         result(result_),
         value(value_),

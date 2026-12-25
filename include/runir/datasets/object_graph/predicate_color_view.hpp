@@ -16,15 +16,11 @@ namespace urd
 template<::tyr::formalism::FactKind T, typename V>
 struct view_mixin<runir::datasets::PredicateColor<T>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto predicate() const noexcept { return member<&record_of<V>::predicate>(*this); }
 
-public:
-    auto predicate() const noexcept { return self().template member<&urd::record_of<V>::predicate>(); }
+    auto argument_position() const noexcept { return member<&record_of<V>::argument_position>(*this); }
 
-    auto argument_position() const noexcept { return self().template member<&urd::record_of<V>::argument_position>(); }
-
-    auto predicate_context() const noexcept { return self().template member<&urd::record_of<V>::predicate_context>(); }
+    auto predicate_context() const noexcept { return member<&record_of<V>::predicate_context>(*this); }
 };
 }  // namespace urd
 

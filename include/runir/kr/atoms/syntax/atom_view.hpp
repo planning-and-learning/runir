@@ -16,16 +16,12 @@ namespace urd
 template<typename Tag, typename V>
 struct view_mixin<runir::kr::atoms::Atom<Tag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto predicate() const noexcept { return member<&record_of<V>::predicate>(*this); }
 
-public:
-    auto predicate() const noexcept { return self().template member<&urd::record_of<V>::predicate>(); }
-
-    auto polarity() const noexcept { return self().template member<&urd::record_of<V>::polarity>(); }
+    auto polarity() const noexcept { return member<&record_of<V>::polarity>(*this); }
 
     /// Whether it is constant for a fixed task (stored: prepare_for_insert).
-    [[nodiscard]] bool is_static() const noexcept { return self().template member<&urd::record_of<V>::is_static>(); }
+    [[nodiscard]] bool is_static() const noexcept { return member<&record_of<V>::is_static>(*this); }
 };
 
 }  // namespace urd

@@ -107,8 +107,8 @@ using runir::kr::features::AstContext;
 /// The module's registers by name, which binding rules and concept rules name.
 struct ModuleRegisters
 {
-    urd::Store<urd::map<std::string, urd::index<runir::kr::indexicals::Register>>, urd::stable_refs> indices;
-    urd::Store<urd::map<std::string, std::size_t>, urd::stable_refs> arities;
+    urd::Map<std::string, urd::index<runir::kr::indexicals::Register>, urd::stable_refs> indices;
+    urd::Map<std::string, std::size_t, urd::stable_refs> arities;
 };
 
 struct ParserBuilders
@@ -196,7 +196,7 @@ std::string signature_text(const SignatureCounts& counts)
 }
 
 /// Per module name, its arguments by category: a call to it passes as many, relations of the same arities.
-using Signatures = urd::Store<urd::map<std::string, SignatureCounts>, urd::stable_refs>;
+using Signatures = urd::Map<std::string, SignatureCounts, urd::stable_refs>;
 
 SignatureCounts signature_counts(const ast::Module& module_)
 {
@@ -219,9 +219,9 @@ SignatureCounts signature_counts(const ast::Module& module_)
 
 void validate_module_declarations(const ast::Module& module_, const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
-    auto relation_arguments = urd::Store<urd::set<std::string>, urd::stable_refs> {};
-    auto boolean_arguments = urd::Store<urd::set<std::string>, urd::stable_refs> {};
-    auto numerical_arguments = urd::Store<urd::set<std::string>, urd::stable_refs> {};
+    auto relation_arguments = urd::Set<std::string, urd::stable_refs> {};
+    auto boolean_arguments = urd::Set<std::string, urd::stable_refs> {};
+    auto numerical_arguments = urd::Set<std::string, urd::stable_refs> {};
 
     const auto add_argument = [&](auto& names, const ast::Identifier& symbol, const char* kind)
     {
@@ -245,12 +245,12 @@ void validate_module_declarations(const ast::Module& module_, const ygg::diagnos
             argument.get());
     }
 
-    auto registers = urd::Store<urd::set<std::string>, urd::stable_refs> {};
+    auto registers = urd::Set<std::string, urd::stable_refs> {};
     for (const auto& reg : module_.registers)
         if (!registers.emplace(reg.symbol.text).second)
             diagnostics.throw_at(reg.symbol, runir::kr::DuplicateDefinitionError("register", reg.symbol.text));
 
-    auto feature_symbols = urd::Store<urd::set<std::string>, urd::stable_refs> {};
+    auto feature_symbols = urd::Set<std::string, urd::stable_refs> {};
     for (const auto& feature : module_.features)
         boost::apply_visitor(
             [&](const auto& concrete)
@@ -260,7 +260,7 @@ void validate_module_declarations(const ast::Module& module_, const ygg::diagnos
             },
             feature.get());
 
-    auto rule_symbols = urd::Store<urd::set<std::string>, urd::stable_refs> {};
+    auto rule_symbols = urd::Set<std::string, urd::stable_refs> {};
     for (const auto& entry : module_.rule_entries)
     {
         if (!rule_symbols.emplace(entry.symbol.text).second)
@@ -322,7 +322,7 @@ void append_argument(Repository& repository,
 }
 
 template<runir::kr::features::FeatureTag FeatureTag>
-using FeatureMap = urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<FeatureTag>>>, urd::stable_refs>;
+using FeatureMap = urd::Map<std::string, urd::index<runir::kr::features::Feature<FeatureTag>>, urd::stable_refs>;
 
 /// A module's named features, per category.
 struct ModuleFeatures
@@ -420,7 +420,7 @@ auto intern_rule_variant(Repository& repository, runir::kr::policy::Builder& bui
     return intern(repository, builder, *variant_data);
 }
 
-auto require_memory_state(const urd::Store<urd::map<std::string, urd::index<policy::MemoryState>>, urd::stable_refs>& memory_states,
+auto require_memory_state(const urd::Map<std::string, urd::index<policy::MemoryState>, urd::stable_refs>& memory_states,
                           const ast::Identifier& name,
                           const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
@@ -441,7 +441,7 @@ auto require_register(const ModuleRegisters& registers, const ast::Identifier& n
     return it->second;
 }
 
-auto find_module(const urd::Store<urd::map<std::string, urd::index<policy::ModuleSymbol>>, urd::stable_refs>& modules, const std::string& name)
+auto find_module(const urd::Map<std::string, urd::index<policy::ModuleSymbol>, urd::stable_refs>& modules, const std::string& name)
 {
     const auto it = modules.find(name);
     return it == modules.end() ? std::optional<urd::index<policy::ModuleSymbol>> {} : std::optional(it->second);
@@ -512,7 +512,7 @@ auto parse_crule(Repository& repository,
     append_conditions(repository, builder, rule.conditions, features.booleans, features.numericals, diagnostics, data->conditions);
     append_effects(repository, builder, rule.effects, features.booleans, features.numericals, diagnostics, data->effects);
     /// The action's argument names: a name's position is its argument's.
-    auto arguments = urd::Store<urd::set<std::string>, urd::positional>(urd::layer { 0 });
+    auto arguments = urd::Set<std::string, urd::positional>(urd::layer { 0 });
     for (const auto& argument : rule.arguments)
     {
         if (!arguments.insert(argument.text).second)
@@ -591,7 +591,7 @@ auto parse_rule(Repository& repository,
                 urd::index<policy::MemoryState> source,
                 std::optional<urd::index<policy::MemoryState>> target,
                 tyr::formalism::DomainView domain,
-                const urd::Store<urd::map<std::string, urd::index<policy::ModuleSymbol>>, urd::stable_refs>& modules,
+                const urd::Map<std::string, urd::index<policy::ModuleSymbol>, urd::stable_refs>& modules,
                 const Signatures* signatures,
                 const ModuleFeatures& features,
                 const ModuleRegisters& registers,
@@ -737,9 +737,9 @@ private:
     runir::kr::datalog::outputs::DatalogSection* m_section;
     AstContext m_context;
     runir::kr::features::Names* m_names;
-    urd::Store<urd::map<std::string, const ast::FeatureVariant*>> m_declarations;
+    urd::Map<std::string, const ast::FeatureVariant*> m_declarations;
     /// The features being built, outermost first; the section is being built from m_section_depth on.
-    urd::Store<urd::sequence<std::string>> m_stack;
+    urd::Sequence<std::string> m_stack;
     std::optional<std::size_t> m_section_depth;
     bool m_section_built = false;
 
@@ -819,7 +819,7 @@ ModuleView lower_module(const ast::Module& ast,
                         Repository& repository,
                         ParserBuilders& builders,
                         ygg::diagnostics::DiagnosticContext& diagnostics,
-                        const urd::Store<urd::map<std::string, urd::index<policy::ModuleSymbol>>, urd::stable_refs>& module_symbols,
+                        const urd::Map<std::string, urd::index<policy::ModuleSymbol>, urd::stable_refs>& module_symbols,
                         const Signatures* signatures)
 {
     validate_module_declarations(ast, diagnostics);
@@ -828,7 +828,7 @@ ModuleView lower_module(const ast::Module& ast,
     auto registers = ModuleRegisters {};
     auto language_builders = runir::kr::features::LanguageBuilders {};
 
-    auto memory_states = urd::Store<urd::map<std::string, urd::index<policy::MemoryState>>, urd::stable_refs> {};
+    auto memory_states = urd::Map<std::string, urd::index<policy::MemoryState>, urd::stable_refs> {};
     for (const auto& state : ast.memory_states)
     {
         auto state_data = runir::kr::policy::checkout<policy::MemoryState>(*builders.policy);
@@ -891,7 +891,7 @@ ModuleView lower_module(const ast::Module& ast,
 
     auto features = ModuleFeatures {};
     // The heads that features read are the program's outputs; the others are evaluated only as far as those need.
-    auto read_heads = urd::Store<urd::set<std::string>, urd::sorted>();
+    auto read_heads = urd::Set<std::string, urd::sorted>();
     walk(ast.features, [&]<runir::kr::features::FeatureTag Category>(const ast::HeadFeature<Category>& feature) { read_heads.insert(feature.head.text); });
     auto section = runir::kr::datalog::outputs::DatalogSection(ast.datalog ? &*ast.datalog : nullptr, std::move(read_heads), domain, diagnostics);
     // Features may name each other and read Datalog heads, in any order.
@@ -929,14 +929,14 @@ ModuleView lower_module(const ast::Module& ast,
     if (ast.reset_pairs)
     {
         data->indexical = true;
-        auto ordered = urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>>> {};
+        auto ordered = urd::Sequence<urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>> {};
         for (const auto& [name, index] : features.relations)
             if (runir::kr::features::arity(repository.view(index)) == 1)
                 ordered.push_back(index);
         const auto width = ordered.size();
         const auto ordinal = [&](auto index) { return static_cast<std::size_t>(std::find(ordered.begin(), ordered.end(), index) - ordered.begin()); };
-        using Successors = urd::Store<urd::set<std::size_t>, urd::dense>;
-        auto closure = urd::Store<urd::sequence<Successors>>(width, Successors {});
+        using Successors = urd::Set<std::size_t, urd::dense>;
+        auto closure = urd::Sequence<Successors>(width, Successors {});
         for (const auto& pair : *ast.reset_pairs)
             closure[ordinal(require_relation(repository, features, pair.before, 1, diagnostics))].insert(
                 ordinal(require_relation(repository, features, pair.after, 1, diagnostics)));
@@ -975,9 +975,9 @@ void with_diagnostic_scope(ygg::diagnostics::DiagnosticContext& diagnostics, con
 
 /// Checks that module names are unique and that call rules name a module; returns the modules' signatures, which the
 /// call rules' arguments are checked against when parsed (their relation features' arities are known only then).
-Signatures validate_module_set(const urd::Store<urd::sequence<ast::Module>>& modules,
+Signatures validate_module_set(const urd::Sequence<ast::Module>& modules,
                                ygg::diagnostics::DiagnosticContext& diagnostics,
-                               const urd::Store<urd::sequence<ygg::diagnostics::StringErrorHandler>, urd::stable_refs>* error_handlers = nullptr)
+                               const urd::Sequence<ygg::diagnostics::StringErrorHandler, urd::stable_refs>* error_handlers = nullptr)
 {
     auto signatures = Signatures {};
     for (std::size_t i = 0; i < modules.size(); ++i)
@@ -1021,7 +1021,7 @@ Signatures validate_program(const ast::Program& program, ygg::diagnostics::Diagn
 {
     auto signatures = validate_module_set(program.modules, diagnostics);
 
-    auto module_names = urd::Store<urd::set<std::string>, urd::stable_refs> {};
+    auto module_names = urd::Set<std::string, urd::stable_refs> {};
     auto entry_has_arguments = false;
     for (const auto& module_ : program.modules)
     {
@@ -1053,8 +1053,8 @@ ModuleView parse_module(const std::string& description, tyr::formalism::DomainVi
     auto symbol_data = runir::kr::policy::checkout<policy::ModuleSymbol>(policy_builder);
     symbol_data->name = ast.name.text;
     auto module_symbols =
-        urd::Store<urd::map<std::string, urd::index<policy::ModuleSymbol>>, urd::stable_refs> { { ast.name.text,
-                                                                                                  intern(repository, policy_builder, *symbol_data).index() } };
+        urd::Map<std::string, urd::index<policy::ModuleSymbol>, urd::stable_refs> { { ast.name.text,
+                                                                                      intern(repository, policy_builder, *symbol_data).index() } };
     return lower_module(ast, domain, repository, builders, diagnostics, module_symbols, nullptr);
 }
 
@@ -1071,14 +1071,14 @@ ProgramView parse_program(const std::string& description, tyr::formalism::Domain
     auto policy_builder = runir::kr::policy::Builder {};
     auto indexicals_builder = runir::kr::indexicals::Builder {};
     auto builders = ParserBuilders { &policy_builder, &indexicals_builder };
-    auto module_symbols = urd::Store<urd::map<std::string, urd::index<policy::ModuleSymbol>>, urd::stable_refs> {};
+    auto module_symbols = urd::Map<std::string, urd::index<policy::ModuleSymbol>, urd::stable_refs> {};
     for (const auto& module_ : ast.modules)
     {
         auto symbol_data = runir::kr::policy::checkout<policy::ModuleSymbol>(policy_builder);
         symbol_data->name = module_.name.text;
         module_symbols.emplace(module_.name.text, intern(repository, policy_builder, *symbol_data).index());
     }
-    auto module_indices_by_name = urd::Store<urd::map<std::string, urd::index<Module>>, urd::stable_refs> {};
+    auto module_indices_by_name = urd::Map<std::string, urd::index<Module>, urd::stable_refs> {};
     auto data = runir::kr::policy::checkout<Program>(policy_builder);
     data->modules.reserve(ast.modules.size());
 
@@ -1093,13 +1093,12 @@ ProgramView parse_program(const std::string& description, tyr::formalism::Domain
     return intern(repository, policy_builder, *data);
 }
 
-urd::Store<urd::sequence<ModuleView>>
-parse_modules(const urd::Store<urd::sequence<std::string>>& descriptions, tyr::formalism::DomainView domain, Repository& repository)
+urd::Sequence<ModuleView> parse_modules(const urd::Sequence<std::string>& descriptions, tyr::formalism::DomainView domain, Repository& repository)
 {
-    auto asts = urd::Store<urd::sequence<ast::Module>>(descriptions.size());
-    auto diagnostic_outputs = urd::Store<urd::sequence<std::ostringstream>>(descriptions.size());
+    auto asts = urd::Sequence<ast::Module>(descriptions.size());
+    auto diagnostic_outputs = urd::Sequence<std::ostringstream>(descriptions.size());
     auto diagnostics = ygg::diagnostics::DiagnosticContext {};
-    auto error_handlers = urd::Store<urd::sequence<ygg::diagnostics::StringErrorHandler>, urd::stable_refs> {};
+    auto error_handlers = urd::Sequence<ygg::diagnostics::StringErrorHandler, urd::stable_refs> {};
 
     for (std::size_t i = 0; i < descriptions.size(); ++i)
     {
@@ -1113,9 +1112,9 @@ parse_modules(const urd::Store<urd::sequence<std::string>>& descriptions, tyr::f
     auto policy_builder = runir::kr::policy::Builder {};
     auto indexicals_builder = runir::kr::indexicals::Builder {};
     auto builders = ParserBuilders { &policy_builder, &indexicals_builder };
-    auto result = urd::Store<urd::sequence<ModuleView>> {};
+    auto result = urd::Sequence<ModuleView> {};
     result.reserve(asts.size());
-    auto module_symbols = urd::Store<urd::map<std::string, urd::index<policy::ModuleSymbol>>, urd::stable_refs> {};
+    auto module_symbols = urd::Map<std::string, urd::index<policy::ModuleSymbol>, urd::stable_refs> {};
     for (const auto& ast : asts)
     {
         auto symbol_data = runir::kr::policy::checkout<policy::ModuleSymbol>(policy_builder);

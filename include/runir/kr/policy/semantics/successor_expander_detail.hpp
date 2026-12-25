@@ -78,7 +78,7 @@ struct RegisterBindings
 {
     std::size_t arity = 0;
     std::size_t count = 0;
-    urd::Store<urd::sequence<ygg::Value>, urd::contiguous> values;
+    urd::Sequence<ygg::Value, urd::contiguous> values;
 
     /// None yet, of a register of `arity_`.
     void clear(std::size_t arity_) noexcept
@@ -142,7 +142,7 @@ private:
     size_t m_position = 0;
 
 public:
-    Choice(RuleVariantView rule_, std::size_t arity, urd::Store<urd::slots<RegisterBindings>>& pool) : m_bindings(pool.make_unique()), m_rule(rule_)
+    Choice(RuleVariantView rule_, std::size_t arity, urd::Slots<RegisterBindings>& pool) : m_bindings(pool.make_unique()), m_rule(rule_)
     { m_bindings->clear(arity); }
 
     [[nodiscard]] RuleVariantView rule() const noexcept { return m_rule; }
@@ -204,14 +204,14 @@ struct PreparedRule<CallTag>
 
 struct ChooseRuleWorkspace
 {
-    urd::Store<urd::slots<RegisterBindings>> bindings;
-    urd::Store<urd::sequence<ygg::uint_t>> order_scores;
-    urd::Store<urd::sequence<size_t>> order_indices;
+    urd::Slots<RegisterBindings> bindings;
+    urd::Sequence<ygg::uint_t> order_scores;
+    urd::Sequence<size_t> order_indices;
 };
 
 struct DoRuleWorkspace
 {
-    urd::Store<urd::sequence<runir::kr::features::Value<runir::kr::features::RelationTag>>> denotations;
+    urd::Sequence<runir::kr::features::Value<runir::kr::features::RelationTag>> denotations;
 };
 
 /// Load and Choose bind one register to a tuple: `source`'s registers written into caller-owned scratch, the register's
@@ -258,9 +258,8 @@ inline bool arguments_match(ModuleView callee, RuleView<CallTag> rule)
                     ++numericals;
             },
             argument);
-    return relations == callee.template arguments<runir::kr::features::RelationTag>().size()
-           && booleans == callee.template arguments<runir::kr::features::BooleanTag>().size()
-           && numericals == callee.template arguments<runir::kr::features::NumericalTag>().size();
+    return relations == callee.arguments(runir::kr::features::RelationTag {}).size() && booleans == callee.arguments(runir::kr::features::BooleanTag {}).size()
+           && numericals == callee.arguments(runir::kr::features::NumericalTag {}).size();
 }
 
 /// The object a concept rule's reference names: a binding's argument, or the object of a register of arity 1 (none while
@@ -325,12 +324,12 @@ class RuleEvaluators
     ProgramView m_program;
     ExecutionStorage<Kind> m_storage;
     EvaluationEnvironment<Kind, Mode> m_environment;
-    urd::Store<urd::sequence<Prepared>> m_rules;
+    urd::Sequence<Prepared> m_rules;
     /// Where in m_rules the prepared rule of a rule of the program is.
-    urd::Store<urd::map<urd::index<policy::RuleVariant>, std::size_t>, urd::dense> m_rule_positions;
+    urd::Map<urd::index<policy::RuleVariant>, std::size_t, urd::dense> m_rule_positions;
     ChooseRuleWorkspace m_choose;
     DoRuleWorkspace m_do;
-    urd::Store<urd::sequence<PreparedRule<PolicyTag>>> m_policy_rules;
+    urd::Sequence<PreparedRule<PolicyTag>> m_policy_rules;
 
     template<RuleKind Tag>
     PreparedRule<Tag> prepare(RuleView<Tag> rule, RuleVariantView variant)
@@ -647,9 +646,9 @@ class RuleEvaluators
         auto state_context =
             urd::visit_view(state.module_state(),
                             [&](const auto& module_) { return m_environment.make_call_context(planning_state, module_.arguments(), module_.registers()); });
-        auto relations = urd::Store<urd::sequence<ygg::Value>>();
-        auto booleans = urd::Store<urd::sequence<ygg::Value>>();
-        auto numericals = urd::Store<urd::sequence<ygg::Value>>();
+        auto relations = urd::Sequence<ygg::Value>();
+        auto booleans = urd::Sequence<ygg::Value>();
+        auto numericals = urd::Sequence<ygg::Value>();
         for (const auto& argument : rule.arguments())
             std::visit(
                 [&]<typename FeatureTag, typename FC>(urd::index_view<runir::kr::features::Feature<FeatureTag>, FC> feature)
@@ -667,7 +666,7 @@ class RuleEvaluators
                         numericals.push_back(ygg::encode_value(value));
                 },
                 argument);
-        auto types = urd::Store<urd::sequence<ygg::TypeId>>();
+        auto types = urd::Sequence<ygg::TypeId>();
         for (std::size_t i = 0; i < relations.size(); ++i)
             types.push_back(ygg::type_id<ygg::uint_t>);
         for (std::size_t i = 0; i < booleans.size(); ++i)
@@ -690,8 +689,8 @@ class RuleEvaluators
         auto state_context =
             urd::visit_view(state.module_state(),
                             [&](const auto& module_) { return m_environment.make_call_context(planning_state, module_.arguments(), module_.registers()); });
-        auto types = urd::Store<urd::sequence<ygg::TypeId>>();
-        auto values = urd::Store<urd::sequence<ygg::Value>>();
+        auto types = urd::Sequence<ygg::TypeId>();
+        auto values = urd::Sequence<ygg::Value>();
         for (const auto effect : rule.effects())
             std::visit(
                 [&]<runir::kr::features::FeatureTag FeatureTag, typename ObservationTag, typename EC>(

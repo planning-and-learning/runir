@@ -10,11 +10,11 @@
 
 namespace runir::kr::relational::detail
 {
-std::optional<urd::Store<urd::sequence<std::optional<size_t>>>> join_tree(urd::Store<urd::sequence<urd::Store<urd::sequence<urd::index<ygg::Column>>>>> edges)
+std::optional<urd::Sequence<std::optional<size_t>>> join_tree(urd::Sequence<urd::Sequence<urd::index<ygg::Column>>> edges)
 {
     const auto count = edges.size();
-    urd::Store<urd::sequence<std::optional<size_t>>> parent(count);
-    urd::Store<urd::set<size_t>, urd::dense> alive;
+    urd::Sequence<std::optional<size_t>> parent(count);
+    urd::Set<size_t, urd::dense> alive;
     for (size_t edge = 0; edge < count; ++edge)
         alive.insert(edge);
     for (bool changed = true; changed && alive.size() > 1;)
@@ -59,14 +59,14 @@ namespace runir::kr::relational::detail
 QueryView<> yannakakis(const JoinBlock& block, std::span<const std::optional<size_t>> parent, OperatorBuilder& build)
 {
     const auto count = block.atoms.size();
-    urd::Store<urd::sequence<urd::Store<urd::sequence<size_t>>>> children(count);
+    urd::Sequence<urd::Sequence<size_t>> children(count);
     size_t root = 0;
     for (size_t atom = 0; atom < count; ++atom)
         if (const auto& above = parent[atom])
             children[*above].push_back(atom);
         else
             root = atom;
-    urd::Store<urd::sequence<size_t>> preorder { root };
+    urd::Sequence<size_t> preorder { root };
     for (size_t position = 0; position < preorder.size(); ++position)
         for (const auto child : children[preorder[position]])
             preorder.push_back(child);
@@ -79,7 +79,7 @@ QueryView<> yannakakis(const JoinBlock& block, std::span<const std::optional<siz
         if (const auto& above = parent[atom])
             relations[atom] = semijoin(build, relations[atom], relations[*above]);
 
-    urd::Store<urd::sequence<std::optional<QueryView<>>>> results(count);
+    urd::Sequence<std::optional<QueryView<>>> results(count);
     for (auto atom = preorder.rbegin(); atom != preorder.rend(); ++atom)
     {
         auto joined = relations[*atom];
@@ -108,7 +108,7 @@ namespace runir::kr::relational::detail
 {
 QueryView<> structural_plan(const JoinBlock& block, OperatorBuilder& build)
 {
-    urd::Store<urd::sequence<urd::Store<urd::sequence<urd::index<ygg::Column>>>>> edges;
+    urd::Sequence<urd::Sequence<urd::index<ygg::Column>>> edges;
     edges.reserve(block.atoms.size());
     for (const auto atom : block.atoms)
         edges.push_back(variables(atom));

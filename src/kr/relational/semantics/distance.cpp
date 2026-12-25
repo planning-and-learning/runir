@@ -57,7 +57,7 @@ namespace runir::kr::relational::detail
 void breadth_first_search(const DistanceGraph& graph,
                           VertexSet::handle_type root,
                           urd::Store<urd::sequence<ygg::uint_t, VertexSet::handle_type>>& distances,
-                          urd::Store<urd::sequence<VertexSet::handle_type>>& queue)
+                          urd::Sequence<VertexSet::handle_type>& queue)
 {
     distances.assign(graph.vertices.size(), distance_infinity);
     queue.clear();
@@ -78,11 +78,8 @@ void breadth_first_search(const DistanceGraph& graph,
 
 namespace runir::kr::relational::detail
 {
-std::span<const ygg::Value> make_distance_row(const DistanceGraph& graph,
-                                              VertexSet::handle_type from,
-                                              VertexSet::handle_type to,
-                                              ygg::uint_t length,
-                                              urd::Store<urd::sequence<ygg::Value>>& row)
+std::span<const ygg::Value>
+make_distance_row(const DistanceGraph& graph, VertexSet::handle_type from, VertexSet::handle_type to, ygg::uint_t length, urd::Sequence<ygg::Value>& row)
 {
     assert(length != distance_infinity);
     row.clear();

@@ -35,12 +35,12 @@ QueryPlan optimize(std::span<const QueryView<>> roots, std::span<const Evaluatio
     Repository normalized;
     Normalizer normalize(normalized, builder);
     // The equivalent caller query of each normalized query; the first one wins.
-    urd::Store<urd::map<urd::index<Query<>>, urd::index<Query<>>>, urd::dense> sources;
+    urd::Map<urd::index<Query<>>, urd::index<Query<>>, urd::dense> sources;
     for (const auto query : reachable(roots))
         sources.try_emplace(normalize(query).index(), query.index());
     Repository plans;
     Planner planner(statistics, sources, plans, builder);
-    urd::Store<urd::sequence<QueryView<>>> outputs;
+    urd::Sequence<QueryView<>> outputs;
     for (size_t i = 0; i < roots.size(); ++i)
     {
         const auto root = roots[i];
@@ -77,11 +77,11 @@ namespace runir::kr::relational::detail
 {
 QueryView<> Planner::plan_block(QueryView<> join, std::span<const ygg::ColumnLayout> output)
 {
-    auto labels = urd::Store<urd::sequence<urd::index<ygg::Column>>>();
+    auto labels = urd::Sequence<urd::index<ygg::Column>>();
     for (const auto& column : output)
         labels.push_back(column.label);
     JoinBlock block { {}, urd::canonicalized(labels) };
-    urd::Store<urd::set<QueryIndex>> seen;
+    urd::Set<QueryIndex> seen;
     collect(join, block.atoms, seen);
     if (block.atoms.empty())  // The empty join is the nullary relation with one row.
         return m_build.generic_join(block.atoms, {});
@@ -108,7 +108,7 @@ QueryView<> Planner::plan(QueryView<> normalized)
             if (const auto projection = as<QueryProjectTag>(normalized); joins(projection.operand()))
                 return plan_block(projection.operand(), columns_of(normalized));
         }
-        urd::Store<urd::sequence<QueryView<>>> children;
+        urd::Sequence<QueryView<>> children;
         for_each_child(normalized, [&](QueryView<> child) { children.push_back(plan(child)); });
         return m_build.clone(normalized, children);
     }();

@@ -29,10 +29,10 @@ struct builder<runir::kr::policy::Rule<Kind>, C>
     urd::key<runir::kr::policy::Rule<Kind>> index;
     urd::child<runir::kr::policy::MemoryState, C> source;
     urd::child<runir::kr::policy::MemoryState, C> target;
-    urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>>> conditions;
+    urd::Sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>> conditions;
     urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C> feature;
     urd::child<runir::kr::indexicals::Register, C> slot;
-    urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>>> effects;
+    urd::Sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>> effects;
 
     using fields = urd::Fields<urd::field<"source", &builder::source>,
                                urd::field<"target", &builder::target>,
@@ -50,11 +50,11 @@ struct builder<runir::kr::policy::Rule<Kind>, C>
     urd::key<runir::kr::policy::Rule<Kind>> index;
     urd::child<runir::kr::policy::MemoryState, C> source;
     urd::child<runir::kr::policy::MemoryState, C> target;
-    urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>>> conditions;
+    urd::Sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>> conditions;
     urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C> feature;
     urd::child<runir::kr::indexicals::Register, C> slot;
-    urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>>> effects;
-    urd::Store<urd::sequence<urd::child<runir::kr::policy::OrderTerm, C>>> order;
+    urd::Sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>> effects;
+    urd::Sequence<urd::child<runir::kr::policy::OrderTerm, C>> order;
 
     using fields = urd::Fields<urd::field<"source", &builder::source>,
                                urd::field<"target", &builder::target>,
@@ -72,8 +72,8 @@ struct builder<runir::kr::policy::Rule<runir::kr::policy::PolicyTag>, C>
     urd::key<runir::kr::policy::Rule<runir::kr::policy::PolicyTag>> index;
     urd::child<runir::kr::policy::MemoryState, C> source;
     urd::child<runir::kr::policy::MemoryState, C> target;
-    urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>>> conditions;
-    urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>>> effects;
+    urd::Sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>> conditions;
+    urd::Sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>> effects;
 
     using fields = urd::Fields<urd::field<"source", &builder::source>,
                                urd::field<"target", &builder::target>,
@@ -88,7 +88,7 @@ struct builder<runir::kr::policy::Rule<runir::kr::policy::ControlTag>, C>
     urd::key<runir::kr::policy::Rule<runir::kr::policy::ControlTag>> index;
     urd::child<runir::kr::policy::MemoryState, C> source;
     urd::child<runir::kr::policy::MemoryState, C> target;
-    urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>>> conditions;
+    urd::Sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>> conditions;
 
     using fields = urd::Fields<urd::field<"source", &builder::source>, urd::field<"target", &builder::target>, urd::field<"conditions", &builder::conditions>>;
 };
@@ -100,10 +100,10 @@ struct builder<runir::kr::policy::Rule<runir::kr::policy::DoTag>, C>
     urd::key<runir::kr::policy::Rule<runir::kr::policy::DoTag>> index;
     urd::child<runir::kr::policy::MemoryState, C> source;
     urd::child<runir::kr::policy::MemoryState, C> target;
-    urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>>> conditions;
-    urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>>> effects;
+    urd::Sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>> conditions;
+    urd::Sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>> effects;
     urd::flat_string action_name;
-    urd::Store<urd::sequence<urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C>>> arguments;
+    urd::Sequence<urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C>> arguments;
 
     using fields = urd::Fields<urd::field<"source", &builder::source>,
                                urd::field<"target", &builder::target>,
@@ -120,9 +120,9 @@ struct builder<runir::kr::policy::Rule<runir::kr::policy::ActionTag>, C>
     urd::key<runir::kr::policy::Rule<runir::kr::policy::ActionTag>> index;
     urd::child<runir::kr::policy::MemoryState, C> source;
     urd::child<runir::kr::policy::MemoryState, C> target;
-    urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>>> conditions;
+    urd::Sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>> conditions;
     urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C> feature;
-    urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>>> effects;
+    urd::Sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>> effects;
     urd::flat_string action_name;
 
     using fields = urd::Fields<urd::field<"source", &builder::source>,
@@ -140,10 +140,10 @@ struct builder<runir::kr::policy::Rule<runir::kr::policy::CallTag>, C>
     urd::key<runir::kr::policy::Rule<runir::kr::policy::CallTag>> index;
     urd::child<runir::kr::policy::MemoryState, C> source;
     urd::child<runir::kr::policy::MemoryState, C> target;
-    urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>>> conditions;
-    urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>>> effects;
+    urd::Sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>> conditions;
+    urd::Sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>> effects;
     urd::child<runir::kr::policy::ModuleSymbol, C> callee;
-    urd::Store<urd::sequence<urd::child_variant<boost::mp11::mp_transform<runir::kr::features::Feature, runir::kr::features::FeatureCategories>, C>>> arguments;
+    urd::Sequence<urd::child_variant<boost::mp11::mp_transform<runir::kr::features::Feature, runir::kr::features::FeatureCategories>, C>> arguments;
 
     using fields = urd::Fields<urd::field<"source", &builder::source>,
                                urd::field<"target", &builder::target>,
@@ -159,7 +159,7 @@ struct builder<runir::kr::policy::Rule<runir::kr::policy::BacktrackTag>, C>
 {
     urd::key<runir::kr::policy::Rule<runir::kr::policy::BacktrackTag>> index;
     urd::child<runir::kr::policy::MemoryState, C> source;
-    urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>>> conditions;
+    urd::Sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>> conditions;
 
     using fields = urd::Fields<urd::field<"source", &builder::source>, urd::field<"conditions", &builder::conditions>>;
 };
@@ -171,12 +171,12 @@ struct builder<runir::kr::policy::Rule<runir::kr::policy::CruleTag>, C>
     urd::key<runir::kr::policy::Rule<runir::kr::policy::CruleTag>> index;
     urd::child<runir::kr::policy::MemoryState, C> source;
     urd::child<runir::kr::policy::MemoryState, C> target;
-    urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>>> conditions;
-    urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>>> effects;
+    urd::Sequence<urd::child_variant<runir::kr::policy::ConditionTypes, C>> conditions;
+    urd::Sequence<urd::child_variant<runir::kr::policy::EffectTypes, C>> effects;
     urd::flat_string action_name;
-    urd::Store<urd::sequence<urd::flat_string>> argument_names;
-    urd::Store<urd::sequence<urd::child<runir::kr::policy::XCondition, C>>> xconditions;
-    urd::Store<urd::sequence<urd::child<runir::kr::policy::XEffect, C>>> xeffects;
+    urd::Sequence<urd::flat_string> argument_names;
+    urd::Sequence<urd::child<runir::kr::policy::XCondition, C>> xconditions;
+    urd::Sequence<urd::child<runir::kr::policy::XEffect, C>> xeffects;
 
     using fields = urd::Fields<urd::field<"source", &builder::source>,
                                urd::field<"target", &builder::target>,

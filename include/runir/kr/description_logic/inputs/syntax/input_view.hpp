@@ -24,12 +24,11 @@ public:
     auto feature() const
     {
         return self().context().features().view(
-            urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>(self().template member<&urd::record_of<V>::feature>().value));
+            urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>(member<&record_of<V>::feature>(*this).value));
     }
 
     /// Its identifier: its feature's index (features::InputIdentifier).
-    [[nodiscard]] runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> identifier() const
-    { return self().template member<&urd::record_of<V>::feature>(); }
+    [[nodiscard]] runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> identifier() const { return member<&record_of<V>::feature>(*this); }
 
     static constexpr auto functions() noexcept { return urd::Functions<urd::function<"identifier", &view_mixin::identifier>> {}; }
 };

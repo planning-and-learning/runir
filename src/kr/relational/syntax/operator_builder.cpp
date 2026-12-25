@@ -25,7 +25,7 @@ QueryView<> OperatorBuilder::project(QueryView<> query, std::span<const urd::ind
 
 QueryView<> OperatorBuilder::restrict(QueryView<> query, std::span<const urd::index<ygg::Column>> keep)
 {
-    urd::Store<urd::sequence<urd::index<ygg::Column>>> labels;
+    urd::Sequence<urd::index<ygg::Column>> labels;
     for (const auto& column : columns_of(query))
         if (std::ranges::binary_search(keep, column.label))
             labels.push_back(column.label);

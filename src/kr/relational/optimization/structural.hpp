@@ -20,7 +20,7 @@ namespace runir::kr::relational::detail
 /// COMPSAC 1979): repeatedly drop variables occurring in a single edge and edges
 /// contained in another edge. The hypergraph is acyclic iff one edge remains; each
 /// dropped edge's container is its parent in a join tree.
-std::optional<urd::Store<urd::sequence<std::optional<size_t>>>> join_tree(urd::Store<urd::sequence<urd::Store<urd::sequence<urd::index<ygg::Column>>>>> edges);
+std::optional<urd::Sequence<std::optional<size_t>>> join_tree(urd::Sequence<urd::Sequence<urd::index<ygg::Column>>> edges);
 
 /// Yannakakis (M. Yannakakis, "Algorithms for Acyclic Database Schemes", VLDB 1981):
 /// a bottom-up and a top-down semijoin pass remove dangling tuples, then joins along

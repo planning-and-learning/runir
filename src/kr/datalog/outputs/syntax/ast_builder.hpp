@@ -34,7 +34,7 @@ struct HeadReference
     urd::index<runir::kr::datalog::RelationSymbol> relation;
 };
 
-using DatalogRules = urd::Store<urd::sequence<runir::kr::policy::ast::DatalogRule>>;
+using DatalogRules = urd::Sequence<runir::kr::policy::ast::DatalogRule>;
 
 /// The :datalog section of a module: rules that read domain predicates, goal atoms ((goal p t...)), the module's
 /// registers and arguments, and features, built (once what its rules read is built) into one program per head that
@@ -43,7 +43,7 @@ class DatalogSection
 {
 public:
     DatalogSection(const DatalogRules* rules,
-                   urd::Store<urd::set<std::string>, urd::sorted> read_heads,
+                   urd::Set<std::string, urd::sorted> read_heads,
                    tyr::formalism::DomainView domain,
                    const ygg::diagnostics::DiagnosticContext& diagnostics);
 
@@ -58,7 +58,7 @@ public:
 
     /// The names the rules read that are not heads: features, registers, arguments and predicates. What they name is
     /// built before the section.
-    [[nodiscard]] urd::Store<urd::set<std::string>, urd::sorted> read_names() const;
+    [[nodiscard]] urd::Set<std::string, urd::sorted> read_names() const;
 
     /// Builds the programs, reading `names`; `reference` locates errors of the program as a whole.
     void build(const runir::kr::features::Names& names,
@@ -71,15 +71,15 @@ public:
 
 private:
     const DatalogRules* m_rules;
-    urd::Store<urd::set<std::string>, urd::sorted> m_weighted;
+    urd::Set<std::string, urd::sorted> m_weighted;
     /// The heads that features read, the programs' outputs.
-    urd::Store<urd::set<std::string>, urd::sorted> m_read_heads;
+    urd::Set<std::string, urd::sorted> m_read_heads;
     tyr::formalism::DomainView m_domain;
     const ygg::diagnostics::DiagnosticContext* m_diagnostics;
-    urd::Store<urd::map<std::string, size_t>, urd::sorted> m_arities;
+    urd::Map<std::string, size_t, urd::sorted> m_arities;
     /// Per head that a feature reads, its program (ProgramTranslator::finish).
-    urd::Store<urd::map<std::string, urd::index<runir::kr::datalog::outputs::Program>>, urd::sorted> m_programs;
-    urd::Store<urd::map<std::string, urd::index<runir::kr::datalog::RelationSymbol>>> m_heads;
+    urd::Map<std::string, urd::index<runir::kr::datalog::outputs::Program>, urd::sorted> m_programs;
+    urd::Map<std::string, urd::index<runir::kr::datalog::RelationSymbol>> m_heads;
 };
 
 /// A feature that reads a head of the section, named `symbol`: its rows, of the head's arity.

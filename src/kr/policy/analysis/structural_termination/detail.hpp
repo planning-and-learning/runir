@@ -42,7 +42,7 @@ void validate_policy(const QualitativePolicy& policy);
 template<typename C>
 struct PolicyAnalysis
 {
-    urd::Store<urd::sequence<urd::index_view<runir::kr::policy::RuleVariant, C>>> rules;
+    urd::Sequence<urd::index_view<runir::kr::policy::RuleVariant, C>> rules;
     QualitativePolicy policy;
 };
 
@@ -60,17 +60,17 @@ void record_condition(Definition definition,
                       RuleProfile& profile,
                       urd::index_view<runir::kr::policy::ConcreteCondition<FeatureTag, ObservationTag>, C> condition)
 {
-    const auto position = feature_position(definition.template features<FeatureTag>(), condition.feature());
-    profile.template conditions<ObservationTag>() |= std::uint64_t { 1 } << position;
+    const auto position = feature_position(definition.features(FeatureTag {}), condition.feature());
+    profile.conditions(ObservationTag {}) |= std::uint64_t { 1 } << position;
 }
 
 template<typename C, typename Definition, typename FeatureTag, typename ObservationTag>
 void record_effect(Definition definition, RuleProfile& profile, urd::index_view<runir::kr::policy::ConcreteEffect<FeatureTag, ObservationTag>, C> effect)
 {
-    const auto position = feature_position(definition.template features<FeatureTag>(), effect.feature());
+    const auto position = feature_position(definition.features(FeatureTag {}), effect.feature());
     const auto bit = std::uint64_t { 1 } << position;
-    profile.template effects<FeatureTag, runir::kr::policy::Unconstrained>() &= ~bit;
-    profile.template effects<FeatureTag, ObservationTag>() |= bit;
+    profile.effects(FeatureTag {}, runir::kr::policy::Unconstrained {}) &= ~bit;
+    profile.effects(FeatureTag {}, ObservationTag {}) |= bit;
 }
 
 struct PolicyEdge
@@ -84,43 +84,43 @@ struct PolicyEdge
 struct SieveResult
 {
     bool has_cycle = false;
-    urd::Store<urd::sequence<std::size_t>> component_of;
+    urd::Sequence<std::size_t> component_of;
 };
 
 struct StrongComponents
 {
     std::size_t count = 0;
-    urd::Store<urd::sequence<std::size_t>> component_of;
+    urd::Sequence<std::size_t> component_of;
 };
 
 struct ProjectedPolicyComponent
 {
     QualitativePolicy policy;
-    urd::Store<urd::sequence<std::size_t>> memory_positions;
-    urd::Store<urd::sequence<std::size_t>> boolean_positions;
-    urd::Store<urd::sequence<std::size_t>> numerical_positions;
-    urd::Store<urd::sequence<std::size_t>> rule_positions;
+    urd::Sequence<std::size_t> memory_positions;
+    urd::Sequence<std::size_t> boolean_positions;
+    urd::Sequence<std::size_t> numerical_positions;
+    urd::Sequence<std::size_t> rule_positions;
 };
 
 struct SievedPolicyComponent
 {
     ProjectedPolicyComponent projected;
-    urd::Store<urd::sequence<PolicyEdge>> edges;  // Live intra-SCC edges, in expansion order.
+    urd::Sequence<PolicyEdge> edges;  // Live intra-SCC edges, in expansion order.
     SieveResult sieve;
 };
 
-using ComponentSieveResult = urd::Store<urd::sequence<SievedPolicyComponent>>;
+using ComponentSieveResult = urd::Sequence<SievedPolicyComponent>;
 
 struct SccFeaturePositions
 {
-    urd::Store<urd::sequence<std::size_t>> boolean_positions;
-    urd::Store<urd::sequence<std::size_t>> numerical_positions;
+    urd::Sequence<std::size_t> boolean_positions;
+    urd::Sequence<std::size_t> numerical_positions;
 };
 
 struct PolicySieveResult
 {
     ComponentSieveResult components;
-    std::optional<urd::Store<urd::sequence<SccFeaturePositions>>> scc_feature_positions;
+    std::optional<urd::Sequence<SccFeaturePositions>> scc_feature_positions;
 };
 
 /// The distinct rules of `edges`, in the order they first label one.
@@ -128,8 +128,8 @@ template<typename Edges>
 auto surviving_rules(const Edges& edges)
 {
     using Rule = std::tuple_element_t<2, std::ranges::range_value_t<Edges>>;
-    auto seen = urd::Store<urd::set<Rule>> {};
-    auto rules = urd::Store<urd::sequence<Rule>> {};
+    auto seen = urd::Set<Rule> {};
+    auto rules = urd::Sequence<Rule> {};
     for (const auto& edge : edges)
         if (seen.insert(std::get<2>(edge)).second)
             rules.push_back(std::get<2>(edge));
@@ -137,10 +137,10 @@ auto surviving_rules(const Edges& edges)
 }
 
 template<typename C, typename BooleanRange, typename NumericalRange>
-auto materialize_scc_results(const urd::Store<urd::sequence<SccFeaturePositions>>& positions, const BooleanRange& booleans, const NumericalRange& numericals)
-    -> urd::Store<urd::sequence<runir::kr::policy::SccStructuralTerminationResult>>
+auto materialize_scc_results(const urd::Sequence<SccFeaturePositions>& positions, const BooleanRange& booleans, const NumericalRange& numericals)
+    -> urd::Sequence<runir::kr::policy::SccStructuralTerminationResult>
 {
-    auto result = urd::Store<urd::sequence<runir::kr::policy::SccStructuralTerminationResult>> {};
+    auto result = urd::Sequence<runir::kr::policy::SccStructuralTerminationResult> {};
     result.reserve(positions.size());
     for (const auto& scc : positions)
     {
@@ -159,8 +159,8 @@ template<typename Result, typename C, typename Definition>
 Result materialize_incomplete_result(Definition definition, const PolicyAnalysis<C>& analysis, const IncompletePolicyResult& policy_result)
 {
     auto result = Result {};
-    const auto booleans = definition.template features<runir::kr::features::BooleanTag>();
-    const auto numericals = definition.template features<runir::kr::features::NumericalTag>();
+    const auto booleans = definition.features(runir::kr::features::BooleanTag {});
+    const auto numericals = definition.features(runir::kr::features::NumericalTag {});
     for (const auto& policy_rule : policy_result.surviving_rules)
     {
         result.surviving_rules.push_back({ analysis.rules[policy_rule.rule_position], {} });
@@ -195,19 +195,19 @@ materialize_result(Definition definition, const PolicyAnalysis<C>& analysis, con
 
     auto& sieve = result.sieve_result.emplace();
     sieve.scc_results = materialize_scc_results<C>(*sieve_result.scc_feature_positions,
-                                                   definition.template features<runir::kr::features::BooleanTag>(),
-                                                   definition.template features<runir::kr::features::NumericalTag>());
+                                                   definition.features(runir::kr::features::BooleanTag {}),
+                                                   definition.features(runir::kr::features::NumericalTag {}));
     if (sieve_result.components.empty())
         return result;
 
     result.status = decltype(result.status)::NON_TERMINATING;
     using Edge = std::tuple<VertexIndex, VertexIndex, edge_label_t<Graph>>;
     auto vertices = urd::Store<urd::sequence<vertex_label_t<Graph>, VertexIndex>> {};
-    auto edges = urd::Store<urd::sequence<Edge>> {};
+    auto edges = urd::Sequence<Edge> {};
     for (const auto& component : sieve_result.components)
     {
         const auto& projected = component.projected;
-        auto vertex_remap = urd::Store<urd::map<std::size_t, VertexIndex>, urd::dense> {};
+        auto vertex_remap = urd::Map<std::size_t, VertexIndex, urd::dense> {};
         vertex_remap.reserve(projected.policy.num_vertices());
         const auto map_vertex = [&](std::size_t vertex)
         {
@@ -230,10 +230,10 @@ materialize_result(Definition definition, const PolicyAnalysis<C>& analysis, con
     return result;
 }
 
-urd::Store<urd::sequence<PolicyEdge>> build_policy_edges(const QualitativePolicy& policy);
-StrongComponents find_strong_components(const urd::Store<urd::sequence<PolicyEdge>>& edges, std::size_t num_vertices);
-urd::Store<urd::sequence<ProjectedPolicyComponent>> project_policy_components(const QualitativePolicy& policy, std::span<const std::size_t> rule_positions);
-SieveResult sieve_policy_graph(urd::Store<urd::sequence<PolicyEdge>>& edges, const QualitativePolicy& policy);
+urd::Sequence<PolicyEdge> build_policy_edges(const QualitativePolicy& policy);
+StrongComponents find_strong_components(const urd::Sequence<PolicyEdge>& edges, std::size_t num_vertices);
+urd::Sequence<ProjectedPolicyComponent> project_policy_components(const QualitativePolicy& policy, std::span<const std::size_t> rule_positions);
+SieveResult sieve_policy_graph(urd::Sequence<PolicyEdge>& edges, const QualitativePolicy& policy);
 PolicySieveResult sieve_policy(const QualitativePolicy& policy, std::size_t max_features, const IncompletePolicyResult& incomplete_result);
 PolicySieveResult sieve_policy(const QualitativePolicy& policy, std::size_t max_features, bool use_incomplete_preprocessing);
 IncompletePolicyResult incomplete_structural_termination(const QualitativePolicy& policy,

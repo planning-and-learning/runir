@@ -28,7 +28,7 @@ namespace runir::kr::policy::observations
 {
 
 template<typename FeatureTag>
-auto require_feature(const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<FeatureTag>>>, urd::stable_refs>& features,
+auto require_feature(const urd::Map<std::string, urd::index<runir::kr::features::Feature<FeatureTag>>, urd::stable_refs>& features,
                      const runir::kr::features::ast::Identifier& name,
                      const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
@@ -59,8 +59,8 @@ auto parse_condition(
     Repository& repository,
     Builder& builder,
     const runir::kr::policy::ast::Condition& condition,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>>, urd::stable_refs>& boolean_features,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>>, urd::stable_refs>& numerical_features,
+    const urd::Map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>, urd::stable_refs>& boolean_features,
+    const urd::Map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>, urd::stable_refs>& numerical_features,
     const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
     return boost::apply_visitor(
@@ -103,8 +103,8 @@ auto parse_effect(
     Repository& repository,
     Builder& builder,
     const runir::kr::policy::ast::Effect& effect,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>>, urd::stable_refs>& boolean_features,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>>, urd::stable_refs>& numerical_features,
+    const urd::Map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>, urd::stable_refs>& boolean_features,
+    const urd::Map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>, urd::stable_refs>& numerical_features,
     const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
     return boost::apply_visitor(
@@ -160,11 +160,11 @@ template<typename Repository, typename Builder>
 void append_conditions(
     Repository& repository,
     Builder& builder,
-    const urd::Store<urd::sequence<runir::kr::policy::ast::Condition>>& observations,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>>, urd::stable_refs>& boolean_features,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>>, urd::stable_refs>& numerical_features,
+    const urd::Sequence<runir::kr::policy::ast::Condition>& observations,
+    const urd::Map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>, urd::stable_refs>& boolean_features,
+    const urd::Map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>, urd::stable_refs>& numerical_features,
     const ygg::diagnostics::DiagnosticContext& diagnostics,
-    urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::ConditionTypes, Repository>>>& result)
+    urd::Sequence<urd::child_variant<runir::kr::policy::ConditionTypes, Repository>>& result)
 {
     result.reserve(result.size() + observations.size());
     for (const auto& observation : observations)
@@ -175,11 +175,11 @@ template<typename Repository, typename Builder>
 void append_effects(
     Repository& repository,
     Builder& builder,
-    const urd::Store<urd::sequence<runir::kr::policy::ast::Effect>>& observations,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>>, urd::stable_refs>& boolean_features,
-    const urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>>, urd::stable_refs>& numerical_features,
+    const urd::Sequence<runir::kr::policy::ast::Effect>& observations,
+    const urd::Map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>, urd::stable_refs>& boolean_features,
+    const urd::Map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>, urd::stable_refs>& numerical_features,
     const ygg::diagnostics::DiagnosticContext& diagnostics,
-    urd::Store<urd::sequence<urd::child_variant<runir::kr::policy::EffectTypes, Repository>>>& result)
+    urd::Sequence<urd::child_variant<runir::kr::policy::EffectTypes, Repository>>& result)
 {
     result.reserve(result.size() + observations.size());
     for (const auto& observation : observations)

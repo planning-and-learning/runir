@@ -23,21 +23,21 @@ struct data<runir::kr::datalog::Rule>
 {
     urd::key<runir::kr::datalog::Rule> index;
     urd::index<runir::kr::datalog::Atom> head;
-    urd::Store<urd::sequence<urd::index<runir::kr::datalog::Atom>>, urd::flat> atoms;
-    urd::Store<urd::sequence<urd::index<runir::kr::datalog::Atom>>, urd::flat> negated;
-    urd::Store<urd::sequence<runir::kr::datalog::Comparison>, urd::flat> comparisons;
-    urd::Store<urd::sequence<urd::index<runir::kr::datalog::Aggregate>>, urd::flat> aggregates;
+    urd::Sequence<urd::index<runir::kr::datalog::Atom>, urd::flat> atoms;
+    urd::Sequence<urd::index<runir::kr::datalog::Atom>, urd::flat> negated;
+    urd::Sequence<runir::kr::datalog::Comparison, urd::flat> comparisons;
+    urd::Sequence<urd::index<runir::kr::datalog::Aggregate>, urd::flat> aggregates;
     /// In order, after the aggregates; each may read the variables bound before it.
-    urd::Store<urd::sequence<runir::kr::datalog::Arithmetic>, urd::flat> arithmetic;
+    urd::Sequence<runir::kr::datalog::Arithmetic, urd::flat> arithmetic;
 
     data() = default;
 
     data(urd::index<runir::kr::datalog::Atom> head_,
-         urd::Store<urd::sequence<urd::index<runir::kr::datalog::Atom>>, urd::flat> atoms_,
-         urd::Store<urd::sequence<urd::index<runir::kr::datalog::Atom>>, urd::flat> negated_,
-         urd::Store<urd::sequence<runir::kr::datalog::Comparison>, urd::flat> comparisons_,
-         urd::Store<urd::sequence<urd::index<runir::kr::datalog::Aggregate>>, urd::flat> aggregates_,
-         urd::Store<urd::sequence<runir::kr::datalog::Arithmetic>, urd::flat> arithmetic_) :
+         urd::Sequence<urd::index<runir::kr::datalog::Atom>, urd::flat> atoms_,
+         urd::Sequence<urd::index<runir::kr::datalog::Atom>, urd::flat> negated_,
+         urd::Sequence<runir::kr::datalog::Comparison, urd::flat> comparisons_,
+         urd::Sequence<urd::index<runir::kr::datalog::Aggregate>, urd::flat> aggregates_,
+         urd::Sequence<runir::kr::datalog::Arithmetic, urd::flat> arithmetic_) :
         head(head_),
         atoms(std::move(atoms_)),
         negated(std::move(negated_)),

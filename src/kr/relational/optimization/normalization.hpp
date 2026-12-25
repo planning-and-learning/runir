@@ -33,7 +33,7 @@ class Normalizer
     using Operation = urd::data<Query<Tag>>;
 
     OperatorBuilder m_build;
-    urd::Store<urd::map<urd::index<Query<>>, QueryView<>>, urd::dense> m_normalized;
+    urd::Map<urd::index<Query<>>, QueryView<>, urd::dense> m_normalized;
 
     QueryView<> join(QueryView<> left_operand, QueryView<> right_operand)
     {
@@ -69,10 +69,10 @@ class Normalizer
     }
 
     /// Labels of the renamed query's argument for the given renamed labels.
-    static urd::Store<urd::sequence<urd::index<ygg::Column>>> inverse(QueryView<QueryRenameTag> rename, std::span<const urd::index<ygg::Column>> renamed)
+    static urd::Sequence<urd::index<ygg::Column>> inverse(QueryView<QueryRenameTag> rename, std::span<const urd::index<ygg::Column>> renamed)
     {
         const auto before = columns_of(rename.operand()), after = rename.columns();
-        urd::Store<urd::sequence<urd::index<ygg::Column>>> result;
+        urd::Sequence<urd::index<ygg::Column>> result;
         for (const auto label : renamed)
             result.push_back(before[static_cast<size_t>(std::ranges::find(after, label, &ygg::ColumnLayout::label) - after.begin())].label);
         return result;
@@ -95,10 +95,10 @@ class Normalizer
     }
 
     /// The labels of `arg` in `columns` or in `extra`, in the order of `arg`.
-    static urd::Store<urd::sequence<urd::index<ygg::Column>>>
+    static urd::Sequence<urd::index<ygg::Column>>
     kept_labels(QueryView<> arg, std::span<const urd::index<ygg::Column>> columns, std::span<const ygg::ColumnLayout> extra)
     {
-        urd::Store<urd::sequence<urd::index<ygg::Column>>> labels;
+        urd::Sequence<urd::index<ygg::Column>> labels;
         for (const auto& column : columns_of(arg))
             if (std::ranges::find(columns, column.label) != columns.end() || std::ranges::find(extra, column.label, &ygg::ColumnLayout::label) != extra.end())
                 labels.push_back(column.label);
@@ -146,10 +146,9 @@ class Normalizer
     static Operation<QuerySelectValueTag> condition(QueryView<QuerySelectValueTag> query)
     { return condition(query.column(), query.constant(), query.constant_type()); }
 
-    static urd::Store<urd::sequence<urd::index<ygg::Column>>> tested(const Operation<QuerySelectEqualTag>& data)
-    { return { data.left_column, data.right_column }; }
+    static urd::Sequence<urd::index<ygg::Column>> tested(const Operation<QuerySelectEqualTag>& data) { return { data.left_column, data.right_column }; }
 
-    static urd::Store<urd::sequence<urd::index<ygg::Column>>> tested(const Operation<QuerySelectValueTag>& data) { return { data.column }; }
+    static urd::Sequence<urd::index<ygg::Column>> tested(const Operation<QuerySelectValueTag>& data) { return { data.column }; }
 
     static void retarget(Operation<QuerySelectEqualTag>& data, QueryView<QueryRenameTag> rename)
     {
@@ -250,7 +249,7 @@ class Normalizer
             return select(condition(query), child(query.operand()));
         else
         {
-            urd::Store<urd::sequence<QueryView<>>> children;
+            urd::Sequence<QueryView<>> children;
             bool absent = false;
             for_each_child(query,
                            [&](QueryView<> operand)

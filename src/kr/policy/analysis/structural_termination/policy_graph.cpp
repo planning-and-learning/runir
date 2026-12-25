@@ -38,7 +38,7 @@ std::uint64_t vertex_numericals(std::size_t vertex, const QualitativePolicy& pol
 namespace
 {
 
-void append_rule_edges(const QualitativePolicy& policy, std::size_t rule_position, urd::Store<urd::sequence<PolicyEdge>>& edges)
+void append_rule_edges(const QualitativePolicy& policy, std::size_t rule_position, urd::Sequence<PolicyEdge>& edges)
 {
     const auto& profile = policy.rule_profiles[rule_position];
     for (std::size_t source_valuation = 0; source_valuation < policy.num_valuations(); ++source_valuation)
@@ -74,15 +74,15 @@ void append_rule_edges(const QualitativePolicy& policy, std::size_t rule_positio
     }
 }
 
-urd::Store<urd::sequence<std::size_t>> positions(std::uint64_t selected)
+urd::Sequence<std::size_t> positions(std::uint64_t selected)
 {
-    auto result = urd::Store<urd::sequence<std::size_t>> {};
+    auto result = urd::Sequence<std::size_t> {};
     for (; selected; selected &= selected - 1)
         result.push_back(std::countr_zero(selected));
     return result;
 }
 
-urd::Store<urd::sequence<std::size_t>> relevant_booleans(const QualitativePolicy& policy, std::span<const std::size_t> rule_positions)
+urd::Sequence<std::size_t> relevant_booleans(const QualitativePolicy& policy, std::span<const std::size_t> rule_positions)
 {
     auto selected = std::uint64_t { 0 };
     for (const auto rule_position : rule_positions)
@@ -94,7 +94,7 @@ urd::Store<urd::sequence<std::size_t>> relevant_booleans(const QualitativePolicy
     return positions(selected);
 }
 
-urd::Store<urd::sequence<std::size_t>> relevant_numericals(const QualitativePolicy& policy, std::span<const std::size_t> rule_positions)
+urd::Sequence<std::size_t> relevant_numericals(const QualitativePolicy& policy, std::span<const std::size_t> rule_positions)
 {
     auto selected = std::uint64_t { 0 };
     for (const auto rule_position : rule_positions)
@@ -106,7 +106,7 @@ urd::Store<urd::sequence<std::size_t>> relevant_numericals(const QualitativePoli
     return positions(selected);
 }
 
-std::uint64_t project_mask(std::uint64_t mask, const urd::Store<urd::sequence<std::size_t>>& positions)
+std::uint64_t project_mask(std::uint64_t mask, const urd::Sequence<std::size_t>& positions)
 {
     auto projected = std::uint64_t { 0 };
     for (std::size_t local = 0; local < positions.size(); ++local)
@@ -114,7 +114,7 @@ std::uint64_t project_mask(std::uint64_t mask, const urd::Store<urd::sequence<st
     return projected;
 }
 
-std::uint64_t unproject_mask(std::uint64_t mask, const urd::Store<urd::sequence<std::size_t>>& positions)
+std::uint64_t unproject_mask(std::uint64_t mask, const urd::Sequence<std::size_t>& positions)
 {
     auto unprojected = std::uint64_t { 0 };
     for (std::size_t local = 0; local < positions.size(); ++local)
@@ -123,9 +123,9 @@ std::uint64_t unproject_mask(std::uint64_t mask, const urd::Store<urd::sequence<
 }
 
 RuleProfile project_profile(const RuleProfile& profile,
-                            const urd::Store<urd::sequence<std::size_t>>& memory_position_map,
-                            const urd::Store<urd::sequence<std::size_t>>& boolean_positions,
-                            const urd::Store<urd::sequence<std::size_t>>& numerical_positions)
+                            const urd::Sequence<std::size_t>& memory_position_map,
+                            const urd::Sequence<std::size_t>& boolean_positions,
+                            const urd::Sequence<std::size_t>& numerical_positions)
 {
     auto projected = RuleProfile(boolean_positions.size(),
                                  numerical_positions.size(),
@@ -154,17 +154,17 @@ std::pair<std::uint64_t, std::uint64_t> unproject_vertex(std::size_t vertex, con
              unproject_mask(vertex_numericals(vertex, projected.policy), projected.numerical_positions) };
 }
 
-urd::Store<urd::sequence<PolicyEdge>> build_policy_edges(const QualitativePolicy& policy)
+urd::Sequence<PolicyEdge> build_policy_edges(const QualitativePolicy& policy)
 {
-    auto edges = urd::Store<urd::sequence<PolicyEdge>> {};
+    auto edges = urd::Sequence<PolicyEdge> {};
     for (std::size_t rule_position = 0; rule_position < policy.rule_profiles.size(); ++rule_position)
         append_rule_edges(policy, rule_position, edges);
     return edges;
 }
 
-urd::Store<urd::sequence<ProjectedPolicyComponent>> project_policy_components(const QualitativePolicy& policy, std::span<const std::size_t> rule_positions)
+urd::Sequence<ProjectedPolicyComponent> project_policy_components(const QualitativePolicy& policy, std::span<const std::size_t> rule_positions)
 {
-    auto memory_edges = urd::Store<urd::sequence<PolicyEdge>> {};
+    auto memory_edges = urd::Sequence<PolicyEdge> {};
     memory_edges.reserve(rule_positions.size());
     for (const auto rule_position : rule_positions)
     {
@@ -173,11 +173,11 @@ urd::Store<urd::sequence<ProjectedPolicyComponent>> project_policy_components(co
     }
 
     const auto components = find_strong_components(memory_edges, policy.num_memory_states);
-    auto memories_by_component = urd::Store<urd::sequence<urd::Store<urd::sequence<std::size_t>>>>(components.count);
+    auto memories_by_component = urd::Sequence<urd::Sequence<std::size_t>>(components.count);
     for (std::size_t memory_position = 0; memory_position < policy.num_memory_states; ++memory_position)
         memories_by_component[components.component_of[memory_position]].push_back(memory_position);
 
-    auto rules_by_component = urd::Store<urd::sequence<urd::Store<urd::sequence<std::size_t>>>>(components.count);
+    auto rules_by_component = urd::Sequence<urd::Sequence<std::size_t>>(components.count);
     for (const auto rule_position : rule_positions)
     {
         const auto& profile = policy.rule_profiles[rule_position];
@@ -186,8 +186,8 @@ urd::Store<urd::sequence<ProjectedPolicyComponent>> project_policy_components(co
             rules_by_component[source_component].push_back(rule_position);
     }
 
-    auto result = urd::Store<urd::sequence<ProjectedPolicyComponent>> {};
-    auto emitted = urd::Store<urd::set<std::size_t>, urd::dense> {};
+    auto result = urd::Sequence<ProjectedPolicyComponent> {};
+    auto emitted = urd::Set<std::size_t, urd::dense> {};
     for (std::size_t memory_position = 0; memory_position < policy.num_memory_states; ++memory_position)
     {
         const auto component = components.component_of[memory_position];
@@ -200,7 +200,7 @@ urd::Store<urd::sequence<ProjectedPolicyComponent>> project_policy_components(co
         auto numerical_positions = relevant_numericals(policy, rule_positions_);
         auto projected_policy = QualitativePolicy(memory_positions.size(), boolean_positions.size(), numerical_positions.size());
 
-        auto memory_position_map = urd::Store<urd::sequence<std::size_t>>(policy.num_memory_states);
+        auto memory_position_map = urd::Sequence<std::size_t>(policy.num_memory_states);
         for (std::size_t local = 0; local < memory_positions.size(); ++local)
             memory_position_map[memory_positions[local]] = local;
         for (const auto rule_position : rule_positions_)

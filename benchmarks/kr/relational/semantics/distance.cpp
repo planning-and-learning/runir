@@ -40,9 +40,9 @@ constexpr ygg::uint_t changed_shortcut = 9;
 /// The evaluations run before the measured ones.
 constexpr size_t warm_up_rounds = 8;
 
-urd::Store<urd::sequence<ygg::ColumnLayout>> columns(size_t arity, ygg::uint_t first_label)
+urd::Sequence<ygg::ColumnLayout> columns(size_t arity, ygg::uint_t first_label)
 {
-    urd::Store<urd::sequence<ygg::ColumnLayout>> result;
+    urd::Sequence<ygg::ColumnLayout> result;
     result.reserve(arity);
     for (size_t i = 0; i < arity; ++i)
         result.emplace_back(ColumnIndex(first_label + static_cast<ygg::uint_t>(i)), ygg::type_id<ygg::uint_t>);
@@ -59,7 +59,7 @@ full_distance(const RelationBuilder& sources, const RelationBuilder& edges, cons
     return out;
 }
 
-void append_vertex(urd::Store<urd::sequence<ygg::Value>>& values, size_t arity, ygg::uint_t vertex)
+void append_vertex(urd::Sequence<ygg::Value>& values, size_t arity, ygg::uint_t vertex)
 {
     for (size_t field = 0; field < arity; ++field)
         values.push_back(ygg::encode_value(vertex + field_offset * static_cast<ygg::uint_t>(field)));
@@ -67,14 +67,14 @@ void append_vertex(urd::Store<urd::sequence<ygg::Value>>& values, size_t arity, 
 
 void insert_vertex(RelationBuilder& relation, size_t arity, ygg::uint_t vertex)
 {
-    urd::Store<urd::sequence<ygg::Value>> values;
+    urd::Sequence<ygg::Value> values;
     append_vertex(values, arity, vertex);
     relation.insert(std::span<const ygg::Value>(values));
 }
 
 void insert_edge(RelationBuilder& relation, size_t arity, ygg::uint_t from, ygg::uint_t to)
 {
-    urd::Store<urd::sequence<ygg::Value>> values;
+    urd::Sequence<ygg::Value> values;
     append_vertex(values, arity, from);
     append_vertex(values, arity, to);
     relation.insert(std::span<const ygg::Value>(values));

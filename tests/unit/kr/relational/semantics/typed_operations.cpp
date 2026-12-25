@@ -53,9 +53,9 @@ void expect_delta(const kr::features::incremental::Delta<kr::features::RelationT
 
 TEST(YggdrasilTests, RelationalTypedProjectionConsolidatesWitnessesAndUndoesMixedChanges)
 {
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
-                                                                 { ColumnIndex(2), ygg::type_id<double> },
-                                                                 { ColumnIndex(3), ygg::type_id<bool> } };
+    const urd::Sequence<ygg::ColumnLayout> columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
+                                                     { ColumnIndex(2), ygg::type_id<double> },
+                                                     { ColumnIndex(3), ygg::type_id<bool> } };
     RelationBuilder input(columns);
     input.insert(std::array { ygg::encode_value(static_cast<ygg::uint_t>(1)), ygg::encode_value(1.5), ygg::encode_value(true) });
     input.insert(std::array { ygg::encode_value(static_cast<ygg::uint_t>(2)), ygg::encode_value(1.5), ygg::encode_value(true) });
@@ -95,12 +95,12 @@ TEST(YggdrasilTests, RelationalTypedProjectionConsolidatesWitnessesAndUndoesMixe
 
 TEST(YggdrasilTests, RelationalTypedJoinUpdatesBothInputsAndRepairsCompactedIndexes)
 {
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> left_columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
-                                                                      { ColumnIndex(2), ygg::type_id<double> },
-                                                                      { ColumnIndex(3), ygg::type_id<bool> } };
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> right_columns { { ColumnIndex(3), ygg::type_id<bool> },
-                                                                       { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
-                                                                       { ColumnIndex(4), ygg::type_id<double> } };
+    const urd::Sequence<ygg::ColumnLayout> left_columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
+                                                          { ColumnIndex(2), ygg::type_id<double> },
+                                                          { ColumnIndex(3), ygg::type_id<bool> } };
+    const urd::Sequence<ygg::ColumnLayout> right_columns { { ColumnIndex(3), ygg::type_id<bool> },
+                                                           { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
+                                                           { ColumnIndex(4), ygg::type_id<double> } };
     RelationBuilder left_operand(left_columns);
     RelationBuilder right_operand(right_columns);
     left_operand.insert(std::array { ygg::encode_value(static_cast<ygg::uint_t>(1)), ygg::encode_value(1.5), ygg::encode_value(true) });
@@ -152,7 +152,7 @@ TEST(YggdrasilTests, RelationalTypedJoinUpdatesBothInputsAndRepairsCompactedInde
 
 TEST(YggdrasilTests, RelationalTypedConstantSelectionUsesCanonicalFloatEquality)
 {
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { ColumnIndex(1), ygg::type_id<double> }, { ColumnIndex(2), ygg::type_id<ygg::uint_t> } };
+    const urd::Sequence<ygg::ColumnLayout> columns { { ColumnIndex(1), ygg::type_id<double> }, { ColumnIndex(2), ygg::type_id<ygg::uint_t> } };
     RelationBuilder input(columns);
     const auto first_nan = std::bit_cast<double>(std::uint64_t { 0x7ff8000000000001 });
     const auto second_nan = std::bit_cast<double>(std::uint64_t { 0x7ff8000000000002 });
@@ -177,8 +177,8 @@ TEST(YggdrasilTests, RelationalTypedConstantSelectionUsesCanonicalFloatEquality)
 
 TEST(YggdrasilTests, RelationalTypedSchemaErrorsPreserveOperatorAndIncrementalResults)
 {
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> }, { ColumnIndex(2), ygg::type_id<double> } };
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> incompatible { { ColumnIndex(1), ygg::type_id<double> }, { ColumnIndex(2), ygg::type_id<double> } };
+    const urd::Sequence<ygg::ColumnLayout> columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> }, { ColumnIndex(2), ygg::type_id<double> } };
+    const urd::Sequence<ygg::ColumnLayout> incompatible { { ColumnIndex(1), ygg::type_id<double> }, { ColumnIndex(2), ygg::type_id<double> } };
     RelationBuilder input(columns);
     RelationBuilder wrong(incompatible);
     RelationBuilder output(columns);

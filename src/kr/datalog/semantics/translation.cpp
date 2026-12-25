@@ -24,9 +24,9 @@ class Translator
 public:
     [[nodiscard]] CompiledProgram& program() noexcept { return m_program; }
 
-    [[nodiscard]] const urd::Store<urd::sequence<Dependency>>& dependencies() const noexcept { return m_dependencies; }
+    [[nodiscard]] const urd::Sequence<Dependency>& dependencies() const noexcept { return m_dependencies; }
 
-    [[nodiscard]] urd::Store<urd::sequence<AggregateTable>>& aggregates() noexcept { return m_aggregates; }
+    [[nodiscard]] urd::Sequence<AggregateTable>& aggregates() noexcept { return m_aggregates; }
 
     size_t table_of(RelationSymbolView relation)
     {
@@ -50,19 +50,19 @@ public:
     void add_rule(RuleView view)
     {
         auto rule = CompiledRule {};
-        auto slot_of = urd::Store<urd::map<ygg::uint_t, ygg::uint_t>, urd::sorted>();
+        auto slot_of = urd::Map<ygg::uint_t, ygg::uint_t, urd::sorted>();
         // Positive atoms first, so that the outer variables an aggregate groups by are known.
-        auto positives = urd::Store<urd::sequence<Literal>>();
+        auto positives = urd::Sequence<Literal>();
         body(view.atoms(), std::span<const AtomView>(), {}, {}, slot_of, positives);
-        auto outer = urd::Store<urd::set<ygg::uint_t>, urd::sorted>();
+        auto outer = urd::Set<ygg::uint_t, urd::sorted>();
         for (const auto atom : view.atoms())
             for (const auto t : atom.terms())
                 if (t.is_variable())
                     outer.insert(t.value);
-        auto aggregate_literals = urd::Store<urd::sequence<Literal>>();
+        auto aggregate_literals = urd::Sequence<Literal>();
         for (const auto aggregate : view.aggregates())
             aggregate_literals.push_back(add_aggregate(aggregate, outer, slot_of));
-        auto others = urd::Store<urd::sequence<Literal>>();
+        auto others = urd::Sequence<Literal>();
         body(std::span<const AtomView>(), view.negated(), view.comparisons(), view.arithmetic(), slot_of, others);
         rule.literals = std::move(positives);
         rule.literals.insert(rule.literals.end(), aggregate_literals.begin(), aggregate_literals.end());
@@ -77,10 +77,10 @@ public:
 
 private:
     CompiledProgram m_program;
-    urd::Store<urd::sequence<Dependency>> m_dependencies;
-    urd::Store<urd::sequence<AggregateTable>> m_aggregates;
-    urd::Store<urd::map<size_t, size_t>, urd::sorted> m_derived_tables;
-    urd::Store<urd::map<size_t, size_t>, urd::sorted> m_input_tables;
+    urd::Sequence<Dependency> m_dependencies;
+    urd::Sequence<AggregateTable> m_aggregates;
+    urd::Map<size_t, size_t, urd::sorted> m_derived_tables;
+    urd::Map<size_t, size_t, urd::sorted> m_input_tables;
 
     size_t add_table(size_t arity)
     {
@@ -94,8 +94,8 @@ private:
               const Negated& negated,
               std::span<const Comparison> comparisons,
               std::span<const Arithmetic> arithmetic,
-              urd::Store<urd::map<ygg::uint_t, ygg::uint_t>, urd::sorted>& slot_of,
-              urd::Store<urd::sequence<Literal>>& out)
+              urd::Map<ygg::uint_t, ygg::uint_t, urd::sorted>& slot_of,
+              urd::Sequence<Literal>& out)
     {
         const auto term = [&](Term t)
         {
@@ -139,14 +139,12 @@ private:
 
     /// An aggregate reads the table of its body's satisfying assignments (a rule of its own) and keeps the groups of
     /// that table; the enclosing rule reads its groups with the variables both bind.
-    Literal add_aggregate(AggregateView view,
-                          const urd::Store<urd::set<ygg::uint_t>, urd::sorted>& outer,
-                          urd::Store<urd::map<ygg::uint_t, ygg::uint_t>, urd::sorted>& outer_slots)
+    Literal add_aggregate(AggregateView view, const urd::Set<ygg::uint_t, urd::sorted>& outer, urd::Map<ygg::uint_t, ygg::uint_t, urd::sorted>& outer_slots)
     {
-        auto inner_slots = urd::Store<urd::map<ygg::uint_t, ygg::uint_t>, urd::sorted>();
+        auto inner_slots = urd::Map<ygg::uint_t, ygg::uint_t, urd::sorted>();
         auto inner = CompiledRule {};
         body(view.atoms(), view.negated(), view.comparisons(), view.arithmetic(), inner_slots, inner.literals);
-        auto variables = urd::Store<urd::sequence<ygg::uint_t>>();  // In slot order.
+        auto variables = urd::Sequence<ygg::uint_t>();  // In slot order.
         variables.resize(inner_slots.size());
         for (const auto& [variable, slot] : inner_slots)
             variables[slot] = variable;
@@ -188,7 +186,7 @@ void require_superior(const StratumInfo& stratum, const CompiledRule& rule)
 {
     const auto fail = []
     { throw std::invalid_argument("Datalog: a weighted rule's weight must be the sum or maximum of its weighted atoms' weights and other terms."); };
-    auto weights = urd::Store<urd::set<ygg::uint_t>, urd::sorted>();
+    auto weights = urd::Set<ygg::uint_t, urd::sorted>();
     for (const auto& literal : rule.literals)
         if (literal.kind == Literal::Kind::POSITIVE && stratum.contains(literal.table))
         {
@@ -229,7 +227,7 @@ void require_superior(const StratumInfo& stratum, const CompiledRule& rule)
         return;
     if (!head.is_variable() || !weights.contains(head.value))
         fail();
-    auto reaching = urd::Store<urd::set<ygg::uint_t>, urd::sorted> { head.value };
+    auto reaching = urd::Set<ygg::uint_t, urd::sorted> { head.value };
     for (bool grew = true; grew;)
     {
         grew = false;
@@ -244,9 +242,9 @@ void require_superior(const StratumInfo& stratum, const CompiledRule& rule)
 }
 
 /// The tables the outputs depend on.
-urd::Store<urd::sequence<bool>> needed_tables(const CompiledProgram& program, std::span<const Dependency> dependencies)
+urd::Sequence<bool> needed_tables(const CompiledProgram& program, std::span<const Dependency> dependencies)
 {
-    auto needed = urd::Store<urd::sequence<bool>>(program.tables.size());
+    auto needed = urd::Sequence<bool>(program.tables.size());
     auto pending = program.outputs;
     for (const auto table : pending)
         needed[table] = true;
@@ -286,15 +284,15 @@ CompiledProgram translate(ProgramView view, std::span<const RelationSymbolView> 
 
     const auto components = stratify(program.tables.size(), translator.dependencies());
 
-    auto stratum_of = urd::Store<urd::sequence<size_t>>(program.tables.size());
+    auto stratum_of = urd::Sequence<size_t>(program.tables.size());
     program.recursive_tables.assign(program.tables.size(), false);
     auto& aggregates = translator.aggregates();
-    auto aggregate_of = urd::Store<urd::map<size_t, size_t>, urd::sorted>();
+    auto aggregate_of = urd::Map<size_t, size_t, urd::sorted>();
     for (size_t a = 0; a < aggregates.size(); ++a)
         aggregate_of.emplace(aggregates[a].table, a);
     // The strata the outputs need, their rules and the tables those read; then one object per stratum.
-    auto needed_components = urd::Store<urd::sequence<const Component*>>();
-    auto infos = urd::Store<urd::sequence<StratumInfo>>();
+    auto needed_components = urd::Sequence<const Component*>();
+    auto infos = urd::Sequence<StratumInfo>();
     for (const auto& component : components)
     {
         // A component's relations depend on each other, so either all of them are needed or none.
@@ -321,18 +319,18 @@ CompiledProgram translate(ProgramView view, std::span<const RelationSymbolView> 
     // rows settle in order of weight. A goal's key columns are key columns of the atom, which the rules of s keep (a row
     // of one key derives only rows of that key), so that s stops each key on its own. None if s has an output or
     // another reader.
-    const auto goal_rules = [&](size_t s) -> urd::Store<urd::sequence<size_t>>
+    const auto goal_rules = [&](size_t s) -> urd::Sequence<size_t>
     {
         const auto& info = infos[s];
         if (std::ranges::any_of(info.tables, [&](size_t t) { return std::ranges::find(program.outputs, t) != program.outputs.end(); }))
             return {};
-        auto goals = urd::Store<urd::sequence<size_t>>();
+        auto goals = urd::Sequence<size_t>();
         for (size_t r = 0; r < program.rules.size(); ++r)
         {
             const auto& rule = program.rules[r];
             if (stratum_of[rule.head] == s)
                 continue;
-            auto reading = urd::Store<urd::sequence<size_t>>();
+            auto reading = urd::Sequence<size_t>();
             for (size_t j = 0; j < rule.literals.size(); ++j)
                 if (rule.literals[j].table != npos && info.contains(rule.literals[j].table))
                     reading.push_back(j);
@@ -364,7 +362,7 @@ CompiledProgram translate(ProgramView view, std::span<const RelationSymbolView> 
     // Whether the weights of a weighted table can be observed: it is an output or an aggregate's body, or a rule uses
     // the weight of a row it reads otherwise than by copying it into the weight of a weighted head whose weights cannot
     // be observed. A table on the walk counts as observed, which keeps cycles conservative.
-    auto observed = urd::Store<urd::sequence<std::optional<bool>>>(program.tables.size());
+    auto observed = urd::Sequence<std::optional<bool>>(program.tables.size());
     auto weights_observed = std::function<bool(size_t)>();
     weights_observed = [&](size_t table) -> bool
     {
@@ -429,7 +427,7 @@ CompiledProgram translate(ProgramView view, std::span<const RelationSymbolView> 
                                                                        std::move(heuristic),
                                                                        std::move(frontier),
                                                                        std::move(unit),
-                                                                       search ? search->target_tables : urd::Store<urd::sequence<size_t>> {}));
+                                                                       search ? search->target_tables : urd::Sequence<size_t> {}));
         }
         else if (info.tables.size() == 1 && aggregate_of.contains(info.tables.front()))
         {

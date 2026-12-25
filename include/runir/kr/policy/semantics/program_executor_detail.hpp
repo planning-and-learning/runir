@@ -58,7 +58,7 @@ extract_total_ordered_plan(const Node& goal,
                            const std::type_identity_t<tyr::planning::NodeBuilderView<Kind>>& initial_node,
                            runir::kr::TaskContext<Kind>& context)
 {
-    auto actions = urd::Store<urd::sequence<tyr::formalism::ActionRowView>> {};
+    auto actions = urd::Sequence<tyr::formalism::ActionRowView> {};
     for (const Node* node = &goal; const Node* next = parent(*node); node = next)
         if (node->action)
             actions.push_back(*node->action);
@@ -104,7 +104,7 @@ struct SearchNode
 
 /// A search's nodes by state; a node stays where it is while others are added.
 template<tyr::TaskKind Kind>
-using SearchNodes = urd::Store<urd::map<urd::index<ProgramState<Kind>>, SearchNode<Kind>>, urd::dense, urd::stable_refs>;
+using SearchNodes = urd::Map<urd::index<ProgramState<Kind>>, SearchNode<Kind>, urd::dense, urd::stable_refs>;
 
 template<tyr::TaskKind Kind>
 SearchNode<Kind>& get_or_create_search_node(ProgramStateView<Kind> state, SearchNodes<Kind>& search_nodes)
@@ -199,8 +199,8 @@ struct SearchStorage
     StateMemorization memorization;
     SearchNodes<Kind> nodes;
     // Retains each admitted transition in discovery order, including parallel edges.
-    urd::Store<urd::sequence<Predecessor<Kind>>> predecessors;
-    urd::Store<urd::map<ProgramStateView<Kind>, SearchStatus>> memo;
+    urd::Sequence<Predecessor<Kind>> predecessors;
+    urd::Map<ProgramStateView<Kind>, SearchStatus> memo;
     ygg::uint_t num_reached = 0;
 
     explicit SearchStorage(const ProgramSearchOptions<Kind>& options_) : options(&options_), memorization(options_.state_memorization) {}
@@ -332,15 +332,15 @@ static_assert(urd::incidence_graph<policy::ProgramProofGraph<tyr::GroundTag>> &&
 template<tyr::TaskKind Kind>
 void build_proof_graph(ProgramProofResults<Kind>& result,
                        const SearchNodes<Kind>& nodes,
-                       const urd::Store<urd::sequence<Predecessor<Kind>>>& predecessors,
+                       const urd::Sequence<Predecessor<Kind>>& predecessors,
                        std::optional<ProgramStateView<Kind>> initial)
 {
     using VertexLabel = urd::data<policy::ProgramProofVertexLabel<Kind>>;
     using Edge = std::tuple<VertexIndex, VertexIndex, urd::data<policy::ProgramProofEdgeLabel>>;
 
-    auto graph_indices = urd::Store<urd::map<urd::index<ProgramState<Kind>>, VertexIndex>, urd::dense> {};
+    auto graph_indices = urd::Map<urd::index<ProgramState<Kind>>, VertexIndex, urd::dense> {};
     graph_indices.reserve(nodes.size());
-    auto vertices = urd::Store<urd::sequence<VertexLabel>> {};
+    auto vertices = urd::Sequence<VertexLabel> {};
     result.deadend_states.clear();
     result.open_states.clear();
     const auto add_vertex = [&](ProgramStateView<Kind> state)
@@ -359,7 +359,7 @@ void build_proof_graph(ProgramProofResults<Kind>& result,
     };
     if (initial)
         add_vertex(*initial);
-    auto edges = urd::Store<urd::sequence<Edge>> {};
+    auto edges = urd::Sequence<Edge> {};
     edges.reserve(predecessors.size());
     for (const auto& predecessor : predecessors)
     {
@@ -381,14 +381,14 @@ template<tyr::TaskKind Kind, runir::kr::features::EvaluationModeTag Mode>
 void build_witness_graph(ProgramProofResults<Kind>& result, SuccessorExpander<Kind, Mode>& expander, const std::shared_ptr<SearchPath<Kind>>& witness)
 {
     using PathPtr = std::shared_ptr<SearchPath<Kind>>;
-    auto path = urd::Store<urd::sequence<PathPtr>> {};
+    auto path = urd::Sequence<PathPtr> {};
     for (auto current = witness; current; current = current->parent)
         path.push_back(current);
     std::ranges::reverse(path);
     using Vertex = urd::data<policy::ProgramProofVertexLabel<Kind>>;
     using Edge = std::tuple<VertexIndex, VertexIndex, urd::data<policy::ProgramProofEdgeLabel>>;
-    auto vertices = urd::Store<urd::sequence<Vertex>> {};
-    auto edges = urd::Store<urd::sequence<Edge>> {};
+    auto vertices = urd::Sequence<Vertex> {};
+    auto edges = urd::Sequence<Edge> {};
     vertices.reserve(path.size());
     for (std::size_t i = 0; i < path.size(); ++i)
     {
@@ -437,7 +437,7 @@ policy::ProofStatus depth_first_search(SuccessorExpander<Kind, Mode>& expander,
                                        Unsolvability& classifier,
                                        SearchStorage<Kind>& storage,
                                        ProgramSearchStatistics& statistics,
-                                       urd::Store<urd::slots<SearchPath<Kind>>>& path_pool,
+                                       urd::Slots<SearchPath<Kind>>& path_pool,
                                        std::shared_ptr<SearchPath<Kind>>& first_goal,
                                        std::shared_ptr<SearchPath<Kind>>& witness)
 {
@@ -460,10 +460,10 @@ policy::ProofStatus depth_first_search(SuccessorExpander<Kind, Mode>& expander,
     const auto stopwatch = options.max_time ? std::optional<ygg::CountdownWatch>(*options.max_time) : std::nullopt;
     auto goal_strategy = tyr::planning::ConjunctiveGoalStrategy<Kind>(search.axiom_evaluator);
     const bool static_goal = goal_strategy.is_static_goal_satisfied(*search.task);
-    auto stack = urd::Store<urd::sequence<Frame>> {};
+    auto stack = urd::Sequence<Frame> {};
     // Each successor with its retained state (StateMemorization::ALL).
-    auto successors = urd::Store<urd::sequence<std::pair<Step, std::optional<ProgramStateView<Kind>>>>> {};
-    auto choices = urd::Store<urd::sequence<Choice>> {};
+    auto successors = urd::Sequence<std::pair<Step, std::optional<ProgramStateView<Kind>>>> {};
+    auto choices = urd::Sequence<Choice> {};
     auto status = policy::ProofStatus::SUCCESS;
     auto first_failure = PathPtr {};
     auto next = PathPtr {};
@@ -714,7 +714,7 @@ find_solution(SuccessorExpander<Kind, Mode>& expander, SearchStorage<Kind>& stor
     const auto initial = start ? expander.start_state(*start) : expander.initial_state(initial_node.state().unpack());
     using PathPtr = std::shared_ptr<SearchPath<Kind>>;
     auto statistics = ProgramSearchStatistics {};
-    auto path_pool = urd::Store<urd::slots<SearchPath<Kind>>> {};
+    auto path_pool = urd::Slots<SearchPath<Kind>> {};
     auto first_goal = PathPtr {};
     auto witness = PathPtr {};
     const auto status =
@@ -734,7 +734,7 @@ find_solution(SuccessorExpander<Kind, Mode>& expander, SearchStorage<Kind>& stor
             result.statistics.choice_width = first_goal->choice_width;
             if (!options.universal && !start)
             {
-                auto actions = urd::Store<urd::sequence<tyr::formalism::ActionRowView>> {};
+                auto actions = urd::Sequence<tyr::formalism::ActionRowView> {};
                 for (auto path = first_goal; path; path = path->parent)
                     if (path->transition)
                         actions.push_back(path->transition->action);

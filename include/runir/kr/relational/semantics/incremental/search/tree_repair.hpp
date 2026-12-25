@@ -47,7 +47,7 @@ public:
 
 private:
     Set m_vertices;
-    urd::Store<urd::sequence<std::pair<Handle, Handle>>> m_edges;
+    urd::Sequence<std::pair<Handle, Handle>> m_edges;
 };
 
 /// Generalized Adaptive A*'s ReestablishConsistency (Sun, Koenig & Yeoh, "Generalized Adaptive A*", AAMAS 2008) on a
@@ -92,8 +92,8 @@ public:
     }
 
 private:
-    urd::Store<urd::queue<std::pair<ygg::uint_t, Handle>>, urd::by_priority> m_queue;  ///< (learned, vertex), the least first.
-    urd::Store<urd::sequence<V>> m_vertex;                                             ///< A copy of the lowered vertex: storing vertices may move them.
+    urd::Queue<std::pair<ygg::uint_t, Handle>, urd::by_priority> m_queue;  ///< (learned, vertex), the least first.
+    urd::Sequence<V> m_vertex;                                             ///< A copy of the lowered vertex: storing vertices may move them.
 
     static bool lowers(const BasicSearchTree<V>& tree, Handle from, ygg::uint_t to_value) noexcept
     { return to_value != infinity && tree.learned(from) > to_value + 1; }

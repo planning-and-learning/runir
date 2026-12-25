@@ -51,7 +51,7 @@ class QueryEvaluator
 {
 public:
     /// Its relations are drawn from `scratch`, which must outlive it.
-    QueryEvaluator(ygg::FreeScratchRelations& scratch, QueryView<> query, const urd::Store<urd::set<size_t>, urd::dense>& static_slots = {}) :
+    QueryEvaluator(ygg::FreeScratchRelations& scratch, QueryView<> query, const urd::Set<size_t, urd::dense>& static_slots = {}) :
         m_base(scratch, query, static_slots)
     {
         for (size_t slot = 0; slot < input_count(); ++slot)
@@ -85,7 +85,7 @@ public:
     /// Increases whenever a change can remove output rows (see the class comment).
     [[nodiscard]] uint64_t version() const noexcept { return m_version; }
 
-    size_t prepare(urd::Store<urd::sequence<size_t>> positions) { return m_base.prepare(std::move(positions)); }
+    size_t prepare(urd::Sequence<size_t> positions) { return m_base.prepare(std::move(positions)); }
 
     template<RowPredicate OnRow>
     void evaluate(size_t binding, std::span<const ygg::Value> values, const OnRow& on_row)
@@ -106,7 +106,7 @@ public:
     /// the slots not in it are assumed unchanged and are not read either. Returns the slots bound before that changed,
     /// whose changes change(slot) holds; both are valid until the next bind().
     template<SlotRelations Input>
-    std::span<const size_t> bind(const Input& input, const urd::Store<urd::set<size_t>, urd::dense>* maybe_changed = nullptr)
+    std::span<const size_t> bind(const Input& input, const urd::Set<size_t, urd::dense>* maybe_changed = nullptr)
     {
         m_changed.clear();
         for (size_t slot = 0; slot < input_count(); ++slot)
@@ -170,11 +170,11 @@ public:
 private:
     relational::bound::QueryEvaluator m_base;
     /// By the variables bound on arrival, as relational::bound::QueryEvaluator::plans() returns them.
-    urd::Store<urd::map<relational::bound::VariableSet, urd::Store<urd::sequence<relational::bound::ConjunctivePlan>>>> m_seed_plans;
-    urd::Store<urd::sequence<InputChange>> m_changes;     ///< By slot; reused across bind() calls.
-    urd::Store<urd::sequence<size_t>> m_changed;          ///< The slots the last bind() changed.
-    urd::Store<urd::set<size_t>, urd::dense> m_positive;  ///< The slots that occur under an even number of negations.
-    urd::Store<urd::set<size_t>, urd::dense> m_negative;  ///< The slots that occur under an odd number of negations.
+    urd::Map<relational::bound::VariableSet, urd::Sequence<relational::bound::ConjunctivePlan>> m_seed_plans;
+    urd::Sequence<InputChange> m_changes;     ///< By slot; reused across bind() calls.
+    urd::Sequence<size_t> m_changed;          ///< The slots the last bind() changed.
+    urd::Set<size_t, urd::dense> m_positive;  ///< The slots that occur under an even number of negations.
+    urd::Set<size_t, urd::dense> m_negative;  ///< The slots that occur under an odd number of negations.
     uint64_t m_version = 0;
     relational::bound::VariableSet m_bound;  ///< Scratch of seed_plan() and seed_branch(), kept to avoid allocations.
     relational::bound::VariableSet m_top_vars;

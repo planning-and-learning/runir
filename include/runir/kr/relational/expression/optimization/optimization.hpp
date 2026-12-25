@@ -28,11 +28,11 @@ namespace runir::kr::relational::expression
 struct QueryStatistics
 {
     std::optional<size_t> objects;
-    urd::Store<urd::map<QueryView<>, runir::kr::relational::RelationStatistics>> leaves;
+    urd::Map<QueryView<>, runir::kr::relational::RelationStatistics> leaves;
 };
 
 /// The leaves of a query: the input slots of its translation (atomic queries and inputs), each distinct leaf once.
-urd::Store<urd::sequence<QueryView<>>> leaves_of(QueryView<> query);
+urd::Sequence<QueryView<>> leaves_of(QueryView<> query);
 
 /// Optimizes queries with the plan layer's optimizer (runir::kr::relational::optimize): a query is translated, planned
 /// and lowered back into the repository. Results are memoized, so queries optimized by one optimizer share rewritten
@@ -46,7 +46,7 @@ public:
     QueryView<> optimize(QueryView<> query) { return optimize(query, std::nullopt); }
 
 private:
-    using Labels = urd::Store<urd::sequence<urd::index<ygg::Column>>>;
+    using Labels = urd::Sequence<urd::index<ygg::Column>>;
 
     /// Optimizes a query for its evaluation; with required labels, only those columns of its result are used.
     QueryView<>
@@ -55,7 +55,7 @@ private:
     Repository* m_repository;
     const QueryStatistics* m_statistics;
     /// Optimized queries, by query, required labels and evaluation.
-    urd::Store<urd::map<std::tuple<QueryView<>, std::optional<Labels>, runir::kr::relational::Evaluation>, QueryView<>>> m_optimized;
+    urd::Map<std::tuple<QueryView<>, std::optional<Labels>, runir::kr::relational::Evaluation>, QueryView<>> m_optimized;
 };
 
 /// Measures fixed query leaves one sample state at a time. Each add evaluates every leaf in one state, so a caller may
@@ -64,7 +64,7 @@ private:
 class QueryStatisticsSampler
 {
 public:
-    explicit QueryStatisticsSampler(urd::Store<urd::sequence<QueryView<>>> leaves) : m_leaves(std::move(leaves)) {}
+    explicit QueryStatisticsSampler(urd::Sequence<QueryView<>> leaves) : m_leaves(std::move(leaves)) {}
 
     /// Adds one sample: the state's number of objects and `evaluate(leaf, add)` for every leaf, which calls `add(relation)`
     /// with the leaf's rows in the state.
@@ -89,10 +89,10 @@ public:
         return result;
     }
 
-    [[nodiscard]] const urd::Store<urd::sequence<QueryView<>>>& leaves() const noexcept { return m_leaves; }
+    [[nodiscard]] const urd::Sequence<QueryView<>>& leaves() const noexcept { return m_leaves; }
 
 private:
-    urd::Store<urd::sequence<QueryView<>>> m_leaves;
+    urd::Sequence<QueryView<>> m_leaves;
     runir::kr::relational::StatisticsAccumulator<QueryView<>> m_accumulator;
     std::optional<size_t> m_objects;
 };
@@ -110,12 +110,11 @@ public:
     }
 
     /// A sampler for the collected leaves, to measure sample states one at a time.
-    [[nodiscard]] QueryStatisticsSampler sampler() const
-    { return QueryStatisticsSampler(urd::Store<urd::sequence<QueryView<>>>(m_leaves.begin(), m_leaves.end())); }
+    [[nodiscard]] QueryStatisticsSampler sampler() const { return QueryStatisticsSampler(urd::Sequence<QueryView<>>(m_leaves.begin(), m_leaves.end())); }
 
 private:
-    urd::Store<urd::set<QueryView<>>> m_visited;
-    urd::Store<urd::set<QueryView<>>, urd::insertion_ordered> m_leaves { urd::layer { 0 } };
+    urd::Set<QueryView<>> m_visited;
+    urd::Set<QueryView<>, urd::insertion_ordered> m_leaves { urd::layer { 0 } };
 };
 
 }  // namespace runir::kr::relational::expression

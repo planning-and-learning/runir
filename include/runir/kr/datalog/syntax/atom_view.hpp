@@ -16,14 +16,10 @@ namespace urd
 template<typename V>
 struct view_mixin<runir::kr::datalog::Atom, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] auto relation() const { return self().template member<&urd::record_of<V>::relation>(); }
+    [[nodiscard]] auto relation() const { return member<&record_of<V>::relation>(*this); }
 
     [[nodiscard]] std::span<const runir::kr::datalog::Term> terms() const
-    { return { self().template member<&urd::record_of<V>::terms>().data(), self().template member<&urd::record_of<V>::terms>().size() }; }
+    { return { member<&record_of<V>::terms>(*this).data(), member<&record_of<V>::terms>(*this).size() }; }
 };
 
 }  // namespace urd

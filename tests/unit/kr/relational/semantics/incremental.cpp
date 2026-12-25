@@ -41,12 +41,12 @@ auto packed(const std::array<T, N>& values)
 }
 
 template<typename T, ygg::RelationViewConcept<ygg::Schema> V>
-urd::Store<urd::set<urd::Store<urd::sequence<T>>>, urd::sorted> rows(const V& relation)
+urd::Set<urd::Sequence<T>, urd::sorted> rows(const V& relation)
 {
-    urd::Store<urd::set<urd::Store<urd::sequence<T>>>, urd::sorted> result;
+    urd::Set<urd::Sequence<T>, urd::sorted> result;
     for (const auto& row : relation.rows())
     {
-        urd::Store<urd::sequence<T>> values;
+        urd::Sequence<T> values;
         for (const auto value : values_of(row))
             values.push_back(ygg::decode_value<T>(value));
         result.insert(std::move(values));
@@ -55,15 +55,15 @@ urd::Store<urd::set<urd::Store<urd::sequence<T>>>, urd::sorted> rows(const V& re
 }
 
 template<typename T, typename Evaluator>
-void expect_update(const Evaluator& evaluator, const urd::Store<urd::set<urd::Store<urd::sequence<T>>>, urd::sorted>& before, const Relation& reference)
+void expect_update(const Evaluator& evaluator, const urd::Set<urd::Sequence<T>, urd::sorted>& before, const Relation& reference)
 {
     const auto after = rows<T>(borrow(reference));
     EXPECT_TRUE(std::ranges::equal(evaluator.result().columns(), reference.columns()));
     EXPECT_TRUE(std::ranges::equal(evaluator.delta().added->view().columns(), reference.columns()));
     EXPECT_TRUE(std::ranges::equal(evaluator.delta().removed->view().columns(), reference.columns()));
     EXPECT_EQ(rows<T>(evaluator.result()), after);
-    urd::Store<urd::set<urd::Store<urd::sequence<T>>>, urd::sorted> added;
-    urd::Store<urd::set<urd::Store<urd::sequence<T>>>, urd::sorted> removed;
+    urd::Set<urd::Sequence<T>, urd::sorted> added;
+    urd::Set<urd::Sequence<T>, urd::sorted> removed;
     for (const auto& row : after)
         if (!before.contains(row))
             added.insert(row);
@@ -687,7 +687,7 @@ TEST(YggdrasilTests, RelationalIncrementalEvaluatorsShareAccessAndAliasingContra
     EXPECT_THROW(join_evaluator.update(std::pair { join_evaluator.delta().added->view(), borrow(none) }, std::pair { borrow(none), borrow(none) }, workspace),
                  std::invalid_argument);
     join_evaluator.update(std::pair { borrow(none), borrow(none) }, std::pair { borrow(none), borrow(none) }, workspace);
-    EXPECT_EQ(rows<ygg::uint_t>(join_evaluator.result()), (urd::Store<urd::set<urd::Store<urd::sequence<ygg::uint_t>>>, urd::sorted> { { 1, 2 } }));
+    EXPECT_EQ(rows<ygg::uint_t>(join_evaluator.result()), (urd::Set<urd::Sequence<ygg::uint_t>, urd::sorted> { { 1, 2 } }));
 
     const auto projection_plan = kr::relational::make_projection_plan(left_operand.columns(), std::array { ColumnIndex(0), ColumnIndex(1) });
     kr::relational::incremental::ProjectionEvaluator projection(scratch(), projection_plan);
@@ -695,7 +695,7 @@ TEST(YggdrasilTests, RelationalIncrementalEvaluatorsShareAccessAndAliasingContra
     projection.initialize(borrow(left_operand), workspace);
     EXPECT_THROW(projection.update(std::pair { projection.delta().added->view(), borrow(none) }, workspace), std::invalid_argument);
     projection.update(std::pair { borrow(none), borrow(none) }, workspace);
-    EXPECT_EQ(rows<ygg::uint_t>(projection.result()), (urd::Store<urd::set<urd::Store<urd::sequence<ygg::uint_t>>>, urd::sorted> { { 1, 2 } }));
+    EXPECT_EQ(rows<ygg::uint_t>(projection.result()), (urd::Set<urd::Sequence<ygg::uint_t>, urd::sorted> { { 1, 2 } }));
 }
 
 }  // namespace runir::tests

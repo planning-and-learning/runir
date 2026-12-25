@@ -34,9 +34,9 @@ bool connected(std::span<const Mask> graph, Mask vertices)
     }
 }
 
-urd::Store<urd::set<Pair>, urd::sorted> brute_force(std::span<const Mask> graph)
+urd::Set<Pair, urd::sorted> brute_force(std::span<const Mask> graph)
 {
-    urd::Store<urd::set<Pair>, urd::sorted> result;
+    urd::Set<Pair, urd::sorted> result;
     const auto limit = Mask { 1 } << graph.size();
     for (Mask left = 1; left < limit; ++left)
         if (connected(graph, left))
@@ -49,12 +49,12 @@ urd::Store<urd::set<Pair>, urd::sorted> brute_force(std::span<const Mask> graph)
 void check_graph(std::span<const Mask> graph)
 {
     const auto expected = brute_force(graph);
-    urd::Store<urd::map<Mask, size_t>, urd::sorted> totals;
+    urd::Map<Mask, size_t, urd::sorted> totals;
     for (const auto& [left, right] : expected)
         ++totals[left | right];
-    urd::Store<urd::map<Mask, size_t>, urd::sorted> seen_counts;
-    urd::Store<urd::set<Pair>, urd::sorted> seen;
-    urd::Store<urd::sequence<Pair>> sequence;
+    urd::Map<Mask, size_t, urd::sorted> seen_counts;
+    urd::Set<Pair, urd::sorted> seen;
+    urd::Sequence<Pair> sequence;
     EXPECT_TRUE(kr::relational::detail::enumerate_connected_pairs(graph,
                                                                   [&](Mask left, Mask right)
                                                                   {
@@ -68,7 +68,7 @@ void check_graph(std::span<const Mask> graph)
                                                                       return true;
                                                                   }));
     EXPECT_EQ(seen, expected);
-    urd::Store<urd::sequence<Pair>> repeated;
+    urd::Sequence<Pair> repeated;
     EXPECT_TRUE(kr::relational::detail::enumerate_connected_pairs(graph,
                                                                   [&](Mask left, Mask right)
                                                                   {
@@ -86,7 +86,7 @@ TEST(YggdrasilTests, RelationalDpccpMatchesEveryGraphThroughFiveVertices)
         const auto edge_count = vertices > 1 ? vertices * (vertices - 1) / 2 : 0;
         for (Mask edges = 0; edges < (Mask { 1 } << edge_count); ++edges)
         {
-            urd::Store<urd::sequence<Mask>> graph(vertices);
+            urd::Sequence<Mask> graph(vertices);
             size_t bit = 0;
             for (size_t left = 0; left < vertices; ++left)
                 for (size_t right = left + 1; right < vertices; ++right, ++bit)
@@ -105,7 +105,7 @@ TEST(YggdrasilTests, RelationalDpccpMatchesEveryGraphThroughFiveVertices)
 TEST(YggdrasilTests, RelationalDpccpHandlesLargerChainStarCliqueAndArbitraryNumbering)
 {
     constexpr size_t count = 8;
-    urd::Store<urd::sequence<Mask>> graph(count);
+    urd::Sequence<Mask> graph(count);
     for (size_t i = 0; i < count - 1; ++i)
     {
         graph[i] |= Mask { 1 } << (i + 1);
@@ -149,12 +149,12 @@ TEST(YggdrasilTests, RelationalDpccpStopsAtBudgetAndChecksMaskBounds)
     EXPECT_FALSE(kr::relational::detail::enumerate_connected_pairs(clique, [&](Mask, Mask) { return ++emitted < 7; }));
     EXPECT_EQ(emitted, 7);
     const auto keep_going = [](Mask, Mask) { return true; };
-    urd::Store<urd::sequence<Mask>> graph(64);
+    urd::Sequence<Mask> graph(64);
     EXPECT_THROW(kr::relational::detail::enumerate_connected_pairs(graph, keep_going), std::invalid_argument);
     graph.resize(63);
     graph[0] = Mask { 1 } << 62;
     graph[62] = 1;
-    urd::Store<urd::sequence<Pair>> pairs;
+    urd::Sequence<Pair> pairs;
     EXPECT_TRUE(kr::relational::detail::enumerate_connected_pairs(graph,
                                                                   [&](Mask left, Mask right)
                                                                   {

@@ -40,10 +40,6 @@ namespace urd
 template<typename F, runir::kr::description_logic::NullaryConceptTag Tag, typename V>
 struct view_mixin<runir::kr::description_logic::Concept<F, Tag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
     static constexpr auto functions() noexcept
     {
         if constexpr (runir::kr::description_logic::semantics::Measured<V>)
@@ -57,13 +53,9 @@ public:
 template<typename F, runir::kr::description_logic::ConceptBinaryTag Tag, typename V>
 struct view_mixin<runir::kr::description_logic::Concept<F, Tag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    [[nodiscard]] decltype(auto) left_operand() const noexcept { return member<&record_of<V>::left_operand>(*this); }
 
-public:
-    [[nodiscard]] decltype(auto) left_operand() const noexcept { return self().template member<&urd::record_of<V>::left_operand>(); }
-
-    [[nodiscard]] decltype(auto) right_operand() const noexcept { return self().template member<&urd::record_of<V>::right_operand>(); }
+    [[nodiscard]] decltype(auto) right_operand() const noexcept { return member<&record_of<V>::right_operand>(*this); }
 
     static constexpr auto functions() noexcept
     {
@@ -78,11 +70,7 @@ public:
 template<typename F, typename V>
 struct view_mixin<runir::kr::description_logic::Concept<F, runir::kr::description_logic::NegationTag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) operand() const noexcept { return self().template member<&urd::record_of<V>::operand>(); }
+    [[nodiscard]] decltype(auto) operand() const noexcept { return member<&record_of<V>::operand>(*this); }
 
     static constexpr auto functions() noexcept
     {
@@ -97,13 +85,9 @@ public:
 template<typename F, runir::kr::description_logic::QuantificationTag Tag, typename V>
 struct view_mixin<runir::kr::description_logic::Concept<F, Tag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    [[nodiscard]] decltype(auto) role() const noexcept { return member<&record_of<V>::role>(*this); }
 
-public:
-    [[nodiscard]] decltype(auto) role() const noexcept { return self().template member<&urd::record_of<V>::role>(); }
-
-    [[nodiscard]] decltype(auto) qualifier() const noexcept { return self().template member<&urd::record_of<V>::qualifier>(); }
+    [[nodiscard]] decltype(auto) qualifier() const noexcept { return member<&record_of<V>::qualifier>(*this); }
 
     static constexpr auto functions() noexcept
     {
@@ -118,13 +102,9 @@ public:
 template<typename F, runir::kr::description_logic::NumberRestrictionTag Tag, typename V>
 struct view_mixin<runir::kr::description_logic::Concept<F, Tag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    [[nodiscard]] decltype(auto) n() const noexcept { return member<&record_of<V>::n>(*this); }
 
-public:
-    [[nodiscard]] decltype(auto) n() const noexcept { return self().template member<&urd::record_of<V>::n>(); }
-
-    [[nodiscard]] decltype(auto) role() const noexcept { return self().template member<&urd::record_of<V>::role>(); }
+    [[nodiscard]] decltype(auto) role() const noexcept { return member<&record_of<V>::role>(*this); }
 
     static constexpr auto functions() noexcept
     {
@@ -139,15 +119,11 @@ public:
 template<typename F, runir::kr::description_logic::QualifiedNumberRestrictionTag Tag, typename V>
 struct view_mixin<runir::kr::description_logic::Concept<F, Tag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    [[nodiscard]] decltype(auto) n() const noexcept { return member<&record_of<V>::n>(*this); }
 
-public:
-    [[nodiscard]] decltype(auto) n() const noexcept { return self().template member<&urd::record_of<V>::n>(); }
+    [[nodiscard]] decltype(auto) role() const noexcept { return member<&record_of<V>::role>(*this); }
 
-    [[nodiscard]] decltype(auto) role() const noexcept { return self().template member<&urd::record_of<V>::role>(); }
-
-    [[nodiscard]] decltype(auto) qualifier() const noexcept { return self().template member<&urd::record_of<V>::qualifier>(); }
+    [[nodiscard]] decltype(auto) qualifier() const noexcept { return member<&record_of<V>::qualifier>(*this); }
 
     static constexpr auto functions() noexcept
     {
@@ -162,13 +138,9 @@ public:
 template<typename F, runir::kr::description_logic::RoleComparisonTag Tag, typename V>
 struct view_mixin<runir::kr::description_logic::Concept<F, Tag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    [[nodiscard]] decltype(auto) left_operand() const noexcept { return member<&record_of<V>::left_operand>(*this); }
 
-public:
-    [[nodiscard]] decltype(auto) left_operand() const noexcept { return self().template member<&urd::record_of<V>::left_operand>(); }
-
-    [[nodiscard]] decltype(auto) right_operand() const noexcept { return self().template member<&urd::record_of<V>::right_operand>(); }
+    [[nodiscard]] decltype(auto) right_operand() const noexcept { return member<&record_of<V>::right_operand>(*this); }
 
     static constexpr auto functions() noexcept
     {
@@ -183,13 +155,9 @@ public:
 template<typename F, typename V>
 struct view_mixin<runir::kr::description_logic::Concept<F, runir::kr::description_logic::RoleFillersTag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    [[nodiscard]] decltype(auto) role() const noexcept { return member<&record_of<V>::role>(*this); }
 
-public:
-    [[nodiscard]] decltype(auto) role() const noexcept { return self().template member<&urd::record_of<V>::role>(); }
-
-    [[nodiscard]] decltype(auto) objects() const noexcept { return self().template member<&urd::record_of<V>::objects>(); }
+    [[nodiscard]] decltype(auto) objects() const noexcept { return member<&record_of<V>::objects>(*this); }
 
     static constexpr auto functions() noexcept
     {
@@ -204,11 +172,7 @@ public:
 template<typename F, typename V>
 struct view_mixin<runir::kr::description_logic::Concept<F, runir::kr::description_logic::OneOfTag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) objects() const noexcept { return self().template member<&urd::record_of<V>::objects>(); }
+    [[nodiscard]] decltype(auto) objects() const noexcept { return member<&record_of<V>::objects>(*this); }
 
     static constexpr auto functions() noexcept
     {
@@ -223,11 +187,7 @@ public:
 template<typename F, typename V>
 struct view_mixin<runir::kr::description_logic::Concept<F, runir::kr::description_logic::NominalTag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) object() const noexcept { return self().template member<&urd::record_of<V>::object>(); }
+    [[nodiscard]] decltype(auto) object() const noexcept { return member<&record_of<V>::object>(*this); }
 
     static constexpr auto functions() noexcept
     {
@@ -242,11 +202,7 @@ public:
 template<typename F, typename V>
 struct view_mixin<runir::kr::description_logic::Concept<F, runir::kr::description_logic::InputTag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) input() const noexcept { return self().template member<&urd::record_of<V>::input>(); }
+    [[nodiscard]] decltype(auto) input() const noexcept { return member<&record_of<V>::input>(*this); }
 
     static constexpr auto functions() noexcept
     {
@@ -261,10 +217,6 @@ public:
 template<typename F, typename V>
 struct view_mixin<runir::kr::description_logic::Role<F, runir::kr::description_logic::UniversalTag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
     static constexpr auto functions() noexcept
     {
         if constexpr (runir::kr::description_logic::semantics::Measured<V>)
@@ -278,13 +230,9 @@ public:
 template<typename F, runir::kr::description_logic::RoleBinaryTag Tag, typename V>
 struct view_mixin<runir::kr::description_logic::Role<F, Tag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    [[nodiscard]] decltype(auto) left_operand() const noexcept { return member<&record_of<V>::left_operand>(*this); }
 
-public:
-    [[nodiscard]] decltype(auto) left_operand() const noexcept { return self().template member<&urd::record_of<V>::left_operand>(); }
-
-    [[nodiscard]] decltype(auto) right_operand() const noexcept { return self().template member<&urd::record_of<V>::right_operand>(); }
+    [[nodiscard]] decltype(auto) right_operand() const noexcept { return member<&record_of<V>::right_operand>(*this); }
 
     static constexpr auto functions() noexcept
     {
@@ -299,11 +247,7 @@ public:
 template<typename F, runir::kr::description_logic::RoleUnaryTag Tag, typename V>
 struct view_mixin<runir::kr::description_logic::Role<F, Tag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) operand() const noexcept { return self().template member<&urd::record_of<V>::operand>(); }
+    [[nodiscard]] decltype(auto) operand() const noexcept { return member<&record_of<V>::operand>(*this); }
 
     static constexpr auto functions() noexcept
     {
@@ -318,13 +262,9 @@ public:
 template<typename F, typename V>
 struct view_mixin<runir::kr::description_logic::Role<F, runir::kr::description_logic::RestrictionTag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    [[nodiscard]] decltype(auto) role() const noexcept { return member<&record_of<V>::role>(*this); }
 
-public:
-    [[nodiscard]] decltype(auto) role() const noexcept { return self().template member<&urd::record_of<V>::role>(); }
-
-    [[nodiscard]] decltype(auto) qualifier() const noexcept { return self().template member<&urd::record_of<V>::qualifier>(); }
+    [[nodiscard]] decltype(auto) qualifier() const noexcept { return member<&record_of<V>::qualifier>(*this); }
 
     static constexpr auto functions() noexcept
     {
@@ -339,11 +279,7 @@ public:
 template<typename F, typename V>
 struct view_mixin<runir::kr::description_logic::Role<F, runir::kr::description_logic::IdentityTag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) operand() const noexcept { return self().template member<&urd::record_of<V>::operand>(); }
+    [[nodiscard]] decltype(auto) operand() const noexcept { return member<&record_of<V>::operand>(*this); }
 
     static constexpr auto functions() noexcept
     {
@@ -358,11 +294,7 @@ public:
 template<typename F, typename V>
 struct view_mixin<runir::kr::description_logic::Role<F, runir::kr::description_logic::InputTag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) input() const noexcept { return self().template member<&urd::record_of<V>::input>(); }
+    [[nodiscard]] decltype(auto) input() const noexcept { return member<&record_of<V>::input>(*this); }
 
     static constexpr auto functions() noexcept
     {

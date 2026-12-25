@@ -25,10 +25,10 @@ struct ComponentProfile
     std::uint64_t boolean_flipped_to_false = 0;
 };
 
-urd::Store<urd::sequence<ComponentProfile>>
-summarize_opposing_changes(const urd::Store<urd::sequence<PolicyEdge>>& edges, const QualitativePolicy& policy, const StrongComponents& components)
+urd::Sequence<ComponentProfile>
+summarize_opposing_changes(const urd::Sequence<PolicyEdge>& edges, const QualitativePolicy& policy, const StrongComponents& components)
 {
-    auto profiles = urd::Store<urd::sequence<ComponentProfile>>(components.count);
+    auto profiles = urd::Sequence<ComponentProfile>(components.count);
     for (const auto& edge : edges)
     {
         if (!edge.alive || components.component_of[edge.source] != components.component_of[edge.target])
@@ -47,10 +47,10 @@ summarize_opposing_changes(const urd::Store<urd::sequence<PolicyEdge>>& edges, c
     return profiles;
 }
 
-bool remove_unopposed_edges(urd::Store<urd::sequence<PolicyEdge>>& edges,
+bool remove_unopposed_edges(urd::Sequence<PolicyEdge>& edges,
                             const QualitativePolicy& policy,
                             const StrongComponents& components,
-                            const urd::Store<urd::sequence<ComponentProfile>>& component_profiles)
+                            const urd::Sequence<ComponentProfile>& component_profiles)
 {
     auto removed = false;
     for (auto& edge : edges)
@@ -75,7 +75,7 @@ bool remove_unopposed_edges(urd::Store<urd::sequence<PolicyEdge>>& edges,
     return removed;
 }
 
-bool contains_cycle(const urd::Store<urd::sequence<PolicyEdge>>& edges, const StrongComponents& components)
+bool contains_cycle(const urd::Sequence<PolicyEdge>& edges, const StrongComponents& components)
 {
     return std::any_of(edges.begin(),
                        edges.end(),
@@ -84,7 +84,7 @@ bool contains_cycle(const urd::Store<urd::sequence<PolicyEdge>>& edges, const St
 
 }  // namespace
 
-StrongComponents find_strong_components(const urd::Store<urd::sequence<PolicyEdge>>& edges, std::size_t num_vertices)
+StrongComponents find_strong_components(const urd::Sequence<PolicyEdge>& edges, std::size_t num_vertices)
 {
     if (num_vertices > std::numeric_limits<VertexIndex>::max())
         throw std::invalid_argument("structural_termination: a policy graph has too many vertices");
@@ -92,17 +92,17 @@ StrongComponents find_strong_components(const urd::Store<urd::sequence<PolicyEdg
         throw std::invalid_argument("structural_termination: a policy graph has too many edges");
 
     using Edge = std::pair<VertexIndex, VertexIndex>;
-    auto alive = urd::Store<urd::sequence<Edge>> {};
+    auto alive = urd::Sequence<Edge> {};
     for (const auto& edge : edges)
         if (edge.alive)
             alive.emplace_back(static_cast<VertexIndex>(edge.source), static_cast<VertexIndex>(edge.target));
-    const auto graph = urd::Store<urd::graph<VertexIndex>, urd::frozen>(urd::graph_data<Edge> { num_vertices, alive, {} });
+    const auto graph = urd::Graph<VertexIndex, urd::frozen>(urd::graph_data<Edge> { num_vertices, alive, {} });
     auto components = vefr::strong_components(graph);
-    auto component_of = urd::Store<urd::sequence<std::size_t>>(components.component.begin(), components.component.end());
+    auto component_of = urd::Sequence<std::size_t>(components.component.begin(), components.component.end());
     return { components.count, std::move(component_of) };
 }
 
-SieveResult sieve_policy_graph(urd::Store<urd::sequence<PolicyEdge>>& edges, const QualitativePolicy& policy)
+SieveResult sieve_policy_graph(urd::Sequence<PolicyEdge>& edges, const QualitativePolicy& policy)
 {
     auto components = StrongComponents {};
     auto removed_edges = true;
@@ -117,11 +117,10 @@ SieveResult sieve_policy_graph(urd::Store<urd::sequence<PolicyEdge>>& edges, con
 
 namespace
 {
-PolicySieveResult
-sieve_policy_for_rules(const QualitativePolicy& policy, std::size_t max_features, const urd::Store<urd::sequence<std::size_t>>& rule_positions)
+PolicySieveResult sieve_policy_for_rules(const QualitativePolicy& policy, std::size_t max_features, const urd::Sequence<std::size_t>& rule_positions)
 {
     auto projected_components = project_policy_components(policy, rule_positions);
-    auto result = PolicySieveResult { .components = {}, .scc_feature_positions = urd::Store<urd::sequence<SccFeaturePositions>> {} };
+    auto result = PolicySieveResult { .components = {}, .scc_feature_positions = urd::Sequence<SccFeaturePositions> {} };
     result.scc_feature_positions->reserve(projected_components.size());
     for (const auto& projected : projected_components)
         result.scc_feature_positions->push_back(SccFeaturePositions { projected.boolean_positions, projected.numerical_positions });
@@ -166,7 +165,7 @@ PolicySieveResult sieve_policy(const QualitativePolicy& policy, std::size_t max_
         return sieve_policy(policy, max_features, incomplete_result);
     }
 
-    auto rule_positions = urd::Store<urd::sequence<std::size_t>> {};
+    auto rule_positions = urd::Sequence<std::size_t> {};
     rule_positions.reserve(policy.rule_profiles.size());
     for (std::size_t position = 0; position < policy.rule_profiles.size(); ++position)
         rule_positions.push_back(position);

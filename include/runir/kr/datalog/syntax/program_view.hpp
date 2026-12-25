@@ -16,11 +16,7 @@ namespace urd
 template<typename V>
 struct view_mixin<runir::kr::datalog::Program, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] auto rules() const { return self().template member<&urd::record_of<V>::rules>(); }
+    [[nodiscard]] auto rules() const { return member<&record_of<V>::rules>(*this); }
 };
 
 }  // namespace urd

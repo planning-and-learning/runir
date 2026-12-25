@@ -31,7 +31,7 @@ const Column x(0), y(1), z(2);
 
 auto rows(const auto& relation)
 {
-    urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::Value>>>> result;
+    urd::Sequence<urd::Sequence<ygg::Value>> result;
     result.reserve(relation.rows().size());
     for (const auto& row : relation.rows())
     {
@@ -178,7 +178,7 @@ TEST(RelationalQuery, InternsValidatedNodesAndCompilesIndependentReachablePlan)
         EXPECT_TRUE(urd::EqualTo<decltype(a)> {}(a, same));
         EXPECT_FALSE(urd::EqualTo<decltype(a)> {}(a, foreign));
         EXPECT_EQ(urd::Hash<decltype(a)> {}(a), urd::Hash<decltype(a)> {}(same));
-        urd::Store<urd::map<runir::kr::relational::QueryView<>, int>> keys;
+        urd::Map<runir::kr::relational::QueryView<>, int> keys;
         keys.emplace(a, 1);
         keys.emplace(same, 2);
         keys.emplace(foreign, 3);
@@ -261,7 +261,7 @@ TEST(RelationalQuery, IncrementalDagMatchesFullAndExactDeltasForwardBackward)
         const auto changes = std::array { std::pair { borrow(da.added), borrow(da.removed) },
                                           std::pair { borrow(dbb.added), borrow(dbb.removed) },
                                           std::pair { borrow(dc.added), borrow(dc.removed) } };
-        urd::Store<urd::sequence<decltype(rows(borrow(first)))>> before;
+        urd::Sequence<decltype(rows(borrow(first)))> before;
         before.reserve(roots.size());
         for (size_t i = 0; i < roots.size(); ++i)
             before.push_back(rows(incremental.result(i)));
@@ -290,7 +290,7 @@ TEST(RelationalQuery, IncrementalDagMatchesFullAndExactDeltasForwardBackward)
 TEST(RelationalQuery, MixedTypesAndConstants)
 {
     using TypedRelation = Relation;
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> schema { { x, ygg::type_id<std::uint32_t> }, { y, ygg::type_id<double> } };
+    const urd::Sequence<ygg::ColumnLayout> schema { { x, ygg::type_id<std::uint32_t> }, { y, ygg::type_id<double> } };
     auto mixed = runir::tests::qb::repository();
     auto input = runir::tests::qb::input(mixed, 0, schema);
     EXPECT_THROW(runir::tests::qb::select_equal(mixed, input, x, y), std::invalid_argument);
@@ -375,11 +375,11 @@ TEST(RelationalQuery, RandomizedSharedSetDagMaintainsExactNetChanges)
     std::mt19937 random(741);
     for (size_t iteration = 0; iteration < 120; ++iteration)
     {
-        urd::Store<urd::sequence<decltype(rows(borrow(inputs[0])))>> before;
+        urd::Sequence<decltype(rows(borrow(inputs[0])))> before;
         before.reserve(roots.size());
         for (size_t i = 0; i < roots.size(); ++i)
             before.push_back(rows(incremental.result(i)));
-        urd::Store<urd::sequence<Delta>> changes;
+        urd::Sequence<Delta> changes;
         for (size_t input = 0; input < inputs.size(); ++input)
         {
             changes.emplace_back(inputs[input].columns());
@@ -407,7 +407,7 @@ TEST(RelationalQuery, RandomizedSharedSetDagMaintainsExactNetChanges)
                     for (ygg::uint_t j = 0; j < 3; ++j)
                         toggle(std::array { ygg::encode_value(i), ygg::encode_value(j) });
         }
-        urd::Store<urd::sequence<Change>> delta_refs;
+        urd::Sequence<Change> delta_refs;
         delta_refs.reserve(changes.size());
         for (const auto& change : changes)
             delta_refs.push_back(change.change());
@@ -555,7 +555,7 @@ TEST(RelationalQuery, FactoriesRejectMalformedQueriesBeforePublishingPlans)
     EXPECT_THROW(runir::tests::qb::generic_join(repository, { input }, { x }, { y }), std::invalid_argument);
     EXPECT_THROW(runir::tests::qb::select_encoded(repository, input, x, 0, ygg::type_id<double>), std::invalid_argument);
     const auto schema = runir::tests::qb::columns_of({ x });
-    urd::Store<urd::sequence<ygg::ColumnLayout>> malformed(schema.begin(), schema.end());
+    urd::Sequence<ygg::ColumnLayout> malformed(schema.begin(), schema.end());
     malformed[0].type = static_cast<ygg::TypeId>(std::variant_size_v<ygg::ColumnValue>);
     EXPECT_THROW(runir::tests::qb::input(repository, 1, malformed), std::invalid_argument);
     EXPECT_THROW(runir::tests::qb::input(repository, 0, malformed), std::invalid_argument);

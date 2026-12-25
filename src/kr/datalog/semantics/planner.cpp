@@ -17,12 +17,12 @@ namespace runir::kr::datalog::detail
 {
 namespace
 {
-Step generator(CompiledProgram& program, const CompiledRule& rule, size_t j, urd::Store<urd::sequence<bool>>& bound)
+Step generator(CompiledProgram& program, const CompiledRule& rule, size_t j, urd::Sequence<bool>& bound)
 {
     const auto& literal = rule.literals[j];
     auto step = Step { j, true };
-    auto columns = urd::Store<urd::sequence<size_t>>();
-    auto bound_here = urd::Store<urd::sequence<ygg::uint_t>>();
+    auto columns = urd::Sequence<size_t>();
+    auto bound_here = urd::Sequence<ygg::uint_t>();
     for (size_t c = 0; c < literal.terms.size(); ++c)
     {
         const auto t = literal.terms[c];
@@ -46,11 +46,11 @@ Step generator(CompiledProgram& program, const CompiledRule& rule, size_t j, urd
     return step;
 }
 
-Plan plan(CompiledProgram& program, const CompiledRule& rule, std::optional<size_t> source, urd::Store<urd::sequence<bool>> bound)
+Plan plan(CompiledProgram& program, const CompiledRule& rule, std::optional<size_t> source, urd::Sequence<bool> bound)
 {
     auto result = Plan {};
-    auto placed = urd::Store<urd::sequence<bool>>(rule.literals.size());
-    const auto all_bound = [&](const urd::Store<urd::sequence<Term>>& terms, size_t count)
+    auto placed = urd::Sequence<bool>(rule.literals.size());
+    const auto all_bound = [&](const urd::Sequence<Term>& terms, size_t count)
     { return std::all_of(terms.begin(), terms.begin() + static_cast<std::ptrdiff_t>(count), [&](Term t) { return !t.is_variable() || bound[t.value]; }); };
     if (source)
     {
@@ -87,7 +87,7 @@ Plan plan(CompiledProgram& program, const CompiledRule& rule, std::optional<size
                 // Look up the group; the result is bound from its row.
                 auto step = Step { j, false };
                 const auto group = literal.terms.size() - 1;
-                auto columns = urd::Store<urd::sequence<size_t>>();
+                auto columns = urd::Sequence<size_t>();
                 for (size_t c = 0; c < group; ++c)
                 {
                     columns.push_back(c);
@@ -128,7 +128,7 @@ Plan plan(CompiledProgram& program, const CompiledRule& rule, std::optional<size
         const auto before = bound;
         const auto unbound = [&](const Literal& literal)
         {
-            auto variables = urd::Store<urd::set<ygg::uint_t>, urd::sorted>();
+            auto variables = urd::Set<ygg::uint_t, urd::sorted>();
             for (const auto t : literal.terms)
                 if (t.is_variable() && !before[t.value])
                     variables.insert(t.value);
@@ -152,7 +152,7 @@ Plan plan(CompiledProgram& program, const CompiledRule& rule, std::optional<size
 
 void plan_rule(CompiledProgram& program, CompiledRule& rule)
 {
-    const auto none = urd::Store<urd::sequence<bool>>(rule.slots);
+    const auto none = urd::Sequence<bool>(rule.slots);
     rule.plain = plan(program, rule, std::nullopt, none);
     rule.by_source.clear();
     for (size_t j = 0; j < rule.literals.size(); ++j)
@@ -168,7 +168,7 @@ void plan_rule(CompiledProgram& program, CompiledRule& rule)
 
 Plan plan_bound(CompiledProgram& program, const CompiledRule& rule, std::span<const Term> bound)
 {
-    auto known = urd::Store<urd::sequence<bool>>(rule.slots);
+    auto known = urd::Sequence<bool>(rule.slots);
     for (const auto t : bound)
         if (t.is_variable())
             known[t.value] = true;

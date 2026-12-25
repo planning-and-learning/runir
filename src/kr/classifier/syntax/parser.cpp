@@ -63,7 +63,7 @@ ClassifierView parse_classifier(const std::string& description, tyr::formalism::
     data->symbol = ast.symbol.text;
     data->features.reserve(ast.features.size());
     data->clauses.reserve(ast.expression.clauses.size());
-    auto symbol_to_feature = urd::Store<urd::map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>>, urd::stable_refs> {};
+    auto symbol_to_feature = urd::Map<std::string, urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>, urd::stable_refs> {};
     symbol_to_feature.reserve(ast.features.size());
 
     for (const auto& feature : ast.features)

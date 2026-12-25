@@ -30,12 +30,8 @@ namespace urd
 template<runir::kr::features::FeatureTag Category, typename V>
 struct view_mixin<runir::kr::indexicals::outputs::ConcreteFeature<Category>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
     /// The register or argument it refers to: a variant of their views.
-    auto reference() const noexcept { return self().template member<&urd::record_of<V>::reference>(); }
+    auto reference() const noexcept { return member<&record_of<V>::reference>(*this); }
 
     static constexpr auto functions() noexcept
     {

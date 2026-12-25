@@ -24,11 +24,11 @@ namespace runir::datasets
 template<tyr::TaskKind Kind>
 struct TaskClass : urd::compared_by_identity<TaskClass<Kind>>
 {
-    urd::Store<urd::sequence<tyr::planning::TaskPtr<Kind>>> tasks;
+    urd::Sequence<tyr::planning::TaskPtr<Kind>> tasks;
 
     TaskClass() = default;
 
-    explicit TaskClass(urd::Store<urd::sequence<tyr::planning::TaskPtr<Kind>>> tasks_) : tasks(std::move(tasks_)) {}
+    explicit TaskClass(urd::Sequence<tyr::planning::TaskPtr<Kind>> tasks_) : tasks(std::move(tasks_)) {}
 
     static constexpr auto cista_members() noexcept { return urd::Members<&TaskClass::tasks> {}; }
 
@@ -73,7 +73,7 @@ template<tyr::TaskKind Kind>
 using TaskSearchContextPtr = std::shared_ptr<TaskSearchContext<Kind>>;
 
 template<tyr::TaskKind Kind>
-using TaskSearchContextList = urd::Store<urd::sequence<TaskSearchContextPtr<Kind>>>;
+using TaskSearchContextList = urd::Sequence<TaskSearchContextPtr<Kind>>;
 
 template<tyr::TaskKind Kind>
 struct TaskClassSearchContexts

@@ -31,59 +31,55 @@ namespace urd
 template<runir::kr::policy::RuleKind Kind, typename V>
 struct view_mixin<runir::kr::policy::Rule<Kind>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    auto source() const noexcept { return self().template member<&urd::record_of<V>::source>(); }
+    auto source() const noexcept { return member<&record_of<V>::source>(*this); }
 
     auto target() const noexcept
         requires runir::kr::policy::TransitionRuleKind<Kind>
-    { return self().template member<&urd::record_of<V>::target>(); }
+    { return member<&record_of<V>::target>(*this); }
 
-    auto conditions() const noexcept { return self().template member<&urd::record_of<V>::conditions>(); }
+    auto conditions() const noexcept { return member<&record_of<V>::conditions>(*this); }
 
     auto feature() const noexcept
         requires(runir::kr::policy::BindingRuleKind<Kind> || std::same_as<Kind, runir::kr::policy::ActionTag>)
-    { return self().template member<&urd::record_of<V>::feature>(); }
+    { return member<&record_of<V>::feature>(*this); }
 
     auto slot() const noexcept
         requires runir::kr::policy::BindingRuleKind<Kind>
-    { return self().template member<&urd::record_of<V>::slot>(); }
+    { return member<&record_of<V>::slot>(*this); }
 
     auto effects() const noexcept
         requires runir::kr::policy::EffectRuleKind<Kind>
-    { return self().template member<&urd::record_of<V>::effects>(); }
+    { return member<&record_of<V>::effects>(*this); }
 
     auto order() const noexcept
         requires std::same_as<Kind, runir::kr::policy::ChooseTag>
-    { return self().template member<&urd::record_of<V>::order>(); }
+    { return member<&record_of<V>::order>(*this); }
 
     const auto& action_name() const noexcept
         requires(std::same_as<Kind, runir::kr::policy::DoTag> || std::same_as<Kind, runir::kr::policy::ActionTag>
                  || std::same_as<Kind, runir::kr::policy::CruleTag>)
-    { return self().template member<&urd::record_of<V>::action_name>(); }
+    { return member<&record_of<V>::action_name>(*this); }
 
     /// A concept rule's names of its action's original parameters, by position.
     const auto& argument_names() const noexcept
         requires std::same_as<Kind, runir::kr::policy::CruleTag>
-    { return self().template member<&urd::record_of<V>::argument_names>(); }
+    { return member<&record_of<V>::argument_names>(*this); }
 
     auto xconditions() const noexcept
         requires std::same_as<Kind, runir::kr::policy::CruleTag>
-    { return self().template member<&urd::record_of<V>::xconditions>(); }
+    { return member<&record_of<V>::xconditions>(*this); }
 
     auto xeffects() const noexcept
         requires std::same_as<Kind, runir::kr::policy::CruleTag>
-    { return self().template member<&urd::record_of<V>::xeffects>(); }
+    { return member<&record_of<V>::xeffects>(*this); }
 
     auto callee() const noexcept
         requires std::same_as<Kind, runir::kr::policy::CallTag>
-    { return self().template member<&urd::record_of<V>::callee>(); }
+    { return member<&record_of<V>::callee>(*this); }
 
     auto arguments() const noexcept
         requires(std::same_as<Kind, runir::kr::policy::DoTag> || std::same_as<Kind, runir::kr::policy::CallTag>)
-    { return self().template member<&urd::record_of<V>::arguments>(); }
+    { return member<&record_of<V>::arguments>(*this); }
 };
 }  // namespace urd
 

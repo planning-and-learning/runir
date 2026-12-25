@@ -20,7 +20,7 @@ namespace runir::kr::relational
 struct RelationStatistics
 {
     double rows = 0;
-    urd::Store<urd::map<urd::index<ygg::Column>, double>> distinct;
+    urd::Map<urd::index<ygg::Column>, double> distinct;
 };
 
 /// What is known about the data. Everything is optional; nothing known means unbounded.
@@ -29,9 +29,9 @@ struct Statistics
     /// Domain size; empty means an unbounded domain.
     std::optional<size_t> objects;
     /// Measured inputs, keyed by input slot.
-    urd::Store<urd::map<size_t, RelationStatistics>> inputs;
+    urd::Map<size_t, RelationStatistics> inputs;
     /// Observed results of queries in the roots' repository; they override estimates.
-    urd::Store<urd::map<urd::index<Query<>>, RelationStatistics>> expressions;
+    urd::Map<urd::index<Query<>>, RelationStatistics> expressions;
 };
 
 /// Row and per-column distinct counts of one relation.
@@ -41,7 +41,7 @@ RelationStatistics measure_relation(const Relation& relation)
     RelationStatistics stats;
     stats.rows = static_cast<double>(relation.rows().size());
     const auto columns = relation.columns();
-    auto seen = urd::Store<urd::set<ygg::Value>>();
+    auto seen = urd::Set<ygg::Value>();
     for (size_t c = 0; c < columns.size(); ++c)
     {
         seen.clear();

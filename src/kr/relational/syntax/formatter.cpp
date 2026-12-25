@@ -24,7 +24,7 @@ OutputIt format_query_plan(OutputIt out, const QueryPlan& plan)
         std::visit(
             [&]<typename Tag>(QueryView<Tag> operation)
             {
-                urd::Store<urd::sequence<ygg::uint_t>> children;
+                urd::Sequence<ygg::uint_t> children;
                 for_each_child(operation, [&](QueryView<> child) { children.push_back(child.index().value); });
                 const auto columns =
                     operation.columns()

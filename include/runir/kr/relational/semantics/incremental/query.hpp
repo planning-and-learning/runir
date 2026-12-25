@@ -226,7 +226,7 @@ class QueryEvaluator
     QueryPlan m_plan;
     urd::Store<urd::sequence<Node, NodeId>> m_nodes;
     Workspace m_workspace;
-    urd::Store<urd::sequence<const ygg::FreeRelationRepository*>> m_contexts;  ///< what its results and deltas are read through
+    urd::Sequence<const ygg::FreeRelationRepository*> m_contexts;  ///< what its results and deltas are read through
     bool m_initialized = false;
 
     template<typename>

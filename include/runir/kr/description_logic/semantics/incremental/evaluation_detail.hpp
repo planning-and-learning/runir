@@ -113,8 +113,8 @@ public:
 /// A row being computed: a set of objects, as flags by object and the objects in the order added.
 class Row
 {
-    urd::Store<urd::sequence<bool>> m_flags;
-    urd::Store<urd::sequence<Object>> m_objects;
+    urd::Sequence<bool> m_flags;
+    urd::Sequence<Object> m_objects;
 
 public:
     void initialize(ygg::uint_t num_objects)
@@ -142,11 +142,11 @@ public:
         }
     }
 
-    [[nodiscard]] const urd::Store<urd::sequence<Object>>& objects() const noexcept { return m_objects; }
+    [[nodiscard]] const urd::Sequence<Object>& objects() const noexcept { return m_objects; }
 };
 
 /// A role's row of `source` brought to `row`: its targets not in `row` removed, those of `row` added (`removals` scratch).
-inline void update_row(DenotationState<RoleTag>& output, Object source, const Row& row, urd::Store<urd::sequence<Object>>& removals)
+inline void update_row(DenotationState<RoleTag>& output, Object source, const Row& row, urd::Sequence<Object>& removals)
 {
     removals.clear();
     for_each_successor(output.result(),
@@ -214,7 +214,7 @@ namespace runir::kr::description_logic::semantics::incremental::detail
 {
 
 /// The rows marked for recomputation, in the order marked.
-using MarkedRows = urd::Store<urd::set<Object>, urd::dense, urd::insertion_ordered>;
+using MarkedRows = urd::Set<Object, urd::dense, urd::insertion_ordered>;
 
 struct ClosureWorkspace
 {
@@ -225,12 +225,12 @@ struct ClosureWorkspace
         std::size_t last;  ///< One past the position of its last successor's row.
     };
 
-    urd::Store<urd::sequence<size_t>> discovery;
-    urd::Store<urd::sequence<size_t>> lowlink;
-    urd::Store<urd::set<ygg::uint_t>, urd::dense> active;  ///< The vertices on active_stack.
-    urd::Store<urd::sequence<Frame>> frames;
-    urd::Store<urd::sequence<ygg::uint_t>> active_stack;
-    urd::Store<urd::sequence<ygg::uint_t>> component;
+    urd::Sequence<size_t> discovery;
+    urd::Sequence<size_t> lowlink;
+    urd::Set<ygg::uint_t, urd::dense> active;  ///< The vertices on active_stack.
+    urd::Sequence<Frame> frames;
+    urd::Sequence<ygg::uint_t> active_stack;
+    urd::Sequence<ygg::uint_t> component;
     Row reached;
 
     void initialize(ygg::uint_t num_objects)
@@ -362,7 +362,7 @@ struct SetOperationWorkspace
     ygg::uint_t num_objects = 0;
     Row row;
     Row targets;
-    urd::Store<urd::sequence<Object>> removals;
+    urd::Sequence<Object> removals;
     ClosureWorkspace closure;
 
     void initialize(ygg::uint_t num_objects_, ygg::FreeScratchRelations& scratch_)

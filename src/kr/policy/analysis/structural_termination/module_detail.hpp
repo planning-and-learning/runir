@@ -27,7 +27,7 @@ struct ProgramAnalysis
 {
     Analysis analysis;
     std::size_t first_descend = 0;
-    urd::Store<urd::sequence<RuleVariantView>> unresolved_call_rules;
+    urd::Sequence<RuleVariantView> unresolved_call_rules;
 };
 
 ProgramAnalysis analyze_program(ProgramView program);
@@ -36,7 +36,7 @@ ModuleStructuralTerminationResult make_result(ModuleView module_, const Analysis
 runir::kr::policy::IncompleteStructuralTerminationResult
 make_incomplete_result(ModuleView module_, const Analysis& analysis, const runir::kr::policy::detail::IncompletePolicyResult& policy_result);
 
-urd::Store<urd::sequence<RuleVariantView>> find_recursive_call_rules(ProgramView program);
+urd::Sequence<RuleVariantView> find_recursive_call_rules(ProgramView program);
 
 }  // namespace runir::kr::policy::detail
 

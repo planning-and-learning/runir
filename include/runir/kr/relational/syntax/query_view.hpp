@@ -19,78 +19,68 @@ namespace urd
 template<typename Tag, typename V>
 struct view_mixin<runir::kr::relational::Query<Tag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
     [[nodiscard]] auto variant() const
         requires std::same_as<Tag, void>
-    { return self().template member<&urd::record_of<V>::variant>(); }
+    { return member<&record_of<V>::variant>(*this); }
 
     [[nodiscard]] auto operand() const
         requires boost::mp11::mp_set_contains<runir::kr::relational::QueryUnaryTags, Tag>::value
-    { return self().template member<&urd::record_of<V>::operand>(); }
+    { return member<&record_of<V>::operand>(*this); }
 
     [[nodiscard]] auto left_operand() const
         requires boost::mp11::mp_set_contains<runir::kr::relational::QueryBinaryTags, Tag>::value
-    { return self().template member<&urd::record_of<V>::left_operand>(); }
+    { return member<&record_of<V>::left_operand>(*this); }
 
     [[nodiscard]] auto right_operand() const
         requires boost::mp11::mp_set_contains<runir::kr::relational::QueryBinaryTags, Tag>::value
-    { return self().template member<&urd::record_of<V>::right_operand>(); }
+    { return member<&record_of<V>::right_operand>(*this); }
 
     [[nodiscard]] auto input_slot() const
         requires std::same_as<Tag, runir::kr::relational::QueryInputTag>
-    { return self().template member<&urd::record_of<V>::input_slot>(); }
+    { return member<&record_of<V>::input_slot>(*this); }
 
     [[nodiscard]] auto labels() const
         requires(std::same_as<Tag, runir::kr::relational::QueryProjectTag> || std::same_as<Tag, runir::kr::relational::QueryRenameTag>)
-    {
-        return std::span<const urd::index<ygg::Column>>(self().template member<&urd::record_of<V>::labels>().data(),
-                                                        self().template member<&urd::record_of<V>::labels>().size());
-    }
+    { return std::span<const urd::index<ygg::Column>>(member<&record_of<V>::labels>(*this).data(), member<&record_of<V>::labels>(*this).size()); }
 
     [[nodiscard]] auto left_column() const
         requires std::same_as<Tag, runir::kr::relational::QuerySelectEqualTag>
-    { return self().template member<&urd::record_of<V>::left_column>(); }
+    { return member<&record_of<V>::left_column>(*this); }
 
     [[nodiscard]] auto right_column() const
         requires std::same_as<Tag, runir::kr::relational::QuerySelectEqualTag>
-    { return self().template member<&urd::record_of<V>::right_column>(); }
+    { return member<&record_of<V>::right_column>(*this); }
 
     [[nodiscard]] auto column() const
         requires std::same_as<Tag, runir::kr::relational::QuerySelectValueTag>
-    { return self().template member<&urd::record_of<V>::column>(); }
+    { return member<&record_of<V>::column>(*this); }
 
     [[nodiscard]] auto constant() const
         requires std::same_as<Tag, runir::kr::relational::QuerySelectValueTag>
-    { return self().template member<&urd::record_of<V>::constant>(); }
+    { return member<&record_of<V>::constant>(*this); }
 
     [[nodiscard]] auto constant_type() const
         requires std::same_as<Tag, runir::kr::relational::QuerySelectValueTag>
-    { return self().template member<&urd::record_of<V>::constant_type>(); }
+    { return member<&record_of<V>::constant_type>(*this); }
 
     [[nodiscard]] auto inputs() const
         requires std::same_as<Tag, runir::kr::relational::QueryGenericJoinTag>
-    { return self().template member<&urd::record_of<V>::inputs>(); }
+    { return member<&record_of<V>::inputs>(*this); }
 
     [[nodiscard]] auto variable_order() const
         requires std::same_as<Tag, runir::kr::relational::QueryGenericJoinTag>
     {
-        return std::span<const urd::index<ygg::Column>>(self().template member<&urd::record_of<V>::variable_order>().data(),
-                                                        self().template member<&urd::record_of<V>::variable_order>().size());
+        return std::span<const urd::index<ygg::Column>>(member<&record_of<V>::variable_order>(*this).data(),
+                                                        member<&record_of<V>::variable_order>(*this).size());
     }
 
     [[nodiscard]] auto output_order() const
         requires std::same_as<Tag, runir::kr::relational::QueryGenericJoinTag>
-    {
-        return std::span<const urd::index<ygg::Column>>(self().template member<&urd::record_of<V>::output_order>().data(),
-                                                        self().template member<&urd::record_of<V>::output_order>().size());
-    }
+    { return std::span<const urd::index<ygg::Column>>(member<&record_of<V>::output_order>(*this).data(), member<&record_of<V>::output_order>(*this).size()); }
 
     [[nodiscard]] const auto& plan() const
         requires boost::mp11::mp_set_contains<runir::kr::relational::QueryPlannedTags, Tag>::value
-    { return self().template member<&urd::record_of<V>::plan>(); }
+    { return member<&record_of<V>::plan>(*this); }
 
     [[nodiscard]] std::span<const ygg::ColumnLayout> columns() const
         requires(!std::same_as<Tag, void>)
@@ -102,7 +92,7 @@ public:
         else
         {
             // An input, an empty query and a rename store their columns.
-            const auto& stored = self().template member<&urd::record_of<V>::columns>();
+            const auto& stored = member<&record_of<V>::columns>(*this);
             return { stored.data(), stored.size() };
         }
     }

@@ -37,8 +37,8 @@ public:
     static std::string create_empty_description();
     static std::string create_description(ModuleSpecification specification);
 
-    static urd::Store<urd::sequence<ModuleView>> create_bonet_et_al_icaps2024_modules(tyr::formalism::DomainView domain, Repository& repository);
-    static urd::Store<urd::sequence<std::string>> create_bonet_et_al_icaps2024_descriptions();
+    static urd::Sequence<ModuleView> create_bonet_et_al_icaps2024_modules(tyr::formalism::DomainView domain, Repository& repository);
+    static urd::Sequence<std::string> create_bonet_et_al_icaps2024_descriptions();
     static std::string create_bonet_et_al_icaps2024_program_description();
     static ProgramView create_bonet_et_al_icaps2024_program(tyr::formalism::DomainView domain, Repository& repository);
 

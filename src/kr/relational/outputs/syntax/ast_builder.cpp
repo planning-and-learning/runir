@@ -99,7 +99,7 @@ expression::QueryView<> build_node(const expression::ast::QueryColumns<Tag>& nod
 
 expression::QueryView<> build_node(const expression::ast::QueryGenericJoin& node, const AstContext& context)
 {
-    auto args = urd::Store<urd::sequence<expression::QueryView<>>> {};
+    auto args = urd::Sequence<expression::QueryView<>> {};
     for (const auto& arg : node.args)
         args.push_back(build(arg.get(), context));
     return make<expression::QueryGenericJoinTag>(context,
@@ -171,8 +171,7 @@ expression::QueryView<> build(const expression::ast::Query& node, const AstConte
 
 }  // namespace
 
-Columns
-build_columns(const urd::Store<urd::sequence<runir::kr::features::ast::Identifier>>& names, expression::Repository& repository, expression::Builder& builder)
+Columns build_columns(const urd::Sequence<runir::kr::features::ast::Identifier>& names, expression::Repository& repository, expression::Builder& builder)
 {
     auto result = Columns {};
     for (const auto& name : names)

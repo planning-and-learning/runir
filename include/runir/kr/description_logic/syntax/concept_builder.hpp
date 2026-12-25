@@ -101,7 +101,7 @@ struct builder<runir::kr::description_logic::Concept<F, runir::kr::description_l
 {
     urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::RoleFillersTag>> index;
     runir::kr::description_logic::operand_child_t<F, runir::kr::description_logic::RoleTag, C> role;
-    urd::Store<urd::sequence<urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>>> objects;
+    urd::Sequence<urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>> objects;
 
     using fields = urd::Fields<urd::field<"role", &builder::role>, urd::field<"objects", &builder::objects>>;
 };
@@ -111,7 +111,7 @@ template<typename F, typename C>
 struct builder<runir::kr::description_logic::Concept<F, runir::kr::description_logic::OneOfTag>, C>
 {
     urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::OneOfTag>> index;
-    urd::Store<urd::sequence<urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>>> objects;
+    urd::Sequence<urd::child<tyr::formalism::Object, ::tyr::formalism::Repository>> objects;
 
     using fields = urd::Fields<urd::field<"objects", &builder::objects>>;
 };

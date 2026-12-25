@@ -22,7 +22,7 @@ namespace runir::kr::relational
 
 void bind_optimization(nb::module_& m)
 {
-    using Roots = urd::Store<urd::sequence<QueryView<>>>;
+    using Roots = urd::Sequence<QueryView<>>;
 
     nb::class_<QueryPlan>(m, "QueryPlan", "Owns immutable query metadata; independent of the query repository.")
         .def_prop_ro("node_count", &QueryPlan::node_count)
@@ -30,13 +30,13 @@ void bind_optimization(nb::module_& m)
         .def("explain", &explain);
     m.def("compile_plan", &compile_plan<Roots>, nb::arg("roots"), "Copy the queries reachable from the roots into an independent plan.");
 
-    using Distinct = urd::Store<urd::map<Column, double>>;
+    using Distinct = urd::Map<Column, double>;
     nb::class_<RelationStatistics>(m, "RelationStatistics")
         .def(nb::init<double, Distinct>(), nb::arg("rows") = 0, nb::arg("distinct") = Distinct {})
         .def_rw("rows", &RelationStatistics::rows)
         .def_rw("distinct", &RelationStatistics::distinct);
-    using InputStatistics = urd::Store<urd::map<size_t, RelationStatistics>>;
-    using ExpressionStatistics = urd::Store<urd::map<urd::index<Query<>>, RelationStatistics>>;
+    using InputStatistics = urd::Map<size_t, RelationStatistics>;
+    using ExpressionStatistics = urd::Map<urd::index<Query<>>, RelationStatistics>;
     nb::class_<Statistics>(m, "Statistics", "What is known about the data; everything is optional.")
         .def(nb::init<std::optional<size_t>, InputStatistics, ExpressionStatistics>(),
              nb::arg("objects") = nb::none(),
@@ -51,9 +51,9 @@ void bind_optimization(nb::module_& m)
         .value("BOUND", Evaluation::bound);
     m.def(
         "optimize",
-        [](const Roots& roots, const Statistics& statistics, const std::optional<urd::Store<urd::sequence<Evaluation>>>& evaluations)
+        [](const Roots& roots, const Statistics& statistics, const std::optional<urd::Sequence<Evaluation>>& evaluations)
         {
-            const auto modes = evaluations.value_or(urd::Store<urd::sequence<Evaluation>>(roots.size(), Evaluation::full));
+            const auto modes = evaluations.value_or(urd::Sequence<Evaluation>(roots.size(), Evaluation::full));
             return optimize(std::span<const QueryView<>>(roots), std::span<const Evaluation>(modes), statistics);
         },
         nb::arg("roots"),

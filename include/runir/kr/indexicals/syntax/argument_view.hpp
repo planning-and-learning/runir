@@ -18,18 +18,14 @@ namespace urd
 template<runir::kr::features::FeatureTag Category, typename V>
 struct view_mixin<runir::kr::indexicals::Argument<Category>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    const auto& name() const noexcept { return self().template member<&urd::record_of<V>::name>(); }
+    const auto& name() const noexcept { return member<&record_of<V>::name>(*this); }
 
     /// A relation argument's arity.
     auto arity() const noexcept
         requires std::same_as<Category, runir::kr::features::RelationTag>
-    { return self().template member<&urd::record_of<V>::arity>(); }
+    { return member<&record_of<V>::arity>(*this); }
 
-    auto identifier() const noexcept { return self().template member<&urd::record_of<V>::identifier>(); }
+    auto identifier() const noexcept { return member<&record_of<V>::identifier>(*this); }
 };
 }  // namespace urd
 

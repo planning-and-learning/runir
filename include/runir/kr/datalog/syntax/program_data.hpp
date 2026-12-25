@@ -22,11 +22,11 @@ template<>
 struct data<runir::kr::datalog::Program>
 {
     urd::key<runir::kr::datalog::Program> index;
-    urd::Store<urd::sequence<urd::index<runir::kr::datalog::Rule>>, urd::flat> rules;
+    urd::Sequence<urd::index<runir::kr::datalog::Rule>, urd::flat> rules;
 
     data() = default;
 
-    data(urd::Store<urd::sequence<urd::index<runir::kr::datalog::Rule>>, urd::flat> rules_) : rules(std::move(rules_)) {}
+    data(urd::Sequence<urd::index<runir::kr::datalog::Rule>, urd::flat> rules_) : rules(std::move(rules_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

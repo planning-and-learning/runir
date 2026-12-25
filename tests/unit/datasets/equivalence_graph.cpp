@@ -40,7 +40,7 @@ struct EquivalenceGraphFigureCase
 {
     std::string name;
     std::filesystem::path domain_file;
-    urd::Store<urd::sequence<std::filesystem::path>> task_files;
+    urd::Sequence<std::filesystem::path> task_files;
     datasets::EquivalencePolicyMode equivalence_policy;
     std::size_t expected_num_vertices = 0;
     std::size_t expected_num_edges = 0;
@@ -57,7 +57,7 @@ auto parse_equivalence_policy_mode(std::string_view value) -> datasets::Equivale
 
 EquivalenceGraphFigureCase parse_case(const boost::json::object& object)
 {
-    auto task_files = urd::Store<urd::sequence<std::filesystem::path>> {};
+    auto task_files = urd::Sequence<std::filesystem::path> {};
     for (const auto& task_file : ygg::common::as_array(*object.if_contains("task_files"), "case.task_files"))
         task_files.push_back(benchmark_path(std::string(task_file.as_string())));
 
@@ -69,7 +69,7 @@ EquivalenceGraphFigureCase parse_case(const boost::json::object& object)
                                         ygg::common::as_size(object, "expected_num_edges", "case") };
 }
 
-urd::Store<urd::sequence<EquivalenceGraphFigureCase>> load_cases()
+urd::Sequence<EquivalenceGraphFigureCase> load_cases()
 {
     const auto suite = load_fixture_json("datasets/equivalence_graph.json");
     const auto& suite_object = ygg::common::as_object(suite, "suite");
@@ -77,7 +77,7 @@ urd::Store<urd::sequence<EquivalenceGraphFigureCase>> load_cases()
     if (!tests_value)
         throw std::runtime_error("suite.tests is required.");
 
-    auto result = urd::Store<urd::sequence<EquivalenceGraphFigureCase>> {};
+    auto result = urd::Sequence<EquivalenceGraphFigureCase> {};
     for (const auto& case_value : ygg::common::as_array(*tests_value, "suite.tests"))
         result.push_back(parse_case(ygg::common::as_object(case_value, "case")));
     return result;

@@ -22,7 +22,7 @@ struct builder<runir::kr::datalog::Atom, C>
 {
     urd::key<runir::kr::datalog::Atom> index;
     urd::child<runir::kr::datalog::RelationSymbol, C> relation;
-    urd::Store<urd::sequence<runir::kr::datalog::Term>> terms;
+    urd::Sequence<runir::kr::datalog::Term> terms;
 
     using fields = urd::Fields<urd::field<"relation", &builder::relation>, urd::field<"terms", &builder::terms>>;
 };

@@ -41,8 +41,8 @@ public:
                       const runir::kr::features::Names& names,
                       runir::kr::features::Repository& repository,
                       runir::kr::features::LanguageBuilders& builders,
-                      const urd::Store<urd::map<std::string, size_t>, urd::sorted>& arities,
-                      const urd::Store<urd::set<std::string>, urd::sorted>& weighted,
+                      const urd::Map<std::string, size_t, urd::sorted>& arities,
+                      const urd::Set<std::string, urd::sorted>& weighted,
                       const ygg::diagnostics::DiagnosticContext& diagnostics) :
         m_domain(domain),
         m_names(&names),
@@ -91,8 +91,8 @@ public:
 
     /// Per head that a feature reads, a program with that head as its one output, so that reading a head evaluates only
     /// what it depends on; input slot s reads the relation feature m_inputs[s].
-    urd::Store<urd::map<std::string, urd::index<runir::kr::datalog::outputs::Program>>, urd::sorted>
-    finish(const runir::kr::features::ast::Identifier& reference, const urd::Store<urd::set<std::string>, urd::sorted>& read_heads)
+    urd::Map<std::string, urd::index<runir::kr::datalog::outputs::Program>, urd::sorted> finish(const runir::kr::features::ast::Identifier& reference,
+                                                                                                const urd::Set<std::string, urd::sorted>& read_heads)
     {
         auto program = std::make_unique<urd::data<ydl::Program>>();
         for (const auto rule : m_rules)
@@ -102,7 +102,7 @@ public:
         {
             // Validates the stratification: the evaluator only plans the program; it reads no relations.
             auto scratch = ygg::FreeScratchRelations();
-            auto heads = urd::Store<urd::sequence<ydl::RelationSymbolView>>();
+            auto heads = urd::Sequence<ydl::RelationSymbolView>();
             for (const auto& [name, relation] : m_derived)
                 heads.push_back(datalog().view(relation));
             [[maybe_unused]] const auto evaluator = ydl::incremental::Evaluator(scratch, view, heads);
@@ -112,7 +112,7 @@ public:
             (*m_diagnostics).throw_at(reference, InvalidExpressionError(std::string("Datalog program: ") + error.what()));
         }
         auto& builder = m_builders->datalog;
-        auto programs = urd::Store<urd::map<std::string, urd::index<runir::kr::datalog::outputs::Program>>, urd::sorted>();
+        auto programs = urd::Map<std::string, urd::index<runir::kr::datalog::outputs::Program>, urd::sorted>();
         for (const auto& [name, relation] : m_derived)
         {
             if (!read_heads.contains(name))
@@ -139,11 +139,11 @@ private:
     runir::kr::features::Repository* m_repository;
     runir::kr::features::LanguageBuilders* m_builders;
     const ygg::diagnostics::DiagnosticContext* m_diagnostics;
-    urd::Store<urd::map<std::string, urd::index<ydl::RelationSymbol>>, urd::sorted> m_derived;
-    urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>>> m_inputs;  ///< By input slot.
-    urd::Store<urd::map<ygg::uint_t, urd::index<ydl::RelationSymbol>>, urd::sorted> m_input_relations;               ///< By feature index.
-    urd::Store<urd::map<std::string, ygg::uint_t>, urd::sorted> m_variables;
-    urd::Store<urd::sequence<urd::index<ydl::Rule>>> m_rules;
+    urd::Map<std::string, urd::index<ydl::RelationSymbol>, urd::sorted> m_derived;
+    urd::Sequence<urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>> m_inputs;  ///< By input slot.
+    urd::Map<ygg::uint_t, urd::index<ydl::RelationSymbol>, urd::sorted> m_input_relations;               ///< By feature index.
+    urd::Map<std::string, ygg::uint_t, urd::sorted> m_variables;
+    urd::Sequence<urd::index<ydl::Rule>> m_rules;
 
     ydl::Repository& datalog() { return m_repository->get<runir::kr::datalog::Repository>(); }
 
@@ -165,7 +165,7 @@ private:
     }
 
     ydl::AtomView atom(const runir::kr::features::ast::Identifier& name,
-                       const urd::Store<urd::sequence<runir::kr::features::ast::Identifier>>& terms,
+                       const urd::Sequence<runir::kr::features::ast::Identifier>& terms,
                        urd::index<ydl::RelationSymbol> relation)
     {
         auto data = std::make_unique<urd::data<ydl::Atom>>();
@@ -280,10 +280,10 @@ private:
 
     /// Adds a literal other than an aggregate: an atom, a goal atom, a negated atom or goal atom, a comparison or arithmetic.
     void condition(const xast::DatalogCondition& syntax,
-                   urd::Store<urd::sequence<urd::index<ydl::Atom>>, urd::flat>& atoms,
-                   urd::Store<urd::sequence<urd::index<ydl::Atom>>, urd::flat>& negated,
-                   urd::Store<urd::sequence<ydl::Comparison>, urd::flat>& comparisons,
-                   urd::Store<urd::sequence<ydl::Arithmetic>, urd::flat>& arithmetic)
+                   urd::Sequence<urd::index<ydl::Atom>, urd::flat>& atoms,
+                   urd::Sequence<urd::index<ydl::Atom>, urd::flat>& negated,
+                   urd::Sequence<ydl::Comparison, urd::flat>& comparisons,
+                   urd::Sequence<ydl::Arithmetic, urd::flat>& arithmetic)
     {
         boost::apply_visitor(
             [&]<typename T>(const T& node)
@@ -341,7 +341,7 @@ private:
     }
 
     /// (count ?n (condition...)), (sum ?n ?v (condition...)), (min ...), (max ...).
-    void aggregate(const xast::DatalogAggregate& syntax, urd::Store<urd::sequence<urd::index<ydl::Aggregate>>, urd::flat>& aggregates)
+    void aggregate(const xast::DatalogAggregate& syntax, urd::Sequence<urd::index<ydl::Aggregate>, urd::flat>& aggregates)
     {
         using Function = xast::DatalogAggregateFunction;
         if ((syntax.function == Function::COUNT) == syntax.value.has_value())
@@ -371,7 +371,7 @@ private:
 }  // namespace
 
 DatalogSection::DatalogSection(const DatalogRules* rules,
-                               urd::Store<urd::set<std::string>, urd::sorted> read_heads,
+                               urd::Set<std::string, urd::sorted> read_heads,
                                tyr::formalism::DomainView domain,
                                const ygg::diagnostics::DiagnosticContext& diagnostics) :
     m_rules(rules),
@@ -382,12 +382,12 @@ DatalogSection::DatalogSection(const DatalogRules* rules,
     if (!rules)
         return;
     // The heads, their arities and whether they keep least values, so that rules may use heads defined later.
-    auto minimizing = urd::Store<urd::map<std::string, bool>, urd::sorted>();
+    auto minimizing = urd::Map<std::string, bool, urd::sorted>();
     for (const auto& rule : *rules)
     {
         const auto& name = rule.head.relation;
         const auto clashes = [&]<typename T>(T)
-        { return std::ranges::any_of(domain.predicates<T>(), [&](auto predicate) { return predicate.name() == name.text; }); };
+        { return std::ranges::any_of(domain.predicates(T {}), [&](auto predicate) { return predicate.name() == name.text; }); };
         if (clashes(tyr::formalism::StaticTag {}) || clashes(tyr::formalism::FluentTag {}) || clashes(tyr::formalism::DerivedTag {}))
             diagnostics.throw_at(name, InvalidExpressionError("A Datalog head cannot be named like the predicate " + name.text + "."));
         const auto arity = rule.head.terms.size() + (rule.head.min ? 1 : 0);
@@ -401,9 +401,9 @@ DatalogSection::DatalogSection(const DatalogRules* rules,
             m_weighted.insert(name);
 }
 
-urd::Store<urd::set<std::string>, urd::sorted> DatalogSection::read_names() const
+urd::Set<std::string, urd::sorted> DatalogSection::read_names() const
 {
-    auto result = urd::Store<urd::set<std::string>, urd::sorted>();
+    auto result = urd::Set<std::string, urd::sorted>();
     if (!m_rules)
         return result;
     const auto add = [&](const runir::kr::features::ast::Identifier& name)

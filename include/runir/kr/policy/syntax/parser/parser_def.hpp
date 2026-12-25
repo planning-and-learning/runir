@@ -185,12 +185,12 @@ constexpr auto decreases_effect_def = keyword(runir::kr::policy::Decreases::keyw
 constexpr auto effect_observation_def = positive_effect | negative_effect | unchanged_effect | increases_effect | decreases_effect;
 constexpr auto effect_def = context("effect")[(lit("(") >> effect_observation) > identifier > lit(")")];
 constexpr auto effects_section_def = context(":effects")[(lit("(") >> keyword(":effects")) > *effect > lit(")")];
-constexpr auto optional_effects_section = effects_section | attr(urd::Store<urd::sequence<ast::Effect>> {});
+constexpr auto optional_effects_section = effects_section | attr(urd::Sequence<ast::Effect> {});
 
 constexpr auto order_term_def =
     context("order term")[lit("(") > ((keyword("min") >> attr(OrderDirection::MIN)) | (keyword("max") >> attr(OrderDirection::MAX))) > identifier > lit(")")];
 constexpr auto order_section_def = context(":order")[(lit("(") >> keyword(":order")) > *order_term > lit(")")];
-constexpr auto optional_order_section = order_section | attr(urd::Store<urd::sequence<ast::OrderTerm>> {});
+constexpr auto optional_order_section = order_section | attr(urd::Sequence<ast::OrderTerm> {});
 
 constexpr auto load_rule_def =
     context("load rule")[keyword("(:load") > conditions_section > relation_feature_section_def > register_reference > optional_effects_section > lit(")")];
@@ -218,7 +218,7 @@ constexpr auto xeffects_section = context(":xeffects")[(lit("(") >> keyword(":xe
 constexpr auto crule_def = context("concept rule")[keyword("(:crule") > action_section > argument_names_section > conditions_section > xconditions_section
                                                    > xeffects_section > optional_effects_section > lit(")")];
 constexpr auto rule_def = load_rule | policy_rule | control_rule | do_rule | call_rule | choose_rule | action_rule | backtrack_rule | crule;
-constexpr auto required_rules = boost::spirit::x3::rule<class RequiredRules, urd::Store<urd::sequence<ast::Rule>>> { "one or more rules" } = +rule;
+constexpr auto required_rules = boost::spirit::x3::rule<class RequiredRules, urd::Sequence<ast::Rule>> { "one or more rules" } = +rule;
 
 constexpr auto rule_entry_def = context(
     "rule")[(lit("(") >> keyword(":rule")) > symbol_section
@@ -227,8 +227,8 @@ constexpr auto rule_entry_def = context(
 constexpr auto rules_section_def = context(":rules")[(lit("(") >> keyword(":rules")) > *rule_entry > lit(")")];
 
 constexpr auto named_value_def = identifier;
-constexpr auto required_memory_states =
-    boost::spirit::x3::rule<class RequiredMemoryStates, urd::Store<urd::sequence<ast::NamedValue>>> { "one or more memory states" } = +named_value;
+constexpr auto required_memory_states = boost::spirit::x3::rule<class RequiredMemoryStates, urd::Sequence<ast::NamedValue>> { "one or more memory states" } =
+    +named_value;
 constexpr auto memory_section_def = context(":memory")[(lit("(") >> keyword(":memory")) > required_memory_states > lit(")")];
 
 // The :datalog section: (:rule head literal...), literals as in docs/datalog.rst. Aggregate bodies hold no aggregates.
@@ -270,7 +270,7 @@ constexpr auto reset_pair_def = context("reset precedence")[(lit("(") >> keyword
 constexpr auto reset_section = context(":reset-spo")[(lit("(") >> keyword(":reset-spo")) > *reset_pair > lit(")")];
 constexpr auto module_def = context("module")[(lit("(") >> keyword(":module")) > symbol_section > arguments_section > registers_section > entry_section
                                               > memory_section > -datalog_section > features_section > rules_section > -reset_section > lit(")")];
-constexpr auto required_modules = boost::spirit::x3::rule<class RequiredModules, urd::Store<urd::sequence<ast::Module>>> { "one or more modules" } = +module;
+constexpr auto required_modules = boost::spirit::x3::rule<class RequiredModules, urd::Sequence<ast::Module>> { "one or more modules" } = +module;
 constexpr auto program_def = context("program")[(lit("(") >> keyword(":program")) > entry_section > required_modules > lit(")")];
 constexpr auto module_root_def = context("module")[module > eoi];
 constexpr auto program_root_def = context("program")[program > eoi];

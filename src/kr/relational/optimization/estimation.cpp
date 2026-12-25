@@ -31,7 +31,7 @@ namespace runir::kr::relational::detail
 Estimate conjunction(Estimate result, std::span<const urd::index<ygg::Column>> labels)
 {
     // ponytail: hand-rolled union-find over a few columns; boost::disjoint_sets needs property maps for no gain here.
-    urd::Store<urd::map<urd::index<ygg::Column>, urd::index<ygg::Column>>> parent;
+    urd::Map<urd::index<ygg::Column>, urd::index<ygg::Column>> parent;
     for (const auto& single : result.factors)
         for (const auto& attribute : single.attributes)
             parent[attribute.column] = attribute.column;
@@ -46,7 +46,7 @@ Estimate conjunction(Estimate result, std::span<const urd::index<ygg::Column>> l
         const auto left = find(lhs), right = find(rhs);
         parent[std::max(left, right)] = std::min(left, right);
     }
-    urd::Store<urd::map<urd::index<ygg::Column>, ygg::Value>> bound;
+    urd::Map<urd::index<ygg::Column>, ygg::Value> bound;
     bool zero = false;
     for (const auto& [column, value] : result.constants)
     {
@@ -54,12 +54,12 @@ Estimate conjunction(Estimate result, std::span<const urd::index<ygg::Column>> l
         if (!inserted && it->second != value)
             zero = true;
     }
-    urd::Store<urd::map<urd::index<ygg::Column>, urd::Store<urd::sequence<double>>>> domains;
-    urd::Store<urd::set<std::pair<FactorIdentity, urd::Store<urd::sequence<std::pair<size_t, urd::index<ygg::Column>>>>>>, urd::sorted> unique;
+    urd::Map<urd::index<ygg::Column>, urd::Sequence<double>> domains;
+    urd::Set<std::pair<FactorIdentity, urd::Sequence<std::pair<size_t, urd::index<ygg::Column>>>>, urd::sorted> unique;
     double logarithm = 0;
     for (const auto& single : result.factors)
     {
-        urd::Store<urd::sequence<std::pair<size_t, urd::index<ygg::Column>>>> bindings;
+        urd::Sequence<std::pair<size_t, urd::index<ygg::Column>>> bindings;
         bindings.reserve(single.attributes.size());
         for (const auto& attribute : single.attributes)
             bindings.emplace_back(attribute.position, find(attribute.column));
@@ -109,7 +109,7 @@ namespace runir::kr::relational::detail
 {
 Estimate conjunction(Estimate result, std::span<const ygg::ColumnLayout> columns)
 {
-    auto labels = urd::Store<urd::sequence<urd::index<ygg::Column>>>();
+    auto labels = urd::Sequence<urd::index<ygg::Column>>();
     for (const auto& column : columns)
         labels.push_back(column.label);
     return conjunction(std::move(result), labels);

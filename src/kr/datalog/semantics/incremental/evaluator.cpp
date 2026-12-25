@@ -19,19 +19,19 @@ struct Evaluator::Impl
 {
     CompiledProgram program;
     Executor executor;
-    urd::Store<urd::sequence<urd::handle<ygg::FreeScratchRelation>>> results;
-    urd::Store<urd::sequence<features::incremental::Delta<features::RelationTag>>> deltas;
+    urd::Sequence<urd::handle<ygg::FreeScratchRelation>> results;
+    urd::Sequence<features::incremental::Delta<features::RelationTag>> deltas;
     bool ready = false;
     bool initialized = false;
     /// initialize() of an initialized evaluator: input rows are compared with the current ones (in `frontier`).
     bool rebinding = false;
-    urd::Store<urd::sequence<ygg::Value>> values;  ///< The output row being encoded.
+    urd::Sequence<ygg::Value> values;  ///< The output row being encoded.
 
     Impl(ygg::FreeScratchRelations& scratch, ProgramView view, std::span<const RelationSymbolView> outputs, std::span<const size_t> static_slots) :
         program(translate(view, outputs, static_slots)),
         executor(program)
     {
-        auto columns = urd::Store<urd::sequence<ygg::ColumnLayout>>();
+        auto columns = urd::Sequence<ygg::ColumnLayout>();
         for (const auto table : program.outputs)
         {
             columns.clear();

@@ -24,7 +24,7 @@ struct builder<runir::kr::policy::Program, C>
 {
     urd::key<runir::kr::policy::Program> index;
     urd::child<runir::kr::policy::Module, C> entry_mod;
-    urd::Store<urd::sequence<urd::child<runir::kr::policy::Module, C>>> modules;
+    urd::Sequence<urd::child<runir::kr::policy::Module, C>> modules;
 
     using fields = urd::Fields<urd::field<"entry_mod", &builder::entry_mod>, urd::field<"modules", &builder::modules>>;
 };

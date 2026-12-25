@@ -71,9 +71,9 @@ public:
     /// [1, rows]. A key empty in every sample keeps 0 rows and adds a warning naming it with describe(key).
     template<typename Describe>
         requires std::invocable<Describe&, const Key&> && std::convertible_to<std::invoke_result_t<Describe&, const Key&>, std::string>
-    urd::Store<urd::map<Key, RelationStatistics>> finish(::ygg::diagnostics::Warnings& warnings, Describe describe) const
+    urd::Map<Key, RelationStatistics> finish(::ygg::diagnostics::Warnings& warnings, Describe describe) const
     {
-        urd::Store<urd::map<Key, RelationStatistics>> result;
+        urd::Map<Key, RelationStatistics> result;
         for (const auto& [key, total] : m_totals)
         {
             const auto samples = static_cast<double>(total.samples);
@@ -96,7 +96,7 @@ private:
         RelationStatistics statistics;
     };
 
-    urd::Store<urd::map<Key, Total>> m_totals;
+    urd::Map<Key, Total> m_totals;
 };
 
 /// Plans the roots by applying established query optimization methods:
@@ -160,7 +160,7 @@ inline QueryPlan optimize(std::span<const QueryView<>> roots, std::span<const Ev
 /// Plans roots that are all evaluated fully.
 inline QueryPlan optimize(std::span<const QueryView<>> roots, const std::type_identity_t<Statistics>& statistics = {})
 {
-    const auto evaluations = urd::Store<urd::sequence<Evaluation>>(roots.size(), Evaluation::full);
+    const auto evaluations = urd::Sequence<Evaluation>(roots.size(), Evaluation::full);
     return optimize(roots, std::span<const Evaluation>(evaluations), statistics);
 }
 

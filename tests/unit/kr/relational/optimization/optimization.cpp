@@ -38,7 +38,7 @@ const Column w(3), x(0), y(1), z(2);
 
 auto rows(const auto& relation)
 {
-    urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::Value>>>> result;
+    urd::Sequence<urd::Sequence<ygg::Value>> result;
     result.reserve(relation.rows().size());
     for (const auto& row : relation.rows())
     {
@@ -66,16 +66,16 @@ size_t count(const runir::kr::relational::QueryPlan& plan)
     return result;
 }
 
-urd::Store<urd::sequence<Column>> labels(std::initializer_list<Column> values)
+urd::Sequence<Column> labels(std::initializer_list<Column> values)
 {
-    urd::Store<urd::sequence<Column>> result(values);
+    urd::Sequence<Column> result(values);
     std::ranges::sort(result);
     return result;
 }
 
 TEST(RelationalOptimization, CollectsCanonicalTypedDistinctCounts)
 {
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { x, ygg::type_id<double> }, { y, ygg::type_id<bool> } };
+    const urd::Sequence<ygg::ColumnLayout> columns { { x, ygg::type_id<double> }, { y, ygg::type_id<bool> } };
     Relation relation(columns);
     relation.insert(std::array { ygg::encode_value(0.0), ygg::encode_value(false) });
     relation.insert(std::array { ygg::encode_value(-0.0), ygg::encode_value(true) });
@@ -88,7 +88,7 @@ TEST(RelationalOptimization, CollectsCanonicalTypedDistinctCounts)
 
 TEST(RelationalOptimization, AveragesStatisticsOverSamplesAndWarnsAboutAlwaysEmptyKeys)
 {
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { x, ygg::type_id<double> }, { y, ygg::type_id<double> } };
+    const urd::Sequence<ygg::ColumnLayout> columns { { x, ygg::type_id<double> }, { y, ygg::type_id<double> } };
     Relation two(columns), four(columns), empty(columns);
     two.insert(std::array { ygg::encode_value(0.0), ygg::encode_value(0.0) });
     two.insert(std::array { ygg::encode_value(0.0), ygg::encode_value(1.0) });
@@ -168,7 +168,7 @@ TEST(RelationalOptimization, YannakakisBoundsIntermediatesByInputTimesOutput)
     const auto plan = runir::kr::relational::optimize(root);
     EXPECT_EQ(count<runir::kr::relational::QueryGenericJoinTag>(plan), 0);
     // Evaluate every operator of the plan as its own root.
-    urd::Store<urd::sequence<runir::kr::relational::QueryView<>>> nodes;
+    urd::Sequence<runir::kr::relational::QueryView<>> nodes;
     nodes.reserve(plan.node_count());
     for (size_t position = 0; position < plan.node_count(); ++position)
         nodes.push_back(plan[PlanId(ygg::to_uint_t(position))]);
@@ -223,7 +223,7 @@ TEST(RelationalOptimization, BoundRootsKeepTheirJoinStructure)
         for (size_t slot = 0; slot < inputs.size(); ++slot)
             evaluator.bind_slot(slot, borrow(inputs[slot]));
         const auto binding = evaluator.prepare({ 0 });
-        auto result = urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::Value>>>>();
+        auto result = urd::Sequence<urd::Sequence<ygg::Value>>();
         evaluator.evaluate(binding,
                            std::array { ygg::encode_value(static_cast<ygg::uint_t>(1)) },
                            [&](std::span<const ygg::Value> row)
@@ -277,7 +277,7 @@ TEST(RelationalOptimization, CostBasedPlanChoosesTheSelectiveSubjoin)
             {
                 if constexpr (std::same_as<Concrete, runir::kr::relational::QueryView<runir::kr::relational::QueryJoinTag>>)
                 {
-                    urd::Store<urd::set<size_t>, urd::sorted> slots;
+                    urd::Set<size_t, urd::sorted> slots;
                     for (const auto child : { query.left_operand(), query.right_operand() })
                         for (const auto node : runir::kr::relational::reachable(std::span<const runir::kr::relational::QueryView<>>(&child, 1)))
                             std::visit(
@@ -287,7 +287,7 @@ TEST(RelationalOptimization, CostBasedPlanChoosesTheSelectiveSubjoin)
                                         slots.insert(leaf.input_slot());
                                 },
                                 node.variant());
-                    found |= slots == urd::Store<urd::set<size_t>, urd::sorted> { 1, 2 };
+                    found |= slots == urd::Set<size_t, urd::sorted> { 1, 2 };
                 }
             },
             plan[PlanId(ygg::to_uint_t(position))].variant());
@@ -381,11 +381,11 @@ TEST(RelationalOptimization, BothModesPreserveDifferencesRenamesAndExistentialVa
     std::mt19937 random(1597);
     for (size_t iteration = 0; iteration < 35; ++iteration)
     {
-        urd::Store<urd::sequence<decltype(rows(borrow(inputs[0])))>> before;
+        urd::Sequence<decltype(rows(borrow(inputs[0])))> before;
         before.reserve(roots.size());
         for (size_t root = 0; root < roots.size(); ++root)
             before.push_back(rows(incremental.result(root)));
-        urd::Store<urd::sequence<Delta>> deltas;
+        urd::Sequence<Delta> deltas;
         for (auto& input : inputs)
         {
             deltas.emplace_back(input.columns());
@@ -407,7 +407,7 @@ TEST(RelationalOptimization, BothModesPreserveDifferencesRenamesAndExistentialVa
                     }
                 }
         }
-        urd::Store<urd::sequence<Change>> changes;
+        urd::Sequence<Change> changes;
         changes.reserve(deltas.size());
         for (const auto& change : deltas)
             changes.push_back(change.change());
@@ -442,7 +442,7 @@ TEST(RelationalOptimization, BothModesMatchRandomRelationalExpressions)
     std::mt19937 random(12553);
     const auto labels = [](runir::kr::relational::QueryView<> query)
     {
-        urd::Store<urd::sequence<Column>> result;
+        urd::Sequence<Column> result;
         for (const auto& column : columns_of(query))
             result.push_back(column.label);
         return result;

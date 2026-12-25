@@ -54,11 +54,8 @@ template<typename Definition>
 void record_binding_effects(Definition definition, runir::kr::policy::detail::RuleProfile& profile, runir::kr::features::RegisterIdentifier reg)
 {
     const auto keeps = [&](const auto feature) { return !runir::kr::features::reads_register(feature, reg); };
-    move_bits(definition.template features<runir::kr::features::BooleanTag>(), profile.boolean_unconstrained_effects, profile.boolean_unchanged_effects, keeps);
-    move_bits(definition.template features<runir::kr::features::NumericalTag>(),
-              profile.numerical_unconstrained_effects,
-              profile.numerical_unchanged_effects,
-              keeps);
+    move_bits(definition.features(runir::kr::features::BooleanTag {}), profile.boolean_unconstrained_effects, profile.boolean_unchanged_effects, keeps);
+    move_bits(definition.features(runir::kr::features::NumericalTag {}), profile.numerical_unconstrained_effects, profile.numerical_unchanged_effects, keeps);
 }
 
 /// A descend into a call's callee: the callee starts in the caller's state, so every feature is unchanged but those
@@ -68,14 +65,11 @@ void record_descend_effects(Definition definition, runir::kr::policy::detail::Ru
 {
     profile.boolean_positive_effects = profile.boolean_negative_effects = profile.boolean_unchanged_effects = 0;
     profile.numerical_increase_effects = profile.numerical_decrease_effects = profile.numerical_unchanged_effects = 0;
-    urd::bitset_span<std::uint64_t>(&profile.boolean_unconstrained_effects, definition.template features<runir::kr::features::BooleanTag>().size()).set();
-    urd::bitset_span<std::uint64_t>(&profile.numerical_unconstrained_effects, definition.template features<runir::kr::features::NumericalTag>().size()).set();
+    urd::bitset_span<std::uint64_t>(&profile.boolean_unconstrained_effects, definition.features(runir::kr::features::BooleanTag {}).size()).set();
+    urd::bitset_span<std::uint64_t>(&profile.numerical_unconstrained_effects, definition.features(runir::kr::features::NumericalTag {}).size()).set();
     const auto keeps = [](const auto feature) { return !runir::kr::features::reads_indexical(feature); };
-    move_bits(definition.template features<runir::kr::features::BooleanTag>(), profile.boolean_unconstrained_effects, profile.boolean_unchanged_effects, keeps);
-    move_bits(definition.template features<runir::kr::features::NumericalTag>(),
-              profile.numerical_unconstrained_effects,
-              profile.numerical_unchanged_effects,
-              keeps);
+    move_bits(definition.features(runir::kr::features::BooleanTag {}), profile.boolean_unconstrained_effects, profile.boolean_unchanged_effects, keeps);
+    move_bits(definition.features(runir::kr::features::NumericalTag {}), profile.numerical_unconstrained_effects, profile.numerical_unchanged_effects, keeps);
 }
 
 template<typename MemoryStates>
@@ -96,8 +90,8 @@ void append_rules(Definition definition, ModuleView module_, std::size_t memory_
     if (module_.indexical())
         throw std::invalid_argument("structural_termination: no termination analysis for indexical rules (module with :reset-spo).");
     const auto memory_states = module_.memory_states();
-    const auto num_booleans = definition.template features<runir::kr::features::BooleanTag>().size();
-    const auto num_numericals = definition.template features<runir::kr::features::NumericalTag>().size();
+    const auto num_booleans = definition.features(runir::kr::features::BooleanTag {}).size();
+    const auto num_numericals = definition.features(runir::kr::features::NumericalTag {}).size();
 
     for (auto transition : module_.memory_transitions())
         for (auto rule : transition)
@@ -141,8 +135,8 @@ Analysis analyze_module(ModuleView module_)
 {
     auto analysis = Analysis { {},
                                runir::kr::policy::detail::QualitativePolicy(module_.memory_states().size(),
-                                                                            module_.features<runir::kr::features::BooleanTag>().size(),
-                                                                            module_.features<runir::kr::features::NumericalTag>().size()) };
+                                                                            module_.features(runir::kr::features::BooleanTag {}).size(),
+                                                                            module_.features(runir::kr::features::NumericalTag {}).size()) };
     append_rules(module_, module_, 0, analysis, [](const auto&, const auto&) {});
     runir::kr::policy::detail::validate_policy(analysis.policy);
     return analysis;
@@ -151,7 +145,7 @@ Analysis analyze_module(ModuleView module_)
 ProgramAnalysis analyze_program(ProgramView program)
 {
     const auto modules = program.modules();
-    auto offsets = urd::Store<urd::sequence<std::size_t>> {};
+    auto offsets = urd::Sequence<std::size_t> {};
     auto num_memory_states = std::size_t { 0 };
     for (const auto module_ : modules)
     {
@@ -161,13 +155,13 @@ ProgramAnalysis analyze_program(ProgramView program)
 
     auto result = ProgramAnalysis { Analysis { {},
                                                runir::kr::policy::detail::QualitativePolicy(num_memory_states,
-                                                                                            program.features<runir::kr::features::BooleanTag>().size(),
-                                                                                            program.features<runir::kr::features::NumericalTag>().size()) },
+                                                                                            program.features(runir::kr::features::BooleanTag {}).size(),
+                                                                                            program.features(runir::kr::features::NumericalTag {}).size()) },
                                     0,
                                     {} };
     // The descend rules after all modules' rules: a call's profile into the callee's entry.
-    auto descend_rules = urd::Store<urd::sequence<RuleVariantView>> {};
-    auto descend_profiles = urd::Store<urd::sequence<runir::kr::policy::detail::RuleProfile>> {};
+    auto descend_rules = urd::Sequence<RuleVariantView> {};
+    auto descend_profiles = urd::Sequence<runir::kr::policy::detail::RuleProfile> {};
     for (std::size_t module_position = 0; module_position < modules.size(); ++module_position)
         append_rules(program,
                      modules[static_cast<std::ptrdiff_t>(module_position)],

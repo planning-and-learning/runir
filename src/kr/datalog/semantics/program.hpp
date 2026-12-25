@@ -37,7 +37,7 @@ struct Literal
     Kind kind = Kind::POSITIVE;
     size_t table = npos;
     /// A variable's term holds its slot in the rule.
-    urd::Store<urd::sequence<Term>> terms;
+    urd::Sequence<Term> terms;
     Comparison::Kind comparison = Comparison::Kind::EQUAL;
     Arithmetic::Operation operation = Arithmetic::Operation::ADD;
 };
@@ -55,44 +55,44 @@ struct Step
 
     Step(size_t literal_, bool generator_) : literal(literal_), generator(generator_) {}
 
-    urd::Store<urd::sequence<Term>> key;
-    urd::Store<urd::sequence<std::pair<size_t, ygg::uint_t>>> binds;
-    urd::Store<urd::sequence<std::pair<size_t, ygg::uint_t>>> checks;
+    urd::Sequence<Term> key;
+    urd::Sequence<std::pair<size_t, ygg::uint_t>> binds;
+    urd::Sequence<std::pair<size_t, ygg::uint_t>> checks;
     /// The literals whose only unbound variables are the ones this generator binds: at run time the one with the
     /// fewest matches enumerates and the others are checked, Generic Join's intersection [Ngo13], so that cyclic bodies
     /// stay worst-case optimal.
-    urd::Store<urd::sequence<Step>> peers;
+    urd::Sequence<Step> peers;
 };
 
 struct Plan
 {
-    urd::Store<urd::sequence<Step>> steps;
+    urd::Sequence<Step> steps;
 };
 
 struct CompiledRule
 {
     size_t head = npos;
-    urd::Store<urd::sequence<Term>> head_terms;
-    urd::Store<urd::sequence<Literal>> literals;
+    urd::Sequence<Term> head_terms;
+    urd::Sequence<Literal> literals;
     size_t slots = 0;
     /// Per literal, the plan that starts with it as generator (empty for comparisons); with no source; with the head
     /// bound.
-    urd::Store<urd::sequence<Plan>> by_source;
+    urd::Sequence<Plan> by_source;
     Plan plain;
     Plan rederive;
 };
 
 struct CompiledProgram
 {
-    urd::Store<urd::sequence<std::unique_ptr<Table>>> tables;
-    urd::Store<urd::sequence<CompiledRule>> rules;
+    urd::Sequence<std::unique_ptr<Table>> tables;
+    urd::Sequence<CompiledRule> rules;
     /// In evaluation order; only those the outputs depend on.
-    urd::Store<urd::sequence<std::unique_ptr<Stratum>>> strata;
+    urd::Sequence<std::unique_ptr<Stratum>> strata;
     /// Per input slot its table, npos if no output depends on it.
-    urd::Store<urd::sequence<size_t>> slot_tables;
-    urd::Store<urd::sequence<size_t>> outputs;
+    urd::Sequence<size_t> slot_tables;
+    urd::Sequence<size_t> outputs;
     /// Per table, whether it is a relation of a recursive stratum.
-    urd::Store<urd::sequence<bool>> recursive_tables;
+    urd::Sequence<bool> recursive_tables;
 };
 
 /// Translates the program (translation.cpp) and plans its rules (planner.cpp).

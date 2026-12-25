@@ -138,7 +138,7 @@ kr::relational::QueryView<> generic_join(kr::relational::Repository& repository,
 
 namespace runir::tests::ops
 {
-urd::Store<urd::sequence<ygg::ColumnLayout>> cols(std::initializer_list<urd::index<ygg::Column>> labels) { return qb::columns_of(labels); }
+urd::Sequence<ygg::ColumnLayout> cols(std::initializer_list<urd::index<ygg::Column>> labels) { return qb::columns_of(labels); }
 
 std::pair<ygg::FreeRelationView, bool>
 intern_relation(ygg::FreeRelationRepository& repository, urd::data<ygg::Relation<ygg::Schema>>& relation, std::span<const ygg::ColumnLayout> labels)
@@ -163,29 +163,28 @@ ygg::FreeRelationView rename(ygg::FreeRelationRepository& repository, ygg::FreeR
 
 namespace runir::tests::distances
 {
-urd::Store<urd::sequence<ygg::FreeRelationBuilderView>> borrow_all(const urd::Store<urd::sequence<Relation>>& relations)
+urd::Sequence<ygg::FreeRelationBuilderView> borrow_all(const urd::Sequence<Relation>& relations)
 {
-    urd::Store<urd::sequence<ygg::FreeRelationBuilderView>> views;
+    urd::Sequence<ygg::FreeRelationBuilderView> views;
     views.reserve(relations.size());
     for (const auto& relation : relations)
         views.push_back(relation.view());
     return views;
 }
 
-urd::Store<urd::sequence<ygg::uint_t>> decode(std::span<const ygg::Value> row)
+urd::Sequence<ygg::uint_t> decode(std::span<const ygg::Value> row)
 {
-    urd::Store<urd::sequence<ygg::uint_t>> values;
+    urd::Sequence<ygg::uint_t> values;
     values.reserve(row.size());
     for (const auto value : row)
         values.push_back(ygg::decode_value<ygg::uint_t>(value));
     return values;
 }
 
-urd::Store<urd::map<urd::Store<urd::sequence<ygg::uint_t>>, ygg::uint_t>>
-distances_to(ygg::FreeRelationBuilderView edges, ygg::FreeRelationBuilderView targets, size_t k)
+urd::Map<urd::Sequence<ygg::uint_t>, ygg::uint_t> distances_to(ygg::FreeRelationBuilderView edges, ygg::FreeRelationBuilderView targets, size_t k)
 {
-    urd::Store<urd::map<urd::Store<urd::sequence<ygg::uint_t>>, ygg::uint_t>> result;
-    urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::uint_t>>>> frontier;
+    urd::Map<urd::Sequence<ygg::uint_t>, ygg::uint_t> result;
+    urd::Sequence<urd::Sequence<ygg::uint_t>> frontier;
     for (size_t i = 0; i < targets.rows().size(); ++i)
     {
         const auto vertex = decode(targets.row(i));
@@ -194,12 +193,12 @@ distances_to(ygg::FreeRelationBuilderView edges, ygg::FreeRelationBuilderView ta
     }
     for (ygg::uint_t level = 1; !frontier.empty(); ++level)
     {
-        urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::uint_t>>>> next;
+        urd::Sequence<urd::Sequence<ygg::uint_t>> next;
         for (size_t i = 0; i < edges.rows().size(); ++i)
         {
             const auto edge = decode(edges.row(i));
-            const auto from = urd::Store<urd::sequence<ygg::uint_t>>(edge.begin(), edge.begin() + static_cast<std::ptrdiff_t>(k));
-            const auto to = urd::Store<urd::sequence<ygg::uint_t>>(edge.begin() + static_cast<std::ptrdiff_t>(k), edge.end());
+            const auto from = urd::Sequence<ygg::uint_t>(edge.begin(), edge.begin() + static_cast<std::ptrdiff_t>(k));
+            const auto to = urd::Sequence<ygg::uint_t>(edge.begin() + static_cast<std::ptrdiff_t>(k), edge.end());
             if (std::ranges::find(frontier, to) != frontier.end() && result.emplace(from, level).second)
                 next.push_back(from);
         }

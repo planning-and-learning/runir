@@ -11,7 +11,7 @@ namespace runir::kr::relational::detail
 {
 QueryView<> clone_query(QueryView<> source, std::span<const QueryView<>> children, Repository& destination, Builder& builder)
 {
-    urd::Store<urd::sequence<QueryView<>>> original;
+    urd::Sequence<QueryView<>> original;
     for_each_child(source, [&](QueryView<> child) { original.push_back(child); });
     if (original.size() != children.size())
         throw std::invalid_argument("Query clone: wrong child count.");
@@ -36,13 +36,13 @@ QueryView<> clone_query(QueryView<> source, std::span<const QueryView<>> childre
 
 namespace runir::kr::relational
 {
-urd::Store<urd::sequence<QueryView<>>> reachable(std::span<const QueryView<>> roots)
+urd::Sequence<QueryView<>> reachable(std::span<const QueryView<>> roots)
 {
     if (roots.empty())
         return {};
     const auto& repository = roots.front().context();
-    urd::Store<urd::set<urd::index<Query<>>>, urd::dense> seen;
-    urd::Store<urd::sequence<QueryView<>>> pending;
+    urd::Set<urd::index<Query<>>, urd::dense> seen;
+    urd::Sequence<QueryView<>> pending;
     for (const auto root : roots)
     {
         if (&root.context() != &repository || root.index().value >= repository.size())
@@ -57,7 +57,7 @@ urd::Store<urd::sequence<QueryView<>>> reachable(std::span<const QueryView<>> ro
             continue;
         for_each_child(query, [&](QueryView<> child) { pending.push_back(child); });
     }
-    urd::Store<urd::sequence<QueryView<>>> result;
+    urd::Sequence<QueryView<>> result;
     for (const auto index : seen)  // in index order
         result.push_back(repository.view(index));
     return result;

@@ -38,8 +38,8 @@ namespace
 {
 
 /// The representatives by equivalence vertex: a representative's vertex is its position.
-using RepresentativeSet = urd::Store<urd::set<urd::data<EquivalenceVertexLabel>>, urd::positional>;
-using EquivalenceEdgeSet = urd::Store<urd::set<std::pair<VertexIndex, VertexIndex>>>;
+using RepresentativeSet = urd::Set<urd::data<EquivalenceVertexLabel>, urd::positional>;
+using EquivalenceEdgeSet = urd::Set<std::pair<VertexIndex, VertexIndex>>;
 using StateEdge = std::tuple<VertexIndex, VertexIndex, urd::data<StateGraphEdgeLabel>>;
 using EquivalenceEdge = std::tuple<VertexIndex, VertexIndex, urd::data<EquivalenceEdgeLabel>>;
 
@@ -47,7 +47,7 @@ using EquivalenceEdge = std::tuple<VertexIndex, VertexIndex, urd::data<Equivalen
 struct EquivalenceParts
 {
     urd::Store<urd::sequence<urd::data<EquivalenceVertexLabel>, VertexIndex>> vertices;
-    urd::Store<urd::sequence<EquivalenceEdge>> edges;
+    urd::Sequence<EquivalenceEdge> edges;
 };
 
 struct StateAssignment
@@ -59,7 +59,7 @@ struct StateAssignment
 template<tyr::TaskKind Kind>
 struct EquivalenceWorkerState
 {
-    urd::Store<urd::map<tyr::planning::StateView<Kind>, StateAssignment>> assignments;
+    urd::Map<tyr::planning::StateView<Kind>, StateAssignment> assignments;
 };
 
 template<tyr::TaskKind Kind, IsEquivalencePolicy<Kind> Policy>
@@ -126,7 +126,7 @@ private:
     ygg::uint_t m_state_graph_index;
     Policy* m_policy;
     std::atomic<ygg::uint_t> m_next_state_vertex { 0 };
-    urd::Store<urd::sequence<EquivalenceWorkerState<Kind>>> m_workers;
+    urd::Sequence<EquivalenceWorkerState<Kind>> m_workers;
     std::optional<std::pair<tyr::planning::StateView<Kind>, StateAssignment>> m_start;
 };
 
@@ -195,9 +195,9 @@ std::unique_ptr<StateGraph<Kind>> build_state_graph(TaskSearchContext<Kind>& con
     if (!coordinator.get_start())
         throw std::logic_error("Equivalence search did not report its initial state.");
 
-    auto assignments = urd::Store<urd::map<tyr::planning::StateView<Kind>, StateAssignment>> {};
+    auto assignments = urd::Map<tyr::planning::StateView<Kind>, StateAssignment> {};
     /// A concrete state per state vertex: the first reported.
-    auto concrete_states = urd::Store<urd::map<VertexIndex, tyr::planning::StateView<Kind>>, urd::dense> {};
+    auto concrete_states = urd::Map<VertexIndex, tyr::planning::StateView<Kind>, urd::dense> {};
     concrete_states.reserve(coordinator.get_num_state_vertices());
 
     const auto& [start_locator, start_assignment] = *coordinator.get_start();
@@ -238,8 +238,8 @@ std::unique_ptr<StateGraph<Kind>> build_state_graph(TaskSearchContext<Kind>& con
     };
 
     auto state_vertices = urd::Store<urd::sequence<urd::data<StateGraphVertexLabel<Kind>>, VertexIndex>> {};
-    auto state_graph_edges = urd::Store<urd::sequence<StateEdge>> {};
-    auto state_edges = urd::Store<urd::set<detail::StateGraphEdgeKey>> {};
+    auto state_graph_edges = urd::Sequence<StateEdge> {};
+    auto state_edges = urd::Set<detail::StateGraphEdgeKey> {};
     auto state_to_equivalence = VertexIndexList {};
     state_to_equivalence.reserve(coordinator.get_num_state_vertices());
     for (VertexIndex vertex = 0; vertex < coordinator.get_num_state_vertices(); ++vertex)
@@ -303,7 +303,7 @@ auto generate_equivalence_graph(TaskSearchContextList<Kind>& contexts, Policy& p
     auto equivalence = EquivalenceParts {};
     auto representatives = RepresentativeSet(urd::layer { 0 });
     auto equivalence_edges = EquivalenceEdgeSet {};
-    auto state_graph_results = urd::Store<urd::sequence<StateGraphGenerationResult<Kind>>> {};
+    auto state_graph_results = urd::Sequence<StateGraphGenerationResult<Kind>> {};
     state_graph_results.reserve(contexts.size());
 
     for (ygg::uint_t state_graph_index = 0; state_graph_index < contexts.size(); ++state_graph_index)

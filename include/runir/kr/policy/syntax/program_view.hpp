@@ -34,13 +34,9 @@ namespace urd
 template<typename V>
 struct view_mixin<runir::kr::policy::Program, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto entry_mod() const noexcept { return member<&record_of<V>::entry_mod>(*this); }
 
-public:
-    auto entry_mod() const noexcept { return self().template member<&urd::record_of<V>::entry_mod>(); }
-
-    auto modules() const noexcept { return self().template member<&urd::record_of<V>::modules>(); }
+    auto modules() const noexcept { return member<&record_of<V>::modules>(*this); }
 
     template<typename Symbol>
     auto find_module(Symbol symbol) const
@@ -54,12 +50,12 @@ public:
 
     /// The features of a tag of all modules, each once (one interned record), in the order the modules first name them.
     template<typename FeatureTag>
-    [[nodiscard]] auto features() const
+    [[nodiscard]] auto features(FeatureTag /*kind*/) const
     {
-        using Feature = std::ranges::range_value_t<decltype(entry_mod().template features<FeatureTag>())>;
-        auto result = urd::Store<urd::sequence<Feature>> {};
+        using Feature = std::ranges::range_value_t<decltype(entry_mod().features(FeatureTag {}))>;
+        auto result = urd::Sequence<Feature> {};
         for (auto module_ : modules())
-            for (auto feature : module_.template features<FeatureTag>())
+            for (auto feature : module_.features(FeatureTag {}))
                 if (std::ranges::none_of(result, [&](const auto& kept) { return kept.index() == feature.index(); }))
                     result.push_back(feature);
         return result;

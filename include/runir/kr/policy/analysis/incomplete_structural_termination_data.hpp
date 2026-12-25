@@ -34,7 +34,7 @@ struct IncompleteBlockingReason
     /// The remaining rules that oppose the change and survive R3's
     /// marked-complementary-condition check; for a module, the opponents in the
     /// rule's final residual memory component.
-    urd::Store<urd::sequence<RuleVariantView>> opposing_rules;
+    urd::Sequence<RuleVariantView> opposing_rules;
 };
 
 struct IncompleteSurvivingRule
@@ -42,7 +42,7 @@ struct IncompleteSurvivingRule
     RuleVariantView rule;
     /// One entry per feature the rule changes strictly (numerical) or flips
     /// (Boolean); empty iff the rule performs no eliminating change at all.
-    urd::Store<urd::sequence<IncompleteBlockingReason>> blocking_reasons;
+    urd::Sequence<IncompleteBlockingReason> blocking_reasons;
 };
 
 /// The incomplete verdict on one module (policy).
@@ -50,7 +50,7 @@ struct IncompleteStructuralTerminationResult
 {
     IncompleteStructuralTerminationStatus status = IncompleteStructuralTerminationStatus::TERMINATING;
     /// Rules internal to final cyclic residual (memory) components; empty iff terminating.
-    urd::Store<urd::sequence<IncompleteSurvivingRule>> surviving_rules;
+    urd::Sequence<IncompleteSurvivingRule> surviving_rules;
 
     [[nodiscard]] bool is_terminating() const noexcept { return status == IncompleteStructuralTerminationStatus::TERMINATING; }
 };
@@ -63,10 +63,10 @@ namespace runir::kr::policy
 struct ProgramIncompleteStructuralTerminationResult
 {
     runir::kr::policy::IncompleteStructuralTerminationStatus status = runir::kr::policy::IncompleteStructuralTerminationStatus::TERMINATING;
-    urd::Store<urd::sequence<runir::kr::policy::IncompleteStructuralTerminationResult>> module_results;
+    urd::Sequence<runir::kr::policy::IncompleteStructuralTerminationResult> module_results;
     /// The call rules that may not return: those with an unknown callee, and the recursive ones the incomplete
     /// elimination does not remove from the recursion's qualitative policy (see the proof-search docs, call rules).
-    urd::Store<urd::sequence<RuleVariantView>> recursive_call_rules;
+    urd::Sequence<RuleVariantView> recursive_call_rules;
 
     [[nodiscard]] bool is_terminating() const noexcept { return status == runir::kr::policy::IncompleteStructuralTerminationStatus::TERMINATING; }
 };

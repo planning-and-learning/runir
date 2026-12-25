@@ -32,37 +32,25 @@ namespace urd
 template<typename V>
 struct view_mixin<runir::kr::classifier::ClassifierLiteral, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto feature() const noexcept { return member<&record_of<V>::feature>(*this); }
 
-public:
-    auto feature() const noexcept { return self().template member<&urd::record_of<V>::feature>(); }
-
-    auto polarity() const noexcept { return self().template member<&urd::record_of<V>::polarity>(); }
+    auto polarity() const noexcept { return member<&record_of<V>::polarity>(*this); }
 };
 
 template<typename V>
 struct view_mixin<runir::kr::classifier::ClassifierClause, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    auto literals() const noexcept { return self().template member<&urd::record_of<V>::literals>(); }
+    auto literals() const noexcept { return member<&record_of<V>::literals>(*this); }
 };
 
 template<typename V>
 struct view_mixin<runir::kr::classifier::Classifier, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    const auto& symbol() const noexcept { return member<&record_of<V>::symbol>(*this); }
 
-public:
-    const auto& symbol() const noexcept { return self().template member<&urd::record_of<V>::symbol>(); }
+    auto features() const noexcept { return member<&record_of<V>::features>(*this); }
 
-    auto features() const noexcept { return self().template member<&urd::record_of<V>::features>(); }
-
-    auto clauses() const noexcept { return self().template member<&urd::record_of<V>::clauses>(); }
+    auto clauses() const noexcept { return member<&record_of<V>::clauses>(*this); }
 
     static constexpr auto functions() noexcept
     {

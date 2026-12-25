@@ -17,14 +17,10 @@ namespace urd
 template<typename V>
 struct view_mixin<runir::kr::propositional::Not, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    auto operand() const noexcept { return self().template member<&urd::record_of<V>::operand>(); }
+    auto operand() const noexcept { return member<&record_of<V>::operand>(*this); }
 
     /// Whether it is constant for a fixed task (stored: prepare_for_insert).
-    [[nodiscard]] bool is_static() const noexcept { return self().template member<&urd::record_of<V>::is_static>(); }
+    [[nodiscard]] bool is_static() const noexcept { return member<&record_of<V>::is_static>(*this); }
 };
 
 }  // namespace urd

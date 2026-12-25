@@ -39,15 +39,15 @@ class CostBasedPlanner
 
     const JoinBlock* m_block;
     OperatorBuilder* m_build;
-    urd::Store<urd::sequence<urd::Store<urd::sequence<urd::index<ygg::Column>>>>> m_variables;
-    urd::Store<urd::sequence<urd::index<ygg::Column>>> m_required;
-    urd::Store<urd::map<std::uint64_t, Estimate>> m_estimates;
+    urd::Sequence<urd::Sequence<urd::index<ygg::Column>>> m_variables;
+    urd::Sequence<urd::index<ygg::Column>> m_required;
+    urd::Map<std::uint64_t, Estimate> m_estimates;
     /// C_out of each subset's best plan and its left part; leaves cost nothing.
-    urd::Store<urd::map<std::uint64_t, Split>> m_best;
+    urd::Map<std::uint64_t, Split> m_best;
 
-    [[nodiscard]] urd::Store<urd::sequence<urd::index<ygg::Column>>> labels(std::uint64_t subset) const
+    [[nodiscard]] urd::Sequence<urd::index<ygg::Column>> labels(std::uint64_t subset) const
     {
-        urd::Store<urd::sequence<urd::index<ygg::Column>>> result;
+        urd::Sequence<urd::index<ygg::Column>> result;
         urd::bits::for_each_set_bit(subset, [&](size_t atom) { result.insert(result.end(), m_variables[atom].begin(), m_variables[atom].end()); });
         return urd::canonicalized(std::move(result));
     }
@@ -70,9 +70,9 @@ class CostBasedPlanner
     }
 
     /// Variables of the subset still needed outside it: output and join variables.
-    [[nodiscard]] urd::Store<urd::sequence<urd::index<ygg::Column>>> needed(std::uint64_t subset) const
+    [[nodiscard]] urd::Sequence<urd::index<ygg::Column>> needed(std::uint64_t subset) const
     {
-        urd::Store<urd::sequence<urd::index<ygg::Column>>> result = m_required;
+        urd::Sequence<urd::index<ygg::Column>> result = m_required;
         for (size_t atom = 0; atom < m_variables.size(); ++atom)
             if (!(subset >> atom & 1))
                 result.insert(result.end(), m_variables[atom].begin(), m_variables[atom].end());
@@ -90,11 +90,11 @@ class CostBasedPlanner
     struct Refined
     {
         bool multiway = false;
-        urd::Store<urd::sequence<size_t>> inputs;
+        urd::Sequence<size_t> inputs;
     };
 
-    urd::Store<urd::sequence<Node>> m_tree;
-    urd::Store<urd::sequence<std::optional<Refined>>> m_refined;
+    urd::Sequence<Node> m_tree;
+    urd::Sequence<std::optional<Refined>> m_refined;
 
     size_t add(Node node)
     {

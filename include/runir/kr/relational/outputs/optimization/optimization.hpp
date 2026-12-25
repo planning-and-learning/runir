@@ -157,10 +157,9 @@ QueryStatisticsSampler query_statistics_sampler(runir::kr::policy::RecordView<ru
 /// Leaf statistics of every query in a record of the features repository; contexts holds one state's feature context per sample state.
 /// Leaves empty in every sample are reported in warnings.
 template<tyr::TaskKind Kind, typename T>
-runir::kr::relational::expression::QueryStatistics
-collect_query_statistics(runir::kr::policy::RecordView<runir::kr::features::Repository, T> object,
-                         const urd::Store<urd::sequence<const runir::kr::features::Context<Kind>*>>& contexts,
-                         ygg::diagnostics::Warnings& warnings)
+runir::kr::relational::expression::QueryStatistics collect_query_statistics(runir::kr::policy::RecordView<runir::kr::features::Repository, T> object,
+                                                                            const urd::Sequence<const runir::kr::features::Context<Kind>*>& contexts,
+                                                                            ygg::diagnostics::Warnings& warnings)
 {
     auto sampler = query_statistics_sampler(object);
     for (auto* context : contexts)

@@ -63,30 +63,30 @@ class DistanceEvaluator
 
     const urd::data<DistancePlan>* m_plan;  ///< Borrowed (a pointer: the evaluator is assignable): the plan outlives it.
     relational::detail::DistanceGraph m_graph;
-    urd::Store<urd::map<VertexSet::handle_type, VertexSet::handle_type>, urd::multi, urd::retains> m_reverse;
-    urd::Store<urd::sequence<SourceState>> m_sources;
+    urd::Map<VertexSet::handle_type, VertexSet::handle_type, urd::multi, urd::retains> m_reverse;
+    urd::Sequence<SourceState> m_sources;
     size_t m_active_sources = 0;
     urd::Store<urd::sequence<size_t, VertexSet::handle_type>> m_source_slots;
-    urd::Store<urd::sequence<VertexSet::handle_type>> m_targets;
+    urd::Sequence<VertexSet::handle_type> m_targets;
     urd::Store<urd::sequence<Flag, VertexSet::handle_type>> m_target_flags;
     urd::handle<ygg::FreeScratchRelation> m_result;
     features::incremental::Delta<features::RelationTag> m_delta;
     bool m_initialized = false;
 
     // One scratch area serves all source trees sequentially.
-    urd::Store<urd::sequence<VertexSet::handle_type>> m_queue;
+    urd::Sequence<VertexSet::handle_type> m_queue;
     std::unique_ptr<detail::DistanceRepairWorkspace> m_repair = std::make_unique<detail::DistanceRepairWorkspace>();
     /// The distance before of each vertex whose distance repair() set, in the order they were set.
-    urd::Store<urd::map<VertexSet::handle_type, ygg::uint_t>, urd::dense, urd::insertion_ordered> m_changed;
-    urd::Store<urd::sequence<ygg::Value>> m_row;
-    mutable urd::Store<urd::sequence<ygg::Value>> m_values;  ///< An input row's values, as read.
+    urd::Map<VertexSet::handle_type, ygg::uint_t, urd::dense, urd::insertion_ordered> m_changed;
+    urd::Sequence<ygg::Value> m_row;
+    mutable urd::Sequence<ygg::Value> m_values;  ///< An input row's values, as read.
 
-    urd::Store<urd::sequence<VertexSet::handle_type>> m_sources_added;
-    urd::Store<urd::sequence<VertexSet::handle_type>> m_sources_removed;
-    urd::Store<urd::sequence<VertexSet::handle_type>> m_targets_added;
-    urd::Store<urd::sequence<VertexSet::handle_type>> m_targets_removed;
-    urd::Store<urd::sequence<std::pair<VertexSet::handle_type, VertexSet::handle_type>>> m_edges_added;
-    urd::Store<urd::sequence<std::pair<VertexSet::handle_type, VertexSet::handle_type>>> m_edges_removed;
+    urd::Sequence<VertexSet::handle_type> m_sources_added;
+    urd::Sequence<VertexSet::handle_type> m_sources_removed;
+    urd::Sequence<VertexSet::handle_type> m_targets_added;
+    urd::Sequence<VertexSet::handle_type> m_targets_removed;
+    urd::Sequence<std::pair<VertexSet::handle_type, VertexSet::handle_type>> m_edges_added;
+    urd::Sequence<std::pair<VertexSet::handle_type, VertexSet::handle_type>> m_edges_removed;
 
     [[nodiscard]] VertexSet::handle_type require_vertex(std::span<const ygg::Value> row) const;
     [[nodiscard]] bool is_source(VertexSet::handle_type vertex) const noexcept;

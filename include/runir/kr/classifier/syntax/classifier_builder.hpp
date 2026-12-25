@@ -34,7 +34,7 @@ template<typename C>
 struct builder<runir::kr::classifier::ClassifierClause, C>
 {
     urd::key<runir::kr::classifier::ClassifierClause> index;
-    urd::Store<urd::sequence<urd::child<runir::kr::classifier::ClassifierLiteral, C>>> literals;
+    urd::Sequence<urd::child<runir::kr::classifier::ClassifierLiteral, C>> literals;
 
     using fields = urd::Fields<urd::field<"literals", &builder::literals>>;
 };
@@ -45,8 +45,8 @@ struct builder<runir::kr::classifier::Classifier, C>
 {
     urd::key<runir::kr::classifier::Classifier> index;
     urd::flat_string symbol;
-    urd::Store<urd::sequence<urd::child<runir::kr::features::Feature<runir::kr::features::BooleanTag>, C>>> features;
-    urd::Store<urd::sequence<urd::child<runir::kr::classifier::ClassifierClause, C>>> clauses;
+    urd::Sequence<urd::child<runir::kr::features::Feature<runir::kr::features::BooleanTag>, C>> features;
+    urd::Sequence<urd::child<runir::kr::classifier::ClassifierClause, C>> clauses;
 
     using fields = urd::Fields<urd::field<"symbol", &builder::symbol>, urd::field<"features", &builder::features>, urd::field<"clauses", &builder::clauses>>;
 };

@@ -25,15 +25,14 @@ public:
     auto feature() const
     {
         return self().context().features().view(
-            urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>(self().template member<&urd::record_of<V>::feature>().value));
+            urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>(member<&record_of<V>::feature>(*this).value));
     }
 
     /// Whether it is constant for a fixed task (stored: prepare_for_insert).
-    [[nodiscard]] bool is_static() const noexcept { return self().template member<&urd::record_of<V>::is_static>(); }
+    [[nodiscard]] bool is_static() const noexcept { return member<&record_of<V>::is_static>(*this); }
 
     /// Its identifier: its feature's index (features::InputIdentifier).
-    [[nodiscard]] runir::kr::features::InputIdentifier<runir::kr::features::NumericalTag> identifier() const
-    { return self().template member<&urd::record_of<V>::feature>(); }
+    [[nodiscard]] runir::kr::features::InputIdentifier<runir::kr::features::NumericalTag> identifier() const { return member<&record_of<V>::feature>(*this); }
 
     static constexpr auto functions() noexcept { return urd::Functions<urd::function<"identifier", &view_mixin::identifier>> {}; }
 };

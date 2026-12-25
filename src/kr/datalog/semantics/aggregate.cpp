@@ -82,8 +82,8 @@ void AggregateStratum::update(CompiledProgram& program, Executor&)
 {
     auto& table = *program.tables[m_aggregate.table];
     auto& source = *program.tables[m_aggregate.source];
-    auto touched = urd::Store<urd::sequence<std::pair<RowHandle, std::optional<ygg::uint_t>>>>();
-    auto is_touched = urd::Store<urd::set<RowHandle>, urd::sorted>();
+    auto touched = urd::Sequence<std::pair<RowHandle, std::optional<ygg::uint_t>>>();
+    auto is_touched = urd::Set<RowHandle, urd::sorted>();
     const auto apply = [&](std::span<const ygg::uint_t> row, bool add)
     {
         auto [handle, state] = group_of(row);

@@ -23,11 +23,11 @@ struct builder<runir::kr::datalog::Rule, C>
 {
     urd::key<runir::kr::datalog::Rule> index;
     urd::child<runir::kr::datalog::Atom, C> head;
-    urd::Store<urd::sequence<urd::child<runir::kr::datalog::Atom, C>>> atoms;
-    urd::Store<urd::sequence<urd::child<runir::kr::datalog::Atom, C>>> negated;
-    urd::Store<urd::sequence<runir::kr::datalog::Comparison>> comparisons;
-    urd::Store<urd::sequence<urd::child<runir::kr::datalog::Aggregate, C>>> aggregates;
-    urd::Store<urd::sequence<runir::kr::datalog::Arithmetic>> arithmetic;
+    urd::Sequence<urd::child<runir::kr::datalog::Atom, C>> atoms;
+    urd::Sequence<urd::child<runir::kr::datalog::Atom, C>> negated;
+    urd::Sequence<runir::kr::datalog::Comparison> comparisons;
+    urd::Sequence<urd::child<runir::kr::datalog::Aggregate, C>> aggregates;
+    urd::Sequence<runir::kr::datalog::Arithmetic> arithmetic;
 
     using fields = urd::Fields<urd::field<"head", &builder::head>,
                                urd::field<"atoms", &builder::atoms>,

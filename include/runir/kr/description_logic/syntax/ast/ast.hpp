@@ -188,13 +188,13 @@ template<>
 struct Constructor<ConceptTag, RoleFillersTag> : boost::spirit::x3::position_tagged
 {
     Operand role;
-    urd::Store<urd::sequence<Identifier>> object_names;
+    urd::Sequence<Identifier> object_names;
 };
 
 template<>
 struct Constructor<ConceptTag, OneOfTag> : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<Identifier>> object_names;
+    urd::Sequence<Identifier> object_names;
 };
 
 template<>

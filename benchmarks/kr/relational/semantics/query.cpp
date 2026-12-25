@@ -31,9 +31,9 @@ namespace
 using Column = urd::index<ygg::Column>;
 
 /// ygg::Columns of type ygg::uint_t with these labels.
-urd::Store<urd::sequence<ygg::ColumnLayout>> cols(std::initializer_list<Column> labels)
+urd::Sequence<ygg::ColumnLayout> cols(std::initializer_list<Column> labels)
 {
-    urd::Store<urd::sequence<ygg::ColumnLayout>> result;
+    urd::Sequence<ygg::ColumnLayout> result;
     for (const auto label : labels)
         result.emplace_back(label, ygg::type_id<ygg::uint_t>);
     return result;
@@ -225,7 +225,7 @@ void generic_join_full(benchmark::State& state)
 {
     Triangle trace(static_cast<ygg::uint_t>(state.range(0)));
     const auto input = borrow_all(trace.initial);
-    urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::ColumnLayout>>>> schemas;
+    urd::Sequence<urd::Sequence<ygg::ColumnLayout>> schemas;
     schemas.reserve(trace.initial.size());
     for (const auto& value : trace.initial)
         schemas.emplace_back(value.columns().begin(), value.columns().end());

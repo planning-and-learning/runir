@@ -21,7 +21,7 @@ const Column x(0), y(1), z(2);
 // must have one estimate whatever its join and filter association.
 auto estimate(runir::kr::relational::QueryView<> root, const runir::kr::relational::Statistics& statistics)
 {
-    urd::Store<urd::map<PlanId, runir::kr::relational::detail::Estimate>> estimates;
+    urd::Map<PlanId, runir::kr::relational::detail::Estimate> estimates;
     for (const auto query : runir::kr::relational::reachable(std::span<const runir::kr::relational::QueryView<>>(&root, 1)))
         estimates[query.index()] = runir::kr::relational::detail::estimate(
             query,
@@ -166,7 +166,7 @@ TEST(RelationalOptimizationEstimates, BoundedDomainsCapDistinctCounts)
 
 TEST(RelationalOptimizationEstimates, FactorIdentitySeparatesInputsAndQueries)
 {
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns { { x, ygg::type_id<ygg::uint_t> } };
+    const urd::Sequence<ygg::ColumnLayout> columns { { x, ygg::type_id<ygg::uint_t> } };
     const runir::kr::relational::RelationStatistics statistics { 10, { { x, 2 } } };
     const auto input = runir::kr::relational::detail::factor(statistics, columns, runir::kr::relational::detail::InputFactorIdentity { 7 });
     const auto query = runir::kr::relational::detail::factor(statistics, columns, runir::kr::relational::detail::QueryFactorIdentity { 7 });

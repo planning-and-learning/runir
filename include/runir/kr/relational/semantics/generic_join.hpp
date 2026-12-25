@@ -54,7 +54,7 @@ namespace runir::kr::relational::detail
 /// Hash-trie nodes own distinct canonical values; input row movement is irrelevant.
 struct GenericJoinTrie
 {
-    urd::Store<urd::map<ygg::Value, std::unique_ptr<GenericJoinTrie>>> children;
+    urd::Map<ygg::Value, std::unique_ptr<GenericJoinTrie>> children;
     size_t rows = 0;
 
     [[nodiscard]] const GenericJoinTrie* find(ygg::Value value) const
@@ -145,9 +145,9 @@ class GenericJoinWorkspace
     /// A clone of its plan: a workspace is cached by the plans it matches (matches()), so it can outlive the plan it was
     /// made for.
     urd::data<GenericJoinPlan> m_plan;
-    urd::Store<urd::sequence<detail::GenericJoinTrie>> m_tries;
-    urd::Store<urd::sequence<const detail::GenericJoinTrie*>> m_cursors;
-    urd::Store<urd::sequence<ygg::Value>> m_row;  ///< An output row's values, set column by column.
+    urd::Sequence<detail::GenericJoinTrie> m_tries;
+    urd::Sequence<const detail::GenericJoinTrie*> m_cursors;
+    urd::Sequence<ygg::Value> m_row;  ///< An output row's values, set column by column.
 
     void enumerate(size_t depth, ygg::FreeScratchRelation& out);
 

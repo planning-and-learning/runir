@@ -39,7 +39,7 @@ void bind_parser(nb::module_& m)
 
     m.def(
         "parse_modules",
-        [](const urd::Store<urd::sequence<std::string>>& descriptions, const tyr::formalism::PlanningDomain& domain, runir::kr::policy::Repository& repository)
+        [](const urd::Sequence<std::string>& descriptions, const tyr::formalism::PlanningDomain& domain, runir::kr::policy::Repository& repository)
         { return runir::kr::policy::parse_modules(descriptions, domain.domain(), repository); },
         "descriptions"_a,
         "domain"_a,

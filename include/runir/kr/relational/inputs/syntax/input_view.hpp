@@ -23,13 +23,10 @@ private:
 public:
     /// The feature bound to it, viewed over the features repository (its repository's features()).
     auto feature() const
-    {
-        return self().context().features().view(
-            urd::index<runir::kr::features::Feature<Category>>(self().template member<&urd::record_of<V>::feature>().value));
-    }
+    { return self().context().features().view(urd::index<runir::kr::features::Feature<Category>>(member<&record_of<V>::feature>(*this).value)); }
 
     /// Its identifier: its feature's index (features::InputIdentifier).
-    [[nodiscard]] runir::kr::features::InputIdentifier<Category> identifier() const { return self().template member<&urd::record_of<V>::feature>(); }
+    [[nodiscard]] runir::kr::features::InputIdentifier<Category> identifier() const { return member<&record_of<V>::feature>(*this); }
 
     static constexpr auto functions() noexcept { return urd::Functions<urd::function<"identifier", &view_mixin::identifier>> {}; }
 };

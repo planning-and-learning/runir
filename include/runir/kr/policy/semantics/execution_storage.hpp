@@ -47,12 +47,12 @@ class ExecutionStorage
     /// The pools the program states' built children come from (urd::handle), each declared before what holds its
     /// handles, so that it outlives them: registers, then activations (module states), then program states. Their
     /// planning states are state builders of the task's state repository (its parts drawn from its pools).
-    urd::Store<urd::slots<runir::kr::features::ValueRowBuilder>> m_registers;
-    urd::Store<urd::slots<urd::builder<ModuleState, ControlRepository>>> m_module_states;
-    urd::Store<urd::slots<urd::builder<ProgramState<Kind>, policy::ExecutionRepository<Kind>>>> m_program_states;
+    urd::Slots<runir::kr::features::ValueRowBuilder> m_registers;
+    urd::Slots<urd::builder<ModuleState, ControlRepository>> m_module_states;
+    urd::Slots<urd::builder<ProgramState<Kind>, policy::ExecutionRepository<Kind>>> m_program_states;
     /// The frame being saved: its activation is built from the pools above, so it is this storage's own (a context's
     /// builder outlives the storage).
-    urd::Store<urd::slots<urd::builder<CallStack, ControlRepository>>> m_frames;
+    urd::Slots<urd::builder<CallStack, ControlRepository>> m_frames;
     runir::kr::TaskContextPtr<Kind> m_context;
     ProgramView m_program;
 

@@ -80,11 +80,11 @@ private:
     /// The reads of the current run.
     std::span<const Version> m_reads;
 
-    urd::Store<urd::sequence<ygg::uint_t>> m_slots;
+    urd::Sequence<ygg::uint_t> m_slots;
     /// Keys and probed rows, as the tables' values.
-    urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::uint_t>>>> m_keys;
-    urd::Store<urd::sequence<ygg::uint_t>> m_head;
-    urd::Store<urd::sequence<ygg::uint_t>> m_probe;
+    urd::Sequence<urd::Sequence<ygg::uint_t>> m_keys;
+    urd::Sequence<ygg::uint_t> m_head;
+    urd::Sequence<ygg::uint_t> m_probe;
     bool m_stop = false;
 
     [[nodiscard]] ygg::uint_t value(Term t) const { return t.is_variable() ? m_slots[t.value] : t.value; }

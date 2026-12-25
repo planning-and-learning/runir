@@ -140,7 +140,7 @@ static_assert(urd::bidirectional_graph<AnnotatedEquivalenceGraph> && urd::edge_l
 template<tyr::TaskKind Kind>
 struct EquivalenceGraphConstructionResult
 {
-    urd::Store<urd::sequence<StateGraphGenerationResult<Kind>>> state_graph_results;
+    urd::Sequence<StateGraphGenerationResult<Kind>> state_graph_results;
     std::unique_ptr<EquivalenceGraph> graph;
 };
 

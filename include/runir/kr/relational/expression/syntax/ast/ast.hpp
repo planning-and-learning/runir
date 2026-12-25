@@ -18,7 +18,7 @@ namespace runir::kr::relational::expression::ast
 {
 using runir::kr::features::ast::Identifier;
 using runir::kr::features::ast::PositionedVariant;
-using Columns = urd::Store<urd::sequence<Identifier>>;
+using Columns = urd::Sequence<Identifier>;
 
 struct Query;
 
@@ -77,7 +77,7 @@ struct QueryGenericJoin : boost::spirit::x3::position_tagged
 {
     Columns variable_order;
     Columns output_order;
-    urd::Store<urd::sequence<boost::spirit::x3::forward_ast<Query>>> args;
+    urd::Sequence<boost::spirit::x3::forward_ast<Query>> args;
 };
 
 struct QueryEmpty : boost::spirit::x3::position_tagged

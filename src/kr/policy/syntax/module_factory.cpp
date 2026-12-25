@@ -76,10 +76,10 @@ std::string ModuleFactory::create_description(ModuleSpecification specification)
     throw std::runtime_error(fmt::format("Unknown module specification: {}.", static_cast<int>(specification)));
 }
 
-urd::Store<urd::sequence<ModuleView>> ModuleFactory::create_bonet_et_al_icaps2024_modules(tyr::formalism::DomainView domain, Repository& repository)
+urd::Sequence<ModuleView> ModuleFactory::create_bonet_et_al_icaps2024_modules(tyr::formalism::DomainView domain, Repository& repository)
 { return parse_modules(create_bonet_et_al_icaps2024_descriptions(), domain, repository); }
 
-urd::Store<urd::sequence<std::string>> ModuleFactory::create_bonet_et_al_icaps2024_descriptions()
+urd::Sequence<std::string> ModuleFactory::create_bonet_et_al_icaps2024_descriptions()
 {
     return {
         create_on_bonet_et_al_icaps2024_description(),

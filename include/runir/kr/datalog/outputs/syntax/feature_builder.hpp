@@ -20,8 +20,8 @@ struct builder<runir::kr::datalog::outputs::Program, C>
 {
     urd::key<runir::kr::datalog::outputs::Program> index;
     ygg::uint_t program {};
-    urd::Store<urd::sequence<ygg::uint_t>> inputs;
-    urd::Store<urd::sequence<ygg::uint_t>> outputs;
+    urd::Sequence<ygg::uint_t> inputs;
+    urd::Sequence<ygg::uint_t> outputs;
 
     using fields = urd::Fields<urd::field<"program", &builder::program>, urd::field<"inputs", &builder::inputs>, urd::field<"outputs", &builder::outputs>>;
 };

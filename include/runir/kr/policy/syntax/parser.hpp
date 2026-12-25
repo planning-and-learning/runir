@@ -18,8 +18,7 @@ ModuleView parse_module(const std::string& description, tyr::formalism::DomainVi
 
 ProgramView parse_program(const std::string& description, tyr::formalism::DomainView domain, Repository& repository);
 
-urd::Store<urd::sequence<ModuleView>>
-parse_modules(const urd::Store<urd::sequence<std::string>>& descriptions, tyr::formalism::DomainView domain, Repository& repository);
+urd::Sequence<ModuleView> parse_modules(const urd::Sequence<std::string>& descriptions, tyr::formalism::DomainView domain, Repository& repository);
 
 }  // namespace runir::kr::policy
 

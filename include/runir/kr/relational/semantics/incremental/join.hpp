@@ -21,7 +21,7 @@ namespace detail
 {
 /// The rows of a scratch relation by the hash of their join keys: each entry a row's slot in its records, which stays
 /// while the relation holds the row (its position does not: its rows are sorted).
-using RowsByKey = urd::Store<urd::map<ygg::hash_t, ygg::FreeScratchRelation::Slot>, urd::multi, urd::retains>;
+using RowsByKey = urd::Map<ygg::hash_t, ygg::FreeScratchRelation::Slot, urd::multi, urd::retains>;
 
 /// Inserts rows absent from `rows`, indexing their records by the hash of `keys`.
 template<ygg::RelationViewConcept<ygg::Schema> V>

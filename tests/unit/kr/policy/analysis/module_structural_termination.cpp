@@ -173,7 +173,7 @@ TEST(RunirTests, PolicyStructuralTerminationDecreaseWithUnchangedReturnIsTermina
     const auto incomplete_result = kr::policy::incomplete_structural_termination(module_);
     const auto result = kr::policy::structural_termination(module_);
     const auto without_incomplete = kr::policy::structural_termination(module_, kr::policy::default_max_features, false);
-    const auto numericals = module_.features<runir::kr::features::NumericalTag>();
+    const auto numericals = module_.features(runir::kr::features::NumericalTag {});
 
     EXPECT_TRUE(result.is_terminating());
     ASSERT_TRUE(result.incomplete_result.has_value());
@@ -211,10 +211,8 @@ TEST(RunirTests, PolicyStructuralTerminationActionRulesUseEffectOverapproximatio
     const auto domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
     auto repository = std::make_shared<kr::policy::Repository>(domain.repository());
 
-    for (const auto& [effect, terminating] : urd::Store<urd::sequence<std::pair<std::string, bool>>> { { "(unchanged n)", true },
-                                                                                                       { "(decreases n)", true },
-                                                                                                       { "(increases n)", false },
-                                                                                                       { "", false } })
+    for (const auto& [effect, terminating] :
+         urd::Sequence<std::pair<std::string, bool>> { { "(unchanged n)", true }, { "(decreases n)", true }, { "(increases n)", false }, { "", false } })
     {
         SCOPED_TRACE(effect);
         const auto module_source = [&](bool action_rule)
@@ -410,13 +408,13 @@ TEST(RunirTests, PolicyStructuralTerminationUnconstrainedReturnIsNotTerminating)
     ASSERT_NE(result.sieve_result.value().counterexample, nullptr);
 
     // The counterexample cycle uses both rules and spans both memory states.
-    auto rule_indices = urd::Store<urd::set<urd::index<kr::policy::RuleVariant>>> {};
+    auto rule_indices = urd::Set<urd::index<kr::policy::RuleVariant>> {};
     const auto& counterexample = *result.sieve_result.value().counterexample;
     for (const auto edge : std::views::iota(std::size_t { 0 }, counterexample.num_edges()))
         rule_indices.insert(counterexample.edge_value(edge).index());
     EXPECT_EQ(rule_indices.size(), 2);
 
-    auto memory_state_indices = urd::Store<urd::set<urd::index<kr::policy::MemoryState>>> {};
+    auto memory_state_indices = urd::Set<urd::index<kr::policy::MemoryState>> {};
     for (const auto vertex : counterexample.vertices())
         memory_state_indices.insert(counterexample.vertex_value(vertex).memory_state.index());
     EXPECT_EQ(memory_state_indices.size(), 2);
@@ -482,16 +480,16 @@ TEST(RunirTests, PolicyStructuralTerminationIgnoresOneWayBridgeBetweenMemoryCycl
     ASSERT_TRUE(result.sieve_result.has_value());
     ASSERT_NE(result.sieve_result.value().counterexample, nullptr);
 
-    auto rules = urd::Store<urd::set<urd::index<kr::policy::RuleVariant>>> {};
+    auto rules = urd::Set<urd::index<kr::policy::RuleVariant>> {};
     const auto& counterexample = *result.sieve_result.value().counterexample;
     for (const auto edge : std::views::iota(std::size_t { 0 }, counterexample.num_edges()))
         rules.insert(counterexample.edge_value(edge).index());
     EXPECT_EQ(rules.size(), 2);
 
-    auto memory_states = urd::Store<urd::set<std::string>, urd::sorted> {};
+    auto memory_states = urd::Set<std::string, urd::sorted> {};
     for (const auto vertex : counterexample.vertices())
         memory_states.emplace(counterexample.vertex_value(vertex).memory_state.name());
-    EXPECT_EQ(memory_states, (urd::Store<urd::set<std::string>, urd::sorted> { "m2", "m3" }));
+    EXPECT_EQ(memory_states, (urd::Set<std::string, urd::sorted> { "m2", "m3" }));
 }
 
 TEST(RunirTests, PolicySurvivingRulesRetainOnlyResidualLabelsAcrossRuleVariants)
@@ -500,7 +498,7 @@ TEST(RunirTests, PolicySurvivingRulesRetainOnlyResidualLabelsAcrossRuleVariants)
     const auto task_file = benchmark_path("classical/tests/gripper/test-1.pddl");
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
     auto repository = std::make_shared<kr::policy::Repository>(planning_task.repository());
-    const std::pair<const char*, urd::Store<urd::set<std::string>, urd::sorted>> cases[] = {
+    const std::pair<const char*, urd::Set<std::string, urd::sorted>> cases[] = {
         { "kr/policy/description_logic/one_way_bridge.module", { "auto31", "auto33" } },
         { "kr/policy/description_logic/load_dependent.module", { "auto13", "auto15" } },
         { "kr/policy/description_logic/projected_components.module", { "keep_n0", "keep_n1", "to_false", "to_true" } },
@@ -516,13 +514,13 @@ TEST(RunirTests, PolicySurvivingRulesRetainOnlyResidualLabelsAcrossRuleVariants)
             const auto result = kr::policy::structural_termination(module_, kr::policy::default_max_features, preprocessing);
             ASSERT_TRUE(result.sieve_result.has_value());
             const auto& rules = result.sieve_result.value().surviving_rules;
-            auto symbols = urd::Store<urd::set<std::string>, urd::sorted> {};
+            auto symbols = urd::Set<std::string, urd::sorted> {};
             for (const auto rule : rules)
                 symbols.emplace(rule.symbol());
             EXPECT_EQ(rules.size(), expected.size());
             EXPECT_EQ(symbols, expected);
             ASSERT_NE(result.sieve_result.value().counterexample, nullptr);
-            auto edge_symbols = urd::Store<urd::set<std::string>, urd::sorted> {};
+            auto edge_symbols = urd::Set<std::string, urd::sorted> {};
             const auto& counterexample = *result.sieve_result.value().counterexample;
             for (const auto edge : std::views::iota(std::size_t { 0 }, counterexample.num_edges()))
                 edge_symbols.emplace(counterexample.edge_value(edge).symbol());
@@ -541,8 +539,8 @@ TEST(RunirTests, PolicyStructuralTerminationLiftsProjectedComponentsToGlobalAxes
         kr::policy::parse_module(read_fixture("kr/policy/description_logic/projected_components.module"), planning_task.domain().domain(), *repository);
 
     const auto result = kr::policy::structural_termination(module_);
-    const auto booleans = module_.features<runir::kr::features::BooleanTag>();
-    const auto numericals = module_.features<runir::kr::features::NumericalTag>();
+    const auto booleans = module_.features(runir::kr::features::BooleanTag {});
+    const auto numericals = module_.features(runir::kr::features::NumericalTag {});
 
     ASSERT_FALSE(result.is_terminating());
     ASSERT_TRUE(result.sieve_result.has_value());
@@ -551,7 +549,7 @@ TEST(RunirTests, PolicyStructuralTerminationLiftsProjectedComponentsToGlobalAxes
     ASSERT_EQ(numericals.size(), 2);
     ASSERT_EQ(result.sieve_result.value().scc_results.size(), 3);
     auto saw_boolean_component = false;
-    auto numerical_components = urd::Store<urd::set<std::size_t>, urd::sorted> {};
+    auto numerical_components = urd::Set<std::size_t, urd::sorted> {};
     for (const auto& scc_result : result.sieve_result.value().scc_results)
     {
         ASSERT_EQ(scc_result.booleans.size() + scc_result.numericals.size(), 1);
@@ -569,9 +567,9 @@ TEST(RunirTests, PolicyStructuralTerminationLiftsProjectedComponentsToGlobalAxes
         }
     }
     EXPECT_TRUE(saw_boolean_component);
-    EXPECT_EQ(numerical_components, (urd::Store<urd::set<std::size_t>, urd::sorted> { 0, 1 }));
+    EXPECT_EQ(numerical_components, (urd::Set<std::size_t, urd::sorted> { 0, 1 }));
 
-    auto memory_states = urd::Store<urd::set<std::string>, urd::sorted> {};
+    auto memory_states = urd::Set<std::string, urd::sorted> {};
     auto saw_positive_n0 = false;
     auto saw_positive_n1 = false;
     for (const auto vertex : result.sieve_result.value().counterexample->vertices())
@@ -595,14 +593,14 @@ TEST(RunirTests, PolicyStructuralTerminationLiftsProjectedComponentsToGlobalAxes
             saw_positive_n0 |= (label.numerical_values & 1) != 0;
         }
     }
-    EXPECT_EQ(memory_states, (urd::Store<urd::set<std::string>, urd::sorted> { "m0", "m1", "m2" }));
+    EXPECT_EQ(memory_states, (urd::Set<std::string, urd::sorted> { "m0", "m1", "m2" }));
     EXPECT_TRUE(saw_positive_n0);
     EXPECT_TRUE(saw_positive_n1);
 
-    auto rule_symbols = urd::Store<urd::set<std::string>, urd::sorted> {};
+    auto rule_symbols = urd::Set<std::string, urd::sorted> {};
     for (const auto edge : std::views::iota(std::size_t { 0 }, result.sieve_result.value().counterexample->num_edges()))
         rule_symbols.emplace(result.sieve_result.value().counterexample->edge_value(edge).symbol());
-    EXPECT_EQ(rule_symbols, (urd::Store<urd::set<std::string>, urd::sorted> { "keep_n0", "keep_n1", "to_false", "to_true" }));
+    EXPECT_EQ(rule_symbols, (urd::Set<std::string, urd::sorted> { "keep_n0", "keep_n1", "to_false", "to_true" }));
     EXPECT_EQ(result.sieve_result.value().surviving_rules.size(), 4);
     EXPECT_LT(vefr::find_cycle(*result.sieve_result.value().counterexample).size(), result.sieve_result.value().surviving_rules.size());
 }
@@ -618,7 +616,7 @@ TEST(RunirTests, PolicyStructuralTerminationAppliesFeatureLimitPerResidualCompon
         kr::policy::parse_module(read_fixture("kr/policy/description_logic/split_features.module"), planning_task.domain().domain(), *repository);
 
     const auto result = kr::policy::structural_termination(module_);
-    const auto numericals = module_.features<runir::kr::features::NumericalTag>();
+    const auto numericals = module_.features(runir::kr::features::NumericalTag {});
 
     EXPECT_FALSE(result.is_terminating());
     EXPECT_EQ(numericals.size(), 15);
@@ -674,7 +672,7 @@ auto program_termination(const std::string& fixture)
     const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
     auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
     const auto program = kr::policy::parse_program(read_fixture(fixture), planning_domain.domain(), *repository);
-    auto symbols = urd::Store<urd::sequence<std::string>> {};
+    auto symbols = urd::Sequence<std::string> {};
     const auto result = kr::policy::structural_termination(program);
     for (const auto& rule : result.recursive_call_rules)
         symbols.emplace_back(rule.symbol());
@@ -696,7 +694,7 @@ TEST(RunirTests, PolicyStructuralTerminationRecursionWithoutMeasureIsUnknown)
     // The step before the recursive call may change `held` arbitrarily: no measure bounds the call depth.
     const auto [status, recursive] = program_termination("kr/policy/description_logic/unbounded_recursion.program");
     EXPECT_EQ(status, kr::policy::StructuralTerminationStatus::UNKNOWN);
-    EXPECT_EQ(recursive, (urd::Store<urd::sequence<std::string>> { "recurse" }));
+    EXPECT_EQ(recursive, (urd::Sequence<std::string> { "recurse" }));
 }
 
 TEST(RunirTests, PolicyStructuralTerminationMutualRecursionDecreasingASharedMeasureIsTerminating)
@@ -720,7 +718,7 @@ TEST(RunirTests, PolicyStructuralTerminationPreservesCallLabelsAndOrder)
         if (omit_target)
             data.modules.pop_back();
         const auto program = repository->insert(data).first;
-        auto expected = urd::Store<urd::sequence<std::string>> { "self", "first", "second", "back", "unreachable" };
+        auto expected = urd::Sequence<std::string> { "self", "first", "second", "back", "unreachable" };
         if (omit_target)
             expected.insert(expected.begin(), "missing");
         const auto check = [&](const auto& result)
@@ -729,7 +727,7 @@ TEST(RunirTests, PolicyStructuralTerminationPreservesCallLabelsAndOrder)
             EXPECT_EQ(result.module_results.size(), omit_target ? 3 : 4);
             for (const auto& module_result : result.module_results)
                 EXPECT_TRUE(module_result.is_terminating());
-            auto actual = urd::Store<urd::sequence<std::string>> {};
+            auto actual = urd::Sequence<std::string> {};
             for (const auto& rule : result.recursive_call_rules)
                 actual.emplace_back(rule.symbol());
             EXPECT_EQ(actual, expected);
@@ -743,13 +741,12 @@ TEST(RunirTests, PolicyStructuralTerminationPreservesCallLabelsAndOrder)
 namespace
 {
 
-auto counterexample_rules(const kr::policy::ModuleSieveStructuralTerminationResult& sieve)
-    -> urd::Store<urd::set<urd::index<kr::policy::RuleVariant>>, urd::sorted>
+auto counterexample_rules(const kr::policy::ModuleSieveStructuralTerminationResult& sieve) -> urd::Set<urd::index<kr::policy::RuleVariant>, urd::sorted>
 {
-    auto rules = urd::Store<urd::set<urd::index<kr::policy::RuleVariant>>, urd::sorted> {};
+    auto rules = urd::Set<urd::index<kr::policy::RuleVariant>, urd::sorted> {};
     for (const auto edge : std::views::iota(std::size_t { 0 }, sieve.counterexample->num_edges()))
         rules.insert(sieve.counterexample->edge_value(edge).index());
-    auto surviving = urd::Store<urd::set<urd::index<kr::policy::RuleVariant>>, urd::sorted> {};
+    auto surviving = urd::Set<urd::index<kr::policy::RuleVariant>, urd::sorted> {};
     for (const auto rule : sieve.surviving_rules)
         surviving.insert(rule.index());
     EXPECT_EQ(surviving.size(), sieve.surviving_rules.size());
@@ -757,9 +754,9 @@ auto counterexample_rules(const kr::policy::ModuleSieveStructuralTerminationResu
     return rules;
 }
 
-auto module_rules(kr::policy::ModuleView module_) -> urd::Store<urd::set<urd::index<kr::policy::RuleVariant>>, urd::sorted>
+auto module_rules(kr::policy::ModuleView module_) -> urd::Set<urd::index<kr::policy::RuleVariant>, urd::sorted>
 {
-    auto rules = urd::Store<urd::set<urd::index<kr::policy::RuleVariant>>, urd::sorted> {};
+    auto rules = urd::Set<urd::index<kr::policy::RuleVariant>, urd::sorted> {};
     for (const auto transitions : module_.memory_transitions())
         for (const auto rule : transitions)
             rules.insert(rule.index());
@@ -791,7 +788,7 @@ TEST(RunirTests, PolicyStructuralTerminationOneMemoryBooleanOscillatorCounterexa
     const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/description_logic/oscillator.module"), planning_domain.domain(), *repository);
 
     const auto result = kr::policy::structural_termination(module_);
-    const auto booleans = module_.features<runir::kr::features::BooleanTag>();
+    const auto booleans = module_.features(runir::kr::features::BooleanTag {});
     ASSERT_FALSE(result.is_terminating());
     ASSERT_TRUE(result.incomplete_result.has_value());
     EXPECT_EQ(result.incomplete_result.value().status, kr::policy::IncompleteStructuralTerminationStatus::UNKNOWN);
@@ -813,7 +810,7 @@ TEST(RunirTests, PolicyStructuralTerminationOneMemoryNumericalCycleCounterexampl
     const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/description_logic/numerical_cycle.module"), planning_domain.domain(), *repository);
 
     const auto result = kr::policy::structural_termination(module_);
-    const auto numericals = module_.features<runir::kr::features::NumericalTag>();
+    const auto numericals = module_.features(runir::kr::features::NumericalTag {});
     ASSERT_FALSE(result.is_terminating());
     ASSERT_TRUE(result.sieve_result.has_value());
     ASSERT_NE(result.sieve_result.value().counterexample, nullptr);

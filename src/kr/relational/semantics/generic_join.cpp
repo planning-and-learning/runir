@@ -12,7 +12,7 @@
 
 namespace runir::kr::relational
 {
-urd::data<GenericJoinPlan> make_generic_join_plan(std::span<const urd::Store<urd::sequence<ygg::ColumnLayout>>> inputs,
+urd::data<GenericJoinPlan> make_generic_join_plan(std::span<const urd::Sequence<ygg::ColumnLayout>> inputs,
                                                   std::span<const urd::index<ygg::Column>> variable_order,
                                                   std::span<const urd::index<ygg::Column>> output_order)
 {
@@ -23,7 +23,7 @@ urd::data<GenericJoinPlan> make_generic_join_plan(std::span<const urd::Store<urd
     plan.variable_inputs.resize(variable_order.size());
     for (size_t i = 0; i < inputs.size(); ++i)
         plan.input_columns[i].assign(inputs[i].begin(), inputs[i].end());
-    urd::Store<urd::sequence<ygg::ColumnLayout>> combined;
+    urd::Sequence<ygg::ColumnLayout> combined;
     for (const auto& input : inputs)
     {
         ygg::validate_columns(input);
@@ -47,7 +47,7 @@ urd::data<GenericJoinPlan> make_generic_join_plan(std::span<const urd::Store<urd
     };
     require_order(variable_order);
     require_order(output_order);
-    urd::Store<urd::sequence<ygg::ColumnLayout>> output;
+    urd::Sequence<ygg::ColumnLayout> output;
     for (const auto label : output_order)
         output.push_back(*std::ranges::find(combined, label, &ygg::ColumnLayout::label));
     plan.output_columns.assign(output.begin(), output.end());

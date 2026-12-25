@@ -15,11 +15,11 @@ namespace runir::kr::datalog::detail
 {
 WeightedStratum::WeightedStratum(StratumInfo stratum,
                                  const CompiledProgram& program,
-                                 urd::Store<urd::sequence<size_t>> goals,
+                                 urd::Sequence<size_t> goals,
                                  std::unique_ptr<GoalHeuristic> heuristic,
                                  std::unique_ptr<GoalFrontier> frontier,
                                  std::unique_ptr<UnitSearch> unit,
-                                 urd::Store<urd::sequence<size_t>> target_tables) :
+                                 urd::Sequence<size_t> target_tables) :
     Stratum(std::move(stratum)),
     m_goals(std::move(goals)),
     m_holds(m_goals.size()),
@@ -37,7 +37,7 @@ WeightedStratum::WeightedStratum(StratumInfo stratum,
         const auto& rule = program.rules[g];
         const auto& read =
             *std::ranges::find_if(rule.literals, [&](const Literal& l) { return l.kind == Literal::Kind::POSITIVE && info().contains(l.table); });
-        auto columns = urd::Store<urd::sequence<size_t>>();
+        auto columns = urd::Sequence<size_t>();
         for (size_t i = 0; i + 1 < rule.head_terms.size(); ++i)
             columns.push_back(static_cast<size_t>(std::ranges::find(read.terms, rule.head_terms[i]) - read.terms.begin()));
         m_goal_keys.push_back(GoalKeys { info().position(read.table), std::move(columns), {} });
@@ -66,7 +66,7 @@ void WeightedStratum::offer(const CompiledProgram& program, Executor& executor, 
         best[handle] = weight;
     m_queue.push_back(Candidate { Arithmetic { Arithmetic::Operation::ADD, {}, {}, 0 }.apply(weight, estimate),
                                   position,
-                                  urd::Store<urd::sequence<ygg::uint_t>>(row.begin(), row.end()) });
+                                  urd::Sequence<ygg::uint_t>(row.begin(), row.end()) });
     std::ranges::push_heap(m_queue, std::greater {});
 }
 
@@ -146,7 +146,7 @@ void WeightedStratum::derive(CompiledProgram& program, Executor& executor, bool 
     if (m_unit)
     {
         // The base rules' rows are the searches' sources.
-        auto sources = urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::uint_t>>>>();
+        auto sources = urd::Sequence<urd::Sequence<ygg::uint_t>>();
         for (const auto r : info().rules)
         {
             const auto& rule = program.rules[r];
@@ -174,8 +174,7 @@ void WeightedStratum::derive(CompiledProgram& program, Executor& executor, bool 
                      rule,
                      rule.plain,
                      reads(rule, Version::CURRENT),
-                     [&](std::span<const ygg::uint_t> row)
-                     { m_derived.emplace_back(position, urd::Store<urd::sequence<ygg::uint_t>>(row.begin(), row.end())); });
+                     [&](std::span<const ygg::uint_t> row) { m_derived.emplace_back(position, urd::Sequence<ygg::uint_t>(row.begin(), row.end())); });
         if (m_frontier)
             for (const auto& [_, row] : m_derived)
                 m_frontier->add_source(std::span<const ygg::uint_t>(row).first(row.size() - 1));
@@ -216,7 +215,7 @@ void WeightedStratum::derive(CompiledProgram& program, Executor& executor, bool 
                              rule.by_source[j],
                              read,
                              [&](std::span<const ygg::uint_t> derived)
-                             { m_derived.emplace_back(position, urd::Store<urd::sequence<ygg::uint_t>>(derived.begin(), derived.end())); });
+                             { m_derived.emplace_back(position, urd::Sequence<ygg::uint_t>(derived.begin(), derived.end())); });
             }
         }
         offer_derived(program, executor);

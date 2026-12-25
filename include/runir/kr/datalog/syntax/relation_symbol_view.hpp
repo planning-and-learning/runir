@@ -16,21 +16,17 @@ namespace urd
 template<typename V>
 struct view_mixin<runir::kr::datalog::RelationSymbol, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    [[nodiscard]] size_t id() const { return member<&record_of<V>::id>(*this); }
 
-public:
-    [[nodiscard]] size_t id() const { return self().template member<&urd::record_of<V>::id>(); }
+    [[nodiscard]] size_t arity() const { return member<&record_of<V>::arity>(*this); }
 
-    [[nodiscard]] size_t arity() const { return self().template member<&urd::record_of<V>::arity>(); }
+    [[nodiscard]] bool input() const { return member<&record_of<V>::input>(*this); }
 
-    [[nodiscard]] bool input() const { return self().template member<&urd::record_of<V>::input>(); }
+    [[nodiscard]] size_t input_slot() const { return member<&record_of<V>::input_slot>(*this); }
 
-    [[nodiscard]] size_t input_slot() const { return self().template member<&urd::record_of<V>::input_slot>(); }
+    [[nodiscard]] std::string_view name() const noexcept { return std::string_view(member<&record_of<V>::name>(*this)); }
 
-    [[nodiscard]] std::string_view name() const noexcept { return std::string_view(self().template member<&urd::record_of<V>::name>()); }
-
-    [[nodiscard]] bool weighted() const { return self().template member<&urd::record_of<V>::weighted>(); }
+    [[nodiscard]] bool weighted() const { return member<&record_of<V>::weighted>(*this); }
 };
 
 }  // namespace urd

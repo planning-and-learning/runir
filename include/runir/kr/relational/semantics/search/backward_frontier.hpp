@@ -103,9 +103,9 @@ public:
 
 private:
     urd::Store<urd::sequence<ygg::uint_t, Handle>> m_level;  ///< By the tree's vertex.
-    urd::Store<urd::sequence<Handle>> m_frontier;
-    urd::Store<urd::sequence<Handle>> m_expanding;  ///< The level step() expands; kept with m_vertex to avoid allocations.
-    urd::Store<urd::sequence<V>> m_vertex;
+    urd::Sequence<Handle> m_frontier;
+    urd::Sequence<Handle> m_expanding;  ///< The level step() expands; kept with m_vertex to avoid allocations.
+    urd::Sequence<V> m_vertex;
     ygg::uint_t m_depth = 0;
     bool m_exhausted = false;
 

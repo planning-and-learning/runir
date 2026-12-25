@@ -14,13 +14,9 @@ namespace urd
 template<typename V>
 struct view_mixin<runir::kr::policy::OrderTerm, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto direction() const noexcept { return member<&record_of<V>::direction>(*this); }
 
-public:
-    auto direction() const noexcept { return self().template member<&urd::record_of<V>::direction>(); }
-
-    auto feature() const noexcept { return self().template member<&urd::record_of<V>::feature>(); }
+    auto feature() const noexcept { return member<&record_of<V>::feature>(*this); }
 };
 }  // namespace urd
 

@@ -20,9 +20,9 @@ namespace runir::kr::relational::expression
 namespace
 {
 
-urd::Store<urd::sequence<urd::index<QueryColumn>>, urd::flat> query_columns_from_labels(std::span<const urd::index<ygg::Column>> labels)
+urd::Sequence<urd::index<QueryColumn>, urd::flat> query_columns_from_labels(std::span<const urd::index<ygg::Column>> labels)
 {
-    urd::Store<urd::sequence<urd::index<QueryColumn>>, urd::flat> columns;
+    urd::Sequence<urd::index<QueryColumn>, urd::flat> columns;
     for (const auto label : labels)
         columns.push_back(urd::index<QueryColumn>(label.value));
     return columns;
@@ -38,10 +38,10 @@ QueryView<> insert_query(Repository& repository, urd::data<Query<Tag>>& data)
 }
 
 /// Inserts the runir counterparts of a plan's nodes; input slots map back to leaves. Returns the roots in plan order.
-urd::Store<urd::sequence<QueryView<>>> lower(const runir::kr::relational::QueryPlan& plan, std::span<const QueryView<>> leaves, Repository& repository)
+urd::Sequence<QueryView<>> lower(const runir::kr::relational::QueryPlan& plan, std::span<const QueryView<>> leaves, Repository& repository)
 {
     using YggIndex = urd::index<runir::kr::relational::Query<>>;
-    urd::Store<urd::map<YggIndex, QueryView<>>, urd::dense> lowered;
+    urd::Map<YggIndex, QueryView<>, urd::dense> lowered;
     lowered.reserve(plan.node_count());
     const auto lowered_at = [&](YggIndex index) { return lowered.at(index); };
     const auto child = [&](runir::kr::relational::QueryView<> node) { return lowered_at(node.index()); };
@@ -111,7 +111,7 @@ urd::Store<urd::sequence<QueryView<>>> lower(const runir::kr::relational::QueryP
                         auto data = urd::data<Query<QueryProjectTag>>(input.index(), output_order, {});
                         return insert_query(repository, data);
                     }
-                    urd::Store<urd::sequence<urd::index<Query<>>>, urd::flat> args;
+                    urd::Sequence<urd::index<Query<>>, urd::flat> args;
                     for (const auto input : inputs)
                         args.push_back(child(input).index());
                     auto data = urd::data<Query<QueryGenericJoinTag>>(std::move(args), query_columns_from_labels(node.variable_order()), output_order, {}, {});
@@ -119,7 +119,7 @@ urd::Store<urd::sequence<QueryView<>>> lower(const runir::kr::relational::QueryP
                 }
                 else if constexpr (std::same_as<Tag, runir::kr::relational::QueryEmptyTag>)
                 {
-                    urd::Store<urd::sequence<urd::index<QueryColumn>>, urd::flat> columns;
+                    urd::Sequence<urd::index<QueryColumn>, urd::flat> columns;
                     for (const auto column : node.columns())
                     {
                         if (column.type != ygg::type_id<urd::index<tyr::formalism::Object>>)
@@ -135,7 +135,7 @@ urd::Store<urd::sequence<QueryView<>>> lower(const runir::kr::relational::QueryP
             plan[index].variant());
         lowered.insert_or_assign(index, query);
     }
-    urd::Store<urd::sequence<QueryView<>>> roots;
+    urd::Sequence<QueryView<>> roots;
     for (const auto root : plan.roots())
         roots.push_back(lowered.at(root));
     return roots;
@@ -143,7 +143,7 @@ urd::Store<urd::sequence<QueryView<>>> lower(const runir::kr::relational::QueryP
 
 }  // namespace
 
-urd::Store<urd::sequence<QueryView<>>> leaves_of(QueryView<> query)
+urd::Sequence<QueryView<>> leaves_of(QueryView<> query)
 {
     auto translator = detail::QueryTranslator();
     translator.translate(query);

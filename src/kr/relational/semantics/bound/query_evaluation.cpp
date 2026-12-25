@@ -8,16 +8,16 @@
 
 namespace runir::kr::relational::bound
 {
-urd::Store<urd::sequence<ConjunctivePlan>> QueryEvaluator::plans(const VariableSet& bound)
+urd::Sequence<ConjunctivePlan> QueryEvaluator::plans(const VariableSet& bound)
 {
-    auto measured = urd::Store<urd::sequence<std::optional<RelationStatistics>>>(input_count());
+    auto measured = urd::Sequence<std::optional<RelationStatistics>>(input_count());
     const auto statistics = [&](size_t slot) -> const RelationStatistics&
     {
         if (!measured[slot])
             measured[slot] = measure_relation(input(slot));
         return *measured[slot];
     };
-    auto compiled = urd::Store<urd::sequence<ConjunctivePlan>>();
+    auto compiled = urd::Sequence<ConjunctivePlan>();
     for (const auto& branch : m_query.branches)
     {
         auto& plan = compiled.emplace_back(plan_branch(m_query, branch, bound, statistics));
@@ -31,7 +31,7 @@ namespace runir::kr::relational::bound
 {
 size_t QueryEvaluator::index_id(size_t slot, std::span<const std::pair<size_t, uint32_t>> key)
 {
-    auto positions = urd::Store<urd::sequence<size_t>>();
+    auto positions = urd::Sequence<size_t>();
     for (const auto& [c, var] : key)
         positions.push_back(c);
     for (size_t id = 0; id < m_indexes.size(); ++id)

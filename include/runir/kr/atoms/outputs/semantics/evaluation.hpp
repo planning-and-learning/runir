@@ -65,7 +65,7 @@ void initialize(Unit<runir::kr::features::RelationTag>& unit, Context<Kind>& lan
             }
             else
             {
-                for (const auto held : context.state().context().task()->task().goal().template atoms<TagFactKind<Tag>>(atom.polarity(), atom.predicate()))
+                for (const auto held : context.state().context().task()->task().goal().atoms(atom.polarity(), atom.predicate()))
                     rows.insert(row_values(held));
             }
         },

@@ -24,7 +24,7 @@ struct EquivalencePolicy<GIEquivalenceTag>
 {
 private:
     ColorRepository& m_colors;
-    urd::Store<urd::map<vefr::CanonicalForm, StateGraphVertexRef>> m_certificate_to_representative;
+    urd::Map<vefr::CanonicalForm, StateGraphVertexRef> m_certificate_to_representative;
     std::mutex m_mutex;
 
 public:

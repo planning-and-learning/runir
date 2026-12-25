@@ -385,7 +385,7 @@ void check_backtrack_evaluation_policy(const kr::TaskContextPtr<tyr::GroundTag>&
     {
         const bool reject = source == bad;
         auto statistics = kr::policy::ProgramSearchStatistics {};
-        auto steps = urd::Store<urd::sequence<Step>> {};
+        auto steps = urd::Sequence<Step> {};
         const auto stored = expander.start_state(source);
         EXPECT_TRUE(expander.for_each_successor(
             expander.view(stored),
@@ -560,9 +560,9 @@ void check_transient_builder_values_and_reuse()
     auto& value_repository = *context->value_repository;
     // The pools the built children come from, before the program states that hold them.
     const auto state_pool = [&search] { return search->state_repository->state_builder(); };
-    auto register_pool = urd::Store<urd::slots<runir::kr::features::ValueRowBuilder>> {};
-    auto module_pool = urd::Store<urd::slots<ModuleStateBuilder>> {};
-    auto pool = urd::Store<urd::slots<ProgramStateBuilder>> {};
+    auto register_pool = urd::Slots<runir::kr::features::ValueRowBuilder> {};
+    auto module_pool = urd::Slots<ModuleStateBuilder> {};
+    auto pool = urd::Slots<ProgramStateBuilder> {};
     auto first = pool.make_shared();
     auto& first_state = urd::builder_of(first->state, state_pool);
     auto& first_module = urd::builder_of(first->module_state, module_pool);

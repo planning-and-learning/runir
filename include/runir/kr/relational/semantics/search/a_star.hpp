@@ -107,10 +107,10 @@ private:
     Set m_vertices;
     urd::Store<urd::sequence<Node, Handle>> m_nodes;
     /// A binary heap in one vector, so clear() keeps its capacity and a reused open list does not allocate.
-    urd::Store<urd::queue<OpenEntry<Handle>>, urd::by_priority, urd::order_by<PoppedFirst>> m_open_list;
+    urd::Queue<OpenEntry<Handle>, urd::by_priority, urd::order_by<PoppedFirst>> m_open_list;
     ygg::uint_t m_pushes = 0;
-    urd::Store<urd::sequence<V>> m_vertex;  ///< A copy of the expanded vertex: generating successors may move m_vertices.
-    urd::Store<urd::sequence<V>> m_source;  ///< A source's values, read from its row.
+    urd::Sequence<V> m_vertex;  ///< A copy of the expanded vertex: generating successors may move m_vertices.
+    urd::Sequence<V> m_source;  ///< A source's values, read from its row.
 };
 
 /// One best-first search from sources to the targets with unit edge costs (Hart, Nilsson & Raphael, "A Formal Basis

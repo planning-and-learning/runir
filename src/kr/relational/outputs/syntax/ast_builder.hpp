@@ -24,10 +24,9 @@ FeatureView intern_feature(expression::QueryView<> query,
                            runir::kr::features::LanguageBuilders& builders);
 
 /// The columns of a query, by name.
-using Columns = urd::Store<urd::sequence<urd::child<expression::QueryColumn, expression::Repository>>>;
+using Columns = urd::Sequence<urd::child<expression::QueryColumn, expression::Repository>>;
 
-Columns
-build_columns(const urd::Store<urd::sequence<runir::kr::features::ast::Identifier>>& names, expression::Repository& repository, expression::Builder& builder);
+Columns build_columns(const urd::Sequence<runir::kr::features::ast::Identifier>& names, expression::Repository& repository, expression::Builder& builder);
 
 /// Interns a query record of Tag and the query wrapping it.
 template<typename Tag>

@@ -102,9 +102,9 @@ struct Evaluation
 {
     Relation left_operand { cols({ ColumnIndex(1), ColumnIndex(2) }) };
     Relation right_operand { cols({ ColumnIndex(1), ColumnIndex(3) }) };
-    urd::Store<urd::sequence<ygg::ColumnLayout>> joined_columns = cols({ ColumnIndex(1), ColumnIndex(2), ColumnIndex(3) });
-    urd::Store<urd::sequence<ygg::ColumnLayout>> renamed_columns = cols({ ColumnIndex(4), ColumnIndex(5), ColumnIndex(6) });
-    urd::Store<urd::sequence<ygg::ColumnLayout>> key_columns = cols({ ColumnIndex(1) });
+    urd::Sequence<ygg::ColumnLayout> joined_columns = cols({ ColumnIndex(1), ColumnIndex(2), ColumnIndex(3) });
+    urd::Sequence<ygg::ColumnLayout> renamed_columns = cols({ ColumnIndex(4), ColumnIndex(5), ColumnIndex(6) });
+    urd::Sequence<ygg::ColumnLayout> key_columns = cols({ ColumnIndex(1) });
     urd::data<kr::relational::JoinPlan> joining = kr::relational::make_join_plan(left_operand.columns(), right_operand.columns());
     urd::data<kr::relational::ProjectionPlan> projecting = kr::relational::make_projection_plan(joined_columns, std::array { ColumnIndex(3) });
     urd::data<kr::relational::ProjectionPlan> projecting_renamed = kr::relational::make_projection_plan(renamed_columns, std::array { ColumnIndex(6) });
@@ -168,7 +168,7 @@ struct PooledEvaluation
     Relation right_operand { cols({ ColumnIndex(1), ColumnIndex(3) }) };
     ygg::FreeRelationRepository builders;
     kr::relational::Workspace workspace;
-    urd::Store<urd::sequence<ygg::ColumnLayout>> key_columns = cols({ ColumnIndex(1) });
+    urd::Sequence<ygg::ColumnLayout> key_columns = cols({ ColumnIndex(1) });
     urd::data<kr::relational::JoinPlan> joining = kr::relational::make_join_plan(left_operand.columns(), right_operand.columns());
     urd::data<kr::relational::ProjectionPlan> projecting_left_keys =
         kr::relational::make_projection_plan(left_operand.columns(), std::array { ColumnIndex(1) });
@@ -219,7 +219,7 @@ struct PreparedPooledEvaluation
     urd::data<kr::relational::ProjectionPlan> projecting_right_keys = kr::relational::make_projection_plan(right_operand.columns(), std::array { key_column });
     urd::data<kr::relational::ProjectionPlan> testing_existence = kr::relational::make_projection_plan(joining.output_columns, std::array<ColumnIndex, 0> {});
     urd::data<kr::relational::SetPlan> keys = kr::relational::make_set_plan(projecting_left_keys.output_columns, projecting_right_keys.output_columns);
-    urd::Store<urd::sequence<ygg::ColumnLayout>> alternate_join_columns = cols({ ColumnIndex(7), ColumnIndex(8), ColumnIndex(9) });
+    urd::Sequence<ygg::ColumnLayout> alternate_join_columns = cols({ ColumnIndex(7), ColumnIndex(8), ColumnIndex(9) });
     ygg::FreeRelationRepository builders;
     kr::relational::Workspace workspace;
 
@@ -289,8 +289,8 @@ struct InterningEvaluation
     ygg::FreeRelationRepository repository;
     ygg::FreeRelationRepository copied_repository;
     urd::data<ygg::Columns> schema_data;
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> columns = cols({ ColumnIndex(11), ColumnIndex(12), ColumnIndex(13) });
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> renamed_columns = cols({ ColumnIndex(21), ColumnIndex(22), ColumnIndex(23) });
+    const urd::Sequence<ygg::ColumnLayout> columns = cols({ ColumnIndex(11), ColumnIndex(12), ColumnIndex(13) });
+    const urd::Sequence<ygg::ColumnLayout> renamed_columns = cols({ ColumnIndex(21), ColumnIndex(22), ColumnIndex(23) });
 
     bool evaluate(bool reverse, ygg::uint_t generation)
     {
@@ -396,7 +396,7 @@ TEST(YggdrasilTests, RelationalAllocationTrackingCountsOrdinaryAndAlignedStorage
 
 TEST(YggdrasilTests, UnorderedMultiMapWarmedRebuildsAllocateAndFreeNothing)
 {
-    urd::Store<urd::map<size_t, size_t>, urd::multi, urd::retains> map;
+    urd::Map<size_t, size_t, urd::multi, urd::retains> map;
     map.reserve(1024);
     bool valid = true;
     const urd::testing::Counted measured;
@@ -431,7 +431,7 @@ TEST(YggdrasilTests, UnorderedMultiMapWarmedRebuildsAllocateAndFreeNothing)
 
 TEST(YggdrasilTests, UnorderedMultiMapWarmedErasureReusesSlotsAcrossNovelKeys)
 {
-    urd::Store<urd::map<size_t, size_t>, urd::multi, urd::retains> map;
+    urd::Map<size_t, size_t, urd::multi, urd::retains> map;
     constexpr size_t count = 1024;
     map.reserve(count);
     for (size_t value = 0; value < count; ++value)
@@ -755,11 +755,10 @@ TEST(YggdrasilTests, RelationalWarmedChangingJoinReusesStorageAcrossNovelKeysAnd
 
 TEST(YggdrasilTests, RelationalWarmedMixedWidthTuplesAndOperationsRetainStorage)
 {
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> left_columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
-                                                                      { ColumnIndex(2), ygg::type_id<double> },
-                                                                      { ColumnIndex(3), ygg::type_id<bool> } };
-    const urd::Store<urd::sequence<ygg::ColumnLayout>> right_columns { { ColumnIndex(2), ygg::type_id<double> },
-                                                                       { ColumnIndex(4), ygg::type_id<ygg::uint_t> } };
+    const urd::Sequence<ygg::ColumnLayout> left_columns { { ColumnIndex(1), ygg::type_id<ygg::uint_t> },
+                                                          { ColumnIndex(2), ygg::type_id<double> },
+                                                          { ColumnIndex(3), ygg::type_id<bool> } };
+    const urd::Sequence<ygg::ColumnLayout> right_columns { { ColumnIndex(2), ygg::type_id<double> }, { ColumnIndex(4), ygg::type_id<ygg::uint_t> } };
     Relation left_operand(left_columns), right_operand(right_columns);
     const auto joining = kr::relational::make_join_plan(left_operand.columns(), right_operand.columns());
     const auto projecting = kr::relational::make_projection_plan(joining.output_columns, std::array { ColumnIndex(2), ColumnIndex(3) });
@@ -834,7 +833,7 @@ TEST(YggdrasilTests, RelationalWarmedDistanceSourceChurnReusesFiniteUniverseStor
     const auto plan = kr::relational::make_distance_plan(sources.columns(), edges.columns(), targets.columns(), ColumnIndex(3));
     kr::relational::incremental::DistanceEvaluator evaluator(scratch(), plan);
     evaluator.initialize(borrow(sources), borrow(edges), borrow(targets));
-    urd::Store<urd::sequence<Change>> changes;
+    urd::Sequence<Change> changes;
     changes.reserve(vertices);
     for (ygg::uint_t vertex = 0; vertex < vertices; ++vertex)
     {

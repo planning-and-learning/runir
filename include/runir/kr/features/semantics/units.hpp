@@ -121,7 +121,7 @@ public:
 
 private:
     template<typename Category>
-    using Entries = urd::Store<urd::map<Key<Category>, Entry<Category>>, urd::stable_refs>;
+    using Entries = urd::Map<Key<Category>, Entry<Category>, urd::stable_refs>;
 
     ygg::FreeScratchRelations m_scratch;  ///< The units' relations; outlives them (declared first).
     std::tuple<Entries<Categories>...> m_entries;

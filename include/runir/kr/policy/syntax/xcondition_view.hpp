@@ -15,15 +15,11 @@ namespace urd
 template<typename V>
 struct view_mixin<runir::kr::policy::XCondition, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto operation() const noexcept { return member<&record_of<V>::operation>(*this); }
 
-public:
-    auto operation() const noexcept { return self().template member<&urd::record_of<V>::operation>(); }
+    auto object() const noexcept { return member<&record_of<V>::object>(*this); }
 
-    auto object() const noexcept { return self().template member<&urd::record_of<V>::object>(); }
-
-    auto feature() const noexcept { return self().template member<&urd::record_of<V>::feature>(); }
+    auto feature() const noexcept { return member<&record_of<V>::feature>(*this); }
 };
 }  // namespace urd
 

@@ -23,11 +23,7 @@ namespace urd
 template<runir::kr::features::FeatureTag FeatureTag, runir::kr::policy::ConditionObservationTag<FeatureTag> ObservationTag, typename V>
 struct view_mixin<runir::kr::policy::ConcreteCondition<FeatureTag, ObservationTag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    auto feature() const noexcept { return self().template member<&urd::record_of<V>::feature>(); }
+    auto feature() const noexcept { return member<&record_of<V>::feature>(*this); }
 };
 }  // namespace urd
 

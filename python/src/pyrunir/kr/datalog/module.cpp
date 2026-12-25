@@ -28,7 +28,7 @@ namespace runir::kr::datalog
 namespace
 {
 template<typename T>
-using Sequence = urd::Store<urd::sequence<T>>;
+using Sequence = urd::Sequence<T>;
 
 template<typename Input>
 void bind_inputs(nb::class_<datalog::incremental::Evaluator>& cls)

@@ -203,12 +203,12 @@ struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logi
 {
     urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::RoleFillersTag>> index;
     runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> role;
-    urd::Store<urd::sequence<urd::index<tyr::formalism::Object>>, urd::flat> objects;
+    urd::Sequence<urd::index<tyr::formalism::Object>, urd::flat> objects;
 
     data() = default;
 
     data(runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> role_,
-         urd::Store<urd::sequence<urd::index<tyr::formalism::Object>>, urd::flat> objects_) :
+         urd::Sequence<urd::index<tyr::formalism::Object>, urd::flat> objects_) :
         index(),
         role(std::move(role_)),
         objects(std::move(objects_))
@@ -231,11 +231,11 @@ template<typename F>
 struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logic::OneOfTag>>
 {
     urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::OneOfTag>> index;
-    urd::Store<urd::sequence<urd::index<tyr::formalism::Object>>, urd::flat> objects;
+    urd::Sequence<urd::index<tyr::formalism::Object>, urd::flat> objects;
 
     data() = default;
 
-    explicit data(urd::Store<urd::sequence<urd::index<tyr::formalism::Object>>, urd::flat> objects_) : index(), objects(std::move(objects_)) {}
+    explicit data(urd::Sequence<urd::index<tyr::formalism::Object>, urd::flat> objects_) : index(), objects(std::move(objects_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

@@ -28,12 +28,8 @@ namespace urd
 template<runir::kr::relational::outputs::OutputCategory Category, typename V>
 struct view_mixin<runir::kr::relational::outputs::ConcreteFeature<Category>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
     /// Its query.
-    auto query() const noexcept { return self().template member<&urd::record_of<V>::query>(); }
+    auto query() const noexcept { return member<&record_of<V>::query>(*this); }
 
     static constexpr auto functions() noexcept
     {

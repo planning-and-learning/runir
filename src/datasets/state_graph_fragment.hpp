@@ -48,7 +48,7 @@ public:
     const auto& get_transitions() const noexcept { return m_transitions; }
 
 private:
-    urd::Store<urd::sequence<StateGraphTransition<Kind>>> m_transitions;
+    urd::Sequence<StateGraphTransition<Kind>> m_transitions;
 };
 
 template<tyr::TaskKind Kind>
@@ -106,7 +106,7 @@ public:
     const auto& get_start() const noexcept { return m_start; }
 
 private:
-    urd::Store<urd::sequence<StateGraphFragment<Kind>>> m_workers;
+    urd::Sequence<StateGraphFragment<Kind>> m_workers;
     std::optional<tyr::planning::StateView<Kind>> m_start;
 };
 
@@ -119,11 +119,11 @@ std::unique_ptr<StateGraph<Kind>> build_state_graph(const StateGraphEventHandler
     using Graph = StateGraph<Kind>;
     using Edge = std::tuple<VertexIndex, VertexIndex, urd::data<StateGraphEdgeLabel>>;
     auto vertices = urd::Store<urd::sequence<urd::data<StateGraphVertexLabel<Kind>>, VertexIndex>> {};
-    auto graph_edges = urd::Store<urd::sequence<Edge>> {};
-    auto packed_to_vertex = urd::Store<urd::map<tyr::planning::StateView<Kind>, VertexIndex>> {};
+    auto graph_edges = urd::Sequence<Edge> {};
+    auto packed_to_vertex = urd::Map<tyr::planning::StateView<Kind>, VertexIndex> {};
     /// The materialized states by vertex: a state's vertex is its position.
-    auto states = urd::Store<urd::set<tyr::planning::StateView<Kind>>, urd::positional>(urd::layer { 0 });
-    auto edges = urd::Store<urd::set<StateGraphEdgeKey>> {};
+    auto states = urd::Set<tyr::planning::StateView<Kind>, urd::positional>(urd::layer { 0 });
+    auto edges = urd::Set<StateGraphEdgeKey> {};
     auto get_or_create_vertex = [&](const tyr::planning::StateView<Kind>& packed)
     {
         if (const auto it = packed_to_vertex.find(packed); it != packed_to_vertex.end())

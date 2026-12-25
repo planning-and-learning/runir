@@ -124,7 +124,7 @@ void expect_unknown_action_rejected_during_preparation()
     auto variant_data = urd::data<kr::policy::RuleVariant>(std::string("missing-schema"), action_rule.index());
     const auto variant = repository.insert(variant_data).first;
     auto module_data = runir::tests::copy_fields(*parsed.context()[parsed.index()]);
-    auto transition = urd::Store<urd::sequence<urd::index<kr::policy::RuleVariant>>, urd::flat> {};
+    auto transition = urd::Sequence<urd::index<kr::policy::RuleVariant>, urd::flat> {};
     transition.push_back(variant.index());
     module_data.memory_transitions.push_back(std::move(transition));
     kr::policy::canonicalize(module_data);

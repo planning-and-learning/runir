@@ -14,7 +14,7 @@ namespace runir::kr::policy::detail
 ResidualMemorySccs::ResidualMemorySccs(const runir::kr::policy::QualitativePolicy& policy, bool use_memory_scc_scope) :
     policy_(&policy),
     use_memory_scc_scope_(use_memory_scc_scope),
-    forest_(urd::Store<urd::sequence<std::size_t>>(policy.num_memory_states, 0), 1, policy.num_booleans, policy.num_numericals)
+    forest_(urd::Sequence<std::size_t>(policy.num_memory_states, 0), 1, policy.num_booleans, policy.num_numericals)
 {
 }
 
@@ -23,7 +23,7 @@ bool ResidualMemorySccs::refine(std::span<const std::size_t> remaining_rule_posi
     if (!use_memory_scc_scope_)
         return false;
 
-    auto memory_edges = urd::Store<urd::sequence<PolicyEdge>> {};
+    auto memory_edges = urd::Sequence<PolicyEdge> {};
     memory_edges.reserve(remaining_rule_positions.size());
     for (const auto rule_position : remaining_rule_positions)
     {
@@ -32,12 +32,12 @@ bool ResidualMemorySccs::refine(std::span<const std::size_t> remaining_rule_posi
     }
 
     const auto components = find_strong_components(memory_edges, policy_->num_memory_states);
-    auto memories_by_component = urd::Store<urd::sequence<urd::Store<urd::sequence<std::size_t>>>>(components.count);
+    auto memories_by_component = urd::Sequence<urd::Sequence<std::size_t>>(components.count);
     for (std::size_t memory = 0; memory < policy_->num_memory_states; ++memory)
         memories_by_component[components.component_of[memory]].push_back(memory);
 
     const auto previous_node_count = forest_.nodes().size();
-    auto children_by_parent = urd::Store<urd::sequence<urd::Store<urd::sequence<urd::Store<urd::sequence<std::size_t>>>>>>(previous_node_count);
+    auto children_by_parent = urd::Sequence<urd::Sequence<urd::Sequence<std::size_t>>>(previous_node_count);
     for (auto& memories : memories_by_component)
     {
         const auto parent = forest_.leaf_of_memory(memories.front());

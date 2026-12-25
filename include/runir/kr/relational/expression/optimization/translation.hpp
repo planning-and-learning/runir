@@ -38,7 +38,7 @@ public:
     YggQuery project(YggQuery query, std::span<const Label> labels);
 
     /// The leaf of each input slot, by slot.
-    [[nodiscard]] const urd::Store<urd::sequence<QueryView<>>>& leaves() const noexcept { return m_leaves; }
+    [[nodiscard]] const urd::Sequence<QueryView<>>& leaves() const noexcept { return m_leaves; }
 
 private:
     template<typename Tag>
@@ -68,8 +68,8 @@ private:
 
     runir::kr::relational::Repository m_repository;
     runir::kr::relational::Builder m_builder;
-    urd::Store<urd::map<QueryView<>, YggQuery>> m_translated;
-    urd::Store<urd::sequence<QueryView<>>> m_leaves;
+    urd::Map<QueryView<>, YggQuery> m_translated;
+    urd::Sequence<QueryView<>> m_leaves;
 };
 
 }  // namespace runir::kr::relational::expression::detail

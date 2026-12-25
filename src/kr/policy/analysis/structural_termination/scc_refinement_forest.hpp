@@ -44,8 +44,8 @@ public:
         std::uint64_t booleans = 0;
         std::uint64_t numericals = 0;
         /// Per feature, the positions of the rules that established its mark, in ascending order.
-        urd::Store<urd::sequence<urd::Store<urd::set<std::size_t>, urd::dense>>> boolean_witnessing_rule_positions;
-        urd::Store<urd::sequence<urd::Store<urd::set<std::size_t>, urd::dense>>> numerical_witnessing_rule_positions;
+        urd::Sequence<urd::Set<std::size_t, urd::dense>> boolean_witnessing_rule_positions;
+        urd::Sequence<urd::Set<std::size_t, urd::dense>> numerical_witnessing_rule_positions;
 
         Marks(std::size_t num_booleans, std::size_t num_numericals) :
             boolean_witnessing_rule_positions(num_booleans),
@@ -82,16 +82,16 @@ public:
     struct Node
     {
         std::optional<NodeIndex> parent;
-        urd::Store<urd::sequence<NodeIndex>> children;
+        urd::Sequence<NodeIndex> children;
 
         // Stable global positions of memory states contained in this SCC.
-        urd::Store<urd::sequence<std::size_t>> memory_positions;
+        urd::Sequence<std::size_t> memory_positions;
 
         // Only marks established while this node was a leaf. Inherited marks
         // remain represented by ancestors rather than being copied.
         Marks local_marks;
 
-        Node(std::optional<NodeIndex> parent_, urd::Store<urd::sequence<std::size_t>> memory_positions_, std::size_t num_booleans, std::size_t num_numericals) :
+        Node(std::optional<NodeIndex> parent_, urd::Sequence<std::size_t> memory_positions_, std::size_t num_booleans, std::size_t num_numericals) :
             parent(parent_),
             memory_positions(std::move(memory_positions_)),
             local_marks(num_booleans, num_numericals)
@@ -107,7 +107,7 @@ public:
         num_numericals_(num_numericals),
         leaf_of_memory_(component_of.size())
     {
-        auto memories_by_component = urd::Store<urd::sequence<urd::Store<urd::sequence<std::size_t>>>>(num_components);
+        auto memories_by_component = urd::Sequence<urd::Sequence<std::size_t>>(num_components);
         for (std::size_t memory_position = 0; memory_position < component_of.size(); ++memory_position)
         {
             if (component_of[memory_position] >= num_components)
@@ -127,9 +127,9 @@ public:
         }
     }
 
-    [[nodiscard]] const urd::Store<urd::sequence<NodeIndex>>& roots() const noexcept { return roots_; }
+    [[nodiscard]] const urd::Sequence<NodeIndex>& roots() const noexcept { return roots_; }
 
-    [[nodiscard]] const urd::Store<urd::sequence<Node>>& nodes() const noexcept { return nodes_; }
+    [[nodiscard]] const urd::Sequence<Node>& nodes() const noexcept { return nodes_; }
 
     [[nodiscard]] NodeIndex leaf_of_memory(std::size_t memory_position) const { return leaf_of_memory_.at(memory_position); }
 
@@ -164,14 +164,14 @@ public:
     // removal. `child_memory_positions` must be a disjoint partition of the
     // parent's memory states. A one-part "split" is deliberately rejected:
     // callers should leave the existing leaf unchanged in that case.
-    urd::Store<urd::sequence<NodeIndex>> split(NodeIndex leaf, std::span<const urd::Store<urd::sequence<std::size_t>>> child_memory_positions)
+    urd::Sequence<NodeIndex> split(NodeIndex leaf, std::span<const urd::Sequence<std::size_t>> child_memory_positions)
     {
         require_leaf(leaf);
         if (child_memory_positions.size() < 2)
             throw std::invalid_argument("an SCC refinement requires at least two children");
         validate_partition(nodes_[leaf].memory_positions, child_memory_positions);
 
-        auto children = urd::Store<urd::sequence<NodeIndex>> {};
+        auto children = urd::Sequence<NodeIndex> {};
         children.reserve(child_memory_positions.size());
         for (const auto& memory_positions : child_memory_positions)
         {
@@ -192,7 +192,7 @@ private:
         return result;
     }
 
-    NodeIndex append_node(std::optional<NodeIndex> parent, urd::Store<urd::sequence<std::size_t>> memory_positions)
+    NodeIndex append_node(std::optional<NodeIndex> parent, urd::Sequence<std::size_t> memory_positions)
     {
         const auto result = nodes_.size();
         nodes_.emplace_back(parent, std::move(memory_positions), num_booleans_, num_numericals_);
@@ -205,9 +205,9 @@ private:
             leaf_of_memory_.at(memory_position) = leaf;
     }
 
-    static void validate_partition(std::span<const std::size_t> parent, std::span<const urd::Store<urd::sequence<std::size_t>>> children)
+    static void validate_partition(std::span<const std::size_t> parent, std::span<const urd::Sequence<std::size_t>> children)
     {
-        using Positions = urd::Store<urd::set<std::size_t>, urd::dense>;
+        using Positions = urd::Set<std::size_t, urd::dense>;
         const auto expected = Positions(parent.begin(), parent.end());
         auto actual = Positions();
         for (const auto& child : children)
@@ -224,9 +224,9 @@ private:
 
     std::size_t num_booleans_;
     std::size_t num_numericals_;
-    urd::Store<urd::sequence<NodeIndex>> roots_;
-    urd::Store<urd::sequence<Node>> nodes_;
-    urd::Store<urd::sequence<NodeIndex>> leaf_of_memory_;
+    urd::Sequence<NodeIndex> roots_;
+    urd::Sequence<Node> nodes_;
+    urd::Sequence<NodeIndex> leaf_of_memory_;
 };
 
 // Policy-facing facade for memory-aware incomplete elimination. Its API uses

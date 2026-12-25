@@ -63,7 +63,7 @@ struct RuleProfile
     }
 
     template<typename ObservationTag>
-    auto& conditions() noexcept
+    auto& conditions(ObservationTag /*kind*/) noexcept
     {
         if constexpr (std::same_as<ObservationTag, Positive>)
             return boolean_positive_conditions;
@@ -78,7 +78,7 @@ struct RuleProfile
     }
 
     template<typename FeatureTag, typename ObservationTag>
-    auto& effects() noexcept
+    auto& effects(FeatureTag /*kind*/, ObservationTag /*observation*/) noexcept
     {
         if constexpr (std::same_as<FeatureTag, runir::kr::features::BooleanTag> && std::same_as<ObservationTag, Positive>)
             return boolean_positive_effects;
@@ -106,7 +106,7 @@ struct QualitativePolicy
     std::size_t num_memory_states;
     std::size_t num_booleans;
     std::size_t num_numericals;
-    urd::Store<urd::sequence<RuleProfile>> rule_profiles;
+    urd::Sequence<RuleProfile> rule_profiles;
 
     QualitativePolicy(std::size_t num_memory_states_, std::size_t num_booleans_, std::size_t num_numericals_) :
         num_memory_states(num_memory_states_),
@@ -150,37 +150,37 @@ struct IncompletePolicyResult
         FeatureKind feature_kind = FeatureKind::BOOLEAN;
         std::size_t feature_position = 0;
         /// Original policy-rule positions that established this mark.
-        urd::Store<urd::sequence<std::size_t>> witnessing_rule_positions;
+        urd::Sequence<std::size_t> witnessing_rule_positions;
     };
 
     struct ResidualMemoryScope
     {
         /// Original memory positions in this final residual SCC.
-        urd::Store<urd::sequence<std::size_t>> memory_positions;
+        urd::Sequence<std::size_t> memory_positions;
         /// Effective marks, including marks inherited through SCC refinement.
-        urd::Store<urd::sequence<MarkedFeature>> marked_features;
+        urd::Sequence<MarkedFeature> marked_features;
     };
 
     struct BlockingReason
     {
         FeatureKind feature_kind = FeatureKind::BOOLEAN;
         std::size_t feature_position = 0;
-        urd::Store<urd::sequence<std::size_t>> opposing_rule_positions;
+        urd::Sequence<std::size_t> opposing_rule_positions;
     };
 
     struct SurvivingRule
     {
         std::size_t rule_position = 0;
-        urd::Store<urd::sequence<BlockingReason>> blocking_reasons;
+        urd::Sequence<BlockingReason> blocking_reasons;
     };
 
-    urd::Store<urd::sequence<ResidualMemoryScope>> residual_scopes;
-    urd::Store<urd::sequence<SurvivingRule>> surviving_rules;
+    urd::Sequence<ResidualMemoryScope> residual_scopes;
+    urd::Sequence<SurvivingRule> surviving_rules;
 
     [[nodiscard]] bool is_terminating() const noexcept { return surviving_rules.empty(); }
 
     /// Original rule positions not ruled out by incomplete elimination.
-    [[nodiscard]] urd::Store<urd::sequence<std::size_t>> cyclic_rule_positions() const;
+    [[nodiscard]] urd::Sequence<std::size_t> cyclic_rule_positions() const;
 };
 
 /// NON_TERMINATING: a module's qualitative policy has a cycle no feature bounds. UNKNOWN: the modules terminate, but the
@@ -211,14 +211,14 @@ struct CounterexampleEdge
 struct CounterexampleComponent
 {
     /// Original positions participating in this final cyclic SCC.
-    urd::Store<urd::sequence<std::size_t>> memory_positions;
-    urd::Store<urd::sequence<std::size_t>> boolean_positions;
-    urd::Store<urd::sequence<std::size_t>> numerical_positions;
-    urd::Store<urd::sequence<CounterexampleVertex>> vertices;
-    urd::Store<urd::sequence<CounterexampleEdge>> edges;
+    urd::Sequence<std::size_t> memory_positions;
+    urd::Sequence<std::size_t> boolean_positions;
+    urd::Sequence<std::size_t> numerical_positions;
+    urd::Sequence<CounterexampleVertex> vertices;
+    urd::Sequence<CounterexampleEdge> edges;
 
     /// One closed path of positions into edges, preserving the rule labels.
-    [[nodiscard]] urd::Store<urd::sequence<std::size_t>> cycle() const;
+    [[nodiscard]] urd::Sequence<std::size_t> cycle() const;
 };
 
 struct StructuralTerminationResult
@@ -227,13 +227,13 @@ struct StructuralTerminationResult
     /// Present only on failure when incomplete preprocessing was enabled.
     std::optional<IncompletePolicyResult> incomplete_frontier;
     /// One normalized component per final cyclic SCC; empty iff terminating.
-    urd::Store<urd::sequence<CounterexampleComponent>> counterexample_components;
+    urd::Sequence<CounterexampleComponent> counterexample_components;
 
     [[nodiscard]] bool is_terminating() const noexcept { return status == StructuralTerminationStatus::TERMINATING; }
 
     /// Sorted unique original rule positions on any final residual cycle.
     /// Hybrid results use the final SIEVE frontier, not the incomplete prefix.
-    [[nodiscard]] urd::Store<urd::sequence<std::size_t>> cyclic_rule_positions() const;
+    [[nodiscard]] urd::Sequence<std::size_t> cyclic_rule_positions() const;
 };
 
 /// Sound incomplete elimination; surviving rules are potentially cyclic.
@@ -252,8 +252,8 @@ StructuralTerminationResult structural_termination(const QualitativePolicy& poli
 /// The features of one final cyclic SCC of a module's policy graph.
 struct SccStructuralTerminationResult
 {
-    urd::Store<urd::sequence<BooleanFeatureView>> booleans;
-    urd::Store<urd::sequence<NumericalFeatureView>> numericals;
+    urd::Sequence<BooleanFeatureView> booleans;
+    urd::Sequence<NumericalFeatureView> numericals;
 };
 
 }  // namespace runir::kr::policy

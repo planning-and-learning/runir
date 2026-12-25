@@ -143,10 +143,10 @@ struct NamedValue : boost::spirit::x3::position_tagged
 
 struct LoadRule : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<Condition>> conditions;
+    urd::Sequence<Condition> conditions;
     Identifier feature;
     Identifier slot;
-    urd::Store<urd::sequence<Effect>> effects;
+    urd::Sequence<Effect> effects;
 };
 
 struct OrderTerm : boost::spirit::x3::position_tagged
@@ -158,51 +158,51 @@ struct OrderTerm : boost::spirit::x3::position_tagged
 
 struct ChooseRule : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<Condition>> conditions;
+    urd::Sequence<Condition> conditions;
     Identifier feature;
     Identifier slot;
-    urd::Store<urd::sequence<Effect>> effects;
-    urd::Store<urd::sequence<OrderTerm>> order;
+    urd::Sequence<Effect> effects;
+    urd::Sequence<OrderTerm> order;
 };
 
 struct PolicyRule : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<Condition>> conditions;
-    urd::Store<urd::sequence<Effect>> effects;
+    urd::Sequence<Condition> conditions;
+    urd::Sequence<Effect> effects;
 };
 
 struct ControlRule : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<Condition>> conditions;
+    urd::Sequence<Condition> conditions;
 };
 
 struct DoRule : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<Condition>> conditions;
+    urd::Sequence<Condition> conditions;
     Identifier action;
-    urd::Store<urd::sequence<SymbolExpression>> arguments;
-    urd::Store<urd::sequence<Effect>> effects;
+    urd::Sequence<SymbolExpression> arguments;
+    urd::Sequence<Effect> effects;
 };
 
 struct ActionRule : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<Condition>> conditions;
+    urd::Sequence<Condition> conditions;
     Identifier action;
     Identifier feature;
-    urd::Store<urd::sequence<Effect>> effects;
+    urd::Sequence<Effect> effects;
 };
 
 struct CallRule : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<Condition>> conditions;
+    urd::Sequence<Condition> conditions;
     Identifier callee;
-    urd::Store<urd::sequence<SymbolExpression>> arguments;
-    urd::Store<urd::sequence<Effect>> effects;
+    urd::Sequence<SymbolExpression> arguments;
+    urd::Sequence<Effect> effects;
 };
 
 struct BacktrackRule : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<Condition>> conditions;
+    urd::Sequence<Condition> conditions;
 };
 
 /// (:argument name): one of a concept rule's action arguments.
@@ -236,11 +236,11 @@ struct XEffect : boost::spirit::x3::position_tagged
 struct Crule : boost::spirit::x3::position_tagged
 {
     Identifier action;
-    urd::Store<urd::sequence<Identifier>> arguments;
-    urd::Store<urd::sequence<Condition>> conditions;
-    urd::Store<urd::sequence<XCondition>> xconditions;
-    urd::Store<urd::sequence<XEffect>> xeffects;
-    urd::Store<urd::sequence<Effect>> effects;
+    urd::Sequence<Identifier> arguments;
+    urd::Sequence<Condition> conditions;
+    urd::Sequence<XCondition> xconditions;
+    urd::Sequence<XEffect> xeffects;
+    urd::Sequence<Effect> effects;
 };
 
 /// (:prec before after): a change of after's concept clears before's history.
@@ -257,21 +257,21 @@ struct RuleEntry : boost::spirit::x3::position_tagged
     Identifier symbol;
     Identifier source;
     boost::optional<Identifier> target;
-    urd::Store<urd::sequence<Rule>> rules;
+    urd::Sequence<Rule> rules;
 };
 
 /// (relation term...): a rule head or a body atom. Terms are ?variables or object names.
 struct DatalogAtom : boost::spirit::x3::position_tagged
 {
     Identifier relation;
-    urd::Store<urd::sequence<Identifier>> terms;
+    urd::Sequence<Identifier> terms;
 };
 
 /// (goal p t...) or, for the goal's negative literals, (goal (not (p t...))).
 struct DatalogGoalAtom : boost::spirit::x3::position_tagged
 {
     Identifier predicate;
-    urd::Store<urd::sequence<Identifier>> terms;
+    urd::Sequence<Identifier> terms;
     bool negative = false;
 };
 
@@ -341,7 +341,7 @@ struct DatalogAggregate : boost::spirit::x3::position_tagged
     DatalogAggregateFunction function = DatalogAggregateFunction::COUNT;
     Identifier result;
     boost::optional<Identifier> value;
-    urd::Store<urd::sequence<DatalogCondition>> body;
+    urd::Sequence<DatalogCondition> body;
 };
 
 using DatalogLiteral = PositionedVariant<DatalogAggregate, DatalogCondition>;
@@ -352,36 +352,36 @@ using DatalogLiteral = PositionedVariant<DatalogAggregate, DatalogCondition>;
 struct DatalogHead : boost::spirit::x3::position_tagged
 {
     Identifier relation;
-    urd::Store<urd::sequence<Identifier>> terms;
+    urd::Sequence<Identifier> terms;
     boost::optional<Identifier> min;
 };
 
 struct DatalogRule : boost::spirit::x3::position_tagged
 {
     DatalogHead head;
-    urd::Store<urd::sequence<DatalogLiteral>> body;
+    urd::Sequence<DatalogLiteral> body;
 };
 
 struct Module : boost::spirit::x3::position_tagged
 {
     using storage = urd::interned;
     Identifier name;
-    urd::Store<urd::sequence<ArgumentVariant>> arguments;
-    urd::Store<urd::sequence<Register>> registers;
+    urd::Sequence<ArgumentVariant> arguments;
+    urd::Sequence<Register> registers;
     Identifier entry;
-    urd::Store<urd::sequence<NamedValue>> memory_states;
-    boost::optional<urd::Store<urd::sequence<DatalogRule>>> datalog;
-    urd::Store<urd::sequence<FeatureVariant>> features;
-    urd::Store<urd::sequence<RuleEntry>> rule_entries;
+    urd::Sequence<NamedValue> memory_states;
+    boost::optional<urd::Sequence<DatalogRule>> datalog;
+    urd::Sequence<FeatureVariant> features;
+    urd::Sequence<RuleEntry> rule_entries;
     /// Its :reset-spo section: present makes the module indexical.
-    boost::optional<urd::Store<urd::sequence<ResetPair>>> reset_pairs;
+    boost::optional<urd::Sequence<ResetPair>> reset_pairs;
 };
 
 struct Program : boost::spirit::x3::position_tagged
 {
     using storage = urd::interned;
     Identifier entry;
-    urd::Store<urd::sequence<Module>> modules;
+    urd::Sequence<Module> modules;
 };
 
 }  // namespace runir::kr::policy::ast

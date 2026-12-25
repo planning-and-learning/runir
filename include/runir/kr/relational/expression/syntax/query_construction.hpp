@@ -29,9 +29,9 @@ namespace runir::kr::relational::expression::detail
 
 /// The column labels of query columns, given as their indices or their views.
 template<std::ranges::sized_range R>
-urd::Store<urd::sequence<urd::index<ygg::Column>>> query_labels(const R& columns)
+urd::Sequence<urd::index<ygg::Column>> query_labels(const R& columns)
 {
-    urd::Store<urd::sequence<urd::index<ygg::Column>>> labels;
+    urd::Sequence<urd::index<ygg::Column>> labels;
     labels.reserve(std::ranges::size(columns));
     for (const auto& column : columns)
         labels.emplace_back(urd::detail::as_member<urd::index<QueryColumn>>(column).value);
@@ -39,9 +39,9 @@ urd::Store<urd::sequence<urd::index<ygg::Column>>> query_labels(const R& columns
 }
 
 /// Object columns labeled by the query columns, validated.
-inline urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> query_columns(const urd::Store<urd::sequence<urd::index<QueryColumn>>, urd::flat>& columns)
+inline urd::Sequence<ygg::ColumnLayout, urd::flat> query_columns(const urd::Sequence<urd::index<QueryColumn>, urd::flat>& columns)
 {
-    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> result;
+    urd::Sequence<ygg::ColumnLayout, urd::flat> result;
     for (const auto column : columns)
         result.push_back(ygg::ColumnLayout { urd::index<ygg::Column>(column.value), ygg::type_id<urd::index<tyr::formalism::Object>> });
     ygg::validate_columns({ result.data(), result.size() });
@@ -56,11 +56,11 @@ inline void require_query_arity(size_t actual, size_t expected)
 
 /// Rejects an order that does not list every input column exactly once, naming the offending column.
 void require_generic_join_order(std::string_view name,
-                                const urd::Store<urd::sequence<urd::index<QueryColumn>>, urd::flat>& order,
-                                const urd::Store<urd::sequence<urd::index<QueryColumn>>>& input_columns,
+                                const urd::Sequence<urd::index<QueryColumn>, urd::flat>& order,
+                                const urd::Sequence<urd::index<QueryColumn>>& input_columns,
                                 const Repository& repository);
 
-const urd::Store<urd::sequence<urd::index<QueryColumn>>, urd::flat>& get_query_columns(urd::index<Query<>> index, const Repository& repository);
+const urd::Sequence<urd::index<QueryColumn>, urd::flat>& get_query_columns(urd::index<Query<>> index, const Repository& repository);
 
 // infer_is_static: one overload per query shape (as data<>). Static means constant for a fixed task, including its goal
 // and object universe; an operand's staticness is stored on it (interned before its parent), an input is static as its
@@ -136,8 +136,8 @@ void prepare_for_insert(const Repository& repository, urd::data<Query<Tag>>& dat
     {
         if (data.args.size() < 2)
             throw std::invalid_argument("q_generic_join: requires at least two input queries.");
-        urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::ColumnLayout>>>> inputs;
-        urd::Store<urd::sequence<urd::index<QueryColumn>>> input_columns;
+        urd::Sequence<urd::Sequence<ygg::ColumnLayout>> inputs;
+        urd::Sequence<urd::index<QueryColumn>> input_columns;
         for (const auto arg : data.args)
         {
             const auto schema = schema_of(urd::resolve(arg, repository));

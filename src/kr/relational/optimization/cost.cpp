@@ -25,7 +25,7 @@ const CostBasedPlanner::Refined& CostBasedPlanner::refine(size_t node)
         const bool growing = rows(subset) - largest_input > ygg::FloatTolerance<ygg::float_t>::tolerance(rows(subset), largest_input);
         if (growing || left.multiway || right.multiway)
         {
-            urd::Store<urd::sequence<size_t>> inputs;
+            urd::Sequence<size_t> inputs;
             for (const auto& [child, refined] : { std::pair(left_child, &left), std::pair(right_child, &right) })
                 if (refined->multiway)
                     inputs.insert(inputs.end(), refined->inputs.begin(), refined->inputs.end());
@@ -52,7 +52,7 @@ QueryView<> CostBasedPlanner::build(size_t node)
     const auto& refined = refine(node);
     if (!refined.multiway || refined.inputs.size() == 2)
         return m_build->restrict(m_build->join(build(left), build(right)), keep);
-    urd::Store<urd::sequence<QueryView<>>> inputs;
+    urd::Sequence<QueryView<>> inputs;
     inputs.reserve(refined.inputs.size());
     for (const auto input : refined.inputs)
         inputs.push_back(build(input));
@@ -65,7 +65,7 @@ namespace runir::kr::relational::detail
 QueryView<> CostBasedPlanner::plan() &&
 {
     const auto count = m_block->atoms.size();
-    urd::Store<urd::sequence<std::uint64_t>> graph(count);
+    urd::Sequence<std::uint64_t> graph(count);
     for (size_t left = 0; left < count; ++left)
         for (size_t right = left + 1; right < count; ++right)
             if (std::ranges::find_first_of(m_variables[left], m_variables[right]) != m_variables[left].end())
@@ -82,7 +82,7 @@ QueryView<> CostBasedPlanner::plan() &&
                                       m_best.insert_or_assign(subset, Split { cost, left });
                                   return true;
                               });
-    urd::Store<urd::sequence<std::uint64_t>> components;
+    urd::Sequence<std::uint64_t> components;
     for (auto unseen = urd::bits::lo_set<std::uint64_t>[count]; unseen;)
     {
         auto component = unseen & -unseen;

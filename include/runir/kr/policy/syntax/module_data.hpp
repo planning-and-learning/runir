@@ -26,38 +26,38 @@ struct data<runir::kr::policy::Module>
 {
     urd::key<runir::kr::policy::Module> index;
     urd::index<runir::kr::policy::ModuleSymbol> symbol;
-    urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>>>, urd::flat> relation_arguments;
-    urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::features::BooleanTag>>>, urd::flat> boolean_arguments;
-    urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::features::NumericalTag>>>, urd::flat> numerical_arguments;
-    urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Register>>, urd::flat> registers;
-    urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>>, urd::flat> relation_features;
-    urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>>, urd::flat> boolean_features;
-    urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>>, urd::flat> numerical_features;
+    urd::Sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>>, urd::flat> relation_arguments;
+    urd::Sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::features::BooleanTag>>, urd::flat> boolean_arguments;
+    urd::Sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::features::NumericalTag>>, urd::flat> numerical_arguments;
+    urd::Sequence<urd::index<runir::kr::indexicals::Register>, urd::flat> registers;
+    urd::Sequence<urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>, urd::flat> relation_features;
+    urd::Sequence<urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>, urd::flat> boolean_features;
+    urd::Sequence<urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>, urd::flat> numerical_features;
     urd::index<runir::kr::policy::MemoryState> entry_memory_state;
-    urd::Store<urd::sequence<urd::index<runir::kr::policy::MemoryState>>, urd::flat> memory_states;
-    urd::Store<urd::sequence<urd::Store<urd::sequence<urd::index<runir::kr::policy::RuleVariant>>, urd::flat>>, urd::flat> memory_transitions;
+    urd::Sequence<urd::index<runir::kr::policy::MemoryState>, urd::flat> memory_states;
+    urd::Sequence<urd::Sequence<urd::index<runir::kr::policy::RuleVariant>, urd::flat>, urd::flat> memory_transitions;
     /// The rules of its :datalog section as written (empty without one): printed back, so that the module parses again.
     urd::flat_string datalog;
     /// Whether it has a :reset-spo section: then its relation features of arity 1 have histories (docs/concept-policies.rst).
     bool indexical = false;
     /// Its :reset-spo section's pairs (none without one).
-    urd::Store<urd::sequence<urd::data<runir::kr::policy::ResetPair>>, urd::flat> reset_pairs;
+    urd::Sequence<urd::data<runir::kr::policy::ResetPair>, urd::flat> reset_pairs;
     data() = default;
 
     data(urd::index<runir::kr::policy::ModuleSymbol> symbol_,
-         urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>>>, urd::flat> relation_arguments_,
-         urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::features::BooleanTag>>>, urd::flat> boolean_arguments_,
-         urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::features::NumericalTag>>>, urd::flat> numerical_arguments_,
-         urd::Store<urd::sequence<urd::index<runir::kr::indexicals::Register>>, urd::flat> registers_,
-         urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>>, urd::flat> relation_features_,
-         urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>>, urd::flat> boolean_features_,
-         urd::Store<urd::sequence<urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>>, urd::flat> numerical_features_,
+         urd::Sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>>, urd::flat> relation_arguments_,
+         urd::Sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::features::BooleanTag>>, urd::flat> boolean_arguments_,
+         urd::Sequence<urd::index<runir::kr::indexicals::Argument<runir::kr::features::NumericalTag>>, urd::flat> numerical_arguments_,
+         urd::Sequence<urd::index<runir::kr::indexicals::Register>, urd::flat> registers_,
+         urd::Sequence<urd::index<runir::kr::features::Feature<runir::kr::features::RelationTag>>, urd::flat> relation_features_,
+         urd::Sequence<urd::index<runir::kr::features::Feature<runir::kr::features::BooleanTag>>, urd::flat> boolean_features_,
+         urd::Sequence<urd::index<runir::kr::features::Feature<runir::kr::features::NumericalTag>>, urd::flat> numerical_features_,
          urd::index<runir::kr::policy::MemoryState> entry_memory_state_,
-         urd::Store<urd::sequence<urd::index<runir::kr::policy::MemoryState>>, urd::flat> memory_states_,
-         urd::Store<urd::sequence<urd::Store<urd::sequence<urd::index<runir::kr::policy::RuleVariant>>, urd::flat>>, urd::flat> memory_transitions_,
+         urd::Sequence<urd::index<runir::kr::policy::MemoryState>, urd::flat> memory_states_,
+         urd::Sequence<urd::Sequence<urd::index<runir::kr::policy::RuleVariant>, urd::flat>, urd::flat> memory_transitions_,
          urd::flat_string datalog_,
          bool indexical_,
-         urd::Store<urd::sequence<urd::data<runir::kr::policy::ResetPair>>, urd::flat> reset_pairs_) :
+         urd::Sequence<urd::data<runir::kr::policy::ResetPair>, urd::flat> reset_pairs_) :
         index(),
         symbol(symbol_),
         relation_arguments(std::move(relation_arguments_)),

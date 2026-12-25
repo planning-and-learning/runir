@@ -122,16 +122,16 @@ CounterexampleVertex materialize_vertex(std::size_t vertex, const detail::Projec
     };
 }
 
-urd::Store<urd::sequence<CounterexampleComponent>> materialize_counterexamples(const detail::PolicySieveResult& sieve_result)
+urd::Sequence<CounterexampleComponent> materialize_counterexamples(const detail::PolicySieveResult& sieve_result)
 {
-    auto result = urd::Store<urd::sequence<CounterexampleComponent>> {};
+    auto result = urd::Sequence<CounterexampleComponent> {};
     for (const auto& component : sieve_result.components)
     {
         const auto& projected = component.projected;
         const auto first_result = result.size();
-        auto cyclic_scc = urd::Store<urd::set<std::size_t>, urd::dense> {};
-        auto result_of_scc = urd::Store<urd::map<std::size_t, std::size_t>, urd::dense> {};
-        auto vertex_remap = urd::Store<urd::map<std::size_t, std::size_t>, urd::dense> {};
+        auto cyclic_scc = urd::Set<std::size_t, urd::dense> {};
+        auto result_of_scc = urd::Map<std::size_t, std::size_t, urd::dense> {};
+        auto vertex_remap = urd::Map<std::size_t, std::size_t, urd::dense> {};
         vertex_remap.reserve(component.sieve.component_of.size());
 
         for (const auto& edge : component.edges)
@@ -182,32 +182,31 @@ urd::Store<urd::sequence<CounterexampleComponent>> materialize_counterexamples(c
 
 }  // namespace
 
-urd::Store<urd::sequence<std::size_t>> IncompletePolicyResult::cyclic_rule_positions() const
+urd::Sequence<std::size_t> IncompletePolicyResult::cyclic_rule_positions() const
 {
-    auto result = urd::Store<urd::sequence<std::size_t>> {};
+    auto result = urd::Sequence<std::size_t> {};
     result.reserve(surviving_rules.size());
     for (const auto& rule : surviving_rules)
         result.push_back(rule.rule_position);
     return result;
 }
 
-urd::Store<urd::sequence<std::size_t>> StructuralTerminationResult::cyclic_rule_positions() const
+urd::Sequence<std::size_t> StructuralTerminationResult::cyclic_rule_positions() const
 {
-    auto result = urd::Store<urd::set<std::size_t>, urd::sorted, urd::stable_refs> {};
+    auto result = urd::Set<std::size_t, urd::sorted, urd::stable_refs> {};
     for (const auto& component : counterexample_components)
         for (const auto& edge : component.edges)
             result.insert(edge.rule_position);
     return { result.begin(), result.end() };
 }
 
-urd::Store<urd::sequence<std::size_t>> CounterexampleComponent::cycle() const
+urd::Sequence<std::size_t> CounterexampleComponent::cycle() const
 {
     // A growing graph numbers its edges as added: an edge's number is its position in `edges`.
-    auto graph =
-        urd::Store<urd::graph<VertexIndex>, urd::monotone, urd::positional>(urd::graph_data<std::pair<VertexIndex, VertexIndex>> { vertices.size(), {}, {} });
+    auto graph = urd::Graph<VertexIndex, urd::monotone, urd::positional>(urd::graph_data<std::pair<VertexIndex, VertexIndex>> { vertices.size(), {}, {} });
     for (const auto& edge : edges)
         graph.add_edge(static_cast<VertexIndex>(edge.source_vertex_position), static_cast<VertexIndex>(edge.target_vertex_position));
-    auto result = urd::Store<urd::sequence<std::size_t>> {};
+    auto result = urd::Sequence<std::size_t> {};
     for (const auto& edge : vefr::find_cycle(graph))
         result.push_back(edge.id);
     return result;

@@ -59,10 +59,10 @@ static_assert(urd::incidence_graph<ModulePolicyGraph> && urd::edge_list_graph<Mo
 struct ModuleSieveStructuralTerminationResult
 {
     std::shared_ptr<ModulePolicyGraph> counterexample;  ///< nullptr iff terminating.
-    urd::Store<urd::sequence<SccStructuralTerminationResult>> scc_results;
+    urd::Sequence<SccStructuralTerminationResult> scc_results;
 
     /// Distinct rules labeling all retained policy-graph edges; empty if terminating.
-    urd::Store<urd::sequence<RuleVariantView>> surviving_rules;
+    urd::Sequence<RuleVariantView> surviving_rules;
 
     [[nodiscard]] bool is_terminating() const noexcept { return !counterexample; }
 };
@@ -79,10 +79,10 @@ struct ModuleStructuralTerminationResult
 struct ProgramStructuralTerminationResult
 {
     StructuralTerminationStatus status = StructuralTerminationStatus::TERMINATING;
-    urd::Store<urd::sequence<ModuleStructuralTerminationResult>> module_results;
+    urd::Sequence<ModuleStructuralTerminationResult> module_results;
     /// The call rules that may not return: those with an unknown callee, and the recursive ones the incomplete
     /// elimination does not remove from the recursion's qualitative policy (see the proof-search docs, call rules).
-    urd::Store<urd::sequence<RuleVariantView>> recursive_call_rules;
+    urd::Sequence<RuleVariantView> recursive_call_rules;
 
     [[nodiscard]] bool is_terminating() const noexcept { return status == StructuralTerminationStatus::TERMINATING; }
 };

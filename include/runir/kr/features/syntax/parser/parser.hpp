@@ -131,12 +131,10 @@ using ygg::diagnostics::keyword;
 /// Compositions of the rules above that the languages' constructors share.
 inline constexpr auto unsigned_integer = boost::spirit::x3::rule<class UnsignedIntegerClass, unsigned int> { "unsigned integer" } = boost::spirit::x3::uint_;
 
-inline constexpr auto object_names = boost::spirit::x3::rule<class ObjectNamesClass, urd::Store<urd::sequence<ast::Identifier>>> { "object names" } =
-    +object_name_string;
+inline constexpr auto object_names = boost::spirit::x3::rule<class ObjectNamesClass, urd::Sequence<ast::Identifier>> { "object names" } = +object_name_string;
 
-inline constexpr auto columns = boost::spirit::x3::rule<class ColumnsClass, urd::Store<urd::sequence<ast::Identifier>>> { "query columns" } = lit("(")
-                                                                                                                                              > *identifier
-                                                                                                                                              > lit(")");
+inline constexpr auto columns = boost::spirit::x3::rule<class ColumnsClass, urd::Sequence<ast::Identifier>> { "query columns" } = lit("(") > *identifier
+                                                                                                                                  > lit(")");
 
 inline constexpr auto truth_value = boost::spirit::x3::rule<class TruthValueClass, bool> { "true or false" } =
     lexeme[(keyword("true") >> boost::spirit::x3::attr(true)) | (keyword("false") >> boost::spirit::x3::attr(false))];

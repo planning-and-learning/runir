@@ -31,10 +31,10 @@ class UnitSearch;
 /// The relations of a stratum, the rules that derive them, and the tables they read.
 struct StratumInfo
 {
-    urd::Store<urd::sequence<size_t>> tables;
-    urd::Store<urd::sequence<size_t>> rules;
+    urd::Sequence<size_t> tables;
+    urd::Sequence<size_t> rules;
     /// The tables its rules read (for an aggregate, its body's table).
-    urd::Store<urd::sequence<size_t>> reads;
+    urd::Sequence<size_t> reads;
 
     [[nodiscard]] bool contains(size_t table) const { return std::ranges::find(tables, table) != tables.end(); }
 
@@ -70,12 +70,12 @@ public:
 
 protected:
     /// Every literal of the rule reads `all`; the caller may change single literals before the run.
-    urd::Store<urd::sequence<Version>>& reads(const CompiledRule& rule, Version all);
+    urd::Sequence<Version>& reads(const CompiledRule& rule, Version all);
 
 private:
     StratumInfo m_info;
     /// What each literal of a rule reads in the next run, rebuilt before each run.
-    urd::Store<urd::sequence<Version>> m_reads;
+    urd::Sequence<Version> m_reads;
 
     /// The memory of what the stratum maintains.
     [[nodiscard]] virtual size_t state_memory_usage() const noexcept = 0;
@@ -105,7 +105,7 @@ private:
         PerRow<int64_t> pending;
     };
 
-    urd::Store<urd::sequence<Counts>> m_counts;
+    urd::Sequence<Counts> m_counts;
 
     void derive(CompiledProgram& program, Executor& executor, bool counting);
     void count(size_t table, std::span<const ygg::uint_t> row, int64_t change);
@@ -131,8 +131,8 @@ private:
 
     /// Per table of the stratum: the rows found by the current semi-naive iteration, and its rows before it is
     /// evaluated anew.
-    urd::Store<urd::sequence<Rows>> m_next;
-    urd::Store<urd::sequence<Rows>> m_snapshot;
+    urd::Sequence<Rows> m_next;
+    urd::Sequence<Rows> m_snapshot;
 
     /// The relations from the rules alone, into empty tables.
     void derive(CompiledProgram& program, Executor& executor);
@@ -173,11 +173,11 @@ public:
     /// evaluated completely.
     WeightedStratum(StratumInfo stratum,
                     const CompiledProgram& program,
-                    urd::Store<urd::sequence<size_t>> goals,
+                    urd::Sequence<size_t> goals,
                     std::unique_ptr<GoalHeuristic> heuristic,
                     std::unique_ptr<GoalFrontier> frontier,
                     std::unique_ptr<UnitSearch> unit,
-                    urd::Store<urd::sequence<size_t>> target_tables);
+                    urd::Sequence<size_t> target_tables);
     WeightedStratum(const WeightedStratum&) = delete;
     WeightedStratum& operator=(const WeightedStratum&) = delete;
     WeightedStratum(WeightedStratum&&) = delete;
@@ -195,7 +195,7 @@ private:
     {
         ygg::uint_t priority = 0;
         size_t position = 0;
-        urd::Store<urd::sequence<ygg::uint_t>> row;
+        urd::Sequence<ygg::uint_t> row;
 
         friend bool operator>(const Candidate& lhs, const Candidate& rhs) noexcept { return lhs.priority > rhs.priority; }
 
@@ -203,34 +203,34 @@ private:
     };
 
     /// Per table of the stratum: the rows of the other columns settled, and the least weight queued per such row.
-    urd::Store<urd::sequence<Rows>> m_settled;
-    urd::Store<urd::sequence<Rows>> m_queued;
-    urd::Store<urd::sequence<PerRow<ygg::uint_t>>> m_best;
-    urd::Store<urd::sequence<Candidate>> m_queue;
-    urd::Store<urd::sequence<Rows>> m_snapshot;
-    urd::Store<urd::sequence<size_t>> m_goals;
+    urd::Sequence<Rows> m_settled;
+    urd::Sequence<Rows> m_queued;
+    urd::Sequence<PerRow<ygg::uint_t>> m_best;
+    urd::Sequence<Candidate> m_queue;
+    urd::Sequence<Rows> m_snapshot;
+    urd::Sequence<size_t> m_goals;
     /// Per goal without key columns, whether it holds.
-    urd::Store<urd::sequence<bool>> m_holds;
+    urd::Sequence<bool> m_holds;
 
     /// Per goal, the table of the stratum it reads, the columns of the read row that are its key, and the keys whose
     /// goal holds.
     struct GoalKeys
     {
         size_t position = 0;
-        urd::Store<urd::sequence<size_t>> columns;
+        urd::Sequence<size_t> columns;
         Rows done;
     };
 
-    urd::Store<urd::sequence<GoalKeys>> m_goal_keys;
-    urd::Store<urd::sequence<ygg::uint_t>> m_key;
+    urd::Sequence<GoalKeys> m_goal_keys;
+    urd::Sequence<ygg::uint_t> m_key;
     std::unique_ptr<GoalHeuristic> m_heuristic;
     std::unique_ptr<GoalFrontier> m_frontier;
     /// With unit costs, the searches of UnitSearch replace the queue (goal_search.hpp).
     std::unique_ptr<UnitSearch> m_unit;
     /// The tables the goals' targets read (GoalSearch::target_tables).
-    urd::Store<urd::sequence<size_t>> m_target_tables;
+    urd::Sequence<size_t> m_target_tables;
     /// The rows a run derived, offered after it.
-    urd::Store<urd::sequence<std::pair<size_t, urd::Store<urd::sequence<ygg::uint_t>>>>> m_derived;
+    urd::Sequence<std::pair<size_t, urd::Sequence<ygg::uint_t>>> m_derived;
 
     /// Records the goals that the settled row (the frontier of its table) makes hold; whether every goal holds.
     bool goals_hold(CompiledProgram& program, Executor& executor, size_t table);
@@ -250,7 +250,7 @@ struct AggregateTable
     size_t table = npos;
     size_t source = npos;
     AggregateFunction function = AggregateFunction::COUNT;
-    urd::Store<urd::sequence<size_t>> group;
+    urd::Sequence<size_t> group;
     size_t value = 0;
 };
 
@@ -271,7 +271,7 @@ private:
     {
         size_t count = 0;
         uint64_t sum = 0;
-        urd::Store<urd::map<ygg::uint_t, size_t>, urd::sorted> values;
+        urd::Map<ygg::uint_t, size_t, urd::sorted> values;
 
         static constexpr auto memory_members() noexcept { return urd::Members<&Group::values> {}; }
     };
@@ -279,8 +279,8 @@ private:
     AggregateTable m_aggregate;
     Rows m_groups;
     PerRow<Group> m_states;
-    urd::Store<urd::sequence<ygg::uint_t>> m_key;
-    urd::Store<urd::sequence<ygg::uint_t>> m_row;
+    urd::Sequence<ygg::uint_t> m_key;
+    urd::Sequence<ygg::uint_t> m_row;
 
     [[nodiscard]] std::optional<ygg::uint_t> value_of(const Group& state) const;
     /// The state of the group of a body row, created if absent.

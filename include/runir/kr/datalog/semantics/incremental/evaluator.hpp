@@ -46,7 +46,7 @@ class Evaluator
 {
     struct Impl;
     std::unique_ptr<Impl> m_impl;
-    urd::Store<urd::sequence<ygg::uint_t>> m_row;  ///< The input row being decoded.
+    urd::Sequence<ygg::uint_t> m_row;  ///< The input row being decoded.
 
 public:
     /// The rows of the inputs, read one by one (what evaluate(), initialize() and update() read from relations): begin()

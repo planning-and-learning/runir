@@ -21,8 +21,8 @@ namespace
 {
 namespace dl = runir::kr::datalog;
 using ygg::uint_t;
-using Tuple = urd::Store<urd::sequence<uint_t>>;
-using Tuples = urd::Store<urd::set<Tuple>, urd::sorted>;
+using Tuple = urd::Sequence<uint_t>;
+using Tuples = urd::Set<Tuple, urd::sorted>;
 using Relation = urd::handle<ygg::FreeScratchRelation>;
 using Change = std::pair<ygg::FreeRelationBuilderView, ygg::FreeRelationBuilderView>;
 using Function = dl::AggregateFunction;
@@ -124,8 +124,8 @@ struct Programs
 class Interpreter
 {
     dl::ProgramView m_program;
-    urd::Store<urd::map<size_t, Tuples>, urd::sorted> m_relations;
-    const urd::Store<urd::sequence<Tuples>>* m_inputs;
+    urd::Map<size_t, Tuples, urd::sorted> m_relations;
+    const urd::Sequence<Tuples>* m_inputs;
 
     [[nodiscard]] const Tuples& rows(dl::RelationSymbolView relation) const
     {
@@ -136,7 +136,7 @@ class Interpreter
         return it == m_relations.end() ? none : it->second;
     }
 
-    static std::optional<uint_t> value(dl::Term term, const urd::Store<urd::map<uint_t, uint_t>, urd::sorted>& assignment)
+    static std::optional<uint_t> value(dl::Term term, const urd::Map<uint_t, uint_t, urd::sorted>& assignment)
     {
         if (!term.is_variable())
             return term.value;
@@ -144,7 +144,7 @@ class Interpreter
         return it == assignment.end() ? std::nullopt : std::optional(it->second);
     }
 
-    bool matches(dl::AtomView atom, const Tuple& tuple, urd::Store<urd::map<uint_t, uint_t>, urd::sorted>& assignment) const
+    bool matches(dl::AtomView atom, const Tuple& tuple, urd::Map<uint_t, uint_t, urd::sorted>& assignment) const
     {
         const auto terms = atom.terms();
         for (size_t i = 0; i < terms.size(); ++i)
@@ -163,8 +163,8 @@ class Interpreter
     template<typename Atoms>
     void enumerate(const Atoms& atoms,
                    size_t i,
-                   const urd::Store<urd::map<uint_t, uint_t>, urd::sorted>& assignment,
-                   const std::function<void(const urd::Store<urd::map<uint_t, uint_t>, urd::sorted>&)>& f) const
+                   const urd::Map<uint_t, uint_t, urd::sorted>& assignment,
+                   const std::function<void(const urd::Map<uint_t, uint_t, urd::sorted>&)>& f) const
     {
         if (i == atoms.size())
             return f(assignment);
@@ -178,7 +178,7 @@ class Interpreter
 
     template<typename Negated>
     [[nodiscard]] bool
-    passes(const Negated& negated, std::span<const dl::Comparison> comparisons, const urd::Store<urd::map<uint_t, uint_t>, urd::sorted>& assignment) const
+    passes(const Negated& negated, std::span<const dl::Comparison> comparisons, const urd::Map<uint_t, uint_t, urd::sorted>& assignment) const
     {
         for (const auto& comparison : comparisons)
             if (!comparison.holds(value(comparison.lhs, assignment).value(), value(comparison.rhs, assignment).value()))
@@ -194,18 +194,18 @@ class Interpreter
         return true;
     }
 
-    static void bind(std::span<const dl::Arithmetic> arithmetic, urd::Store<urd::map<uint_t, uint_t>, urd::sorted>& assignment)
+    static void bind(std::span<const dl::Arithmetic> arithmetic, urd::Map<uint_t, uint_t, urd::sorted>& assignment)
     {
         for (const auto& operation : arithmetic)
             assignment[operation.result] = operation.apply(value(operation.lhs, assignment).value(), value(operation.rhs, assignment).value());
     }
 
     /// The aggregate over the assignments of its variables that extend `outer` on the variables both bind.
-    [[nodiscard]] std::optional<uint_t> aggregate(dl::AggregateView aggregate, const urd::Store<urd::map<uint_t, uint_t>, urd::sorted>& outer) const
+    [[nodiscard]] std::optional<uint_t> aggregate(dl::AggregateView aggregate, const urd::Map<uint_t, uint_t, urd::sorted>& outer) const
     {
-        const auto atoms = urd::Store<urd::sequence<dl::AtomView>>(aggregate.atoms().begin(), aggregate.atoms().end());
-        const auto negated = urd::Store<urd::sequence<dl::AtomView>>(aggregate.negated().begin(), aggregate.negated().end());
-        urd::Store<urd::set<urd::Store<urd::map<uint_t, uint_t>, urd::sorted>>, urd::sorted> assignments;
+        const auto atoms = urd::Sequence<dl::AtomView>(aggregate.atoms().begin(), aggregate.atoms().end());
+        const auto negated = urd::Sequence<dl::AtomView>(aggregate.negated().begin(), aggregate.negated().end());
+        urd::Set<urd::Map<uint_t, uint_t, urd::sorted>, urd::sorted> assignments;
         enumerate(atoms,
                   0,
                   {},
@@ -221,7 +221,7 @@ class Interpreter
                   });
         if (aggregate.function() == Function::COUNT)
             return static_cast<uint_t>(assignments.size());
-        urd::Store<urd::sequence<uint_t>> values;
+        urd::Sequence<uint_t> values;
         values.reserve(assignments.size());
         for (const auto& assignment : assignments)
             values.push_back(assignment.at(aggregate.value()));
@@ -239,8 +239,8 @@ class Interpreter
 
     bool apply(dl::RuleView rule)
     {
-        const auto atoms = urd::Store<urd::sequence<dl::AtomView>>(rule.atoms().begin(), rule.atoms().end());
-        const auto negated = urd::Store<urd::sequence<dl::AtomView>>(rule.negated().begin(), rule.negated().end());
+        const auto atoms = urd::Sequence<dl::AtomView>(rule.atoms().begin(), rule.atoms().end());
+        const auto negated = urd::Sequence<dl::AtomView>(rule.negated().begin(), rule.negated().end());
         const auto head = rule.head();
         auto derived = Tuples();
         enumerate(atoms,
@@ -270,7 +270,7 @@ class Interpreter
         if (head.relation().weighted())
         {
             // The least weight per row of the other columns (Bellman-Ford over the rounds).
-            auto least = urd::Store<urd::map<Tuple, uint_t>, urd::sorted>();
+            auto least = urd::Map<Tuple, uint_t, urd::sorted>();
             for (const auto& tuple : target)
             {
                 const auto key = Tuple(tuple.begin(), tuple.end() - 1);
@@ -289,10 +289,10 @@ class Interpreter
     }
 
 public:
-    Interpreter(dl::ProgramView program, const urd::Store<urd::sequence<Tuples>>& inputs) : m_program(program), m_inputs(&inputs)
+    Interpreter(dl::ProgramView program, const urd::Sequence<Tuples>& inputs) : m_program(program), m_inputs(&inputs)
     {
         // A relation's stratum is at least its positive dependencies' and above its negative and aggregated ones.
-        urd::Store<urd::map<size_t, size_t>, urd::sorted> stratum;
+        urd::Map<size_t, size_t, urd::sorted> stratum;
         for (bool changed = true; changed;)
         {
             changed = false;
@@ -350,11 +350,11 @@ ygg::FreeRelationBuilderView borrow(const Relation& relation) { return relation-
 
 Relation relation_of(const Tuples& tuples, size_t arity)
 {
-    auto columns = urd::Store<urd::sequence<ygg::ColumnLayout>>();
+    auto columns = urd::Sequence<ygg::ColumnLayout>();
     for (size_t i = 0; i < arity; ++i)
         columns.emplace_back(urd::index<ygg::Column>(ygg::to_uint_t(i)), ygg::type_id<uint_t>);
     auto result = scratch().draw(columns);
-    auto values = urd::Store<urd::sequence<ygg::Value>>(arity);
+    auto values = urd::Sequence<ygg::Value>(arity);
     for (const auto& tuple : tuples)
     {
         for (size_t i = 0; i < arity; ++i)
@@ -393,9 +393,9 @@ struct Fixture
                            cycle = p.relation(18, 2), sums = p.relation(19, 3), ascending = p.relation(20, 2), sparse = p.relation(21, 2),
                            gaps = p.relation(22, 2), doubled = p.relation(23, 2), dist = p.weighted(24, 2), costly = p.weighted(25, 2),
                            wide = p.weighted(26, 2), far = p.relation(27, 1);
-    urd::Store<urd::sequence<dl::RelationSymbolView>> outputs { tc,     tc2,       odd,     even,     unreachable, loops, from3,    distinct, into2,
-                                                                degree, edges,     largest, smallest, weight,      reach, isolated, triangle, cycle,
-                                                                sums,   ascending, sparse,  gaps,     doubled,     dist,  costly,   wide,     far };
+    urd::Sequence<dl::RelationSymbolView> outputs { tc,     tc2,       odd,     even,     unreachable, loops, from3,    distinct, into2,
+                                                    degree, edges,     largest, smallest, weight,      reach, isolated, triangle, cycle,
+                                                    sums,   ascending, sparse,  gaps,     doubled,     dist,  costly,   wide,     far };
     dl::ProgramView program = make();
 
     dl::ProgramView make()
@@ -548,7 +548,7 @@ TEST(Datalog, EvaluatorEqualsNaiveEvaluation)
     std::mt19937 random(5);
     for (size_t trial = 0; trial < 60; ++trial)
     {
-        urd::Store<urd::sequence<Tuples>> inputs(2);
+        urd::Sequence<Tuples> inputs(2);
         for (size_t i = 0, count = random() % 14; i < count; ++i)
             inputs[0].insert({ static_cast<uint_t>(random() % 6), static_cast<uint_t>(random() % 6) });
         for (uint_t vertex = 0; vertex < 6; ++vertex)
@@ -566,13 +566,13 @@ TEST(Datalog, EvaluatorUpdatesEqualNaiveEvaluationAfterEveryBatch)
 {
     Fixture fixture;
     dl::incremental::Evaluator evaluator(scratch(), fixture.program, fixture.outputs);
-    urd::Store<urd::sequence<Tuples>> current(2);
+    urd::Sequence<Tuples> current(2);
     evaluator.initialize(std::array { borrow(relation_of(current[0], 2)), borrow(relation_of(current[1], 1)) });
     // NOLINTNEXTLINE(bugprone-random-generator-seed): a fixed seed keeps the test reproducible
     std::mt19937 random(9);
     for (size_t batch = 0; batch < 400; ++batch)
     {
-        urd::Store<urd::sequence<Tuples>> added(2), removed(2);
+        urd::Sequence<Tuples> added(2), removed(2);
         const size_t removing = random() % 4;
         for (size_t i = 0; i < 3; ++i)
         {
@@ -592,7 +592,7 @@ TEST(Datalog, EvaluatorUpdatesEqualNaiveEvaluationAfterEveryBatch)
             if (!current[slot].contains(tuple))
                 added[slot].insert(tuple);
         }
-        urd::Store<urd::sequence<Tuples>> before;
+        urd::Sequence<Tuples> before;
         before.reserve(fixture.outputs.size());
         for (size_t i = 0; i < fixture.outputs.size(); ++i)
             before.push_back(tuples_of(evaluator.result(i)));
@@ -624,7 +624,7 @@ TEST(Datalog, EvaluatorReadsOnlyWhatItsOutputsDependOn)
     // tc reads e alone: v's slot is not read, so a relation of the wrong arity there is fine.
     Fixture fixture;
     dl::incremental::Evaluator evaluator(scratch(), fixture.program, std::array { fixture.tc });
-    const urd::Store<urd::sequence<Tuples>> inputs { { { 0, 1 }, { 1, 2 }, { 2, 0 } }, {} };
+    const urd::Sequence<Tuples> inputs { { { 0, 1 }, { 1, 2 }, { 2, 0 } }, {} };
     const auto e = relation_of(inputs[0], 2), wrong = relation_of({ { 0, 0, 0 } }, 3);
     evaluator.evaluate(std::array { borrow(e), borrow(wrong) });
     EXPECT_EQ(tuples_of(evaluator.result()), Interpreter(fixture.program, inputs).get(fixture.tc.id()));
@@ -693,17 +693,17 @@ TEST(Datalog, WeightedGoalStopsAtTheLeastTarget)
         }
         return tuples;
     };
-    auto current = urd::Store<urd::sequence<Tuples>>(3);
+    auto current = urd::Sequence<Tuples>(3);
     evaluator.initialize(std::array { borrow(relation_of(current[0], 2)), borrow(relation_of(current[1], 1)), borrow(relation_of(current[2], 1)) });
     for (size_t trial = 0; trial < 200; ++trial)
     {
-        auto inputs = urd::Store<urd::sequence<Tuples>> { draw(random() % 16, 2), draw(1 + random() % 2, 1), draw(random() % 3, 1) };
+        auto inputs = urd::Sequence<Tuples> { draw(random() % 16, 2), draw(1 + random() % 2, 1), draw(random() % 3, 1) };
         if (trial % 4 == 3)  // Only the targets change: where the stratum stopped depends on them.
         {
             inputs[0] = current[0];
             inputs[1] = current[1];
         }
-        auto relations = urd::Store<urd::sequence<Relation>>();
+        auto relations = urd::Sequence<Relation>();
         for (size_t slot = 0; slot < 3; ++slot)
             relations.push_back(relation_of(inputs[slot], slot == 0 ? 2 : 1));
         const Interpreter expected(program, inputs);
@@ -711,7 +711,7 @@ TEST(Datalog, WeightedGoalStopsAtTheLeastTarget)
             evaluator.evaluate(std::array { borrow(relations[0]), borrow(relations[1]), borrow(relations[2]) });
         else
         {
-            auto added = urd::Store<urd::sequence<Relation>>(), removed = urd::Store<urd::sequence<Relation>>();
+            auto added = urd::Sequence<Relation>(), removed = urd::Sequence<Relation>();
             for (size_t slot = 0; slot < 3; ++slot)
             {
                 Tuples a, r;
@@ -775,7 +775,7 @@ TEST(Datalog, WeightedGoalSearchesWithAHeuristicFromStaticRules)
         dl::incremental::Evaluator evaluator(scratch(), program, std::array { best }, static_slots);
         for (size_t trial = 0; trial < 20; ++trial)
         {
-            const auto inputs = urd::Store<urd::sequence<Tuples>> { edges, draw(1 + random() % 2, 1), draw(1 + random() % 3, 1), draw(10, 1) };
+            const auto inputs = urd::Sequence<Tuples> { edges, draw(1 + random() % 2, 1), draw(1 + random() % 3, 1), draw(10, 1) };
             const auto s = relation_of(inputs[1], 1), t = relation_of(inputs[2], 1), o = relation_of(inputs[3], 1);
             evaluator.evaluate(std::array { borrow(edge_relation), borrow(s), borrow(t), borrow(o) });
             const Interpreter expected(program, inputs);
@@ -823,14 +823,14 @@ TEST(Datalog, WeightedGoalStopsEachKeyAtItsLeastTarget)
         const auto edges = draw(30, 2, 12);
         constexpr auto static_slots = std::array<size_t, 1> { 0 };
         dl::incremental::Evaluator evaluator(scratch(), program, std::array { best }, static_slots);
-        auto current = urd::Store<urd::sequence<Tuples>> { edges, {}, {}, {} };
+        auto current = urd::Sequence<Tuples> { edges, {}, {}, {} };
         evaluator.initialize(std::array { borrow(relation_of(current[0], 2)),
                                           borrow(relation_of(current[1], 2)),
                                           borrow(relation_of(current[2], 2)),
                                           borrow(relation_of(current[3], 1)) });
         for (size_t trial = 0; trial < 40; ++trial)
         {
-            auto inputs = urd::Store<urd::sequence<Tuples>> { edges, draw(2 + random() % 4, 2, 4), draw(1 + random() % 6, 2, 4), draw(10, 1, 12) };
+            auto inputs = urd::Sequence<Tuples> { edges, draw(2 + random() % 4, 2, 4), draw(1 + random() % 6, 2, 4), draw(10, 1, 12) };
             if (trial % 4 == 3)  // Only the targets change.
             {
                 inputs[1] = current[1];
@@ -839,14 +839,14 @@ TEST(Datalog, WeightedGoalStopsEachKeyAtItsLeastTarget)
             const Interpreter expected(program, inputs);
             if (trial % 2 == 0)
             {
-                auto relations = urd::Store<urd::sequence<Relation>>();
+                auto relations = urd::Sequence<Relation>();
                 for (size_t slot = 0; slot < 4; ++slot)
                     relations.push_back(relation_of(inputs[slot], slot == 3 ? 1 : 2));
                 evaluator.initialize(std::array { borrow(relations[0]), borrow(relations[1]), borrow(relations[2]), borrow(relations[3]) });
             }
             else
             {
-                auto added = urd::Store<urd::sequence<Relation>>(), removed = urd::Store<urd::sequence<Relation>>();
+                auto added = urd::Sequence<Relation>(), removed = urd::Sequence<Relation>();
                 for (size_t slot = 0; slot < 4; ++slot)
                 {
                     Tuples a, r;
@@ -915,7 +915,7 @@ TEST(Datalog, WeightedGoalSearchesWithProjectionsOfTheTargets)
         dl::incremental::Evaluator evaluator(scratch(), program, std::array { best }, static_slots);
         for (size_t trial = 0; trial < 20; ++trial)
         {
-            const auto inputs = urd::Store<urd::sequence<Tuples>> { edges, fills, draw(1 + random() % 2, 2), draw(1 + random() % 2, 1), draw(6, 1) };
+            const auto inputs = urd::Sequence<Tuples> { edges, fills, draw(1 + random() % 2, 2), draw(1 + random() % 2, 1), draw(6, 1) };
             const auto s = relation_of(inputs[2], 2), t = relation_of(inputs[3], 1), o = relation_of(inputs[4], 1);
             evaluator.evaluate(std::array { borrow(e_relation), borrow(f_relation), borrow(s), borrow(t), borrow(o) });
             const Interpreter expected(program, inputs);
@@ -963,7 +963,7 @@ TEST(Datalog, UnitWeightedGoalReusesItsSearchesAcrossUpdates)
         const auto edges = draw(70, 2, 30);
         constexpr auto static_slots = std::array<size_t, 1> { 0 };
         dl::incremental::Evaluator evaluator(scratch(), program, std::array { best }, static_slots);
-        auto current = urd::Store<urd::sequence<Tuples>> { edges, draw(4, 2, 3), draw(4, 2, 3), draw(24, 1, 30) };
+        auto current = urd::Sequence<Tuples> { edges, draw(4, 2, 3), draw(4, 2, 3), draw(24, 1, 30) };
         evaluator.initialize(std::array { borrow(relation_of(current[0], 2)),
                                           borrow(relation_of(current[1], 2)),
                                           borrow(relation_of(current[2], 2)),
@@ -983,7 +983,7 @@ TEST(Datalog, UnitWeightedGoalReusesItsSearchesAcrossUpdates)
                 inputs[1] = draw(4, 2, 3);
             if (trial % 7 == 6)
                 inputs[2] = draw(4, 2, 3);
-            auto added = urd::Store<urd::sequence<Relation>>(), removed = urd::Store<urd::sequence<Relation>>();
+            auto added = urd::Sequence<Relation>(), removed = urd::Sequence<Relation>();
             for (size_t slot = 0; slot < 4; ++slot)
             {
                 Tuples a, r;
@@ -1045,7 +1045,7 @@ TEST(Datalog, UnitWeightedGoalWhoseWeightIsNotReadUnderUpdates)
         const auto edges = draw(70, 2, 30);
         constexpr auto static_slots = std::array<size_t, 1> { 0 };
         dl::incremental::Evaluator evaluator(scratch(), program, std::array { reached }, static_slots);
-        auto current = urd::Store<urd::sequence<Tuples>> { edges, draw(4, 2, 3), draw(4, 2, 3), draw(24, 1, 30) };
+        auto current = urd::Sequence<Tuples> { edges, draw(4, 2, 3), draw(4, 2, 3), draw(24, 1, 30) };
         evaluator.initialize(std::array { borrow(relation_of(current[0], 2)),
                                           borrow(relation_of(current[1], 2)),
                                           borrow(relation_of(current[2], 2)),
@@ -1065,7 +1065,7 @@ TEST(Datalog, UnitWeightedGoalWhoseWeightIsNotReadUnderUpdates)
                 inputs[1] = draw(4, 2, 3);
             if (trial % 7 == 6)
                 inputs[2] = draw(4, 2, 3);
-            auto added = urd::Store<urd::sequence<Relation>>(), removed = urd::Store<urd::sequence<Relation>>();
+            auto added = urd::Sequence<Relation>(), removed = urd::Sequence<Relation>();
             for (size_t slot = 0; slot < 4; ++slot)
             {
                 Tuples a, r;
@@ -1087,13 +1087,13 @@ TEST(Datalog, UnitWeightedGoalWhoseWeightIsNotReadUnderUpdates)
 /// The probes that every path from a key's sources to its targets passes, over the static edges into cells where `open`
 /// holds; per key and probe, by breadth-first search: whether a target is reachable, and whether it is reachable
 /// avoiding the probe. Independent of the evaluator and of the program.
-static Tuples must_pass_of(const urd::Store<urd::sequence<Tuples>>& inputs)
+static Tuples must_pass_of(const urd::Sequence<Tuples>& inputs)
 {
     const auto& [edges, sources, targets, open, probes] = std::tie(inputs[0], inputs[1], inputs[2], inputs[3], inputs[4]);
     const auto reaches = [&](uint_t key, std::optional<uint_t> avoided)
     {
-        auto seen = urd::Store<urd::set<uint_t>, urd::sorted>();
-        auto queue = urd::Store<urd::sequence<uint_t>>();
+        auto seen = urd::Set<uint_t, urd::sorted>();
+        auto queue = urd::Sequence<uint_t>();
         for (const auto& source : sources)
             if (source[0] == key && source[1] != avoided && seen.insert(source[1]).second)
                 queue.push_back(source[1]);
@@ -1175,10 +1175,10 @@ TEST(Datalog, MustPassProbesUnderUpdates)
     {
         constexpr auto static_slots = std::array<size_t, 2> { 0, 4 };
         dl::incremental::Evaluator evaluator(scratch(), program, std::array { must_pass }, static_slots);
-        auto current = urd::Store<urd::sequence<Tuples>> { draw(60, 2, 30), draw(4, 2, 3), draw(4, 2, 3), draw(26, 1, 30), draw(10, 1, 30) };
-        const auto read = [&](const urd::Store<urd::sequence<Tuples>>& inputs)
+        auto current = urd::Sequence<Tuples> { draw(60, 2, 30), draw(4, 2, 3), draw(4, 2, 3), draw(26, 1, 30), draw(10, 1, 30) };
+        const auto read = [&](const urd::Sequence<Tuples>& inputs)
         {
-            auto relations = urd::Store<urd::sequence<Relation>>();
+            auto relations = urd::Sequence<Relation>();
             for (size_t slot = 0; slot < inputs.size(); ++slot)
                 relations.push_back(relation_of(inputs[slot], arity(slot)));
             return relations;
@@ -1201,7 +1201,7 @@ TEST(Datalog, MustPassProbesUnderUpdates)
                 inputs[1] = draw(4, 2, 3);
             if (trial % 7 == 6)
                 inputs[2] = draw(4, 2, 3);
-            auto added = urd::Store<urd::sequence<Relation>>(), removed = urd::Store<urd::sequence<Relation>>();
+            auto added = urd::Sequence<Relation>(), removed = urd::Sequence<Relation>();
             for (size_t slot = 0; slot < inputs.size(); ++slot)
             {
                 Tuples a, r;

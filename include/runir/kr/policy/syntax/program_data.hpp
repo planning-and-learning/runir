@@ -22,11 +22,11 @@ struct data<runir::kr::policy::Program>
 {
     urd::key<runir::kr::policy::Program> index;
     urd::index<runir::kr::policy::Module> entry_mod;
-    urd::Store<urd::sequence<urd::index<runir::kr::policy::Module>>, urd::flat> modules;
+    urd::Sequence<urd::index<runir::kr::policy::Module>, urd::flat> modules;
 
     data() = default;
 
-    data(urd::index<runir::kr::policy::Module> entry_mod_, urd::Store<urd::sequence<urd::index<runir::kr::policy::Module>>, urd::flat> modules_) :
+    data(urd::index<runir::kr::policy::Module> entry_mod_, urd::Sequence<urd::index<runir::kr::policy::Module>, urd::flat> modules_) :
         index(),
         entry_mod(entry_mod_),
         modules(std::move(modules_))

@@ -76,7 +76,7 @@ private:
 
     Repository* m_repository;
     Leaves m_leaves;
-    urd::Store<urd::map<urd::RecordKey, ygg::uint_t>> m_rewritten;  ///< Rewritten record index by record.
+    urd::Map<urd::RecordKey, ygg::uint_t> m_rewritten;  ///< Rewritten record index by record.
 };
 
 /// Visits every record reachable from the added records once and hands those the leaf policy accepts
@@ -113,7 +113,7 @@ private:
     }
 
     Leaves m_leaves;
-    urd::Store<urd::set<urd::RecordKey>> m_visited;
+    urd::Set<urd::RecordKey> m_visited;
 };
 
 }  // namespace runir::kr::policy

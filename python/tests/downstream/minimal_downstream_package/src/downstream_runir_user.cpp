@@ -22,8 +22,8 @@ std::string make_graph_dot()
 {
     // runir's graphs are urd graphs with their labels inside; vefr writes one as DOT.
     using Edge = std::tuple<runir::VertexIndex, runir::VertexIndex, std::string>;
-    const auto edges = urd::Store<urd::sequence<Edge>> { { 0, 1, "edge" } };
-    const auto names = urd::Store<urd::sequence<std::string>> { "source", "target" };
+    const auto edges = urd::Sequence<Edge> { { 0, 1, "edge" } };
+    const auto names = urd::Sequence<std::string> { "source", "target" };
     const auto graph =
         urd::Store<urd::graph<runir::VertexIndex, std::string, std::string>, urd::frozen>(urd::graph_data<Edge, std::string> { 2, edges, {}, names });
     return urd::to_dot(graph, urd::vertex_data, urd::edge_data);

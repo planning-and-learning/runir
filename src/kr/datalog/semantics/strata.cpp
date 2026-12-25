@@ -10,7 +10,7 @@
 
 namespace runir::kr::datalog::detail
 {
-urd::Store<urd::sequence<Version>>& Stratum::reads(const CompiledRule& rule, Version all)
+urd::Sequence<Version>& Stratum::reads(const CompiledRule& rule, Version all)
 {
     m_reads.assign(rule.literals.size(), all);
     return m_reads;

@@ -32,13 +32,12 @@ private:
 
 public:
     /// The program's rules, in the repository's Repository.
-    auto program() const noexcept
-    { return self().context().view(urd::index<runir::kr::datalog::Program>(self().template member<&urd::record_of<V>::program>())); }
+    auto program() const noexcept { return self().context().view(urd::index<runir::kr::datalog::Program>(member<&record_of<V>::program>(*this))); }
 
     /// The input of each input slot, in the repository's Repository.
     auto inputs() const noexcept
     {
-        return self().template member<&urd::record_of<V>::inputs>()
+        return member<&record_of<V>::inputs>(*this)
                | std::views::transform([repository = &self().context()](ygg::uint_t input)
                                        { return repository->view(urd::index<runir::kr::datalog::inputs::Input>(input)); });
     }
@@ -46,7 +45,7 @@ public:
     /// The heads that features read, in the repository's Repository.
     auto outputs() const noexcept
     {
-        return self().template member<&urd::record_of<V>::outputs>()
+        return member<&record_of<V>::outputs>(*this)
                | std::views::transform([repository = &self().context()](ygg::uint_t relation)
                                        { return repository->view(urd::index<runir::kr::datalog::RelationSymbol>(relation)); });
     }
@@ -59,16 +58,15 @@ private:
     [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
 
 public:
-    auto program() const noexcept { return self().template member<&urd::record_of<V>::program>(); }
+    auto program() const noexcept { return member<&record_of<V>::program>(*this); }
 
     /// The head it reads, in the repository's Repository.
-    auto relation() const noexcept
-    { return self().context().view(urd::index<runir::kr::datalog::RelationSymbol>(self().template member<&urd::record_of<V>::relation>())); }
+    auto relation() const noexcept { return self().context().view(urd::index<runir::kr::datalog::RelationSymbol>(member<&record_of<V>::relation>(*this))); }
 
     /// The position of its head among its program's outputs.
     [[nodiscard]] std::size_t output() const
     {
-        const auto relation = self().template member<&urd::record_of<V>::relation>();
+        const auto relation = member<&record_of<V>::relation>(*this);
         auto position = std::size_t { 0 };
         for (const auto output : program().outputs())
         {

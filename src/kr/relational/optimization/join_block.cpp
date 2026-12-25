@@ -8,9 +8,9 @@
 
 namespace runir::kr::relational::detail
 {
-urd::Store<urd::sequence<urd::index<ygg::Column>>> variables(QueryView<> query)
+urd::Sequence<urd::index<ygg::Column>> variables(QueryView<> query)
 {
-    auto labels = urd::Store<urd::sequence<urd::index<ygg::Column>>>();
+    auto labels = urd::Sequence<urd::index<ygg::Column>>();
     for (const auto& column : columns_of(query))
         labels.push_back(column.label);
     return urd::canonicalized(std::move(labels));
@@ -25,9 +25,9 @@ QueryView<> semijoin(OperatorBuilder& build, QueryView<> left_operand, QueryView
 
 namespace runir::kr::relational::detail
 {
-urd::Store<urd::sequence<urd::index<ygg::Column>>> variable_order(std::span<const QueryView<>> atoms)
+urd::Sequence<urd::index<ygg::Column>> variable_order(std::span<const QueryView<>> atoms)
 {
-    urd::Store<urd::sequence<urd::index<ygg::Column>>> result;
+    urd::Sequence<urd::index<ygg::Column>> result;
     for (const auto atom : atoms)
         for (const auto label : variables(atom))
             result.push_back(label);

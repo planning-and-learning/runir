@@ -26,19 +26,19 @@ struct builder<runir::kr::policy::Module, C>
 {
     urd::key<runir::kr::policy::Module> index;
     urd::child<runir::kr::policy::ModuleSymbol, C> symbol;
-    urd::Store<urd::sequence<urd::child<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>, C>>> relation_arguments;
-    urd::Store<urd::sequence<urd::child<runir::kr::indexicals::Argument<runir::kr::features::BooleanTag>, C>>> boolean_arguments;
-    urd::Store<urd::sequence<urd::child<runir::kr::indexicals::Argument<runir::kr::features::NumericalTag>, C>>> numerical_arguments;
-    urd::Store<urd::sequence<urd::child<runir::kr::indexicals::Register, C>>> registers;
-    urd::Store<urd::sequence<urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C>>> relation_features;
-    urd::Store<urd::sequence<urd::child<runir::kr::features::Feature<runir::kr::features::BooleanTag>, C>>> boolean_features;
-    urd::Store<urd::sequence<urd::child<runir::kr::features::Feature<runir::kr::features::NumericalTag>, C>>> numerical_features;
+    urd::Sequence<urd::child<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>, C>> relation_arguments;
+    urd::Sequence<urd::child<runir::kr::indexicals::Argument<runir::kr::features::BooleanTag>, C>> boolean_arguments;
+    urd::Sequence<urd::child<runir::kr::indexicals::Argument<runir::kr::features::NumericalTag>, C>> numerical_arguments;
+    urd::Sequence<urd::child<runir::kr::indexicals::Register, C>> registers;
+    urd::Sequence<urd::child<runir::kr::features::Feature<runir::kr::features::RelationTag>, C>> relation_features;
+    urd::Sequence<urd::child<runir::kr::features::Feature<runir::kr::features::BooleanTag>, C>> boolean_features;
+    urd::Sequence<urd::child<runir::kr::features::Feature<runir::kr::features::NumericalTag>, C>> numerical_features;
     urd::child<runir::kr::policy::MemoryState, C> entry_memory_state;
-    urd::Store<urd::sequence<urd::child<runir::kr::policy::MemoryState, C>>> memory_states;
-    urd::Store<urd::sequence<urd::Store<urd::sequence<urd::child<runir::kr::policy::RuleVariant, C>>>>> memory_transitions;
+    urd::Sequence<urd::child<runir::kr::policy::MemoryState, C>> memory_states;
+    urd::Sequence<urd::Sequence<urd::child<runir::kr::policy::RuleVariant, C>>> memory_transitions;
     urd::flat_string datalog;
     bool indexical {};
-    urd::Store<urd::sequence<urd::builder<runir::kr::policy::ResetPair, C>>> reset_pairs;
+    urd::Sequence<urd::builder<runir::kr::policy::ResetPair, C>> reset_pairs;
 
     using fields = urd::Fields<urd::field<"symbol", &builder::symbol>,
                                urd::field<"relation_arguments", &builder::relation_arguments>,

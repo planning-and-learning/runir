@@ -187,14 +187,14 @@ TEST(RunirTests, RelationalExpressionsRoundTripInModules)
     const auto in_module = [&](const std::string& expression)
     { return kr::description_logic::outputs::parse_concept(expression, domain, scope, *policy_repository); };
     const auto projected = [](const std::string& query) { return "(q_project (X) (q_join " + query + " (q_input (X) (c_top))))"; };
-    const urd::Store<urd::sequence<std::string>> queries { R"((q_project () (q_input (X Y) (q_atomic_state "at"))))",
-                                                           R"((q_input (X Y) (q_atomic_goal "at" false)))",
-                                                           R"((q_join (q_rename (X) (q_input (a) (c_top))) (q_input (Y) (c_top))))",
-                                                           R"((q_union (q_input (X) (c_top)) (q_input (X) (c_bot))))",
-                                                           R"((q_difference (q_input (X) (c_top)) (q_input (X) (c_bot))))",
-                                                           R"((q_generic_join (X Y) (Y X) (q_input (X Y) (q_atomic_state "at")) (q_input (X) (c_top))))",
-                                                           R"((q_select_equal X Y (q_input (X Y) (r_identity (c_top)))))",
-                                                           R"((q_empty (X Y)))" };
+    const urd::Sequence<std::string> queries { R"((q_project () (q_input (X Y) (q_atomic_state "at"))))",
+                                               R"((q_input (X Y) (q_atomic_goal "at" false)))",
+                                               R"((q_join (q_rename (X) (q_input (a) (c_top))) (q_input (Y) (c_top))))",
+                                               R"((q_union (q_input (X) (c_top)) (q_input (X) (c_bot))))",
+                                               R"((q_difference (q_input (X) (c_top)) (q_input (X) (c_bot))))",
+                                               R"((q_generic_join (X Y) (Y X) (q_input (X Y) (q_atomic_state "at")) (q_input (X) (c_top))))",
+                                               R"((q_select_equal X Y (q_input (X Y) (r_identity (c_top)))))",
+                                               R"((q_empty (X Y)))" };
     // Each round-trips as a module's feature.
     auto features = std::string();
     for (size_t i = 0; i < queries.size(); ++i)
@@ -225,7 +225,7 @@ TEST(RunirTests, RelationalExpressionsRoundTripInModules)
         }
     }
     // Generic join errors name the offending column, so a model writing the expression can repair it.
-    for (const auto& [expression, message] : urd::Store<urd::sequence<std::pair<std::string, std::string>>> {
+    for (const auto& [expression, message] : urd::Sequence<std::pair<std::string, std::string>> {
              { R"((q_generic_join (X) (X Y) (q_input (X Y) (q_atomic_state "at")) (q_input (X) (c_top))))", "variable order is missing column `Y`" },
              { R"((q_generic_join (X Y Y) (X Y) (q_input (X Y) (q_atomic_state "at")) (q_input (X) (c_top))))", "variable order lists column `Y` twice" },
              { R"((q_generic_join (X Y) (X Z) (q_input (X Y) (q_atomic_state "at")) (q_input (X) (c_top))))",

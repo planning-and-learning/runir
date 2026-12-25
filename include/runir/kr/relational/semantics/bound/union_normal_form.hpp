@@ -23,7 +23,7 @@ namespace runir::kr::relational::bound
 struct ConjunctiveAtom
 {
     size_t slot = 0;
-    urd::Store<urd::sequence<uint32_t>> vars;
+    urd::Sequence<uint32_t> vars;
 };
 
 struct ConjunctiveBranch;
@@ -31,17 +31,17 @@ struct ConjunctiveBranch;
 /// Rows whose `outer` variables match some branch are rejected (a difference's right side).
 struct ConjunctiveNegation
 {
-    urd::Store<urd::sequence<uint32_t>> outer;
-    urd::Store<urd::sequence<ConjunctiveBranch>> branches;
+    urd::Sequence<uint32_t> outer;
+    urd::Sequence<ConjunctiveBranch> branches;
 };
 
 /// A conjunctive branch: one conjunctive query (a rule body) of the union, with its negated subqueries.
 struct ConjunctiveBranch
 {
-    urd::Store<urd::sequence<ConjunctiveAtom>> atoms;
-    urd::Store<urd::sequence<std::pair<uint32_t, uint32_t>>> equal;
-    urd::Store<urd::sequence<std::pair<uint32_t, ygg::Value>>> value;
-    urd::Store<urd::sequence<ConjunctiveNegation>> negations;
+    urd::Sequence<ConjunctiveAtom> atoms;
+    urd::Sequence<std::pair<uint32_t, uint32_t>> equal;
+    urd::Sequence<std::pair<uint32_t, ygg::Value>> value;
+    urd::Sequence<ConjunctiveNegation> negations;
 };
 
 struct QueryVariable
@@ -55,10 +55,10 @@ struct QueryVariable
 /// only filters rows once its outer variables are bound (relational algebra is safe-range).
 struct UnionNormalForm
 {
-    urd::Store<urd::sequence<QueryVariable>> variables;                                     ///< The variables, one value each in a frame.
-    urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::ColumnLayout>>>> input_columns;  ///< The schema of each input slot.
-    urd::Store<urd::sequence<uint32_t>> output;                                             ///< The variable of each of the query's columns.
-    urd::Store<urd::sequence<ConjunctiveBranch>> branches;
+    urd::Sequence<QueryVariable> variables;                         ///< The variables, one value each in a frame.
+    urd::Sequence<urd::Sequence<ygg::ColumnLayout>> input_columns;  ///< The schema of each input slot.
+    urd::Sequence<uint32_t> output;                                 ///< The variable of each of the query's columns.
+    urd::Sequence<ConjunctiveBranch> branches;
 };
 
 namespace detail
@@ -69,14 +69,13 @@ class UnionNormalFormBuilder
 {
     UnionNormalForm m_result;  ///< Variables and input schemas so far.
 
-    static urd::Store<urd::sequence<ConjunctiveBranch>> product(const urd::Store<urd::sequence<ConjunctiveBranch>>& left_operand,
-                                                                const urd::Store<urd::sequence<ConjunctiveBranch>>& right_operand);
+    static urd::Sequence<ConjunctiveBranch> product(const urd::Sequence<ConjunctiveBranch>& left_operand,
+                                                    const urd::Sequence<ConjunctiveBranch>& right_operand);
 
     /// The child's variables: its columns found in `parent` take the parent's variable, others a fresh one.
-    urd::Store<urd::sequence<uint32_t>>
-    by_label(std::span<const ygg::ColumnLayout> child, std::span<const ygg::ColumnLayout> parent, std::span<const uint32_t> mapping)
+    urd::Sequence<uint32_t> by_label(std::span<const ygg::ColumnLayout> child, std::span<const ygg::ColumnLayout> parent, std::span<const uint32_t> mapping)
     {
-        urd::Store<urd::sequence<uint32_t>> result;
+        urd::Sequence<uint32_t> result;
         for (const auto& column : child)
         {
             const auto found = std::ranges::find(parent, column.label, &ygg::ColumnLayout::label);
@@ -102,7 +101,7 @@ public:
     }
 
     /// `mapping` holds the variable of each of the query's columns, by position.
-    urd::Store<urd::sequence<ConjunctiveBranch>> flatten(QueryView<> query, std::span<const uint32_t> mapping);
+    urd::Sequence<ConjunctiveBranch> flatten(QueryView<> query, std::span<const uint32_t> mapping);
 };
 
 }  // namespace detail

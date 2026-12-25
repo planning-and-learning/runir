@@ -27,8 +27,8 @@ using IncrementalEvaluator = incremental::QueryEvaluator;
 template<typename Input>
 void bind_inputs(nb::class_<FullEvaluator>& full, nb::class_<IncrementalEvaluator>& incremental, nb::module_& m)
 {
-    using Inputs = urd::Store<urd::sequence<Input>>;
-    using Changes = urd::Store<urd::sequence<std::pair<Input, Input>>>;
+    using Inputs = urd::Sequence<Input>;
+    using Changes = urd::Sequence<std::pair<Input, Input>>;
     full.def("evaluate", &FullEvaluator::template evaluate<Inputs>, nb::arg("inputs"));
     incremental.def("initialize", &IncrementalEvaluator::template initialize<Inputs>, nb::arg("inputs"))
         .def("update", &IncrementalEvaluator::template update<Changes>, nb::arg("changes"), "One (added, removed) pair per input slot.");

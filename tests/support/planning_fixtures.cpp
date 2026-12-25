@@ -28,7 +28,7 @@ auto make_lifted_context(const std::filesystem::path& domain_file, const std::fi
     return datasets::TaskSearchContext<tyr::LiftedTag>::create(std::move(task));
 }
 
-auto make_ground_contexts(const std::filesystem::path& domain_file, const urd::Store<urd::sequence<std::filesystem::path>>& task_files)
+auto make_ground_contexts(const std::filesystem::path& domain_file, const urd::Sequence<std::filesystem::path>& task_files)
     -> datasets::TaskSearchContextList<tyr::GroundTag>
 {
     auto parser = tyr::formalism::Parser(domain_file);

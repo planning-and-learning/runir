@@ -50,7 +50,7 @@ struct Unit<runir::kr::features::RelationTag>
 {
     ProgramView key;
     std::optional<runir::kr::datalog::incremental::Evaluator> evaluator;
-    urd::Store<urd::sequence<ygg::uint_t>> row;  ///< The input row being read.
+    urd::Sequence<ygg::uint_t> row;  ///< The input row being read.
 
     explicit Unit(ProgramView key_) : key(key_) {}
 
@@ -89,10 +89,10 @@ void initialize(Unit<runir::kr::features::RelationTag>& unit, Context<Kind>& lan
     const auto program = unit.key;
     if (!unit.evaluator)
     {
-        auto outputs = urd::Store<urd::sequence<runir::kr::datalog::RelationSymbolView>> {};
+        auto outputs = urd::Sequence<runir::kr::datalog::RelationSymbolView> {};
         for (const auto output : program.outputs())
             outputs.push_back(output);
-        auto static_slots = urd::Store<urd::sequence<std::size_t>> {};
+        auto static_slots = urd::Sequence<std::size_t> {};
         const auto inputs = program.inputs();
         for (std::size_t slot = 0; const auto input : inputs)
         {

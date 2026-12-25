@@ -73,7 +73,7 @@ namespace detail
 /// The targets reached from `source` in a role's relation by one or more steps, into `reached` (one flag per object)
 /// and appended to `order`.
 template<ygg::RelationViewConcept<ygg::Schema> R>
-void reach(const R& role, Object source, urd::Store<urd::sequence<bool>>& reached, urd::Store<urd::sequence<Object>>& order)
+void reach(const R& role, Object source, urd::Sequence<bool>& reached, urd::Sequence<Object>& order)
 {
     const auto first = order.size();
     for_each_successor(role,
@@ -293,8 +293,8 @@ void denote(urd::index_view<Role<SemanticFamily, Tag>, C> constructor,
     {
         const auto arg = operand(constructor.operand());
         // ponytail: a search per source, O(n·|R|); reuse closed rows (Tarjan, as the incremental graph) if it shows.
-        auto reached = urd::Store<urd::sequence<bool>>();
-        auto order = urd::Store<urd::sequence<Object>>();
+        auto reached = urd::Sequence<bool>();
+        auto order = urd::Sequence<Object>();
         for (ygg::uint_t source = 0; source < num_objects; ++source)
         {
             reached.assign(num_objects, false);

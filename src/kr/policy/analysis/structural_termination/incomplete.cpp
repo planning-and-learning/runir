@@ -26,8 +26,8 @@ struct RuleChanges
 
 struct SieveState
 {
-    urd::Store<urd::sequence<RuleChanges>> changes;
-    urd::Store<urd::set<std::size_t>, urd::dense> remaining;
+    urd::Sequence<RuleChanges> changes;
+    urd::Set<std::size_t, urd::dense> remaining;
     ResidualMemorySccs memory_sccs;
 
     SieveState(const QualitativePolicy& policy, bool use_memory_scc_scope) : memory_sccs(policy, use_memory_scc_scope)
@@ -40,7 +40,7 @@ struct SieveState
 struct OpposingRuleSet
 {
     bool has_raw_opponent = false;
-    urd::Store<urd::sequence<std::size_t>> undiscounted;
+    urd::Sequence<std::size_t> undiscounted;
 };
 
 RuleChanges make_changes(const RuleProfile& profile)
@@ -63,9 +63,9 @@ bool r3_discounts(const RuleProfile& rule, const RuleProfile& opposing, const Sc
            || (rule.numerical_zero_conditions & opposing.numerical_greater_conditions & marks.numericals);
 }
 
-urd::Store<urd::sequence<std::size_t>> remaining_rule_positions(const SieveState& state)
+urd::Sequence<std::size_t> remaining_rule_positions(const SieveState& state)
 {
-    auto result = urd::Store<urd::sequence<std::size_t>> {};
+    auto result = urd::Sequence<std::size_t> {};
     result.reserve(state.remaining.size());
     for (const auto rule_position : state.remaining)
         result.push_back(rule_position);
@@ -196,10 +196,10 @@ SieveState run_sieve(const QualitativePolicy& policy, bool use_memory_scc_scope)
     }
 }
 
-urd::Store<urd::sequence<IncompletePolicyResult::ResidualMemoryScope>> make_residual_scopes(const SieveState& state)
+urd::Sequence<IncompletePolicyResult::ResidualMemoryScope> make_residual_scopes(const SieveState& state)
 {
     const auto& forest = state.memory_sccs.refinement_forest();
-    auto result = urd::Store<urd::sequence<IncompletePolicyResult::ResidualMemoryScope>> {};
+    auto result = urd::Sequence<IncompletePolicyResult::ResidualMemoryScope> {};
     for (SccRefinementForest::NodeIndex node_position = 0; node_position < forest.nodes().size(); ++node_position)
     {
         const auto& node = forest.node(node_position);

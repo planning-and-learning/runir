@@ -27,9 +27,9 @@ namespace runir::kr::features
 {
 
 /// The column layout of a relation of object tuples of `arity`.
-inline urd::Store<urd::sequence<ygg::ColumnLayout>> relation_columns(std::size_t arity)
+inline urd::Sequence<ygg::ColumnLayout> relation_columns(std::size_t arity)
 {
-    auto columns = urd::Store<urd::sequence<ygg::ColumnLayout>>();
+    auto columns = urd::Sequence<ygg::ColumnLayout>();
     for (std::size_t i = 0; i < arity; ++i)
         columns.push_back(ygg::ColumnLayout { urd::index<ygg::Column>(ygg::to_uint_t(i)), ygg::type_id<ygg::uint_t> });
     return columns;

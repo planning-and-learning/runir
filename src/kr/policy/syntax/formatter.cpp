@@ -205,11 +205,11 @@ fmt::format_context::iterator fmt::formatter<re::ModuleView>::format(const re::M
         out = fmt::format_to(out, "{}(:symbol {})", urd::new_line(), value.symbol().name());
 
         out = fmt::format_to(out, "{}(:arguments", urd::new_line());
-        for (auto declaration : value.arguments<runir::kr::features::RelationTag>())
+        for (auto declaration : value.arguments(runir::kr::features::RelationTag {}))
             out = fmt::format_to(out, " (:relation {} {})", declaration.name(), declaration.arity());
-        for (auto declaration : value.arguments<runir::kr::features::BooleanTag>())
+        for (auto declaration : value.arguments(runir::kr::features::BooleanTag {}))
             out = fmt::format_to(out, " (:boolean {})", declaration.name());
-        for (auto declaration : value.arguments<runir::kr::features::NumericalTag>())
+        for (auto declaration : value.arguments(runir::kr::features::NumericalTag {}))
             out = fmt::format_to(out, " (:numerical {})", declaration.name());
         out = fmt::format_to(out, ")");
         out = fmt::format_to(out, "{}(:registers", urd::new_line());
@@ -235,9 +235,9 @@ fmt::format_context::iterator fmt::formatter<re::ModuleView>::format(const re::M
                 for (auto feature : range)
                     out = fmt::format_to(out, "{}{}", urd::new_line(), feature);
             };
-            write_features(value.features<rk::features::RelationTag>());
-            write_features(value.features<runir::kr::features::BooleanTag>());
-            write_features(value.features<runir::kr::features::NumericalTag>());
+            write_features(value.features(rk::features::RelationTag {}));
+            write_features(value.features(runir::kr::features::BooleanTag {}));
+            write_features(value.features(runir::kr::features::NumericalTag {}));
         }
         out = fmt::format_to(out, "{})", urd::new_line());
 

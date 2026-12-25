@@ -11,22 +11,22 @@
 
 namespace runir::kr::datalog::detail
 {
-urd::Store<urd::sequence<Component>> stratify(size_t relations, std::span<const Dependency> dependencies)
+urd::Sequence<Component> stratify(size_t relations, std::span<const Dependency> dependencies)
 {
     // Tarjan's algorithm emits components in reverse topological order of the "reads" edges, i.e. dependencies first.
-    auto edges = urd::Store<urd::sequence<urd::Store<urd::sequence<size_t>>>>(relations);
+    auto edges = urd::Sequence<urd::Sequence<size_t>>(relations);
     for (const auto& dependency : dependencies)
         if (dependency.head < relations && dependency.body < relations)
             edges[dependency.head].push_back(dependency.body);
-    auto index = urd::Store<urd::sequence<std::optional<size_t>>>(relations);
-    auto low = urd::Store<urd::sequence<size_t>>(relations);
-    auto on_stack = urd::Store<urd::sequence<bool>>(relations);
-    auto stack = urd::Store<urd::sequence<size_t>>();
-    auto component = urd::Store<urd::sequence<size_t>>(relations);
-    auto result = urd::Store<urd::sequence<Component>>();
+    auto index = urd::Sequence<std::optional<size_t>>(relations);
+    auto low = urd::Sequence<size_t>(relations);
+    auto on_stack = urd::Sequence<bool>(relations);
+    auto stack = urd::Sequence<size_t>();
+    auto component = urd::Sequence<size_t>(relations);
+    auto result = urd::Sequence<Component>();
     size_t counter = 0;
     // Iterative DFS: (node, next edge).
-    auto frames = urd::Store<urd::sequence<std::pair<size_t, size_t>>>();
+    auto frames = urd::Sequence<std::pair<size_t, size_t>>();
     for (size_t root = 0; root < relations; ++root)
     {
         if (index[root])

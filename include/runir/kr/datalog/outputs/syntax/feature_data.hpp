@@ -22,12 +22,12 @@ struct data<runir::kr::datalog::outputs::Program>
 {
     urd::key<runir::kr::datalog::outputs::Program> index;
     ygg::uint_t program {};
-    urd::Store<urd::sequence<ygg::uint_t>, urd::flat> inputs {};
-    urd::Store<urd::sequence<ygg::uint_t>, urd::flat> outputs {};
+    urd::Sequence<ygg::uint_t, urd::flat> inputs {};
+    urd::Sequence<ygg::uint_t, urd::flat> outputs {};
 
     data() = default;
 
-    data(ygg::uint_t program_, urd::Store<urd::sequence<ygg::uint_t>, urd::flat> inputs_, urd::Store<urd::sequence<ygg::uint_t>, urd::flat> outputs_) :
+    data(ygg::uint_t program_, urd::Sequence<ygg::uint_t, urd::flat> inputs_, urd::Sequence<ygg::uint_t, urd::flat> outputs_) :
         index(),
         program(program_),
         inputs(std::move(inputs_)),

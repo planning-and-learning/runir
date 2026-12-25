@@ -67,7 +67,7 @@ runir::kr::features::ValueRowView intern_row(runir::kr::TaskContext<Kind>& task,
 template<tyr::TaskKind Kind>
 auto empty_registers(runir::kr::TaskContext<Kind>& task, ModuleView module_)
 {
-    auto types = urd::Store<urd::sequence<ygg::TypeId>>();
+    auto types = urd::Sequence<ygg::TypeId>();
     for (const auto register_ : module_.registers())
     {
         types.push_back(ygg::type_id<bool>);
@@ -80,7 +80,7 @@ auto empty_registers(runir::kr::TaskContext<Kind>& task, ModuleView module_)
 /// The call arguments of the entry module: none.
 template<tyr::TaskKind Kind>
 auto no_arguments(runir::kr::TaskContext<Kind>& task)
-{ return zero_row(task, urd::Store<urd::sequence<ygg::TypeId>>()); }
+{ return zero_row(task, urd::Sequence<ygg::TypeId>()); }
 
 /// A module's histories as it is entered: for an indexical module an empty history (a relation of arity 1) per relation
 /// feature (read only for those of arity 1), for any other none (docs/concept-policies.rst).
@@ -117,8 +117,8 @@ next_histories(runir::kr::TaskContext<Kind>& task, ModuleView module_, Histories
     auto histories = task.control_builder.template checkout<Histories>();
     for (const auto history : before_histories)
         histories->concepts.push_back(history);
-    auto changed = urd::Store<urd::set<std::size_t>, urd::dense> {};
-    auto entered = urd::Store<urd::sequence<ygg::Value>> {};
+    auto changed = urd::Set<std::size_t, urd::dense> {};
+    auto entered = urd::Sequence<ygg::Value> {};
     bool progress = !binding.has_value();
     for (std::size_t i = 0; i < features.size(); ++i)
     {

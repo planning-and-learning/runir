@@ -40,7 +40,7 @@ void bind_optimize(nanobind::module_& m)
             nb::keep_alive<0, 2>())
         .def(
             "collect_query_statistics",
-            [](const View& view, const urd::Store<urd::sequence<const runir::kr::features::Context<tyr::GroundTag>*>>& contexts)
+            [](const View& view, const urd::Sequence<const runir::kr::features::Context<tyr::GroundTag>*>& contexts)
             {
                 auto warnings = ygg::diagnostics::Warnings();
                 auto statistics = runir::kr::relational::outputs::collect_query_statistics<tyr::GroundTag>(view, contexts, warnings);
@@ -51,7 +51,7 @@ void bind_optimize(nanobind::module_& m)
             nb::arg("contexts"))
         .def(
             "collect_query_statistics",
-            [](const View& view, const urd::Store<urd::sequence<const runir::kr::features::Context<tyr::LiftedTag>*>>& contexts)
+            [](const View& view, const urd::Sequence<const runir::kr::features::Context<tyr::LiftedTag>*>& contexts)
             {
                 auto warnings = ygg::diagnostics::Warnings();
                 auto statistics = runir::kr::relational::outputs::collect_query_statistics<tyr::LiftedTag>(view, contexts, warnings);

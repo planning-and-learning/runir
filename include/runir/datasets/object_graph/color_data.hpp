@@ -19,11 +19,11 @@ template<>
 struct data<runir::datasets::Color>
 {
     urd::key<runir::datasets::Color> index;
-    urd::Store<urd::sequence<runir::datasets::ColorVariant>, urd::flat> values;
+    urd::Sequence<runir::datasets::ColorVariant, urd::flat> values;
 
     data() = default;
 
-    explicit data(urd::Store<urd::sequence<runir::datasets::ColorVariant>, urd::flat> values_) : index(), values(std::move(values_)) {}
+    explicit data(urd::Sequence<runir::datasets::ColorVariant, urd::flat> values_) : index(), values(std::move(values_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

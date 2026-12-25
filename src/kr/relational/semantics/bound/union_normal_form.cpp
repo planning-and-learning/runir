@@ -13,10 +13,10 @@ UnionNormalForm union_normal_form(QueryView<> query) { return detail::UnionNorma
 
 namespace runir::kr::relational::bound::detail
 {
-urd::Store<urd::sequence<ConjunctiveBranch>> UnionNormalFormBuilder::product(const urd::Store<urd::sequence<ConjunctiveBranch>>& left_operand,
-                                                                             const urd::Store<urd::sequence<ConjunctiveBranch>>& right_operand)
+urd::Sequence<ConjunctiveBranch> UnionNormalFormBuilder::product(const urd::Sequence<ConjunctiveBranch>& left_operand,
+                                                                 const urd::Sequence<ConjunctiveBranch>& right_operand)
 {
-    urd::Store<urd::sequence<ConjunctiveBranch>> result;
+    urd::Sequence<ConjunctiveBranch> result;
     for (const auto& l : left_operand)
         for (const auto& r : right_operand)
         {
@@ -32,11 +32,11 @@ urd::Store<urd::sequence<ConjunctiveBranch>> UnionNormalFormBuilder::product(con
 
 namespace runir::kr::relational::bound::detail
 {
-urd::Store<urd::sequence<ConjunctiveBranch>> UnionNormalFormBuilder::flatten(QueryView<> query, std::span<const uint32_t> mapping)
+urd::Sequence<ConjunctiveBranch> UnionNormalFormBuilder::flatten(QueryView<> query, std::span<const uint32_t> mapping)
 {
     const auto columns = columns_of(query);
     return std::visit(
-        [&]<typename Tag>(QueryView<Tag> concrete) -> urd::Store<urd::sequence<ConjunctiveBranch>>
+        [&]<typename Tag>(QueryView<Tag> concrete) -> urd::Sequence<ConjunctiveBranch>
         {
             if constexpr (std::same_as<Tag, QueryInputTag>)
             {
@@ -47,7 +47,7 @@ urd::Store<urd::sequence<ConjunctiveBranch>> UnionNormalFormBuilder::flatten(Que
                     throw std::invalid_argument("Union normal form: an input slot has two schemas.");
                 m_result.input_columns[slot].assign(columns.begin(), columns.end());
                 auto branch = ConjunctiveBranch {};
-                branch.atoms.push_back(ConjunctiveAtom { concrete.input_slot(), urd::Store<urd::sequence<uint32_t>>(mapping.begin(), mapping.end()) });
+                branch.atoms.push_back(ConjunctiveAtom { concrete.input_slot(), urd::Sequence<uint32_t>(mapping.begin(), mapping.end()) });
                 return { std::move(branch) };
             }
             else if constexpr (std::same_as<Tag, QueryEmptyTag>)
@@ -63,9 +63,9 @@ urd::Store<urd::sequence<ConjunctiveBranch>> UnionNormalFormBuilder::flatten(Que
             else if constexpr (std::same_as<Tag, QueryGenericJoinTag>)
             {
                 // Labels outside the output are shared by all inputs that name them.
-                urd::Store<urd::sequence<ygg::ColumnLayout>> labels(columns.begin(), columns.end());
-                urd::Store<urd::sequence<uint32_t>> variables(mapping.begin(), mapping.end());
-                auto result = urd::Store<urd::sequence<ConjunctiveBranch>>(1);
+                urd::Sequence<ygg::ColumnLayout> labels(columns.begin(), columns.end());
+                urd::Sequence<uint32_t> variables(mapping.begin(), mapping.end());
+                auto result = urd::Sequence<ConjunctiveBranch>(1);
                 for (const auto input : concrete.inputs())
                 {
                     const auto child = input;
@@ -115,7 +115,7 @@ urd::Store<urd::sequence<ConjunctiveBranch>> UnionNormalFormBuilder::flatten(Que
                 const auto left_operand = concrete.left_operand();
                 const auto right_operand = concrete.right_operand();
                 auto result = flatten(left_operand, by_label(columns_of(left_operand), columns, mapping));
-                auto negation = ConjunctiveNegation { urd::Store<urd::sequence<uint32_t>>(mapping.begin(), mapping.end()),
+                auto negation = ConjunctiveNegation { urd::Sequence<uint32_t>(mapping.begin(), mapping.end()),
                                                       flatten(right_operand, by_label(columns_of(right_operand), columns, mapping)) };
                 for (auto& branch : result)
                     branch.negations.push_back(negation);

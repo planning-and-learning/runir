@@ -28,18 +28,14 @@
 template<tyr::TaskKind Kind, typename V>
 struct urd::view_mixin<runir::kr::policy::ProgramState<Kind>, V>
 {
-private:
-    const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto state() const { return member<&record_of<V>::state>(*this); }
 
-public:
-    auto state() const { return self().template member<&urd::record_of<V>::state>(); }
-
-    auto module_state() const noexcept { return self().template member<&urd::record_of<V>::module_state>(); }
+    auto module_state() const noexcept { return member<&record_of<V>::module_state>(*this); }
 
     /// Its call stack: its top frame, interned in either form (frames are never built).
     [[nodiscard]] std::optional<runir::kr::policy::CallStackView> call_stack() const
     {
-        const auto frame = self().template member<&urd::record_of<V>::call_stack>();
+        const auto frame = member<&record_of<V>::call_stack>(*this);
         if (!frame.has_value())
             return std::nullopt;
         return urd::interned_view(*frame);

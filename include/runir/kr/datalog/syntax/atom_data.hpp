@@ -23,11 +23,11 @@ struct data<runir::kr::datalog::Atom>
 {
     urd::key<runir::kr::datalog::Atom> index;
     urd::index<runir::kr::datalog::RelationSymbol> relation;
-    urd::Store<urd::sequence<runir::kr::datalog::Term>, urd::flat> terms;
+    urd::Sequence<runir::kr::datalog::Term, urd::flat> terms;
 
     data() = default;
 
-    data(urd::index<runir::kr::datalog::RelationSymbol> relation_, urd::Store<urd::sequence<runir::kr::datalog::Term>, urd::flat> terms_) :
+    data(urd::index<runir::kr::datalog::RelationSymbol> relation_, urd::Sequence<runir::kr::datalog::Term, urd::flat> terms_) :
         relation(relation_),
         terms(std::move(terms_))
     {

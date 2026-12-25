@@ -58,17 +58,17 @@ struct Factor
 {
     FactorIdentity identity;
     double rows;
-    urd::Store<urd::sequence<Attribute>> attributes;
+    urd::Sequence<Attribute> attributes;
 };
 
 /// A conjunction of factors, equalities, and constants, independent of join order.
 struct Estimate
 {
     double rows = 0;
-    urd::Store<urd::map<urd::index<ygg::Column>, double>> distinct;
-    urd::Store<urd::sequence<Factor>> factors;
-    urd::Store<urd::set<std::pair<urd::index<ygg::Column>, urd::index<ygg::Column>>>, urd::sorted> equalities;
-    urd::Store<urd::set<std::pair<urd::index<ygg::Column>, ygg::Value>>, urd::sorted> constants;
+    urd::Map<urd::index<ygg::Column>, double> distinct;
+    urd::Sequence<Factor> factors;
+    urd::Set<std::pair<urd::index<ygg::Column>, urd::index<ygg::Column>>, urd::sorted> equalities;
+    urd::Set<std::pair<urd::index<ygg::Column>, ygg::Value>, urd::sorted> constants;
 };
 
 /// Estimates saturate here instead of overflowing to infinity.
@@ -146,17 +146,17 @@ template<class GetEstimate>
 Estimate estimate_operation(QueryView<QueryRenameTag> query, FactorIdentity, GetEstimate child, const Statistics&)
 {
     auto result = child(query.operand());
-    urd::Store<urd::map<urd::index<ygg::Column>, urd::index<ygg::Column>>> renamed;
+    urd::Map<urd::index<ygg::Column>, urd::index<ygg::Column>> renamed;
     const auto before = columns_of(query.operand()), after = query.columns();
     for (size_t i = 0; i < before.size(); ++i)
         renamed[before[i].label] = after[i].label;
     for (auto& single : result.factors)
         for (auto& attribute : single.attributes)
             attribute.column = renamed.at(attribute.column);
-    urd::Store<urd::set<std::pair<urd::index<ygg::Column>, urd::index<ygg::Column>>>, urd::sorted> equalities;
+    urd::Set<std::pair<urd::index<ygg::Column>, urd::index<ygg::Column>>, urd::sorted> equalities;
     for (const auto& [lhs, rhs] : result.equalities)
         equalities.emplace(std::min(renamed.at(lhs), renamed.at(rhs)), std::max(renamed.at(lhs), renamed.at(rhs)));
-    urd::Store<urd::set<std::pair<urd::index<ygg::Column>, ygg::Value>>, urd::sorted> constants;
+    urd::Set<std::pair<urd::index<ygg::Column>, ygg::Value>, urd::sorted> constants;
     for (const auto& [column, value] : result.constants)
         constants.emplace(renamed.at(column), value);
     result.equalities = std::move(equalities);

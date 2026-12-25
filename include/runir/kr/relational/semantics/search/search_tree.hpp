@@ -192,7 +192,7 @@ private:
     urd::Store<urd::sequence<Node, Handle>> m_nodes;
     uint64_t m_epoch = 0;
     ygg::uint_t m_era = 0;
-    urd::Store<urd::sequence<Handle>> m_chain;  ///< Scratch of on_valid_path(), kept to avoid allocations.
+    urd::Sequence<Handle> m_chain;  ///< Scratch of on_valid_path(), kept to avoid allocations.
 };
 
 using SearchTree = BasicSearchTree<>;

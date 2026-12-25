@@ -17,15 +17,11 @@ namespace urd
 template<typename V>
 struct view_mixin<runir::kr::indexicals::Register, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    const auto& name() const noexcept { return member<&record_of<V>::name>(*this); }
 
-public:
-    const auto& name() const noexcept { return self().template member<&urd::record_of<V>::name>(); }
+    auto arity() const noexcept { return member<&record_of<V>::arity>(*this); }
 
-    auto arity() const noexcept { return self().template member<&urd::record_of<V>::arity>(); }
-
-    auto identifier() const noexcept { return self().template member<&urd::record_of<V>::identifier>(); }
+    auto identifier() const noexcept { return member<&record_of<V>::identifier>(*this); }
 };
 }  // namespace urd
 

@@ -52,7 +52,7 @@ namespace runir::kr::relational::detail
 {
 void derive(urd::data<Query<QueryGenericJoinTag>>& data, const Repository& repository)
 {
-    urd::Store<urd::sequence<urd::Store<urd::sequence<ygg::ColumnLayout>>>> schemas;
+    urd::Sequence<urd::Sequence<ygg::ColumnLayout>> schemas;
     for (const auto child : data.inputs)
     {
         const auto schema = child_columns(child, repository);

@@ -16,23 +16,19 @@ namespace urd
 template<typename V>
 struct view_mixin<runir::kr::datalog::Rule, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    [[nodiscard]] auto head() const { return member<&record_of<V>::head>(*this); }
 
-public:
-    [[nodiscard]] auto head() const { return self().template member<&urd::record_of<V>::head>(); }
+    [[nodiscard]] auto atoms() const { return member<&record_of<V>::atoms>(*this); }
 
-    [[nodiscard]] auto atoms() const { return self().template member<&urd::record_of<V>::atoms>(); }
-
-    [[nodiscard]] auto negated() const { return self().template member<&urd::record_of<V>::negated>(); }
+    [[nodiscard]] auto negated() const { return member<&record_of<V>::negated>(*this); }
 
     [[nodiscard]] std::span<const runir::kr::datalog::Comparison> comparisons() const
-    { return { self().template member<&urd::record_of<V>::comparisons>().data(), self().template member<&urd::record_of<V>::comparisons>().size() }; }
+    { return { member<&record_of<V>::comparisons>(*this).data(), member<&record_of<V>::comparisons>(*this).size() }; }
 
-    [[nodiscard]] auto aggregates() const { return self().template member<&urd::record_of<V>::aggregates>(); }
+    [[nodiscard]] auto aggregates() const { return member<&record_of<V>::aggregates>(*this); }
 
     [[nodiscard]] std::span<const runir::kr::datalog::Arithmetic> arithmetic() const
-    { return { self().template member<&urd::record_of<V>::arithmetic>().data(), self().template member<&urd::record_of<V>::arithmetic>().size() }; }
+    { return { member<&record_of<V>::arithmetic>(*this).data(), member<&record_of<V>::arithmetic>(*this).size() }; }
 };
 
 }  // namespace urd

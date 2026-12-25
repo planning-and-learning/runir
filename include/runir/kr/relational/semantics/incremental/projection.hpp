@@ -37,9 +37,9 @@ class ProjectionEvaluator
     using Slot = ygg::FreeScratchRelation::Slot;
     /// The supporting input rows of each result row, by the slot of its record in the result's records (a dense index,
     /// stable while the result holds the row: its position shifts); its memory kept, as the evaluator is pooled.
-    urd::Store<urd::map<Slot, size_t>, urd::dense, urd::retains> m_supports;
+    urd::Map<Slot, size_t, urd::dense, urd::retains> m_supports;
     features::incremental::Delta<features::RelationTag> m_delta;
-    urd::Store<urd::sequence<Slot>> m_pending_removals;
+    urd::Sequence<Slot> m_pending_removals;
     bool m_initialized = false;
 
     /// The projection of an input row's values, in the workspace's row (valid until its next use).

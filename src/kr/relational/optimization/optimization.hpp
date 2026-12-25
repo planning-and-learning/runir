@@ -34,14 +34,14 @@ class Planner
     using QueryIndex = urd::index<Query<>>;
 
     const Statistics* m_statistics;
-    const urd::Store<urd::map<QueryIndex, QueryIndex>, urd::dense>* m_normalized_sources;
+    const urd::Map<QueryIndex, QueryIndex, urd::dense>* m_normalized_sources;
     OperatorBuilder m_build;
     // Memos by query; computed values are stored after recursing, because recursion may grow the maps.
-    urd::Store<urd::map<QueryIndex, QueryView<>>, urd::dense> m_planned;
+    urd::Map<QueryIndex, QueryView<>, urd::dense> m_planned;
     /// Equivalent caller query of a plan query, for observed statistics.
-    urd::Store<urd::map<QueryIndex, QueryIndex>, urd::dense> m_sources;
-    urd::Store<urd::map<QueryIndex, Estimate>, urd::dense> m_estimates;
-    urd::Store<urd::map<QueryIndex, bool>, urd::dense> m_known;
+    urd::Map<QueryIndex, QueryIndex, urd::dense> m_sources;
+    urd::Map<QueryIndex, Estimate, urd::dense> m_estimates;
+    urd::Map<QueryIndex, bool, urd::dense> m_known;
 
     static bool joins(QueryView<> query) { return is<QueryJoinTag>(query) || is<QueryGenericJoinTag>(query); }
 
@@ -64,7 +64,7 @@ class Planner
     }
 
     /// The planned operands of the joins below a normalized join, each once.
-    void collect(QueryView<> normalized, urd::Store<urd::sequence<QueryView<>>>& atoms, urd::Store<urd::set<QueryIndex>>& seen)
+    void collect(QueryView<> normalized, urd::Sequence<QueryView<>>& atoms, urd::Set<QueryIndex>& seen)
     {
         if (!joins(normalized))
         {
@@ -79,10 +79,7 @@ class Planner
     QueryView<> plan_block(QueryView<> join, std::span<const ygg::ColumnLayout> output);
 
 public:
-    Planner(const Statistics& statistics,
-            const urd::Store<urd::map<QueryIndex, QueryIndex>, urd::dense>& normalized_sources,
-            Repository& plans,
-            Builder& builder) :
+    Planner(const Statistics& statistics, const urd::Map<QueryIndex, QueryIndex, urd::dense>& normalized_sources, Repository& plans, Builder& builder) :
         m_statistics(&statistics),
         m_normalized_sources(&normalized_sources),
         m_build(plans, builder)

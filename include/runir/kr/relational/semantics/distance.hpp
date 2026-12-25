@@ -36,8 +36,8 @@ struct DistanceGraph
     size_t tuple_size;  ///< The values of a vertex.
     /// The vertices' tuples, interned in a urd pool.
     VertexSet vertices;
-    urd::Store<urd::map<VertexSet::handle_type, VertexSet::handle_type>, urd::multi, urd::retains> outgoing;
-    urd::Store<urd::sequence<ygg::Value>> scratch;  ///< A row's values, as read for a lookup or insert.
+    urd::Map<VertexSet::handle_type, VertexSet::handle_type, urd::multi, urd::retains> outgoing;
+    urd::Sequence<ygg::Value> scratch;  ///< A row's values, as read for a lookup or insert.
 
     explicit DistanceGraph(size_t tuple_size);
     VertexSet::handle_type insert_vertex(std::span<const ygg::Value> tuple);
@@ -75,9 +75,9 @@ class DistanceWorkspace
 {
     detail::DistanceGraph m_graph;
     urd::Store<urd::sequence<ygg::uint_t, VertexSet::handle_type>> m_distances;
-    urd::Store<urd::sequence<VertexSet::handle_type>> m_queue;
-    urd::Store<urd::sequence<VertexSet::handle_type>> m_targets;
-    urd::Store<urd::sequence<ygg::Value>> m_row;
+    urd::Sequence<VertexSet::handle_type> m_queue;
+    urd::Sequence<VertexSet::handle_type> m_targets;
+    urd::Sequence<ygg::Value> m_row;
 
 public:
     explicit DistanceWorkspace(const urd::data<DistancePlan>& plan);
@@ -127,14 +127,11 @@ inline size_t DistanceGraph::memory_usage() const { return urd::memory_usage(*th
 void breadth_first_search(const DistanceGraph& graph,
                           VertexSet::handle_type root,
                           urd::Store<urd::sequence<ygg::uint_t, VertexSet::handle_type>>& distances,
-                          urd::Store<urd::sequence<VertexSet::handle_type>>& queue);
+                          urd::Sequence<VertexSet::handle_type>& queue);
 
 /// The output row (from, to, length) as values in `row`, which the result borrows.
-std::span<const ygg::Value> make_distance_row(const DistanceGraph& graph,
-                                              VertexSet::handle_type from,
-                                              VertexSet::handle_type to,
-                                              ygg::uint_t length,
-                                              urd::Store<urd::sequence<ygg::Value>>& row);
+std::span<const ygg::Value>
+make_distance_row(const DistanceGraph& graph, VertexSet::handle_type from, VertexSet::handle_type to, ygg::uint_t length, urd::Sequence<ygg::Value>& row);
 }  // namespace detail
 
 template<ygg::RelationViewConcept<ygg::Schema> S, ygg::RelationViewConcept<ygg::Schema> E, ygg::RelationViewConcept<ygg::Schema> T>

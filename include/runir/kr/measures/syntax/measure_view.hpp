@@ -17,32 +17,24 @@ namespace urd
 template<runir::kr::measures::MeasureTag Tag, typename V>
 struct view_mixin<runir::kr::measures::Measure<Tag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
     /// The input it measures.
-    auto operand() const { return self().template member<&urd::record_of<V>::operand>(); }
+    auto operand() const { return member<&record_of<V>::operand>(*this); }
 
     /// Whether it is constant for a fixed task (stored: prepare_for_insert).
-    [[nodiscard]] bool is_static() const noexcept { return self().template member<&urd::record_of<V>::is_static>(); }
+    [[nodiscard]] bool is_static() const noexcept { return member<&record_of<V>::is_static>(*this); }
 };
 
 template<typename V>
 struct view_mixin<runir::kr::measures::Measure<runir::kr::measures::MinTag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
     /// The input it measures.
-    auto operand() const { return self().template member<&urd::record_of<V>::operand>(); }
+    auto operand() const { return member<&record_of<V>::operand>(*this); }
 
     /// The column it reads (position).
-    auto column() const { return self().template member<&urd::record_of<V>::column>(); }
+    auto column() const { return member<&record_of<V>::column>(*this); }
 
     /// Whether it is constant for a fixed task (stored: prepare_for_insert).
-    [[nodiscard]] bool is_static() const noexcept { return self().template member<&urd::record_of<V>::is_static>(); }
+    [[nodiscard]] bool is_static() const noexcept { return member<&record_of<V>::is_static>(*this); }
 };
 
 }  // namespace urd

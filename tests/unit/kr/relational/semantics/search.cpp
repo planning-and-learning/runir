@@ -18,7 +18,7 @@ namespace
 namespace db = runir::kr::relational;
 using ygg::uint_t;
 using Handle = db::BasicVertexSet<uint_t>::handle_type;
-using Adjacency = urd::Store<urd::sequence<urd::Store<urd::sequence<uint_t>>>>;
+using Adjacency = urd::Sequence<urd::Sequence<uint_t>>;
 
 constexpr uint_t unreachable = std::numeric_limits<uint_t>::max();
 
@@ -37,7 +37,7 @@ struct ListGraph
     static Row row(uint_t value) { return Row { value }; }
 
     template<typename OnVertex>
-    static void each(const urd::Store<urd::sequence<uint_t>>& vertices, const OnVertex& on_vertex)
+    static void each(const urd::Sequence<uint_t>& vertices, const OnVertex& on_vertex)
     {
         for (const auto w : vertices)
             if (const auto encoded = row(w); !on_vertex(std::span<const uint_t>(encoded)))
@@ -83,7 +83,7 @@ ListGraph random_graph(std::mt19937& rng, uint_t n, size_t edges)
 
 struct ListVertices
 {
-    urd::Store<urd::sequence<ListGraph::Row>> rows;
+    urd::Sequence<ListGraph::Row> rows;
 
     [[nodiscard]] size_t size() const noexcept { return rows.size(); }
 
@@ -94,8 +94,8 @@ struct ListVertices
 struct Targets
 {
     db::BasicVertexSet<uint_t> set;
-    urd::Store<urd::sequence<uint_t>> ids;
-    urd::Store<urd::sequence<Handle>> stored;
+    urd::Sequence<uint_t> ids;
+    urd::Sequence<Handle> stored;
 
     template<typename H>
     void add(uint_t target, db::BasicSearchTree<uint_t>& tree, const H& heuristic)
@@ -110,10 +110,10 @@ struct Targets
 };
 
 /// The distance of every vertex to the nearest target, by breadth-first search backward; unreachable if none is.
-urd::Store<urd::sequence<uint_t>> distances_to(const ListGraph& graph, const Targets& targets)
+urd::Sequence<uint_t> distances_to(const ListGraph& graph, const Targets& targets)
 {
-    auto result = urd::Store<urd::sequence<uint_t>>(graph.out.size(), unreachable);
-    auto queue = urd::Store<urd::sequence<uint_t>>();
+    auto result = urd::Sequence<uint_t>(graph.out.size(), unreachable);
+    auto queue = urd::Sequence<uint_t>();
     for (const auto t : targets.ids)
     {
         result[t] = 0;
@@ -135,7 +135,7 @@ urd::Store<urd::sequence<uint_t>> distances_to(const ListGraph& graph, const Tar
 template<typename Search>
 bool expect_path(const ListGraph& graph, const ListVertices& sources, const Targets& targets, const Search& search, uint_t distance)
 {
-    auto path = urd::Store<urd::sequence<uint_t>>();
+    auto path = urd::Sequence<uint_t>();
     search.path([&](std::span<const uint_t> vertex) { path.push_back(ListGraph::id(vertex)); });
     const auto is_source = [&](uint_t v) { return std::ranges::any_of(sources.rows, [&](const auto& row) { return ListGraph::id(row) == v; }); };
     const auto source = static_cast<size_t>(std::ranges::find_if(path, is_source) - path.begin());
@@ -197,7 +197,7 @@ TEST_P(RelationalSearch, AStarPathIsAShortestPath)
 /// tried early (ProvesUnreachable).
 struct ProvingHeuristic
 {
-    const urd::Store<urd::sequence<uint_t>>* distances = nullptr;
+    const urd::Sequence<uint_t>* distances = nullptr;
     bool proves = false;
 
     [[nodiscard]] uint_t estimate(std::span<const uint_t>) const noexcept { return 0; }
@@ -226,7 +226,7 @@ void search_across_updates(unsigned seed, UpdateShape shape, bool any_path, bool
     auto rng = std::mt19937(seed);
     const auto n = shape.n;
     auto chains = static_cast<size_t>(0);
-    auto expected = urd::Store<urd::sequence<uint_t>>();
+    auto expected = urd::Sequence<uint_t>();
     auto heuristic = ProvingHeuristic { &expected, proves };
     auto tree = db::BasicSearchTree<uint_t> {};
     auto backward = db::BasicBackwardFrontier<uint_t> {};

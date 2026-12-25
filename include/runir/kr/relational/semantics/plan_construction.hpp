@@ -18,7 +18,7 @@
 namespace runir::kr::relational
 {
 /// Joins inputs of the columns `inputs`, enumerating their variables in `variable_order`, its output in `output_order`.
-urd::data<GenericJoinPlan> make_generic_join_plan(std::span<const urd::Store<urd::sequence<ygg::ColumnLayout>>> inputs,
+urd::data<GenericJoinPlan> make_generic_join_plan(std::span<const urd::Sequence<ygg::ColumnLayout>> inputs,
                                                   std::span<const urd::index<ygg::Column>> variable_order,
                                                   std::span<const urd::index<ygg::Column>> output_order);
 

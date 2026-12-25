@@ -49,7 +49,7 @@ template<typename C>
 struct builder<runir::kr::policy::Histories, C>
 {
     urd::key<runir::kr::policy::Histories> index;
-    urd::Store<urd::sequence<runir::kr::features::RelationIdentifier>> concepts;
+    urd::Sequence<runir::kr::features::RelationIdentifier> concepts;
 
     using fields = urd::Fields<urd::field<"concepts", &builder::concepts>>;
 };
