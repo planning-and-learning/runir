@@ -40,6 +40,7 @@ public:
     template<typename Successor>
         requires std::same_as<Node, tyr::planning::OwnedNodeBuilderView<Kind>> && std::same_as<Binding, tyr::formalism::ActionRowView>
     LabeledNode(const Successor& successor, tyr::formalism::Builder& builder) :
+        // NOLINTNEXTLINE(bugprone-unchecked-optional-access): value() is the check: it throws for a label without a binding
         m_label(successor.context().task()->repository()->insert(successor.label().binding().value(), builder).first),
         m_node(tyr::planning::node<Kind>(successor.node().state().unpack(), successor.node().metric(), successor.node().accumulators()), &successor.context())
     {

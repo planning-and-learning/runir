@@ -110,7 +110,7 @@ void expect_unknown_action_rejected_during_preparation()
   (:features (:relation (:symbol Moves) (:expression (q_input (from to) (q_atomic_state "edge")))))
   (:rules))
 )",
-                                                 task_context->search_context->task->formalism_domain(),
+                                                 task_context->search_context->task->formalism_domain().view(),
                                                  repository);
     // Programmatic rules can bypass the parser's schema lookup. Even an
     // unreachable rule must have its action resolved when preparing the program.
