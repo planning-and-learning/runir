@@ -32,6 +32,7 @@
 #include <tyr/planning/strategies/goal.hpp>
 #include <tyr/planning/successors/successor_generator.hpp>
 #include <urd/config.hpp>
+#include <urd/elements/view.hpp>
 #include <urd/repr/maps/index_map.hpp>
 #include <urd/repr/maps/std_map.hpp>
 #include <urd/repr/maps/unordered_flat_map.hpp>
@@ -65,8 +66,7 @@ extract_total_ordered_plan(const Node& goal,
     std::ranges::reverse(actions);
     auto& search = *context.search_context;
     auto environment = tyr::planning::Environment<tyr::DeterministicTag, Kind>(search.successor_generator, search.state_repository, search.axiom_evaluator);
-    return tyr::planning::OwnedPlanBuilderView<tyr::DeterministicTag, Kind>(tyr::planning::replay_plan<Kind>(environment, initial_node, actions),
-                                                                            search.state_repository.get());
+    return urd::resolve(tyr::planning::replay_plan<Kind>(environment, initial_node, actions), *search.state_repository);
 }
 
 }  // namespace runir::kr::policy::detail
@@ -741,9 +741,7 @@ find_solution(SuccessorExpander<Kind, Mode>& expander, SearchStorage<Kind>& stor
                 std::ranges::reverse(actions);
                 auto environment =
                     tyr::planning::Environment<tyr::DeterministicTag, Kind>(search.successor_generator, search.state_repository, search.axiom_evaluator);
-                result.plan =
-                    tyr::planning::OwnedPlanBuilderView<tyr::DeterministicTag, Kind>(tyr::planning::replay_plan<Kind>(environment, initial_node, actions),
-                                                                                     search.state_repository.get());
+                result.plan = urd::resolve(tyr::planning::replay_plan<Kind>(environment, initial_node, actions), *search.state_repository);
             }
         }
     }

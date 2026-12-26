@@ -17,6 +17,7 @@
 #include <tyr/planning/successors/transition_builder.hpp>
 #include <tyr/planning/successors/transition_view.hpp>
 #include <urd/elements/child.hpp>
+#include <urd/elements/view.hpp>
 #include <utility>
 
 namespace runir::kr::policy
@@ -55,7 +56,7 @@ public:
         auto successor = tyr::planning::SuccessorBuilder<tyr::DeterministicTag, Kind> {};
         tyr::planning::build_action_transition(urd::builder_of(successor.label, repository.builders()), repository.builders(), m_label);
         urd::builder_of(successor.node, repository.builders()) = tyr::planning::node<Kind>(m_node.state().unpack(), m_node.metric(), m_node.accumulators());
-        return tyr::planning::OwnedSuccessorBuilderView<tyr::DeterministicTag, Kind>(std::move(successor), &repository);
+        return urd::resolve(std::move(successor), repository);
     }
 
 private:

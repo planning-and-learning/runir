@@ -120,7 +120,7 @@ TEST(RunirTests, PolicyRuleWithoutEffectsPermitsEveryTransition)
     auto& generator = *search_context->successor_generator;
     auto& states = *search_context->state_repository;
     const auto initial = states.initial_node(*search_context->axiom_evaluator).state().pack();
-    const auto node = tyr::planning::OwnedNodeBuilderView<tyr::GroundTag>(tyr::planning::keyed_node<tyr::GroundTag>(initial.index(), 0), &states);
+    const auto node = urd::resolve(tyr::planning::keyed_node<tyr::GroundTag>(initial.index(), 0), states);
     const auto actions = generator.applicable_actions(node);
     auto num_actions = std::size_t { 0 };
     generator.for_each_applicable_action_binding(actions,
@@ -156,7 +156,7 @@ void check_invalid_effects_are_skipped()
     // The enumeration reports both objects' bindings.
     auto& states = *search_context->state_repository;
     const auto initial = states.initial_node(*search_context->axiom_evaluator).state().pack();
-    const auto node = tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::keyed_node<Kind>(initial.index(), 0), &states);
+    const auto node = urd::resolve(tyr::planning::keyed_node<Kind>(initial.index(), 0), states);
     auto num_bindings = std::size_t { 0 };
     search_context->successor_generator->for_each_applicable_action_binding(search_context->successor_generator->applicable_actions(node),
                                                                             [&](auto)

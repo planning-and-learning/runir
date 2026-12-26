@@ -554,7 +554,7 @@ class RuleEvaluators
             return true;
         auto state_context = make_state_context(state, planning_state);
         // Tyr reads a source from a node: one for every offer of this state. Policy applicability has no carried path metric.
-        const auto planning_node = tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::node<Kind>(planning_state), &planning_state.context());
+        const auto planning_node = urd::resolve(tyr::planning::node<Kind>(planning_state), planning_state.context());
         auto& search = *m_task_context->search_context;
         // The offered binding (the action and a tuple's objects), read through the planning repository when checked.
         auto offer_builder = search.builder.template checkout<ygg::Row<tyr::formalism::ActionVariant<tyr::LiftedTag>>>();
@@ -981,7 +981,7 @@ class RuleEvaluators
             return true;
         auto& search = *m_task_context->search_context;
         // Tyr reads a source from a node: one for every binding of this state.
-        const auto planning_node = tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::node<Kind>(planning_state), &planning_state.context());
+        const auto planning_node = urd::resolve(tyr::planning::node<Kind>(planning_state), planning_state.context());
         const auto accept = [&](tyr::planning::ActionBindingView<Kind> binding) { return xconditions_hold(prepared, state, planning_state, binding); };
         auto filter = tyr::planning::ActionBindingFilter<Kind> {};
         filter.action = prepared.action;
@@ -1072,7 +1072,7 @@ class RuleEvaluators
             return true;
         auto& search = *m_task_context->search_context;
         // Tyr reads a source from a node: one for every binding of this state.
-        const auto planning_node = tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::node<Kind>(planning_state), &planning_state.context());
+        const auto planning_node = urd::resolve(tyr::planning::node<Kind>(planning_state), planning_state.context());
         const auto accept = [&](tyr::planning::ActionBindingView<Kind> binding) { return action_matches_do_arguments(rule, binding, denotations); };
         auto filter = tyr::planning::ActionBindingFilter<Kind> {};
         filter.action = prepared.action;
@@ -1283,7 +1283,7 @@ public:
         // Each successor is generated once for the complete Policy batch.
         auto& generator = *m_task_context->search_context->successor_generator;
         // Tyr reads a source from a node: one for every binding of this state.
-        const auto planning_node = tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::node<Kind>(planning_state), &planning_state.context());
+        const auto planning_node = urd::resolve(tyr::planning::node<Kind>(planning_state), planning_state.context());
         // Each successor is generated from the enumeration's evaluation (a generator holds one at a time).
         const auto actions = generator.applicable_actions(planning_node);
         const auto visit = [&](tyr::planning::ActionBindingView<Kind> binding)
@@ -1329,7 +1329,7 @@ public:
         }
         // A candidate given from outside an enumeration: its binding is checked with an evaluation of its own.
         const auto& search = *m_task_context->search_context;
-        const auto node = tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::node<Kind>(planning_state), &planning_state.context());
+        const auto node = urd::resolve(tyr::planning::node<Kind>(planning_state), planning_state.context());
         const auto actions = search.successor_generator->applicable_actions(
             node,
             tyr::planning::ActionBindingFilter<Kind> { .action = tyr::formalism::action_of(candidate.label()), .accept = {}, .stop = {} });
@@ -1362,7 +1362,7 @@ public:
                     if (!candidate)
                         return std::nullopt;
                     const auto& search = *m_task_context->search_context;
-                    const auto node = tyr::planning::OwnedNodeBuilderView<Kind>(tyr::planning::node<Kind>(planning_state), &planning_state.context());
+                    const auto node = urd::resolve(tyr::planning::node<Kind>(planning_state), planning_state.context());
                     const auto actions = search.successor_generator->applicable_actions(
                         node,
                         tyr::planning::ActionBindingFilter<Kind> { .action = tyr::formalism::action_of(candidate->label()), .accept = {}, .stop = {} });
