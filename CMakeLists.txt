@@ -143,9 +143,9 @@ endif()
 
 # Dependencies
 
-set(RUNIR_YGGDRASIL_REQUIRED_VERSION 0.18.0)
-set(RUNIR_TYR_REQUIRED_VERSION 0.20.0)
-set(RUNIR_VEFR_REQUIRED_VERSION 0.8.0)
+set(RUNIR_YGGDRASIL_REQUIRED_VERSION 0.19.0)
+set(RUNIR_TYR_REQUIRED_VERSION 0.21.0)
+set(RUNIR_VEFR_REQUIRED_VERSION 0.9.0)
 
 brokkr_find_python_native_prefix(pyurd URD_PREFIX)
 brokkr_find_python_native_prefix(pyurd_native URD_NATIVE_PREFIX)
@@ -211,7 +211,7 @@ if(RUNIR_BUILD_TESTS OR RUNIR_BUILD_EXECUTABLES)
     if(NOT RUNIR_BENCHMARKS_RESULT EQUAL 0)
         message(
             FATAL_ERROR
-            "Could not resolve the benchmark data root; install 'pypddl-datasets>=0.0.22,<0.1' into the configuring Python (${Python_EXECUTABLE})."
+            "Could not resolve the benchmark data root; install 'pypddl-datasets>=0.0.24,<0.1' into the configuring Python (${Python_EXECUTABLE})."
         )
     endif()
     message(STATUS "Benchmark data: ${RUNIR_BENCHMARKS_DIR}")
