@@ -96,7 +96,7 @@ def test_search_context_rejects_temporal_task() -> None:
     files = fetch_task("temporal/tests/ipc2002-driverlog-time-simple-automatic/test-1.pddl")
     options = ParserOptions()
     task = Task(Parser(files.domain_path, options).parse_task(files.task_path, options))
-    with pytest.raises(ValueError, match="^TaskSearchContext: the task is temporal"):
+    with pytest.raises(ValueError, match=r"^TaskSearchContext: the task is temporal"):
         LiftedTaskSearchContext(task)
 
 
