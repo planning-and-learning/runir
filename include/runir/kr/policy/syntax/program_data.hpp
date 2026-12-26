@@ -7,6 +7,7 @@
 #include "runir/kr/policy/declarations.hpp"
 
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -18,7 +19,7 @@ namespace urd
 {
 
 template<>
-struct data<runir::kr::policy::Program>
+struct data<runir::kr::policy::Program> : urd::move_only
 {
     urd::key<runir::kr::policy::Program> index;
     urd::index<runir::kr::policy::Module> entry_mod;
@@ -32,12 +33,6 @@ struct data<runir::kr::policy::Program>
         modules(std::move(modules_))
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"entry_mod", &data::entry_mod>, urd::field<"modules", &data::modules>>;
 

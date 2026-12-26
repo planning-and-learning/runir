@@ -9,6 +9,7 @@
 #include <cista/containers/string.h>
 #include <string>
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <yggdrasil/core/config.hpp>
@@ -17,7 +18,7 @@ namespace urd
 {
 
 template<runir::kr::features::BooleanOrNumericalTag Category>
-struct data<runir::kr::indexicals::Argument<Category>>
+struct data<runir::kr::indexicals::Argument<Category>> : urd::move_only
 {
     urd::key<runir::kr::indexicals::Argument<Category>> index;
     urd::flat_string name;
@@ -27,12 +28,6 @@ struct data<runir::kr::indexicals::Argument<Category>>
 
     data(urd::flat_string name_, runir::kr::features::ArgumentIdentifier<Category> identifier_) : index(), name(std::move(name_)), identifier(identifier_) {}
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"name", &data::name>, urd::field<"identifier", &data::identifier>>;
 
     [[nodiscard]] urd::key<runir::kr::indexicals::Argument<Category>> key() const noexcept
@@ -41,7 +36,7 @@ struct data<runir::kr::indexicals::Argument<Category>>
 
 /// A relation argument also has its arity.
 template<>
-struct data<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>>
+struct data<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>> : urd::move_only
 {
     urd::key<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>> index;
     urd::flat_string name;
@@ -57,12 +52,6 @@ struct data<runir::kr::indexicals::Argument<runir::kr::features::RelationTag>>
         identifier(identifier_)
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"name", &data::name>, urd::field<"arity", &data::arity>, urd::field<"identifier", &data::identifier>>;
 

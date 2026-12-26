@@ -10,6 +10,7 @@
 #include <cista/containers/string.h>
 #include <string>
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 
@@ -17,7 +18,7 @@ namespace urd
 {
 
 template<runir::kr::description_logic::CategoryTag Category>
-struct data<runir::kr::description_logic::inputs::Input<Category>>
+struct data<runir::kr::description_logic::inputs::Input<Category>> : urd::move_only
 {
     urd::key<runir::kr::description_logic::inputs::Input<Category>> index;
     runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> feature;
@@ -25,12 +26,6 @@ struct data<runir::kr::description_logic::inputs::Input<Category>>
     data() = default;
 
     explicit data(runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> feature_) : index(), feature(feature_) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"feature", &data::feature>>;
 

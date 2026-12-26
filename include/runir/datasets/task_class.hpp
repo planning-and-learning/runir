@@ -6,11 +6,13 @@
 
 #include <concepts>
 #include <memory>
+#include <string_view>
 #include <tuple>
 #include <type_traits>
 #include <tyr/formalism/declarations.hpp>
 #include <tyr/formalism/repository.hpp>
 #include <tyr/planning/axioms/axiom_evaluator.hpp>
+#include <tyr/planning/handles.hpp>
 #include <tyr/planning/states/state_repository.hpp>
 #include <tyr/planning/successors/successor_generator.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -38,6 +40,10 @@ struct TaskClass : urd::compared_by_identity<TaskClass<Kind>>
 template<tyr::TaskKind Kind>
 struct TaskSearchContext
 {
+    /// State graphs and policies label a step by its action alone: a durative action's start and end would look alike.
+    static constexpr std::string_view algorithm_name = "TaskSearchContext";
+    static constexpr bool handles_temporal = false;
+
     tyr::planning::TaskPtr<Kind> task;
     tyr::planning::AxiomEvaluatorPtr<Kind> axiom_evaluator;
     tyr::planning::StateRepositoryPtr<Kind> state_repository;
@@ -61,7 +67,7 @@ private:
     TaskSearchContext() = default;
 
     explicit TaskSearchContext(tyr::planning::TaskPtr<Kind> task_) :
-        task(std::move(task_)),
+        task(tyr::planning::handled<TaskSearchContext, Kind>(std::move(task_))),
         axiom_evaluator(tyr::planning::AxiomEvaluator<Kind>::create(task)),
         state_repository(tyr::planning::StateRepository<Kind>::create(task)),
         successor_generator(tyr::planning::SuccessorGenerator<Kind>::create(task))

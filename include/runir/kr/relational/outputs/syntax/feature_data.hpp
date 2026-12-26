@@ -6,13 +6,14 @@
 
 #include "runir/kr/relational/outputs/declarations.hpp"
 
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 
 namespace urd
 {
 
 template<runir::kr::relational::outputs::OutputCategory Category>
-struct data<runir::kr::relational::outputs::ConcreteFeature<Category>>
+struct data<runir::kr::relational::outputs::ConcreteFeature<Category>> : urd::move_only
 {
     urd::key<runir::kr::relational::outputs::ConcreteFeature<Category>> index;
     urd::index<runir::kr::relational::expression::Query<>> query {};
@@ -20,12 +21,6 @@ struct data<runir::kr::relational::outputs::ConcreteFeature<Category>>
     data() = default;
 
     explicit data(urd::index<runir::kr::relational::expression::Query<>> query_) : index(), query(query_) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"query", &data::query>>;
 

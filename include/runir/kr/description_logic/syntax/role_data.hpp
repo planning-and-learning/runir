@@ -6,6 +6,7 @@
 
 #include "runir/kr/description_logic/syntax/concept_data.hpp"
 
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 
@@ -13,17 +14,11 @@ namespace urd
 {
 
 template<typename F>
-struct data<runir::kr::description_logic::Role<F, runir::kr::description_logic::UniversalTag>>
+struct data<runir::kr::description_logic::Role<F, runir::kr::description_logic::UniversalTag>> : urd::move_only
 {
     urd::key<runir::kr::description_logic::Role<F, runir::kr::description_logic::UniversalTag>> index;
 
     data() = default;
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Role<F, runir::kr::description_logic::UniversalTag>> key() const noexcept
@@ -31,7 +26,7 @@ struct data<runir::kr::description_logic::Role<F, runir::kr::description_logic::
 };
 
 template<typename F, runir::kr::description_logic::RoleBinaryTag Tag>
-struct data<runir::kr::description_logic::Role<F, Tag>>
+struct data<runir::kr::description_logic::Role<F, Tag>> : urd::move_only
 {
     urd::key<runir::kr::description_logic::Role<F, Tag>> index;
     runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> left_operand;
@@ -47,12 +42,6 @@ struct data<runir::kr::description_logic::Role<F, Tag>>
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"left_operand", &data::left_operand>, urd::field<"right_operand", &data::right_operand>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Role<F, Tag>> key() const noexcept
@@ -60,7 +49,7 @@ struct data<runir::kr::description_logic::Role<F, Tag>>
 };
 
 template<typename F, runir::kr::description_logic::RoleUnaryTag Tag>
-struct data<runir::kr::description_logic::Role<F, Tag>>
+struct data<runir::kr::description_logic::Role<F, Tag>> : urd::move_only
 {
     urd::key<runir::kr::description_logic::Role<F, Tag>> index;
     runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> operand;
@@ -69,12 +58,6 @@ struct data<runir::kr::description_logic::Role<F, Tag>>
 
     explicit data(runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> operand_) : index(), operand(std::move(operand_)) {}
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"operand", &data::operand>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Role<F, Tag>> key() const noexcept
@@ -82,7 +65,7 @@ struct data<runir::kr::description_logic::Role<F, Tag>>
 };
 
 template<typename F>
-struct data<runir::kr::description_logic::Role<F, runir::kr::description_logic::RestrictionTag>>
+struct data<runir::kr::description_logic::Role<F, runir::kr::description_logic::RestrictionTag>> : urd::move_only
 {
     urd::key<runir::kr::description_logic::Role<F, runir::kr::description_logic::RestrictionTag>> index;
     runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> role;
@@ -98,12 +81,6 @@ struct data<runir::kr::description_logic::Role<F, runir::kr::description_logic::
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"role", &data::role>, urd::field<"qualifier", &data::qualifier>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Role<F, runir::kr::description_logic::RestrictionTag>> key() const noexcept
@@ -111,7 +88,7 @@ struct data<runir::kr::description_logic::Role<F, runir::kr::description_logic::
 };
 
 template<typename F>
-struct data<runir::kr::description_logic::Role<F, runir::kr::description_logic::IdentityTag>>
+struct data<runir::kr::description_logic::Role<F, runir::kr::description_logic::IdentityTag>> : urd::move_only
 {
     urd::key<runir::kr::description_logic::Role<F, runir::kr::description_logic::IdentityTag>> index;
     runir::kr::description_logic::operand_t<F, runir::kr::description_logic::ConceptTag> operand;
@@ -120,12 +97,6 @@ struct data<runir::kr::description_logic::Role<F, runir::kr::description_logic::
 
     explicit data(runir::kr::description_logic::operand_t<F, runir::kr::description_logic::ConceptTag> operand_) : index(), operand(std::move(operand_)) {}
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"operand", &data::operand>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Role<F, runir::kr::description_logic::IdentityTag>> key() const noexcept
@@ -133,7 +104,7 @@ struct data<runir::kr::description_logic::Role<F, runir::kr::description_logic::
 };
 
 template<typename F>
-struct data<runir::kr::description_logic::Role<F, runir::kr::description_logic::InputTag>>
+struct data<runir::kr::description_logic::Role<F, runir::kr::description_logic::InputTag>> : urd::move_only
 {
     urd::key<runir::kr::description_logic::Role<F, runir::kr::description_logic::InputTag>> index;
     urd::index<runir::kr::description_logic::inputs::Input<runir::kr::description_logic::RoleTag>> input;
@@ -141,12 +112,6 @@ struct data<runir::kr::description_logic::Role<F, runir::kr::description_logic::
     data() = default;
 
     explicit data(urd::index<runir::kr::description_logic::inputs::Input<runir::kr::description_logic::RoleTag>> input_) : index(), input(input_) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"input", &data::input>>;
 

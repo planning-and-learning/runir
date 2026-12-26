@@ -9,7 +9,7 @@ from typing import TypedDict, cast
 import pytest
 from fixture_utils import load_fixture
 from pypddl.formalism import ParserOptions
-from pypddl_datasets import data_root
+from pypddl_datasets import data_root, fetch_task
 from pytyr.formalism import Parser, RowActionVariantLifted
 from pytyr.planning.ground import State as GroundPackedState
 from pytyr.planning.lifted import GroundTaskInstantiationOptions, State as LiftedPackedState, Task
@@ -90,6 +90,14 @@ def _state_graph_options() -> StateGraphGenerationOptions:
     options = StateGraphGenerationOptions()
     options.max_num_states = 4
     return options
+
+
+def test_search_context_rejects_temporal_task() -> None:
+    files = fetch_task("temporal/tests/ipc2002-driverlog-time-simple-automatic/test-1.pddl")
+    options = ParserOptions()
+    task = Task(Parser(files.domain_path, options).parse_task(files.task_path, options))
+    with pytest.raises(ValueError, match="^TaskSearchContext: the task is temporal"):
+        LiftedTaskSearchContext(task)
 
 
 def test_ground_state_graph_labels_own_packed_states_and_action_bindings(gripper_data_dir: Path) -> None:

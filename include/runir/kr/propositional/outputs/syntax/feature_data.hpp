@@ -9,6 +9,7 @@
 #include "runir/kr/propositional/syntax/constant_data.hpp"
 #include "runir/kr/propositional/syntax/not_data.hpp"
 
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 
@@ -16,7 +17,7 @@ namespace urd
 {
 
 template<runir::kr::propositional::outputs::OutputCategory Category>
-struct data<runir::kr::propositional::outputs::ConcreteFeature<Category>>
+struct data<runir::kr::propositional::outputs::ConcreteFeature<Category>> : urd::move_only
 {
     urd::key<runir::kr::propositional::outputs::ConcreteFeature<Category>> index;
     urd::index_variant<runir::kr::propositional::ExpressionTypes> expression;
@@ -24,12 +25,6 @@ struct data<runir::kr::propositional::outputs::ConcreteFeature<Category>>
     data() = default;
 
     explicit data(urd::index_variant<runir::kr::propositional::ExpressionTypes> expression_) : index(), expression(std::move(expression_)) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"expression", &data::expression>>;
 

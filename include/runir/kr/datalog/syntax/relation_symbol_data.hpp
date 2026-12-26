@@ -9,6 +9,7 @@
 #include <cstddef>
 #include <span>
 #include <string_view>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/elements/index.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
@@ -19,7 +20,7 @@ namespace urd
 {
 
 template<>
-struct data<runir::kr::datalog::RelationSymbol>
+struct data<runir::kr::datalog::RelationSymbol> : urd::move_only
 {
     urd::key<runir::kr::datalog::RelationSymbol> index;
     /// A derived relation's id is its relation in the compiled program.
@@ -43,12 +44,6 @@ struct data<runir::kr::datalog::RelationSymbol>
         weighted(weighted_)
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"id", &data::id>,
                                urd::field<"arity", &data::arity>,

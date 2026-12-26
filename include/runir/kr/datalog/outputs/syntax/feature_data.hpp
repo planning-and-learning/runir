@@ -6,6 +6,7 @@
 
 #include "runir/kr/datalog/outputs/declarations.hpp"
 
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/store.hpp>
@@ -18,7 +19,7 @@ namespace urd
 /// A Datalog program over the repository's Repository whose input slot s reads the input inputs[s] (a datalog::inputs::Input), and whose
 /// outputs are the heads that features read (only these are evaluated); static slots hold the same rows in every state.
 template<>
-struct data<runir::kr::datalog::outputs::Program>
+struct data<runir::kr::datalog::outputs::Program> : urd::move_only
 {
     urd::key<runir::kr::datalog::outputs::Program> index;
     ygg::uint_t program {};
@@ -35,12 +36,6 @@ struct data<runir::kr::datalog::outputs::Program>
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"program", &data::program>, urd::field<"inputs", &data::inputs>, urd::field<"outputs", &data::outputs>>;
 
     [[nodiscard]] urd::key<runir::kr::datalog::outputs::Program> key() const noexcept { return urd::key<runir::kr::datalog::outputs::Program>(index); }
@@ -48,7 +43,7 @@ struct data<runir::kr::datalog::outputs::Program>
 
 /// A Datalog feature: its program and the head it reads.
 template<runir::kr::features::FeatureTag Category>
-struct data<runir::kr::datalog::outputs::ConcreteFeature<Category>>
+struct data<runir::kr::datalog::outputs::ConcreteFeature<Category>> : urd::move_only
 {
     urd::key<runir::kr::datalog::outputs::ConcreteFeature<Category>> index;
     urd::index<runir::kr::datalog::outputs::Program> program {};
@@ -57,12 +52,6 @@ struct data<runir::kr::datalog::outputs::ConcreteFeature<Category>>
     data() = default;
 
     data(urd::index<runir::kr::datalog::outputs::Program> program_, ygg::uint_t relation_) : index(), program(program_), relation(relation_) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"program", &data::program>, urd::field<"relation", &data::relation>>;
 

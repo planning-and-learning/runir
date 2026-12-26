@@ -9,6 +9,7 @@
 #include <cstddef>
 #include <span>
 #include <string_view>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/elements/index.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
@@ -19,7 +20,7 @@ namespace urd
 {
 
 template<>
-struct data<runir::kr::datalog::Program>
+struct data<runir::kr::datalog::Program> : urd::move_only
 {
     urd::key<runir::kr::datalog::Program> index;
     urd::Sequence<urd::index<runir::kr::datalog::Rule>, urd::flat> rules;
@@ -27,12 +28,6 @@ struct data<runir::kr::datalog::Program>
     data() = default;
 
     data(urd::Sequence<urd::index<runir::kr::datalog::Rule>, urd::flat> rules_) : rules(std::move(rules_)) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"rules", &data::rules>>;
 

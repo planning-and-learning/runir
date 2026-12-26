@@ -67,7 +67,7 @@ public:
     template<PredicateContext Context, tyr::formalism::FactKind T>
     void add_atom(tyr::formalism::AtomView<::tyr::GroundTag, T> atom)
     {
-        const auto objects = atom.row().template resolve<tyr::formalism::Object>();
+        const auto objects = atom.objects();
         auto vertices = VertexIndexList {};
         vertices.reserve(objects.size());
 

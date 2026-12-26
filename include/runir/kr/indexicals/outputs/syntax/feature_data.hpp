@@ -6,6 +6,7 @@
 
 #include "runir/kr/indexicals/outputs/declarations.hpp"
 
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 
@@ -22,7 +23,7 @@ namespace urd
 {
 
 template<runir::kr::features::FeatureTag Category>
-struct data<runir::kr::indexicals::outputs::ConcreteFeature<Category>>
+struct data<runir::kr::indexicals::outputs::ConcreteFeature<Category>> : urd::move_only
 {
     urd::key<runir::kr::indexicals::outputs::ConcreteFeature<Category>> index;
     runir::kr::indexicals::outputs::Reference<Category> reference;
@@ -30,12 +31,6 @@ struct data<runir::kr::indexicals::outputs::ConcreteFeature<Category>>
     data() = default;
 
     explicit data(runir::kr::indexicals::outputs::Reference<Category> reference_) : index(), reference(std::move(reference_)) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"reference", &data::reference>>;
 

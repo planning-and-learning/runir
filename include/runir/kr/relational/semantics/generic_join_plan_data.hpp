@@ -20,7 +20,7 @@
 /// Prepared full natural join. Variable order controls execution; output order
 /// independently preserves the caller's schema. Projection is a separate operator.
 template<>
-struct urd::data<runir::kr::relational::GenericJoinPlan>
+struct urd::data<runir::kr::relational::GenericJoinPlan> : urd::move_only
 {
     /// The columns of each input.
     urd::Sequence<urd::Sequence<ygg::ColumnLayout, urd::flat>, urd::flat> input_columns;
@@ -49,12 +49,6 @@ struct urd::data<runir::kr::relational::GenericJoinPlan>
         output_positions(std::move(output_positions_))
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"input_columns", &data::input_columns>,
                                urd::field<"output_columns", &data::output_columns>,

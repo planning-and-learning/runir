@@ -186,7 +186,7 @@ def test_rule_text_requires_an_explicit_projection(gripper_planning_domain: form
 
 def test_runir_and_tyr_share_dictionary_references(ground_gripper_search_context: GroundTaskSearchContext) -> None:
     search = ground_gripper_search_context
-    domain = search.task.formalism_task().domain()
+    domain = search.task.formalism_task().formalism_domain()
     domain_context = DomainContext(domain)
     context = GroundTaskContext(domain_context, search)
     program = parse_program(
@@ -201,7 +201,7 @@ def test_runir_and_tyr_share_dictionary_references(ground_gripper_search_context
     (step,) = collect_steps(expander, initial)
     with pytest.raises(ValueError, match=r"^Unregistered serialization type: .*ProgramState.*GroundTag"):
         Dictionaries().serialize(initial)
-    with pytest.raises(ValueError, match=r"^Unregistered serialization type: .*PlanningDomain"):
+    with pytest.raises(ValueError, match=r"^Unregistered serialization type: .*formalism::Domain"):
         Dictionaries().serialize(domain)
 
     dictionaries = Dictionaries()

@@ -10,6 +10,7 @@
 #include <boost/mp11.hpp>
 #include <cista/containers/variant.h>
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <variant>
@@ -27,7 +28,7 @@ namespace urd
 {
 
 template<>
-struct data<runir::kr::policy::OrderTerm>
+struct data<runir::kr::policy::OrderTerm> : urd::move_only
 {
     urd::key<runir::kr::policy::OrderTerm> index;
     runir::kr::policy::OrderDirection direction = runir::kr::policy::OrderDirection::MIN;
@@ -41,12 +42,6 @@ struct data<runir::kr::policy::OrderTerm>
         feature(std::move(feature_))
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"direction", &data::direction>, urd::field<"feature", &data::feature>>;
 

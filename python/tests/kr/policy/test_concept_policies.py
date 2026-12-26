@@ -88,13 +88,13 @@ def context_and_program(kind: str, source: str = PROGRAM) -> tuple[TaskContext, 
     directory = data_root() / "classical" / "tests" / "gripper"
     parser = Parser(directory / "domain.pddl", ParserOptions())
     task = lifted.Task(parser.parse_task(directory / "test-1.pddl", ParserOptions()))
-    domain = DomainContext(parser.domain())
+    domain = DomainContext(parser.formalism_domain())
     context: TaskContext
     if kind == "Ground":
         context = GroundTaskContext(domain, GroundTaskSearchContext(task.instantiate_ground_task().task))
     else:
         context = LiftedTaskContext(domain, LiftedTaskSearchContext(task))
-    return context, policy.parse_program(source, parser.domain(), domain.policy_repository)
+    return context, policy.parse_program(source, parser.formalism_domain(), domain.policy_repository)
 
 
 def search_options(context: TaskContext) -> SearchOptions:
@@ -131,7 +131,7 @@ def collect_steps(context: TaskContext, program: policy.Program, state: ProgramS
 @pytest.mark.parametrize("universal", [False, True])
 def test_search_and_round_trip(kind: str, *, universal: bool) -> None:
     context, program = context_and_program(kind)
-    domain = context.search_context.task.formalism_task().domain()
+    domain = context.search_context.task.formalism_task().formalism_domain()
     assert policy.parse_program(str(program), domain, context.domain_context.policy_repository) == program
     assert program.entry_mod().indexical()
     options = search_options(context)
@@ -183,7 +183,7 @@ def test_feature_complexity_uses_the_shared_description_logic_language() -> None
     )
     assert module.syntactic_complexity() == total
     assert program.syntactic_complexity() == total
-    domain = context.search_context.task.formalism_task().domain()
+    domain = context.search_context.task.formalism_task().formalism_domain()
     assert policy.parse_program(str(program), domain, context.domain_context.policy_repository) == program
 
 

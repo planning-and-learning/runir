@@ -8,6 +8,7 @@
 #include "runir/kr/arithmetic/syntax/binary_operator_data.hpp"
 #include "runir/kr/arithmetic/syntax/constant_data.hpp"
 
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 
@@ -15,7 +16,7 @@ namespace urd
 {
 
 template<runir::kr::arithmetic::outputs::OutputCategory Category>
-struct data<runir::kr::arithmetic::outputs::ConcreteFeature<Category>>
+struct data<runir::kr::arithmetic::outputs::ConcreteFeature<Category>> : urd::move_only
 {
     urd::key<runir::kr::arithmetic::outputs::ConcreteFeature<Category>> index;
     urd::index_variant<runir::kr::arithmetic::outputs::ExpressionTypes<Category>> expression;
@@ -23,12 +24,6 @@ struct data<runir::kr::arithmetic::outputs::ConcreteFeature<Category>>
     data() = default;
 
     explicit data(urd::index_variant<runir::kr::arithmetic::outputs::ExpressionTypes<Category>> expression_) : index(), expression(std::move(expression_)) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"expression", &data::expression>>;
 

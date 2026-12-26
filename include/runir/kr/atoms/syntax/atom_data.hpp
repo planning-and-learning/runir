@@ -7,6 +7,7 @@
 #include "runir/kr/atoms/declarations.hpp"
 
 #include <tyr/formalism/declarations.hpp>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 
@@ -15,7 +16,7 @@ namespace urd
 
 template<typename Tag>
     requires runir::kr::atoms::is_atomic_state_tag_v<Tag>
-struct data<runir::kr::atoms::Atom<Tag>>
+struct data<runir::kr::atoms::Atom<Tag>> : urd::move_only
 {
     urd::key<runir::kr::atoms::Atom<Tag>> index;
     urd::index<tyr::formalism::Predicate<runir::kr::atoms::TagFactKind<Tag>>> predicate {};
@@ -30,12 +31,6 @@ struct data<runir::kr::atoms::Atom<Tag>>
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"predicate", &data::predicate>, urd::field<"is_static", &data::is_static>>;
 
     [[nodiscard]] urd::key<runir::kr::atoms::Atom<Tag>> key() const noexcept { return urd::key<runir::kr::atoms::Atom<Tag>>(index); }
@@ -43,7 +38,7 @@ struct data<runir::kr::atoms::Atom<Tag>>
 
 template<typename Tag>
     requires runir::kr::atoms::is_atomic_goal_tag_v<Tag>
-struct data<runir::kr::atoms::Atom<Tag>>
+struct data<runir::kr::atoms::Atom<Tag>> : urd::move_only
 {
     urd::key<runir::kr::atoms::Atom<Tag>> index;
     urd::index<tyr::formalism::Predicate<runir::kr::atoms::TagFactKind<Tag>>> predicate {};
@@ -59,12 +54,6 @@ struct data<runir::kr::atoms::Atom<Tag>>
         is_static(is_static_)
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"predicate", &data::predicate>, urd::field<"polarity", &data::polarity>, urd::field<"is_static", &data::is_static>>;
 

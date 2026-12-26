@@ -7,6 +7,7 @@
 #include "runir/datasets/object_graph/declarations.hpp"
 
 #include <urd/elements/concepts.hpp>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/store.hpp>
@@ -16,7 +17,7 @@ namespace urd
 {
 
 template<>
-struct data<runir::datasets::Color>
+struct data<runir::datasets::Color> : urd::move_only
 {
     urd::key<runir::datasets::Color> index;
     urd::Sequence<runir::datasets::ColorVariant, urd::flat> values;
@@ -24,12 +25,6 @@ struct data<runir::datasets::Color>
     data() = default;
 
     explicit data(urd::Sequence<runir::datasets::ColorVariant, urd::flat> values_) : index(), values(std::move(values_)) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"values", &data::values>>;
 

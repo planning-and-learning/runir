@@ -8,6 +8,7 @@
 #include "runir/kr/arithmetic/inputs/syntax/input_data.hpp"
 #include "runir/kr/features/declarations.hpp"
 
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <yggdrasil/core/config.hpp>
@@ -16,7 +17,7 @@ namespace urd
 {
 
 template<>
-struct data<runir::kr::arithmetic::Constant>
+struct data<runir::kr::arithmetic::Constant> : urd::move_only
 {
     urd::key<runir::kr::arithmetic::Constant> index;
     ygg::uint_t value = 0;
@@ -25,12 +26,6 @@ struct data<runir::kr::arithmetic::Constant>
     data() = default;
 
     data(ygg::uint_t value_, bool is_static_) : index(), value(value_), is_static(is_static_) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"value", &data::value>, urd::field<"is_static", &data::is_static>>;
 

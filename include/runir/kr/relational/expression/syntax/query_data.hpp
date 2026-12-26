@@ -17,6 +17,7 @@
 #include <tuple>
 #include <tyr/formalism/declarations.hpp>
 #include <tyr/formalism/relational/plan_data.hpp>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -37,7 +38,7 @@ namespace urd
 {
 
 template<>
-struct data<runir::kr::relational::expression::QueryColumn>
+struct data<runir::kr::relational::expression::QueryColumn> : urd::move_only
 {
     urd::key<runir::kr::relational::expression::QueryColumn> index;
     urd::flat_string name {};
@@ -45,12 +46,6 @@ struct data<runir::kr::relational::expression::QueryColumn>
     data() = default;
 
     explicit data(urd::flat_string name_) : index(), name(std::move(name_)) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"name", &data::name>>;
 
@@ -61,7 +56,7 @@ struct data<runir::kr::relational::expression::QueryColumn>
 // A query's derived fields (its schema, or its columns and plan, and a query's is_static) are computed from its other
 // fields and its children before it is interned (detail::prepare). They are stored, but do not identify it.
 template<>
-struct data<runir::kr::relational::expression::Query<void>>
+struct data<runir::kr::relational::expression::Query<void>> : urd::move_only
 {
     urd::key<runir::kr::relational::expression::Query<>> index;
     runir::kr::relational::expression::QueryVariant variant;
@@ -70,12 +65,6 @@ struct data<runir::kr::relational::expression::Query<void>>
     data() = default;
 
     data(runir::kr::relational::expression::QueryVariant variant_, bool is_static_) : index(), variant(std::move(variant_)), is_static(is_static_) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"variant", &data::variant>, urd::field<"is_static", &data::is_static>>;
 
@@ -87,7 +76,7 @@ struct data<runir::kr::relational::expression::Query<void>>
 
 /// An input leaf: its input, read in the given columns.
 template<runir::kr::relational::expression::QueryInputTag Tag>
-struct data<runir::kr::relational::expression::Query<Tag>>
+struct data<runir::kr::relational::expression::Query<Tag>> : urd::move_only
 {
     urd::key<runir::kr::relational::expression::Query<Tag>> index;
     urd::index<runir::kr::relational::expression::Input<Tag>> input {};
@@ -106,12 +95,6 @@ struct data<runir::kr::relational::expression::Query<Tag>>
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"input", &data::input>, urd::field<"columns", &data::columns>, urd::field<"schema", &data::schema>>;
 
     using identifying_members = urd::Members<&data::input, &data::columns>;
@@ -121,7 +104,7 @@ struct data<runir::kr::relational::expression::Query<Tag>>
 };
 
 template<>
-struct data<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryJoinTag>>
+struct data<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryJoinTag>> : urd::move_only
 {
     urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryJoinTag>> index;
     urd::index<runir::kr::relational::expression::Query<>> left_operand {};
@@ -143,12 +126,6 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"left_operand", &data::left_operand>,
                                urd::field<"right_operand", &data::right_operand>,
                                urd::field<"columns", &data::columns>,
@@ -162,7 +139,7 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
 
 template<typename Tag>
     requires boost::mp11::mp_set_contains<runir::kr::relational::expression::QuerySetTags, Tag>::value
-struct data<runir::kr::relational::expression::Query<Tag>>
+struct data<runir::kr::relational::expression::Query<Tag>> : urd::move_only
 {
     urd::key<runir::kr::relational::expression::Query<Tag>> index;
     urd::index<runir::kr::relational::expression::Query<>> left_operand {};
@@ -184,12 +161,6 @@ struct data<runir::kr::relational::expression::Query<Tag>>
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"left_operand", &data::left_operand>,
                                urd::field<"right_operand", &data::right_operand>,
                                urd::field<"columns", &data::columns>,
@@ -202,7 +173,7 @@ struct data<runir::kr::relational::expression::Query<Tag>>
 };
 
 template<>
-struct data<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryProjectTag>>
+struct data<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryProjectTag>> : urd::move_only
 {
     urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryProjectTag>> index;
     urd::index<runir::kr::relational::expression::Query<>> operand {};
@@ -221,12 +192,6 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"operand", &data::operand>, urd::field<"columns", &data::columns>, urd::field<"plan", &data::plan>>;
 
     using identifying_members = urd::Members<&data::operand, &data::columns>;
@@ -236,7 +201,7 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
 };
 
 template<>
-struct data<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryRenameTag>>
+struct data<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryRenameTag>> : urd::move_only
 {
     urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryRenameTag>> index;
     urd::index<runir::kr::relational::expression::Query<>> operand {};
@@ -255,12 +220,6 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"operand", &data::operand>, urd::field<"columns", &data::columns>, urd::field<"schema", &data::schema>>;
 
     using identifying_members = urd::Members<&data::operand, &data::columns>;
@@ -270,7 +229,7 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
 };
 
 template<>
-struct data<runir::kr::relational::expression::Query<runir::kr::relational::expression::QuerySelectEqualTag>>
+struct data<runir::kr::relational::expression::Query<runir::kr::relational::expression::QuerySelectEqualTag>> : urd::move_only
 {
     urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QuerySelectEqualTag>> index;
     urd::index<runir::kr::relational::expression::Query<>> operand {};
@@ -295,12 +254,6 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"operand", &data::operand>,
                                urd::field<"left_column", &data::left_column>,
                                urd::field<"right_column", &data::right_column>,
@@ -314,7 +267,7 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
 };
 
 template<>
-struct data<runir::kr::relational::expression::Query<runir::kr::relational::expression::QuerySelectValueTag>>
+struct data<runir::kr::relational::expression::Query<runir::kr::relational::expression::QuerySelectValueTag>> : urd::move_only
 {
     urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QuerySelectValueTag>> index;
     urd::index<runir::kr::relational::expression::Query<>> operand {};
@@ -339,12 +292,6 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"operand", &data::operand>,
                                urd::field<"column", &data::column>,
                                urd::field<"object", &data::object>,
@@ -358,7 +305,7 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
 };
 
 template<>
-struct data<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryGenericJoinTag>>
+struct data<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryGenericJoinTag>> : urd::move_only
 {
     urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryGenericJoinTag>> index;
     urd::Sequence<urd::index<runir::kr::relational::expression::Query<>>, urd::flat> args {};
@@ -383,12 +330,6 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"args", &data::args>,
                                urd::field<"variable_order", &data::variable_order>,
                                urd::field<"output_order", &data::output_order>,
@@ -402,7 +343,7 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
 };
 
 template<>
-struct data<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryEmptyTag>>
+struct data<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryEmptyTag>> : urd::move_only
 {
     urd::key<runir::kr::relational::expression::Query<runir::kr::relational::expression::QueryEmptyTag>> index;
     urd::Sequence<urd::index<runir::kr::relational::expression::QueryColumn>, urd::flat> columns {};
@@ -416,12 +357,6 @@ struct data<runir::kr::relational::expression::Query<runir::kr::relational::expr
         schema(std::move(schema_))
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"columns", &data::columns>, urd::field<"schema", &data::schema>>;
 

@@ -208,7 +208,7 @@ class Session:
     ) -> None:
         """Parse the domain and `program`, and name the tasks (by file stem when given as a sequence of paths)."""
         self._parser = Parser(Path(domain), ParserOptions())
-        self._domain = DomainContext(self._parser.domain())
+        self._domain = DomainContext(self._parser.formalism_domain())
         self._task_paths = (
             dict(tasks) if isinstance(tasks, Mapping) else {Path(path).stem: Path(path) for path in tasks}
         )
@@ -223,13 +223,13 @@ class Session:
             tuple[int, VertexRef], tuple[RuleVariant, list[tuple[str | None, ProgramStateLifted]]]
         ] = {}
         self._parse_cache: dict[tuple[int, Feature], _DeclaredFeature] = {}
-        self._initial = parse_program(program, self._parser.domain(), self._domain.policy_repository)
+        self._initial = parse_program(program, self._parser.formalism_domain(), self._domain.policy_repository)
         self._initial_text = program
         self._initial_depths: dict[str, int | None] = {}
         self._searches: dict[str, _Search] = {}
         self._proofs: dict[str, _Search] = {}
         self._text = program
-        self._program = parse_program(program, self._parser.domain(), self._domain.policy_repository)
+        self._program = parse_program(program, self._parser.formalism_domain(), self._domain.policy_repository)
         self._module = self._program.entry_mod()
         self._rules = _choose_rules(self._module)
 
@@ -254,7 +254,7 @@ class Session:
             ValueError: If `text` does not parse.
         """
         try:
-            program = parse_program(text, self._parser.domain(), self._domain.policy_repository)
+            program = parse_program(text, self._parser.formalism_domain(), self._domain.policy_repository)
         except Exception as error:
             msg = f"the program was not changed: {error}"
             raise ValueError(msg) from error
@@ -632,7 +632,7 @@ class Session:
         """
         tasks = list(tasks) if tasks is not None else list(self.tasks)
         text = rewrite_choose_as_load(str(self._program), rule.name)
-        program = parse_program(text, self._parser.domain(), self._domain.policy_repository)
+        program = parse_program(text, self._parser.formalism_domain(), self._domain.policy_repository)
         if not structural_termination(program).is_terminating():
             return LoadTrial(rule, terminating=False, passed=(), failed=(), unavailable=(), choice_depth=(0, 0))
         self._prefetch(tasks)
@@ -734,9 +734,9 @@ class Session:
         )
         state = self._search(ref.task, prove=ref.proof).graph.vertex_value(ref.vertex).program_state.state().unpack()
         options = gbfs_lazy.Options()
-        options.start_node = lifted.NodeBuilder(
-            state=state.pack().index(), metric=0.0, total_cost=0.0, total_time=0.0
-        ).view(search.state_repository)
+        options.start_node = lifted.NodeBuilder(state=state.index(), metric=0.0, total_cost=0.0, total_time=0.0).view(
+            search.state_repository
+        )
         options.search_budget = SearchBudget(
             max_num_states=budget.max_states, max_time=timedelta(seconds=budget.max_seconds)
         )
@@ -1008,7 +1008,7 @@ class Session:
     def _parse(self, feature: Feature) -> _DeclaredFeature:
         key = (id(self._program), feature)
         if key not in self._parse_cache:
-            domain, repository = self._parser.domain(), self._domain.policy_repository
+            domain, repository = self._parser.formalism_domain(), self._domain.policy_repository
             parsed: _DeclaredFeature
             if feature.name is not None:
                 declared: Sequence[_DeclaredFeature] = (

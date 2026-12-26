@@ -24,7 +24,7 @@ def gripper_parser(gripper_data_dir: Path) -> Parser:
 
 @pytest.fixture
 def gripper_planning_domain(gripper_parser: Parser) -> PlanningDomain:
-    return gripper_parser.domain()
+    return gripper_parser.formalism_domain()
 
 
 @pytest.fixture

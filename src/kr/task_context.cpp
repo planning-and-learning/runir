@@ -35,7 +35,7 @@ TaskContextPtr<Kind> TaskContext<Kind>::create(DomainContextPtr domain_context, 
     if (domain_context->policy_repository->get<runir::kr::features::Repository>()
             .get<runir::kr::description_logic::Repository>()
             .pointer<tyr::formalism::Repository>()
-        != search_context->task->domain().repository())
+        != search_context->task->formalism_domain().repository())
         throw std::invalid_argument("TaskContext search and domain contexts must belong to the same planning domain.");
     return TaskContextPtr<Kind>(new TaskContext(std::move(domain_context), std::move(search_context)));
 }

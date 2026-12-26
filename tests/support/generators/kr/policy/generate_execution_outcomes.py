@@ -40,7 +40,7 @@ def main() -> None:
     benchmark = Path(data_root()) / "classical/profiling/blocksworld-large-simple"
     parser = Parser(benchmark / "domain.pddl", ParserOptions())
     planning_task = parser.parse_task(benchmark / "p-100-2.pddl", ParserOptions())
-    planning_domain = parser.domain()
+    planning_domain = parser.formalism_domain()
     task = Task(planning_task).instantiate_ground_task(GroundTaskInstantiationOptions()).task
     task_context = GroundTaskContext(DomainContext(planning_domain), GroundTaskSearchContext(task))
 

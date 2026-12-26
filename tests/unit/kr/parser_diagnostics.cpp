@@ -159,9 +159,8 @@ TEST(RunirTests, ParserDiagnosticsCoverModuleAndClassifier)
 
 TEST(RunirTests, LookupErrorsPreserveIdentifierSpansAcrossLanguages)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
-    const auto domain = planning_domain.domain();
-    const auto context = kr::DomainContext::create(planning_domain);
+    const auto domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).formalism_domain();
+    const auto context = kr::DomainContext::create(domain);
     const auto prefix = std::string("; UTF-8 é\n");
     for (const auto& [expression, name, message] : {
              std::tuple { "(q_atomic_state \"missing\")", "missing", "Undefined predicate: missing" },

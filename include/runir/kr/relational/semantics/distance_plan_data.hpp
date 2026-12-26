@@ -19,7 +19,7 @@
 /// vertices. Positional field types must agree, independently of column labels.
 /// Output columns are the edge columns followed by a fresh uint_t distance column.
 template<>
-struct urd::data<runir::kr::relational::DistancePlan>
+struct urd::data<runir::kr::relational::DistancePlan> : urd::move_only
 {
     urd::Sequence<ygg::ColumnLayout, urd::flat> source_columns;
     urd::Sequence<ygg::ColumnLayout, urd::flat> edge_columns;
@@ -38,12 +38,6 @@ struct urd::data<runir::kr::relational::DistancePlan>
         output_columns(std::move(output_columns_))
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"source_columns", &data::source_columns>,
                                urd::field<"edge_columns", &data::edge_columns>,

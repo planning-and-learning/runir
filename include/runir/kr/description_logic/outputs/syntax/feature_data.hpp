@@ -14,6 +14,7 @@
 #include <string>
 #include <tuple>
 #include <type_traits>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 
@@ -34,7 +35,7 @@ namespace urd
 {
 
 template<runir::kr::features::FeatureTag Category>
-struct data<runir::kr::description_logic::outputs::ConcreteFeature<Category>>
+struct data<runir::kr::description_logic::outputs::ConcreteFeature<Category>> : urd::move_only
 {
     urd::key<runir::kr::description_logic::outputs::ConcreteFeature<Category>> index;
     urd::index_variant<typename runir::kr::description_logic::outputs::FeatureExpression<Category>::Types> expression;
@@ -46,12 +47,6 @@ struct data<runir::kr::description_logic::outputs::ConcreteFeature<Category>>
         expression(std::move(expression_))
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"expression", &data::expression>>;
 

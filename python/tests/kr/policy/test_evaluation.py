@@ -132,13 +132,13 @@ def _task_context(
     directory = data_root() / "classical" / "tests" / "gripper"
     parser = Parser(directory / "domain.pddl", ParserOptions())
     task = lifted.Task(parser.parse_task(directory / "test-1.pddl", ParserOptions()))
-    domain = DomainContext(parser.domain())
+    domain = DomainContext(parser.formalism_domain())
     if kind == "ground":
         return GroundTaskContext(
             domain,
             GroundTaskSearchContext(task.instantiate_ground_task().task),
-        ), parser.domain()
-    return LiftedTaskContext(domain, LiftedTaskSearchContext(task)), parser.domain()
+        ), parser.formalism_domain()
+    return LiftedTaskContext(domain, LiftedTaskSearchContext(task)), parser.formalism_domain()
 
 
 def _loaded_frame(
@@ -276,7 +276,7 @@ def test_evaluation_restores_arguments_registers_and_owns_dependencies(
         transition = step.state_transition
         assert transition is not None
         action = transition.action
-        return action.relation().name() == "move" and action.resolve_objects()[-1].name() == "roomb"
+        return action.relation().name() == "move" and action.objects()[-1].name() == "roomb"
 
     moved = next(step.target for step in collect_steps(expander, loaded) if moves_to_roomb(step))
     state_context = make_state_context(task_context, environment, moved)
@@ -470,7 +470,7 @@ def test_state_memorization_preserves_axiom_closure(
     )
     parser = Parser(domain_path, ParserOptions())
     task = lifted.Task(parser.parse_task(task_path, ParserOptions()))
-    domain = DomainContext(parser.domain())
+    domain = DomainContext(parser.formalism_domain())
     if kind == "ground":
         context = GroundTaskContext(domain, GroundTaskSearchContext(task.instantiate_ground_task().task))
     else:
@@ -491,7 +491,7 @@ def test_state_memorization_preserves_axiom_closure(
             (:do (:conditions) (:action "move") (:arguments here target) (:effects))))
           (:rule (:symbol finish) (:expression (:source-memory m2) (:target-memory m3)
             (:do (:conditions) (:action "move") (:arguments here goal) (:effects)))))))""",
-        parser.domain(),
+        parser.formalism_domain(),
         domain.policy_repository,
     )
     options = _options(kind)
@@ -502,13 +502,13 @@ def test_state_memorization_preserves_axiom_closure(
       (:features (:boolean (:symbol bad) (:expression
         (b_nonempty (c_and (q_atomic_state "reached") (q_atomic_state "bad"))))))
       (:expression (or (and bad))))""",
-        parser.domain(),
+        parser.formalism_domain(),
         domain.classifier_repository,
     )
     result = _find_solution(context, program, options)
     assert result.is_successful()
     assert result.plan is not None
-    assert result.plan.length() == 2
+    assert len(result.plan) == 2
     assert result.statistics.choice_depth == 1
     assert result.statistics.choice_width == 2
     assert bool(result.deadend_states) == (mode == policy.StateMemorization.ALL)
@@ -532,7 +532,7 @@ def test_initial_goal_classifier_and_zero_time_results(
     task_path.write_text(read_fixture("kr/policy/choose/task.pddl").replace("(:goal (at goal))", f"(:goal {goal})"))
     parser = Parser(directory / "domain.pddl", ParserOptions())
     task = lifted.Task(parser.parse_task(task_path, ParserOptions()))
-    domain = DomainContext(parser.domain())
+    domain = DomainContext(parser.formalism_domain())
     if kind == "ground":
         context = GroundTaskContext(
             domain,
@@ -542,14 +542,14 @@ def test_initial_goal_classifier_and_zero_time_results(
         context = LiftedTaskContext(domain, LiftedTaskSearchContext(task))
     program = parse_program(
         read_fixture("kr/policy/execution/empty.program"),
-        parser.domain(),
+        parser.formalism_domain(),
         domain.policy_repository,
     )
     options = _options(kind)
     options.universal = universal
     options.classifier = parse_classifier(
         read_fixture("kr/classifier/always.classifier"),
-        parser.domain(),
+        parser.formalism_domain(),
         domain.classifier_repository,
     )
     result = _find_solution(context, program, options)
@@ -564,12 +564,12 @@ def test_initial_goal_classifier_and_zero_time_results(
             assert isinstance(initial, ground.OwnedNodeBuilderView)
             start_state = start.state()
             assert isinstance(start_state, ground.StateBuilderView | ground.SharedStateBuilderView)
-            assert start_state.pack() == initial.state().unpack().pack()
+            assert start_state.pack() == initial.state().pack()
         else:
             assert isinstance(initial, lifted.OwnedNodeBuilderView)
             start_state = start.state()
             assert isinstance(start_state, lifted.StateBuilderView | lifted.SharedStateBuilderView)
-            assert start_state.pack() == initial.state().unpack().pack()
+            assert start_state.pack() == initial.state().pack()
         assert start.metric() == initial.metric()
     else:
         assert result.plan is None
@@ -607,7 +607,7 @@ def test_choose_search_statistics_count_choice_depth_and_width(
     directory = FIXTURE_ROOT / "kr/policy/choose"
     parser = Parser(directory / "domain.pddl", ParserOptions())
     task = lifted.Task(parser.parse_task(directory / "task.pddl", ParserOptions()))
-    domain = DomainContext(parser.domain())
+    domain = DomainContext(parser.formalism_domain())
     if kind == "ground":
         context = GroundTaskContext(
             domain,
@@ -632,7 +632,7 @@ def test_choose_search_statistics_count_choice_depth_and_width(
                 (:do (:conditions) (:action "move") (:arguments here target) (:effects))))
               (:rule (:symbol finish) (:expression (:source-memory m2) (:target-memory m3)
                 (:do (:conditions) (:action "move") (:arguments here goal) (:effects)))))))""",
-        parser.domain(),
+        parser.formalism_domain(),
         context.domain_context.policy_repository,
     )
     options.universal = universal
@@ -669,7 +669,7 @@ def test_choose_order_scores_bound_candidates(
     directory = FIXTURE_ROOT / "kr/policy/choose"
     parser = Parser(directory / "domain.pddl", ParserOptions())
     task = lifted.Task(parser.parse_task(directory / "task.pddl", ParserOptions()))
-    domain = DomainContext(parser.domain())
+    domain = DomainContext(parser.formalism_domain())
     if kind == "ground":
         context = GroundTaskContext(
             domain,
@@ -705,7 +705,7 @@ def test_choose_order_scores_bound_candidates(
                 (:do (:conditions) (:action "move") (:arguments here target) (:effects))))
               (:rule (:symbol finish) (:expression (:source-memory m2) (:target-memory m3)
                 (:do (:conditions) (:action "move") (:arguments here goal) (:effects)))))))""",
-        parser.domain(),
+        parser.formalism_domain(),
         context.domain_context.policy_repository,
     )
     options.universal = universal

@@ -32,7 +32,7 @@ auto wrap_role(runir::kr::description_logic::Repository& repository, auto role)
 
 TEST(RunirTests, SyntacticComplexityRecursesIntoConceptChildren)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).formalism_domain();
     auto repository_features = std::make_shared<runir::kr::features::Repository>(planning_domain.repository());
     auto repository = repository_features->pointer<runir::kr::description_logic::Repository>();
     auto& repo = *repository;
@@ -52,7 +52,7 @@ TEST(RunirTests, SyntacticComplexityRecursesIntoConceptChildren)
     EXPECT_EQ(runir::kr::description_logic::semantics::syntactic_complexity(at_least), 3);
 
     auto objects = urd::Sequence<urd::index<tyr::formalism::Object>, urd::flat> {};
-    objects.push_back(planning_domain.domain().constants().front().index());
+    objects.push_back(planning_domain.constants().front().index());
     auto fillers_data =
         urd::data<runir::kr::description_logic::Concept<runir::kr::description_logic::SemanticFamily, runir::kr::description_logic::RoleFillersTag>>(
             inverse.index(),

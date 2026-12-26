@@ -70,12 +70,12 @@ struct Fixture
     kr::classifier::RepositoryPtr repository;
 
     Fixture() :
-        planning_domain(tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain()),
+        planning_domain(tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).formalism_domain()),
         repository(std::make_shared<kr::classifier::Repository>(planning_domain.repository()))
     {
     }
 
-    [[nodiscard]] tyr::formalism::DomainView domain() const { return planning_domain.domain(); }
+    [[nodiscard]] tyr::formalism::DomainView domain() const { return planning_domain; }
 };
 
 }  // namespace

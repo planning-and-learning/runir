@@ -95,7 +95,7 @@ auto create_task_context(const std::filesystem::path& domain, const std::filesys
         search_context = make_ground_context(domain, task_file);
     else
         search_context = make_lifted_context(domain, task_file);
-    return kr::TaskContext<Kind>::create(kr::DomainContext::create(search_context->task->domain()), search_context);
+    return kr::TaskContext<Kind>::create(kr::DomainContext::create(search_context->task->formalism_domain()), search_context);
 }
 
 template<tyr::TaskKind Kind, kr::policy::RuleKind Tag>
@@ -110,7 +110,7 @@ void expect_unknown_action_rejected_during_preparation()
   (:features (:relation (:symbol Moves) (:expression (q_input (from to) (q_atomic_state "edge")))))
   (:rules))
 )",
-                                                 task_context->search_context->task->domain().domain(),
+                                                 task_context->search_context->task->formalism_domain(),
                                                  repository);
     // Programmatic rules can bypass the parser's schema lookup. Even an
     // unreachable rule must have its action resolved when preparing the program.

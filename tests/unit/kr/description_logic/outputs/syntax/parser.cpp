@@ -39,7 +39,7 @@ namespace runir::tests
 namespace
 {
 
-auto parse_gripper_domain() { return tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain(); }
+auto parse_gripper_domain() { return tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).formalism_domain(); }
 
 template<typename Parse>
 void expect_error_containing(Parse parse, const std::string& expected)
@@ -59,9 +59,8 @@ void expect_error_containing(Parse parse, const std::string& expected)
 
 TEST(RunirTests, PolicyParserNegativeFixtures)
 {
-    const auto planning_domain = parse_gripper_domain();
-    const auto domain = planning_domain.domain();
-    auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
+    const auto domain = parse_gripper_domain();
+    auto repository = std::make_shared<kr::policy::Repository>(domain.repository());
     const auto suite = load_fixture_json("kr/policy/parser_negative.json");
     const auto& cases = ygg::common::as_array(ygg::common::require_member(ygg::common::as_object(suite, "suite"), "cases", "suite"), "suite.cases");
 
@@ -88,9 +87,8 @@ TEST(RunirTests, PolicyParserNegativeFixtures)
 
 TEST(RunirTests, PolicyModuleFormatterPreservesAlternativeRuleGrouping)
 {
-    const auto planning_domain = parse_gripper_domain();
-    const auto domain = planning_domain.domain();
-    auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
+    const auto domain = parse_gripper_domain();
+    auto repository = std::make_shared<kr::policy::Repository>(domain.repository());
     const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/parser/alternative_rules.module"), domain, *repository);
 
     ASSERT_EQ(module_.memory_transitions().size(), 1);
@@ -108,9 +106,8 @@ TEST(RunirTests, PolicyModuleFormatterPreservesAlternativeRuleGrouping)
 
 TEST(RunirTests, PolicyBacktrackRulesRoundTripWithoutTargetOrEffects)
 {
-    const auto planning_domain = parse_gripper_domain();
-    const auto domain = planning_domain.domain();
-    auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
+    const auto domain = parse_gripper_domain();
+    auto repository = std::make_shared<kr::policy::Repository>(domain.repository());
     const auto description = R"((:module
       (:symbol pruning)
       (:arguments)
@@ -154,9 +151,8 @@ TEST(RunirTests, PolicyBacktrackRulesRoundTripWithoutTargetOrEffects)
 
 TEST(RunirTests, PolicyBacktrackRulesRejectInvalidTargetsAndConditions)
 {
-    const auto planning_domain = parse_gripper_domain();
-    const auto domain = planning_domain.domain();
-    auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
+    const auto domain = parse_gripper_domain();
+    auto repository = std::make_shared<kr::policy::Repository>(domain.repository());
     const auto parse = [&](const std::string& expression)
     {
         return kr::policy::parse_module("(:module (:symbol pruning) (:arguments) (:registers) (:entry start) (:memory start done) (:features) "
@@ -176,9 +172,8 @@ TEST(RunirTests, PolicyBacktrackRulesRejectInvalidTargetsAndConditions)
 
 TEST(RunirTests, RelationalExpressionsRoundTripInModules)
 {
-    const auto planning_domain = parse_gripper_domain();
-    const auto domain = planning_domain.domain();
-    auto policy_repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
+    const auto domain = parse_gripper_domain();
+    auto policy_repository = std::make_shared<kr::policy::Repository>(domain.repository());
     const auto scope = kr::policy::parse_module("(:module (:symbol scope) (:arguments) (:registers) (:entry start) (:memory start) (:features) (:rules))",
                                                 domain,
                                                 *policy_repository);
@@ -247,9 +242,8 @@ TEST(RunirTests, RelationalExpressionsRoundTripInModules)
 
 TEST(RunirTests, PolicyQueryFeatureActionRuleRoundTrip)
 {
-    const auto planning_domain = parse_gripper_domain();
-    const auto domain = planning_domain.domain();
-    auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
+    const auto domain = parse_gripper_domain();
+    auto repository = std::make_shared<kr::policy::Repository>(domain.repository());
     const auto description = R"((:module
       (:symbol query_actions)
       (:arguments (:relation rooms 1))
@@ -312,9 +306,8 @@ TEST(RunirTests, PolicyQueryFeatureActionRuleRoundTrip)
 
 TEST(RunirTests, PolicyQueryActionRuleRejectsInvalidReferencesAndArity)
 {
-    const auto planning_domain = parse_gripper_domain();
-    const auto domain = planning_domain.domain();
-    auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
+    const auto domain = parse_gripper_domain();
+    auto repository = std::make_shared<kr::policy::Repository>(domain.repository());
     const auto parse = [&](const std::string& action, const std::string& query, const std::string& features)
     {
         return kr::policy::parse_module("(:module (:symbol test) (:arguments) (:registers) (:entry start) (:memory start done) (:features " + features
@@ -347,19 +340,18 @@ TEST(RunirTests, PolicyQueryActionRuleRejectsInvalidReferencesAndArity)
 
 TEST(RunirTests, PolicyQueryActionRuleUsesNormalizedActionArity)
 {
-    const auto planning_domain = tyr::formalism::Parser(std::string(R"((define (domain witness)
+    const auto domain = tyr::formalism::Parser(std::string(R"((define (domain witness)
           (:requirements :strips :existential-preconditions)
           (:predicates (edge ?x ?y) (done ?x))
           (:action mark
             :parameters (?x)
             :precondition (exists (?w) (edge ?x ?w))
             :effect (done ?x))))"),
-                                                        std::nullopt)
-                                     .domain();
-    const auto domain = planning_domain.domain();
+                                               std::nullopt)
+                            .formalism_domain();
     ASSERT_EQ(domain.actions().size(), 1);
     EXPECT_EQ(domain.actions().front().arity(), 2);
-    auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
+    auto repository = std::make_shared<kr::policy::Repository>(domain.repository());
     const auto parse = [&](const std::string& query)
     {
         return kr::policy::parse_module("(:module (:symbol witness) (:arguments) (:registers) (:entry start) (:memory start done) "
@@ -423,9 +415,9 @@ std::string replaced(std::string value, const std::string& from, const std::stri
 
 TEST(RunirTests, PolicyIndexicalParserRoundTripAndValidation)
 {
-    const auto planning = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    const auto planning = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).formalism_domain();
     auto repository = std::make_shared<kr::policy::Repository>(planning.repository());
-    const auto parse = [&](const std::string& text) { return kr::policy::parse_module(text, planning.domain(), *repository); };
+    const auto parse = [&](const std::string& text) { return kr::policy::parse_module(text, planning, *repository); };
     const auto module = parse(indexical_module());
     EXPECT_TRUE(module.indexical());
     ASSERT_EQ(module.memory_transitions().size(), 2);

@@ -11,6 +11,7 @@
 #include <cista/containers/variant.h>
 #include <string>
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <variant>
@@ -28,7 +29,7 @@ namespace urd
 
 /// A rule variant: a named rule of one of the rule kinds.
 template<>
-struct data<runir::kr::policy::RuleVariant>
+struct data<runir::kr::policy::RuleVariant> : urd::move_only
 {
     urd::key<runir::kr::policy::RuleVariant> index;
     urd::flat_string symbol;
@@ -37,12 +38,6 @@ struct data<runir::kr::policy::RuleVariant>
     data() = default;
 
     data(urd::flat_string symbol_, runir::kr::policy::ConcreteRuleVariant variant_) : index(), symbol(std::move(symbol_)), variant(std::move(variant_)) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"symbol", &data::symbol>, urd::field<"variant", &data::variant>>;
 

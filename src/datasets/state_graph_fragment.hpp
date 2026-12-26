@@ -61,9 +61,9 @@ public:
                                 const tyr::planning::TransitionLabel<Kind>& transition,
                                 const tyr::planning::NodeBuilderView<Kind>& target) override
     {
-        m_generated.emplace(source.state().unpack().pack(),
-                            target.state().unpack().pack(),
-                            tyr::planning::binding_of(transition, m_builder),
+        m_generated.emplace(source.state().pack(),
+                            target.state().pack(),
+                            transition.context().task()->repository()->insert(transition.binding().value(), m_builder).first,
                             target.metric() - source.metric());
     }
 
@@ -87,7 +87,7 @@ public:
     explicit StateGraphEventHandler(const tyr::planning::StateBuilderView<Kind>& start) : m_workers(1), m_start(start.pack()) {}
 
     void on_start_search([[maybe_unused]] const tyr::planning::NodeBuilderView<Kind>& node, ygg::float_t /*f_value*/) override
-    { assert(m_start == node.state().unpack().pack()); }
+    { assert(m_start == node.state().pack()); }
 
     void on_end_search(tyr::planning::SearchStatus, const tyr::planning::Statistics&) override {}
 

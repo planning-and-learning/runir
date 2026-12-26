@@ -7,6 +7,7 @@
 #include "runir/kr/datalog/declarations.hpp"
 #include "runir/kr/features/declarations.hpp"
 
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 
@@ -14,7 +15,7 @@ namespace urd
 {
 
 template<>
-struct data<runir::kr::datalog::inputs::Input>
+struct data<runir::kr::datalog::inputs::Input> : urd::move_only
 {
     urd::key<runir::kr::datalog::inputs::Input> index;
     runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> feature;
@@ -25,12 +26,6 @@ struct data<runir::kr::datalog::inputs::Input>
     data(runir::kr::features::InputIdentifier<runir::kr::features::RelationTag> feature_, bool is_static_) : index(), feature(feature_), is_static(is_static_)
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"feature", &data::feature>, urd::field<"is_static", &data::is_static>>;
 

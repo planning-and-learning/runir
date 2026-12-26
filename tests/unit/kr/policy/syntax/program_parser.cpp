@@ -52,12 +52,12 @@ auto create_feature(kr::policy::Repository& repository, urd::index<kr::descripti
 TEST(RunirTests, PolicySyntacticComplexityAggregatesDeclaredFeatures)
 {
     const auto domain = benchmark_path("classical/tests/gripper/domain.pddl");
-    const auto planning_domain = tyr::formalism::Parser(domain).domain();
+    const auto planning_domain = tyr::formalism::Parser(domain).formalism_domain();
     auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
     auto description_logic_repository = repository->get<kr::features::Repository>().pointer<kr::description_logic::Repository>();
 
     const auto concept_expression = create_top_concept(*description_logic_repository);
-    const auto role = kr::description_logic::outputs::parse_role("(r_universal)", planning_domain.domain(), repository->get<kr::features::Repository>());
+    const auto role = kr::description_logic::outputs::parse_role("(r_universal)", planning_domain, repository->get<kr::features::Repository>());
     const auto concept_feature = create_feature<kr::features::RelationTag>(*repository, concept_expression.index(), "concept");
     const auto role_feature = create_feature<kr::features::RelationTag>(*repository, role.index(), "role");
 
@@ -110,7 +110,7 @@ TEST(RunirTests, PolicyModuleParserLowersArgumentRegisterMemorySections)
 
     const auto description = read_fixture("kr/policy/executor/module_parser_lowers_argument_register_memory_sections/description.module");
 
-    const auto module_ = kr::policy::parse_module(description, planning_task.domain().domain(), *repository);
+    const auto module_ = kr::policy::parse_module(description, planning_task.formalism_domain(), *repository);
     EXPECT_EQ(module_.symbol().name(), "entry");
     EXPECT_EQ(module_.arguments(runir::kr::features::RelationTag {}).size(), 2);
     EXPECT_EQ(module_.arguments(runir::kr::features::BooleanTag {}).size(), 1);
@@ -134,7 +134,7 @@ TEST(RunirTests, PolicyModuleParserLowersNamedCalleesWithoutPreexistingModules)
     const auto caller_description = read_fixture("kr/policy/executor/module_parser_lowers_named_callees_without_preexisting_modules/caller_description.module");
     const auto callee_description = read_fixture("kr/policy/executor/module_parser_lowers_named_callees_without_preexisting_modules/callee_description.module");
 
-    const auto modules = kr::policy::parse_modules({ caller_description, callee_description }, planning_task.domain().domain(), *repository);
+    const auto modules = kr::policy::parse_modules({ caller_description, callee_description }, planning_task.formalism_domain(), *repository);
     ASSERT_EQ(modules.size(), 2);
     EXPECT_EQ(modules[0].symbol().name(), "caller");
     EXPECT_EQ(modules[1].symbol().name(), "callee");
@@ -168,11 +168,11 @@ TEST(RunirTests, PolicyModuleParserRejectsInvalidModuleSets)
     const auto caller_with_argument = read_fixture("kr/policy/executor/module_parser_rejects_invalid_module_sets/caller_with_argument.module");
     const auto callee_without_arguments =
         read_fixture("kr/policy/executor/module_parser_lowers_named_callees_without_preexisting_modules/callee_description.module");
-    EXPECT_THROW(kr::policy::parse_modules({ caller_with_argument, callee_without_arguments }, planning_task.domain().domain(), *repository),
+    EXPECT_THROW(kr::policy::parse_modules({ caller_with_argument, callee_without_arguments }, planning_task.formalism_domain(), *repository),
                  std::runtime_error);
 
     const auto duplicate_callee = read_fixture("kr/policy/executor/module_parser_lowers_named_callees_without_preexisting_modules/callee_description.module");
-    EXPECT_THROW(kr::policy::parse_modules({ callee_without_arguments, duplicate_callee }, planning_task.domain().domain(), *repository), std::runtime_error);
+    EXPECT_THROW(kr::policy::parse_modules({ callee_without_arguments, duplicate_callee }, planning_task.formalism_domain(), *repository), std::runtime_error);
 }
 
 TEST(RunirTests, PolicyModuleParserRejectsInvalidDoActions)
@@ -186,19 +186,19 @@ TEST(RunirTests, PolicyModuleParserRejectsInvalidDoActions)
     const auto unknown_action = read_fixture("kr/policy/executor/module_parser_rejects_invalid_do_actions/unknown_action.module");
     try
     {
-        kr::policy::parse_module(unknown_action, planning_task.domain().domain(), *repository);
+        kr::policy::parse_module(unknown_action, planning_task.formalism_domain(), *repository);
         FAIL() << "Expected a do-action missing from the domain to be rejected.";
     }
     catch (const kr::UndefinedSymbolError& error)
     {
-        EXPECT_EQ(error.message(), fmt::format("Undefined action in domain '{}': missing-action", planning_task.domain().domain().name().str()));
+        EXPECT_EQ(error.message(), fmt::format("Undefined action in domain '{}': missing-action", planning_task.formalism_domain().name().str()));
         EXPECT_TRUE(error.diagnostic().location.has_value()) << error.what();
     }
 
     const auto wrong_arity = std::string(read_fixture("kr/policy/executor/module_parser_rejects_invalid_do_actions/wrong_arity.module"));
     try
     {
-        [[maybe_unused]] const auto module_ = kr::policy::parse_module(wrong_arity, planning_task.domain().domain(), *repository);
+        [[maybe_unused]] const auto module_ = kr::policy::parse_module(wrong_arity, planning_task.formalism_domain(), *repository);
         FAIL() << "Expected wrong do-action arity to be rejected.";
     }
     catch (const std::runtime_error& err)
@@ -209,7 +209,7 @@ TEST(RunirTests, PolicyModuleParserRejectsInvalidDoActions)
     const auto undeclared_argument_feature = read_fixture("kr/policy/executor/module_parser_rejects_invalid_do_actions/undeclared_argument_feature.module");
     try
     {
-        [[maybe_unused]] const auto module_ = kr::policy::parse_module(undeclared_argument_feature, planning_task.domain().domain(), *repository);
+        [[maybe_unused]] const auto module_ = kr::policy::parse_module(undeclared_argument_feature, planning_task.formalism_domain(), *repository);
         FAIL() << "Expected undeclared do-argument concept feature to be rejected.";
     }
     catch (const std::runtime_error& err)
@@ -218,7 +218,7 @@ TEST(RunirTests, PolicyModuleParserRejectsInvalidDoActions)
     }
 
     const auto inline_argument_expression = read_fixture("kr/policy/executor/module_parser_rejects_invalid_do_actions/inline_argument_expression.module");
-    EXPECT_THROW(kr::policy::parse_module(inline_argument_expression, planning_task.domain().domain(), *repository), ygg::diagnostics::ParseError);
+    EXPECT_THROW(kr::policy::parse_module(inline_argument_expression, planning_task.formalism_domain(), *repository), ygg::diagnostics::ParseError);
 }
 
 TEST(RunirTests, PolicyModuleParserRejectsInvalidSections)
@@ -233,7 +233,7 @@ TEST(RunirTests, PolicyModuleParserRejectsInvalidSections)
     {
         try
         {
-            [[maybe_unused]] const auto module_ = kr::policy::parse_module(module_text, planning_task.domain().domain(), *repository);
+            [[maybe_unused]] const auto module_ = kr::policy::parse_module(module_text, planning_task.formalism_domain(), *repository);
             FAIL() << "Expected module parser error containing: " << expected_fragment;
         }
         catch (const std::runtime_error& err)
@@ -243,13 +243,13 @@ TEST(RunirTests, PolicyModuleParserRejectsInvalidSections)
     };
 
     const auto missing_transitions = read_fixture("kr/policy/executor/module_parser_rejects_invalid_sections/missing_transitions.module");
-    EXPECT_THROW(kr::policy::parse_module(missing_transitions, planning_task.domain().domain(), *repository), std::runtime_error);
+    EXPECT_THROW(kr::policy::parse_module(missing_transitions, planning_task.formalism_domain(), *repository), std::runtime_error);
 
     const auto duplicate_memory = read_fixture("kr/policy/executor/module_parser_rejects_invalid_sections/duplicate_memory.module");
-    EXPECT_THROW(kr::policy::parse_module(duplicate_memory, planning_task.domain().domain(), *repository), std::runtime_error);
+    EXPECT_THROW(kr::policy::parse_module(duplicate_memory, planning_task.formalism_domain(), *repository), std::runtime_error);
 
     const auto empty_memory = read_fixture("kr/policy/executor/module_parser_rejects_invalid_sections/empty_memory.module");
-    EXPECT_THROW(kr::policy::parse_module(empty_memory, planning_task.domain().domain(), *repository), std::runtime_error);
+    EXPECT_THROW(kr::policy::parse_module(empty_memory, planning_task.formalism_domain(), *repository), std::runtime_error);
 
     const auto duplicate_register_identifier = read_fixture("kr/policy/executor/module_parser_rejects_invalid_sections/duplicate_register_identifier.module");
     expect_parse_error_containing(duplicate_register_identifier, "Duplicate register definition: r0");
@@ -264,7 +264,7 @@ TEST(RunirTests, PolicyModuleParserRejectsInvalidSections)
         std::string(read_fixture("kr/policy/executor/module_parser_rejects_invalid_sections/out_of_range_expression_argument.module"));
     try
     {
-        [[maybe_unused]] const auto module_ = kr::policy::parse_module(out_of_range_expression_argument, planning_task.domain().domain(), *repository);
+        [[maybe_unused]] const auto module_ = kr::policy::parse_module(out_of_range_expression_argument, planning_task.formalism_domain(), *repository);
         FAIL() << "Expected unknown expression argument to be rejected.";
     }
     catch (const std::runtime_error& err)
@@ -273,19 +273,19 @@ TEST(RunirTests, PolicyModuleParserRejectsInvalidSections)
     }
 
     const auto undeclared_expression_register = read_fixture("kr/policy/executor/module_parser_rejects_invalid_sections/undeclared_expression_register.module");
-    EXPECT_THROW(kr::policy::parse_module(undeclared_expression_register, planning_task.domain().domain(), *repository), std::runtime_error);
+    EXPECT_THROW(kr::policy::parse_module(undeclared_expression_register, planning_task.formalism_domain(), *repository), std::runtime_error);
 
     const auto duplicate_rule_section = read_fixture("kr/policy/executor/module_parser_rejects_invalid_sections/duplicate_rule_section.module");
-    EXPECT_THROW(kr::policy::parse_module(duplicate_rule_section, planning_task.domain().domain(), *repository), std::runtime_error);
+    EXPECT_THROW(kr::policy::parse_module(duplicate_rule_section, planning_task.formalism_domain(), *repository), std::runtime_error);
 
     const auto invalid_rule_section = read_fixture("kr/policy/executor/module_parser_rejects_invalid_sections/invalid_rule_section.module");
-    EXPECT_THROW(kr::policy::parse_module(invalid_rule_section, planning_task.domain().domain(), *repository), std::runtime_error);
+    EXPECT_THROW(kr::policy::parse_module(invalid_rule_section, planning_task.formalism_domain(), *repository), std::runtime_error);
 
     const auto mismatched_load_register = read_fixture("kr/policy/executor/module_parser_rejects_invalid_sections/mismatched_load_register.module");
     expect_parse_error_containing(mismatched_load_register, "register r0");
 
     EXPECT_THROW(kr::policy::parse_program(read_fixture("kr/policy/executor/module_parser_rejects_invalid_sections/case_14.program"),
-                                           planning_task.domain().domain(),
+                                           planning_task.formalism_domain(),
                                            *repository),
                  std::runtime_error);
 }
@@ -299,15 +299,15 @@ TEST(RunirTests, PolicyProgramParserRejectsInvalidProgramWiring)
     auto repository = std::make_shared<kr::policy::Repository>(planning_task.repository());
 
     EXPECT_THROW(kr::policy::parse_program(read_fixture("kr/policy/executor/program_parser_rejects_invalid_program_wiring/case_2.program"),
-                                           planning_task.domain().domain(),
+                                           planning_task.formalism_domain(),
                                            *repository),
                  std::runtime_error);
     EXPECT_THROW(kr::policy::parse_program(read_fixture("kr/policy/executor/program_parser_rejects_invalid_program_wiring/case_3.program"),
-                                           planning_task.domain().domain(),
+                                           planning_task.formalism_domain(),
                                            *repository),
                  std::runtime_error);
     EXPECT_THROW(kr::policy::parse_program(read_fixture("kr/policy/executor/program_parser_rejects_invalid_program_wiring/auto11.program"),
-                                           planning_task.domain().domain(),
+                                           planning_task.formalism_domain(),
                                            *repository),
                  std::runtime_error);
 }
@@ -375,7 +375,7 @@ TEST(RunirTests, PolicyModuleParserLowersPaperFactoryDescriptionsAgainstBlockswo
     auto repository = std::make_shared<kr::policy::Repository>(planning_task.repository());
 
     const auto modules =
-        kr::policy::parse_modules(kr::policy::ModuleFactory::create_bonet_et_al_icaps2024_descriptions(), planning_task.domain().domain(), *repository);
+        kr::policy::parse_modules(kr::policy::ModuleFactory::create_bonet_et_al_icaps2024_descriptions(), planning_task.formalism_domain(), *repository);
     const auto suite = load_fixture_json("kr/policy/description_logic/module_factory.json");
     const auto& suite_object = ygg::common::as_object(suite, "suite");
     const auto& cases = ygg::common::as_array(ygg::common::require_member(suite_object, "modules", "suite"), "suite.modules");
@@ -392,7 +392,7 @@ TEST(RunirTests, PolicyModuleParserLowersPaperFactoryDescriptionsAgainstBlockswo
         EXPECT_EQ(kr::policy::syntactic_complexity(module_), ygg::common::as_size(expected, "syntactic_complexity", "module"));
     }
 
-    const auto program = kr::policy::ModuleFactory::create_bonet_et_al_icaps2024_program(planning_task.domain().domain(), *repository);
+    const auto program = kr::policy::ModuleFactory::create_bonet_et_al_icaps2024_program(planning_task.formalism_domain(), *repository);
     const auto& expected_program = ygg::common::as_object(ygg::common::require_member(suite_object, "program", "suite"), "suite.program");
     EXPECT_EQ(program.entry_mod().symbol().name(), ygg::common::as_string(expected_program, "entry", "program"));
     const auto& expected_modules = ygg::common::as_array(ygg::common::require_member(expected_program, "modules", "program"), "program.modules");
@@ -411,7 +411,7 @@ TEST(RunirTests, PolicyModuleFormatterRoundTripsPaperFactoryDescriptions)
     auto repository = std::make_shared<kr::policy::Repository>(planning_task.repository());
 
     const auto modules =
-        kr::policy::parse_modules(kr::policy::ModuleFactory::create_bonet_et_al_icaps2024_descriptions(), planning_task.domain().domain(), *repository);
+        kr::policy::parse_modules(kr::policy::ModuleFactory::create_bonet_et_al_icaps2024_descriptions(), planning_task.formalism_domain(), *repository);
     ASSERT_EQ(modules.size(), 4);
 
     for (const auto module_ : modules)
@@ -419,7 +419,7 @@ TEST(RunirTests, PolicyModuleFormatterRoundTripsPaperFactoryDescriptions)
         const auto formatted = fmt::format("{}", module_);
         try
         {
-            const auto reparsed = kr::policy::parse_module(formatted, planning_task.domain().domain(), *repository);
+            const auto reparsed = kr::policy::parse_module(formatted, planning_task.formalism_domain(), *repository);
             EXPECT_EQ(reparsed.symbol().name(), module_.symbol().name());
             EXPECT_EQ(reparsed.memory_states().size(), module_.memory_states().size());
             EXPECT_EQ(reparsed.memory_transitions().size(), module_.memory_transitions().size());
@@ -433,10 +433,10 @@ TEST(RunirTests, PolicyModuleFormatterRoundTripsPaperFactoryDescriptions)
         }
     }
 
-    const auto program = kr::policy::ModuleFactory::create_bonet_et_al_icaps2024_program(planning_task.domain().domain(), *repository);
+    const auto program = kr::policy::ModuleFactory::create_bonet_et_al_icaps2024_program(planning_task.formalism_domain(), *repository);
     const auto formatted_program = fmt::format("{}", program);
     EXPECT_NE(formatted_program.find(formatter_fragment("module_factory_control")), std::string::npos) << formatted_program;
-    const auto reparsed_program = kr::policy::parse_program(formatted_program, planning_task.domain().domain(), *repository);
+    const auto reparsed_program = kr::policy::parse_program(formatted_program, planning_task.formalism_domain(), *repository);
     EXPECT_EQ(reparsed_program.entry_mod().symbol().name(), program.entry_mod().symbol().name());
     EXPECT_EQ(reparsed_program.modules().size(), program.modules().size());
 }
@@ -452,8 +452,8 @@ TEST(RunirTests, PolicyModuleFormatterPreservesOrderedDeclarations)
     const auto seed = read_fixture("kr/policy/executor/module_formatter_preserves_ordered_declarations/seed.module");
     const auto target = read_fixture("kr/policy/executor/module_formatter_preserves_ordered_declarations/target.module");
 
-    kr::policy::parse_module(seed, planning_task.domain().domain(), *repository);
-    const auto module_ = kr::policy::parse_module(target, planning_task.domain().domain(), *repository);
+    kr::policy::parse_module(seed, planning_task.formalism_domain(), *repository);
+    const auto module_ = kr::policy::parse_module(target, planning_task.formalism_domain(), *repository);
 
     const auto arguments = module_.arguments(runir::kr::features::RelationTag {});
     ASSERT_EQ(arguments.size(), 2);
@@ -467,7 +467,7 @@ TEST(RunirTests, PolicyModuleFormatterPreservesOrderedDeclarations)
 
     const auto formatted = fmt::format("{}", module_);
     auto reparsed_repository = std::make_shared<kr::policy::Repository>(planning_task.repository());
-    const auto reparsed = kr::policy::parse_module(formatted, planning_task.domain().domain(), *reparsed_repository);
+    const auto reparsed = kr::policy::parse_module(formatted, planning_task.formalism_domain(), *reparsed_repository);
     EXPECT_EQ(fmt::format("{}", reparsed), formatted);
     EXPECT_EQ(reparsed.arguments(runir::kr::features::RelationTag {})[0].name(), "Y");
     EXPECT_EQ(reparsed.registers()[0].name(), "RY");
@@ -483,12 +483,12 @@ TEST(RunirTests, PolicyModuleFormatterEscapesQuotedStringContents)
 
     const auto description = read_fixture("kr/policy/executor/module_formatter_escapes_quoted_string_contents/description.module");
 
-    const auto module_ = kr::policy::parse_module(description, planning_task.domain().domain(), *repository);
+    const auto module_ = kr::policy::parse_module(description, planning_task.formalism_domain(), *repository);
     const auto formatted = fmt::format("{}", module_);
     EXPECT_NE(formatted.find("(:symbol entry)"), std::string::npos) << formatted;
     EXPECT_EQ(formatted.find(std::string(":") + "description"), std::string::npos) << formatted;
 
-    const auto reparsed = kr::policy::parse_module(formatted, planning_task.domain().domain(), *repository);
+    const auto reparsed = kr::policy::parse_module(formatted, planning_task.formalism_domain(), *repository);
     EXPECT_EQ(reparsed.symbol().name(), module_.symbol().name());
     EXPECT_EQ(fmt::format("{}", reparsed), formatted);
 }
@@ -503,7 +503,7 @@ TEST(RunirTests, PolicyModuleFormatterOmitsEmptyNestedRuleMetadata)
 
     const auto description = read_fixture("kr/policy/executor/module_formatter_omits_empty_nested_rule_metadata/description.module");
 
-    const auto module_ = kr::policy::parse_module(description, planning_task.domain().domain(), *repository);
+    const auto module_ = kr::policy::parse_module(description, planning_task.formalism_domain(), *repository);
     const auto formatted = fmt::format("{}", module_);
 
     EXPECT_EQ(formatted.find("(:symbol )"), std::string::npos) << formatted;
@@ -513,7 +513,7 @@ TEST(RunirTests, PolicyModuleFormatterOmitsEmptyNestedRuleMetadata)
     EXPECT_NE(formatted.find(formatter_fragment("rule_declaration")), std::string::npos) << formatted;
     EXPECT_NE(formatted.find("(:arguments Any Any)"), std::string::npos) << formatted;
 
-    const auto reparsed = kr::policy::parse_module(formatted, planning_task.domain().domain(), *repository);
+    const auto reparsed = kr::policy::parse_module(formatted, planning_task.formalism_domain(), *repository);
     EXPECT_EQ(fmt::format("{}", reparsed), formatted);
 }
 
@@ -527,7 +527,7 @@ TEST(RunirTests, PolicyModuleParserLowersSupportedTransitions)
 
     const auto description = read_fixture("kr/policy/executor/module_parser_lowers_supported_transitions/description.module");
 
-    const auto module_ = kr::policy::parse_module(description, planning_task.domain().domain(), *repository);
+    const auto module_ = kr::policy::parse_module(description, planning_task.formalism_domain(), *repository);
     ASSERT_EQ(module_.memory_transitions().size(), 3);
 
     const auto load_rules = module_.memory_transitions()[0];
@@ -565,7 +565,7 @@ TEST(RunirTests, PolicyModuleParserLowersSupportedTransitions)
 
 TEST(RunirTests, PolicyBindingRulesParseEffectsAndRoundTrip)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).formalism_domain();
     auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
 
     for (const auto* keyword : { "load", "choose" })
@@ -586,7 +586,7 @@ TEST(RunirTests, PolicyBindingRulesParseEffectsAndRoundTrip)
                                    feature,
                                    effects);
             };
-            const auto parse = [&](const std::string& text) { return kr::policy::parse_module(text, planning_domain.domain(), *repository); };
+            const auto parse = [&](const std::string& text) { return kr::policy::parse_module(text, planning_domain, *repository); };
 
             for (const auto* effects : { "", "(:effects)", "(:effects (unchanged n) (positive b) (unchanged n))" })
             {
@@ -639,15 +639,15 @@ TEST(RunirTests, PolicyModuleParserLowersDlConceptAndRoleExpressions)
     for (const auto* name : { "case_1.dsl", "case_2.dsl", "case_4.dsl" })
         EXPECT_ANY_THROW(kr::description_logic::outputs::parse_concept(
             read_fixture(std::string("kr/policy/executor/module_parser_lowers_description_logic_concept_and_role_expressions/") + name),
-            planning_task.domain().domain(),
+            planning_task.formalism_domain(),
             *features_repository));
     EXPECT_ANY_THROW(kr::description_logic::outputs::parse_role(
         read_fixture("kr/policy/executor/module_parser_lowers_description_logic_concept_and_role_expressions/case_3.dsl"),
-        planning_task.domain().domain(),
+        planning_task.formalism_domain(),
         *features_repository));
     EXPECT_NO_THROW(kr::description_logic::outputs::parse_role(
         read_fixture("kr/policy/executor/module_parser_lowers_description_logic_concept_and_role_expressions/case_5.dsl"),
-        planning_task.domain().domain(),
+        planning_task.formalism_domain(),
         *features_repository));
 }
 
@@ -681,20 +681,20 @@ TEST(RunirTests, FranceEtAlAaai2021ModuleFactoriesParse)
     for (const auto& test_case : cases)
     {
         SCOPED_TRACE(test_case.domain);
-        const auto planning_domain = tyr::formalism::Parser(benchmark_path(test_case.domain)).domain();
+        const auto planning_domain = tyr::formalism::Parser(benchmark_path(test_case.domain)).formalism_domain();
         auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
-        const auto module_ = kr::policy::ModuleFactory::create(test_case.specification, planning_domain.domain(), *repository);
+        const auto module_ = kr::policy::ModuleFactory::create(test_case.specification, planning_domain, *repository);
 
         EXPECT_EQ(repository->template size<kr::policy::Module>(), 1);
         EXPECT_EQ(module_.memory_states().size(), 1);
         const auto formatted = fmt::format("{}", module_);
-        EXPECT_EQ(fmt::format("{}", kr::policy::parse_module(formatted, planning_domain.domain(), *repository)), formatted);
+        EXPECT_EQ(fmt::format("{}", kr::policy::parse_module(formatted, planning_domain, *repository)), formatted);
     }
 }
 
 TEST(RunirTests, PolicyModuleFactoryCreatesEmptyModule)
 {
-    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/profiling/blocksworld-large-simple/domain.pddl")).domain();
+    const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/profiling/blocksworld-large-simple/domain.pddl")).formalism_domain();
 
     auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
 
@@ -705,7 +705,7 @@ TEST(RunirTests, PolicyModuleFactoryCreatesEmptyModule)
     EXPECT_EQ(kr::policy::syntactic_complexity(empty), 0);
 
     const auto description = kr::policy::ModuleFactory::create_empty_description();
-    const auto reparsed = kr::policy::parse_module(description, planning_domain.domain(), *repository);
+    const auto reparsed = kr::policy::parse_module(description, planning_domain, *repository);
     EXPECT_EQ(reparsed.symbol().name(), empty.symbol().name());
     EXPECT_EQ(reparsed.entry_memory_state().name(), empty.entry_memory_state().name());
     EXPECT_EQ(reparsed.memory_states().size(), empty.memory_states().size());
@@ -714,7 +714,7 @@ TEST(RunirTests, PolicyModuleFactoryCreatesEmptyModule)
 
 TEST(RunirTests, PolicyChooseOrderRoundTrip)
 {
-    const auto domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).domain();
+    const auto domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).formalism_domain();
     auto repository = std::make_shared<kr::policy::Repository>(domain.repository());
     for (const auto* category : { "concept", "role" })
     {
@@ -731,7 +731,7 @@ TEST(RunirTests, PolicyChooseOrderRoundTrip)
                                std::string(category) == "concept" ? "(c_top)" : "(r_universal)",
                                order);
         };
-        const auto parse = [&](const std::string& text) { return kr::policy::parse_module(text, domain.domain(), *repository); };
+        const auto parse = [&](const std::string& text) { return kr::policy::parse_module(text, domain, *repository); };
         const auto module_ = parse(source("(:order (max flag) (min score) (max flag))"));
         EXPECT_EQ(parse(fmt::format("{}", module_)), module_);
         std::visit(

@@ -35,7 +35,7 @@ void bind_module_factory(nb::module_& m)
         .def_static(
             "create",
             [](runir::kr::policy::ModuleSpecification specification, const tyr::formalism::PlanningDomain& domain, runir::kr::policy::Repository& repository)
-            { return runir::kr::policy::ModuleFactory::create(specification, domain.domain(), repository); },
+            { return runir::kr::policy::ModuleFactory::create(specification, domain, repository); },
             "specification"_a,
             "domain"_a,
             "repository"_a)
@@ -44,7 +44,7 @@ void bind_module_factory(nb::module_& m)
         .def_static(
             "create_bonet_et_al_icaps2024_modules",
             [](const tyr::formalism::PlanningDomain& domain, runir::kr::policy::Repository& repository)
-            { return runir::kr::policy::ModuleFactory::create_bonet_et_al_icaps2024_modules(domain.domain(), repository); },
+            { return runir::kr::policy::ModuleFactory::create_bonet_et_al_icaps2024_modules(domain, repository); },
             "domain"_a,
             "repository"_a)
         .def_static("create_bonet_et_al_icaps2024_descriptions", &runir::kr::policy::ModuleFactory::create_bonet_et_al_icaps2024_descriptions)
@@ -52,31 +52,31 @@ void bind_module_factory(nb::module_& m)
         .def_static(
             "create_bonet_et_al_icaps2024_program",
             [](const tyr::formalism::PlanningDomain& domain, runir::kr::policy::Repository& repository)
-            { return runir::kr::policy::ModuleFactory::create_bonet_et_al_icaps2024_program(domain.domain(), repository); },
+            { return runir::kr::policy::ModuleFactory::create_bonet_et_al_icaps2024_program(domain, repository); },
             "domain"_a,
             "repository"_a)
         .def_static(
             "create_on_bonet_et_al_icaps2024",
             [](const tyr::formalism::PlanningDomain& domain, runir::kr::policy::Repository& repository)
-            { return runir::kr::policy::ModuleFactory::create_on_bonet_et_al_icaps2024(domain.domain(), repository); },
+            { return runir::kr::policy::ModuleFactory::create_on_bonet_et_al_icaps2024(domain, repository); },
             "domain"_a,
             "repository"_a)
         .def_static(
             "create_on_table_bonet_et_al_icaps2024",
             [](const tyr::formalism::PlanningDomain& domain, runir::kr::policy::Repository& repository)
-            { return runir::kr::policy::ModuleFactory::create_on_table_bonet_et_al_icaps2024(domain.domain(), repository); },
+            { return runir::kr::policy::ModuleFactory::create_on_table_bonet_et_al_icaps2024(domain, repository); },
             "domain"_a,
             "repository"_a)
         .def_static(
             "create_tower_bonet_et_al_icaps2024",
             [](const tyr::formalism::PlanningDomain& domain, runir::kr::policy::Repository& repository)
-            { return runir::kr::policy::ModuleFactory::create_tower_bonet_et_al_icaps2024(domain.domain(), repository); },
+            { return runir::kr::policy::ModuleFactory::create_tower_bonet_et_al_icaps2024(domain, repository); },
             "domain"_a,
             "repository"_a)
         .def_static(
             "create_blocks_bonet_et_al_icaps2024",
             [](const tyr::formalism::PlanningDomain& domain, runir::kr::policy::Repository& repository)
-            { return runir::kr::policy::ModuleFactory::create_blocks_bonet_et_al_icaps2024(domain.domain(), repository); },
+            { return runir::kr::policy::ModuleFactory::create_blocks_bonet_et_al_icaps2024(domain, repository); },
             "domain"_a,
             "repository"_a)
         .def_static("create_on_bonet_et_al_icaps2024_description", &runir::kr::policy::ModuleFactory::create_on_bonet_et_al_icaps2024_description)
@@ -86,14 +86,14 @@ void bind_module_factory(nb::module_& m)
         .def_static(
             "create_gripper_france_et_al_aaai2021",
             [](const tyr::formalism::PlanningDomain& domain, runir::kr::policy::Repository& repository)
-            { return runir::kr::policy::ModuleFactory::create_gripper_france_et_al_aaai2021(domain.domain(), repository); },
+            { return runir::kr::policy::ModuleFactory::create_gripper_france_et_al_aaai2021(domain, repository); },
             "domain"_a,
             "repository"_a)
         .def_static("create_gripper_france_et_al_aaai2021_description", &runir::kr::policy::ModuleFactory::create_gripper_france_et_al_aaai2021_description)
         .def_static(
             "create_blocks3ops_france_et_al_aaai2021",
             [](const tyr::formalism::PlanningDomain& domain, runir::kr::policy::Repository& repository)
-            { return runir::kr::policy::ModuleFactory::create_blocks3ops_france_et_al_aaai2021(domain.domain(), repository); },
+            { return runir::kr::policy::ModuleFactory::create_blocks3ops_france_et_al_aaai2021(domain, repository); },
             "domain"_a,
             "repository"_a)
         .def_static("create_blocks3ops_france_et_al_aaai2021_description",
@@ -101,14 +101,14 @@ void bind_module_factory(nb::module_& m)
         .def_static(
             "create_spanner_france_et_al_aaai2021",
             [](const tyr::formalism::PlanningDomain& domain, runir::kr::policy::Repository& repository)
-            { return runir::kr::policy::ModuleFactory::create_spanner_france_et_al_aaai2021(domain.domain(), repository); },
+            { return runir::kr::policy::ModuleFactory::create_spanner_france_et_al_aaai2021(domain, repository); },
             "domain"_a,
             "repository"_a)
         .def_static("create_spanner_france_et_al_aaai2021_description", &runir::kr::policy::ModuleFactory::create_spanner_france_et_al_aaai2021_description)
         .def_static(
             "create_delivery_france_et_al_aaai2021",
             [](const tyr::formalism::PlanningDomain& domain, runir::kr::policy::Repository& repository)
-            { return runir::kr::policy::ModuleFactory::create_delivery_france_et_al_aaai2021(domain.domain(), repository); },
+            { return runir::kr::policy::ModuleFactory::create_delivery_france_et_al_aaai2021(domain, repository); },
             "domain"_a,
             "repository"_a)
         .def_static("create_delivery_france_et_al_aaai2021_description", &runir::kr::policy::ModuleFactory::create_delivery_france_et_al_aaai2021_description);

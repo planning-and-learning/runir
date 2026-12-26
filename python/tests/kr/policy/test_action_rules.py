@@ -78,13 +78,13 @@ def _context(kind: str) -> tuple[TaskContext, PlanningDomain]:
     directory = FIXTURE_ROOT / "kr/policy/choose"
     parser = Parser(directory / "domain.pddl", ParserOptions())
     task = lifted.Task(parser.parse_task(directory / "task.pddl", ParserOptions()))
-    domain = DomainContext(parser.domain())
+    domain = DomainContext(parser.formalism_domain())
     context: TaskContext
     if kind == "ground":
         context = GroundTaskContext(domain, GroundTaskSearchContext(task.instantiate_ground_task().task))
     else:
         context = LiftedTaskContext(domain, LiftedTaskSearchContext(task))
-    return context, parser.domain()
+    return context, parser.formalism_domain()
 
 
 def _matching_rule(expander: Expander, state: ProgramState, successor: Successor) -> policy.RuleVariant | None:
@@ -345,7 +345,7 @@ def test_query_relation_preserves_rows_column_order_nullary_truth_and_lifetimes(
         assert applied is not None
         assert _same_state(applied.target, step.target)
         del step, rule, successor, applied
-    good_step = next(step for step in steps if _action(step).resolve_objects()[1].name() == "good")
+    good_step = next(step for step in steps if _action(step).objects()[1].name() == "good")
     del relation, truth, empty
     state = good_step.target
     state_context = make_state_context(task_context, environment, state)
@@ -563,7 +563,7 @@ def test_action_query_preserves_correlated_parameter_tuples(kind: str, tmp_path:
       (:goal (and (linked a c) (linked a d) (linked b c) (linked b d))))""")
     parser = Parser(domain_file, ParserOptions())
     task = lifted.Task(parser.parse_task(task_file, ParserOptions()))
-    domain = DomainContext(parser.domain())
+    domain = DomainContext(parser.formalism_domain())
     task_context: TaskContext
     if kind == "ground":
         task_context = GroundTaskContext(domain, GroundTaskSearchContext(task.instantiate_ground_task().task))
@@ -577,22 +577,20 @@ def test_action_query_preserves_correlated_parameter_tuples(kind: str, tmp_path:
         (:rules (:rule (:symbol connect-pair) (:expression
           (:source-memory m0) (:target-memory m1)
           (:action (:conditions) (:action "connect") (:relation pairs) (:effects)))))))""",
-        parser.domain(),
+        parser.formalism_domain(),
         domain.policy_repository,
     )
     expander = make_expander(task_context, program)
     state = initial_program_state(expander, initial_node(task_context).state().unpack())
 
     def label(successor: Successor) -> RowActionVariantLifted | RowActionVariantLiftedBuilderView:
-        transition = successor.label().variant()
-        assert isinstance(transition, ground.ActionTransitionBuilderView | lifted.ActionTransitionBuilderView)
-        action = transition.binding()
+        action = successor.label().binding()
         # A successor's binding: interned (ground), or a builder of the lifted action binding.
         assert isinstance(action, RowActionVariantLifted | RowActionVariantLiftedBuilderView)
         return action
 
     def arguments(action: RowActionVariantLifted | RowActionVariantLiftedBuilderView) -> tuple[str, ...]:
-        return tuple(object_.name() for object_ in action.resolve_objects())
+        return tuple(object_.name() for object_ in action.objects())
 
     broad = _labeled_successors(task_context)
     assert {arguments(label(successor)) for successor in broad} == {

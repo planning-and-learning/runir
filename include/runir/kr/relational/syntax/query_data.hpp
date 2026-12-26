@@ -19,6 +19,7 @@
 #include <span>
 #include <tuple>
 #include <type_traits>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -29,7 +30,7 @@
 namespace urd
 {
 template<>
-struct data<runir::kr::relational::Query<>>
+struct data<runir::kr::relational::Query<>> : urd::move_only
 {
     urd::key<runir::kr::relational::Query<>> index;
     urd::index_variant<boost::mp11::mp_transform<runir::kr::relational::Query, runir::kr::relational::QueryConstructorTags>> variant;
@@ -42,19 +43,13 @@ struct data<runir::kr::relational::Query<>>
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"variant", &data::variant>>;
 
     [[nodiscard]] urd::key<runir::kr::relational::Query<>> key() const noexcept { return urd::key<runir::kr::relational::Query<>>(index); }
 };
 
 template<>
-struct data<runir::kr::relational::Query<runir::kr::relational::QueryInputTag>>
+struct data<runir::kr::relational::Query<runir::kr::relational::QueryInputTag>> : urd::move_only
 {
     urd::key<runir::kr::relational::Query<runir::kr::relational::QueryInputTag>> index;
     size_t input_slot = 0;
@@ -64,12 +59,6 @@ struct data<runir::kr::relational::Query<runir::kr::relational::QueryInputTag>>
 
     data(size_t input_slot_, std::span<const ygg::ColumnLayout> columns_) : input_slot(input_slot_) { columns.assign(columns_.begin(), columns_.end()); }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"input_slot", &data::input_slot>, urd::field<"columns", &data::columns>>;
 
     [[nodiscard]] urd::key<runir::kr::relational::Query<runir::kr::relational::QueryInputTag>> key() const noexcept
@@ -77,7 +66,7 @@ struct data<runir::kr::relational::Query<runir::kr::relational::QueryInputTag>>
 };
 
 template<>
-struct data<runir::kr::relational::Query<runir::kr::relational::QueryEmptyTag>>
+struct data<runir::kr::relational::Query<runir::kr::relational::QueryEmptyTag>> : urd::move_only
 {
     urd::key<runir::kr::relational::Query<runir::kr::relational::QueryEmptyTag>> index;
     urd::Sequence<ygg::ColumnLayout, urd::flat> columns;
@@ -85,12 +74,6 @@ struct data<runir::kr::relational::Query<runir::kr::relational::QueryEmptyTag>>
     data() = default;
 
     explicit data(std::span<const ygg::ColumnLayout> columns_) { columns.assign(columns_.begin(), columns_.end()); }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"columns", &data::columns>>;
 
@@ -101,7 +84,7 @@ struct data<runir::kr::relational::Query<runir::kr::relational::QueryEmptyTag>>
 // Prepared schemas and positions are serialized but do not define operator identity.
 template<typename Tag>
     requires boost::mp11::mp_set_contains<runir::kr::relational::QueryJoinTags, Tag>::value
-struct data<runir::kr::relational::Query<Tag>>
+struct data<runir::kr::relational::Query<Tag>> : urd::move_only
 {
     urd::key<runir::kr::relational::Query<Tag>> index;
     urd::index<runir::kr::relational::Query<>> left_operand;
@@ -119,12 +102,6 @@ struct data<runir::kr::relational::Query<Tag>>
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields =
         urd::Fields<urd::field<"left_operand", &data::left_operand>, urd::field<"right_operand", &data::right_operand>, urd::field<"plan", &data::plan>>;
 
@@ -135,7 +112,7 @@ struct data<runir::kr::relational::Query<Tag>>
 
 template<typename Tag>
     requires boost::mp11::mp_set_contains<runir::kr::relational::QuerySetTags, Tag>::value
-struct data<runir::kr::relational::Query<Tag>>
+struct data<runir::kr::relational::Query<Tag>> : urd::move_only
 {
     urd::key<runir::kr::relational::Query<Tag>> index;
     urd::index<runir::kr::relational::Query<>> left_operand;
@@ -153,12 +130,6 @@ struct data<runir::kr::relational::Query<Tag>>
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields =
         urd::Fields<urd::field<"left_operand", &data::left_operand>, urd::field<"right_operand", &data::right_operand>, urd::field<"plan", &data::plan>>;
 
@@ -168,7 +139,7 @@ struct data<runir::kr::relational::Query<Tag>>
 };
 
 template<>
-struct data<runir::kr::relational::Query<runir::kr::relational::QueryProjectTag>>
+struct data<runir::kr::relational::Query<runir::kr::relational::QueryProjectTag>> : urd::move_only
 {
     urd::key<runir::kr::relational::Query<runir::kr::relational::QueryProjectTag>> index;
     urd::index<runir::kr::relational::Query<>> operand;
@@ -184,12 +155,6 @@ struct data<runir::kr::relational::Query<runir::kr::relational::QueryProjectTag>
         plan(std::move(plan_))
     { labels.assign(labels_.begin(), labels_.end()); }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"operand", &data::operand>, urd::field<"labels", &data::labels>, urd::field<"plan", &data::plan>>;
 
     using identifying_members = urd::Members<&data::operand, &data::labels>;
@@ -199,7 +164,7 @@ struct data<runir::kr::relational::Query<runir::kr::relational::QueryProjectTag>
 };
 
 template<>
-struct data<runir::kr::relational::Query<runir::kr::relational::QueryRenameTag>>
+struct data<runir::kr::relational::Query<runir::kr::relational::QueryRenameTag>> : urd::move_only
 {
     urd::key<runir::kr::relational::Query<runir::kr::relational::QueryRenameTag>> index;
     urd::index<runir::kr::relational::Query<>> operand;
@@ -215,12 +180,6 @@ struct data<runir::kr::relational::Query<runir::kr::relational::QueryRenameTag>>
         columns.assign(columns_.begin(), columns_.end());
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"operand", &data::operand>, urd::field<"labels", &data::labels>, urd::field<"columns", &data::columns>>;
 
     using identifying_members = urd::Members<&data::operand, &data::labels>;
@@ -230,7 +189,7 @@ struct data<runir::kr::relational::Query<runir::kr::relational::QueryRenameTag>>
 };
 
 template<>
-struct data<runir::kr::relational::Query<runir::kr::relational::QuerySelectEqualTag>>
+struct data<runir::kr::relational::Query<runir::kr::relational::QuerySelectEqualTag>> : urd::move_only
 {
     urd::key<runir::kr::relational::Query<runir::kr::relational::QuerySelectEqualTag>> index;
     urd::index<runir::kr::relational::Query<>> operand;
@@ -251,12 +210,6 @@ struct data<runir::kr::relational::Query<runir::kr::relational::QuerySelectEqual
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"operand", &data::operand>,
                                urd::field<"left_column", &data::left_column>,
                                urd::field<"right_column", &data::right_column>,
@@ -269,7 +222,7 @@ struct data<runir::kr::relational::Query<runir::kr::relational::QuerySelectEqual
 };
 
 template<>
-struct data<runir::kr::relational::Query<runir::kr::relational::QuerySelectValueTag>>
+struct data<runir::kr::relational::Query<runir::kr::relational::QuerySelectValueTag>> : urd::move_only
 {
     urd::key<runir::kr::relational::Query<runir::kr::relational::QuerySelectValueTag>> index;
     urd::index<runir::kr::relational::Query<>> operand;
@@ -295,12 +248,6 @@ struct data<runir::kr::relational::Query<runir::kr::relational::QuerySelectValue
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"operand", &data::operand>,
                                urd::field<"column", &data::column>,
                                urd::field<"constant", &data::constant>,
@@ -314,7 +261,7 @@ struct data<runir::kr::relational::Query<runir::kr::relational::QuerySelectValue
 };
 
 template<>
-struct data<runir::kr::relational::Query<runir::kr::relational::QueryGenericJoinTag>>
+struct data<runir::kr::relational::Query<runir::kr::relational::QueryGenericJoinTag>> : urd::move_only
 {
     urd::key<runir::kr::relational::Query<runir::kr::relational::QueryGenericJoinTag>> index;
     urd::Sequence<urd::index<runir::kr::relational::Query<>>, urd::flat> inputs;
@@ -335,12 +282,6 @@ struct data<runir::kr::relational::Query<runir::kr::relational::QueryGenericJoin
         variable_order.assign(variable_order_.begin(), variable_order_.end());
         output_order.assign(output_order_.begin(), output_order_.end());
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"inputs", &data::inputs>,
                                urd::field<"variable_order", &data::variable_order>,

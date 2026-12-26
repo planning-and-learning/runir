@@ -82,7 +82,7 @@ def _planning_task_and_domain() -> tuple[LiftedPlanningTask, PlanningDomain]:
     data_dir = _blocksworld_data_dir()
     parser = Parser(data_dir / "domain.pddl", ParserOptions())
     planning_task = parser.parse_task(data_dir / "p-100-2.pddl", ParserOptions())
-    return planning_task, parser.domain()
+    return planning_task, parser.formalism_domain()
 
 
 def _ground_context_and_domain() -> tuple[GroundTaskContext, PlanningDomain, GroundTask]:
@@ -99,7 +99,7 @@ def _terminating_context_and_program() -> tuple[GroundTaskContext, PlanningDomai
     task = Task(parser.parse_task(directory / "task.pddl", ParserOptions()))
     ground_task = task.instantiate_ground_task(GroundTaskInstantiationOptions()).task
     context = GroundTaskContext(
-        DomainContext(parser.domain()),
+        DomainContext(parser.formalism_domain()),
         GroundTaskSearchContext(ground_task),
     )
     program = policy.parse_program(
@@ -115,14 +115,14 @@ def _terminating_context_and_program() -> tuple[GroundTaskContext, PlanningDomai
             (:do (:conditions) (:action "move") (:arguments here good) (:effects))))
           (:rule (:symbol second) (:expression (:source-memory m1) (:target-memory m2)
             (:do (:conditions) (:action "move") (:arguments here goal) (:effects)))))))""",
-        parser.domain(),
+        parser.formalism_domain(),
         context.domain_context.policy_repository,
     )
-    return context, parser.domain(), program
+    return context, parser.formalism_domain(), program
 
 
 def _repositories() -> tuple[PlanningDomain, policy.Repository]:
-    planning_domain = Parser(_blocksworld_data_dir() / "domain.pddl", ParserOptions()).domain()
+    planning_domain = Parser(_blocksworld_data_dir() / "domain.pddl", ParserOptions()).formalism_domain()
     repository = policy.Repository(planning_domain)
     return planning_domain, repository
 
@@ -379,7 +379,7 @@ def test_terminating_program_executes_and_proves_from_python() -> None:
     assert search_result.status == ProofStatus.SUCCESS
     assert search_result.is_successful()
     assert isinstance(search_result.plan, GroundPackedPlan)
-    assert search_result.plan.length() == 2
+    assert len(search_result.plan) == 2
     assert search_result.statistics.choice_depth == 0
 
     classifier_repository = task_context.domain_context.classifier_repository
@@ -448,7 +448,7 @@ def test_packed_solution_plan_owns_states_after_result_release(mode: policy.Stat
 
     plan, text, final_state_text = solve()
     gc.collect()
-    assert plan.length() == 2
+    assert len(plan) == 2
     assert str(plan) == text
     assert str(plan.successors()[-1].node().state().unpack()) == final_state_text
 
@@ -484,7 +484,7 @@ def test_program_parser_rejects_missing_action() -> None:
     task_context, planning_domain, _ground_task = _ground_context_and_domain()
     with pytest.raises(
         UndefinedSymbolError,
-        match=rf"Undefined action in domain '{planning_domain.domain().name()}': missing-action",
+        match=rf"Undefined action in domain '{planning_domain.name()}': missing-action",
     ):
         policy.parse_program(
             read_fixture("kr/policy/execution/missing_action.program"),
@@ -532,7 +532,7 @@ def _check_ground_successor_callbacks() -> None:
     directory = data_root() / "classical" / "tests" / "gripper"
     parser = Parser(directory / "domain.pddl", ParserOptions())
     planning_task = parser.parse_task(directory / "test-1.pddl", ParserOptions())
-    planning_domain = parser.domain()
+    planning_domain = parser.formalism_domain()
     lifted_task = Task(planning_task)
     task = lifted_task.instantiate_ground_task(GroundTaskInstantiationOptions()).task
     assert task is not None
@@ -574,7 +574,7 @@ def _check_ground_successor_callbacks() -> None:
         .successors(node)
     )
     assert Counter((_transition(step).action, step.target.state().index()) for step in actual) == Counter(
-        (step.label().variant().binding(), step.node().state().pack().index())
+        (step.label().binding(), step.node().state().index())
         for step in expected
         if expander.matching_rule(initial, step) is not None
     )
@@ -598,7 +598,7 @@ def _check_lifted_successor_callbacks() -> None:
     directory = data_root() / "classical" / "tests" / "gripper"
     parser = Parser(directory / "domain.pddl", ParserOptions())
     planning_task = parser.parse_task(directory / "test-1.pddl", ParserOptions())
-    planning_domain = parser.domain()
+    planning_domain = parser.formalism_domain()
     lifted_task = Task(planning_task)
     task = lifted_task
     search = LiftedTaskSearchContext(task)
@@ -640,7 +640,7 @@ def _check_lifted_successor_callbacks() -> None:
     )
     # A successor's lifted binding is a builder (not interned): bindings compared by their text.
     assert Counter((str(_transition(step).action), step.target.state().index()) for step in actual) == Counter(
-        (str(step.label().variant().binding()), step.node().state().pack().index())
+        (str(step.label().binding()), step.node().state().index())
         for step in expected
         if expander.matching_rule(initial, step) is not None
     )

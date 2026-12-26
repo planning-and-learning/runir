@@ -8,6 +8,7 @@
 #include "runir/kr/arithmetic/inputs/syntax/input_data.hpp"
 #include "runir/kr/features/declarations.hpp"
 
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <yggdrasil/core/config.hpp>
@@ -16,7 +17,7 @@ namespace urd
 {
 
 template<runir::kr::arithmetic::OperatorKind O>
-struct data<runir::kr::arithmetic::BinaryOperator<O>>
+struct data<runir::kr::arithmetic::BinaryOperator<O>> : urd::move_only
 {
     urd::key<runir::kr::arithmetic::BinaryOperator<O>> index;
     O operation {};
@@ -34,12 +35,6 @@ struct data<runir::kr::arithmetic::BinaryOperator<O>>
         is_static(is_static_)
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"operation", &data::operation>,
                                urd::field<"left_operand", &data::left_operand>,

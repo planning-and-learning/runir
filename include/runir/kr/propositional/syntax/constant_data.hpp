@@ -9,6 +9,7 @@
 #include "runir/kr/propositional/inputs/syntax/input_data.hpp"
 
 #include <tyr/formalism/declarations.hpp>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 
@@ -16,7 +17,7 @@ namespace urd
 {
 
 template<>
-struct data<runir::kr::propositional::Constant>
+struct data<runir::kr::propositional::Constant> : urd::move_only
 {
     urd::key<runir::kr::propositional::Constant> index;
     bool value = false;
@@ -25,12 +26,6 @@ struct data<runir::kr::propositional::Constant>
     data() = default;
 
     data(bool value_, bool is_static_) : index(), value(value_), is_static(is_static_) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"value", &data::value>, urd::field<"is_static", &data::is_static>>;
 

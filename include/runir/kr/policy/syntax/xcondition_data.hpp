@@ -9,6 +9,7 @@
 
 #include <cista/containers/variant.h>
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 
@@ -16,7 +17,7 @@ namespace urd
 {
 
 template<>
-struct data<runir::kr::policy::XCondition>
+struct data<runir::kr::policy::XCondition> : urd::move_only
 {
     urd::key<runir::kr::policy::XCondition> index;
     runir::kr::policy::ConditionOperation operation {};
@@ -34,12 +35,6 @@ struct data<runir::kr::policy::XCondition>
         feature(feature_)
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"operation", &data::operation>, urd::field<"object", &data::object>, urd::field<"feature", &data::feature>>;
 

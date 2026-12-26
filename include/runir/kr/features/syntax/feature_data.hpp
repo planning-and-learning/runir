@@ -10,6 +10,7 @@
 #include <boost/mp11.hpp>
 #include <cista/containers/variant.h>
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <variant>
@@ -27,7 +28,7 @@ namespace urd
 {
 
 template<runir::kr::features::FeatureTag FeatureTag>
-struct data<runir::kr::features::Feature<FeatureTag>>
+struct data<runir::kr::features::Feature<FeatureTag>> : urd::move_only
 {
     urd::key<runir::kr::features::Feature<FeatureTag>> index;
     runir::kr::features::FeatureVariant<FeatureTag> variant;
@@ -46,12 +47,6 @@ struct data<runir::kr::features::Feature<FeatureTag>>
         is_static(is_static_)
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"variant", &data::variant>, urd::field<"symbol", &data::symbol>, urd::field<"is_static", &data::is_static>>;
 

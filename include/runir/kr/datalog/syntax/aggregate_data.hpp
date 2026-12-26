@@ -9,6 +9,7 @@
 #include <cstddef>
 #include <span>
 #include <string_view>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/elements/index.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
@@ -19,7 +20,7 @@ namespace urd
 {
 
 template<>
-struct data<runir::kr::datalog::Aggregate>
+struct data<runir::kr::datalog::Aggregate> : urd::move_only
 {
     urd::key<runir::kr::datalog::Aggregate> index;
     runir::kr::datalog::AggregateFunction function = runir::kr::datalog::AggregateFunction::COUNT;
@@ -51,12 +52,6 @@ struct data<runir::kr::datalog::Aggregate>
         arithmetic(std::move(arithmetic_))
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"function", &data::function>,
                                urd::field<"result", &data::result>,

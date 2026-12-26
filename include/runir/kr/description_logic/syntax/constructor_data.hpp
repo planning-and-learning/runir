@@ -9,6 +9,7 @@
 #include <boost/mp11.hpp>
 #include <cista/containers/variant.h>
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <variant>
@@ -30,7 +31,7 @@ namespace urd
 {
 
 template<runir::kr::description_logic::CategoryTag Category>
-struct data<runir::kr::description_logic::Constructor<Category>>
+struct data<runir::kr::description_logic::Constructor<Category>> : urd::move_only
 {
     urd::key<runir::kr::description_logic::Constructor<Category>> index;
     runir::kr::description_logic::detail::ConstructorDataVariant<Category> variant;
@@ -44,12 +45,6 @@ struct data<runir::kr::description_logic::Constructor<Category>>
         is_static(is_static_)
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"variant", &data::variant>, urd::field<"is_static", &data::is_static>>;
 

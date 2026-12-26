@@ -24,7 +24,7 @@ void bind_parser(nb::module_& m)
     m.def(
         "parse_module",
         [](const std::string& description, const tyr::formalism::PlanningDomain& domain, runir::kr::policy::Repository& repository)
-        { return runir::kr::policy::parse_module(description, domain.domain(), repository); },
+        { return runir::kr::policy::parse_module(description, domain, repository); },
         "description"_a,
         "domain"_a,
         "repository"_a);
@@ -32,7 +32,7 @@ void bind_parser(nb::module_& m)
     m.def(
         "parse_program",
         [](const std::string& description, const tyr::formalism::PlanningDomain& domain, runir::kr::policy::Repository& repository)
-        { return runir::kr::policy::parse_program(description, domain.domain(), repository); },
+        { return runir::kr::policy::parse_program(description, domain, repository); },
         "description"_a,
         "domain"_a,
         "repository"_a);
@@ -40,7 +40,7 @@ void bind_parser(nb::module_& m)
     m.def(
         "parse_modules",
         [](const urd::Sequence<std::string>& descriptions, const tyr::formalism::PlanningDomain& domain, runir::kr::policy::Repository& repository)
-        { return runir::kr::policy::parse_modules(descriptions, domain.domain(), repository); },
+        { return runir::kr::policy::parse_modules(descriptions, domain, repository); },
         "descriptions"_a,
         "domain"_a,
         "repository"_a);

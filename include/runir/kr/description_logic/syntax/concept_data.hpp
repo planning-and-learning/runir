@@ -7,6 +7,7 @@
 #include "runir/kr/description_logic/declarations.hpp"
 
 #include <tyr/formalism/declarations.hpp>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/store.hpp>
@@ -17,17 +18,11 @@ namespace urd
 {
 
 template<typename F, runir::kr::description_logic::NullaryConceptTag Tag>
-struct data<runir::kr::description_logic::Concept<F, Tag>>
+struct data<runir::kr::description_logic::Concept<F, Tag>> : urd::move_only
 {
     urd::key<runir::kr::description_logic::Concept<F, Tag>> index;
 
     data() = default;
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept
@@ -35,7 +30,7 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
 };
 
 template<typename F, runir::kr::description_logic::ConceptBinaryTag Tag>
-struct data<runir::kr::description_logic::Concept<F, Tag>>
+struct data<runir::kr::description_logic::Concept<F, Tag>> : urd::move_only
 {
     urd::key<runir::kr::description_logic::Concept<F, Tag>> index;
     runir::kr::description_logic::operand_t<F, runir::kr::description_logic::ConceptTag> left_operand;
@@ -51,12 +46,6 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"left_operand", &data::left_operand>, urd::field<"right_operand", &data::right_operand>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept
@@ -64,7 +53,7 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
 };
 
 template<typename F>
-struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logic::NegationTag>>
+struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logic::NegationTag>> : urd::move_only
 {
     urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::NegationTag>> index;
     runir::kr::description_logic::operand_t<F, runir::kr::description_logic::ConceptTag> operand;
@@ -73,12 +62,6 @@ struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logi
 
     explicit data(runir::kr::description_logic::operand_t<F, runir::kr::description_logic::ConceptTag> operand_) : index(), operand(std::move(operand_)) {}
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"operand", &data::operand>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::NegationTag>> key() const noexcept
@@ -86,7 +69,7 @@ struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logi
 };
 
 template<typename F, runir::kr::description_logic::QuantificationTag Tag>
-struct data<runir::kr::description_logic::Concept<F, Tag>>
+struct data<runir::kr::description_logic::Concept<F, Tag>> : urd::move_only
 {
     urd::key<runir::kr::description_logic::Concept<F, Tag>> index;
     runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> role;
@@ -102,12 +85,6 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"role", &data::role>, urd::field<"qualifier", &data::qualifier>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept
@@ -115,7 +92,7 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
 };
 
 template<typename F, runir::kr::description_logic::NumberRestrictionTag Tag>
-struct data<runir::kr::description_logic::Concept<F, Tag>>
+struct data<runir::kr::description_logic::Concept<F, Tag>> : urd::move_only
 {
     urd::key<runir::kr::description_logic::Concept<F, Tag>> index;
     ygg::uint_t n = 0;
@@ -125,12 +102,6 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
 
     data(ygg::uint_t n_, runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> role_) : index(), n(n_), role(std::move(role_)) {}
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"n", &data::n>, urd::field<"role", &data::role>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept
@@ -138,7 +109,7 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
 };
 
 template<typename F, runir::kr::description_logic::QualifiedNumberRestrictionTag Tag>
-struct data<runir::kr::description_logic::Concept<F, Tag>>
+struct data<runir::kr::description_logic::Concept<F, Tag>> : urd::move_only
 {
     urd::key<runir::kr::description_logic::Concept<F, Tag>> index;
     ygg::uint_t n = 0;
@@ -157,12 +128,6 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"n", &data::n>, urd::field<"role", &data::role>, urd::field<"qualifier", &data::qualifier>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept
@@ -170,7 +135,7 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
 };
 
 template<typename F, runir::kr::description_logic::RoleComparisonTag Tag>
-struct data<runir::kr::description_logic::Concept<F, Tag>>
+struct data<runir::kr::description_logic::Concept<F, Tag>> : urd::move_only
 {
     urd::key<runir::kr::description_logic::Concept<F, Tag>> index;
     runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> left_operand;
@@ -186,12 +151,6 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"left_operand", &data::left_operand>, urd::field<"right_operand", &data::right_operand>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, Tag>> key() const noexcept
@@ -199,7 +158,7 @@ struct data<runir::kr::description_logic::Concept<F, Tag>>
 };
 
 template<typename F>
-struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logic::RoleFillersTag>>
+struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logic::RoleFillersTag>> : urd::move_only
 {
     urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::RoleFillersTag>> index;
     runir::kr::description_logic::operand_t<F, runir::kr::description_logic::RoleTag> role;
@@ -215,12 +174,6 @@ struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logi
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"role", &data::role>, urd::field<"objects", &data::objects>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::RoleFillersTag>> key() const noexcept
@@ -228,7 +181,7 @@ struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logi
 };
 
 template<typename F>
-struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logic::OneOfTag>>
+struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logic::OneOfTag>> : urd::move_only
 {
     urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::OneOfTag>> index;
     urd::Sequence<urd::index<tyr::formalism::Object>, urd::flat> objects;
@@ -237,12 +190,6 @@ struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logi
 
     explicit data(urd::Sequence<urd::index<tyr::formalism::Object>, urd::flat> objects_) : index(), objects(std::move(objects_)) {}
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"objects", &data::objects>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::OneOfTag>> key() const noexcept
@@ -250,7 +197,7 @@ struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logi
 };
 
 template<typename F>
-struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logic::NominalTag>>
+struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logic::NominalTag>> : urd::move_only
 {
     urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::NominalTag>> index;
     urd::index<tyr::formalism::Object> object;
@@ -259,12 +206,6 @@ struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logi
 
     explicit data(urd::index<tyr::formalism::Object> object_) : index(), object(object_) {}
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"object", &data::object>>;
 
     [[nodiscard]] urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::NominalTag>> key() const noexcept
@@ -272,7 +213,7 @@ struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logi
 };
 
 template<typename F>
-struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logic::InputTag>>
+struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logic::InputTag>> : urd::move_only
 {
     urd::key<runir::kr::description_logic::Concept<F, runir::kr::description_logic::InputTag>> index;
     urd::index<runir::kr::description_logic::inputs::Input<runir::kr::description_logic::ConceptTag>> input;
@@ -280,12 +221,6 @@ struct data<runir::kr::description_logic::Concept<F, runir::kr::description_logi
     data() = default;
 
     explicit data(urd::index<runir::kr::description_logic::inputs::Input<runir::kr::description_logic::ConceptTag>> input_) : index(), input(input_) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"input", &data::input>>;
 

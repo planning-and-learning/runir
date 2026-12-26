@@ -27,7 +27,7 @@ void bind_parser(nb::module_& m)
            const tyr::formalism::PlanningDomain& domain,
            runir::kr::policy::ModuleView module_,
            runir::kr::policy::Repository& repository)
-        { return runir::kr::description_logic::outputs::parse_concept(description, domain.domain(), module_, repository); },
+        { return runir::kr::description_logic::outputs::parse_concept(description, domain, module_, repository); },
         "description"_a,
         "domain"_a,
         "module"_a,
@@ -39,8 +39,7 @@ void bind_parser(nb::module_& m)
         [](const std::string& description,
            const tyr::formalism::PlanningDomain& domain,
            runir::kr::policy::ModuleView module_,
-           runir::kr::policy::Repository& repository)
-        { return runir::kr::description_logic::outputs::parse_role(description, domain.domain(), module_, repository); },
+           runir::kr::policy::Repository& repository) { return runir::kr::description_logic::outputs::parse_role(description, domain, module_, repository); },
         "description"_a,
         "domain"_a,
         "module"_a,
@@ -53,7 +52,7 @@ void bind_parser(nb::module_& m)
            const tyr::formalism::PlanningDomain& domain,
            runir::kr::policy::ModuleView module_,
            runir::kr::policy::Repository& repository)
-        { return runir::kr::description_logic::outputs::parse_boolean(description, domain.domain(), module_, repository); },
+        { return runir::kr::description_logic::outputs::parse_boolean(description, domain, module_, repository); },
         "description"_a,
         "domain"_a,
         "module"_a,
@@ -66,7 +65,7 @@ void bind_parser(nb::module_& m)
            const tyr::formalism::PlanningDomain& domain,
            runir::kr::policy::ModuleView module_,
            runir::kr::policy::Repository& repository)
-        { return runir::kr::description_logic::outputs::parse_numerical(description, domain.domain(), module_, repository); },
+        { return runir::kr::description_logic::outputs::parse_numerical(description, domain, module_, repository); },
         "description"_a,
         "domain"_a,
         "module"_a,

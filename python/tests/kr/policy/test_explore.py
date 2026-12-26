@@ -126,8 +126,8 @@ def test_vertex_shows_registers_features_and_atoms(session: Session) -> None:
 
 
 def _carry_program(parser: Parser) -> tuple[DomainContext, policy.Program]:
-    domain = DomainContext(parser.domain())
-    return domain, policy.parse_program(PROGRAM, parser.domain(), domain.policy_repository)
+    domain = DomainContext(parser.formalism_domain())
+    return domain, policy.parse_program(PROGRAM, parser.formalism_domain(), domain.policy_repository)
 
 
 def test_search_from_a_start_state_continues_from_a_proof_graph_vertex(
@@ -154,12 +154,12 @@ def test_standalone_expressions_reference_registers_by_name(gripper_parser: Pars
     domain, program = _carry_program(gripper_parser)
     module = program.entry_mod()
     concept = description_logic.outputs.parse_concept(
-        "(:register selected)", gripper_parser.domain(), module, domain.policy_repository
+        "(:register selected)", gripper_parser.formalism_domain(), module, domain.policy_repository
     )
     assert "selected" in str(concept)
     with pytest.raises(UndefinedSymbolError, match="missing"):
         description_logic.outputs.parse_concept(
-            "(:register missing)", gripper_parser.domain(), module, domain.policy_repository
+            "(:register missing)", gripper_parser.formalism_domain(), module, domain.policy_repository
         )
 
 

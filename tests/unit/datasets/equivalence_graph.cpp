@@ -96,7 +96,7 @@ TEST_P(EquivalenceGraphTest, MatchesExpectedProperties)
     auto options = datasets::EquivalenceGraphGenerationOptions {};
     options.policy_mode = param.equivalence_policy;
 
-    auto colors = std::make_shared<datasets::ColorRepository>(contexts.front()->task->domain().repository());
+    auto colors = std::make_shared<datasets::ColorRepository>(contexts.front()->task->formalism_domain().repository());
     const auto result = datasets::generate_equivalence_graph(contexts, options, *colors);
     const auto figure = fmt::format("{}", *result.graph);
 
@@ -123,7 +123,7 @@ TEST(EquivalenceGraphTest, RetainsStateRepositoriesBeyondTheSearchContexts)
         const auto repository = std::weak_ptr(context->state_repository);
         auto result = datasets::EquivalenceGraphConstructionResult<Kind> {};
         {
-            auto colors = datasets::ColorRepository(context->task->domain().repository());
+            auto colors = datasets::ColorRepository(context->task->formalism_domain().repository());
             auto contexts = datasets::TaskSearchContextList<Kind> { std::move(context) };
             result = datasets::generate_equivalence_graph(contexts, datasets::EquivalenceGraphGenerationOptions {}, colors);
         }
@@ -140,7 +140,7 @@ TEST(EquivalenceGraphTest, RejectsUnsupportedPolicyMode)
 {
     const auto root = benchmark_path("classical/tests/gripper");
     auto contexts = make_ground_contexts(root / "domain.pddl", { root / "test-1.pddl" });
-    auto colors = std::make_shared<datasets::ColorRepository>(contexts.front()->task->domain().repository());
+    auto colors = std::make_shared<datasets::ColorRepository>(contexts.front()->task->formalism_domain().repository());
     auto options = datasets::EquivalenceGraphGenerationOptions {};
     options.policy_mode = static_cast<datasets::EquivalencePolicyMode>(255);
 
@@ -158,7 +158,7 @@ TEST(EquivalenceGraphTest, RejectsCrossGraphConcreteStateEdge)
     auto contexts = make_ground_contexts(root / "domain.pddl", { root / "test-1.pddl", root / "test-1.pddl" });
     auto options = datasets::EquivalenceGraphGenerationOptions {};
     options.policy_mode = datasets::EquivalencePolicyMode::GI;
-    auto colors = std::make_shared<datasets::ColorRepository>(contexts.front()->task->domain().repository());
+    auto colors = std::make_shared<datasets::ColorRepository>(contexts.front()->task->formalism_domain().repository());
 
     EXPECT_THROW(
         try { static_cast<void>(datasets::generate_equivalence_graph(contexts, options, *colors)); } catch (const std::runtime_error& error) {
@@ -172,7 +172,7 @@ TEST(EquivalenceGraphTest, ReusesColorsAcrossProblems)
 {
     const auto root = benchmark_path("classical/tests/gripper");
     auto contexts = make_ground_contexts(root / "domain.pddl", { root / "test-1.pddl", root / "test-1.pddl" });
-    auto colors = std::make_shared<datasets::ColorRepository>(contexts.front()->task->domain().repository());
+    auto colors = std::make_shared<datasets::ColorRepository>(contexts.front()->task->formalism_domain().repository());
     auto num_colors = std::size_t { 0 };
 
     for (std::size_t iteration = 0; iteration < contexts.size(); ++iteration)

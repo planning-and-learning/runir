@@ -15,6 +15,7 @@
 #include <type_traits>
 #include <tyr/formalism/declarations.hpp>
 #include <tyr/planning/declarations.hpp>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -26,7 +27,7 @@ namespace urd
 
 /// An activation: its module, memory state, registers and arguments (each a row of values), and histories.
 template<>
-struct data<runir::kr::policy::Histories>
+struct data<runir::kr::policy::Histories> : urd::move_only
 {
     urd::key<runir::kr::policy::Histories> index;
     urd::Sequence<runir::kr::features::RelationIdentifier, urd::flat> concepts;
@@ -34,12 +35,6 @@ struct data<runir::kr::policy::Histories>
     data() = default;
 
     data(urd::Sequence<runir::kr::features::RelationIdentifier, urd::flat> concepts_) : index(), concepts(std::move(concepts_)) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"concepts", &data::concepts>>;
 
@@ -90,7 +85,7 @@ struct data<runir::kr::policy::ModuleState>
 /// A frame: the suspended activation (its memory state the one to return to), the call rule that suspended it, the
 /// values of the call rule's effect features at the call (checked at the return) and its caller.
 template<>
-struct data<runir::kr::policy::CallStack>
+struct data<runir::kr::policy::CallStack> : urd::move_only
 {
     urd::key<runir::kr::policy::CallStack> index;
     urd::index<runir::kr::policy::ModuleState> module_state;
@@ -112,12 +107,6 @@ struct data<runir::kr::policy::CallStack>
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"module_state", &data::module_state>,
                                urd::field<"rule", &data::rule>,
                                urd::field<"values", &data::values>,
@@ -129,7 +118,7 @@ struct data<runir::kr::policy::CallStack>
 /// A program state: its planning state, activation and call stack (its program is its creator's: an expander's, an
 /// evaluation environment's).
 template<tyr::TaskKind Kind>
-struct data<runir::kr::policy::ProgramState<Kind>>
+struct data<runir::kr::policy::ProgramState<Kind>> : urd::move_only
 {
     urd::key<runir::kr::policy::ProgramState<Kind>> index;
     urd::index<tyr::planning::State<Kind>> state;
@@ -147,12 +136,6 @@ struct data<runir::kr::policy::ProgramState<Kind>>
         call_stack(call_stack_)
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"state", &data::state>, urd::field<"module_state", &data::module_state>, urd::field<"call_stack", &data::call_stack>>;
 

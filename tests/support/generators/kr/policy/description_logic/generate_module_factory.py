@@ -40,7 +40,7 @@ class Suite(TypedDict):
 
 def main() -> None:
     suite = cast("Suite", json.loads(SUITE.read_text(encoding="utf-8")))
-    planning_domain = Parser(Path(data_root()) / suite["domain_file"], ParserOptions()).domain()
+    planning_domain = Parser(Path(data_root()) / suite["domain_file"], ParserOptions()).formalism_domain()
     repository = policy.Repository(planning_domain)
     modules = policy.ModuleFactory.create_bonet_et_al_icaps2024_modules(planning_domain, repository)
     suite["modules"] = [

@@ -11,6 +11,7 @@
 #include <cista/containers/variant.h>
 #include <string>
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -32,7 +33,7 @@ namespace urd
 
 // A literal: a boolean feature together with a polarity (true = the feature must hold, false = negated).
 template<>
-struct data<runir::kr::classifier::ClassifierLiteral>
+struct data<runir::kr::classifier::ClassifierLiteral> : urd::move_only
 {
     urd::key<runir::kr::classifier::ClassifierLiteral> index;
     runir::kr::classifier::ClassifierLiteralVariant feature;
@@ -42,12 +43,6 @@ struct data<runir::kr::classifier::ClassifierLiteral>
 
     data(runir::kr::classifier::ClassifierLiteralVariant feature_, bool polarity_) : index(), feature(std::move(feature_)), polarity(polarity_) {}
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"feature", &data::feature>, urd::field<"polarity", &data::polarity>>;
 
     [[nodiscard]] urd::key<runir::kr::classifier::ClassifierLiteral> key() const noexcept { return urd::key<runir::kr::classifier::ClassifierLiteral>(index); }
@@ -55,7 +50,7 @@ struct data<runir::kr::classifier::ClassifierLiteral>
 
 // A clause: a conjunction of literals.
 template<>
-struct data<runir::kr::classifier::ClassifierClause>
+struct data<runir::kr::classifier::ClassifierClause> : urd::move_only
 {
     urd::key<runir::kr::classifier::ClassifierClause> index;
     urd::Sequence<urd::index<runir::kr::classifier::ClassifierLiteral>, urd::flat> literals;
@@ -64,12 +59,6 @@ struct data<runir::kr::classifier::ClassifierClause>
 
     data(urd::Sequence<urd::index<runir::kr::classifier::ClassifierLiteral>, urd::flat> literals_) : index(), literals(std::move(literals_)) {}
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"literals", &data::literals>>;
 
     [[nodiscard]] urd::key<runir::kr::classifier::ClassifierClause> key() const noexcept { return urd::key<runir::kr::classifier::ClassifierClause>(index); }
@@ -77,7 +66,7 @@ struct data<runir::kr::classifier::ClassifierClause>
 
 // A classifier: named boolean features + a DNF (disjunction of clauses).
 template<>
-struct data<runir::kr::classifier::Classifier>
+struct data<runir::kr::classifier::Classifier> : urd::move_only
 {
     urd::key<runir::kr::classifier::Classifier> index;
     urd::flat_string symbol;
@@ -95,12 +84,6 @@ struct data<runir::kr::classifier::Classifier>
         clauses(std::move(clauses_))
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"symbol", &data::symbol>, urd::field<"features", &data::features>, urd::field<"clauses", &data::clauses>>;
 

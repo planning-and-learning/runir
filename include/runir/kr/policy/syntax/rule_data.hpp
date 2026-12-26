@@ -17,6 +17,7 @@
 #include <string>
 #include <tuple>
 #include <type_traits>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -30,7 +31,7 @@ namespace urd
 
 template<runir::kr::policy::BindingRuleKind Kind>
     requires std::is_same_v<Kind, runir::kr::policy::LoadTag>
-struct data<runir::kr::policy::Rule<Kind>>
+struct data<runir::kr::policy::Rule<Kind>> : urd::move_only
 {
     urd::key<runir::kr::policy::Rule<Kind>> index;
     urd::index<runir::kr::policy::MemoryState> source;
@@ -59,12 +60,6 @@ struct data<runir::kr::policy::Rule<Kind>>
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"source", &data::source>,
                                urd::field<"target", &data::target>,
                                urd::field<"conditions", &data::conditions>,
@@ -77,7 +72,7 @@ struct data<runir::kr::policy::Rule<Kind>>
 
 template<runir::kr::policy::BindingRuleKind Kind>
     requires std::is_same_v<Kind, runir::kr::policy::ChooseTag>
-struct data<runir::kr::policy::Rule<Kind>>
+struct data<runir::kr::policy::Rule<Kind>> : urd::move_only
 {
     urd::key<runir::kr::policy::Rule<Kind>> index;
     urd::index<runir::kr::policy::MemoryState> source;
@@ -110,12 +105,6 @@ struct data<runir::kr::policy::Rule<Kind>>
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"source", &data::source>,
                                urd::field<"target", &data::target>,
                                urd::field<"conditions", &data::conditions>,
@@ -128,7 +117,7 @@ struct data<runir::kr::policy::Rule<Kind>>
 };
 
 template<>
-struct data<runir::kr::policy::Rule<runir::kr::policy::PolicyTag>>
+struct data<runir::kr::policy::Rule<runir::kr::policy::PolicyTag>> : urd::move_only
 {
     urd::key<runir::kr::policy::Rule<runir::kr::policy::PolicyTag>> index;
     urd::index<runir::kr::policy::MemoryState> source;
@@ -150,12 +139,6 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::PolicyTag>>
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"source", &data::source>,
                                urd::field<"target", &data::target>,
                                urd::field<"conditions", &data::conditions>,
@@ -166,7 +149,7 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::PolicyTag>>
 };
 
 template<>
-struct data<runir::kr::policy::Rule<runir::kr::policy::ControlTag>>
+struct data<runir::kr::policy::Rule<runir::kr::policy::ControlTag>> : urd::move_only
 {
     urd::key<runir::kr::policy::Rule<runir::kr::policy::ControlTag>> index;
     urd::index<runir::kr::policy::MemoryState> source;
@@ -183,12 +166,6 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::ControlTag>>
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"source", &data::source>, urd::field<"target", &data::target>, urd::field<"conditions", &data::conditions>>;
 
     [[nodiscard]] urd::key<runir::kr::policy::Rule<runir::kr::policy::ControlTag>> key() const noexcept
@@ -196,7 +173,7 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::ControlTag>>
 };
 
 template<>
-struct data<runir::kr::policy::Rule<runir::kr::policy::DoTag>>
+struct data<runir::kr::policy::Rule<runir::kr::policy::DoTag>> : urd::move_only
 {
     urd::key<runir::kr::policy::Rule<runir::kr::policy::DoTag>> index;
     urd::index<runir::kr::policy::MemoryState> source;
@@ -224,12 +201,6 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::DoTag>>
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"source", &data::source>,
                                urd::field<"target", &data::target>,
                                urd::field<"conditions", &data::conditions>,
@@ -242,7 +213,7 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::DoTag>>
 };
 
 template<>
-struct data<runir::kr::policy::Rule<runir::kr::policy::ActionTag>>
+struct data<runir::kr::policy::Rule<runir::kr::policy::ActionTag>> : urd::move_only
 {
     urd::key<runir::kr::policy::Rule<runir::kr::policy::ActionTag>> index;
     urd::index<runir::kr::policy::MemoryState> source;
@@ -270,12 +241,6 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::ActionTag>>
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"source", &data::source>,
                                urd::field<"target", &data::target>,
                                urd::field<"conditions", &data::conditions>,
@@ -288,7 +253,7 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::ActionTag>>
 };
 
 template<>
-struct data<runir::kr::policy::Rule<runir::kr::policy::CallTag>>
+struct data<runir::kr::policy::Rule<runir::kr::policy::CallTag>> : urd::move_only
 {
     urd::key<runir::kr::policy::Rule<runir::kr::policy::CallTag>> index;
     urd::index<runir::kr::policy::MemoryState> source;
@@ -316,12 +281,6 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::CallTag>>
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"source", &data::source>,
                                urd::field<"target", &data::target>,
                                urd::field<"conditions", &data::conditions>,
@@ -334,7 +293,7 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::CallTag>>
 };
 
 template<>
-struct data<runir::kr::policy::Rule<runir::kr::policy::BacktrackTag>>
+struct data<runir::kr::policy::Rule<runir::kr::policy::BacktrackTag>> : urd::move_only
 {
     urd::key<runir::kr::policy::Rule<runir::kr::policy::BacktrackTag>> index;
     urd::index<runir::kr::policy::MemoryState> source;
@@ -349,12 +308,6 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::BacktrackTag>>
     {
     }
 
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
-
     using fields = urd::Fields<urd::field<"source", &data::source>, urd::field<"conditions", &data::conditions>>;
 
     [[nodiscard]] urd::key<runir::kr::policy::Rule<runir::kr::policy::BacktrackTag>> key() const noexcept
@@ -362,7 +315,7 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::BacktrackTag>>
 };
 
 template<>
-struct data<runir::kr::policy::Rule<runir::kr::policy::CruleTag>>
+struct data<runir::kr::policy::Rule<runir::kr::policy::CruleTag>> : urd::move_only
 {
     urd::key<runir::kr::policy::Rule<runir::kr::policy::CruleTag>> index;
     urd::index<runir::kr::policy::MemoryState> source;
@@ -395,12 +348,6 @@ struct data<runir::kr::policy::Rule<runir::kr::policy::CruleTag>>
         xeffects(std::move(xeffects_))
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"source", &data::source>,
                                urd::field<"target", &data::target>,

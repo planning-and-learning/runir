@@ -41,9 +41,9 @@ TEST(RunirTests, DatalogPoliciesSolveTasksWithTheRecordedExpansions)
             auto task_file = directory;
             task_file.append("/").append(name).append(".pddl");
             auto search_context = make_lifted_context(benchmark_path(domain_file), benchmark_path(task_file));
-            auto task_context = kr::TaskContext<tyr::LiftedTag>::create(kr::DomainContext::create(search_context->task->domain()), search_context);
+            auto task_context = kr::TaskContext<tyr::LiftedTag>::create(kr::DomainContext::create(search_context->task->formalism_domain()), search_context);
             const auto program = kr::policy::parse_program(read_fixture(program_file),
-                                                           search_context->task->domain().domain(),
+                                                           search_context->task->formalism_domain(),
                                                            *task_context->domain_context->policy_repository);
             auto options = kr::policy::ProgramSearchOptions<tyr::LiftedTag>();
             options.universal = false;

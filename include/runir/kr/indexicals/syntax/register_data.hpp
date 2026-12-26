@@ -9,6 +9,7 @@
 #include <cista/containers/string.h>
 #include <string>
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <yggdrasil/core/config.hpp>
@@ -17,7 +18,7 @@ namespace urd
 {
 
 template<>
-struct data<runir::kr::indexicals::Register>
+struct data<runir::kr::indexicals::Register> : urd::move_only
 {
     urd::key<runir::kr::indexicals::Register> index;
     urd::flat_string name;
@@ -33,12 +34,6 @@ struct data<runir::kr::indexicals::Register>
         identifier(identifier_)
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"name", &data::name>, urd::field<"arity", &data::arity>, urd::field<"identifier", &data::identifier>>;
 

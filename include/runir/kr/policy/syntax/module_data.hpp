@@ -11,6 +11,7 @@
 #include "runir/kr/policy/syntax/rule_data.hpp"
 
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -22,7 +23,7 @@ namespace urd
 {
 
 template<>
-struct data<runir::kr::policy::Module>
+struct data<runir::kr::policy::Module> : urd::move_only
 {
     urd::key<runir::kr::policy::Module> index;
     urd::index<runir::kr::policy::ModuleSymbol> symbol;
@@ -75,12 +76,6 @@ struct data<runir::kr::policy::Module>
         reset_pairs(std::move(reset_pairs_))
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"symbol", &data::symbol>,
                                urd::field<"relation_arguments", &data::relation_arguments>,

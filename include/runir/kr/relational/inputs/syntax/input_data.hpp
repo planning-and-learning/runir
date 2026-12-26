@@ -7,6 +7,7 @@
 #include "runir/kr/features/declarations.hpp"
 #include "runir/kr/relational/expression/declarations.hpp"
 
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 
@@ -14,7 +15,7 @@ namespace urd
 {
 
 template<runir::kr::features::FeatureTag Category>
-struct data<runir::kr::relational::inputs::Input<Category>>
+struct data<runir::kr::relational::inputs::Input<Category>> : urd::move_only
 {
     urd::key<runir::kr::relational::inputs::Input<Category>> index;
     runir::kr::features::InputIdentifier<Category> feature;
@@ -22,12 +23,6 @@ struct data<runir::kr::relational::inputs::Input<Category>>
     data() = default;
 
     explicit data(runir::kr::features::InputIdentifier<Category> feature_) : index(), feature(std::move(feature_)) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"feature", &data::feature>>;
 

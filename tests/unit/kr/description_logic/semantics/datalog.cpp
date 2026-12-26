@@ -65,8 +65,8 @@ TEST(RunirTests, DatalogHeadFeaturesPrintAsTheyAreWritten)
   (:rules))
 )");
     const auto search = query_search_context();
-    const auto domain_context = kr::DomainContext::create(search->task->domain());
-    const auto domain = search->task->domain().domain();
+    const auto domain_context = kr::DomainContext::create(search->task->formalism_domain());
+    const auto domain = search->task->formalism_domain();
     const auto module_ = kr::policy::parse_module(module_text, domain, *domain_context->policy_repository);
     const auto printed = fmt::format("{}", module_);
     for (const auto* head : { "(:head next)", "(:head pair)", "(:head any-next)", "(:head next-count)" })
@@ -80,10 +80,10 @@ TEST(RunirTests, DatalogHeadFeaturesPrintAsTheyAreWritten)
 TEST(RunirTests, DatalogRejectsInvalidPrograms)
 {
     const auto search = query_search_context();
-    const auto domain = search->task->domain().domain();
+    const auto domain = search->task->formalism_domain();
     const auto parse = [&](const std::string& datalog, const std::string& features)
     {
-        const auto domain_context = kr::DomainContext::create(search->task->domain());
+        const auto domain_context = kr::DomainContext::create(search->task->formalism_domain());
         return kr::policy::parse_module("(:module (:symbol m) (:arguments) (:registers) (:entry m0) (:memory m0) (:datalog " + datalog + ") (:features "
                                             + features + ") (:rules))",
                                         domain,

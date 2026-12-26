@@ -9,6 +9,7 @@
 #include "runir/kr/propositional/inputs/syntax/input_data.hpp"
 
 #include <tyr/formalism/declarations.hpp>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 
@@ -16,7 +17,7 @@ namespace urd
 {
 
 template<>
-struct data<runir::kr::propositional::Not>
+struct data<runir::kr::propositional::Not> : urd::move_only
 {
     urd::key<runir::kr::propositional::Not> index;
     runir::kr::propositional::Expression operand {};
@@ -25,12 +26,6 @@ struct data<runir::kr::propositional::Not>
     data() = default;
 
     data(runir::kr::propositional::Expression operand_, bool is_static_) : index(), operand(std::move(operand_)), is_static(is_static_) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"operand", &data::operand>, urd::field<"is_static", &data::is_static>>;
 

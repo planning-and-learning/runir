@@ -189,7 +189,7 @@ def object_types(state: lifted.StateBuilderView) -> dict[str, frozenset[str]]:
     """Each object's static unary predicates, which include its domain types."""
     types: dict[str, set[str]] = {}
     for atom in state.static_atoms():
-        objects = atom.row().resolve_objects()
+        objects = atom.objects()
         if len(objects) == 1:
             types.setdefault(str(objects[0].name()), set()).add(str(atom.predicate().name()))
     return {name: frozenset(values) for name, values in types.items()}
@@ -198,7 +198,7 @@ def object_types(state: lifted.StateBuilderView) -> dict[str, frozenset[str]]:
 def atom_text(atom: AtomGroundStatic | AtomGroundFluent | AtomGroundDerived) -> str:
     """A ground atom as PDDL writes it, `(name object ...)`."""
     names = [str(atom.predicate().name())]
-    names += [str(item.name()) for item in atom.row().resolve_objects()]
+    names += [str(item.name()) for item in atom.objects()]
     return "(" + " ".join(names) + ")"
 
 
@@ -206,7 +206,7 @@ def object_atoms(state: lifted.StateBuilderView, name: str) -> list[tuple[str, t
     """The static, fluent and derived atoms of `state` that mention the object `name`, with `*` for it."""
     atoms: list[tuple[str, tuple[str, ...]]] = []
     for atom in (*state.static_atoms(), *state.fluent_atoms(), *state.derived_atoms()):
-        objects = tuple(str(item.name()) for item in atom.row().resolve_objects())
+        objects = tuple(str(item.name()) for item in atom.objects())
         if name in objects:
             atoms.append((str(atom.predicate().name()), tuple("*" if item == name else item for item in objects)))
     return atoms
