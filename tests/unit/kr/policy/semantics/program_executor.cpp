@@ -64,12 +64,13 @@ TEST(RunirTests, PolicyFindSolutionTreatsClassifierMatchesAsTerminalFailures)
         task_context->domain_context->policy_repository->get<runir::kr::features::Repository>().pointer<runir::kr::description_logic::Repository>();
     auto repository = task_context->domain_context->policy_repository;
     const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/executor/find_solution_treats_classifier_matches_as_terminal_failures/module.module"),
-                                                  task->formalism_domain(),
+                                                  task->formalism_domain().view(),
                                                   *repository);
     const auto program = create_program(*repository, module_, { module_ });
 
     auto classifier_repository = task_context->domain_context->classifier_repository;
-    const auto classifier = kr::classifier::parse_classifier(read_fixture("kr/classifier/always.classifier"), task->formalism_domain(), *classifier_repository);
+    const auto classifier =
+        kr::classifier::parse_classifier(read_fixture("kr/classifier/always.classifier"), task->formalism_domain().view(), *classifier_repository);
 
     auto options = kr::policy::ProgramSearchOptions<tyr::GroundTag> {};
     EXPECT_THROW((void) kr::policy::find_solution(kr::TaskContextPtr<tyr::GroundTag> {}, program, options), std::invalid_argument);
@@ -110,7 +111,8 @@ TEST(RunirTests, PolicyRuleWithoutEffectsPermitsEveryTransition)
     auto search_context = make_gripper_ground_context();
     auto task = search_context->task;
     auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->formalism_domain()), search_context);
-    const auto program = one_rule_program(*task_context->domain_context->policy_repository, task->formalism_domain(), "(:policy (:conditions) (:effects))");
+    const auto program =
+        one_rule_program(*task_context->domain_context->policy_repository, task->formalism_domain().view(), "(:policy (:conditions) (:effects))");
 
     auto options = kr::policy::ProgramSearchOptions<tyr::GroundTag> {};
     options.universal = true;
@@ -175,7 +177,7 @@ void check_invalid_effects_are_skipped()
             (:features (:relation (:symbol all) (:expression (c_top))))
             (:rules (:rule (:symbol only) (:expression (:source-memory source) (:target-memory target) )")
                                  + rule + "))))";
-        const auto module_ = kr::policy::parse_module(description, task->formalism_domain(), repository);
+        const auto module_ = kr::policy::parse_module(description, task->formalism_domain().view(), repository);
         auto options = kr::policy::ProgramSearchOptions<Kind> {};
         options.universal = true;
         const auto result = kr::policy::find_solution(task_context, create_program(repository, module_, { module_ }), options);
@@ -195,7 +197,7 @@ TEST(RunirTests, PolicyControlRuleMovesMemoryWithoutAPlanningStep)
     auto search_context = make_gripper_ground_context();
     auto task = search_context->task;
     auto task_context = kr::TaskContext<tyr::GroundTag>::create(kr::DomainContext::create(task->formalism_domain()), search_context);
-    const auto program = one_rule_program(*task_context->domain_context->policy_repository, task->formalism_domain(), "(:control (:conditions))");
+    const auto program = one_rule_program(*task_context->domain_context->policy_repository, task->formalism_domain().view(), "(:control (:conditions))");
 
     auto options = kr::policy::ProgramSearchOptions<tyr::GroundTag> {};
     options.universal = true;
@@ -226,7 +228,7 @@ TEST(RunirTests, PolicyExecutorFixtureOutcomesMatch)
     {
         const auto& test_case = ygg::common::as_object(value, "case");
         const auto program = kr::policy::parse_program(read_fixture(ygg::common::as_string(test_case, "program_file", "case")),
-                                                       task->formalism_domain(),
+                                                       task->formalism_domain().view(),
                                                        *task_context->domain_context->policy_repository);
         auto options = kr::policy::ProgramSearchOptions<tyr::GroundTag>();
         options.universal = ygg::common::as_bool(test_case, "universal", "case");
@@ -294,7 +296,7 @@ void check_and_backtracking()
     auto& repository = *context->domain_context->policy_repository;
     const auto run = [&](const std::string& name, const std::string& rules, const kr::policy::ProgramSearchOptions<Kind>& options)
     {
-        const auto module_ = kr::policy::parse_module(choice_module(name, rules), search->task->formalism_domain(), repository);
+        const auto module_ = kr::policy::parse_module(choice_module(name, rules), search->task->formalism_domain().view(), repository);
         return kr::policy::find_solution(context, create_program(repository, module_, { module_ }), options);
     };
     const auto skip = std::string("(:control (:conditions))");
@@ -437,7 +439,7 @@ void check_ordinary_execution_keeps_complete_graph()
         R"((:classifier (:symbol bad-location)
             (:features (:boolean (:symbol bad) (:expression (b_nonempty (c_and (q_atomic_state "at") (q_atomic_state "bad"))))))
             (:expression (or (and bad)))))",
-        task->formalism_domain(),
+        task->formalism_domain().view(),
         *context->domain_context->classifier_repository);
     const auto skip = std::string("(:control (:conditions))");
     const auto load = std::string("(:load (:conditions) (:relation Candidates) (:register r0))");
@@ -450,7 +452,7 @@ void check_ordinary_execution_keeps_complete_graph()
                                          + choice_rule("move", "m4", "m5", move_to_register()) + choice_rule("finish", "m5", "m6", move_to_goal()) :
                                      choice_rule("first", "m0", "m1", skip) + choice_rule("parallel", "m0", "m1", skip) + choice_rule("load", "m1", "m2", load)
                                          + choice_rule("move", "m2", "m3", move_to_register()) + choice_rule("finish", "m3", "m4", move_to_goal());
-        const auto module_ = kr::policy::parse_module(choice_module("ordinary", rules), task->formalism_domain(), repository);
+        const auto module_ = kr::policy::parse_module(choice_module("ordinary", rules), task->formalism_domain().view(), repository);
         const auto program = create_program(repository, module_, { module_ });
 
         auto options = kr::policy::ProgramSearchOptions<Kind> {};
@@ -550,7 +552,7 @@ void check_transient_builder_values_and_reuse()
     auto context = kr::TaskContext<Kind>::create(kr::DomainContext::create(search->task->formalism_domain()), search);
     auto& repository = *context->domain_context->policy_repository;
     const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/executor/find_solution_treats_classifier_matches_as_terminal_failures/module.module"),
-                                                  search->task->formalism_domain(),
+                                                  search->task->formalism_domain().view(),
                                                   repository);
     using ProgramStateBuilder = urd::builder<kr::policy::ProgramState<Kind>, kr::policy::ExecutionRepository<Kind>>;
     using ModuleStateBuilder = urd::builder<kr::policy::ModuleState, kr::policy::ControlRepository>;

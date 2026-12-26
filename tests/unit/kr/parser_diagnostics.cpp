@@ -192,9 +192,9 @@ TEST(RunirTests, LookupErrorsPreserveIdentifierSpansAcrossLanguages)
                   .append("(:module (:symbol m) (:arguments) (:registers) (:entry s) (:memory s) (:features ")
                   .append(feature)
                   .append(") (:rules))"),
-              [&](const auto& source) { static_cast<void>(kr::policy::parse_module(source, domain, *context->policy_repository)); });
+              [&](const auto& source) { static_cast<void>(kr::policy::parse_module(source, domain.view(), *context->policy_repository)); });
         check(std::string(prefix).append("(:classifier (:symbol c) (:features ").append(feature).append(") (:expression (or)))"),
-              [&](const auto& source) { static_cast<void>(kr::classifier::parse_classifier(source, domain, *context->classifier_repository)); });
+              [&](const auto& source) { static_cast<void>(kr::classifier::parse_classifier(source, domain.view(), *context->classifier_repository)); });
     }
 }
 

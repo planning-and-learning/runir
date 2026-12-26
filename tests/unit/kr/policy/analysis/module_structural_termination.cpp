@@ -69,7 +69,7 @@ TEST(RunirTests, PolicyStructuralTerminationBacktrackHasNoEdgesAndDoesNotPruneOt
                                         cycle ? R"((:rule (:symbol loop)
       (:expression (:source-memory m0) (:target-memory m0) (:control (:conditions)))))" :
                                                 "");
-        const auto module_ = kr::policy::parse_module(source, domain, *repository);
+        const auto module_ = kr::policy::parse_module(source, domain.view(), *repository);
         const auto incomplete = kr::policy::incomplete_structural_termination(module_);
         EXPECT_EQ(incomplete.is_terminating(), !cycle);
         ASSERT_EQ(incomplete.surviving_rules.size(), cycle ? 1 : 0);
@@ -124,7 +124,7 @@ TEST(RunirTests, PolicyStructuralTerminationControlKeepsFeaturesAndPolicyWithout
   )
 ))",
                                         control ? "(:control (:conditions))" : "(:policy (:conditions) (:effects))");
-        const auto module_ = kr::policy::parse_module(source, domain, *repository);
+        const auto module_ = kr::policy::parse_module(source, domain.view(), *repository);
         for (const auto preprocessing : { false, true })
         {
             SCOPED_TRACE(preprocessing);
@@ -154,7 +154,7 @@ TEST(RunirTests, PolicyStructuralTerminationThrowsForIndexicalRules)
         R"((:crule (:action "move") (:arguments from to) (:conditions) (:xconditions) (:xeffects (enter (:argument to) (:relation rooms))) (:effects)))";
     for (const auto& [rule, resets] : { std::pair { std::string(policy), std::string("(:reset-spo)") }, std::pair { std::string(crule), std::string("") } })
     {
-        const auto module_ = kr::policy::parse_module(module_source(rule, resets), domain, *repository);
+        const auto module_ = kr::policy::parse_module(module_source(rule, resets), domain.view(), *repository);
         EXPECT_THROW(static_cast<void>(kr::policy::structural_termination(module_)), std::invalid_argument);
         EXPECT_THROW(static_cast<void>(kr::policy::incomplete_structural_termination(module_)), std::invalid_argument);
     }
@@ -169,7 +169,7 @@ TEST(RunirTests, PolicyStructuralTerminationDecreaseWithUnchangedReturnIsTermina
     // m0 -> m1 decreases fn; m1 -> m0 keeps fn unchanged: every memory cycle
     // strictly decreases fn, so the module terminates.
     const auto module_ =
-        kr::policy::parse_module(read_fixture("kr/policy/description_logic/terminating.module"), planning_task.formalism_domain(), *repository);
+        kr::policy::parse_module(read_fixture("kr/policy/description_logic/terminating.module"), planning_task.formalism_domain().view(), *repository);
 
     const auto incomplete_result = kr::policy::incomplete_structural_termination(module_);
     const auto result = kr::policy::structural_termination(module_);
@@ -200,7 +200,7 @@ TEST(RunirTests, PolicyStructuralTerminationUsesDoRuleEffects)
     // The do edge declares fn unchanged, and the return edge decreases fn.
     // This is structurally terminating even though a do edge is in the memory cycle.
     const auto module_ =
-        kr::policy::parse_module(read_fixture("kr/policy/description_logic/do_rule_effects.module"), planning_task.formalism_domain(), *repository);
+        kr::policy::parse_module(read_fixture("kr/policy/description_logic/do_rule_effects.module"), planning_task.formalism_domain().view(), *repository);
 
     const auto result = kr::policy::structural_termination(module_);
 
@@ -243,8 +243,8 @@ TEST(RunirTests, PolicyStructuralTerminationActionRulesUseEffectOverapproximatio
                                action_rule ? "(:relation Moves)" : "(:arguments All All)",
                                effect);
         };
-        const auto action = kr::policy::parse_module(module_source(true), domain, *repository);
-        const auto do_rule = kr::policy::parse_module(module_source(false), domain, *repository);
+        const auto action = kr::policy::parse_module(module_source(true), domain.view(), *repository);
+        const auto do_rule = kr::policy::parse_module(module_source(false), domain.view(), *repository);
         for (const auto preprocessing : { false, true })
         {
             const auto action_result = kr::policy::structural_termination(action, kr::policy::default_max_features, preprocessing);
@@ -272,7 +272,7 @@ TEST(RunirTests, PolicyStructuralTerminationActionRulesUseEffectOverapproximatio
   {0}
 ))",
                                                 module_source(true));
-        const auto program = kr::policy::parse_program(program_source, domain, *repository);
+        const auto program = kr::policy::parse_program(program_source, domain.view(), *repository);
         EXPECT_EQ(kr::policy::structural_termination(program).is_terminating(), terminating);
         EXPECT_EQ(kr::policy::incomplete_structural_termination(program).is_terminating(), terminating);
     }
@@ -288,7 +288,7 @@ TEST(RunirTests, PolicyStructuralTerminationLoadPreservesRegisterIndependentFeat
     // The load edge should therefore preserve fn, allowing the following
     // decreasing sketch edge to prove the memory cycle terminating.
     const auto module_ =
-        kr::policy::parse_module(read_fixture("kr/policy/description_logic/load_independent.module"), planning_task.formalism_domain(), *repository);
+        kr::policy::parse_module(read_fixture("kr/policy/description_logic/load_independent.module"), planning_task.formalism_domain().view(), *repository);
 
     const auto result = kr::policy::structural_termination(module_);
 
@@ -305,7 +305,7 @@ TEST(RunirTests, PolicyStructuralTerminationLoadUnconstrainsRegisterDependentFea
     // writes r0, so fn is unconstrained and can restore the ranking after the
     // decreasing edge; SIEVE must leave a counterexample cycle.
     const auto module_ =
-        kr::policy::parse_module(read_fixture("kr/policy/description_logic/load_dependent.module"), planning_task.formalism_domain(), *repository);
+        kr::policy::parse_module(read_fixture("kr/policy/description_logic/load_dependent.module"), planning_task.formalism_domain().view(), *repository);
 
     const auto result = kr::policy::structural_termination(module_);
 
@@ -326,7 +326,7 @@ TEST(RunirTests, PolicyStructuralTerminationFindsRegistersInsideQueries)
         source.replace(position,
                        std::string("(:register r0)").size(),
                        std::string("(q_project (x) (q_project (x) (q_join (q_input (x) (c_top)) (q_input (x) (") + expression + ")))))");
-        const auto module_ = kr::policy::parse_module(source, domain, *repository);
+        const auto module_ = kr::policy::parse_module(source, domain.view(), *repository);
         for (const auto preprocessing : { false, true })
             EXPECT_EQ(kr::policy::structural_termination(module_, kr::policy::default_max_features, preprocessing).is_terminating(),
                       std::string(expression) == "c_top");
@@ -343,7 +343,7 @@ TEST(RunirTests, PolicyStructuralTerminationLoadUnconstrainsRoleRegisterDependen
     // writes r0, so fn is unconstrained and can restore the ranking after the
     // decreasing edge; SIEVE must leave a counterexample cycle.
     const auto module_ =
-        kr::policy::parse_module(read_fixture("kr/policy/description_logic/role_load_dependent.module"), planning_task.formalism_domain(), *repository);
+        kr::policy::parse_module(read_fixture("kr/policy/description_logic/role_load_dependent.module"), planning_task.formalism_domain().view(), *repository);
 
     const auto result = kr::policy::structural_termination(module_);
 
@@ -360,7 +360,7 @@ TEST(RunirTests, PolicyStructuralTerminationChoosePreservesBindingSemantics)
     {
         auto source = read_fixture(std::string("kr/policy/description_logic/") + fixture + ".module");
         source.replace(source.find("(:load"), 6, "(:choose");
-        const auto module_ = kr::policy::parse_module(source, planning_domain, *repository);
+        const auto module_ = kr::policy::parse_module(source, planning_domain.view(), *repository);
         for (const auto preprocessing : { false, true })
             EXPECT_EQ(kr::policy::structural_termination(module_, kr::policy::default_max_features, preprocessing).is_terminating(),
                       std::string(fixture) == "load_independent");
@@ -382,7 +382,7 @@ TEST(RunirTests, PolicyStructuralTerminationBindingEffectsOverrideImplicitPreser
                                     + expression + "))))) " + "(:rules (:rule (:symbol bind) (:expression (:source-memory m0) (:target-memory m0) (:" + kind
                                     + " (:conditions (greater_zero n)) (:relation all) (:register selected) " + "(:effects (positive b) (" + effect
                                     + " n)))))))";
-                const auto module_ = kr::policy::parse_module(source, planning_domain, *repository);
+                const auto module_ = kr::policy::parse_module(source, planning_domain.view(), *repository);
                 // Counts are bounded on each finite instance, so either unopposed
                 // strict direction terminates; unchanged admits a self-loop.
                 for (const auto preprocessing : { false, true })
@@ -400,7 +400,7 @@ TEST(RunirTests, PolicyStructuralTerminationUnconstrainedReturnIsNotTerminating)
     // As above, but the return rule m1 -> m0 leaves fn unconstrained: the
     // memory cycle can restore fn, so termination cannot be proven.
     const auto module_ =
-        kr::policy::parse_module(read_fixture("kr/policy/description_logic/non_terminating.module"), planning_task.formalism_domain(), *repository);
+        kr::policy::parse_module(read_fixture("kr/policy/description_logic/non_terminating.module"), planning_task.formalism_domain().view(), *repository);
 
     const auto result = kr::policy::structural_termination(module_);
 
@@ -433,7 +433,7 @@ TEST(RunirTests, PolicyStructuralTerminationPreservesSparseMemoryStateIdentities
         repository->insert(data);
     }
     const auto module_ =
-        kr::policy::parse_module(read_fixture("kr/policy/description_logic/non_terminating.module"), planning_task.formalism_domain(), *repository);
+        kr::policy::parse_module(read_fixture("kr/policy/description_logic/non_terminating.module"), planning_task.formalism_domain().view(), *repository);
     const auto memory_states = module_.memory_states();
     ASSERT_EQ(memory_states.size(), 2);
     EXPECT_EQ(memory_states[0].index(), urd::index<kr::policy::MemoryState>(1));
@@ -473,7 +473,7 @@ TEST(RunirTests, PolicyStructuralTerminationIgnoresOneWayBridgeBetweenMemoryCycl
     // m0 <-> m1 terminates on fa, m2 <-> m3 does not terminate on fb, and
     // the one-way bridge m1 -> m2 cannot participate in a cycle.
     const auto module_ =
-        kr::policy::parse_module(read_fixture("kr/policy/description_logic/one_way_bridge.module"), planning_task.formalism_domain(), *repository);
+        kr::policy::parse_module(read_fixture("kr/policy/description_logic/one_way_bridge.module"), planning_task.formalism_domain().view(), *repository);
 
     const auto result = kr::policy::structural_termination(module_);
 
@@ -508,7 +508,7 @@ TEST(RunirTests, PolicySurvivingRulesRetainOnlyResidualLabelsAcrossRuleVariants)
     for (const auto& [fixture, expected] : cases)
     {
         SCOPED_TRACE(fixture);
-        const auto module_ = kr::policy::parse_module(read_fixture(fixture), planning_task.formalism_domain(), *repository);
+        const auto module_ = kr::policy::parse_module(read_fixture(fixture), planning_task.formalism_domain().view(), *repository);
         for (const auto preprocessing : { false, true })
         {
             SCOPED_TRACE(preprocessing);
@@ -537,7 +537,7 @@ TEST(RunirTests, PolicyStructuralTerminationLiftsProjectedComponentsToGlobalAxes
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
     auto repository = std::make_shared<kr::policy::Repository>(planning_task.repository());
     const auto module_ =
-        kr::policy::parse_module(read_fixture("kr/policy/description_logic/projected_components.module"), planning_task.formalism_domain(), *repository);
+        kr::policy::parse_module(read_fixture("kr/policy/description_logic/projected_components.module"), planning_task.formalism_domain().view(), *repository);
 
     const auto result = kr::policy::structural_termination(module_);
     const auto booleans = module_.features(runir::kr::features::BooleanTag {});
@@ -614,7 +614,7 @@ TEST(RunirTests, PolicyStructuralTerminationAppliesFeatureLimitPerResidualCompon
     auto repository = std::make_shared<kr::policy::Repository>(planning_task.repository());
 
     const auto module_ =
-        kr::policy::parse_module(read_fixture("kr/policy/description_logic/split_features.module"), planning_task.formalism_domain(), *repository);
+        kr::policy::parse_module(read_fixture("kr/policy/description_logic/split_features.module"), planning_task.formalism_domain().view(), *repository);
 
     const auto result = kr::policy::structural_termination(module_);
     const auto numericals = module_.features(runir::kr::features::NumericalTag {});
@@ -635,7 +635,7 @@ TEST(RunirTests, PolicyStructuralTerminationAcyclicProgramCallsAreTerminating)
     const auto planning_task = tyr::formalism::Parser(domain).parse_task(task_file);
     auto repository = std::make_shared<kr::policy::Repository>(planning_task.repository());
     const auto program =
-        kr::policy::parse_program(read_fixture("kr/policy/description_logic/acyclic_calls.program"), planning_task.formalism_domain(), *repository);
+        kr::policy::parse_program(read_fixture("kr/policy/description_logic/acyclic_calls.program"), planning_task.formalism_domain().view(), *repository);
 
     const auto result = kr::policy::structural_termination(program);
 
@@ -654,7 +654,7 @@ TEST(RunirTests, PolicyStructuralTerminationRecursiveProgramCallsAreUnknown)
     // Each module is locally acyclic, so per-module structural termination is insufficient. The program-level call
     // graph root -> leaf -> root is a recursive module cycle, and no measure (the modules have no features) bounds it.
     const auto program =
-        kr::policy::parse_program(read_fixture("kr/policy/description_logic/recursive_calls.program"), planning_task.formalism_domain(), *repository);
+        kr::policy::parse_program(read_fixture("kr/policy/description_logic/recursive_calls.program"), planning_task.formalism_domain().view(), *repository);
 
     const auto result = kr::policy::structural_termination(program);
 
@@ -672,7 +672,7 @@ auto program_termination(const std::string& fixture)
 {
     const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).formalism_domain();
     auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
-    const auto program = kr::policy::parse_program(read_fixture(fixture), planning_domain, *repository);
+    const auto program = kr::policy::parse_program(read_fixture(fixture), planning_domain.view(), *repository);
     auto symbols = urd::Sequence<std::string> {};
     const auto result = kr::policy::structural_termination(program);
     for (const auto& rule : result.recursive_call_rules)
@@ -711,7 +711,7 @@ TEST(RunirTests, PolicyStructuralTerminationPreservesCallLabelsAndOrder)
 {
     const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).formalism_domain();
     auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
-    const auto original = kr::policy::parse_program(read_fixture("kr/policy/description_logic/ordered_calls.program"), planning_domain, *repository);
+    const auto original = kr::policy::parse_program(read_fixture("kr/policy/description_logic/ordered_calls.program"), planning_domain.view(), *repository);
 
     for (const auto omit_target : { false, true })
     {
@@ -776,7 +776,7 @@ TEST(RunirTests, PolicyStructuralTerminationOneMemoryFixturesMatch)
     for (const auto& value : cases)
     {
         const auto& test_case = ygg::common::as_object(value, "case");
-        const auto module_ = kr::policy::parse_module(read_fixture(ygg::common::as_string(test_case, "file", "case")), planning_domain, *repository);
+        const auto module_ = kr::policy::parse_module(read_fixture(ygg::common::as_string(test_case, "file", "case")), planning_domain.view(), *repository);
         EXPECT_EQ(kr::policy::structural_termination(module_).is_terminating(), ygg::common::as_bool(test_case, "terminating", "case"))
             << ygg::common::as_string(test_case, "name", "case");
     }
@@ -786,7 +786,7 @@ TEST(RunirTests, PolicyStructuralTerminationOneMemoryBooleanOscillatorCounterexa
 {
     const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).formalism_domain();
     auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
-    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/description_logic/oscillator.module"), planning_domain, *repository);
+    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/description_logic/oscillator.module"), planning_domain.view(), *repository);
 
     const auto result = kr::policy::structural_termination(module_);
     const auto booleans = module_.features(runir::kr::features::BooleanTag {});
@@ -808,7 +808,7 @@ TEST(RunirTests, PolicyStructuralTerminationOneMemoryNumericalCycleCounterexampl
 {
     const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).formalism_domain();
     auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
-    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/description_logic/numerical_cycle.module"), planning_domain, *repository);
+    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/description_logic/numerical_cycle.module"), planning_domain.view(), *repository);
 
     const auto result = kr::policy::structural_termination(module_);
     const auto numericals = module_.features(runir::kr::features::NumericalTag {});
@@ -829,7 +829,7 @@ TEST(RunirTests, PolicyStructuralTerminationOneMemorySurvivingRulesIncludeDisjoi
     auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
     const auto module_ = kr::policy::parse_module(
         R"((:module (:symbol worker) (:arguments) (:registers) (:entry m0) (:memory m0) (:features (:boolean (:symbol b) (:expression (b_nonempty (q_atomic_state "at-robby"))))) (:rules (:rule (:symbol shared) (:expression (:source-memory m0) (:target-memory m0) (:policy (:conditions) (:effects (unchanged b))))) (:rule (:symbol false_loop) (:expression (:source-memory m0) (:target-memory m0) (:policy (:conditions (negative b)) (:effects (unchanged b))))) (:rule (:symbol true_loop) (:expression (:source-memory m0) (:target-memory m0) (:policy (:conditions (positive b)) (:effects (unchanged b))))) )))",
-        planning_domain,
+        planning_domain.view(),
         *repository);
 
     for (const auto preprocessing : { false, true })
@@ -852,7 +852,7 @@ TEST(RunirTests, PolicyStructuralTerminationOneMemoryTppDetails)
 {
     const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).formalism_domain();
     auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
-    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/description_logic/tpp.module"), planning_domain, *repository);
+    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/description_logic/tpp.module"), planning_domain.view(), *repository);
 
     const auto result = kr::policy::structural_termination(module_);
     const auto without_incomplete = kr::policy::structural_termination(module_, 3, false);
@@ -872,7 +872,7 @@ TEST(RunirTests, PolicyStructuralTerminationOneMemoryGripperFactoryModuleIsTermi
 {
     const auto planning_domain = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).formalism_domain();
     auto repository = std::make_shared<kr::policy::Repository>(planning_domain.repository());
-    const auto module_ = kr::policy::ModuleFactory::create(kr::policy::ModuleSpecification::GRIPPER_FRANCE_ET_AL_AAAI2021, planning_domain, *repository);
+    const auto module_ = kr::policy::ModuleFactory::create(kr::policy::ModuleSpecification::GRIPPER_FRANCE_ET_AL_AAAI2021, planning_domain.view(), *repository);
     EXPECT_TRUE(kr::policy::structural_termination(module_).is_terminating());
 }
 

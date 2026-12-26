@@ -75,9 +75,9 @@ TEST(RunirTests, PolicyParserNegativeFixtures)
             [&]
             {
                 if (parser == "module")
-                    static_cast<void>(kr::policy::parse_module(description, domain, *repository));
+                    static_cast<void>(kr::policy::parse_module(description, domain.view(), *repository));
                 else if (parser == "program")
-                    static_cast<void>(kr::policy::parse_program(description, domain, *repository));
+                    static_cast<void>(kr::policy::parse_program(description, domain.view(), *repository));
                 else
                     throw std::runtime_error("Unknown parser fixture kind: " + parser);
             },
@@ -89,7 +89,7 @@ TEST(RunirTests, PolicyModuleFormatterPreservesAlternativeRuleGrouping)
 {
     const auto domain = parse_gripper_domain();
     auto repository = std::make_shared<kr::policy::Repository>(domain.repository());
-    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/parser/alternative_rules.module"), domain, *repository);
+    const auto module_ = kr::policy::parse_module(read_fixture("kr/policy/parser/alternative_rules.module"), domain.view(), *repository);
 
     ASSERT_EQ(module_.memory_transitions().size(), 1);
     ASSERT_EQ(module_.memory_transitions().front().size(), 2);
@@ -98,7 +98,7 @@ TEST(RunirTests, PolicyModuleFormatterPreservesAlternativeRuleGrouping)
     ASSERT_NE(formatted.find(symbol), std::string::npos) << formatted;
     EXPECT_EQ(formatted.find(symbol), formatted.rfind(symbol)) << formatted;
 
-    const auto reparsed = kr::policy::parse_module(formatted, domain, *repository);
+    const auto reparsed = kr::policy::parse_module(formatted, domain.view(), *repository);
     ASSERT_EQ(reparsed.memory_transitions().size(), 1);
     EXPECT_EQ(reparsed.memory_transitions().front().size(), 2);
     EXPECT_EQ(fmt::format("{}", reparsed), formatted);
@@ -122,7 +122,7 @@ TEST(RunirTests, PolicyBacktrackRulesRoundTripWithoutTargetOrEffects)
         (:rule (:symbol advance) (:expression (:source-memory start) (:target-memory done)
           (:control (:conditions)))))
     ))";
-    const auto module_ = kr::policy::parse_module(description, domain, *repository);
+    const auto module_ = kr::policy::parse_module(description, domain.view(), *repository);
     ASSERT_EQ(module_.memory_transitions().size(), 2);
     const auto rules = module_.memory_transitions().front();
     ASSERT_EQ(rules.size(), 2);
@@ -144,7 +144,7 @@ TEST(RunirTests, PolicyBacktrackRulesRoundTripWithoutTargetOrEffects)
 
     const auto formatted = fmt::format("{}", module_);
     EXPECT_NE(formatted.find("(:backtrack"), std::string::npos);
-    const auto reparsed = kr::policy::parse_module(formatted, domain, *repository);
+    const auto reparsed = kr::policy::parse_module(formatted, domain.view(), *repository);
     EXPECT_EQ(reparsed, module_);
     EXPECT_EQ(fmt::format("{}", reparsed), formatted);
 }
@@ -158,7 +158,7 @@ TEST(RunirTests, PolicyBacktrackRulesRejectInvalidTargetsAndConditions)
         return kr::policy::parse_module("(:module (:symbol pruning) (:arguments) (:registers) (:entry start) (:memory start done) (:features) "
                                         "(:rules (:rule (:symbol reject) (:expression (:source-memory start) "
                                             + expression + "))))",
-                                        domain,
+                                        domain.view(),
                                         *repository);
     };
     expect_error_containing([&] { parse("(:target-memory done) (:backtrack (:conditions))"); }, "Backtrack rules must not declare a target");
@@ -175,12 +175,12 @@ TEST(RunirTests, RelationalExpressionsRoundTripInModules)
     const auto domain = parse_gripper_domain();
     auto policy_repository = std::make_shared<kr::policy::Repository>(domain.repository());
     const auto scope = kr::policy::parse_module("(:module (:symbol scope) (:arguments) (:registers) (:entry start) (:memory start) (:features) (:rules))",
-                                                domain,
+                                                domain.view(),
                                                 *policy_repository);
     // A query is read in a module's (or a classifier's) features, as a relational feature: here as a DL operand, the
     // projection to X of its join with (q_input (X) (c_top)).
     const auto in_module = [&](const std::string& expression)
-    { return kr::description_logic::outputs::parse_concept(expression, domain, scope, *policy_repository); };
+    { return kr::description_logic::outputs::parse_concept(expression, domain.view(), scope, *policy_repository); };
     const auto projected = [](const std::string& query) { return "(q_project (X) (q_join " + query + " (q_input (X) (c_top))))"; };
     const urd::Sequence<std::string> queries { R"((q_project () (q_input (X Y) (q_atomic_state "at"))))",
                                                R"((q_input (X Y) (q_atomic_goal "at" false)))",
@@ -197,16 +197,21 @@ TEST(RunirTests, RelationalExpressionsRoundTripInModules)
     features += R"((:relation (:symbol c) (:expression (q_project (Y) (q_input (X Y) (q_atomic_state "at"))))))";
     features += R"((:relation (:symbol r) (:expression (q_project (Y X) (q_input (X Y) (q_atomic_state "at"))))))";
     const auto module_text = "(:module (:symbol queries) (:arguments) (:registers) (:entry start) (:memory start) (:features " + features + ") (:rules))";
-    const auto formatted = fmt::format("{}", kr::policy::parse_module(module_text, domain, *policy_repository));
-    EXPECT_EQ(fmt::format("{}", kr::policy::parse_module(formatted, domain, *policy_repository)), formatted);
+    const auto formatted = fmt::format("{}", kr::policy::parse_module(module_text, domain.view(), *policy_repository));
+    EXPECT_EQ(fmt::format("{}", kr::policy::parse_module(formatted, domain.view(), *policy_repository)), formatted);
 
     EXPECT_THROW(in_module(projected("(q_input (X X) (q_atomic_state \"at\"))")), kr::InvalidExpressionError);
     EXPECT_THROW(in_module(projected("(q_project (missing) (q_input (X) (c_top)))")), kr::InvalidExpressionError);
-    for (const auto& parse :
-         { std::function<void()>([&] { in_module("(q_project (missing) (q_input (X) (c_top)))"); }),
-           std::function<void()>(
-               [&] { kr::description_logic::outputs::parse_role("(q_project (X missing) (q_input (X Y) (r_universal)))", domain, scope, *policy_repository); }),
-           std::function<void()>([&] { in_module(projected("(q_select_equal X missing (q_input (X) (c_top)))")); }) })
+    for (const auto& parse : { std::function<void()>([&] { in_module("(q_project (missing) (q_input (X) (c_top)))"); }),
+                               std::function<void()>(
+                                   [&]
+                                   {
+                                       kr::description_logic::outputs::parse_role("(q_project (X missing) (q_input (X Y) (r_universal)))",
+                                                                                  domain.view(),
+                                                                                  scope,
+                                                                                  *policy_repository);
+                                   }),
+                               std::function<void()>([&] { in_module(projected("(q_select_equal X missing (q_input (X) (c_top)))")); }) })
     {
         try
         {
@@ -264,7 +269,7 @@ TEST(RunirTests, PolicyQueryFeatureActionRuleRoundTrip)
         (:rule (:symbol move) (:expression (:source-memory start) (:target-memory done)
           (:action (:conditions) (:action "move") (:relation moves) (:effects)))))
     ))";
-    const auto module_ = kr::policy::parse_module(description, domain, *repository);
+    const auto module_ = kr::policy::parse_module(description, domain.view(), *repository);
     ASSERT_EQ(module_.relation_features().size(), 3);
     // A relation feature's query: its relational concrete feature's (the variant's third alternative).
     const auto query_of = [](auto feature) { return std::get<3>(feature.variant()).query(); };
@@ -299,7 +304,7 @@ TEST(RunirTests, PolicyQueryFeatureActionRuleRoundTrip)
 
     const auto formatted = fmt::format("{}", module_);
     EXPECT_NE(formatted.find("(:relation moves)"), std::string::npos);
-    const auto reparsed = kr::policy::parse_module(formatted, domain, *repository);
+    const auto reparsed = kr::policy::parse_module(formatted, domain.view(), *repository);
     EXPECT_EQ(reparsed, module_);
     EXPECT_EQ(fmt::format("{}", reparsed), formatted);
 }
@@ -314,7 +319,7 @@ TEST(RunirTests, PolicyQueryActionRuleRejectsInvalidReferencesAndArity)
                                             + ") (:rules (:rule (:symbol step) (:expression (:source-memory start) (:target-memory done) "
                                               "(:action (:conditions) (:action \""
                                             + action + "\") (:relation " + query + ") (:effects))))))",
-                                        domain,
+                                        domain.view(),
                                         *repository);
     };
     const auto binary = std::string(R"((:relation (:symbol Q) (:expression (q_input (X Y) (r_universal)))))");
@@ -360,7 +365,7 @@ TEST(RunirTests, PolicyQueryActionRuleUsesNormalizedActionArity)
                                             + "))) "
                                               "(:rules (:rule (:symbol mark) (:expression (:source-memory start) (:target-memory done) "
                                               "(:action (:conditions) (:action \"mark\") (:relation Q) (:effects))))))",
-                                        domain,
+                                        domain.view(),
                                         *repository);
     };
     EXPECT_NO_THROW(parse("(q_input (X W) (q_atomic_state \"edge\"))"));
@@ -417,7 +422,7 @@ TEST(RunirTests, PolicyIndexicalParserRoundTripAndValidation)
 {
     const auto planning = tyr::formalism::Parser(benchmark_path("classical/tests/gripper/domain.pddl")).formalism_domain();
     auto repository = std::make_shared<kr::policy::Repository>(planning.repository());
-    const auto parse = [&](const std::string& text) { return kr::policy::parse_module(text, planning, *repository); };
+    const auto parse = [&](const std::string& text) { return kr::policy::parse_module(text, planning.view(), *repository); };
     const auto module = parse(indexical_module());
     EXPECT_TRUE(module.indexical());
     ASSERT_EQ(module.memory_transitions().size(), 2);

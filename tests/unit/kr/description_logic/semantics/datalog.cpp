@@ -67,13 +67,13 @@ TEST(RunirTests, DatalogHeadFeaturesPrintAsTheyAreWritten)
     const auto search = query_search_context();
     const auto domain_context = kr::DomainContext::create(search->task->formalism_domain());
     const auto domain = search->task->formalism_domain();
-    const auto module_ = kr::policy::parse_module(module_text, domain, *domain_context->policy_repository);
+    const auto module_ = kr::policy::parse_module(module_text, domain.view(), *domain_context->policy_repository);
     const auto printed = fmt::format("{}", module_);
     for (const auto* head : { "(:head next)", "(:head pair)", "(:head any-next)", "(:head next-count)" })
         EXPECT_NE(printed.find(head), std::string::npos) << head << " in\n" << printed;
     EXPECT_NE(printed.find("(n_count (:relation paired))"), std::string::npos) << printed;
     EXPECT_NE(printed.find("(n_min x1 (:relation next_count))"), std::string::npos) << printed;
-    const auto reparsed = kr::policy::parse_module(printed, domain, *domain_context->policy_repository);
+    const auto reparsed = kr::policy::parse_module(printed, domain.view(), *domain_context->policy_repository);
     EXPECT_EQ(fmt::format("{}", reparsed), printed);
 }
 
@@ -86,7 +86,7 @@ TEST(RunirTests, DatalogRejectsInvalidPrograms)
         const auto domain_context = kr::DomainContext::create(search->task->formalism_domain());
         return kr::policy::parse_module("(:module (:symbol m) (:arguments) (:registers) (:entry m0) (:memory m0) (:datalog " + datalog + ") (:features "
                                             + features + ") (:rules))",
-                                        domain,
+                                        domain.view(),
                                         *domain_context->policy_repository);
     };
     const auto read = std::string("(:relation (:symbol rs) (:head r)) (:numerical (:symbol f) (:expression (n_count (:relation rs))))");

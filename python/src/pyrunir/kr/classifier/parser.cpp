@@ -17,7 +17,7 @@ void bind_parser(nb::module_& m)
     m.def(
         "parse_classifier",
         [](const std::string& description, const tyr::formalism::PlanningDomain& domain, runir::kr::classifier::Repository& repository)
-        { return runir::kr::classifier::parse_classifier(description, domain, repository); },
+        { return runir::kr::classifier::parse_classifier(description, domain.view(), repository); },
         nb::arg("description"),
         nb::arg("domain"),
         nb::arg("repository"),

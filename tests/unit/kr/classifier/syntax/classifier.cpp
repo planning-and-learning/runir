@@ -75,7 +75,7 @@ struct Fixture
     {
     }
 
-    [[nodiscard]] tyr::formalism::DomainView domain() const { return planning_domain; }
+    [[nodiscard]] tyr::formalism::DomainView domain() const { return planning_domain.view(); }
 };
 
 }  // namespace
