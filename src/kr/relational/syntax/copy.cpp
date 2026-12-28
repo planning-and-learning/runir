@@ -32,7 +32,7 @@ QueryPlan compile_plan(std::span<const QueryView<>> roots)
     Builder builder;
     urd::Sequence<urd::index<Query<>>> outputs;
     for (const auto root : roots)
-        outputs.push_back(urd::copy(root, *repository, builder));
+        outputs.push_back(urd::copy(root, *repository, builder).index());
     return QueryPlan(std::move(repository), std::move(outputs));
 }
 }

@@ -41,7 +41,7 @@ RelationIdentifier intern_relation(ValueRepository& repository, ValueBuilder& bu
 {
     auto rows = builder.scratch_relations().draw(relation_columns(arity));
     fill(*rows);
-    return RelationIdentifier(urd::copy(rows->view(), repository, builder.relations()).value);
+    return RelationIdentifier(urd::copy(rows->view(), repository, builder.relations()).index().value);
 }
 
 /// A set of object tuples of `arity` (any form), interned as a relation call argument's value.

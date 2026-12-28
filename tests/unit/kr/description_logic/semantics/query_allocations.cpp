@@ -61,7 +61,7 @@ TEST(RunirQueries, QueryResultResetReusesCistaSchemaAndRowCapacity)
     for (ygg::uint_t i = 0; i < 32; ++i)
         result->insert(std::array<ygg::Value, 2> { ygg::encode_value<ygg::uint_t>(i), ygg::encode_value<ygg::uint_t>(static_cast<ygg::uint_t>(i + 1)) });
     const auto* slot = result.get();
-    const auto stored = repository.view(urd::copy(result->view(), repository, value_builder.relations()));
+    const auto stored = urd::copy(result->view(), repository, value_builder.relations());
     const auto* stored_schema_buffer = stored.columns().data();
     const auto* stored_row_buffer = stored.row(0).values().data();
     const auto* stored_row_indices = stored.rows().base().data();
@@ -78,7 +78,7 @@ TEST(RunirQueries, QueryResultResetReusesCistaSchemaAndRowCapacity)
         reused &= next.get() == slot;
         for (ygg::uint_t i = 0; i < 32; ++i)
             next->insert(std::array<ygg::Value, 2> { ygg::encode_value<ygg::uint_t>(i), ygg::encode_value<ygg::uint_t>(static_cast<ygg::uint_t>(i + 1)) });
-        const auto value = repository.view(urd::copy(next->view(), repository, value_builder.relations()));
+        const auto value = urd::copy(next->view(), repository, value_builder.relations());
         reused &= value.columns().data() == stored_schema_buffer;
         reused &= value.row(0).values().data() == stored_row_buffer;
         reused &= value.rows().base().data() == stored_row_indices;
