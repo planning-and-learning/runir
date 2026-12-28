@@ -10,6 +10,7 @@ from typing import Literal, TypeAlias
 
 import pytest
 from fixture_utils import FIXTURE_ROOT, read_fixture
+from planning_utils import complete_ground_task
 from policy_execution_utils import (
     ExecutionStep,
     Expander,
@@ -136,7 +137,7 @@ def _task_context(
     if kind == "ground":
         return GroundTaskContext(
             domain,
-            GroundTaskSearchContext(task.instantiate_ground_task().task),
+            GroundTaskSearchContext(complete_ground_task(task)),
         ), parser.formalism_domain()
     return LiftedTaskContext(domain, LiftedTaskSearchContext(task)), parser.formalism_domain()
 
@@ -472,7 +473,7 @@ def test_state_memorization_preserves_axiom_closure(
     task = lifted.Task(parser.parse_task(task_path, ParserOptions()))
     domain = DomainContext(parser.formalism_domain())
     if kind == "ground":
-        context = GroundTaskContext(domain, GroundTaskSearchContext(task.instantiate_ground_task().task))
+        context = GroundTaskContext(domain, GroundTaskSearchContext(complete_ground_task(task)))
     else:
         context = LiftedTaskContext(domain, LiftedTaskSearchContext(task))
     program = parse_program(
@@ -536,7 +537,7 @@ def test_initial_goal_classifier_and_zero_time_results(
     if kind == "ground":
         context = GroundTaskContext(
             domain,
-            GroundTaskSearchContext(task.instantiate_ground_task().task),
+            GroundTaskSearchContext(complete_ground_task(task)),
         )
     else:
         context = LiftedTaskContext(domain, LiftedTaskSearchContext(task))
@@ -611,7 +612,7 @@ def test_choose_search_statistics_count_choice_depth_and_width(
     if kind == "ground":
         context = GroundTaskContext(
             domain,
-            GroundTaskSearchContext(task.instantiate_ground_task().task),
+            GroundTaskSearchContext(complete_ground_task(task)),
         )
     else:
         context = LiftedTaskContext(domain, LiftedTaskSearchContext(task))
@@ -673,7 +674,7 @@ def test_choose_order_scores_bound_candidates(
     if kind == "ground":
         context = GroundTaskContext(
             domain,
-            GroundTaskSearchContext(task.instantiate_ground_task().task),
+            GroundTaskSearchContext(complete_ground_task(task)),
         )
     else:
         context = LiftedTaskContext(domain, LiftedTaskSearchContext(task))

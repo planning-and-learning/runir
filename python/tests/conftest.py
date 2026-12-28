@@ -4,10 +4,11 @@
 from pathlib import Path
 
 import pytest
+from planning_utils import complete_ground_task
 from pypddl.formalism import ParserOptions
 from pypddl_datasets import data_root
 from pytyr.formalism import Parser, PlanningDomain
-from pytyr.planning.lifted import GroundTaskInstantiationOptions, Task
+from pytyr.planning.lifted import Task
 
 from pyrunir.datasets import GroundTaskSearchContext
 
@@ -32,5 +33,5 @@ def ground_gripper_search_context(gripper_data_dir: Path, gripper_parser: Parser
     planning_task = gripper_parser.parse_task(gripper_data_dir / "test-1.pddl", ParserOptions())
 
     lifted_task = Task(planning_task)
-    ground_task = lifted_task.instantiate_ground_task(GroundTaskInstantiationOptions()).task
+    ground_task = complete_ground_task(lifted_task)
     return GroundTaskSearchContext(ground_task)

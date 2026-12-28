@@ -29,7 +29,7 @@ The native CMake package exports `runir::core` as the aggregate target and compo
 
 - Python 3.11 or newer.
 - `pyyggdrasil >= 0.19.0, < 0.20` for shared third-party native dependencies.
-- `pytyr >= 0.21.0, < 0.22` for Tyr planning, formalism, search, and C++ headers/libraries.
+- `pytyr >= 0.22.0, < 0.23` for Tyr planning, formalism, search, and C++ headers/libraries.
 - `pypddl >= 1.20.0, < 1.21` through Tyr/PDDL parsing infrastructure.
 - `pypddl-datasets >= 0.0.22, < 0.1` for the PDDL benchmark data used by the C++ test and profiling fixtures (resolved from its cache at CMake configure time).
 - `scikit-build-core` for Python wheel builds.
@@ -45,7 +45,7 @@ Install Runir's native dependency providers into the active Python environment,
 then configure CMake with their native prefixes:
 
 ```console
-python -m pip install 'pyyggdrasil>=0.19.0,<0.20' 'pybrokkr>=0.5.1,<0.6' 'pypddl>=1.20.0,<1.21' 'pytyr>=0.21.0,<0.22' 'pypddl-datasets>=0.0.24,<0.1'
+python -m pip install 'pyyggdrasil>=0.19.0,<0.20' 'pybrokkr>=0.5.1,<0.6' 'pypddl>=1.20.0,<1.21' 'pytyr>=0.22.0,<0.23' 'pypddl-datasets>=0.0.24,<0.1'
 
 cmake -S . -B build
 
@@ -135,7 +135,9 @@ Runir exports the `runir::core` aggregate target and component targets such as
 
 Runir is designed for experiments where a learning system needs structured access to planning behavior:
 
-1. Parse and instantiate tasks with Tyr.
+1. Parse and instantiate tasks with Tyr. Ground tasks need `disable_goal_relevance` in
+   `GroundTaskInstantiationOptions`: by default, Tyr drops the facts that cannot influence the goal, but features,
+   policies and state graphs may read them.
 2. Build state graphs or equivalence graphs with Runir datasets.
 3. Define symbolic features in a KR language such as description logics.
 4. Build or parse a generalized policy over those features.

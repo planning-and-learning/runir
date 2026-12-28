@@ -8,14 +8,14 @@ from typing import TypedDict, cast
 
 import pytest
 from fixture_utils import FIXTURE_ROOT, load_fixture, read_fixture
-from planning_utils import planning_module
+from planning_utils import complete_ground_task, planning_module
 from policy_execution_utils import ExecutionStep, Outcome, collect_steps
 from pypddl.formalism import ParserOptions
 from pypddl_datasets import data_root
 from pytyr.formalism import LiftedPlanningTask, Parser, PlanningDomain, RowActionVariantLifted
 from pytyr.planning.ground import Task as GroundTask
 from pytyr.planning.ground.deterministic import OwnedPlanBuilderView as GroundPackedPlan
-from pytyr.planning.lifted import GroundTaskInstantiationOptions, Task
+from pytyr.planning.lifted import Task
 from pyyggdrasil.formalism import RowSchema
 
 from pyrunir.datasets import GroundTaskSearchContext, LiftedTaskSearchContext, StateGraphEdgeLabelData
@@ -88,7 +88,7 @@ def _planning_task_and_domain() -> tuple[LiftedPlanningTask, PlanningDomain]:
 def _ground_context_and_domain() -> tuple[GroundTaskContext, PlanningDomain, GroundTask]:
     planning_task, planning_domain = _planning_task_and_domain()
     lifted_task = Task(planning_task)
-    ground_task = lifted_task.instantiate_ground_task(GroundTaskInstantiationOptions()).task
+    ground_task = complete_ground_task(lifted_task)
     search_context = GroundTaskSearchContext(ground_task)
     return GroundTaskContext(DomainContext(planning_domain), search_context), planning_domain, ground_task
 
@@ -97,7 +97,7 @@ def _terminating_context_and_program() -> tuple[GroundTaskContext, PlanningDomai
     directory = FIXTURE_ROOT / "kr/policy/choose"
     parser = Parser(directory / "domain.pddl", ParserOptions())
     task = Task(parser.parse_task(directory / "task.pddl", ParserOptions()))
-    ground_task = task.instantiate_ground_task(GroundTaskInstantiationOptions()).task
+    ground_task = complete_ground_task(task)
     context = GroundTaskContext(
         DomainContext(parser.formalism_domain()),
         GroundTaskSearchContext(ground_task),
@@ -534,7 +534,7 @@ def _check_ground_successor_callbacks() -> None:
     planning_task = parser.parse_task(directory / "test-1.pddl", ParserOptions())
     planning_domain = parser.formalism_domain()
     lifted_task = Task(planning_task)
-    task = lifted_task.instantiate_ground_task(GroundTaskInstantiationOptions()).task
+    task = complete_ground_task(lifted_task)
     assert task is not None
     search = GroundTaskSearchContext(task)
     context = GroundTaskContext(DomainContext(planning_domain), search)

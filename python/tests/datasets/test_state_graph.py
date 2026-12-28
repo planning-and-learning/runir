@@ -8,11 +8,12 @@ from typing import TypedDict, cast
 
 import pytest
 from fixture_utils import load_fixture
+from planning_utils import complete_ground_task
 from pypddl.formalism import ParserOptions
 from pypddl_datasets import data_root, fetch_task
 from pytyr.formalism import Parser, RowActionVariantLifted
 from pytyr.planning.ground import State as GroundPackedState
-from pytyr.planning.lifted import GroundTaskInstantiationOptions, State as LiftedPackedState, Task
+from pytyr.planning.lifted import State as LiftedPackedState, Task
 
 from pyrunir.datasets import (
     ColorRepository,
@@ -52,7 +53,7 @@ def _make_ground_contexts(case: EquivalenceGraphFixture) -> list[GroundTaskSearc
     contexts: list[GroundTaskSearchContext] = []
     for task_file in case["task_files"]:
         planning_task = parser.parse_task(root / task_file, parser_options)
-        task = Task(planning_task).instantiate_ground_task(GroundTaskInstantiationOptions()).task
+        task = complete_ground_task(Task(planning_task))
         contexts.append(GroundTaskSearchContext(task))
     return contexts
 
@@ -102,7 +103,7 @@ def test_search_context_rejects_temporal_task() -> None:
 
 def test_ground_state_graph_labels_own_packed_states_and_action_bindings(gripper_data_dir: Path) -> None:
     lifted_task = _parse_gripper_task(gripper_data_dir)
-    task = lifted_task.instantiate_ground_task(GroundTaskInstantiationOptions()).task
+    task = complete_ground_task(lifted_task)
     context = GroundTaskSearchContext(task)
 
     graph = generate_ground_state_graph(context, _state_graph_options())

@@ -46,7 +46,8 @@ def make_contexts(case: Case) -> list[GroundTaskSearchContext]:
     contexts: list[GroundTaskSearchContext] = []
     for task_file in case["task_files"]:
         planning_task = parser.parse_task(root / task_file, ParserOptions())
-        task = Task(planning_task).instantiate_ground_task(GroundTaskInstantiationOptions()).task
+        grounding = GroundTaskInstantiationOptions(disable_goal_relevance=True)
+        task = Task(planning_task).instantiate_ground_task(grounding).task
         contexts.append(GroundTaskSearchContext(task))
     return contexts
 

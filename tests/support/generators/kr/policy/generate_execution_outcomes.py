@@ -41,7 +41,8 @@ def main() -> None:
     parser = Parser(benchmark / "domain.pddl", ParserOptions())
     planning_task = parser.parse_task(benchmark / "p-100-2.pddl", ParserOptions())
     planning_domain = parser.formalism_domain()
-    task = Task(planning_task).instantiate_ground_task(GroundTaskInstantiationOptions()).task
+    grounding = GroundTaskInstantiationOptions(disable_goal_relevance=True)
+    task = Task(planning_task).instantiate_ground_task(grounding).task
     task_context = GroundTaskContext(DomainContext(planning_domain), GroundTaskSearchContext(task))
 
     for case in suite["cases"]:

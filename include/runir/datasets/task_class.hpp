@@ -37,6 +37,8 @@ struct TaskClass : urd::compared_by_identity<TaskClass<Kind>>
     using identifying_members = urd::Members<&TaskClass::tasks>;
 };
 
+/// What searches of a task share. A ground task must be instantiated with disable_goal_relevance: otherwise its states lack the
+/// facts that cannot influence the goal, which state graphs, features and policies may read.
 template<tyr::TaskKind Kind>
 struct TaskSearchContext
 {

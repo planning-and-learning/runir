@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from datetime import timedelta
 
 import pytest
+from planning_utils import complete_ground_task
 from policy_execution_utils import (
     Outcome,
     ProgramState,
@@ -91,7 +92,7 @@ def context_and_program(kind: str, source: str = PROGRAM) -> tuple[TaskContext, 
     domain = DomainContext(parser.formalism_domain())
     context: TaskContext
     if kind == "Ground":
-        context = GroundTaskContext(domain, GroundTaskSearchContext(task.instantiate_ground_task().task))
+        context = GroundTaskContext(domain, GroundTaskSearchContext(complete_ground_task(task)))
     else:
         context = LiftedTaskContext(domain, LiftedTaskSearchContext(task))
     return context, policy.parse_program(source, parser.formalism_domain(), domain.policy_repository)

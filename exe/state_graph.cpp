@@ -69,6 +69,7 @@ int run(int argc, char** argv)
 
     auto options = tyr::planning::GroundTaskInstantiationOptions();
     options.disable_invariant_synthesis = disable_invariant_synthesis;
+    options.disable_goal_relevance = true;  // The state graph is of complete states.
     auto result = lifted_task->instantiate_ground_task(options);
 
     if (result.status == tyr::planning::GroundTaskInstantiationStatus::PROVEN_UNSOLVABLE)

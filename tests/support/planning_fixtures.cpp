@@ -18,7 +18,7 @@ namespace runir::tests
 auto make_ground_context(const std::filesystem::path& domain_file, const std::filesystem::path& task_file) -> datasets::TaskSearchContextPtr<tyr::GroundTag>
 {
     auto lifted_task = tyr::planning::Task<tyr::LiftedTag>::create(tyr::formalism::Parser(domain_file).parse_task(task_file));
-    auto task = lifted_task->instantiate_ground_task().task;
+    auto task = lifted_task->instantiate_ground_task({ .disable_goal_relevance = true }).task;
     return datasets::TaskSearchContext<tyr::GroundTag>::create(std::move(task));
 }
 
@@ -39,7 +39,7 @@ auto make_ground_contexts(const std::filesystem::path& domain_file, const urd::S
     {
         const auto planning_task = parser.parse_task(task_file);
         auto lifted_task = tyr::planning::Task<tyr::LiftedTag>(planning_task);
-        auto task = lifted_task.instantiate_ground_task().task;
+        auto task = lifted_task.instantiate_ground_task({ .disable_goal_relevance = true }).task;
         contexts.push_back(datasets::TaskSearchContext<tyr::GroundTag>::create(task));
     }
 

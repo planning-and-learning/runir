@@ -8,7 +8,7 @@ from typing import TypeAlias, TypeVar
 
 import pytest
 from fixture_utils import FIXTURE_ROOT
-from planning_utils import planning_module
+from planning_utils import complete_ground_task, planning_module
 from policy_execution_utils import (
     EvaluationEnvironment,
     ExecutionStep,
@@ -81,7 +81,7 @@ def _context(kind: str) -> tuple[TaskContext, PlanningDomain]:
     domain = DomainContext(parser.formalism_domain())
     context: TaskContext
     if kind == "ground":
-        context = GroundTaskContext(domain, GroundTaskSearchContext(task.instantiate_ground_task().task))
+        context = GroundTaskContext(domain, GroundTaskSearchContext(complete_ground_task(task)))
     else:
         context = LiftedTaskContext(domain, LiftedTaskSearchContext(task))
     return context, parser.formalism_domain()
@@ -566,7 +566,7 @@ def test_action_query_preserves_correlated_parameter_tuples(kind: str, tmp_path:
     domain = DomainContext(parser.formalism_domain())
     task_context: TaskContext
     if kind == "ground":
-        task_context = GroundTaskContext(domain, GroundTaskSearchContext(task.instantiate_ground_task().task))
+        task_context = GroundTaskContext(domain, GroundTaskSearchContext(complete_ground_task(task)))
     else:
         task_context = LiftedTaskContext(domain, LiftedTaskSearchContext(task))
     program = policy.parse_program(
