@@ -27,7 +27,7 @@ jobs:
           prepare: |
             "$PYTHON" -m venv .venv
             .venv/bin/python -m pip install 'scikit-build-core>=1.0.3,<2' 'cmake>=3.21' 'ninja>=1.5' \
-              'nanobind-backend>=1.0' 'pybrokkr>=0.5.1,<0.6' 'pyyggdrasil>=0.20.0,<0.21' 'pypddl>=1.21.0,<1.22' 'pytyr>=0.23.0,<0.24' 'pyvefr>=0.10.0,<0.11' \
+              'nanobind-backend>=1.0' 'pybrokkr>=0.5.1,<0.6' 'pyyggdrasil>=0.20.0,<0.21' 'pypddl>=1.21.0,<1.22' 'pytyr>=0.24.0,<0.25' 'pyvefr>=0.10.0,<0.11' \
               'pypddl-datasets>=0.0.24,<0.1'
             PREFIX="$(.venv/bin/python -c 'import pytyr, pypddl, pyyggdrasil; print(f"{pytyr.native_prefix()};{pypddl.native_prefix()};{pyyggdrasil.native_prefix()}")')"
             cmake -S . -B build/peachycheck -G Ninja -DCMAKE_MAKE_PROGRAM="$PWD/.venv/bin/ninja" \
